@@ -3277,12 +3277,15 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 ## walker's is what the turn asks over its travel instead, so its stride never goes slower than its turn
 ## steps it round: slowed through a sharp corner its gait crawled while its body turned, and all four feet
 ## stepped to catch up at once (Ryan, 10 December, of the Polar Bear: "Its ankles still break in the sharp
-## corner").
+## corner"). Travelling, its stride may go as fast as at its full speed: held to PIVOT_CAP its outer hind
+## foot stood until its leg came up short, and stepped ("the most minor jitter in the bear turn, rear-outer
+## leg").
 func _pivot_rate(turn: float, speed: float, round: float) -> float:
 	if absf(turn) <= PIVOT_MIN:
 		return 0.0
-	var full := minf(absf(turn) * round, PIVOT_CAP * top_speed)
-	return maxf(0.0, full - speed) if bool(move.get("plan", false)) else full * (1.0 - clampf(speed / PIVOT_FADE, 0.0, 1.0))
+	if bool(move.get("plan", false)):
+		return maxf(0.0, minf(absf(turn) * round, (1.0 if speed > 0.5 else PIVOT_CAP) * top_speed) - speed)
+	return minf(absf(turn) * round, PIVOT_CAP * top_speed) * (1.0 - clampf(speed / PIVOT_FADE, 0.0, 1.0))
 
 
 ## How far from the machine's middle the furthest of a planned walker's feet stands, in model units: the

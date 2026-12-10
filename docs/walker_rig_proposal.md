@@ -276,7 +276,10 @@ Slowed through a sharp corner a planned walker's stride goes at the rate its tur
 slower (`_pivot_rate`: what the turn asks over its travel; 10 December, of the bear: "Its ankles still
 break in the sharp corner"). At a fifth of its speed its gait had crawled while its body turned at 1.9
 radians a second, and for a tenth of a second all four feet stepped to catch up at once; now it trots
-through, 7 of its lifts in corners forced (14), and its fore and hind soles cross by 5 units (26).
+through, and travelling its stride may go as fast as at its full speed (held to the standing turn's
+cap, its outer hind foot stood until its leg came up short: "the most minor jitter in the bear turn,
+rear-outer leg"). Across the Route's corners 4 of its lifts are forced (14), none of them in a sharp
+corner, and its fore and hind soles cross by 4 units (26).
 
 Two feet on turning ankles stepping round stand through their ankles' turn (`_round_span`: three
 quarters of the limit either side of straight, a foot waiting until the turn has all but used it,

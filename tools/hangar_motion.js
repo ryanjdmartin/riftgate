@@ -1831,11 +1831,13 @@ class Rig {
   plantsFeet() { return !this.takeoff && !this.landing; }
   // MechRig._pivot_rate: the rate a turn on the spot steps its stride round at: each foot going round a circle `round` units in radius,
   // never faster than PIVOT_CAP of its full speed, fading out as it gathers PIVOT_FADE of its own; a turn under PIVOT_MIN is a settle
-  // and not a step; a planned walker's is what the turn asks over its travel, so its stride never goes slower than its turn steps it round
+  // and not a step; a planned walker's is what the turn asks over its travel, so its stride never goes slower than its turn steps it round,
+  // and travelling it may go as fast as at its full speed
   pivotRate(turn, speed, round) {
     if (Math.abs(turn) <= PIVOT_MIN) return 0;
-    const full = Math.min(Math.abs(turn) * round, PIVOT_CAP * (this.topSpeed || MOVE_REF_SPEED));
-    return this.move.plan ? Math.max(0, full - speed) : full * (1 - clamp(speed / PIVOT_FADE, 0, 1));
+    const top = this.topSpeed || MOVE_REF_SPEED;
+    if (this.move.plan) return Math.max(0, Math.min(Math.abs(turn) * round, (speed > 0.5 ? 1 : PIVOT_CAP) * top) - speed);
+    return Math.min(Math.abs(turn) * round, PIVOT_CAP * top) * (1 - clamp(speed / PIVOT_FADE, 0, 1));
   }
   // MechRig._plan_round: how far from the machine's middle the furthest of a planned walker's feet stands: the circle its stride steps round
   planRound() { let far = 1; for (const p of this.squarePlan("main")) far = Math.max(far, Math.hypot(p.mid.x, p.mid.z)); return far; }
