@@ -98,7 +98,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
     `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
-  - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`,
+  - Models apart from content: `turn_loop.py`, `basics_model.py`, `shapes_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`, `corner_model.py` (fed by `corner_drive.gd`)
   - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
@@ -418,6 +418,7 @@ python3 tools/pricing_run.py run vanilla --parts vanilla,vanillaheat,ladders --b
 python3 tools/turn_loop.py --seeds 2000            # the campaign's turn loop from sim/campaign.gd's constants, every battle won: the pressure the fronts put on the cities
 python3 tools/turn_loop.py --seeds 2000 --widen 3  # with a rift that steps a tier up once it has bled its city three times
 python3 tools/basics_model.py                      # the stock guns against rank and file: shots to kill, the gun that deals one more by its heat, the rider ladder, a bench of guns by its spends to kill five marks
+python3 tools/shapes_model.py                      # a gun's shape against a formation of two ranks: Spread, Penetrate, a split and Indirect beside the vanilla, by its heat
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
 python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns

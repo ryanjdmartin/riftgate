@@ -246,7 +246,7 @@ play line in the to-do's Ryan list.
   swallow, a purge and a merge it still counts as nothing. It prices each commander's power in the
   same terms (`Policy.power_worth`) and uses one worth half a reroll a round of its cooldown;
   `balance.gd --powers` plays its rungs again with a pair a seed and reads each power's lift. The
-  small models apart from content are `tools/budget_model.py`, `basics_model.py` and
+  small models apart from content are `tools/budget_model.py`, `basics_model.py`, `shapes_model.py` and
   `tide_model.py`; `tools/behaviour_trace.gd` with `tools/trace_compare.py` proves a refactor
   changes no fight.
 - **The phone.** A Pixel 9 on a debug build at MSAA 4X (the README's phone commands; `CLAUDE.md`
