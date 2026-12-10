@@ -1515,7 +1515,7 @@ func test_a_run_steps_round_on_the_spot_a_foot_at_a_time() -> void:
 						assert_true((stood[i] as Vector2).distance_to(at) < MechRig.PLANT_MISS * rig._size, "%s %s: down from its step, it stands (moved %.2f)" % [id, plan[i]["trio"][2], (stood[i] as Vector2).distance_to(at)])
 			assert_true(up <= 1 and held >= plan.size() - 1, "%s: a foot steps round at a time, the rest down (%d stepping, %d down)" % [id, up, held])
 		assert_true(steps >= 3, "%s: it steps round as it turns (%d steps in two seconds)" % [id, steps])
-		_drive(rig, 0.0, 1.5)
+		_drive(rig, 0.0, 3.0)   # each foot in its gait's order, at this slow pace's cadence
 		assert_true(rig._plants.is_empty() and rig._square.is_empty(), "%s: let go standing, it squares up and is done" % id)
 		for i in range(plan.size()):
 			var mid := rig._sole_mid(plan[i]["sole"])
@@ -3497,8 +3497,8 @@ func test_a_planned_walker_steps_round_on_the_spot_with_its_feet_where_they_stan
 	# plans its footfalls steps its stride round at the pace its feet go round (the furthest of them from
 	# its middle), so a foot stands through no more of the turn than its leg reaches, and lands each foot
 	# for the turn to come: through a sixth of a turn at the pace the map turns it onto its way, a foot
-	# is seldom stepped out of its gait's turn (the Baboon's short limbs still reach a joint's limit once
-	# a stride: under a tenth of its feet's frames), and a foot down stays where it stands.
+	# is seldom stepped out of its gait's turn (under a tenth of its feet's frames; one with a pivot stance
+	# steps round on the feet it leaves down, its own test), and a foot down stays where it stands.
 	var planned := 0
 	for id in MACHINES:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
@@ -3529,12 +3529,13 @@ func test_a_planned_walker_steps_round_on_the_spot_with_its_feet_where_they_stan
 				ahead.append(Vector3(0.0, 0.0, float(at.call(t + 1.0 / 60.0 + k * MechRig.AHEAD_STEP)) - facing))
 			rig.drive(0.0, 0.0, (facing - float(at.call(t))) * 60.0, 1.0 / 60.0, INF, ahead)
 			var limbs: Array = rig._plants.get("limbs", [])
+			var down: Array = rig._square_plan("main")   # the limbs it stands on now: fewer in a pivot stance
 			for i in range(limbs.size()):
 				var st: Dictionary = limbs[i]
 				if st.has("step"):
 					stepped += 1
 				if st.has("lock") and not st.has("step") and not st.has("short"):
-					var here := Basis(Vector3.UP, facing) * rig._sole_mid(plan[i]["sole"])
+					var here := Basis(Vector3.UP, facing) * rig._sole_mid(down[i]["sole"])
 					if stood.has(i):
 						slid = maxf(slid, Vector2(here.x - (stood[i] as Vector3).x, here.z - (stood[i] as Vector3).z).length())
 					stood[i] = here
@@ -3542,7 +3543,7 @@ func test_a_planned_walker_steps_round_on_the_spot_with_its_feet_where_they_stan
 					stood.erase(i)
 			if limbs.is_empty():
 				stood = {}
-		assert_true(stepped * 10 < (int(seconds * 60.0) + 30) * plan.size(), "%s: a foot is seldom stepped out of its gait's turn (%d of its feet's frames)" % [id, stepped])
+		assert_true(not rig._pivot_hold.is_empty() or stepped * 10 < (int(seconds * 60.0) + 30) * plan.size(), "%s: a foot is seldom stepped out of its gait's turn (%d of its feet's frames)" % [id, stepped])
 		assert_true(slid < 0.01 * rig._size, "%s: a foot down stays where it stands (%.2f units in a frame)" % [id, slid])
 		model.free()
 	assert_true(planned > 0, "a machine plans its footfalls")

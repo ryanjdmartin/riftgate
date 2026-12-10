@@ -290,7 +290,9 @@ standing until the body had turned as far past them halved the steps and read wr
 its torso, so the legs cross before it steps quick to correct it. It's not technically incorrect, it just
 reads too graceful, not a machine". A third of a turn is five even steps now. A wider ankle buys little:
 at ±70° the Route's standing turns take one step fewer in ten, since a step's own time is a third of
-the turn between steps. The Cassowary's pivot follows the same rule.
+the turn between steps. The Cassowary's pivot follows the same rule. Landing with the whole of the
+turn its ankle allows, the Nemesis's feet came down toes to toes ("Steps on its own toes a bit. Can we go
+between"): a foot stepping round lands with six tenths of it (`ROUND_SHARE`).
 
 The Baboon plans its footfalls as the bear does (`plan=True` in its `b.move`; 10 December: "It pivots by
 holding one foot up and hopping the other"). Without a plan a walker on four walks its gait in place,
@@ -303,7 +305,9 @@ it holds): turning on the spot the machine eases into it over `PIVOT_RISE`, the 
 nothing, and it steps round on the rest as any two feet on turning ankles do (`MechRig._square_plan`
 answers with the limbs left down). The Baboon rears ten degrees back on its waist with its fists held out
 at its knees' height; every standing turn takes the stance, the sixth of a turn it sets off through
-included. Walking, and through a corner, it is on all fours, its footfalls planned.
+included. Walking, and through a corner, it is on all fours, its footfalls planned. The Ammit takes the
+same treatment ("they're fundamentally the same"): back on its waist, its lower arms raised before it.
+The Macaque's waits on its own piece (its ankles do not turn, and its gait, the dash, steps no foot).
 
 A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
 roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the

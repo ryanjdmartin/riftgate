@@ -7679,7 +7679,13 @@ def ammit(b):
     tracks, body, stride = _plant(limbs, sweep=75.0, duty=0.5, lift=9.0, crouch=0.5, dip=1.5, nod=0.9, n=120)
     b.halo = ["tail_slot"]   # the vent at its tail (the condenser's twin), hot (Ryan, 31 October); the Blazethrower's fire is its class's
     b.standing = {"tail_slot": 5.0}   # the rear vent always lit, the Arsenal's creepy glowing exhaust, hot under its flares (Ryan, 31 October), brighter at rest on its own sickly amber (3 November, the second notes); the throat under the jaw is never seen
-    b.gait(stride=stride, tracks=tracks, hold={"shoulder_l": 12.0, "shoulder_r": 12.0}, body=body, ease="linear")
+    # Turning on the spot it leans back on its waist with its lower arms raised off the floor before it, and
+    # steps round on its two feet, as the Baboon does (Ryan, 10 December: "Might as well give the Ammit the
+    # same pivot treatment as the baboon, they're fundamentally the same").
+    pivot = {"waist": (-10.0, 0.0, 0.0)}
+    for side in ("l", "r"):
+        pivot.update({"shoulder_low_" + side: (30.0, 0.0, 0.0), "elbow_low_" + side: (30.0, 0.0, 0.0), "hand_low_" + side: (0.0, 0.0, 0.0)})
+    b.gait(stride=stride, tracks=tracks, hold={"shoulder_l": 12.0, "shoulder_r": 12.0}, body=body, ease="linear", pivot=pivot)
     # Its talons fire with the threat's bite and the rear's rake in turn (Ryan, 3 November: it "can
     # also afford two different Claw animations since it's got 4 and will use them often"), each
     # holding its blow till the claw lands: the bite's first thrust, the rake's first cut.

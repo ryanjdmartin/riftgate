@@ -287,7 +287,7 @@ const ANKLE_UPRIGHT = 40;      // MechRig.ANKLE_UPRIGHT: degrees a shin leans fr
 const ANKLE_TURN_RATE = 300;   // MechRig.ANKLE_TURN_RATE: degrees a second a foot off the floor turns at the most
 const ANKLE_FIT_STEPS = 6;   // MechRig.ANKLE_FIT_STEPS: halvings that find the share of its landing turn a foot in the air can be laid flat at
 const LIMIT_SLACK = 0.5;   // MechRig.LIMIT_SLACK: degrees a planted limb's joint would be past its limit by the next frame, at the rate it turns now, before its foot steps
-const ROUND_WAIT = 0.35, ROUND_DONE = 0.15;   // MechRig.ROUND_WAIT, ROUND_DONE
+const ROUND_WAIT = 0.35, ROUND_DONE = 0.15, ROUND_SHARE = 0.6;   // MechRig.ROUND_WAIT, ROUND_DONE, ROUND_SHARE
 const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size alike in how far they are a tie stepping round on the spot, the turn's side first
 // MechRig.PLANT_*: a walker plants its feet as it walks (planting): the share of a let-go foot's swing it takes to come up to the height
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
@@ -2622,7 +2622,7 @@ class Rig {
   // MechRig._round_lead: how far round the turn a run stepping round on the spot puts a foot down ahead of where its gait has it (planting),
   // in radians: half what the body turns while it stands, through the steps of the other n - 1 each in its turn
   // MechRig._round_span: the turn a foot on a turning ankle stands through stepping round on the spot, either side of straight; 0 without one
-  roundSpan(p) { const y = ((this.meta[p.trio[2]] || {}).limits || {}).yaw; return y ? Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST : 0; }
+  roundSpan(p) { const y = ((this.meta[p.trio[2]] || {}).limits || {}).yaw; return y ? Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST * ROUND_SHARE : 0; }
   roundLead(p, n, stride, turn) { const span = this.roundSpan(p); return span > 0 ? Math.sign(turn) * span * 0.5 : turn * (n - 1) * SQUARE.land * this.stepTime(p, stride) * 0.5; }
   // MechRig._heading_lead: the turn about the floor's up a turning ankle lands its foot with (planting), in radians: what the body turns
   // while it stands, the turn carried on as it is growing (`grow`) and never past its end, so the body turns into it; stepping round on the spot, twice as far round as the step puts it down (roundLead). Never
@@ -2911,10 +2911,12 @@ const DIRS = {N: 90, NE: 30, SE: -30, S: -90, SW: -150, NW: 150};
 // Each leg of its slalom is two hexes, so a fast craft is seen to travel between its corners (Ryan, 10 December: "there isn't enough travel in the slolom section").
 const ROUTE = [["N", "N", "NE", "NE", "N", "N", "SE", "SE"], ["S", "SW", "SW", "NW", "NW", "S", "S", "S"]];
 const PAUSE = 1.2;
-// At rest after each move it turns to face another way, as a machine on the map turns to the facing the simulation records (a third of a
-// turn at the map's own pace for its move, turnPace), FACE_AT seconds after it stops, and stands FACE_HOLD more before it sets off: so the
-// loop shows that turn, and set-offs of a sixth of a turn and of a half (Ryan, 9 December: "show more types of turns").
-const FACE = [90, 30], FACE_AT = 0.6, FACE_HOLD = 1.6;
+// At rest after each move it turns to face another way, as a machine on the map turns to the facing the simulation records (at the map's
+// own pace for its move, turnPace), FACE_AT seconds after it stops, and stands FACE_HOLD once it has before it sets off (Ryan, 9 December:
+// "show more types of turns"). At the far corner it turns half round to face back the way it came, so it sets off through a third of a
+// turn left into a corner to the right (10 December: "a counter clockwise turn into a right corner, the toe goes the wrong way"); home, it
+// turns a third and sets off through a sixth.
+const FACE = [150, 30], FACE_AT = 0.6, FACE_HOLD = 0.8;
 // A direction in degrees (0 east, 90 north) to the ground plane: x east, -z north.
 const dirVec = (deg) => ({x: Math.cos(deg * D2R), z: -Math.sin(deg * D2R)});
 const yawOf = (d) => Math.atan2(-d.x, -d.z);
@@ -2953,7 +2955,7 @@ class Route {
       this.pos = this.curve.points[this.curve.points.length - 1];
       this.rest = yawOf(dirVec(DIRS[mv[mv.length - 1]]));
       this.faceTo = yawOf(dirVec(FACE[this.move])); this.rested = 0;
-      this.move = (this.move + 1) % ROUTE.length; this.curve = null; this.pause = PAUSE + FACE_AT + FACE_HOLD;
+      this.move = (this.move + 1) % ROUTE.length; this.curve = null; this.pause = PAUSE + FACE_AT + Math.abs(wrapPi(this.faceTo - this.rest)) / pace + FACE_HOLD;
       if (this.move === 0) this.pos = {x: 0, z: 0};
       // The frame the move ends still turns, toward the facing it now rests on, as the map's
       // standing machine does at once (a nose still easing out of a drift froze a frame here).

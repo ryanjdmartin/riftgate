@@ -192,6 +192,7 @@ const SQUARE_LIFT := 0.6      # never over this share of its rise in the walk,
 const SQUARE_LIFT_MIN := 0.15 # nor under this
 const SQUARE_STILL := 0.005   # a share of the machine's size: a foot down this near its mark stays down, easing onto it
 const ROUND_WAIT := 0.35      # the share of the turn its ankle stands through (_round_span) the other feet stand turned into the turn by, at the most, as a foot stepping round steps,
+const ROUND_SHARE := 0.6      # the share of the turn its ankle may land a foot with (ANKLE_LEAD_MOST) a foot stepping round lands with (_round_span)
 const ROUND_DONE := 0.15      # and the share of it the foot itself does, having stood through the rest
 const ROUND_TIE := 0.004      # a share of its size: feet this near alike in how far each is from where it would come down are a tie
                               # stepping round on the spot, and the one on the side it turns to steps first, opening the turn (_planting)
@@ -4533,8 +4534,10 @@ func _round_lead(p: Dictionary, n: int, stride: float, turn: float) -> float:
 	return signf(turn) * span * 0.5 if span > 0.0 else turn * float(n - 1) * SQUARE_LAND * _step_time(p, stride) * 0.5
 
 
-## The turn a foot on a turning ankle stands through stepping round on the spot, in radians: ANKLE_LEAD_MOST of
-## its ankle's turn, so it lands turned that far into the turn and stands as the body turns onto it. Its feet
+## The turn a foot on a turning ankle stands through stepping round on the spot, in radians: ROUND_SHARE of
+## the most its ankle may land it with (at the whole of that the Nemesis's feet landed toes to toes; Ryan, 10
+## December: "Steps on its own toes a bit. Can we go between"), so it lands turned that far into the turn and
+## stands as the body turns onto it. Its feet
 ## step in turn, evenly: one steps once it has stood through its own landing turn (ROUND_DONE) and the others
 ## through most of theirs (ROUND_WAIT), so each lands ahead of the body and the body never leads its legs
 ## (Ryan, 10 December, of the Nemesis stepping as soon as its other foot was down: "A few too many steps in the
@@ -4543,7 +4546,7 @@ func _round_lead(p: Dictionary, n: int, stride: float, turn: float) -> float:
 ## too graceful, not a machine"). None for a foot without one.
 func _round_span(p: Dictionary) -> float:
 	var y: Array = ((meta[str(p["trio"][2])] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
-	return deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * ANKLE_LEAD_MOST if y.size() == 2 else 0.0
+	return deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * ANKLE_LEAD_MOST * ROUND_SHARE if y.size() == 2 else 0.0
 
 
 ## How far into the turn a foot stepping round on the spot stands turned, as a share of the turn its ankle
