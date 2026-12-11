@@ -1232,8 +1232,9 @@ const SETOFF_S := 0.5           # seconds a move's set-off takes to bring the fa
 # swung), at the pace a standing machine turns to its facing (turn_pace), so however far
 # it has to turn it turns no faster (Ryan, 9 December, of a half turn that took the root of
 # three sixths' time: "the complete stationary 180 even at slow speed jitters the legs a ton"),
-# and the move holds at its start for SETOFF_ROLL of that, rolling off as the turn finishes.
-const SETOFF_ROLL := 0.75
+# and the move holds at its start until it has (Ryan, 11 December, of a move that rolled off over
+# the turn's last quarter, the machine crabbing off its line as it came round: "I think the chassis
+# need to come to their full facing before taking off").
 const SETOFF_EASE := 0.15       # the share of a set-off's turn it takes to gather its pace, and to lose it
 
 
@@ -1271,7 +1272,7 @@ func _setoff_step(uid: int, facing: float, delta: float) -> Array:
 
 
 ## Seconds a machine's move holds at its start while it turns from where it faces onto the
-## move's first heading (`first`, map pixels), SETOFF_ROLL of the turn, which it remembers for
+## move's first heading (`first`, map pixels), the whole of the turn, which it remembers for
 ## that move's set-off; none for a helicopter, which turns as it translates.
 func setoff_seconds(uid: int, first: Vector2) -> float:
 	_setoff_turn.erase(uid)
@@ -1283,7 +1284,7 @@ func setoff_seconds(uid: int, first: Vector2) -> float:
 	var angle := absf(wrapf(atan2(-first.x, -first.y) - (_pivots[uid] as Node3D).rotation.y, -PI, PI))
 	var turn := setoff_turn(angle, _turn_pace_of(uid))
 	_setoff_turn[uid] = turn
-	return turn * SETOFF_ROLL
+	return turn
 
 
 ## Seconds a turn of `angle` radians onto a move's way takes a machine that turns at `pace` (turn_pace)

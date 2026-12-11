@@ -50,7 +50,7 @@ const oversteerLead = (turnAhead, over) => oversteerMax(over) * Math.tanh(turnAh
 // a corner's start never jolts the nose. Returns [facing, turn rate].
 const TURN_RATE_MAX = 5.0, TURN_ACCEL_MAX = 30.0;   // Map3D: the turn rate and its change, capped
 const SETOFF_S = 0.5;   // Map3D: a move's set-off eases the aim from the facing it stood at onto the path (setoff_aim)
-const SETOFF_ROLL = 0.75, SETOFF_EASE = 0.15;   // Map3D: it turns onto its way first, at the pace a standing machine turns (9 December), rolling off as the turn finishes (the twentieth notes)
+const SETOFF_EASE = 0.15;   // Map3D: it turns onto its way first, at the pace a standing machine turns (9 December), its move holding at its start until it faces it (11 December)
 const setoffTurn = (angle, pace) => Math.abs(angle) / (pace * (1 - SETOFF_EASE));
 const turnPace = (hexes) => REST_TURN_BASE + REST_TURN_PER_HEX * hexes;   // Map3D.turn_pace: the pace a standing machine turns at, by the hexes a second it moves at full speed
 const setoffAim = (from, t, want, dur = SETOFF_S, first = null) => {
@@ -2960,9 +2960,9 @@ class Route {
         for (const d of mv) { p = pAdd(p, dirVec(DIRS[d]), this.STEP); centres.push(p); }
         this.curve = MovePath.build(centres, top, move.accel ?? MP_ACCEL, move.decel ?? move.accel ?? MP_ACCEL);
         this.t = 0; this.base = null; this.ahead = null; this.from = this.facing; this.first = null;
-        // Map3D.setoff_seconds: it turns onto its way first, the move holding at its start for most of the turn
+        // Map3D.setoff_seconds: it turns onto its way first, the move holding at its start until it has
         this.setoffTurn = (move.strafe || 0) > 0 ? SETOFF_S : Math.max(SETOFF_S, setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), pace));
-        if (!((move.strafe || 0) > 0)) this.curve.holdStart(SETOFF_ROLL * setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), pace));
+        if (!((move.strafe || 0) > 0)) this.curve.holdStart(setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), pace));
       }
       return {speed: 0, aim: 0, turn: this.turnVel, ahead: this.turnAhead(reads, pace)};
     }

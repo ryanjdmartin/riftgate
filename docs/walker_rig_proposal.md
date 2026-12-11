@@ -319,7 +319,9 @@ plan to the same stepping round the Nemesis does ("I assume the pivot will share
 `_spot_key`): planted feet, a foot at a time, squared up after. As its move rolls its feet ease from
 where they stand into its step into the dash.
 
-Setting off, a machine turns onto its way as its move begins to roll, and what leaned into that turn
+A machine comes to face its way before its move rolls ("I think the chassis need to come to their full
+facing before taking off", 11 December; the move had rolled off over the turn's last quarter). While it
+rolled as it turned, what leaned into that turn
 leaned the wrong way when its first corner went the other ("a counter clockwise turn into a right
 corner, the toe goes the wrong way ... It's not just walkers, I have the same thing on fliers and
 hovers"). A foot's lead is held to the turn its driver says it will stand through (`_heading_lead`), and
