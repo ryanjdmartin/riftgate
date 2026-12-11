@@ -587,7 +587,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_OUTLINE=<n>      the battle map's machine outline width in design pixels
 #   RIFTGATE_INK=dark|light|pulse   the map's trace lines' mode (the map tuner switches it live)
 #   RIFTGATE_INTENT_EDGE=1    a pack's intent line with its edge put back
-#   RIFTGATE_MECH3D=pixel|off the machines in the pixel look, or as 2D sprites
+#   RIFTGATE_MECH3D=off|clean the machines as 2D sprites; clean draws the models even headless
 #   RIFTGATE_MECH3D_MODEL=<id>      another exported model in every slot, to preview it
 #   RIFTGATE_MECH3D_FLAT=1, RIFTGATE_MECH3D_WIRE=1   no outline pass; wireframe
 # Measured

@@ -61,7 +61,7 @@ var GLASS_TOP := 524.0
 var GLASS_END := 762.0
 ## The side of the eye's square button, and the height of the powers' row: the powers' slots and
 ## Reroll on it as tall (Ryan, 4 December: "They and the log/view/target buttons should be the same
-## height ... I'd like to keep them square if possible").
+## height ... I'd like to keep them square if possible"). The eye ends the bottom row (eye_rect).
 const EYE := 60.0
 ## Each end of the powers' row, where the slots stand, Reroll taking the row between (Ryan, 4
 ## December: "I think reroll should go between the two powers, first of all, so it's fairly centered
@@ -69,11 +69,18 @@ const EYE := 60.0
 ## (PowerSlotView.name_fit).
 const POWER_W := 219.0
 const POWER_GAP := 20.0   # from a slot to Reroll, and between two slots sharing an end
-const EYE_OVER_MECHS := 10.0   # from the floating intent eye down to the tallest machine's gauges
-## The band at the top of the machines' row that no machine's gauges reach: the Nemesis's stop 12 px
-## under the row's top and the Ammit's 14 since it was brought down (Ryan, 6 December), so the eye may
-## float this far into the row.
+## The band at the top of the machines' row that no machine's gauges reach: the Nemesis's, the tallest,
+## stop 12 px under the row's top on one side of the middle and the Ammit's 12 to 13 since it was
+## brought down (Ryan, 6 December), so the Frames' numbers may stand this far into the row
+## (NUMBERS_ROOM). Every runnable chassis is held under it, drawn on the floor with its own kit either
+## side of the middle (Ryan, 11 December: "make sure you're using the tallest possible frame when
+## sizing").
 const MECH_TOP_CLEAR := 10.0
+## The room the Frames' result numbers take over the machines' row: two rows of plates (Ryan, 10
+## December: "the worst case scenario is 8 numbers of 2 digits. I think it's reasonable to do two rows
+## of 4, if we have the height") over the tallest gauges, the bottom row's lift under them
+## (ArrowLayer.plate_y). A Frame's numbers stand over its own gauges, so a shorter one's stand lower.
+const NUMBERS_ROOM := ArrowLayer.LABEL_LIFT + 2.0 * ArrowLayer.LABEL_H + ArrowLayer.PLATE_GAP - MECH_TOP_CLEAR
 ## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
 ## maybe use some of the space to create a bit of a gap between the new buttons and the die faces";
 ## 6 December, "We could also remove space between the dice and the commander buttons"), the
@@ -85,19 +92,18 @@ const POWERS_DICE_GAP := 24.0
 ## space between the bar and the frames is able to shrink if it has to"; the pads: "a tiny bit more
 ## padding to the top and bottom of the black bar ... Not at the expense of the below items"):
 ## the field from the front rank's foot to the glass, the glass's pad over the powers' row and under
-## the dice, and the floor from the glass to the machines' row, which keeps the floating eye's room
-## (EYE_UNDER_CONSOLE, the eye, EYE_OVER_MECHS, less MECH_TOP_CLEAR). The pads give way first, then the
-## floor, then the field (Claude's lean). A taller glass adds its share to the field and the floor
-## (ROOM_OVER_CONSOLE).
+## the dice, and the floor from the glass to the machines' row, which keeps the room of the Frames'
+## numbers (NUMBERS_ROOM) a plate's gap under the glass (NUMBERS_UNDER_CONSOLE). The pads give way
+## first, then the floor, then the field (Claude's lean). A taller glass adds its share to the field
+## and the floor (ROOM_OVER_CONSOLE).
 const FIELD_OVER_CONSOLE := [20.0, 12.0]
 const CONSOLE_PAD_TOP := [16.0, 8.0]
 const CONSOLE_PAD_FOOT := [18.0, 12.0]
-const EYE_UNDER_CONSOLE := 6.0
-const MECH_UNDER_CONSOLE := [84.0, EYE_UNDER_CONSOLE + EYE + EYE_OVER_MECHS - MECH_TOP_CLEAR]
-## With the controls at the bottom, the eye floats in the gap over the machines' row, this far under
-## the foes' intent plates (Ryan, 6 December: "The eye button and the intent chips will clash, eye needs
-## to move down").
-const EYE_UNDER_PLATES := 12.0
+const NUMBERS_UNDER_CONSOLE := ArrowLayer.PLATE_GAP
+const MECH_UNDER_CONSOLE := [84.0, NUMBERS_UNDER_CONSOLE + NUMBERS_ROOM]
+## With the controls at the bottom, the Frames' numbers stand in the gap over the machines' row, their
+## top row this far under the foes' intent plates, so the two kinds of plate read apart.
+const NUMBERS_UNDER_PLATES := 10.0
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
 const UNDO_AFTER := 0.8   # the undo opens this long after a spend's blow has landed: its views have settled
@@ -139,6 +145,7 @@ static var ALOFT_DEBUG := OS.get_environment("RIFTGATE_ALOFT_DEBUG") == "1"
 const FIELD_TURN := 15.0    # degrees a machine turns toward the middle, those left of it to the right and those right of it to the left
 var _cam := {}              # _field_camera
 const BOTTOM_BTN := Vector2(210, 60)
+const EYE_GAP := 8.0   # from UNDO to the intent eye at the bottom row's end (eye_rect)
 const MECH_POWERS_GAP := 20.0  # with the controls at the bottom, from the machines' row to the powers' row
 const MECH_POWERS_GAP_MIN := 10.0   # what it keeps on a glass short of room
 const PITCH := 172.0
@@ -289,6 +296,7 @@ var _details_label: Label
 var _details_entry: EntryReadout     # the die's hold: the entry showing, its effects listed (Ryan, 25 October)
 var _codex: CodexBox                 # the spec plate, shared with the battle screen
 var _mech_3d: Array[MechView3D] = [] # parallel to _mech_views; null where the mech is a sprite
+var _laid := false   # _refresh has laid the screen _build made: a machine framed after that re-lays what stands on it
 var _bg: HudBackdrop = null
 var _plaque: Plaque = null           # the other world's window: a foe's named move, announced
 var _plaque_debug_at := 0.0
@@ -556,6 +564,7 @@ static func _default_skirmish() -> Skirmish:
 # ---------------------------------------------------------------- build
 
 func _build() -> void:
+	_laid = false
 	for c in get_children():
 		if c != _menu:   # the menu outlives a rebuild it asked for (a colour change)
 			c.queue_free()
@@ -818,10 +827,14 @@ func _build() -> void:
 			view.sway_phase = i * 2.1
 			# Hug the model by its framed bounds, never the render read back. The view frames
 			# its camera on ready, so the bounds are taken then: connected before add_child,
-			# because when the screen is already in the tree ready fires inside it.
+			# because when the screen is already in the tree ready fires inside it. A screen set
+			# up out of the tree has laid its numbers before then, so they are laid again over
+			# the model.
 			view.ready.connect(func() -> void:
 				v.used_override = view.model_rect()
-				v.queue_redraw())
+				v.queue_redraw()
+				if _laid:
+					_refresh_arrows())
 			add_child(view)
 			_mech_3d[i] = view
 			v.sprite = view.texture
@@ -853,11 +866,12 @@ func _build() -> void:
 		_enforcers.queue_free()
 		_enforcers = null
 
-	# Bottom row: End turn bottom-left, Undo bottom-right, as the map's two are. There is no
-	# withdrawal (the long wall brief 3.5 and 7.5): a fight ends in the pack's fall or the
-	# machines' wreck, so no button pulls out of one, and Undo has its corner (Ryan, 9 November:
-	# "with withdraw gone from skirmish, there's a lot of free real estate down there. Undo at least
-	# should move there"), far from Reroll, whose draw it can never take back.
+	# Bottom row: End turn bottom-left, Undo bottom-right, as the map's two are, the intent eye past
+	# it at the row's end (eye_rect). There is no withdrawal (the long wall brief 3.5 and 7.5): a
+	# fight ends in the pack's fall or the machines' wreck, so no button pulls out of one, and Undo
+	# has its corner (Ryan, 9 November: "with withdraw gone from skirmish, there's a lot of free real
+	# estate down there. Undo at least should move there"), far from Reroll, whose draw it can never
+	# take back.
 	_end_btn = HudButton.new("END TURN", _on_end_turn)
 	_end_btn.sound = ""   # the lever is the sound
 	_end_btn.filled = true
@@ -870,7 +884,17 @@ func _build() -> void:
 	_undo_btn.font_size = 20
 	_undo_btn.badge_size = 20
 	_undo_btn.tooltip_text = "Take back the last spend, back to the last roll."
-	_place(_undo_btn, Vector2(W - 16.0 - BOTTOM_BTN.x, BOTTOM_Y), BOTTOM_BTN)
+	_place(_undo_btn, undo_rect().position, undo_rect().size)
+	# The intent eye (Ryan, 23 September: off the ground band): every foe's line drawn or not, the
+	# numbers standing on the machines either way.
+	_eye = HudButton.new("")
+	_eye.glyph = "eye"
+	_eye.slant_px = 0.0
+	_eye.toggle_mode = true
+	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
+	_eye.tooltip_text = "Show every intent arrow"
+	_eye.toggled.connect(_toggle_all_arrows)
+	_place(_eye, eye_rect().position, eye_rect().size)
 
 	# While the enemy's turn replays, nothing on the screen takes a tap.
 	_replay_shade = Control.new()
@@ -903,18 +927,6 @@ func _build() -> void:
 	_chips.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_chips.source = func() -> Array: return _view_foe.keys()
 	add_child(_chips)
-	# The intent eye (Ryan, 23 September: off the ground band), toggled often, so it stays within a
-	# thumb's reach of the foes it concerns, floating between the fields (eye_rect): over the intent
-	# lines that cross there and the foes' chips, and so over the aim the chips draw over, under the
-	# panels.
-	_eye = HudButton.new("")
-	_eye.glyph = "eye"
-	_eye.slant_px = 0.0
-	_eye.toggle_mode = true
-	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
-	_eye.tooltip_text = "Show every intent arrow"
-	_eye.toggled.connect(_toggle_all_arrows)
-	_place(_eye, eye_rect().position, eye_rect().size)
 
 	_details = HudPanel.new(14.0)
 	_details.fill_alpha = 1.0   # the powers' slots sit behind it; a readout of text reads over nothing
@@ -1022,12 +1034,12 @@ func _lay_rows(d: float = 0.0) -> void:
 ## room for three rows of chips under them (CHIP_ROOM) and the bottom row; with the controls at the bottom
 ## (Ryan, 29 October: "Skirmish Controls", "bottom" or "middle", Settings;
 ## RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it) the machines right under the foes in one
-## scene, the floating intent eye in the gap over them (EYE_UNDER_PLATES), then the powers' row and the
-## dice, the dice's foot 16 over the bottom row at the least.
+## scene, their numbers in the gap over them (NUMBERS_UNDER_PLATES, NUMBERS_ROOM), then the powers' row
+## and the dice, the dice's foot 16 over the bottom row at the least.
 func _below() -> Array:
 	var mechs := MECH_SIZE.y + CHIP_ROOM
 	if controls() == "bottom":
-		return [["MECH_Y", mechs, EYE_UNDER_PLATES + EYE + EYE_OVER_MECHS - MECH_TOP_CLEAR], ["ROW_Y", EYE, MECH_POWERS_GAP, MECH_POWERS_GAP_MIN, 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0, 6.0, 1]]
+		return [["MECH_Y", mechs, NUMBERS_UNDER_PLATES + NUMBERS_ROOM], ["ROW_Y", EYE, MECH_POWERS_GAP, MECH_POWERS_GAP_MIN, 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0, 6.0, 1]]
 	return [["GLASS_TOP", 0.0, FIELD_OVER_CONSOLE[0], FIELD_OVER_CONSOLE[1], 3], ["ROW_Y", EYE, CONSOLE_PAD_TOP[0], CONSOLE_PAD_TOP[1], 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP],
 		["GLASS_END", 0.0, CONSOLE_PAD_FOOT[0], CONSOLE_PAD_FOOT[1], 1], ["MECH_Y", mechs, MECH_UNDER_CONSOLE[0], MECH_UNDER_CONSOLE[1], 2], ["BOTTOM_Y", BOTTOM_BTN.y, 6.0]]
 
@@ -1070,15 +1082,17 @@ func power_slot_rect(k: int) -> Rect2:
 	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, EYE))
 
 
-## Where the intent eye floats: at the right between the fields, just over the tallest machine's gauges at the row's end
-## wherever the controls sit, so it keeps clear of the chips under the machines, and with the
-## controls at the bottom of two rows of the foes' chips under their front rank (Ryan, 4 December:
-## "we want the hover version for sure, not the inline eye", then "the only question is if the bottom
-## eye hover is going to get in the way of the chips - I think we can be safe either way by floating
-## it in the same-ish spot regardless of the rest of the controls. So in between the fields, I
-## guess").
+## UNDO in its corner, where it always began, its right end given to the intent eye (eye_rect), so
+## REBOOT stays centred between it and END TURN.
+func undo_rect() -> Rect2:
+	return Rect2(W - 16.0 - BOTTOM_BTN.x, BOTTOM_Y, BOTTOM_BTN.x - EYE_GAP - EYE, BOTTOM_BTN.y)
+
+
+## The intent eye ends the bottom row, square, EYE_GAP past UNDO at the row's margin, wherever the
+## controls sit (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row like you said"): the
+## Frames' numbers, shown all turn since 10 December, took the gap it floated in between the fields.
 func eye_rect() -> Rect2:
-	return Rect2(W - 12.0 - EYE, MECH_Y + MECH_TOP_CLEAR - EYE_OVER_MECHS - EYE, EYE, EYE)
+	return Rect2(W - 16.0 - EYE, BOTTOM_Y, EYE, EYE)
 
 
 ## The console's one pane of dark glass with the controls in the middle: from its pad over the powers'
@@ -1175,7 +1189,7 @@ func _half_wrap() -> float:
 ## The field (the const block above): the other world's backdrop over the whole of it, our floor
 ## laid over that below its seam (under the console's glass in the middle, at the machines'
 ## backs at the bottom), the rules at its edges and the squad's hexes marked, an empty spot's
-## dashed. A floating eye has a pane of the glass of its own, so it reads over the floor.
+## dashed.
 func _lay_ground(bg: HudBackdrop) -> void:
 	var bottom := controls() == "bottom"
 	var foes := _foes_ground()
@@ -1195,7 +1209,6 @@ func _lay_ground(bg: HudBackdrop) -> void:
 		# (Ryan, 4 December: "keep the mask in the gap between", then "that faint divider line between
 		# dice and buttons can go").
 		bg.glass.append(_console_glass())
-	bg.glass.append(eye_rect())   # the eye floats on a pane of its own
 	var r := 1.0 / sqrt(3.0)
 	var corners := [Vector2(0.0, r), Vector2(0.5, r * 0.5), Vector2(0.5, -r * 0.5), Vector2(0.0, -r), Vector2(-0.5, -r * 0.5), Vector2(-0.5, r * 0.5)]
 	bg.marks = []
@@ -1698,6 +1711,7 @@ func _refresh(save: bool = true) -> void:
 	_end_btn.set_pulse(assigning and not left)
 	_show_pop()
 	_refresh_arrows()
+	_laid = true
 	_refresh_prey()
 	if save and autosave.is_valid():
 		autosave.call()

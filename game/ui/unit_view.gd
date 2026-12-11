@@ -268,10 +268,13 @@ func _sprite_size() -> Vector2:
 
 
 ## The opaque part of the sprite, in sprite pixels: told by the caller, or read from the
-## image (pixel art only; a viewport texture would be read back from the GPU every frame).
+## image (pixel art only; a viewport texture would be read back from the GPU every frame, so
+## until its view frames its model and tells this one, it is the whole frame).
 func _used() -> Rect2:
 	if used_override.size.x > 0.0 and used_override.size.y > 0.0:
 		return Rect2(used_override.position / sprite_density, used_override.size / sprite_density)
+	if sprite is ViewportTexture:
+		return Rect2(Vector2.ZERO, sprite.get_size())
 	return Sprites.used_rect(sprite)
 
 

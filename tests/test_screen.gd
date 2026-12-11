@@ -2413,13 +2413,13 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_host() -> void:
 
 ## The powers' row (Ryan, 4 December: "I think reroll should go between the two powers, first of all,
 ## so it's fairly centered for both right and left thumbs"): a slot at each end, REROLL in the middle
-## POWER_GAP from each, all three level and as tall; the intent eye floating at the right between
-## the fields ("we want the hover version for sure, not the inline eye"; "floating it in the same-ish
-## spot regardless of the rest of the controls. So in between the fields, I guess"), just over the
-## machines' row, on a pane of glass of its own, over the intent lines and under the aim. LOG stands
-## in the header, left of MENU ("Log can go in the top bar"), and the controls' quick switch is gone
-## ("the control layout can be in settings").
-func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_floats_between_the_fields() -> void:
+## POWER_GAP from each, all three level and as tall. The intent eye ends the bottom row in both places
+## for the controls (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row like you said"),
+## square and as tall as the row, UNDO in its corner giving it its right end, so REBOOT stays centred
+## between END TURN and UNDO; on no pane of its own, and under the replay's shade as the row is. LOG
+## stands in the header, left of MENU ("Log can go in the top bar"), and the controls' quick switch is
+## gone ("the control layout can be in settings").
+func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_ends_the_bottom_row() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for controls in Settings.SKIRMISH_CONTROLS:
 		Settings.display["skirmish_controls"] = controls
@@ -2427,28 +2427,32 @@ func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_floats_betw
 		var left: Rect2 = s._power_views[0].get_rect()
 		var right: Rect2 = s._power_views[1].get_rect()
 		var reroll: Rect2 = s._reroll_btn.get_rect()
-		var eye_r: Rect2 = s._eye.get_rect()
 		for r in [left, right, reroll]:
 			assert_eq([r.position.y, r.size.y], [s.ROW_Y, SkirmishScreen.EYE], "%s: on the row, as tall as the eye is wide" % controls)
 		assert_eq([left.position.x, left.size.x, right.size.x, right.end.x], [12.0, SkirmishScreen.POWER_W, SkirmishScreen.POWER_W, s.W - 12.0], "%s: a slot at each end" % controls)
 		assert_eq([reroll.position.x - left.end.x, right.position.x - reroll.end.x], [SkirmishScreen.POWER_GAP, SkirmishScreen.POWER_GAP], "%s: REROLL between them" % controls)
 		assert_eq(reroll.get_center().x, s.W * 0.5, "%s: in the middle" % controls)
-		assert_eq(eye_r.end.x, s.W - 12.0, "%s: the eye at the right" % controls)
-		assert_eq(s._bg.glass.back(), eye_r, "%s: the eye on a pane of glass of its own" % controls)
-		assert_true(s._eye.get_index() > s._chips.get_index() and s._chips.get_index() > s._aim.get_index() and s._aim.get_index() > s._arrows.get_index(), "%s: over the intent lines and the foes' chips, which draw over the aim" % controls)
-		assert_eq(eye_r.end.y + SkirmishScreen.EYE_OVER_MECHS, s.MECH_Y + SkirmishScreen.MECH_TOP_CLEAR, "%s: just over the tallest machine's gauges" % controls)
-		var over: float = (s._bg.glass[0].end.y + SkirmishScreen.EYE_UNDER_CONSOLE) if controls == "middle" else (s.FRONT_Y + s.slot_size.y + SkirmishScreen.EYE_UNDER_PLATES)
-		assert_true(eye_r.position.y >= over - 0.01, "%s: under %s" % [controls, "the console" if controls == "middle" else "the foes' intent plates, clear of them"])
+		var eye_r: Rect2 = s._eye.get_rect()
+		var undo: Rect2 = s._undo_btn.get_rect()
+		var end_turn: Rect2 = s._end_btn.get_rect()
+		var reboot: Rect2 = s._reboot_btn.get_rect()
+		assert_eq(eye_r, Rect2(s.W - 16.0 - SkirmishScreen.EYE, s.BOTTOM_Y, SkirmishScreen.EYE, SkirmishScreen.EYE), "%s: the eye square at the bottom row's end, at its margin" % controls)
+		assert_eq([eye_r.position.y, eye_r.size.y], [end_turn.position.y, end_turn.size.y], "%s: as tall as the row and level with it" % controls)
+		assert_eq([undo.position.x, undo.position.y, undo.end.x + SkirmishScreen.EYE_GAP], [s.W - 16.0 - SkirmishScreen.BOTTOM_BTN.x, s.BOTTOM_Y, eye_r.position.x], "%s: UNDO in its corner, EYE_GAP short of the eye" % controls)
+		assert_eq([reboot.position.x - end_turn.end.x, undo.position.x - reboot.end.x], [SkirmishScreen.REBOOT_GAP, SkirmishScreen.REBOOT_GAP], "%s: REBOOT still centred between END TURN and UNDO" % controls)
+		assert_eq(reboot.get_center().x, s.W * 0.5, "%s: in the middle of the row" % controls)
+		assert_false(s._bg.glass.has(eye_r), "%s: on no pane of its own" % controls)
+		assert_true(s._eye.get_index() < s._replay_shade.get_index() and s._undo_btn.get_index() < s._replay_shade.get_index(), "%s: under the replay's shade with the rest of the row, so a tap while the foes act reaches none of it" % controls)
 		if controls == "middle":
 			var glass: Rect2 = s._bg.glass[0]
-			assert_eq(s._bg.glass.size(), 2, "%s: the console's pane and the eye's" % controls)
+			assert_eq(s._bg.glass.size(), 1, "%s: the console's pane alone" % controls)
 			assert_true(glass.encloses(left) and glass.encloses(right) and glass.encloses(reroll), "%s: the row on the console's glass" % controls)
 			assert_true(glass.end.y >= s.DIE_Y + SkirmishScreen.DIE_SIZE, "%s: one pane running on under the dice, no floor in the gap (\"keep the mask in the gap between\"; \"that faint divider line between dice and buttons can go\")" % controls)
 			assert_true(glass.end.y <= s.MECH_Y and s._foes_ground().end.y <= s.ROW_Y, "%s: between the foes' ground and the machines" % controls)
 			assert_true(glass.position.y >= s.FRONT_Y + s.slot_size.y + float(SkirmishScreen.FIELD_OVER_CONSOLE[1]) - 0.01, "%s: clear of the front rank (\"a minimum distance between the front rank and the commander buttons so they don't touch\")" % controls)
 			assert_true(left.position.y - glass.position.y >= float(SkirmishScreen.CONSOLE_PAD_TOP[1]) - 0.01 and glass.end.y - (s.DIE_Y + SkirmishScreen.DIE_SIZE) >= float(SkirmishScreen.CONSOLE_PAD_FOOT[1]) - 0.01, "%s: the glass padded over the row and under the dice" % controls)
 		else:
-			assert_eq(s._bg.glass.size(), 1, "%s: the eye's pane alone" % controls)
+			assert_true(s._bg.glass.is_empty(), "%s: no pane: the console stands under the field" % controls)
 		var log_r: Rect2 = s._log_btn.get_rect()
 		assert_true(log_r.end.y <= s.BACK_Y and log_r.end.x <= s.W - 96.0, "%s: LOG in the header, left of MENU" % controls)
 		assert_false("_switch" in s, "%s: no quick switch" % controls)

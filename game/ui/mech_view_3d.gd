@@ -263,11 +263,12 @@ static func parse_tag(node_name: String) -> Array:
 	return MechRig.parse_tag(node_name)
 
 
-## Which look the screens use: "clean" by default, RIFTGATE_MECH3D=pixel for the pixel look,
-## RIFTGATE_MECH3D=off for the 2D sprites.
+## Which look the screens use: "clean" by default, RIFTGATE_MECH3D=off for the 2D sprites. A
+## headless run (the tests) draws the placeholders unless RIFTGATE_MECH3D=clean asks for the models,
+## so a test can measure a machine as the floor draws it (test_skirmish_field's band over the row).
 static func look_setting() -> String:
 	var env := OS.get_environment("RIFTGATE_MECH3D")
-	if env == "off" or DisplayServer.get_name() == "headless":   # tests: no renderer, placeholders
+	if env == "off" or (env != "clean" and DisplayServer.get_name() == "headless"):
 		return ""
 	return "clean"
 

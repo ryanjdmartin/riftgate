@@ -75,8 +75,7 @@ func test_one_field_in_both_places_for_the_controls() -> void:
 		var field: Rect2 = s._bg.grounds[0][0]
 		assert_eq(field, s._bg.grounds[1][0], "both layers the same field")
 		assert_true(field.position.y <= s.BACK_Y and field.end.y >= s.MECH_Y + SkirmishScreen.MECH_FOOT, "from over the back rank to under the machines' feet")
-		assert_eq(s._bg.glass.has(s._console_glass()), controls == "middle", "glass under a console that floats on the floor, none under one below it")
-		assert_eq(s._bg.glass.back(), s._eye.get_rect(), "and the floating eye's own pane in both")
+		assert_eq(s._bg.glass, [s._console_glass()] if controls == "middle" else [], "glass under a console that floats on the floor, none under one below it, and no other pane")
 		s.free()
 	Settings.display["skirmish_controls"] = was
 
@@ -96,8 +95,8 @@ func test_the_menu_moves_the_controls_mid_fight() -> void:
 	s._menu.display_changed.emit("skirmish_controls", "bottom")
 	assert_true(s.MECH_Y < middle_y, "the machines step up under the foes")
 	assert_eq(s._mech_views.size(), 3, "the squad drawn again")
-	assert_eq(s._bg.glass, [s._eye.get_rect()], "the console off the floor, the eye on its own pane")
-	assert_true(s._eye.position.y >= s.FRONT_Y + s.slot_size.y and s._eye.get_rect().end.y <= s.MECH_Y, "floating between the foes and the machines")
+	assert_eq(s._bg.glass, [], "the console off the floor, no glass")
+	assert_eq(s._eye.get_rect(), s.eye_rect(), "the eye still at the bottom row's end")
 	s.free()
 	Settings.display["skirmish_controls"] = was
 
@@ -146,6 +145,11 @@ func test_the_rows_fit_every_glass() -> void:
 					assert_true(top >= y + keep - 0.01, "%s under what stands over it, its gap kept (%s)" % [b[0], at])
 					y = top + float(b[1])
 				assert_true(y <= h - SkirmishScreen.BELOW_FOOT + 0.01, "the bottom row on the glass (%s)" % at)
+				# The Frames' numbers, two rows over the tallest gauges the band lets a machine reach,
+				# clear of the console or of the foes' plates over them.
+				var numbers := ArrowLayer.plate_y(s.MECH_Y + SkirmishScreen.MECH_TOP_CLEAR, 1) - ArrowLayer.LABEL_H * 0.5
+				var over := (s.GLASS_END + SkirmishScreen.NUMBERS_UNDER_CONSOLE) if controls == "middle" else (s.FRONT_Y + s.slot_size.y + SkirmishScreen.NUMBERS_UNDER_PLATES)
+				assert_true(numbers >= over - 0.01, "two rows of the Frames' numbers clear of %s (%s)" % ["the console" if controls == "middle" else "the foes' plates", at])
 				var draw_h := s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
 				var k: float = draw_h * float(d) / SkirmishScreen.FOE_FRAME.y
 				assert_true(k >= 0.99 and absf(k - roundf(k)) < 0.01, "a sprite pixel on whole device pixels (%s: %.2f)" % [at, k])
@@ -302,10 +306,9 @@ func test_the_breathe_keeps_the_feet_planted() -> void:
 
 ## Room for three rows of chips under the machines, clear of the controls in both layouts (Ryan, 2
 ## November: "there needs to be space for 2-3 rows of chips under the player units specifically
-## without bumping into the UI"), and the rows wrap at a unit's width. The intent eye floats over the
-## machines' row in both, so it covers none of them (Ryan, 4 December: "the only question is if the
-## bottom eye hover is going to get in the way of the chips - I think we can be safe either way by
-## floating it in the same-ish spot regardless of the rest of the controls").
+## without bumping into the UI"), and the rows wrap at a unit's width. The intent eye ends the bottom
+## row in both, under them (Ryan, 11 December: "we'll put it in the bottom row like you said"), so it
+## covers none of them.
 func test_three_rows_of_chips_fit_under_the_machines() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for mode in ["middle", "bottom"]:
@@ -323,9 +326,66 @@ func test_three_rows_of_chips_fit_under_the_machines() -> void:
 			var first: float = v.position.y + v.size.y - UnitView.STATUS_H
 			var third_end := first + 3.0 * UnitView.CHIP_H + 2.0 * UnitView.ROW_GAP
 			assert_true(third_end <= below, "%s: the third row ends at %.0f, clear of the controls at %.0f" % [mode, third_end, below])
-		assert_true(s._eye.get_rect().end.y <= s.MECH_Y, "%s: the eye over the machines' row, clear of every chip" % mode)
+		assert_true(s._eye.position.y >= below, "%s: the eye in the bottom row, under every chip" % mode)
 		s.free()
 	Settings.display["skirmish_controls"] = was
 	var rows := UnitView.chip_rows([56.0, 56.0, 56.0, 56.0, 56.0], 176.0)
 	assert_eq(rows, [[0, 1], [2, 3], [4]], "chips wrap two to a machine's row, in order")
 	assert_eq(UnitView.chip_rows([200.0, 40.0], 150.0), [[0], [1]], "a chip wider than the row stands alone")
+
+
+## No machine reaches into the band over its row (MECH_TOP_CLEAR), so the Frames' numbers have the room
+## the layout keeps them (NUMBERS_ROOM), sized against the tallest Frame (Ryan, 11 December: "make sure
+## you're using the tallest possible frame when sizing, which I think might be the nemesis currently"):
+## every runnable chassis with its own kit, drawn through the floor's camera on each side of the middle
+## (a machine turns toward it, which moves its top), in both places for the controls. Live: a view frames
+## its model as it enters the tree, after a screen set up out of it has laid its numbers, so they are laid
+## again over the model.
+func live_test_no_machine_reaches_the_band_over_its_row() -> void:
+	var was: Variant = Settings.display.get("skirmish_controls", "middle")
+	var look_was := OS.get_environment("RIFTGATE_MECH3D")
+	OS.set_environment("RIFTGATE_MECH3D", "clean")   # the models, headless as the tests are
+	var db := ContentDB.load_default()
+	var ids: Array = db.chassis.keys().filter(func(id: Variant) -> bool: return db.chassis_runnable(str(id)))
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	for controls in Settings.SKIRMISH_CONTROLS:
+		Settings.display["skirmish_controls"] = controls
+		var sides := {}
+		for k in range(0, ids.size(), 2):
+			var sk := Skirmish.new(1)
+			for j in range(SkirmishScreen.SLOTS):   # a full squad, so each chassis stands once on each side
+				sk.add_mech(db.make_mech(str(ids[(k + j) % ids.size()])))
+			sk.add_foes([Foe.make("dummy", 900, 5)])
+			sk.begin()
+			sk.start_round()
+			var s := SkirmishScreen.new()
+			s.setup(sk)
+			vp.add_child(s)
+			# Set up out of the tree, as the game sets a fight up, the screen laid its numbers before
+			# its machines framed their models: laid again since, they stand over the drawn gauges.
+			assert_false(s._arrows.plates.is_empty(), "%s: the foe's number on the machine it strikes" % controls)
+			for p in s._arrows.plates:
+				var at: Vector2 = p[0]
+				var under: UnitView = null
+				for mv in s._mech_views:
+					if under == null or absf(mv.get_rect().get_center().x - at.x) < absf(under.get_rect().get_center().x - at.x):
+						under = mv
+				assert_true(absf(at.y - ArrowLayer.plate_y(s.MECH_Y + under._bars_top(), 0)) < 0.5, "%s: its number over the drawn gauges, at %.1f" % [controls, at.y])
+			for i in range(s._mech_views.size()):
+				var v: UnitView = s._mech_views[i]
+				var who := "%s %s of the middle" % [sk.mechs[i].unit.chassis_id, "left" if s._mech_turn(i) < 0.0 else "right"]
+				assert_true(v.used_override.size.y > 0.0, "%s: the %s drawn as a model" % [controls, who])
+				if v.used_override.size.y <= 0.0:
+					continue
+				sides[who] = true
+				assert_true(v._bars_top() >= SkirmishScreen.MECH_TOP_CLEAR, "%s: the %s's gauges %.2f under the row's top, in the band" % [controls, who, v._bars_top()])
+			vp.remove_child(s)
+			s.free()
+		assert_eq(sides.size(), ids.size() * 2, "%s: every chassis drawn on each side" % controls)
+	vp.free()
+	OS.set_environment("RIFTGATE_MECH3D", look_was)
+	if look_was.is_empty():
+		OS.unset_environment("RIFTGATE_MECH3D")
+	Settings.display["skirmish_controls"] = was

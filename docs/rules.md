@@ -252,9 +252,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    so it is taken back like a spend, and so does a roll that can land only one way (an Instant
    roll among one entry, a raging Nemesis's fists; a Rapid reroll with one other entry to go to). The trail shows a bar at every roll, every line of it at
    full strength, and UNDO's badge says how many spends it reaches; UNDO opens once a spend's
-   last blow has played. END TURN sits bottom-left and UNDO bottom-right, and UNDO reads on or
-   off by its edge, a heavy solid one or a faint dashed one. END TURN pulses once no
-   die has anywhere to be spent, rerolls aside. A machine that has spent nothing this turn may
+   last blow has played. END TURN sits bottom-left and UNDO bottom-right, the intent eye past it
+   at the row's end, and UNDO reads on or off by its edge, a heavy solid one or a faint dashed one.
+   END TURN pulses once no die has anywhere to be spent, rerolls aside. A machine that has spent nothing this turn may
    give the turn to a reboot, its die dragged onto REBOOT between the two (The reboot, below).
 4. END TURN, the machines' turn's end: a machine's Ablate takes a point a stack, its shield
    first and then its hull past armour, and loses a stack; its Regenerating then pays a point

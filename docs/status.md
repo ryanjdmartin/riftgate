@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1825 tests, 438,493 checks, green on 4.8-beta4 (10 December, every result on its Frame
-  all turn, two rows of four at most). Read the checks' count, never
+- Tests: 1826 tests, 438,825 checks, green on 4.8-beta4 (11 December, the intent eye at the bottom
+  row's end, every runnable chassis held under the numbers' band). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -142,18 +142,19 @@ play line in the to-do's Ryan list.
   and on a short glass the gaps round the console give way first, then a foe's second row of chips
   and its plate's size; a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
   2560), a size down there on his word (7 December). The console's glass is padded and stands clear
-  of the front rank, the floor under it keeps the eye's room, and the Ammit was brought down to the
-  Nemesis's height so the eye may float into the band no machine reaches (6 December, his notes on
-  the merge's layout). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
+  of the front rank, and the floor under it, like Bottom's gap over the machines, keeps the room of
+  two rows of the Frames' numbers over the tallest Frame, the Nemesis since the Ammit was brought
+  down to it (6 December, his notes on the merge's layout; 11 December, his "make sure you're using
+  the tallest possible frame when sizing": a live test holds every runnable chassis under the band). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
   (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
   stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
   that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
   other tap lands at once). The
   console is one pane of dark glass: the two power slots at the row's ends with Reroll between,
   each aimed by a drag as a die is, Recalibrate by a tap, LOG beside MENU in the header with the
-  round and the fight's clock, and the intent eye floating between the fields (3 and 4 December,
-  first cuts for his eye: the bible's controls and powers' rows, the to-do's line on playing
-  them). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
+  round and the fight's clock (3 and 4 December, first cuts for his eye: the bible's controls and
+  powers' rows, the to-do's line on playing them), and the intent eye at the bottom row's end, past
+  a narrowed UNDO (11 December, his "we'll put it in the bottom row like you said"). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
   crossed-swords badge (`Hud.engage_badge`); a pack's threat is bare chevrons pointing down over
   its picture's top right, one a machine it is intended for (an elite's one larger, a gem in its
   notch, the chevrons centred on that corner at every zoom), and the warning sits on the picture
@@ -189,8 +190,8 @@ play line in the to-do's Ryan list.
   it, its hits past one a strikes mark after it, and what its blows take off a Frame's shield and
   hull stands on a plate over that Frame's gauges all the player's turn, at its line's end, line
   drawn or not, left to right as the Sprites stand, a row of up to four and past four a row a rank
-  (his "two rows of 4"; where the eye goes, now that a fourth Frame's numbers run under it, is his
-  question in the bible's section 12); the die reads its strike's blow with the mark, and held over a Sprite what
+  (his "two rows of 4"), laid again once the machines frame their models (a fight set up out of
+  the tree had laid them over the whole frame); the die reads its strike's blow with the mark, and held over a Sprite what
   the spend takes off it (Shocked and Barrier in), the mark dropped; the readouts read per hit,
   {blow} ({base} + {modifiers}); every change a held die makes to a plate pulses, and a line whose
   number it changes shows unasked, pulsing; the target closes the Sprite's readout; the hangar's
