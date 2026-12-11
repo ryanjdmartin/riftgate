@@ -55,8 +55,10 @@ GUNS = [
     ("Mortar 3, Indirect", 3, 1, 0, 0, True, 5),
     ("split 2 twice", 2, 2, 0, 0, False, 5),
     ("2, Spread 1", 2, 1, 1, 0, False, 4),
+    ("1, Spread 1", 1, 1, 1, 0, False, 3),
+    ("2, Spread 1, Indirect", 2, 1, 1, 0, True, 5),
     ("3, Spread 1", 3, 1, 1, 0, False, 5),
-    ("2, Penetrate 2", 2, 1, 0, 2, False, 5),
+    ("2, Penetrate 2", 2, 1, 0, 2, False, 4),
     ("3, Penetrate 2", 3, 1, 0, 2, False, 5),
 ]
 VANILLA = GUNS[0]
