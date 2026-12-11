@@ -50,6 +50,7 @@ FORMATIONS = [
 # today or proposed at (the column the tables mark).
 GUNS = [
     ("vanilla 3", 3, 1, 0, 0, False, 4),
+    ("cool 2", 2, 1, 0, 0, False, 3),
     ("Carbine 4", 4, 1, 0, 0, False, 5),
     ("Mortar 3, Indirect", 3, 1, 0, 0, True, 5),
     ("split 2 twice", 2, 2, 0, 0, False, 5),
