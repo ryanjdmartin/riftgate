@@ -55,11 +55,37 @@ two each.
 
 ## Open
 
-1. Names and makers for the two new pieces, and whether the Enfilade Beam and the Airburst
-   Shell keep theirs as basics. His.
-2. The stock dice of tier one, each dealt from this list: a table in chat.
-3. The finds the list overlaps, for the tier-one bench (`docs/briefs/foes_line.md`, section 6):
+1. The makers (his, 11 December: "We don't want 70% of the basics to be W&A"; "We can tweak
+   names if needed"). Today four of the seven named are Wainwright & Sutler's. Claude's lean,
+   three, two, two and two: W&S the Ankle Mortar, the Airburst Shell and the Twin Autoguns;
+   Minerva the Rivet Gun and the Lure piece; Kestrel the Laser Carbine and the set-up gun;
+   Aphelion the Halo Projector and the Enfilade Beam.
+2. The two names, his. The Enfilade Beam and the Airburst Shell keep theirs; the set-up gun is
+   "some kind of scattergun or shotgun, but future-tech", the Lure piece "some kind of targeting
+   beam".
+3. The stock dice of tier one, dealt whole from this list and never adapted from what stood
+   (his: "that was always just kind of thrown together without much thought"). Claude's draft,
+   in chat on 11 December, for his turn:
+
+   | Chassis | Stock | What it leans on |
+   |---|---|---|
+   | Badger | set-up gun, Enfilade Beam, Lure piece | an Ore a Sprite damaged; armour under a Lure |
+   | Baboon | Laser Carbine, Enfilade Beam, Airburst Shell, Halo Projector | support from the back, a Barrier to give |
+   | Wild Boar | Rivet Gun, Laser Carbine, set-up gun, Enfilade Beam, Lure piece | every gun Direct under Juggernaut, the Lure's Armoured holding it |
+   | Echidna | Twin Autoguns, set-up gun, Airburst Shell, Lure piece | a Sonic Needle a hit, wide and deep; a front Lure beside its Tether |
+   | White Rhino | Rivet Gun, Ankle Mortar, Lure piece | a weapon to set its Drone at either rank |
+   | Prairie Dog | Twin Autoguns, set-up gun, Halo Projector | Brittle a blow, after its Flakshot |
+   | Macaque | Laser Carbine, Enfilade Beam, Twin Autoguns, Rivet Gun | four weapons, each turning its offhand |
+   | Cassowary | Rivet Gun, Twin Autoguns, Ankle Mortar, Halo Projector, Laser Carbine | the Carbine last, where the doubled hit lands |
+   | Cottonmouth | Ankle Mortar, Rivet Gun, Twin Autoguns, Halo Projector | its drum makes every gun one shot, so basics alone show little |
+   | Skua | Twin Autoguns, Enfilade Beam, Rivet Gun | a weapon a round, cool enough to keep its shield up |
+   | Storm Petrel | Laser Carbine, Airburst Shell, Enfilade Beam, Rivet Gun | hot guns as fuel, 5, 5, 4 and 4 |
+   | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Shell. Bravo: Lure piece twice, Halo Projector twice | offence against defence, two Direct and two Indirect |
+
+4. The finds the list overlaps, for the tier-one bench (`docs/briefs/foes_line.md`, section 6):
    the Howitzer beside the Airburst, the Slugthrower's bench trade now the Autoguns', the
    Proximity Klaxon beside the Lure piece, the Decoherence Veil and the Blast Door as they were.
-4. A read over content before any number is trusted: the list laid over tier one's second
+5. What a split and a Debuff do through the Cottonmouth's drum (the Lure piece would leave it
+   Indirect with an area).
+6. A read over content before any number is trusted: the list laid over tier one's second
    battle (`sim/refit.gd`'s spec), then his play.
