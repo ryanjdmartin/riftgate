@@ -493,7 +493,7 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # Quick campaign poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
 # Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run): draft,
-# picked, map, chosen, report, offer, hangar, upgrade, pass, late (a city fallen, a final set), over.
+# picked, map, chosen, battle, report, offer, hangar, upgrade, pass, late (a city fallen, a final set), over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
 # mid-flight; RIFTGATE_SHOT_H=<design height> renders a taller glass (a 1080x2424 phone is 1616)
 # and RIFTGATE_SHOT_SCALE=1.5 at its pixel density (the PNG comes out 1080 wide);

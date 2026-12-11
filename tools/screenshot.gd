@@ -864,7 +864,7 @@ func _apply_battle_pose() -> void:
 ## the stores at its foot), chooser (a hardpoint's pieces), fight (the first fight open), track
 ## (between fights, one won), rewards (the boss down, a card chosen), over.
 ## The campaign's poses (RIFTGATE_SEED picks the run): draft, picked, map (the first battle's
-## choice), chosen (a front chosen), report and offer (the first battle won), hangar (after it, a
+## choice), chosen (a front chosen), battle (its battle opened), report and offer (the first battle won), hangar (after it, a
 ## piece in the stores and a machine in the shop), upgrade (a branch's picks), late (some turns on:
 ## a city fallen, a final set, a front chosen), pass (the question) and over.
 func _apply_campaign_pose() -> void:
@@ -881,6 +881,9 @@ func _apply_campaign_pose() -> void:
 		return
 	s._choose_front(str(r.fronts()[0]))
 	if _pose == "chosen":
+		return
+	if _pose == "battle":
+		s._deploy()   # the battle screen, hosted over the run's
 		return
 	# The first battle won, as a battle ends it, with a cache claimed and a machine wrecked.
 	var b := r.start_battle(s._front, s._squad)
