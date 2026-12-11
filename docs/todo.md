@@ -11,6 +11,7 @@ two files. `README.md`'s Running section says how each switch and pose is run.
 
 Calls and marks:
 
+- [ ] Play the campaign's first cut (the harness's Campaign; `RIFTGATE_SEED` and the screenshot tool's campaign poses show each view) and mark what its build found (the bible's section 12, The campaign and the economy): the finale's clock, the first battle's card, the hangar with nothing to build, the rewards nothing collects, where the powers are picked, the finale's field, the cities' names
 - [ ] Mark the rules sweep (20 November; `docs/rules_sweep_proposal.md`, on its page, the status's Pages): sixty-five limits on design space in the rules, the bible, the briefs and the validator, each with the words it stands on and Claude's suggestion, each Cut, Lean or Keep; nothing is cut until you mark it
 - [ ] Play the Macaque again and clean up its chips and text (30 November, your "The Macaque needs a bit of a cleanup on its plethora of chips and text but i need to play it again to fix it"): its seven forms (the Offhand keyword gone since 2 December, the one you found redundant: your passive text names the armaments, a tap on each name opens its line, and the weapons still show the form riding them; the form rides weapons alone, your call that day), the Aile buffs (Aile Assault and Aile Boost one rule under two names, Aile Blitz the same with Ignores Armour), Buckler Up and Parry; all out of the keywords list since that day, their tips kept
 - [ ] Mark the tier-one bench (`docs/briefs/foes_line.md`, section 6, a grid of 23 November priced from the vanilla you settled; on the tide and bench marks page, the status's Pages): the fourteen finds against the ladder your basics set, and each on the bench as the vanilla with one thing traded. Four stay as built, the Slugthrower and the Plasma Arquebus are the Carbine twice more, the Howitzer and the Maxigun are five points of heat under. Your marks send the survivors to the hangar's Components tab as placeholders (19 November: "Placeholder pieces can go in the Hangar Bench for my review?"), then to content with working names
@@ -176,9 +177,7 @@ pieces, so each stands on the footing in the first line.
 
 ## Map and screens
 
-- [ ] A prototype hangar in the game, no economy: paints on every machine and a refit's look before a battle (`Unit.paint`, `RIFTGATE_PAINT`)
-- [ ] The mission map (the capital centred, four cities, each front a card of words: domain, guest, ground, tier, its boss, how long its gate holds; the capital's gate the one bar; the party card, `Campaign.party`) and the hangar (the shop, the roster, the host maker's offer)
-- [ ] The draft screen: the tender, take three (`Campaign.tender`, `Campaign.new(seed, team)`)
+- [ ] The campaign's screens past their first cut (11 December: the draft, the mission map, the hangar, a battle's report, the first battle's offer, the run's end; `game/campaign/`, the harness's Campaign): a front's ground as a picture of its map (the rift holds its seed), the hangar's paints and a refit's look (`Unit.paint`, `RIFTGATE_PAINT`), the shop, the host maker's offer and a token unpacked as the run comes to run them, the machines as models, and its words into templates once the flow settles
 - [ ] Corruption in a pack's wake, once decided
 - [ ] A model viewer from the codex: a tap on its turning model opens it large, turned and zoomed by the finger (Ryan, 5 December)
 

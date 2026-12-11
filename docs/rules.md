@@ -2466,7 +2466,9 @@ a stat.
 
 ## The campaign
 
-Headless only (`sim/campaign.gd`); no screen drives a run yet.
+`sim/campaign.gd` runs it; its screens are a first cut (`game/campaign/`, the harness's
+Campaign): the draft, the mission map, the hangar, a battle's report and the run's end, showing
+these rules as they run and nothing the run does not run yet.
 
 - **Cities**: the capital (the Council and the Arsenal) and four around it, one for each city
   maker. A city's gate is 200, the capital's 300. The capital's gate is the run's life: the
@@ -2492,6 +2494,11 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   unasked, the machine left on the tender (and with nothing left there, content's first
   tier-one machine the roster lacks). Either way it arrives ready, in its stock. Every battle
   after is fought with four.
+- **A front's card** names what the battle brings before it is chosen: its city, the rift's
+  tier, its ground (the map's shape), its lead domain and guest, its boss, the city's gate and
+  the turns it holds if left alone, and, a front chosen, what this turn's end takes from each of
+  the others. So a rift deals its battle's seed and its boss as it opens, never as the battle
+  starts. The capital's card names the party's line. The Convergence itself is not shown.
 - **A turn** is one battle at a front, with one to four ready machines, or a pass; no turn is
   passed before the run's first battle, and once the
   finale is due no turn is passed (the Council demands the capital fought now), so the
@@ -2513,7 +2520,8 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   integrity and 5 more a point of Convergence (placeholders), the strike falling off the gauge;
   the city falls at zero or holds wounded, keeping the salvage; no Favour.
 - **After a battle**: hull mends free; a wreck sits out the next turn unless rushed (100 Favour). Fitting and
-  stripping are instant; the capital's gate repairs at 5 salvage a point.
+  stripping are instant, a hardpoint taking a piece from the stores and what it held going back
+  to them; the capital's gate repairs at 5 salvage a point.
 - **Turn end**: each unfought open rift bleeds its city 50 (falling it at zero); each fallen
   city drains the capital 25; the Convergence rises 1; rifts open at standing cities that are
   not quiet, up to 2 + tier (tier = the Convergence ÷ 4, rounded down, so two rifts at first,
@@ -2528,8 +2536,9 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
 - **The party**: dealt as the run starts, one hero to each domain from its bench, the front
   jobs and the back as even as the benches allow (two and two), by the seed; no job changes
   after.
-- **A rift's boss**: each battle brings one of its domain's bosses that its battles have not
-  ended on this run, drawn by the seed; once every one has been, any of them. A domain's bosses
+- **A rift's boss**: each rift draws, as it opens, one of its domain's bosses that its battles
+  have not ended on this run and no other open rift of the domain shows, by the seed; once every
+  one is ended or shown, any of them. A final's rift shows the domain's dealt hero in its place. A domain's bosses
   are three of the slate's own; the massive foes that stood in for them stand in its ranks, each
   with a line of recolours at tiers two and three (its third move back as their twist), the
   Marsh with a massive line of its own (the Barrow Giant's), and the Bone Wyvern among the
@@ -2555,9 +2564,10 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
 - **Between runs**: a finished run adds its blueprints to the pool and its chassis and beaten
   domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
   far).
-- Not built: building from blueprints, the offers after the first battle's, procurement, loot
-  on the map, modules in the run, Sponsorship, livery, the mission map, draft and hangar
-  screens.
+- **The commander's powers** a run brings are set as it is made (the harness's Team page, as a
+  battle's are) and ride every fight of every battle; where a run picks them is open.
+- Not built: building from blueprints, the offers after the first battle's, a token unpacked,
+  procurement, modules in the run, Sponsorship, livery; the screens show none of them.
 
 ## The quick campaign
 

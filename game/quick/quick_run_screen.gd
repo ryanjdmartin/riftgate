@@ -13,7 +13,7 @@ signal quit_requested   # QUIT from a fight's menu: the same
 
 const SKIRMISH_SCENE := preload("res://game/skirmish/skirmish_screen.tscn")
 const ROW := FaceListView.ROW
-const SIDE_BTN := Vector2(112, 46)   # the hangar's FIT and SWAP beside a row: a thumb's target
+const SIDE_BTN := RunCards.SIDE_BTN
 
 var run: QuickRun = null
 var autosave_enabled := false   # the harness turns it on; tests and standalone runs never write
@@ -178,11 +178,11 @@ func _save() -> void:
 func _draft() -> void:
 	_title.text = "QUICK CAMPAIGN"
 	_sub.text = "PICK THREE TIER-ONE MACHINES  %d/%d" % [_picked.size(), QuickRun.START_MACHINES]
-	_content.add_child(_hint("%d battles, a tier every %d, then the finale. A battle is its fights back to back, then its boss; nothing mends until the boss falls. Then the loot, the boss's token and a maker's offer, and the hangar refits between battles. A fourth machine comes from an offer." % [QuickRun.BATTLES, QuickRun.TIER_EVERY]))
+	_content.add_child(RunCards.hint("%d battles, a tier every %d, then the finale. A battle is its fights back to back, then its boss; nothing mends until the boss falls. Then the loot, the boss's token and a maker's offer, and the hangar refits between battles. A fourth machine comes from an offer." % [QuickRun.BATTLES, QuickRun.TIER_EVERY]))
 	for id in QuickRun.draft_choices(_db):
 		var picked := _picked.has(id)
 		var u := _db.make_mech(str(id))
-		var card := _machine_panel(u, picked)
+		var card := RunCards.machine_panel(_db, u, picked)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		var pick := HudButton.new("PICKED" if picked else "PICK", _toggle_pick.bind(str(id)))
@@ -191,7 +191,7 @@ func _draft() -> void:
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.set_enabled(picked or _picked.size() < QuickRun.START_MACHINES)
 		row.add_child(pick)
-		row.add_child(_codex_button(u))
+		row.add_child(RunCards.codex_button(_db, _codex, u))
 		card.get_child(0).add_child(row)
 		_content.add_child(card)
 	_primary.text = "START"
@@ -214,13 +214,13 @@ func _toggle_pick(id: String) -> void:
 func _hangar() -> void:
 	_title.text = "THE FINALE" if run.is_finale() else "BATTLE %d OF %d" % [run.battle, QuickRun.BATTLES]
 	_sub.text = _battle_line() + "  ·  HANGAR"
-	_content.add_child(_section("THE BATTLE AHEAD"))
+	_content.add_child(RunCards.section("THE BATTLE AHEAD"))
 	_content.add_child(_track(-1))
-	_content.add_child(_section("THE SQUAD  %d/%d" % [run.squad.size(), QuickRun.SQUAD]))
-	_content.add_child(_hint("Tap SWAP beside an entry to fit a piece from the stores (the basics are free), or a module. The squad is up to four, in the order they deploy."))
+	_content.add_child(RunCards.section("THE SQUAD  %d/%d" % [run.squad.size(), QuickRun.SQUAD]))
+	_content.add_child(RunCards.hint("Tap SWAP beside an entry to fit a piece from the stores (the basics are free), or a module. The squad is up to four, in the order they deploy."))
 	for m in run.roster:
 		_content.add_child(_hangar_card(m))
-	_content.add_child(_section("THE STORES"))
+	_content.add_child(RunCards.section("THE STORES"))
 	_content.add_child(_stores())
 	_primary.text = "THE FINALE" if run.is_finale() else "INTO BATTLE %d" % run.battle
 	_primary.set_enabled(not run.squad.is_empty())
@@ -255,15 +255,15 @@ func _hangar_card(m: QuickRun.Machine) -> HudPanel:
 	toggle.custom_minimum_size = Vector2(150, 48)
 	toggle.set_enabled((in_squad and run.squad.size() > 1) or (not in_squad and run.squad.size() < QuickRun.SQUAD))
 	head.add_child(toggle)
-	head.add_child(_codex_button(u))
-	box.add_child(Hud.label(_plate(m.chassis), 14, Palette.MUTED, Hud.mono()))
+	head.add_child(RunCards.codex_button(_db, _codex, u))
+	box.add_child(Hud.label(RunCards.plate(_db, m.chassis), 14, Palette.MUTED, Hud.mono()))
 	# The die, an entry a row; a hardpoint row carries FIT or SWAP.
 	var fixed_n: int = _db.chassis[m.chassis].get("fixed", []).size()
 	var faces: Array = u.die.faces
 	var rows := HBoxContainer.new()
 	rows.add_theme_constant_override("separation", 8)
 	box.add_child(rows)
-	var list := _face_list(faces, _labels(faces))
+	var list := RunCards.face_list(faces, RunCards.labels(_db, faces))
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_child(list)
 	var side := VBoxContainer.new()
@@ -324,15 +324,15 @@ func _stores() -> Control:
 	var ids: Array = run.components.keys()
 	ids.sort_custom(func(a, b) -> bool: return _db.component_tier(a) > _db.component_tier(b) or (_db.component_tier(a) == _db.component_tier(b) and _db.component_name(a) < _db.component_name(b)))
 	if ids.is_empty() and run.modules.is_empty():
-		box.add_child(_hint("Nothing yet: the loot, the token and the offer come when a boss falls. The eight basics are always free."))
+		box.add_child(RunCards.hint("Nothing yet: the loot, the token and the offer come when a boss falls. The eight basics are always free."))
 		return box
 	var faces: Array = []
 	var labels: Array = []
 	for cid in ids:
-		faces.append(_face_of(str(cid)))
+		faces.append(RunCards.face_of(_db, str(cid)))
 		labels.append("%s  ·  T%d  ·  ×%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid)), int(run.components[cid])])
 	if not faces.is_empty():
-		box.add_child(_face_list(faces, labels, false))
+		box.add_child(RunCards.face_list(faces, labels, false))
 	for mid in run.modules.keys():
 		var l := Hud.label("%s  ·  T%d  ·  ×%d  —  %s" % [_db.module_name(str(mid)).to_upper(), int(_db.modules[mid].get("tier", 0)), int(run.modules[mid]), _db.module_description(str(mid))], 17, Palette.INK)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -352,9 +352,9 @@ func _open_hardpoint(uid: int, slot: int, entry: int) -> void:
 	var ids: Array = run.components.keys()
 	ids.sort_custom(func(a, b) -> bool: return _db.component_tier(a) > _db.component_tier(b) or (_db.component_tier(a) == _db.component_tier(b) and _db.component_name(a) < _db.component_name(b)))
 	for cid in ids:
-		options.append(["%s  ·  T%d  ·  ×%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid)), int(run.components[cid])], _face_of(str(cid)), str(cid)])
+		options.append(["%s  ·  T%d  ·  ×%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid)), int(run.components[cid])], RunCards.face_of(_db, str(cid)), str(cid)])
 	for cid in _db.starting_blueprints():
-		options.append(["%s  ·  BASIC  ·  FREE" % _db.component_name(str(cid)).to_upper(), _face_of(str(cid)), str(cid)])
+		options.append(["%s  ·  BASIC  ·  FREE" % _db.component_name(str(cid)).to_upper(), RunCards.face_of(_db, str(cid)), str(cid)])
 	_show_chooser("%s  ·  ENTRY %s" % [str(_db.chassis[m.chassis].get("name", m.chassis)).to_upper(), Hud.roman(entry + 1)], options,
 		func(id: String) -> void: _fit(uid, slot, id))
 
@@ -375,13 +375,13 @@ func _open_module(uid: int, slot: int) -> void:
 	for mid in run.modules.keys():
 		options.append(["%s  ·  T%d  ·  ×%d  —  %s" % [_db.module_name(str(mid)).to_upper(), int(_db.modules[mid].get("tier", 0)), int(run.modules[mid]), _db.module_description(str(mid))], null, str(mid)])
 	if options.is_empty():
-		options.append(["NO MODULE IN THE STORES", null, "\u0001"])
+		options.append(["NO MODULE IN THE STORES", null, RunCards.NO_PICK])
 	_show_chooser("%s  ·  MODULE %s" % [str(_db.chassis[m.chassis].get("name", m.chassis)).to_upper(), Hud.roman(slot + 1)], options,
 		func(id: String) -> void: _fit_module(uid, slot, id))
 
 
 func _fit_module(uid: int, slot: int, module_id: String) -> void:
-	if module_id != "\u0001" and run.fit_module(uid, slot, module_id):
+	if module_id != RunCards.NO_PICK and run.fit_module(uid, slot, module_id):
 		_save()
 	var keep := _scroll.scroll_vertical
 	_refresh()
@@ -390,57 +390,7 @@ func _fit_module(uid: int, slot: int, module_id: String) -> void:
 
 func _show_chooser(title: String, options: Array, on_pick: Callable) -> void:
 	_close_chooser()
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.85)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(shade)
-	_chooser = shade
-	var ins := Hud.safe_insets(self)
-	var panel := HudPanel.new(18.0)
-	panel.position = Vector2(20, 80 + ins.x)
-	panel.size = Vector2(680, Hud.screen_height(self) - 160 - ins.x - ins.y)
-	shade.add_child(panel)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	panel.add_child(col)
-	col.add_child(Hud.label(title, 22, Palette.INK, Hud.display_bold()))
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone = 16
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	scroll.add_child(list)
-	for opt in options:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		list.add_child(row)
-		if opt[1] != null:
-			var fl := _face_list([opt[1]], [opt[0]], false)
-			fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(fl)
-		else:
-			var l := Hud.label(str(opt[0]), 17, Palette.INK)
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			l.custom_minimum_size = Vector2(0, SIDE_BTN.y)
-			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			row.add_child(l)
-		if str(opt[2]) == "\u0001":
-			continue
-		var b := HudButton.new("FIT" if not str(opt[2]).is_empty() else "STRIP", on_pick.bind(str(opt[2])))
-		b.font_size = 17
-		b.custom_minimum_size = SIDE_BTN
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(b)
-	Hud.pass_touches(list)
-	var cancel := HudButton.new("CANCEL", _close_chooser)
-	cancel.ghost = true
-	cancel.custom_minimum_size = Vector2(0, 56)
-	col.add_child(cancel)
+	_chooser = RunCards.chooser(self, title, options, on_pick, _close_chooser)
 
 
 func _close_chooser() -> void:
@@ -455,10 +405,10 @@ func _between_fights() -> void:
 	_title.text = "THE FINALE" if run.is_finale() else "BATTLE %d OF %d" % [run.battle, QuickRun.BATTLES]
 	var enc: Dictionary = run.encounters[run.fight]
 	_sub.text = _battle_line() + "  ·  FIGHT %d OF %d" % [run.fight + 1, run.encounters.size()]
-	_content.add_child(_section("THE BATTLE"))
+	_content.add_child(RunCards.section("THE BATTLE"))
 	_content.add_child(_track(run.fight))
-	_content.add_child(_section("THE SQUAD"))
-	_content.add_child(_hint("Damage carries from fight to fight; every fight opens with the shields full. Nothing else mends until the boss falls."))
+	_content.add_child(RunCards.section("THE SQUAD"))
+	_content.add_child(RunCards.hint("Damage carries from fight to fight; every fight opens with the shields full. Nothing else mends until the boss falls."))
 	for u in run.units:
 		_content.add_child(_squad_row(u))
 	var kind := str(enc["kind"])
@@ -566,7 +516,7 @@ func _rewards() -> void:
 			_sub.text = "%s'S OFFER  ·  ONE TAKEN, FREE" % str(_db.makers.get(str(r.get("maker", "")), {}).get("name", r.get("maker", ""))).to_upper()
 	if not run.history.is_empty() and str(r["kind"]) == "loot" and loot_left == run.encounters.size() - 1:
 		var h: Dictionary = run.history[run.history.size() - 1]
-		_content.add_child(_hint("Hull mended."))
+		_content.add_child(RunCards.hint("Hull mended."))
 	var choices: Array = r["choices"]
 	for i in range(choices.size()):
 		_content.add_child(_reward_card(choices[i], i))
@@ -614,18 +564,18 @@ func _reward_card(item: Dictionary, index: int) -> Control:
 	box.add_child(Hud.label("%s  ·  TIER %d  ·  %s" % [kind.to_upper(), tier, str(_db.makers.get(maker, {}).get("name", maker)).to_upper()], 14, Palette.MUTED, Hud.mono()))
 	match kind:
 		"component":
-			box.add_child(_face_list([_face_of(id)], [""], false))
+			box.add_child(RunCards.face_list([RunCards.face_of(_db, id)], [""], false))
 		"module":
 			var l := Hud.label(_db.module_description(id), 18, Palette.INK)
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			box.add_child(l)
 		_:
 			var u := _db.make_mech(id)
-			box.add_child(Hud.label(_plate(id), 14, Palette.MUTED, Hud.mono()))
+			box.add_child(Hud.label(RunCards.plate(_db, id), 14, Palette.MUTED, Hud.mono()))
 			if not u.passive.is_empty():
-				box.add_child(_passive_block(u))
-			box.add_child(_face_list(u.die.faces, _labels(u.die.faces)))
-			box.add_child(_codex_button(u))
+				box.add_child(RunCards.passive_block(u))
+			box.add_child(RunCards.face_list(u.die.faces, RunCards.labels(_db, u.die.faces)))
+			box.add_child(RunCards.codex_button(_db, _codex, u))
 	return panel
 
 
@@ -643,11 +593,11 @@ func _over() -> void:
 	var won := run.history.filter(func(h) -> bool: return bool(h.get("won", false))).size()
 	if run.won:
 		_sub.text = "THE PARTY IS DOWN  ·  %d BATTLES WON" % won
-		_content.add_child(_hint("Every battle and the finale won, the party's line broken."))
+		_content.add_child(RunCards.hint("Every battle and the finale won, the party's line broken."))
 	else:
 		var at := run.lost_at
 		_sub.text = "BATTLE %d  ·  FIGHT %d  ·  %d BATTLES WON" % [int(at.get("battle", 0)), int(at.get("fight", 0)) + 1, won]
-		_content.add_child(_hint("Every machine wrecked in battle %d's %s fight, against %s." % [int(at.get("battle", 0)), str(at.get("kind", "")),
+		_content.add_child(RunCards.hint("Every machine wrecked in battle %d's %s fight, against %s." % [int(at.get("battle", 0)), str(at.get("kind", "")),
 			str(_db.factions.get(str(at.get("domain", "")), {}).get("name", at.get("domain", "")))]))
 	_primary.text = "BACK"
 
@@ -685,91 +635,12 @@ func _on_fight_back() -> void:
 
 # ---------------------------------------------------------------- pieces
 
-func _machine_panel(u: Unit, picked: bool) -> HudPanel:
-	var panel := HudPanel.new(16.0)
-	if not picked:
-		panel.border = Color(Palette.HUD, 0.45)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	panel.add_child(box)
-	box.add_child(Hud.label(u.display_name.to_upper(), 26, Palette.INK, Hud.display_bold()))
-	box.add_child(Hud.label(_plate(u.chassis_id), 14, Palette.MUTED, Hud.mono()))
-	if not u.passive.is_empty():
-		box.add_child(_passive_block(u))
-	box.add_child(_face_list(u.die.faces, _labels(u.die.faces)))
-	return panel
-
-
-## A machine's passive as the codex prints it: its name a line of its own in bold, its words under
-## it (Ryan, 4 December: "the passive name should be on its own line with the text under it, not beside").
-func _passive_block(u: Unit) -> Control:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
-	v.add_child(Hud.label(str(u.passive.get("name", "")).to_upper(), 17, Palette.INK, Hud.display_bold()))
-	var said := Templates.with_self(str(u.passive.get("description", "")), {"self": Templates.self_of(u)})
-	if not said.strip_edges().is_empty():
-		var l := Hud.label(said, 17, Palette.INK)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(l)
-	return v
-
-
-## A chassis's maker, size and numbers on one line.
-func _plate(chassis_id: String) -> String:
-	var c: Dictionary = _db.chassis.get(chassis_id, {})
-	return "%s  ·  %s  ·  TIER %d  ·  HULL %d  ·  SHIELD %d" % [str(_db.makers.get(str(c.get("maker", "")), {}).get("name", c.get("maker", ""))).to_upper(),
-		str(c.get("size", "")).to_upper(), int(c.get("tier", 0)), int(c.get("hull", 0)), int(c.get("shield", 0))]
-
-
-func _codex_button(u: Unit) -> HudButton:
-	var b := HudButton.new("CODEX", func() -> void: _codex.open(_db.codex_for_unit(u)))
-	b.ghost = true
-	b.font_size = 17
-	b.custom_minimum_size = Vector2(120, 48)
-	return b
-
-
-## A list of die entries; `die` false for pieces that are no machine's die (no places shown).
-func _face_list(faces: Array, labels: Array, die: bool = true) -> FaceListView:
-	var fl := FaceListView.new()
-	fl.labels = labels
-	fl.numerals = die
-	fl.custom_minimum_size = Vector2(0, ROW * faces.size())
-	fl.set_faces(faces, -1)
-	return fl
-
-
-## A component as its entry on a die.
-func _face_of(component_id: String) -> Face:
-	return _db.build_die([], [component_id], 1).faces[0]
-
-
-func _labels(faces: Array) -> Array:
-	var out: Array = []
-	for f in faces:
-		out.append("" if f.component.is_empty() else _db.component_name(f.component).to_upper() + ("  ·  INTEGRATED" if f.fixed else ""))
-	return out
-
-
 func _domain_name(fid: String) -> String:
 	return str(_db.factions.get(fid, {}).get("name", fid)).to_upper()
 
 
 func _foe_name(fid: String) -> String:
 	return str(_db.foes.get(fid, {}).get("name", fid)).to_upper()
-
-
-func _section(text: String) -> Label:
-	var l := Hud.label(text, 20, Palette.HUD, Hud.display_bold())
-	l.custom_minimum_size = Vector2(0, 30)
-	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	return l
-
-
-func _hint(text: String) -> Label:
-	var l := Hud.label(text, 17, Palette.MUTED)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return l
 
 
 func _unhandled_input(event: InputEvent) -> void:

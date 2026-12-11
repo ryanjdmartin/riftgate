@@ -75,6 +75,9 @@ func _apply_pose() -> void:
 	if _node is QuickRunScreen:
 		_apply_quick_pose()
 		return
+	if _node is CampaignScreen:
+		_apply_campaign_pose()
+		return
 	if not (_node is SkirmishScreen):
 		return
 	var s: SkirmishScreen = _node
@@ -860,6 +863,71 @@ func _apply_battle_pose() -> void:
 ## picked), hangar (the first battle ahead, a stored piece and module: RIFTGATE_SHOT_H=3000 shows
 ## the stores at its foot), chooser (a hardpoint's pieces), fight (the first fight open), track
 ## (between fights, one won), rewards (the boss down, a card chosen), over.
+## The campaign's poses (RIFTGATE_SEED picks the run): draft, picked, map (the first battle's
+## choice), chosen (a front chosen), report and offer (the first battle won), hangar (after it, a
+## piece in the stores and a machine in the shop), upgrade (a branch's picks), late (some turns on:
+## a city fallen, a final set, a front chosen), pass (the question) and over.
+func _apply_campaign_pose() -> void:
+	var s: CampaignScreen = _node
+	if _pose == "draft":
+		return
+	for id in Campaign.tender(s._db, s.seed_value).slice(0, Campaign.START_MACHINES):
+		s._toggle_pick(str(id))
+	if _pose == "picked":
+		return
+	s._on_primary()
+	var r := s.run
+	if _pose == "map":
+		return
+	s._choose_front(str(r.fronts()[0]))
+	if _pose == "chosen":
+		return
+	# The first battle won, as a battle ends it, with a cache claimed and a machine wrecked.
+	var b := r.start_battle(s._front, s._squad)
+	b.menace_killed = 900
+	b.loot = [{"kind": "derelict", "tier": 1, "salvage": 15, "components": ["laser_carbine"], "blueprint": "", "by": 1}]
+	b.field.gate_hp -= 30
+	b.field.units[0].hull = 0
+	b.outcome = Battle.Outcome.VICTORY
+	b.state = Battle.State.DONE
+	s._on_battle_back()
+	if _pose == "report":
+		return
+	s._on_primary()
+	if _pose == "offer":
+		s._select_offer(1)
+		return
+	s._select_offer(0)
+	s._on_primary()
+	match _pose:
+		"hangar":
+			s._show_view("hangar")
+		"upgrade":
+			r.convergence = Campaign.TIER_EVERY
+			r.salvage = 200
+			s._show_view("hangar")
+			for m in r.roster:
+				if not r.db.upgrade_picks(m.chassis, m.branches).is_empty():
+					s._open_upgrade(m.uid)
+					break
+		"pass":
+			s._ask_pass()
+		"late", "over":
+			var fid := str(r.db.opening_faction())
+			r.bosses_beaten[fid] = Campaign.FINAL_AFTER
+			var around: Array = r.cities.keys().filter(func(id) -> bool: return not r.cities[id].capital)
+			r._fall(r.cities[around[3]])
+			r.cities[around[0]].rift = r._rift(fid, "", true)
+			r.cities[around[0]].gate = 50
+			r.convergence = 6
+			r.capital().gate = 180
+			if _pose == "over":
+				r.state = Campaign.OVER
+			else:
+				s._front = str(around[0])
+			s._refresh()
+
+
 func _apply_quick_pose() -> void:
 	var s: QuickRunScreen = _node
 	var r := s.run

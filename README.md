@@ -66,7 +66,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `harness.tscn` the main scene, four tabs over launch buttons: TEAM (the commander's powers,
     who deploys, each machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
     FIGHT (a composition fought alone, or one unit built by hand) and SETUP (seed, map
-    shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign.
+    shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign
+    and a campaign (its draft on SETUP's seed, TEAM's powers brought to every battle).
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
     dials (below)
   - `battle/` the battle screen (`battle_screen.gd`: the map with the turn around it, the
@@ -77,6 +78,10 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
   - `quick/quick_run_screen.gd` the quick campaign's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
+  - `campaign/campaign_screen.gd` the campaign's screens, a first cut: the draft, the mission
+    map (`front_map.gd` draws it), the hangar, a battle's report with the turn's end, the first
+    battle's offer and the run's end, the battle screen hosted over them; `ui/run_cards.gd`
+    holds the cards and the chooser both runs' screens share
   - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box and the
     pause menu; `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
     joints and acts from the model's sidecar, its parts welded at load); `colour_tuner.gd` (a
@@ -233,7 +238,7 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd -- loot rig   # only the files whose names hold one of those words
 
-# the harness: a battle, a lone fight, a saved battle and the quick campaign
+# the harness: a battle, a lone fight, a saved battle, the quick campaign and the campaign
 godot --path .
 ```
 
@@ -487,6 +492,8 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # onprops, logfull, engage, contact, bosscontact, menu, settings, trials, tune.
 # Quick campaign poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
+# Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run): draft,
+# picked, map, chosen, report, offer, hangar, upgrade, pass, late (a city fallen, a final set), over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
 # mid-flight; RIFTGATE_SHOT_H=<design height> renders a taller glass (a 1080x2424 phone is 1616)
 # and RIFTGATE_SHOT_SCALE=1.5 at its pixel density (the PNG comes out 1080 wide);

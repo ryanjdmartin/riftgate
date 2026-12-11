@@ -42,6 +42,7 @@ var _fight_btn: Button
 var _resume_btn: Button
 var _quick_btn: Button
 var _quick_resume_btn: Button
+var _campaign_resume_btn: Button
 
 
 func _ready() -> void:
@@ -171,6 +172,15 @@ func _build_menu() -> void:
 	_quick_resume_btn = _button("Resume quick campaign", _on_quick_resume, 52, 18)
 	_quick_resume_btn.visible = SaveGame.quick_exists()
 	quick.add_child(_quick_resume_btn)
+	# The campaign (11 December, a first cut): the draft, the mission map and the hangar over
+	# sim/campaign.gd, seeded by SETUP's seed, the TEAM page's powers brought to every battle.
+	var campaign := HBoxContainer.new()
+	campaign.add_theme_constant_override("separation", 12)
+	col.add_child(campaign)
+	campaign.add_child(_button("Campaign", _on_campaign, 52, 18))
+	_campaign_resume_btn = _button("Resume campaign", _on_campaign_resume, 52, 18)
+	_campaign_resume_btn.visible = SaveGame.campaign_exists()
+	campaign.add_child(_campaign_resume_btn)
 
 	_select_tab(_tab)
 	_refresh_summary()
@@ -955,6 +965,31 @@ func _show_quick(r: QuickRun) -> void:
 	_show(screen)
 
 
+## A new campaign on SETUP's seed, from its draft (the saved one, if any, is replaced as the
+## draft is taken).
+func _on_campaign() -> void:
+	setup.save()
+	var screen := CampaignScreen.new()
+	screen.seed_value = setup.seed_value
+	screen.powers = setup.powers.duplicate()
+	_show_campaign(screen)
+
+
+func _on_campaign_resume() -> void:
+	var c := SaveGame.load_campaign()
+	if c != null:
+		var screen := CampaignScreen.new()
+		screen.run = c
+		_show_campaign(screen)
+
+
+func _show_campaign(screen: CampaignScreen) -> void:
+	screen.autosave_enabled = true
+	screen.back_requested.connect(_back)
+	screen.quit_requested.connect(_back)
+	_show(screen)
+
+
 func _show(node: Node) -> void:
 	if OS.has_feature("web"):
 		# On a phone's browser (tools/phone.sh) the button press is the gesture that lets
@@ -972,6 +1007,7 @@ func _back() -> void:
 		_current = null
 	_resume_btn.visible = SaveGame.exists()
 	_quick_resume_btn.visible = SaveGame.quick_exists()
+	_campaign_resume_btn.visible = SaveGame.campaign_exists()
 	_menu.visible = true
 
 

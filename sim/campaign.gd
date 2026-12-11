@@ -92,7 +92,7 @@ class City:
 	var gate_max: int = 0
 	var fallen: bool = false
 	var quiet: int = 0              # turns left before a new rift may open here
-	var rift: Dictionary = {}       # empty for none; {"faction", "guest", "final"}
+	var rift: Dictionary = {}       # empty for none; {"faction", "guest", "final", "tier", "seed", "boss"} (_rift)
 
 
 ## One machine of the roster: a chassis, what is fitted on its hardpoints, and the shop.
@@ -133,6 +133,10 @@ var battle: Battle = null
 var battle_city: String = ""
 var squad: Array = []             # roster uids fighting `battle`
 var history: Array = []           # one report a battle (finish_battle's)
+## The commander's powers the squad brings to every fight of every battle, by id in slot order (the
+## bible's section 8; Battle.powers): set as the run is made, by whoever makes it (the harness's
+## Team page; a runner and a test bring none). Where a run picks them is the bible's section 12.
+var powers: Array = []
 var sponsorship: Dictionary = {}   # measure -> the run's tally (the bible's Sponsorship row; never shown live): each battle's added at its end; sponsorship_by_maker reads it through the makers' content
 var _next_uid: int = 1
 
@@ -353,7 +357,7 @@ func start_battle(city_id: String, uids: Array) -> Battle:
 			return null
 		team.append(db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout, [], m.branches.duplicate(), m.tier))
 	var c: City = cities[city_id]
-	var b := Battle.new(rng.randi_range(1, 1 << 30))
+	var b := Battle.new(int(c.rift["seed"]))   # the rift's own, dealt as it opened, so its card names the ground
 	# The tier is the rift's, locked as it opened and shown on its card (Ryan's form, the curve
 	# proposal; 30 October); the ramp is the live Convergence, the same for every open front.
 	b.tier = int(c.rift.get("tier", tier())) if not c.capital else tier()
@@ -370,12 +374,12 @@ func start_battle(city_id: String, uids: Array) -> Battle:
 		b.lineup = [str(party[lead])]
 		b.escort = ["", b.columns - 1]
 	else:
-		# A boss its domain has not ended on this run (the bible's section 9: three a domain
-		# before its hero, drawn without repeats).
-		var boss_id := draw_boss(lead)
+		# The boss the rift drew as it opened (_rift), the one its card names.
+		var boss_id := str(c.rift.get("boss", ""))
 		if not boss_id.is_empty():
 			b.lineup = [boss_id]
 	b.map_kind = map_kind
+	b.powers = powers.duplicate()
 	b.blueprints_known = blueprints.duplicate()   # a cache's blueprint is one the run lacks
 	b.setup(team, lead)
 	b.field.gate_hp_max = c.gate_max
@@ -585,12 +589,17 @@ func take_machine(index: int) -> Machine:
 	return m
 
 
-## The boss a domain's next battle brings (the bible's section 9, decided 15 October; built 22
-## October): one of its bosses its battles have not ended on this run, by the run's seed; once
-## every one has been, any of them. A domain with one boss draws nothing from the seed, so a run
-## plays as it did before the slate. Empty for a domain without one.
+## The boss a rift a domain leads draws as it opens (the bible's section 9, decided 15 October;
+## built 22 October; drawn at the opening since the mission map, so the front's card names it):
+## one of its bosses its battles have not ended on this run and no other open rift of its shows,
+## by the run's seed; once every one is ended or shown, any of them. A domain with one boss draws
+## nothing from the seed. Empty for a domain without one.
 func draw_boss(faction_id: String) -> String:
-	return draw_boss_from(db, rng, faction_id, bosses_ended)
+	var taken: Array = (bosses_ended.get(faction_id, []) as Array).duplicate()
+	for c in cities.values():
+		if not c.fallen and not c.rift.is_empty() and str(c.rift.get("faction", "")) == faction_id and not taken.has(str(c.rift.get("boss", ""))):
+			taken.append(str(c.rift.get("boss", "")))
+	return draw_boss_from(db, rng, faction_id, {faction_id: taken})
 
 
 ## The rule itself, for both modes (the quick campaign reads it too; the battle screen audit's
@@ -735,27 +744,44 @@ func forfeit_finale() -> bool:
 	return true
 
 
+## What a turn's end leaves of the gates it takes from, city id -> its gate after, were the turn
+## to end now with `fought` the front fought at ("" for a turn passed): every other open rift
+## bleeds its city BLEED, and each fallen city's horde, the ones that bleed fells among them,
+## drains the capital DRAIN. The turn's end is this, and the mission map warns by it.
+func gates_after(fought: String) -> Dictionary:
+	var out := {}
+	var fallen := fallen_count()
+	for c in cities.values():
+		if c.capital or c.fallen or c.rift.is_empty() or c.id == fought:
+			continue
+		out[c.id] = maxi(0, c.gate - BLEED)
+		if int(out[c.id]) <= 0:
+			fallen += 1
+	var cap := capital()
+	if cap != null and not cap.fallen:
+		out[cap.id] = maxi(0, cap.gate - DRAIN * fallen)
+	return out
+
+
 func _end_turn(fought: String) -> void:
 	turn += 1
 	for m in roster:
 		if m.shop > 0:
 			m.shop -= 1
-	# Every open rift the player did not fight at bleeds its city; a gate at zero falls.
-	for c in cities.values():
-		if c.capital or c.fallen or c.rift.is_empty() or c.id == fought:
-			continue
-		c.gate = maxi(0, c.gate - BLEED)
-		if c.gate <= 0:
-			_fall(c)
-	# Every fallen city's horde drains the capital; at zero the run is lost.
+	# Every open rift the player did not fight at bleeds its city, a gate at zero falling, and
+	# every fallen city's horde drains the capital; at zero the run is lost.
+	var left := gates_after(fought)
 	var cap := capital()
-	if cap != null:
-		cap.gate = maxi(0, cap.gate - DRAIN * fallen_count())
-		if cap.gate <= 0:
-			_fall(cap)   # as any city falls; the run is lost with it
-			state = OVER
-			won = false
-			return
+	for id in left.keys():
+		var c: City = cities[id]
+		c.gate = int(left[id])
+		if c.gate <= 0 and not c.capital:
+			_fall(c)
+	if cap != null and cap.gate <= 0:
+		_fall(cap)   # as any city falls; the run is lost with it
+		state = OVER
+		won = false
+		return
 	convergence += CONVERGENCE_PER_TURN
 	_open_rifts()
 	for c in cities.values():
@@ -813,8 +839,33 @@ func _roll_rift() -> Dictionary:
 				others.append(f)
 		if not others.is_empty():
 			guest = str(others[rng.randi_range(0, others.size() - 1)])
-	var final := int(bosses_beaten.get(lead, 0)) >= FINAL_AFTER and not finals_won.has(lead)
-	return {"faction": lead, "guest": guest, "final": final, "tier": tier()}
+	return _rift(lead, guest, int(bosses_beaten.get(lead, 0)) >= FINAL_AFTER and not finals_won.has(lead))
+
+
+## A rift as it opens, whole: its domains, whether it is its lead's final, the tier it is locked
+## at, and what its card names before it is fought (the bible's mission map row: the ground and
+## the boss), its battle's seed, which draws the map's shape, and its boss (draw_boss; a final's
+## is the domain's dealt hero and the capital's the party's line, so neither draws one).
+func _rift(lead: String, guest: String, final: bool) -> Dictionary:
+	return {"faction": lead, "guest": guest, "final": final, "tier": tier(),
+		"seed": rng.randi_range(1, 1 << 30), "boss": "" if final or finale_due() else draw_boss(lead)}
+
+
+## What a front's card says (the bible's mission map row), "" and 0 where it has none:
+## {"city", "capital", "faction", "guest", "tier" (from 0), "final", "boss" (a foe id: the rift's
+## boss, or its final's hero; "" at the capital, whose line is the party's), "ground" (a map shape,
+## BattleMap.KINDS), "gate", "gate_max", "falls_in" (turns_to_fall)}. Empty for a city with no front.
+func front(city_id: String) -> Dictionary:
+	if not fronts().has(city_id):
+		return {}
+	var c: City = cities[city_id]
+	var lead := str(c.rift.get("faction", ""))
+	var final := bool(c.rift.get("final", false)) and not c.capital
+	return {"city": c.id, "capital": c.capital, "faction": lead, "guest": str(c.rift.get("guest", "")),
+		"tier": tier() if c.capital else int(c.rift.get("tier", 0)), "final": final,
+		"boss": "" if c.capital else (str(party.get(lead, "")) if final else str(c.rift.get("boss", ""))),
+		"ground": map_kind if BattleMap.KINDS.has(map_kind) else BattleMap.kind_for_seed(int(c.rift.get("seed", 0))),
+		"gate": c.gate, "gate_max": c.gate_max, "falls_in": turns_to_fall(c.id)}
 
 
 # ---------------------------------------------------------------- the hangar
@@ -887,26 +938,32 @@ func repair_capital(spend: int) -> int:
 	return cost
 
 
-## Fit an owned component on a free hardpoint (refit is instant, section 3).
-func fit(uid: int, component_id: String) -> bool:
+## Refit a hardpoint (instant, section 3; QuickRun.fit's verb): `slot` counts the chassis's
+## hardpoints from 0. A component id fits one copy from the stores there, what the slot held going
+## back to them; "" strips it. A slot past the fitted ones takes the next free hardpoint. False when
+## refused: no battle under way, a slot the chassis lacks, nothing to strip, or none in the stores.
+func fit(uid: int, slot: int, component_id: String) -> bool:
 	var m := machine(uid)
-	if state != PICK or m == null or int(components.get(component_id, 0)) <= 0:
+	if state != PICK or m == null or slot < 0 or slot >= int(db.chassis[m.chassis].get("hardpoints", 0)):
 		return false
-	if m.loadout.size() >= int(db.chassis[m.chassis].get("hardpoints", 0)):
+	if component_id.is_empty():
+		if slot >= m.loadout.size():
+			return false
+		_store(str(m.loadout[slot]))
+		m.loadout.remove_at(slot)
+		return true
+	if int(components.get(component_id, 0)) <= 0:
 		return false
 	components[component_id] = int(components[component_id]) - 1
 	if int(components[component_id]) == 0:
 		components.erase(component_id)
-	m.loadout.append(component_id)
+	if slot < m.loadout.size():
+		_store(str(m.loadout[slot]))
+		m.loadout[slot] = component_id
+	else:
+		m.loadout.append(component_id)
 	return true
 
 
-## Take the component at `index` of a machine's loadout off, back into the owned stock.
-func strip(uid: int, index: int) -> bool:
-	var m := machine(uid)
-	if state != PICK or m == null or index < 0 or index >= m.loadout.size():
-		return false
-	var cid := str(m.loadout[index])
-	m.loadout.remove_at(index)
-	components[cid] = int(components.get(cid, 0)) + 1
-	return true
+func _store(component_id: String) -> void:
+	components[component_id] = int(components.get(component_id, 0)) + 1

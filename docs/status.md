@@ -45,15 +45,15 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1804 tests, 438,250 checks, green on 4.8-beta4 (11 December, a planned foot that cannot stay
-  lifting early into its swing, the Nemesis planned). Read the checks' count, never
+- Tests: 1816 tests, 438,322 checks, green on 4.8-beta4 (11 December, the campaign's screens'
+  first cut). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 52, the run's 42 and the quick run's 25 (`sim/save.gd`). A save
+- Saves: the battle's version is 52, the run's 43 and the quick run's 25 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -126,16 +126,28 @@ play line in the to-do's Ryan list.
   machine on a cache claims it, a lost machine's wreck holds its hex, and the rift's shell walls
   the seven hexes beside it until the Rupture bursts it. Six map shapes by the seed. The rules' The
   battlefield (Laying a move and The button among it); the bible's section 4.
-- **The campaign.** Its rules run headless only (`sim/campaign.gd`); no screen shows them. The
+- **The campaign.** Its rules run in `sim/campaign.gd`, and since 11 December its screens show
+  them, a first cut for his play (`game/campaign/`, the harness's Campaign): the draft (the
+  tender, take three), the mission map (the capital centred, the four cities, a card a front
+  with its tier, ground, domains, boss and gate, the party's card), the hangar (the squad, a
+  refit from the stores, an upgrade by its branch's pick, a rush, the capital's repair), a
+  battle's report with what the turn's end did, the first battle's offer and the run's end, the
+  battle screen hosted over them and the run saved after every change. A rift deals its
+  battle's seed and its boss as it opens, so its card names the ground and the boss. The
+  screens build no verb the run lacks: the offers after the first, a token unpacked, building
+  from a blueprint, procurement and modules are still not built, so past the first battle a
+  win pays salvage and Favour with little to spend them on. What the build found is the
+  bible's section 12 (The campaign and the economy), his to mark. The
   first battle is built as he decided it (the rules' The first battle). The runner's plain player,
   fighting alone by the map's defence rule (`--muster` gathers each pack its rating's count), loses
   it in every run as tier one is sized (`docs/campaign_run.md`), so the won branch is the tests';
   with every fight on the budget it wins a quarter of second battles at best, a machine short.
   What a battle should leave a squad with is his, by his play of a second battle.
 - **The screens.** The harness (`godot --path .`) launches a battle as a run deals it, a lone
-  fight, a saved battle and the quick campaign, and picks a machine's upgrade build and, on its
+  fight, a saved battle, the quick campaign and the campaign, and picks a machine's upgrade build and, on its
   Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
-  settings are built; the hangar, the mission map and the draft are not. In a fight a foe stands
+  settings are built, and the campaign's draft, mission map and hangar as a first cut (The
+  campaign, above). In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
   plate under its feet, its lines running to its targets (`ChipLayer`). The rows fit every glass
   from 16:9 up (`_lay_rows`, the bible's rows row): the foes take their stacks' room from the top,
@@ -304,7 +316,10 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 7. **Balancing for real**, once the sizing, the stock pass and the formations are in: the
    runner's rows on the roster, prices and tier ladders, the heat report, and Ryan's play deciding
    feel.
-8. **The screens**: a prototype hangar, the mission map and the draft, a run he can play.
+8. **The screens**: the campaign's are a first cut since 11 December (the draft, the mission
+   map, the hangar, a run he can play end to end); next his play of it and his marks on what
+   its build found (section 12), then the verbs the run lacks, the host maker's offer and the
+   token first, read off the quick campaign's builders (one code tree).
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the

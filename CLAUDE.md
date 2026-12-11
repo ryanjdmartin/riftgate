@@ -11,7 +11,7 @@ rules as they are now: read it first. `docs/design-bible.html` records every dec
 ```sh
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import   # first run, and after adding PNGs or a class_name
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd   # tests, about four minutes in a cloud session, ten on the desk (watchdog: no `timeout` on macOS)
-godot --path .                                     # harness: a battle, a skirmish, a saved battle and the quick campaign
+godot --path .                                     # harness: a battle, a skirmish, a saved battle, the quick campaign and the campaign
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/export_vocabulary.gd   # regenerate docs/vocabulary.md after a vocabulary change
 python3 tools/pages/bible_tables.py                       # the bible's buff, debuff and keyword tables, after any content change
 perl -e 'alarm 518400; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200   # the balance report into docs/balance.md (on the desk about a hundred hours on one core, twenty-seven in four parts: the README's --part and --merge); --trace "row|pack|policy|seed" for one fight's log

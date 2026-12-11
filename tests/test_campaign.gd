@@ -193,7 +193,7 @@ func test_a_battle_is_fought_on_the_citys_gate_with_the_rosters_loadouts() -> vo
 	c.cities[front].gate = 120
 	var m: Campaign.Machine = c.roster[0]
 	var before := m.loadout.size()
-	assert_true(c.strip(m.uid, 0), "a component comes off")
+	assert_true(c.fit(m.uid, 0, ""), "a component comes off")
 	var b := _battle(c)
 	assert_true(b != null, "the battle opens")
 	assert_eq(b.field.gate_hp, 120, "the city's gate is the battle's")
@@ -715,11 +715,19 @@ func test_fit_and_strip_move_components_through_the_stock() -> void:
 	var c := _run()
 	var m: Campaign.Machine = c.roster[0]
 	var first := str(m.loadout[0])
-	assert_true(c.strip(m.uid, 0), "stripped")
+	assert_true(c.fit(m.uid, 0, ""), "stripped")
 	assert_eq(int(c.components.get(first, 0)), 1, "into the stock")
-	assert_true(c.fit(m.uid, first), "fitted back")
+	var slots := int(c.db.chassis[m.chassis].get("hardpoints", 0))
+	assert_true(c.fit(m.uid, slots - 1, first), "fitted back, on the next free hardpoint")
 	assert_eq(int(c.components.get(first, 0)), 0, "out of the stock")
-	assert_false(c.fit(m.uid, first), "nothing left to fit")
+	assert_false(c.fit(m.uid, 0, first), "nothing left to fit")
+	assert_false(c.fit(m.uid, slots, ""), "no hardpoint past the chassis's")
+	# A fitted hardpoint swaps: what it held goes back to the stock.
+	var held := str(m.loadout[0])
+	c.components["rivet_gun"] = 1
+	assert_true(c.fit(m.uid, 0, "rivet_gun"), "a stored piece takes a fitted hardpoint")
+	assert_eq(str(m.loadout[0]), "rivet_gun", "in its place on the die")
+	assert_eq(int(c.components.get(held, 0)), 1, "and what it held is back in the stock")
 
 
 ## Three bosses a domain before its hero (the bible's section 9, decided 15 October; built 22
@@ -745,6 +753,8 @@ func test_each_battle_draws_a_boss_its_domain_has_not_ended_on_this_run() -> voi
 	var db := c.db
 	var three: Array = Array(db.bosses_of(fid))
 	assert_true(three.size() >= 2, "each domain fields two bosses or more since the slate landed")
+	for city in c.cities.values():
+		city.rift = {}   # no open rift showing one, so the run's ended bosses alone narrow the draw
 	var drawn: Array = []
 	for k in range(three.size()):
 		var id := c.draw_boss(fid)
@@ -753,7 +763,15 @@ func test_each_battle_draws_a_boss_its_domain_has_not_ended_on_this_run() -> voi
 		c.bosses_ended[fid] = drawn.duplicate()
 	assert_true(three.has(c.draw_boss(fid)), "every one ended: any of them")
 	c.bosses_ended.clear()
+	c.cities[front].rift = c._rift(fid, "", false)
+	var shown := str(c.front(front)["boss"])
+	var second := str(c.cities.keys()[1]) if str(c.cities.keys()[0]) == front else str(c.cities.keys()[0])
+	c.cities[second].rift = c._rift(fid, "", false)
+	assert_true(str(c.front(second)["boss"]) != shown, "two open rifts of a domain show two bosses")
+	c.cities[second].rift = {}
 	var b := _battle(c, front)
+	assert_eq(str(b.lineup[0]), shown, "the boss its card named")
+	assert_eq(b.map.kind, BattleMap.kind_for_seed(int(b.seed_value)), "on the ground its seed draws")
 	assert_eq(b.lineup.size(), 1, "the battle brings one boss")
 	assert_true(three.has(str(b.lineup[0])), "one of the domain's")
 	var boss := str(b.lineup[0])
@@ -1113,7 +1131,7 @@ func test_a_final_is_fought_against_the_dealt_hero_with_its_wildlife() -> void:
 	var c := _run()
 	var front := str(c.fronts()[0])
 	var fid := str(c.party.keys()[0])
-	c.cities[front].rift = {"faction": fid, "guest": "", "final": true}
+	c.cities[front].rift = c._rift(fid, "", true)
 	var b := _battle(c, front)
 	assert_eq(b.boss.lineup, [str(c.party[fid])], "the dealt hero commands the rift")
 	assert_eq(b.boss.foe_id, "", "its wildlife unnamed: the tier's own units (26 October)")
@@ -1150,10 +1168,10 @@ func test_a_third_boss_beaten_turns_every_open_rift_its_domain_leads_final() -> 
 	var guested: String = ids[2]
 	var fallen: String = ids[3]
 	c.bosses_beaten[fid] = Campaign.FINAL_AFTER - 1
-	c.cities[won_at].rift = {"faction": fid, "guest": "", "final": false}
-	c.cities[led].rift = {"faction": fid, "guest": other, "final": false}   # opened before the third boss fell
-	c.cities[guested].rift = {"faction": other, "guest": fid, "final": false}
-	c.cities[fallen].rift = {"faction": fid, "guest": "", "final": false}
+	c.cities[won_at].rift = c._rift(fid, "", false)
+	c.cities[led].rift = c._rift(fid, other, false)   # opened before the third boss fell
+	c.cities[guested].rift = c._rift(other, fid, false)
+	c.cities[fallen].rift = c._rift(fid, "", false)
 	c.cities[fallen].fallen = true
 	c.cities[fallen].gate = 0
 	var b := _battle(c, won_at)
@@ -1201,11 +1219,11 @@ func test_a_won_final_closes_its_domains_other_rifts() -> void:
 	var led: String = ids[1]
 	var guested: String = ids[2]
 	var fallen: String = ids[3]
-	c.cities[won_at].rift = {"faction": fid, "guest": "", "final": true}
-	c.cities[led].rift = {"faction": fid, "guest": other, "final": true}   # a second final, opened before the first was won
+	c.cities[won_at].rift = c._rift(fid, "", true)
+	c.cities[led].rift = c._rift(fid, other, true)   # a second final, opened before the first was won
 	c.cities[led].gate = 100
-	c.cities[guested].rift = {"faction": other, "guest": fid, "final": false}
-	c.cities[fallen].rift = {"faction": fid, "guest": "", "final": false}
+	c.cities[guested].rift = c._rift(other, fid, false)
+	c.cities[fallen].rift = c._rift(fid, "", false)
 	c.cities[fallen].fallen = true
 	c.cities[fallen].gate = 0
 	var salvage := c.salvage
