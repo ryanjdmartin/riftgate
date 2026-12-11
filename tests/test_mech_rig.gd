@@ -1525,6 +1525,55 @@ func test_a_run_steps_round_on_the_spot_a_foot_at_a_time() -> void:
 	assert_true(runs >= 1, "the Cassowary runs (%d)" % runs)
 
 
+func test_a_turn_option_on_turning_ankles_steps_round_on_its_feet() -> void:
+	# Ryan, 10 December, of the Macaque: "I assume the pivot will share the nemesis code?". A machine whose
+	# own gait steps no foot and whose turn option stands it on two turning ankles steps round on them on
+	# the spot, a foot at a time and each down where it stands, in place of the option played where it
+	# stands; let go, it squares up.
+	var stepped := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if rig._spot_key() != "turn":
+			model.free()
+			continue
+		stepped += 1
+		rig.top_speed = 300.0
+		_drive(rig, 0.0, 0.5)
+		var plan: Array = rig._square_plan("turn")
+		var home: Array = plan.map(func(p: Dictionary) -> Vector3: return rig._sole_mid(p["sole"]))
+		var ground := Transform3D()
+		var stood := {}
+		var steps := 0
+		for f in range(200):
+			rig.drive(0.0, 0.0, 0.8, 1.0 / 60.0)
+			ground = ground * Transform3D(Basis(Vector3.UP, 0.8 / 60.0), Vector3.ZERO)
+			assert_true(rig._turn_blend <= 0.0 and rig._blend < 0.01, "%s: neither its turn option nor its gait plays as it steps round" % id)
+			var up := 0
+			for i in range(plan.size()):
+				var st: Dictionary = rig._plants["limbs"][i]
+				var mid := ground * rig._sole_mid(plan[i]["sole"])
+				if st.has("step"):
+					up += 1
+					if stood.has(i):
+						steps += 1
+					stood.erase(i)
+				elif st.has("lock"):
+					if stood.has(i):
+						assert_true(Vector2(mid.x - (stood[i] as Vector3).x, mid.z - (stood[i] as Vector3).z).length() < MechRig.PLANT_MISS * rig._size, "%s %s: a foot down stands where it stands" % [id, plan[i]["trio"][2]])
+					stood[i] = mid
+			assert_true(up <= 1, "%s: a foot steps round at a time (%d stepping)" % [id, up])
+		assert_true(steps >= 3, "%s: it steps round as it turns (%d steps)" % [id, steps])
+		_drive(rig, 0.0, 3.0)
+		assert_true(rig._plants.is_empty() and rig._square.is_empty(), "%s: let go, it squares up and is done" % id)
+		for i in range(plan.size()):
+			var mid := rig._sole_mid(plan[i]["sole"])
+			assert_true(Vector2(mid.x - home[i].x, mid.z - home[i].z).length() < 0.02 * rig._size, "%s %s: and stands where it stood at rest" % [id, plan[i]["trio"][2]])
+		model.free()
+	assert_true(stepped >= 1, "the Macaque steps round on its feet (%d)" % stepped)
+
+
 func test_a_plan_has_a_foot_down_from_where_its_gait_lands_it_to_where_it_lifts_it() -> void:
 	# A turn on the spot's stride goes so slowly that the sample a foot lands in lasts several frames, and
 	# its walk swept it back along the floor the while (the Funnel-web's by two units a frame), so the

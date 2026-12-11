@@ -394,7 +394,7 @@ var _dist := 0.0                   # model units travelled since setup (wheels a
 var _speed := 0.0                  # model units a second, smoothed
 var _blend := 0.0                  # 0 standing, 1 moving: the gait's weight
 var _square: Dictionary = {}       # squaring up as it stops (_square_up): {"t", "limbs": [{trio, joints, high, lock, goal, at, dur, top, fold, aloft}], "frozen": {joint: [degrees, slide]}, "stood", "rest": the body's turn as it stopped and at rest}
-var _square_plans: Dictionary = {} # "main", or "start" for the gait it starts and stops in -> the limbs it squares up on (_square_plan)
+var _square_plans: Dictionary = {} # "main", "start" for the gait it starts and stops in, or "turn" for the option it turns on the spot by -> the limbs it squares up on (_square_plan)
 var _square_starts: Dictionary = {} # the same keys -> the phase of its cycle a walker sets off at, its feet nearest where they stand at rest
 var _square_flies: Dictionary = {} # the same keys -> whether some phase of its cycle has no foot down (a run's flight: _runs)
 var _square_stops: Dictionary = {} # the same keys -> the phases of its cycle a walker stops at, its feet together nearest where they stand at rest (drive)
@@ -3149,9 +3149,12 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	var prev := _speed
 	_speed = lerpf(_speed, maxf(0.0, speed), 1.0 - exp(-delta / 0.12))
 	_accel = lerpf(_accel, (_speed - prev) / delta, 1.0 - exp(-delta / 0.15))
-	# Standing, a machine with a turn option steps round by it, at that option's stride.
-	var by_turn := not _turn_gait.is_empty() and speed <= 0.5
-	var step := float((_turn_gait["gait"] if by_turn else gait).get("stride", 40.0))
+	# Standing, a machine with a turn option steps round by it, at that option's stride, or on its own feet at
+	# it where the option stands it on two turning ankles (_spot_key), which are then planted as it turns
+	# though its own gait takes off and lands.
+	var spot := _spot_key()
+	var by_turn := not _turn_gait.is_empty() and speed <= 0.5 and spot == "main"
+	var step := float((_turn_gait["gait"] if not _turn_gait.is_empty() and speed <= 0.5 else gait).get("stride", 40.0))
 	# A planned walker's stride counts the way its feet go round (_plan_round), so a foot stands through no more of
 	# the turn than it does of a stride (Ryan, 8 December, of the Polar Bear's: "Pivot still needs fixing"): at
 	# PIVOT_STEP of its stride its body turned a quarter turn and more while a foot stood, which no leg reaches.
@@ -3176,7 +3179,7 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	_rounding = not by_turn and speed <= 0.5 and pivot > 0.0 and (_runs() or _feet_turn())
 	var target := 1.0 if moving and not turning and not _rounding else 0.0
 	var stood := _blend < 0.05 or (not _landing.is_empty() and _landed >= 1.0)   # nothing of the gait showing as this frame begins: standing, or landed
-	var plants := _plants_feet()
+	var plants := _plants_feet() or spot == "turn"
 	# The rate its stride goes at: the travel, and a step round on the spot; a run's never under RUN_CADENCE
 	# of its full speed's, its weight the share of that the stride's own rate carries, which falls only as
 	# the speed does (a step round giving way to the travel as it sets off shortens nothing).
@@ -3339,7 +3342,7 @@ func _plants_feet() -> bool:
 ## Whether its feet land by the way ahead (drive's `ahead`): a planned walker's footfalls (_plan_land), and
 ## the turn two feet stepping round on the spot land turned for (_heading_lead).
 func reads_ahead() -> bool:
-	var plan := _square_plan("main")
+	var plan := _square_plan(_spot_key())
 	return bool(move.get("plan", false)) or (plan.size() == 2 and plan.all(func(p: Dictionary) -> bool: return _ankle_turns(str(p["trio"][2]))))
 
 
@@ -3348,8 +3351,20 @@ func reads_ahead() -> bool:
 ## a foot that waited its turn as the others stepped let the turn run past its ankle (the Whip Scorpion's
 ## held hind foot came to 155° off where it stood).
 func _feet_turn() -> bool:
-	var plan := _square_plan("main")
-	return _plants_feet() and not dead and plan.size() == 2 and plan.all(func(p: Dictionary) -> bool: return _ankle_turns(str(p["trio"][2])))
+	var key := _spot_key()
+	var plan := _square_plan(key)
+	return (_plants_feet() or key == "turn") and not dead and plan.size() == 2 and plan.all(func(p: Dictionary) -> bool: return _ankle_turns(str(p["trio"][2])))
+
+
+## The gait whose feet it steps round on turning on the spot (_square_plan's key): its turn option's
+## ("turn") where that stands it on two feet on turning ankles, which then step round as any such feet do
+## in place of the option played where it stands (Ryan, 10 December, of the Macaque: "I assume the pivot
+## will share the nemesis code?"; its own gait, the dash, steps no foot); else its own ("main").
+func _spot_key() -> String:
+	if _turn_gait.is_empty():
+		return "main"
+	var plan := _square_plan("turn")
+	return "turn" if plan.size() == 2 and plan.all(func(p: Dictionary) -> bool: return _ankle_turns(str(p["trio"][2]))) else "main"
 
 
 ## Whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (_square_plan) and
@@ -3382,11 +3397,11 @@ func debug_drive(delta: float) -> Array:
 ## the deaths' own) keeping its foot where it stands, along its step and home at rest; the rest of
 ## the gait settles back as it always did. Nothing for a gait that steps no limb (_square_plan).
 func _square_up() -> void:
-	var key := "start" if start_weight() >= 0.5 else "main"
+	var key := "turn" if str(_plants.get("key", "")) == "turn" else ("start" if start_weight() >= 0.5 else "main")
 	var plan := _square_plan(key)
 	if plan.is_empty():
 		return
-	var g: Dictionary = gait if key == "main" else _start_gait["gait"]
+	var g := _gait_of(key)
 	var stride := maxf(1.0, float(g.get("stride", 40.0)))
 	var phase := fposmod((_dist + (_main_offset if key == "main" else _start_offset)) / stride, 1.0)
 	var cycle := stride / maxf(1.0, top_speed)   # seconds its cycle takes at full speed
@@ -3473,7 +3488,7 @@ func _whole_plan(key: String) -> Array:
 	if _square_plans.has(key):
 		return _square_plans[key]
 	var g := _gait_of(key)
-	var curves: Dictionary = _gait_curves if key == "main" else (_start_gait["handoff"]["curves"] if key == "handoff" else _start_gait["curves"])
+	var curves: Dictionary = _gait_curves if key == "main" else (_turn_gait["curves"] if key == "turn" else (_start_gait["handoff"]["curves"] if key == "handoff" else _start_gait["curves"]))
 	var tracks: Dictionary = g.get("tracks", {})
 	var saved := [_gait_rot, _gait_slide, _body_move_rot, _body_move_slide, _blend, _dist]
 	_gait_rot = {}
@@ -4123,7 +4138,7 @@ func _plan_land(p: Dictionary, dphi: float, stride: float, speed: float, aim: fl
 ## Nothing for a gait that steps no limb (what it had each limb at gives way over SQUARE_CUT,
 ## _unsquaring). Poses the machine.
 func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
-	var key := "start" if start_weight() >= 0.5 else ("handoff" if changing() else "main")
+	var key := "turn" if _rounding and _spot_key() == "turn" else ("start" if start_weight() >= 0.5 else ("handoff" if changing() else "main"))
 	var plan := _square_plan(key)
 	if plan.is_empty():
 		if _plants.has("rot"):
@@ -4580,7 +4595,7 @@ func _round_span(p: Dictionary) -> float:
 ## How far into the turn a foot stepping round on the spot stands turned, as a share of the turn its ankle
 ## stands through (_round_span): nought for a foot without one, which steps whenever its turn comes.
 func _round_turned(i: int, turn: float) -> float:
-	var span := _round_span(_square_plan("main")[i])
+	var span := _round_span(_square_plan(str(_plants.get("key", "main")))[i])
 	return float((_plants["limbs"][i] as Dictionary).get("yaw", 0.0)) * signf(turn) / span if span > 0.0 else 0.0
 
 
@@ -4611,6 +4626,8 @@ func _plan_pose(g: Dictionary, curves: Dictionary, stride: float, at: float) -> 
 func _gait_of(key: String) -> Dictionary:
 	if key == "main":
 		return gait
+	if key == "turn":
+		return _turn_gait["gait"]
 	return _start_gait["handoff"] if key == "handoff" else _start_gait["gait"]
 
 

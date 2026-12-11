@@ -8322,7 +8322,7 @@ def _mq_leg(b, side):
             r0, r1 = p0 + d * -0.6, p0 + d * 3.6
             rings = [arch(r0, 3.5) + list(reversed(arch(r0, 2.8))), arch(r1, 3.2) + list(reversed(arch(r1, 2.7)))]
             _rings(b, rings, "steel.plate", "calf_cowl")
-            with b.joint("ankle_" + side, ankle, limits=(-55.0, 70.0)):
+            with b.joint("ankle_" + side, ankle, limits={"pitch": (-55.0, 70.0), "yaw": (-45.0, 45.0), "roll": (-20.0, 20.0)}):   # turn and tilt, so its feet step round on the spot as the Nemesis's do (Ryan, 10 December: "Go ahead on the macaque")
                 k = len(b.objects)
                 b.loft([(ay - 7.0, rect(cx, 7.0, 0.0, 4.2)), (ay - 2.0, rect(cx, 8.4, 0.0, 6.6)), (ay + 6.5, rect(cx, 8.4, 0.0, 5.4)), (ay + 14.5, rect(cx, 6.4, 0.0, 2.6))],
                        "steel.plate", "foot")

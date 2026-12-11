@@ -1731,8 +1731,8 @@ class Rig {
     const prev = this.speed;
     this.speed = lerp(this.speed, Math.max(0, speed), 1 - Math.exp(-delta / 0.12));
     this.accel = lerp(this.accel, (this.speed - prev) / delta, 1 - Math.exp(-delta / 0.15));
-    const byTurn = !!this.turnGait && speed <= 0.5;   // standing, a machine with a turn option steps round by it, at its stride
-    const step = (byTurn ? this.turnGait.gait : this.gait).stride || 40;
+    const spot = this.spotKey(), byTurn = !!this.turnGait && speed <= 0.5 && spot === "main";   // standing, a machine with a turn option steps round by it, at its stride, or on its feet (spotKey)
+    const step = (this.turnGait && speed <= 0.5 ? this.turnGait.gait : this.gait).stride || 40;
     // MechRig.drive: a planned walker's stride counts the way its feet go round (planRound), so a foot stands through no more of the turn
     // than it does of a stride (Ryan, 8 December, of the Polar Bear's: "Pivot still needs fixing")
     const round = this.move.plan && !byTurn ? PLAN.round * this.planRound() : PIVOT_STEP * Math.max(1, step);
@@ -1752,7 +1752,7 @@ class Rig {
     this.rounding = !byTurn && speed <= 0.5 && pivot > 0 && (this.runs() || this.feetTurn());
     let target = this.moving && !turning && !this.rounding ? 1 : 0;
     const stood = this.blend < 0.05 || (!!this.landing && this.landed >= 1);   // nothing of the gait showing as this frame begins: standing, or landed
-    const plants = this.plantsFeet();
+    const plants = this.plantsFeet() || spot === "turn";
     // MechRig.drive: the rate its stride goes at: the travel, and a step round on the spot; a run's never under RUN_CADENCE of its full
     // speed's, its weight the share of that the stride's own rate carries, which falls only as the speed does (a step round giving way
     // to the travel as it sets off shortens nothing)
@@ -1851,8 +1851,10 @@ class Rig {
   // MechRig._feet_turn: whether it stands on two feet on turning ankles (ankleTurns), which step round on the spot a foot at a time; a
   // walker on four or six walks its gait in place (stepping round one at a time, a foot waiting its turn let the turn run past its ankle)
   // MechRig.reads_ahead: whether its feet land by the way ahead (drive's ahead)
-  readsAhead() { const plan = this.squarePlan("main"); return !!this.move.plan || (plan.length === 2 && plan.every(p => this.ankleTurns(p.trio[2]))); }
-  feetTurn() { const plan = this.squarePlan("main"); return this.plantsFeet() && !this.dead && plan.length === 2 && plan.every(p => this.ankleTurns(p.trio[2])); }
+  readsAhead() { const plan = this.squarePlan(this.spotKey()); return !!this.move.plan || (plan.length === 2 && plan.every(p => this.ankleTurns(p.trio[2]))); }
+  // MechRig._spot_key: the gait whose feet it steps round on turning on the spot: its turn option's where that stands it on two turning ankles, else its own
+  spotKey() { if (!this.turnGait) return "main"; const plan = this.squarePlan("turn"); return plan.length === 2 && plan.every(p => this.ankleTurns(p.trio[2])) ? "turn" : "main"; }
+  feetTurn() { const key = this.spotKey(), plan = this.squarePlan(key); return (this.plantsFeet() || key === "turn") && !this.dead && plan.length === 2 && plan.every(p => this.ankleTurns(p.trio[2])); }
   // MechRig._runs: whether its gait is a run (RUN_CADENCE): a walker's that flies between its steps (squarePlan) and names no gait to
   // start in, which would carry it up to its speed
   runs() { return this.plantsFeet() && !this.startGait && !this.dead && this.squarePlan("main").length > 0 && !!(this.squareFlies || {}).main; }
@@ -1863,9 +1865,9 @@ class Rig {
   // own) keeping its foot where it stands, along its step and home at rest; the rest of the gait settles back as it always did.
   // Nothing for a gait that steps no limb (squarePlan).
   squareUp() {
-    const key = this.startWeight() >= 0.5 ? "start" : "main", plan = this.squarePlan(key);
+    const key = (this.plants || {}).key === "turn" ? "turn" : (this.startWeight() >= 0.5 ? "start" : "main"), plan = this.squarePlan(key);
     if (!plan.length) return;
-    const g = key === "main" ? this.gait : this.startGait.gait, stride = Math.max(1, g.stride || 40);
+    const g = this.gaitOf(key), stride = Math.max(1, g.stride || 40);
     const phase = fposmod((this.dist + (key === "main" ? this.mainOffset || 0 : this.startOffset || 0)) / stride, 1);
     const cycle = stride / Math.max(1, this.topSpeed || MOVE_REF_SPEED);   // seconds its cycle takes at full speed
     this.squareFrames();
@@ -1928,7 +1930,7 @@ class Rig {
   }
   wholePlan(key) {
     if (this.squarePlans[key]) return this.squarePlans[key];
-    const g = this.gaitOf(key), curves = key === "main" ? this.gaitCurves : (key === "handoff" ? this.startGait.handoff.curves : this.startGait.curves), tracks = g.tracks || {};
+    const g = this.gaitOf(key), curves = key === "main" ? this.gaitCurves : key === "turn" ? this.turnGait.curves : (key === "handoff" ? this.startGait.handoff.curves : this.startGait.curves), tracks = g.tracks || {};
     const saved = [this.gaitRot, this.gaitSlide, this.bodyMoveRot, this.bodyMoveSlide, this.blend, this.dist];
     this.gaitRot = {}; this.gaitSlide = {}; this.bodyMoveRot = v3(); this.bodyMoveSlide = v3();
     this.pose(); this.squareFrames();
@@ -2379,7 +2381,7 @@ class Rig {
   }
   planting(speed, aim, turn, delta) {
     const T = window.THREE, UP = new T.Vector3(0, 1, 0);
-    const key = this.startWeight() >= 0.5 ? "start" : (this.changing() ? "handoff" : "main"), plan = this.squarePlan(key);
+    const key = this.rounding && this.spotKey() === "turn" ? "turn" : (this.startWeight() >= 0.5 ? "start" : (this.changing() ? "handoff" : "main")), plan = this.squarePlan(key);
     if (!plan.length) {
       if (this.plants && this.plants.rot) {
         this.unsquare = {};
@@ -2656,7 +2658,7 @@ class Rig {
   }
   // MechRig._gait_of: the gait a plan's key names (squarePlan): its own ("main"), the one it starts and stops in ("start"), or the stride
   // it changes from that into its own in ("handoff")
-  gaitOf(key) { return key === "main" ? this.gait : (key === "handoff" ? this.startGait.handoff : this.startGait.gait); }
+  gaitOf(key) { return key === "main" ? this.gait : key === "turn" ? this.turnGait.gait : (key === "handoff" ? this.startGait.handoff : this.startGait.gait); }
   // MechRig._cycle_height: how high a planted limb's sole is off the floor at `phase` of its gait's cycle, the plan's samples read straight across
   cycleHeight(p, phase) {
     const hs = p.hs, x = fposmod(phase, 1) * hs.length, i = Math.min(Math.floor(x), hs.length - 1);

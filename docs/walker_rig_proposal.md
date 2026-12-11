@@ -313,6 +313,12 @@ shoulders and elbows just far enough to lift its fists ("Just bend the shoulders
 A stance comes in over `PIVOT_RISE`, through its first steps ("doesn't have to be instant, it can rise
 and fall as it steps").
 
+The Macaque's own gait, the dash, steps no foot, and it turned on the spot by its walk played where it
+stood. Its ankles now turn, and a turn option that stands a machine on two turning ankles gives its
+plan to the same stepping round the Nemesis does ("I assume the pivot will share the nemesis code?";
+`_spot_key`): planted feet, a foot at a time, squared up after. As its move rolls its feet ease from
+where they stand into its step into the dash.
+
 Setting off, a machine turns onto its way as its move begins to roll, and what leaned into that turn
 leaned the wrong way when its first corner went the other ("a counter clockwise turn into a right
 corner, the toe goes the wrong way ... It's not just walkers, I have the same thing on fliers and
