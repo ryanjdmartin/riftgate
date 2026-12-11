@@ -343,7 +343,7 @@ func _apply_pose() -> void:
 			for ms in s.sk.mechs:
 				var u: Unit = ms.unit
 				for st in ["ablating_mech", "scorched", "primed", "overcharged", "braced", "phased", "cryoed"]:
-					if Effects.STATUS.has(st[0]):
+					if Effects.STATUS.has(st):
 						Effects.stack(u, Effects.STATUS[st], Effects.SKIRMISH, "shot", 2)
 			for foe in s.sk.field_foes():
 				for id in ["ablating", "brittled", "shocked", "cryoed", "vitriol"]:
