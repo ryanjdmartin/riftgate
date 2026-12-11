@@ -230,7 +230,9 @@ const PLAN_FINE := 0.25        # the units its search for the landing furthest w
 const PLAN_NEAR := 6           # and the halvings that find how much of the way there it needs
 const PLAN_SHARE := 0.85       # the share of what its bones span a planned footfall counts as its leg's reach (_leg_reach): at the whole of it a foot landed where its ankle could not lay it flat
 const PLAN_LATE := 0.08        # the share of a cycle before its gait lifts it in which a planned foot its limb leaves short goes short, never stepping (_planting)
-const PLAN_EARLY := 0.35       # the share of a cycle before its gait lifts it in which a planned foot its limb can keep no longer lifts into that swing early, never stepping first (_planting)
+const PLAN_EARLY := 0.45       # the share of a cycle before its gait lifts it in which a planned foot its limb can keep no longer lifts into that swing early, never stepping first (_planting)
+const PLAN_EARLY_MISS := 0.002 # a share of the machine's size: a planned foot that would lift early does so once its limb leaves it this far from where it stands, before the eye has it sliding (PLANT_MISS for any other)
+const PLAN_PEAKS := 16         # the samples that find where in its swing its gait has an early-lifted foot highest
 const AHEAD_STEP := 0.05       # the seconds between the moments of the way ahead a driver gives a planned walker (drive's `ahead`)
 const PLAN_CLEAR := 1.0        # the share of two soles' lengths end to end a planned footfall keeps between it and a foot standing on its side (_plan_land),
 const PLAN_CLEAR_LEAD := 0.1   # a foot counting as standing there if its gait has it down this share of a cycle before the landing: a trot lifts the fore foot as the hind one lands
@@ -4278,6 +4280,14 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				st["roll0"] = st.get("turn", Vector3.ZERO)
 				st["from"] = phase
 				st["to"] = phase + fposmod(_cycle_lands(p, phase) - phase, 1.0)
+				if st.has("early"):
+					var top := -1.0
+					for k in range(PLAN_PEAKS + 1):
+						var at := lerpf(float(st["early"]), float(st["to"]), float(k) / PLAN_PEAKS)
+						var h := _cycle_height(p, at)
+						if h > top:
+							top = h
+							st["peak"] = at   # the phase its gait has it highest at
 				for k in ["lock", "drop", "short", "step", "head", "twist"]:
 					st.erase(k)
 				if ramp and _unsquare_t < 0.0:
@@ -4313,7 +4323,16 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				st["twist"] = land.y
 			else:
 				st.erase("twist")
-			want.y = maxf(want.y, float(p["floor"]) + _cycle_height(p, lerpf(float(st["early"]), float(st["to"]), u) if st.has("early") else phase) * (1.0 - up) * _stride_k)   # as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
+			# Lifted early, it rises as its gait lifts it, from now (stretched over the longer swing it slid along the floor
+			# three frames more: Ryan, 11 December, of the Polar Bear's: "the slightest amount of slide in its outer rear leg"),
+			# and stays as high as its gait has it at the most until its gait is past that.
+			var high := phase
+			var rise := up
+			if st.has("early"):
+				var gone := fposmod(phase - float(st["from"]), 1.0)
+				high = float(st["early"]) + gone if float(st["early"]) + gone < float(st["peak"]) else maxf(float(st["peak"]), float(st["from"]) + gone)
+				rise = 1.0 - smoothstep(0.0, PLANT_RISE, clampf(gone / maxf(1e-4, float(st["to"]) - float(st["early"])), 0.0, 1.0))
+			want.y = maxf(want.y, float(p["floor"]) + _cycle_height(p, high) * (1.0 - rise) * _stride_k)   # as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
 		st["corr"] = inv.basis * (want - here)
 		st["want"] = want
 		var stood := _in_model(joints[trio[2]]).basis   # how its gait turns its end
@@ -4501,11 +4520,14 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		st["miss"] = inv.basis * (gap - u * gap.dot(u))
 		if st.has("lock"):
 			var lock: Vector3 = st["lock"]
-			if Vector2(real.x - lock.x, real.z - lock.z).length() > PLANT_MISS * _size:
-				# A planned foot about to lift (within PLAN_LATE of it) goes short the frames left rather than step and lift at once.
-				var late := bool(move.get("plan", false)) and speed > 0.5 and (plan[i]["lifts"] as Array).any(func(l: float) -> bool: return fposmod(l - phase, 1.0) <= PLAN_LATE)
-				if not late:
-					st["short"] = true
+			# A planned foot about to lift (within PLAN_LATE of it) goes short the frames left rather than step and lift
+			# at once, and one that would lift early (within PLAN_EARLY) does so at PLAN_EARLY_MISS.
+			var till := INF
+			if bool(move.get("plan", false)) and speed > 0.5:
+				for l in plan[i]["lifts"]:
+					till = minf(till, fposmod(float(l) - phase, 1.0))
+			if till > PLAN_LATE and Vector2(real.x - lock.x, real.z - lock.z).length() > (PLAN_EARLY_MISS if till <= PLAN_EARLY else PLANT_MISS) * _size:
+				st["short"] = true
 
 
 ## Whether a limb's end is a turning ankle (the walkers' rig proposal): one its sidecar limits about the

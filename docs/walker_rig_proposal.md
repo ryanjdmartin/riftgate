@@ -374,9 +374,15 @@ issue"). An outer foot goes about a third further through a full-speed corner th
 foot standing as its machine gathers speed further than its landing counted, so its leg ran out (a hip or
 a knee at its limit, the foot short of where it stood) a tenth to a third of a cycle before its gait
 lifted it: it took the forced step, landed and lifted again at once, which is the skip. With its gait's
-lift no more than `PLAN_EARLY` of a cycle off (0.35, Claude's number, the furthest the Route's corners
-asked for), it lifts into that swing there and then, the one swing so much the longer and as high as its
-gait's own; further off than that it steps as before. On the Route the forced steps in its corners fall
+lift no more than `PLAN_EARLY` of a cycle off (0.45, Claude's number, the furthest the Route's corners
+asked for), it lifts into that swing there and then, the one swing so much the longer, rising as its
+gait lifts it and held at its height until its gait is past that; further off than that it steps as
+before. Such a foot lifts once its leg leaves it `PLAN_EARLY_MISS` of the machine's size short (0.002,
+Claude's; `PLANT_MISS`, 0.01, for any other), since at the whole of that the bear's outer hind foot slid
+five frames before it lifted and three more along the floor in a swing stretched to the longer time (of
+Version 437: "Bear has the slightest amount of slide in its outer rear leg on normal turns"). It lands
+short of the fore foot's heel there (section 5a's clearance), so it stands a quarter of a cycle of the
+corner, not a half. On the Route the forced steps in its corners fall
 from 7 to 1 for the Baboon and from 4 to none for the bear, with the cadence as it was. The Nemesis plans
 its footfalls too (`move.plan`): unplanned, its stride kept a slow corner's turn out of its rate, so
 through the sharp corner it crawled at the fifth of its pace the move slows to, one foot hanging while

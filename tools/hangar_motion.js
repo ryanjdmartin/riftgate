@@ -294,7 +294,7 @@ const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size ali
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
 // takes to come down onto it, a planted foot its limb leaves further than this share of the machine's size from where it stands
 // stepping, and the share of a limb's full reach the planting ever asks of it
-const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, early: 0.35, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5};   // and PLAN_LATE, PLAN_EARLY and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
+const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, early: 0.45, earlyMiss: 0.002, peaks: 16, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5};   // and PLAN_LATE, PLAN_EARLY, PLAN_EARLY_MISS and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
 const PLANTING = {rise: 0.4, touch: 0.01, drop: 0.04, miss: 0.01, reach: 0.98, refine: 8, planRoll: 0.5};
 // MechRig.RUN_CADENCE: a run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going
 // straight"): a gait that flies between its steps and names no gait to start in (runs) never steps slower than this share of its cadence
@@ -2475,6 +2475,7 @@ class Rig {
           // it lifts from where its limb left it: its correction, and what its reach fell short of that by (a hind leg pinned at its limit
           // as a tight turn drew its foot out held still, then threw itself after a swing that had started from where it could not reach)
           st.off = st.miss ? st.corr.clone().add(st.miss) : st.corr.clone(); st.yaw0 = st.yaw || 0; st.roll0 = st.turn || v3(); st.from = phase; st.to = phase + fposmod(this.cycleLands(p, phase) - phase, 1);
+          if (st.early !== undefined) { let top = -1; for (let k = 0; k <= PLAN.peaks; k++) { const at = lerp(st.early, st.to, k / PLAN.peaks), h = this.cycleHeight(p, at); if (h > top) { top = h; st.peak = at; } } }   // the phase its gait has it highest at
           delete st.lock; delete st.drop; delete st.short; delete st.step; delete st.head; delete st.twist;
           // the gait still coming in as it sets off from standing: its foot swings from its place on the floor, never from where the coming
           // gait has it, whose sweep in would drag it along the floor (the Clydesdale's hind foot)
@@ -2492,7 +2493,10 @@ class Rig {
           want.add(new T.Vector3(land.x * (1 - across), 0, land.z * (1 - across)).applyMatrix3(basis));
           st.twist = land.y;
         } else delete st.twist;
-        want.y = Math.max(want.y, p.floor + this.cycleHeight(p, st.early !== undefined ? lerp(st.early, st.to, u) : phase) * (1 - up) * (this.strideK ?? 1));   // as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
+        // lifted early, it rises as its gait lifts it, from now, and stays as high as its gait has it at the most until its gait is past that
+        let high = phase, rise = up;
+        if (st.early !== undefined) { const gone = fposmod(phase - st.from, 1); high = st.early + gone < st.peak ? st.early + gone : Math.max(st.peak, st.from + gone); rise = 1 - smoothstep(0, PLANTING.rise, clamp(gone / Math.max(1e-4, st.to - st.early), 0, 1)); }
+        want.y = Math.max(want.y, p.floor + this.cycleHeight(p, high) * (1 - rise) * (this.strideK ?? 1));   // as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
       }
       st.corr = want.clone().sub(here).applyMatrix3(invB);
       st.want = want.clone();
@@ -2619,7 +2623,10 @@ class Rig {
       const u = new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(this.inParent(this.joints[plan[i].trio[1]]))).normalize();
       const gap = real.clone().sub(st.want);
       st.miss = gap.sub(u.multiplyScalar(gap.dot(u))).applyMatrix3(invB);
-      if (st.lock && Math.hypot(real.x - st.lock.x, real.z - st.lock.z) > PLANTING.miss * this.size && !(this.move.plan && speed > 0.5 && plan[i].lifts.some(l => fposmod(l - phase, 1) <= PLAN.late))) st.short = true;   // a planned foot about to lift goes short the frames left rather than step
+      // a planned foot about to lift (within PLAN.late of it) goes short the frames left rather than step, and one that would lift early
+      // (within PLAN.early) does so at PLAN.earlyMiss, before the eye has it sliding
+      const till = this.move.plan && speed > 0.5 ? Math.min(...plan[i].lifts.map(l => fposmod(l - phase, 1))) : Infinity;
+      if (st.lock && till > PLAN.late && Math.hypot(real.x - st.lock.x, real.z - st.lock.z) > (till <= PLAN.early ? PLAN.earlyMiss : PLANTING.miss) * this.size) st.short = true;
     }
   }
   // MechRig._ankle_turns: whether a limb's end is a turning ankle (the walkers' rig proposal): one its sidecar limits about the floor's up as
