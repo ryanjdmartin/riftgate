@@ -6738,7 +6738,7 @@ def nemesis(b):
     # brighter tile (_flare_scale).
     _flare_scale(b, "core_fire", CHEST_FLARE)
     _flare_scale(b, "condenser_slot", VENT_FLARE)
-    b.move(accel=1.2, heft=0.24)
+    b.move(accel=1.2, heft=0.24, plan=True)   # its footfalls planned, as the Baboon's: its stride kept a slow corner's turn out of its rate, and a foot stood its ankle to its limit while the other hung (Ryan, 11 December: "the nemesis corner issue")
     # Its death: the brawler takes a knee (Ryan, 16 November: "Nemesis should fall to one knee";
     # the fourth notes: "don't list it to the side, just take a knee, arms slumped down by the
     # elbows"), level, the left knee and its toes down, the right foot planted under the raised knee,

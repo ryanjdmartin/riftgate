@@ -230,6 +230,7 @@ const PLAN_FINE := 0.25        # the units its search for the landing furthest w
 const PLAN_NEAR := 6           # and the halvings that find how much of the way there it needs
 const PLAN_SHARE := 0.85       # the share of what its bones span a planned footfall counts as its leg's reach (_leg_reach): at the whole of it a foot landed where its ankle could not lay it flat
 const PLAN_LATE := 0.08        # the share of a cycle before its gait lifts it in which a planned foot its limb leaves short goes short, never stepping (_planting)
+const PLAN_EARLY := 0.35       # the share of a cycle before its gait lifts it in which a planned foot its limb can keep no longer lifts into that swing early, never stepping first (_planting)
 const AHEAD_STEP := 0.05       # the seconds between the moments of the way ahead a driver gives a planned walker (drive's `ahead`)
 const PLAN_CLEAR := 1.0        # the share of two soles' lengths end to end a planned footfall keeps between it and a foot standing on its side (_plan_land),
 const PLAN_CLEAR_LEAD := 0.1   # a foot counting as standing there if its gait has it down this share of a cycle before the landing: a trot lifts the fore foot as the hind one lands
@@ -4210,7 +4211,19 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		if _rounding and (i == next or st.has("off")):
 			st["short"] = true   # its turn to step round, or in its gait's swing as the step round began
 		var want: Vector3   # where its sole goes
-		if _rounding or _cycle_down(p, phase):
+		# A planned foot its limb can keep no longer, with its gait's lift no more than PLAN_EARLY of a cycle off,
+		# lifts into that swing now, the one swing so much the longer, rather than step and lift again (Ryan, 11
+		# December, of the Nemesis, the Baboon and the Polar Bear in a corner: "the skipping"): an outer foot goes
+		# further through a corner than its stance has leg for, and its step came a few frames before its lift.
+		if st.has("early") and (_rounding or speed <= 0.5 or (st.has("off") and fposmod(phase - float(st["from"]), 1.0) >= float(st["to"]) - float(st["from"]))):
+			st.erase("early")
+		if st.get("short", false) and st.has("lock") and not st.has("early") and not _rounding and bool(move.get("plan", false)) and speed > 0.5 and _cycle_down(p, phase):
+			var till := INF
+			for l in p["lifts"]:
+				till = minf(till, fposmod(float(l) - phase, 1.0))
+			if till <= PLAN_EARLY:
+				st["early"] = phase + till   # the phase its gait lifts it at
+		if _rounding or (_cycle_down(p, phase) and not st.has("early")):
 			if st.has("short") and (not _rounding or not stepping or not st.has("lock")):
 				# Its limb could not keep it where it stood: it steps from where it got to, held in the
 				# body's own axes so that it never trails behind a hip still turning, to where its gait has
@@ -4300,7 +4313,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				st["twist"] = land.y
 			else:
 				st.erase("twist")
-			want.y = maxf(want.y, float(p["floor"]) + _cycle_height(p, phase) * (1.0 - up) * _stride_k)   # as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
+			want.y = maxf(want.y, float(p["floor"]) + _cycle_height(p, lerpf(float(st["early"]), float(st["to"]), u) if st.has("early") else phase) * (1.0 - up) * _stride_k)   # as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
 		st["corr"] = inv.basis * (want - here)
 		st["want"] = want
 		var stood := _in_model(joints[trio[2]]).basis   # how its gait turns its end

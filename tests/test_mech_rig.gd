@@ -3534,9 +3534,63 @@ func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_
 			var gait_lands := Vector3((p["mid"] as Vector3).x, 0.0, (p["mid"] as Vector3).z - stride * stands * 80.0 / stride * 0.5)
 			var ahead_of := rig._ahead_at(0.2, stride, 80.0, 0.0, 0.6)
 			var in_way := Basis(Vector3.UP, ahead_of.z) * (gait_lands + Vector3(known.x, 0.0, known.z)) + Vector3(ahead_of.x, 0.0, ahead_of.y)   # where it would land, in the body's frame now
-			var clear := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.6, [Vector3(in_way.x, 10.0, in_way.z - 3.0)])
+			var ahead_of_it := in_way + Basis(Vector3.UP, ahead_of.z) * Vector3(0.0, 0.0, -3.0)   # 3 units ahead of it along the body as it lands
+			var clear := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.6, [Vector3(ahead_of_it.x, 10.0, ahead_of_it.z)])
 			assert_true(absf(clear.z - known.z - 7.0) < 0.05 and absf(clear.x - known.x) < 1e-3, "%s %s: it lands clear of a foot standing ahead of where it would, back along the body (%s against %s)" % [id, p["trio"][2], clear, known])
 			rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
+		model.free()
+	assert_true(planned > 0, "a machine plans its footfalls")
+
+
+func test_a_planned_foot_that_cannot_stay_lifts_early_into_its_swing() -> void:
+	# Ryan, 11 December, of the Nemesis, the Baboon and the Polar Bear in a corner: "the skipping". A planned
+	# foot its limb can keep no longer, with its gait's lift no more than PLAN_EARLY of a cycle off, lifts into
+	# that swing there and then and comes down where its gait lands it, never stepping on the way; one whose
+	# lift is further off than that steps, as before.
+	var planned := 0
+	for id in MACHINES:
+		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
+		var rig := MechRig.new()
+		rig.setup(model, id, model, 2)
+		if not bool(rig.move.get("plan", false)):
+			model.free()
+			continue
+		planned += 1
+		rig.top_speed = 80.0
+		var stride := float(rig.gait["stride"])
+		for early in [true, false]:
+			_drive(rig, 0.0, 0.5)
+			_drive(rig, 80.0, 2.0)
+			var plan: Array = rig._square_plan("main")
+			var lifts: Array = plan[0]["lifts"]
+			var st: Dictionary = {}
+			var till := 0.0
+			for f in range(240):
+				rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
+				st = rig._plants["limbs"][0]
+				till = fposmod(float(lifts[0]) - fposmod((rig._dist + rig._main_offset) / stride, 1.0), 1.0)
+				if st.has("lock") and not st.has("step") and (till < MechRig.PLAN_EARLY - 0.1 and till > 0.1 if early else till > MechRig.PLAN_EARLY + 0.05 and till < 0.9):
+					break
+			assert_true(st.has("lock"), "%s: its first foot stands, %.2f of a cycle before it lifts" % [id, till])
+			st["short"] = true
+			rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
+			st = rig._plants["limbs"][0]
+			if not early:
+				assert_true(st.has("step") and not st.has("early"), "%s: further from its lift than that, it steps" % id)
+				continue
+			assert_true(st.has("off") and st.has("early") and not st.has("step"), "%s: it lifts into its swing, with no step" % id)
+			var stepped := false
+			var landed := false
+			for f in range(120):
+				rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
+				st = rig._plants["limbs"][0]
+				stepped = stepped or st.has("step")
+				if st.has("lock"):
+					landed = true
+					break
+			assert_true(landed and not stepped and not st.has("early"), "%s: and comes down as its gait lands it, never stepping" % id)
+			var mid := rig._sole_mid(plan[0]["sole"])
+			assert_true(absf(mid.y - float(plan[0]["floor"])) < 0.02 * rig._size, "%s: on the floor (%.2f over it)" % [id, mid.y - float(plan[0]["floor"])])
 		model.free()
 	assert_true(planned > 0, "a machine plans its footfalls")
 
@@ -3547,7 +3601,8 @@ func test_a_planned_walker_steps_round_on_the_spot_with_its_feet_where_they_stan
 	# its middle), so a foot stands through no more of the turn than its leg reaches, and lands each foot
 	# for the turn to come: through a sixth of a turn at the pace the map turns it onto its way, a foot
 	# is seldom stepped out of its gait's turn (under a tenth of its feet's frames; one with a pivot stance
-	# steps round on the feet it leaves down, its own test), and a foot down stays where it stands.
+	# or on two turning ankles steps round on the feet it stands on, their own tests), and a foot down stays
+	# where it stands.
 	var planned := 0
 	for id in MACHINES:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
@@ -3592,7 +3647,7 @@ func test_a_planned_walker_steps_round_on_the_spot_with_its_feet_where_they_stan
 					stood.erase(i)
 			if limbs.is_empty():
 				stood = {}
-		assert_true(not rig._pivot_hold.is_empty() or stepped * 10 < (int(seconds * 60.0) + 30) * plan.size(), "%s: a foot is seldom stepped out of its gait's turn (%d of its feet's frames)" % [id, stepped])
+		assert_true(not rig._pivot_hold.is_empty() or rig._feet_turn() or stepped * 10 < (int(seconds * 60.0) + 30) * plan.size(), "%s: a foot is seldom stepped out of its gait's turn (%d of its feet's frames)" % [id, stepped])
 		assert_true(slid < 0.01 * rig._size, "%s: a foot down stays where it stands (%.2f units in a frame)" % [id, slid])
 		model.free()
 	assert_true(planned > 0, "a machine plans its footfalls")

@@ -294,7 +294,7 @@ const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size ali
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
 // takes to come down onto it, a planted foot its limb leaves further than this share of the machine's size from where it stands
 // stepping, and the share of a limb's full reach the planting ever asks of it
-const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5};   // and PLAN_LATE and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
+const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, early: 0.35, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5};   // and PLAN_LATE, PLAN_EARLY and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
 const PLANTING = {rise: 0.4, touch: 0.01, drop: 0.04, miss: 0.01, reach: 0.98, refine: 8, planRoll: 0.5};
 // MechRig.RUN_CADENCE: a run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going
 // straight"): a gait that flies between its steps and names no gait to start in (runs) never steps slower than this share of its cadence
@@ -2434,7 +2434,14 @@ class Rig {
       if (!st.corr) st.corr = was[i].clone().sub(here).applyMatrix3(invB);   // in the body's own axes, so it turns with it
       if (this.rounding && (i === next || st.off)) st.short = true;   // its turn to step round, or in its gait's swing as the step round began
       let want;   // where its sole goes
-      if (this.rounding || this.downAt(p, phase)) {
+      // MechRig._planting: a planned foot its limb can keep no longer, its gait's lift no more than PLAN.early of a cycle off, lifts into
+      // that swing now, the one swing so much the longer, rather than step and lift again
+      if (st.early !== undefined && (this.rounding || speed <= 0.5 || (st.off && fposmod(phase - st.from, 1) >= st.to - st.from))) delete st.early;
+      if (st.short && st.lock && st.early === undefined && !this.rounding && this.move.plan && speed > 0.5 && this.downAt(p, phase)) {
+        const till = Math.min(...p.lifts.map(l => fposmod(l - phase, 1)));
+        if (till <= PLAN.early) st.early = phase + till;   // the phase its gait lifts it at
+      }
+      if (this.rounding || (this.downAt(p, phase) && st.early === undefined)) {
         if (st.short && (!this.rounding || !stepping || !st.lock)) {
           // its limb could not keep it where it stood: it steps from where it got to, held in the body's own axes so that it never trails
           // behind a hip still turning, to where its gait has it as the step goes, over its swing at the rate its stride goes now (a turn
@@ -2485,7 +2492,7 @@ class Rig {
           want.add(new T.Vector3(land.x * (1 - across), 0, land.z * (1 - across)).applyMatrix3(basis));
           st.twist = land.y;
         } else delete st.twist;
-        want.y = Math.max(want.y, p.floor + this.cycleHeight(p, phase) * (1 - up) * (this.strideK ?? 1));   // as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
+        want.y = Math.max(want.y, p.floor + this.cycleHeight(p, st.early !== undefined ? lerp(st.early, st.to, u) : phase) * (1 - up) * (this.strideK ?? 1));   // as high as its gait lifts it: a gait not yet wholly in lifts it less (a run's shortened stride as little as it carries)
       }
       st.corr = want.clone().sub(here).applyMatrix3(invB);
       st.want = want.clone();

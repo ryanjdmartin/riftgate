@@ -368,6 +368,25 @@ a stride counts ground, whatever the pace. A nose that leads its path (`overstee
 slower it goes, by the root of its share of full speed (10 December: "we need to reel in the nose-in for
 the flyers and hovers a bit"): it held its whole lead through a corner taken at a fifth of its speed.
 
+A planned foot that cannot stay lifts early (11 December, of the Nemesis, the Baboon and the Polar Bear:
+"the skipping is most obvious on Nemesis but does affect baboon and bear too, so it's another common
+issue"). An outer foot goes about a third further through a full-speed corner than going straight, and a
+foot standing as its machine gathers speed further than its landing counted, so its leg ran out (a hip or
+a knee at its limit, the foot short of where it stood) a tenth to a third of a cycle before its gait
+lifted it: it took the forced step, landed and lifted again at once, which is the skip. With its gait's
+lift no more than `PLAN_EARLY` of a cycle off (0.35, Claude's number, the furthest the Route's corners
+asked for), it lifts into that swing there and then, the one swing so much the longer and as high as its
+gait's own; further off than that it steps as before. On the Route the forced steps in its corners fall
+from 7 to 1 for the Baboon and from 4 to none for the bear, with the cadence as it was. The Nemesis plans
+its footfalls too (`move.plan`): unplanned, its stride kept a slow corner's turn out of its rate, so
+through the sharp corner it crawled at the fifth of its pace the move slows to, one foot hanging while
+the other stood its ankle from 6 degrees to its limit at 55 and was stepped out from under it, both feet
+off the floor. Planned, its stride goes at the turn's rate there as the Baboon's does, and the foot lands
+turned 41 degrees against the corner and lifts at 54 the other way, a turn of 95 degrees stood through in
+one slow step. Still open: that one step where two would look surer (a floor under a slow corner's
+cadence, which the standing ruling on cadence in a turn leaves his call), and a foot's early swing
+passing lower over the hand ahead of it than its step did in the Baboon's second sharp corner.
+
 ## 6. Order of work
 
 1. This proposal: Ryan's marks on the limits, the run's lean and what retires.
