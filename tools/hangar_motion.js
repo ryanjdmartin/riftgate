@@ -2486,7 +2486,7 @@ class Rig {
         if (st.fromAt) want = new T.Vector3(lerp(here.x, st.fromAt.x, across), here.y + st.lift * up, lerp(here.z, st.fromAt.z, across));
         else want = here.clone().add(new T.Vector3(st.off.x * across, st.off.y * up, st.off.z * across).applyMatrix3(basis));
         // it comes down where the stance to come wants it (planLand), the gap to there opening across its swing: travelling, and stepping round on the spot
-        if (this.move.plan) {
+        if (this.move.plan && (key === "main" || speed <= 0.5)) {   // under way, in its gait's own stride alone: one that sets it off or changes its gait is worked out foot by foot already
           const lands = (1 - u) * (st.to - st.from), keep = [];   // the share of a cycle until it lands; the feet standing on its side as it does, and how near it may land to each
           plan.forEach((o, j) => { const by = this.plants.limbs[j]; if (j !== i && by.lock && !by.step && o.mid.x * p.mid.x > 0 && this.downAt(o, phase + lands - PLAN.clearLead)) { const at = by.lock.clone().applyMatrix4(inv); keep.push([at.x, at.z, PLAN.clear * (p.mid.z > o.mid.z ? p.long[0] + o.long[1] : p.long[1] + o.long[0])]); } });
           const land = this.planLand(p, lands, stride, speed, aim, turn, keep);

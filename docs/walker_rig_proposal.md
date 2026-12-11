@@ -391,7 +391,14 @@ off the floor. Planned, its stride goes at the turn's rate there as the Baboon's
 turned 41 degrees against the corner and lifts at 54 the other way, a turn of 95 degrees stood through in
 one slow step. The Ammit plans its footfalls too (of Version 437: "Ammit needs the same treatment
 though"): on the Route its forced steps in corners fall from 22 to none and its feet's slip there from
-8.5 units to 1.5. Still open: that one step where two would look surer (a floor under a slow corner's
+8.5 units to 1.5. So does the Clydesdale ("Then yes we can go to the other walkers"): forced steps in
+its corners from 20 to none and turning on the spot from 14 to 1. Under way a landing is planned in its
+gait's own stride alone: planned over the stride that sets the Clydesdale off and changes its gait,
+which is worked out foot by foot already, it flicked a hind leg 70 degrees in a frame. Measured and left:
+the Cassowary (planned, its 6 forced steps in corners go and its slip there rises from 1.5 units to 2.6;
+it runs, and "Cassowary looks good still"), and the spiders, which planning does not help as built (the
+Funnel-web's forced steps in corners 18 to 19, the Whip Scorpion's 26 to 44, its lifts doubled): a planned
+landing counts an upright leg's reach (`_leg_reach`), and a splayed leg needs its own. Still open: that one step where two would look surer (a floor under a slow corner's
 cadence, which the standing ruling on cadence in a turn leaves his call), and a foot's early swing
 passing lower over the hand ahead of it than its step did in the Baboon's second sharp corner.
 

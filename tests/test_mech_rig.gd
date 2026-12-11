@@ -3528,7 +3528,9 @@ func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_
 			var known := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.6)
 			assert_true(absf(known.y - 1.2 * stands) < 0.02, "%s %s: with the way ahead, the turn it stands through is the way's" % [id, p["trio"][2]])
 			var foot := Vector3((p["mid"] as Vector3).x, 0.0, (p["mid"] as Vector3).z - stride * stands * 80.0 / stride * 0.5) + Vector3(known.x, 0.0, known.z)
-			assert_true(MechRig._reach_over(p, foot) < 0.0, "%s %s: it lands within its leg's reach (%.1f past it)" % [id, p["trio"][2], MechRig._reach_over(p, foot)])
+			# Within its reach, or, where a long stride's stance through the turn is longer than its leg (the Clydesdale's
+			# outer hind), as near as the stance comes, inside PLAN_MARGIN of it: that foot lifts early (its own test).
+			assert_true(MechRig._reach_over(p, foot) < MechRig.PLAN_MARGIN * rig._size, "%s %s: it lands within its leg's reach (%.1f past it)" % [id, p["trio"][2], MechRig._reach_over(p, foot)])
 			# A foot standing on its side where it would come down (Ryan, 9 December, of landing short of it: "We can
 			# try 2 and see how it looks"): it lands that foot's keep away, along the body, on its own side of it.
 			var gait_lands := Vector3((p["mid"] as Vector3).x, 0.0, (p["mid"] as Vector3).z - stride * stands * 80.0 / stride * 0.5)

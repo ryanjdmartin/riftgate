@@ -4306,9 +4306,11 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			else:
 				var off: Vector3 = st["off"]
 				want = here + body.transform.basis * Vector3(off.x * across, off.y * up, off.z * across)
-			if bool(move.get("plan", false)):
+			if bool(move.get("plan", false)) and (key == "main" or speed <= 0.5):
 				# It comes down where the stance to come wants it (_plan_land), the gap to there opening across its
-				# swing: travelling, and stepping round on the spot.
+				# swing: travelling, and stepping round on the spot. Under way, in its gait's own stride alone: a
+				# stride that sets it off or changes its gait is worked out foot by foot already, and a landing
+				# planned over it flicked the Clydesdale's hind leg 70 degrees in a frame.
 				var lands := (1.0 - u) * (float(st["to"]) - float(st["from"]))   # the share of a cycle until it lands
 				var keep: Array = []   # the feet standing on its side as it lands, and how near it may land to each
 				for j in range(plan.size()):
