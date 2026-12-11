@@ -14627,3 +14627,35 @@ it keeps the team from dealing, so against a lone Sprite the bot spends it where
 weigh the allies' two lost turns: a blind spot in the bot, not the kit's number. Both Giants stall
 for every tank's squads (the Charnel Giant x1 at 0 to 7 for all three), which is the foes' line's
 question, not the tank's.
+
+## 11 December: the White Rhino's rework in the duel model, his two ideas and his flip, a direction
+
+`python3 tools/lure_duel_model.py --rework --trials 4000` (seed 11) at the branch's `0abc0862`
+plus the model's rework rows: every row the built field's numbers (two rounds, sealed, half,
+Armour 1, the hook firing the Drone's Suppress, hooked whenever the lock shows) unless it says
+otherwise, against tier one's model packs. The model has no riders, so his idea 1 (damage in,
+nothing else) and his idea 2 (everything in) part here only on two at once. Each cell: the
+squad's whole hull lost a fight, the tank wrecked, and the allies' turns a fight with nothing to
+aim at.
+
+| | The Nob alone | The Fell Rider alone | The Old Man, two Needlers |
+|---|---|---|---|
+| As built: the squad barred | 29.3, 4%, 5.4 | 23.7, 1%, 2.8 | 38.0, 2%, 3.8 |
+| His idea 1: the squad's damage gets in | 26.2, 2%, 0.3 | 23.1, 1%, 0.2 | 39.9, 2%, 0.3 |
+| Idea 1, the reboot breaking it | 28.4, 4%, 0.3 | 27.0, 3%, 0.2 | 43.5, 4%, 0.2 |
+| His idea 2: open, no cooldown, two at once | 26.2, 2%, 0.3 | 22.9, 1%, 0.2 | 40.3, 2%, 0.2 |
+| Idea 2 without the half | 44.6, 30%, 0.2 | 31.0, 10%, 0.2 | 48.8, 15%, 0.3 |
+| Idea 2 as Invert 3 on Cooldown 1 | 22.5, 1%, 0.4 | 17.9, 0%, 0.2 | 30.4, 1%, 0.3 |
+| Idea 2, the Drone's stun on the reboot | 19.4, 0%, 0.3 | 22.6, 0%, 0.3 | 41.1, 2%, 0.3 |
+| The same, the reboot breaking the field | 19.4, 0%, 0.3 | 25.6, 1%, 0.3 | 41.7, 3%, 0.3 |
+| The flip: the Drone's lure, held until the reboot | 38.4, 21%, 0.2 | 39.5, 9%, 0.3 | 62.8, 33%, 0.2 |
+| The flip: every weapon's target held its round | 17.5, 0%, 0.0 | 16.0, 0%, 0.3 | 18.6, 0%, 0.0 |
+| The same tank, no field and no Drone | 48.5, 9%, 0.0 | 44.7, 6%, 0.3 | 70.5, 44%, 0.0 |
+
+Read against each other: opening the field to the squad takes the dead turns from five a fight to
+none against a lone elite and keeps what the field keeps off the squad; two at once changes
+nothing in tier one's packs, which hold one big hitter; the half is what makes the field remove
+damage rather than move it; a reboot that breaks the field costs the tank about 2 hull a fight,
+and nearly nothing once the Drone's Suppress rides the reboot; the flip reads as the free lure of
+26 November when every weapon holds (the strongest row, no choice of whom to hold left) and as
+the tank's ruin when the Drone's hold lasts to the reboot with no stun.

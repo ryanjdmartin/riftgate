@@ -860,6 +860,17 @@ def fight_split(kind, o, rng, cap=40):
       "beat"         the Drone a helper on its own clock: as each round opens, the Sprite it is on
                      takes the round's beat of o["beats"] ("stun", "sapN", "brittleN" or "none"),
                      in order, or one drawn level when o["random"] is set
+
+    The rework (Ryan, 11 December, after his play test: "It creates awkward scenarios where I'm just
+    rebooting my other units to waste time"): open (every Frame may aim at a held Sprite, his idea 1
+    and idea 2 alike, the squad's riders being none here), multi (his idea 2: a Sprite held does not
+    bar a second, so two may hold at once where the cooldown lets the lock come up while the first
+    holds), reboot_breaks (the tank's reboot lets every Sprite it holds go; the round's pick, made
+    already, stays on the tank, bare, its blow whole and its storm on every Frame), revert (with
+    reboot_breaks, that pick goes back to another Frame instead). His flip (the field the passive,
+    the Drone the Integrated piece): lure_on_hit (every weapon the tank uses holds its target the
+    round, as a Lure turns it, with the field's seal and half), stun_piece (the piece in place of
+    the lock: it Suppresses the biggest hit standing, on its cooldown).
     """
     squad = [Frame(tank=(i == 0)) for i in range(3)]
     tank = squad[0]
@@ -874,8 +885,8 @@ def fight_split(kind, o, rng, cap=40):
     lit_at = 0            # the round the lock piece lights again (its cooldown)
     on = None             # the Sprite the Drone is on
     since = 0             # the round it got there
-    held = None           # the Sprite in his lock
-    left = 0              # the rounds it has left
+    held = {}             # the Sprites in his lock, each with the rounds it has left
+    opened = bool(o.get("open"))
     rounds = stuns = shots = hooks = idle = 0
 
     def stun(f):
@@ -895,8 +906,7 @@ def fight_split(kind, o, rng, cap=40):
         rounds += 1
         if on is not None and (on.hp <= 0 or tank.hull <= 0):
             on = None
-        if held is not None and (held.hp <= 0 or tank.hull <= 0):
-            held = None
+        held = {f: n for f, n in held.items() if f.hp > 0 and tank.hull > 0}
         for m in up:
             if m.rebooting:
                 m.rebooting = False
@@ -929,14 +939,14 @@ def fight_split(kind, o, rng, cap=40):
                     break
             f.target = None
             if f.move[0] == "hit":
-                if f is held:
+                if f in held:
                     f.target = tank
                 else:
                     open_to = [m for m in up if doomed.get(m, 0) < m.shield + m.hull] or up
                     f.target = rng.choice(open_to)
                 doomed[f.target] = doomed.get(f.target, 0) + f.move[1]
         acting = []
-        nothing_else = held is not None and all(f is held for f in live)
+        nothing_else = bool(held) and not opened and all(f in held for f in live)
         for m in up:
             aimed = any(f.target is m for f in live)
             if m.tank:
@@ -944,6 +954,8 @@ def fight_split(kind, o, rng, cap=40):
             else:
                 must = m.heat + GUN_HEAT > GAUGE or (m.shield == 0 and aimed and m.heat >= GUN_HEAT)
                 if nothing_else and (m.heat > 0 or m.shield < m.shield_max):
+                    if not must:
+                        idle += 1   # a turn with nothing to aim at, given to a reboot it did not need
                     must = True   # barred from the one Sprite standing: it rests under the lock
             if must:
                 m.rebooting = True
@@ -951,12 +963,18 @@ def fight_split(kind, o, rng, cap=40):
                 m.heat = 0
                 if m.tank and drone == "reboot_stun" and on is not None and on.hp > 0 and not on.stunned:
                     stun(on)
+                if m.tank and o.get("reboot_breaks") and held:
+                    others = [x for x in up if not x.tank]
+                    for f in held:
+                        if o.get("revert") and f.move[0] == "hit" and others:
+                            f.target = rng.choice(others)
+                    held = {}
             else:
                 acting.append(m)
         for m in acting:
             if m.tank:
                 continue
-            pool = [f for f in foes if f.hp > 0 and f is not held]
+            pool = [f for f in foes if f.hp > 0 and (opened or f not in held)]
             if pool:
                 kills = [f for f in pool if f.hp <= GUN - f.plate]
                 t = min(kills or pool, key=lambda f: f.hp)
@@ -976,7 +994,15 @@ def fight_split(kind, o, rng, cap=40):
                 if big.biggest() < 6:
                     big = None
                 fire = True
-                if o.get("tether", True) and rounds >= lit_at and rng.random() < o.get("shows", SHOWS):
+                if o.get("stun_piece") and rounds >= lit_at and rng.random() < o.get("shows", SHOWS):
+                    threats = [f for f in pool if f.move[0] != "idle" and not f.stunned and f.numbed == 0 and f.move[1] >= 6]
+                    if threats:
+                        stun(max(threats, key=lambda f: f.move[1] * (len(up) if f.move[0] == "all" else 1)))
+                        hooks += 1
+                        tank.heat += 1
+                        lit_at = rounds + o.get("cooldown", 1) + 1
+                        fire = False
+                elif o.get("tether", True) and rounds >= lit_at and rng.random() < o.get("shows", SHOWS):
                     astray = [f for f in pool if f.move[0] == "hit" and f.target is not tank and not f.stunned]
                     worst = max(astray, key=lambda f: f.move[1]) if astray else None
                     hook = None
@@ -1003,16 +1029,15 @@ def fight_split(kind, o, rng, cap=40):
                             ready = False
                         if not ready:
                             hook = None
-                    if hook is not None and held is not None and o.get("lock", 0):
-                        hook = None   # one lock at a time: it runs its rounds out
+                    if hook is not None and held and o.get("lock", 0) and (not o.get("multi") or hook in held):
+                        hook = None   # one lock at a time: it runs its rounds out (multi: one a Sprite)
                     if hook is not None:
                         hooks += 1
                         tank.heat += 1
                         if hook.move[0] == "hit" and not hook.stunned:
                             hook.target = tank
                         if o.get("lock", 0):
-                            held = hook
-                            left = o["lock"]
+                            held[hook] = o["lock"]
                         if o.get("cooldown") is not None:
                             lit_at = rounds + o["cooldown"] + 1
                         fire = bool(o.get("rapid"))
@@ -1022,6 +1047,10 @@ def fight_split(kind, o, rng, cap=40):
                     t.hp -= max(0, GUN - t.plate + (brittle_now if t is on else 0))
                     tank.heat += GUN_HEAT
                     shots += 1
+                    if o.get("lure_on_hit") and t.hp > 0:
+                        if t.move[0] == "hit" and not t.stunned:
+                            t.target = tank
+                        held[t] = max(held.get(t, 0), 1)
                     if t.hp > 0 and t is not on:
                         on = t
                         since = rounds
@@ -1040,7 +1069,7 @@ def fight_split(kind, o, rng, cap=40):
                 f.numbed = f.resist
                 continue
             k, n = f.move
-            is_held = f is held and tank.hull > 0
+            is_held = f in held and tank.hull > 0
             if k == "hit":
                 t = f.target if f.target is not None and f.target.hull > 0 else next((m for m in squad if m.hull > 0), None)
                 hits = [t] if t is not None else []
@@ -1070,10 +1099,7 @@ def fight_split(kind, o, rng, cap=40):
                 m.hull -= max(0, dmg - took - plate)
             if f.numbed > 0:
                 f.numbed -= 1
-        if held is not None:
-            left -= 1
-            if left <= 0:
-                held = None
+        held = {f: n - 1 for f, n in held.items() if n > 1}
     won = not [f for f in foes if f.hp > 0]
     a_lost = sum(m.hull_max - max(0, m.hull) for m in squad if m is not tank)
     wrecks = sum(1 for m in squad if m.hull <= 0)
@@ -1116,6 +1142,30 @@ SPLIT_ROWS = [
     ("No Tether: the rotation", {"tether": False, "drone": "beat", "beats": ["sap2", "brittle2", "stun"]}),
     ("Lock, one of the three drawn each round", {"lock": 2, "drone": "beat", "beats": ["sap2", "brittle2", "stun"], "random": True, "prepared": True}),
     ("No Tether: one of the three drawn each round", {"tether": False, "drone": "beat", "beats": ["sap2", "brittle2", "stun"], "random": True}),
+]
+
+
+# The rework (Ryan, 11 December): every row the built field's numbers (two rounds, sealed, half,
+# Armour 1, the hook firing the Drone's Suppress) unless it says otherwise, hooked whenever the lock
+# shows, so the rows part on the rule alone.
+BUILT = {"lock": 2, "drone": "hook_stun", "cooldown": 1, "sealed": True, "half": True, "squad": {"armour": 1}}
+IDEA_2 = dict(BUILT, open=True, multi=True, cooldown=0)
+REWORK_ROWS = [
+    ("As built: the squad barred", BUILT),
+    ("His idea 1: the squad's damage gets in", dict(BUILT, open=True)),
+    ("Idea 1, the reboot breaking it", dict(BUILT, open=True, reboot_breaks=True)),
+    ("His idea 2: open, no cooldown, two at once", IDEA_2),
+    ("Idea 2, the reboot breaking them", dict(IDEA_2, reboot_breaks=True)),
+    ("Idea 2, the reboot breaking them, the pick back on the squad", dict(IDEA_2, reboot_breaks=True, revert=True)),
+    ("Idea 2 without the half", dict(IDEA_2, half=False)),
+    ("Idea 2 without the half, the reboot breaking them", dict(IDEA_2, half=False, reboot_breaks=True)),
+    ("Idea 2 as Invert 3 on Cooldown 1", dict(IDEA_2, lock=3, cooldown=1)),
+    ("Idea 2, the Drone's stun on the reboot, the field held through it", dict(IDEA_2, drone="reboot_stun")),
+    ("Idea 2, the reboot breaking them, the Drone's stun on the reboot", dict(IDEA_2, reboot_breaks=True, drone="reboot_stun")),
+    ("The flip: the Drone's lure, held until the reboot", {"lock": 99, "cooldown": 0, "sealed": True, "half": True, "open": True, "reboot_breaks": True, "squad": {"armour": 1}}),
+    ("The flip: every weapon's target held its round, no piece", {"tether": False, "lure_on_hit": True, "sealed": True, "half": True, "open": True, "multi": True, "squad": {"armour": 1}}),
+    ("The flip, the piece a Suppress on Cooldown 1", {"tether": False, "stun_piece": True, "cooldown": 1, "lure_on_hit": True, "sealed": True, "half": True, "open": True, "multi": True, "squad": {"armour": 1}}),
+    ("The same tank, no lock and no Drone", {"tether": False, "squad": {"armour": 1}}),
 ]
 
 
@@ -1234,9 +1284,19 @@ def main():
     ap.add_argument("--ideas", action="store_true", help="the ideas past his four: between rounds, no letting go, angrier, a price as set, the tug of war")
     ap.add_argument("--split", action="store_true", help="his split: the lock a component, the Drone the passive, by what the Drone does")
     ap.add_argument("--combo", action="store_true", help="the odds of a weapon, then the Tether, in one round on the die")
+    ap.add_argument("--rework", action="store_true", help="Ryan's two ideas of 11 December beside the built field, with and without a reboot that breaks it")
     a = ap.parse_args()
     if a.combo:
         combo_odds()
+        return
+    if a.rework:
+        for kind, title in PACKS:
+            print("\n### %s\n" % title)
+            print("| The field | Won | Rounds | Hull lost, the tank | Hull lost, the others | The squad's whole | The tank wrecked | Stuns | Hooks | Turns with nothing to aim at |")
+            print("|---|---|---|---|---|---|---|---|---|---|")
+            for label, o in REWORK_ROWS:
+                c = split_cell(kind, o, a.trials, 11)
+                print("| %s | %.0f%% | %.1f | %.1f | %.1f | %.1f | %.0f%% | %.1f | %.1f | %.1f |" % (label, 100 * c[0], c[1], c[2], c[3], c[2] + c[3], 100 * c[5], c[7], c[8], c[9]))
         return
     for kind, title in PACKS:
         print("\n### %s\n" % title)
