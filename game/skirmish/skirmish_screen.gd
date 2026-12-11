@@ -145,7 +145,7 @@ static var ALOFT_DEBUG := OS.get_environment("RIFTGATE_ALOFT_DEBUG") == "1"
 const FIELD_TURN := 15.0    # degrees a machine turns toward the middle, those left of it to the right and those right of it to the left
 var _cam := {}              # _field_camera
 const BOTTOM_BTN := Vector2(210, 60)
-const EYE_GAP := 8.0   # from UNDO to the intent eye at the bottom row's end (eye_rect)
+const BOTTOM_GAP := 14.0   # between the bottom row's buttons: END TURN, REBOOT, UNDO and the intent eye
 const MECH_POWERS_GAP := 20.0  # with the controls at the bottom, from the machines' row to the powers' row
 const MECH_POWERS_GAP_MIN := 10.0   # what it keeps on a glass short of room
 const PITCH := 172.0
@@ -777,7 +777,7 @@ func _build() -> void:
 	_reboot_btn.center_text = true
 	_reboot_btn.state_marked = true
 	_reboot_btn.socket = true
-	var left := 16.0 + BOTTOM_BTN.x + REBOOT_GAP
+	var left := 16.0 + BOTTOM_BTN.x + BOTTOM_GAP
 	_place(_reboot_btn, Vector2(left, BOTTOM_Y), Vector2(W - left * 2.0, BOTTOM_BTN.y))
 
 	# Mechs: each on its hex of the floor, drawn by the floor's camera, gauges above, chips under.
@@ -889,7 +889,6 @@ func _build() -> void:
 	# numbers standing on the machines either way.
 	_eye = HudButton.new("")
 	_eye.glyph = "eye"
-	_eye.slant_px = 0.0
 	_eye.toggle_mode = true
 	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
 	_eye.tooltip_text = "Show every intent arrow"
@@ -1085,12 +1084,14 @@ func power_slot_rect(k: int) -> Rect2:
 ## UNDO in its corner, where it always began, its right end given to the intent eye (eye_rect), so
 ## REBOOT stays centred between it and END TURN.
 func undo_rect() -> Rect2:
-	return Rect2(W - 16.0 - BOTTOM_BTN.x, BOTTOM_Y, BOTTOM_BTN.x - EYE_GAP - EYE, BOTTOM_BTN.y)
+	return Rect2(W - 16.0 - BOTTOM_BTN.x, BOTTOM_Y, BOTTOM_BTN.x - BOTTOM_GAP - EYE, BOTTOM_BTN.y)
 
 
-## The intent eye ends the bottom row, square, EYE_GAP past UNDO at the row's margin, wherever the
-## controls sit (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row like you said"): the
-## Frames' numbers, shown all turn since 10 December, took the gap it floated in between the fields.
+## The intent eye ends the bottom row, as wide as the row is tall, the row's gap past UNDO at its
+## margin, wherever the controls sit (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row
+## like you said"), slanted as the row's buttons are ("Slant the eye too. Same shape as the others"):
+## the Frames' numbers, shown all turn since 10 December, took the gap it floated in between the
+## fields.
 func eye_rect() -> Rect2:
 	return Rect2(W - 16.0 - EYE, BOTTOM_Y, EYE, EYE)
 
@@ -6120,7 +6121,6 @@ func _any_may_reboot() -> bool:
 ## in the middle layout, Reroll in the bottom one, both clear of it), and down to the glass's
 ## edge.
 const REBOOT_DROP := [12.0, 24.0, 12.0, 10.0]
-const REBOOT_GAP := 14.0   # between REBOOT and the bottom row's two buttons
 
 
 ## Where a die dropped reboots its machine: REBOOT's drawing and REBOOT_DROP round it.

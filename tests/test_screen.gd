@@ -2415,8 +2415,9 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_host() -> void:
 ## so it's fairly centered for both right and left thumbs"): a slot at each end, REROLL in the middle
 ## POWER_GAP from each, all three level and as tall. The intent eye ends the bottom row in both places
 ## for the controls (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row like you said"),
-## square and as tall as the row, UNDO in its corner giving it its right end, so REBOOT stays centred
-## between END TURN and UNDO; on no pane of its own, and under the replay's shade as the row is. LOG
+## as wide as the row is tall and slanted as its buttons are ("Slant the eye too. Same shape as the
+## others"), UNDO in its corner giving it its right end, the row's gap between each, so REBOOT stays
+## centred between END TURN and UNDO; on no pane of its own, and under the replay's shade as the row is. LOG
 ## stands in the header, left of MENU ("Log can go in the top bar"), and the controls' quick switch is
 ## gone ("the control layout can be in settings").
 func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_ends_the_bottom_row() -> void:
@@ -2436,10 +2437,11 @@ func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_ends_the_bo
 		var undo: Rect2 = s._undo_btn.get_rect()
 		var end_turn: Rect2 = s._end_btn.get_rect()
 		var reboot: Rect2 = s._reboot_btn.get_rect()
-		assert_eq(eye_r, Rect2(s.W - 16.0 - SkirmishScreen.EYE, s.BOTTOM_Y, SkirmishScreen.EYE, SkirmishScreen.EYE), "%s: the eye square at the bottom row's end, at its margin" % controls)
+		assert_eq(eye_r, Rect2(s.W - 16.0 - SkirmishScreen.EYE, s.BOTTOM_Y, SkirmishScreen.EYE, SkirmishScreen.EYE), "%s: the eye as wide as the row is tall at the row's end, at its margin" % controls)
 		assert_eq([eye_r.position.y, eye_r.size.y], [end_turn.position.y, end_turn.size.y], "%s: as tall as the row and level with it" % controls)
-		assert_eq([undo.position.x, undo.position.y, undo.end.x + SkirmishScreen.EYE_GAP], [s.W - 16.0 - SkirmishScreen.BOTTOM_BTN.x, s.BOTTOM_Y, eye_r.position.x], "%s: UNDO in its corner, EYE_GAP short of the eye" % controls)
-		assert_eq([reboot.position.x - end_turn.end.x, undo.position.x - reboot.end.x], [SkirmishScreen.REBOOT_GAP, SkirmishScreen.REBOOT_GAP], "%s: REBOOT still centred between END TURN and UNDO" % controls)
+		assert_eq([undo.position.x, undo.position.y, undo.end.x + SkirmishScreen.BOTTOM_GAP], [s.W - 16.0 - SkirmishScreen.BOTTOM_BTN.x, s.BOTTOM_Y, eye_r.position.x], "%s: UNDO in its corner, the row's gap short of the eye" % controls)
+		assert_eq([reboot.position.x - end_turn.end.x, undo.position.x - reboot.end.x], [SkirmishScreen.BOTTOM_GAP, SkirmishScreen.BOTTOM_GAP], "%s: REBOOT still centred between END TURN and UNDO" % controls)
+		assert_true(s._eye.slant_px > 0.0 and [s._end_btn.slant_px, s._reboot_btn.slant_px, s._undo_btn.slant_px].all(func(k: float) -> bool: return k == s._eye.slant_px), "%s: the eye slanted as the row's buttons are" % controls)
 		assert_eq(reboot.get_center().x, s.W * 0.5, "%s: in the middle of the row" % controls)
 		assert_false(s._bg.glass.has(eye_r), "%s: on no pane of its own" % controls)
 		assert_true(s._eye.get_index() < s._replay_shade.get_index() and s._undo_btn.get_index() < s._replay_shade.get_index(), "%s: under the replay's shade with the rest of the row, so a tap while the foes act reaches none of it" % controls)

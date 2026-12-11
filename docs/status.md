@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1826 tests, 438,825 checks, green on 4.8-beta4 (11 December, the intent eye at the bottom
-  row's end, every runnable chassis held under the numbers' band). Read the checks' count, never
+- Tests: 1826 tests, 438,827 checks, green on 4.8-beta4 (11 December, the intent eye slanted at the
+  bottom row's end, every runnable chassis held under the numbers' band). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -154,7 +154,8 @@ play line in the to-do's Ryan list.
   each aimed by a drag as a die is, Recalibrate by a tap, LOG beside MENU in the header with the
   round and the fight's clock (3 and 4 December, first cuts for his eye: the bible's controls and
   powers' rows, the to-do's line on playing them), and the intent eye at the bottom row's end, past
-  a narrowed UNDO (11 December, his "we'll put it in the bottom row like you said"). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
+  a narrowed UNDO and slanted as the row's buttons are (11 December, his "we'll put it in the bottom
+  row like you said" and "Same shape as the others"). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
   crossed-swords badge (`Hud.engage_badge`); a pack's threat is bare chevrons pointing down over
   its picture's top right, one a machine it is intended for (an elite's one larger, a gem in its
   notch, the chevrons centred on that corner at every zoom), and the warning sits on the picture
