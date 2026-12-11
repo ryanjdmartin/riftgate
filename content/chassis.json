@@ -222,11 +222,11 @@
    "design": {
     "fantasy": "A massive, boxy, heavily armoured, and utilitarian quadruped walker, designed to fill whatever niche the team is lacking. Like its namesake, it has four thick legs and carries a massive payload on top.",
     "niche": "Heavy cavalry",
-    "notes": "Tier one since 26 November (Ryan: \"Either the Clydesdale or Dingo need to go down to t1\"; \"clyde\"). Its stock is basics, as tier one's has been since 23 November (\"just basic pieces\"), split by job since 9 December (Ryan: \"I think offense versus defense/utility makes more sense\"; \"I'd go two direct two indirect\"): Alpha the guns, two Direct and two Indirect, Bravo the cover, two Shoring Jacks and two Halo Projectors, each on itself or an ally. Workhorse I fits the split, Armoured going into Bravo and Empowered going into Alpha. Bravo's buffs spend no heat, so Alpha's heat waits through a turn on Bravo. Its passive, its Changeover and its branches are Ryan's of 2 December: two Carriages, Alpha and Bravo, of four hardpoints each, one active at a time and the swap kept from fight to fight (Omni-Functional Carriage Racks, in the Disappearing Carriages' place); the Changeover Instant, its Resolve the swap; two module slots (\"Module slots 3 -> 2\"); Workhorse and Versatile its directions. Its hull, shield and armour are still its tier-two numbers, for the tier-one bench to size."
+    "notes": "Tier one since 26 November (Ryan: \"Either the Clydesdale or Dingo need to go down to t1\"; \"clyde\"). Its stock is basics, as tier one's has been since 23 November (\"just basic pieces\"), split by job since 9 December (Ryan: \"I think offense versus defense/utility makes more sense\"; \"I'd go two direct two indirect\"): Alpha the guns, two Direct and two Indirect, Bravo the cover, two Shoring Jacks and two Halo Projectors, each on itself or an ally. Workhorse I fits the split, Armoured going into Bravo and Empowered going into Alpha. Bravo's buffs spend no heat, so Alpha's heat waits through a turn on Bravo. Its passive, its Changeover and its branches are Ryan's of 2 December: two Carriages, Alpha and Bravo, of four hardpoints each, one active at a time and the swap kept from fight to fight (Omni-Functional Carriage Racks, in the Disappearing Carriages' place); the Changeover Instant, its Resolve the swap; two module slots (\"Module slots 3 -> 2\"); Workhorse and Versatile its directions. Its hull and shield came down a tier's lift on 11 December, 40 and 10 to 36 and 8 (Ryan: \"rescale the stats appropriately, Clydesdale included\"; the lift the session's reading of appropriately), so a Clydesdale bought to tier two stands where it stood."
    },
    "codex": "Surprisingly, or perhaps not, the ever-pragmatic Wainwright & Sutler were the first surviving manufacturer to field a combat walker when the invasion first began. Not knowing the full scope of the threat, the Clydesdale was positioned as a rugged and effective jack-of-all trades, a true workhorse befitting its namesake. A hundred years later, and the original design is still barely changed, its signature W&S simplicity being favourited by pilots and maintenence crews alike. It also serves as an effective training vehicle, as its notoriously poor turning radius results in one less thing for a green pilot to worry about on the battlefield.",
-   "hull": 40,
-   "shield": 10,
+   "hull": 36,
+   "shield": 8,
    "movespeed": 4,
    "heat_max": 12,
    "hardpoints": 8,
@@ -1864,14 +1864,15 @@
    "name": "Funnel-web",
    "designation": "Pattern 19 Ambush Walker",
    "maker": "wainwright_sutler",
-   "tier": 2,
+   "tier": 1,
    "design": {
     "fantasy": "Ryan, 14 October: \"a unit that sits on the sidelines, waiting to strike. Its opportunistic. We have many scaling threats, but no dedicated tank-buster, which was my inspiration - little spider takes down big thing with venom.\" A four-legged steampunk walker that does spider-like things (Ryan, 17 October); the lore is his and not written yet.",
-    "niche": "The roster's tank-buster, a team machine at tier two: its blows on a foe looking away lay Vitriol (a share of current hull), the team's Lures, stuns and bare-hulled tank making its windows; its locked Web Bomb binds. Alone it is a plain d5 with a web and loses, which is tier two's shape. It waits on the elites in fights for the venom to matter outside the boss fight."
+    "niche": "The roster's tank-buster, a team machine: its blows on a foe looking away lay Vitriol (a share of current hull), the team's Lures, stuns and bare-hulled tank making its windows; its locked Web Bomb binds. Alone it is a plain d5 with a web. Its venom shows on a patrol's body, an elite and a boss, and does little to rank and file.",
+    "notes": "Tier one since 11 December, in the Cottonmouth's place (Ryan: \"What about switching the funnel Web to t1 instead of it?\"; \"Let's swap\"): the Cottonmouth's drum shows nothing on basics, and a Lure among the basics makes this one's windows from a first battle. Its hull and shield came down a tier's lift, 30 and 10 to 26 and 8 (\"rescale the stats appropriately\"; the lift the session's reading), and its stock went to the basics of its reaches, Twin Autoguns for the Maxigun and an Ankle Mortar for the Howitzer, until tier one's dice are dealt from the reshaped basics (docs/basics_proposal.md). Vitriol is as it was (\"Leave vitriol alone for now, it depends on many factors that I'll evaluate\"). It has no branches yet: a tier one's are two directions of two steps."
    },
    "codex": "",
-   "hull": 30,
-   "shield": 10,
+   "hull": 26,
+   "shield": 8,
    "movespeed": 4,
    "heat_max": 12,
    "hardpoints": 4,
@@ -1885,8 +1886,8 @@
     "web_bomb"
    ],
    "loadout": [
-    "maxigun",
-    "howitzer",
+    "twin_autoguns",
+    "ankle_mortar",
     "twin_autoguns",
     "shoring_jack"
    ],

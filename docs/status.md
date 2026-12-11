@@ -103,7 +103,8 @@ play line in the to-do's Ryan list.
   the Puffin's rework with its Heatsink and Afterburner (7 December).
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
-  content, the Wild Boar and the Clydesdale at their tier two's numbers. The designs still to come
+  content; the funnel-web and the Cottonmouth trade tiers (11 December), the funnel-web down and
+  the Cottonmouth to follow once its branches are a step each. The designs still to come
   are briefs (`docs/briefs/README.md`).
 - **The numbers.** Tier one alone is tuned (Ryan, 11 November), on the baseline: the second
   battle, four tier ones against a tier-one rift, a fight read at its rating. The hull budget is a

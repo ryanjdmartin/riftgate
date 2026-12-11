@@ -55,14 +55,15 @@ two each.
 
 ## Open
 
-1. The makers (his, 11 December: "We don't want 70% of the basics to be W&A"; "We can tweak
-   names if needed"). Today four of the seven named are Wainwright & Sutler's. Claude's lean,
-   three, two, two and two: W&S the Ankle Mortar, the Airburst Shell and the Twin Autoguns;
-   Minerva the Rivet Gun and the Lure piece; Kestrel the Laser Carbine and the set-up gun;
-   Aphelion the Halo Projector and the Enfilade Beam.
-2. The two names, his. The Enfilade Beam and the Airburst Shell keep theirs; the set-up gun is
-   "some kind of scattergun or shotgun, but future-tech", the Lure piece "some kind of targeting
-   beam".
+1. The makers, settled (his, 11 December: "We don't want 70% of the basics to be W&A"; "Give
+   W&S the scattergun and kestrel the airburst shell ... Otherwise the makers are fine"): W&S
+   the Ankle Mortar, the Twin Autoguns and the set-up gun; Minerva the Rivet Gun and the Lure
+   piece; Kestrel the Laser Carbine and the Airburst; Aphelion the Halo Projector and the
+   Enfilade Beam.
+2. The names, his. The Enfilade Beam keeps its; the Airburst keeps the word and loses the
+   shell, Kestrel's now ("perhaps reimagined as a kind of missile or bomb and not a 'shell'");
+   the set-up gun is "some kind of scattergun or shotgun, but future-tech", the Lure piece "some
+   kind of targeting beam". Candidates went to him in chat on 11 December.
 3. The stock dice of tier one, dealt whole from this list and never adapted from what stood
    (his: "that was always just kind of thrown together without much thought"). Claude's draft,
    in chat on 11 December, for his turn:
@@ -77,7 +78,7 @@ two each.
    | Prairie Dog | Twin Autoguns, set-up gun, Halo Projector | Brittle a blow, after its Flakshot |
    | Macaque | Laser Carbine, Enfilade Beam, Twin Autoguns, Rivet Gun | four weapons, each turning its offhand |
    | Cassowary | Rivet Gun, Twin Autoguns, Ankle Mortar, Halo Projector, Laser Carbine | the Carbine last, where the doubled hit lands |
-   | Cottonmouth | Ankle Mortar, Rivet Gun, Twin Autoguns, Halo Projector | its drum makes every gun one shot, so basics alone show little |
+   | Funnel-web, tier one since 11 December in the Cottonmouth's place | set-up gun, Twin Autoguns, Airburst, Enfilade Beam | a Vitriol a hit on each Sprite looking away |
    | Skua | Twin Autoguns, Enfilade Beam, Rivet Gun | a weapon a round, cool enough to keep its shield up |
    | Storm Petrel | Laser Carbine, Airburst Shell, Enfilade Beam, Rivet Gun | hot guns as fuel, 5, 5, 4 and 4 |
    | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Shell. Bravo: Lure piece twice, Halo Projector twice | offence against defence, two Direct and two Indirect |
@@ -85,7 +86,7 @@ two each.
 4. The finds the list overlaps, for the tier-one bench (`docs/briefs/foes_line.md`, section 6):
    the Howitzer beside the Airburst, the Slugthrower's bench trade now the Autoguns', the
    Proximity Klaxon beside the Lure piece, the Decoherence Veil and the Blast Door as they were.
-5. What a split and a Debuff do through the Cottonmouth's drum (the Lure piece would leave it
-   Indirect with an area).
+5. The Cottonmouth at tier two: its branches cut to a step each, his call, and its stock, which
+   may hold the keyword shells its drum is for.
 6. A read over content before any number is trusted: the list laid over tier one's second
    battle (`sim/refit.gd`'s spec), then his play.
