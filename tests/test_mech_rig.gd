@@ -3517,9 +3517,9 @@ func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_
 			assert_true(Vector2(straight.x, straight.z).length() < 0.05 and absf(straight.y) < 1e-4, "%s %s: going straight it lands where its gait lands it (off by %s)" % [id, p["trio"][2], straight])
 			var held := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.6)
 			assert_true(absf(held.y - 0.6 * stands) < 1e-3, "%s %s: with no way ahead, the turn it stands through is the turn it has, held" % [id, p["trio"][2]])
-			# A way ahead that turns twice as fast as the machine does now: the landing goes by it.
+			# A way ahead that turns twice as fast as the machine does now, as long as its longest stride stands: the landing goes by it.
 			var ahead: Array = []
-			for k in range(1, 25):
+			for k in range(1, 61):
 				var t := k * MechRig.AHEAD_STEP
 				var yaw := 1.2 * t
 				var v := Basis(Vector3.UP, yaw * 0.5) * Vector3(0.0, 0.0, -80.0 * t * sin(yaw * 0.5) / (yaw * 0.5))
@@ -3565,13 +3565,19 @@ func test_a_planned_foot_that_cannot_stay_lifts_early_into_its_swing() -> void:
 			var lifts: Array = plan[0]["lifts"]
 			var st: Dictionary = {}
 			var till := 0.0
-			for f in range(240):
+			var found := false
+			for f in range(480):
 				rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
 				st = rig._plants["limbs"][0]
-				till = fposmod(float(lifts[0]) - fposmod((rig._dist + rig._main_offset) / stride, 1.0), 1.0)
+				till = INF   # to the nearest of its lifts
+				for l in lifts:
+					till = minf(till, fposmod(float(l) - fposmod((rig._dist + rig._main_offset) / stride, 1.0), 1.0))
 				if st.has("lock") and not st.has("step") and (till < MechRig.PLAN_EARLY - 0.1 and till > 0.1 if early else till > MechRig.PLAN_EARLY + 0.05 and till < 0.9):
+					found = true
 					break
-			assert_true(st.has("lock"), "%s: its first foot stands, %.2f of a cycle before it lifts" % [id, till])
+			if not found and not early:
+				continue   # a foot that stands no longer than PLAN_EARLY of a cycle is never further from its lift
+			assert_true(found, "%s: its first foot stands, %.2f of a cycle before it lifts" % [id, till])
 			st["short"] = true
 			rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
 			st = rig._plants["limbs"][0]

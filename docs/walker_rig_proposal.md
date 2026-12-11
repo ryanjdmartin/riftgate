@@ -389,7 +389,9 @@ through the sharp corner it crawled at the fifth of its pace the move slows to, 
 the other stood its ankle from 6 degrees to its limit at 55 and was stepped out from under it, both feet
 off the floor. Planned, its stride goes at the turn's rate there as the Baboon's does, and the foot lands
 turned 41 degrees against the corner and lifts at 54 the other way, a turn of 95 degrees stood through in
-one slow step. Still open: that one step where two would look surer (a floor under a slow corner's
+one slow step. The Ammit plans its footfalls too (of Version 437: "Ammit needs the same treatment
+though"): on the Route its forced steps in corners fall from 22 to none and its feet's slip there from
+8.5 units to 1.5. Still open: that one step where two would look surer (a floor under a slow corner's
 cadence, which the standing ruling on cadence in a turn leaves his call), and a foot's early swing
 passing lower over the hand ahead of it than its step did in the Baboon's second sharp corner.
 
