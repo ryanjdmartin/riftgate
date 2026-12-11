@@ -1155,11 +1155,13 @@ def baboon(b):
         limbs.append({"hip": "shoulder_" + side, "knee": "elbow_" + side, "ankle": "wrist_" + side, "at": arms[side],
                       "phase": 0.0 if side == "r" else 0.5})
     tracks, body, stride = _plant(limbs, sweep=26.0, lift=6.0, crouch=0.5, dip=1.2, nod=1.0)
-    # Turning on the spot it rears back on its waist with its fists held out off the floor, and steps round
-    # on its two feet (Ryan, 10 December: "It can pick its hands up when it pivots and go full biped for that").
-    pivot = {"waist": (-10.0, 0.0, 0.0)}
+    # Turning on the spot it leans back a little on its waist, its shoulders and elbows bent just far enough to
+    # lift its fists off the floor, level, and steps round on its two feet (Ryan, 10 December: "It can pick
+    # its hands up when it pivots and go full biped for that"; of a stance that swung them back behind it,
+    # "Just bend the shoulders and elbows slightly so that it lifts them off the ground").
+    pivot = {"waist": (-6.0, 0.0, 0.0)}
     for side in ("l", "r"):
-        pivot.update({"shoulder_" + side: (-40.0, 0.0, 0.0), "elbow_" + side: (-35.0, 0.0, 0.0), "wrist_" + side: (40.0, 0.0, 0.0)})
+        pivot.update({"shoulder_" + side: (10.0, 0.0, 0.0), "elbow_" + side: (22.0, 0.0, 0.0), "wrist_" + side: (-22.0, 0.0, 0.0)})
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear", pivot=pivot)
     # Its locked pieces play a slice of its act as they are used: the projectors' charge and blaze
     # (Ryan, 31 October: "go for ones that are cheapest to do first"; the Solar Flare Array's until
@@ -7679,12 +7681,16 @@ def ammit(b):
     tracks, body, stride = _plant(limbs, sweep=75.0, duty=0.5, lift=9.0, crouch=0.5, dip=1.5, nod=0.9, n=120)
     b.halo = ["tail_slot"]   # the vent at its tail (the condenser's twin), hot (Ryan, 31 October); the Blazethrower's fire is its class's
     b.standing = {"tail_slot": 5.0}   # the rear vent always lit, the Arsenal's creepy glowing exhaust, hot under its flares (Ryan, 31 October), brighter at rest on its own sickly amber (3 November, the second notes); the throat under the jaw is never seen
-    # Turning on the spot it leans back on its waist with its lower arms raised off the floor before it, and
-    # steps round on its two feet, as the Baboon does (Ryan, 10 December: "Might as well give the Ammit the
-    # same pivot treatment as the baboon, they're fundamentally the same").
-    pivot = {"waist": (-10.0, 0.0, 0.0)}
-    for side in ("l", "r"):
-        pivot.update({"shoulder_low_" + side: (30.0, 0.0, 0.0), "elbow_low_" + side: (30.0, 0.0, 0.0), "hand_low_" + side: (0.0, 0.0, 0.0)})
+    # Turning on the spot it rises onto its two feet as its rear does, its body up and back over them, its
+    # middle arms out wide and low and its upper pair raised, and steps round on them, as the Baboon does
+    # (Ryan, 10 December: "Might as well give the Ammit the same pivot treatment as the baboon, they're
+    # fundamentally the same"; of a stance that only raised its lower arms before it, it "should assume
+    # something closer to its idle rear pose, not just flip it's arms up, as there's no way it would balance
+    # like that").
+    pivot = {"body": (0.0, rise[0], rise[1], 0.0, rise[2], 0.0)}
+    for side, y in (("l", 1.0), ("r", -1.0)):
+        pivot.update({"shoulder_low_" + side: (6.0, 0.0, 44.0 * y), "elbow_low_" + side: (18.0, 0.0, 0.0), "hand_low_" + side: (24.0, 0.0, 0.0),
+                      "shoulder_" + side: (45.0 - 12.0, 26.0 * y, 0.0), "elbow_" + side: (18.0, 0.0, 0.0), "hand_" + side: (-20.0, 0.0, 0.0)})   # the shoulders less the twelve the walk holds them at
     b.gait(stride=stride, tracks=tracks, hold={"shoulder_l": 12.0, "shoulder_r": 12.0}, body=body, ease="linear", pivot=pivot)
     # Its talons fire with the threat's bite and the rear's rake in turn (Ryan, 3 November: it "can
     # also afford two different Claw animations since it's got 4 and will use them often"), each

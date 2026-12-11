@@ -145,6 +145,9 @@ const MOVE_BLEND_IN := 0.25   # seconds a gait takes to come up from standing
 const MOVE_BLEND_OUT := 0.35  # and to settle back when the machine stops
 const ROCK_ACCEL := 200.0     # model units a second squared that earns the whole rock: a machine reaching full speed in under a second (MovePath accelerates; was 1500 when moves started at full speed)
 const BANK_TURN := 1.2        # radians a second of turning that earns the whole bank (the curve's corners turn about this fast)
+const AIM_JUMP := 0.5         # radians its aim steps in a frame as a move begins or ends, at the least: no turn of its path
+const PATH_TURN_MOST := 6.0   # radians a second: the turn of its path and its own are read no faster (a corner's is a moment's)
+const PATH_SHARE := 2.0       # the bank it earns by the share of its turn its path makes: the whole of it at half
 const STEER_EASE := 0.12      # seconds a steered joint (a knuckle, a nacelle) takes to follow the turn: its servo
 # Turning in place steps the legs round (Ryan, 7 October, the twentieth notes: a machine turns
 # onto its way before it sets off, and a walker turning on the spot slid round on its feet):
@@ -179,7 +182,7 @@ const TAKEOFF_FADE := 0.4
 const LANDING_FADE := 0.25
 const LANDING_FINISH := 0.25
 const TURN_BLEND_OUT := 0.25
-const PIVOT_RISE := 0.35      # seconds a walker with a pivot stance takes into it and out of it (drive)
+const PIVOT_RISE := 0.7       # seconds a walker with a pivot stance takes into it and out of it (drive): through its first steps, never at once (Ryan, 10 December: "doesn't have to be instant, it can rise and fall as it steps")
 const DRIFT_UNITS := 12.0     # model units a machine with a slide of 1 drifts off its path when the travel is square to its facing
 # A walker squares up as it stops (_square_up): its feet down held where they stand, each stepped
 # back under it in its gait's order.
@@ -285,6 +288,7 @@ var _turn_gait: Dictionary = {}    # the gait option it steps round in turning o
 var _off := -1.0                   # model units travelled since it took off from standing (-1: not taking off)
 var _off_w := 1.0                  # the takeoff's share while it plays: whole under way, going as the gait's blend goes once stopped
 var _landed := 0.0                 # how far through its landing it is, 0 to 1, never back until it sets off (1 standing)
+var _pivot_body: Array = []         # (dx, dy, dz, yaw, pitch, roll) its body is carried by in its pivot stance, as an act's body key is, where its stance names one
 var _pivot_hold: Dictionary = {}    # joint -> (pitch, yaw, roll) it holds turning on the spot, when its gait has a pivot stance: the limbs it holds stand on nothing meanwhile (_square_plan)
 var _pivot_up := 0.0               # 0 standing as it walks, 1 in its pivot stance
 var _turn_blend := 0.0             # 0 not turning on the spot, 1 stepping round by its turn option
@@ -405,6 +409,9 @@ var _unsquare: Dictionary = {}     # joint -> [degrees, slide] the squaring had 
 var _unsquare_t := -1.0            # seconds into that, negative when not
 var _accel := 0.0                  # the smoothed change of speed, for the rock
 var _bank := 0.0                   # degrees of roll into the turn, eased
+var _aim_was := 0.0                # the travel's heading off its facing a frame ago (drive's aim),
+var _path_turn := 0.0              # the rate its path turns at, radians a second, eased as its bank is,
+var _turn_eased := 0.0             # and its own turn eased alike: the share of its turn its path makes is the one over the other
 var _tilt := Vector2.ZERO          # degrees of (pitch, roll) toward the travel, a helicopter's, eased
 var _steer: Dictionary = {}        # joint -> degrees a steered joint has turned with the turn, eased
 var _drift := 0.0                  # model units the body sits off its path, right positive, eased (the slide)
@@ -736,6 +743,7 @@ func use_gait(g: Dictionary) -> void:
 	_landed = 1.0
 	_turn_blend = 0.0
 	_pivot_hold = gait.get("pivot", {})
+	_pivot_body = gait.get("pivot_body", [])
 	_pivot_up = 0.0
 	_turn_gait = {}
 	var turn_option: Variant = gait_options.get(str(gait.get("turn", "")), null)
@@ -868,6 +876,9 @@ func setup(root: Node3D, model_id: String, body_node: Node3D = null, phase: int 
 	_blend = 0.0
 	_accel = 0.0
 	_bank = 0.0
+	_aim_was = 0.0
+	_path_turn = 0.0
+	_turn_eased = 0.0
 	_tilt = Vector2.ZERO
 	_steer.clear()
 	_travel = 0.0
@@ -3247,8 +3258,19 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 			_landed = maxf(_landed, 1.0 - maxf(0.0, left) / float(_landing["length"]))
 		elif _travel <= 0.0:
 			_landed = move_toward(_landed, 1.0, delta / LANDING_FINISH) if _landed > 0.0 else 1.0
-	var bank_want := float(move.get("bank", 0.0)) * clampf(-turn / BANK_TURN, -1.0, 1.0) * clampf(_speed / BANK_SPEED, 0.0, 1.0)   # a left turn drops the left wing: roll negative
-	_bank = lerpf(_bank, bank_want, 1.0 - exp(-delta / 0.3))
+	# It banks by the share of its turn its path makes: turning onto its way as it sets off, its path straight
+	# under it, it banked into that turn and out again into a corner the other way (Ryan, 10 December: "It's
+	# not just walkers, I have the same thing on fliers and hovers"). Both eased alike, and half its turn made
+	# by its path earns the whole bank (PATH_SHARE): between two corners the same way its path runs straight
+	# a moment while it turns on, and its bank holds.
+	var path_step := wrapf(aim - _aim_was, -PI, PI)
+	_aim_was = aim
+	var ease := 1.0 - exp(-delta / 0.3)
+	_path_turn = lerpf(_path_turn, clampf(turn + (path_step / maxf(delta, 1e-4) if absf(path_step) < AIM_JUMP else 0.0), -PATH_TURN_MOST, PATH_TURN_MOST), ease)
+	_turn_eased = lerpf(_turn_eased, clampf(turn, -PATH_TURN_MOST, PATH_TURN_MOST), ease)
+	var cornering := turn * (clampf(PATH_SHARE * _path_turn / _turn_eased, 0.0, 1.0) if absf(_turn_eased) > 1e-4 else 1.0)
+	var bank_want := float(move.get("bank", 0.0)) * clampf(-cornering / BANK_TURN, -1.0, 1.0) * clampf(_speed / BANK_SPEED, 0.0, 1.0)   # a left turn drops the left wing: roll negative
+	_bank = lerpf(_bank, bank_want, ease)
 	# A helicopter's tilt: it leans into its travel by its speed, nose down going forward,
 	# nose up going back, the left side down going left (the roll is positive right-down). A
 	# third number is the share of the nose-down it sheds in a turn, as it banks and pulls into
@@ -3257,7 +3279,7 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	var tilt_spec: Array = move.get("tilt", [])
 	if tilt_spec.size() >= 2:
 		var share := clampf(_speed / MOVE_REF_SPEED, 0.0, 1.0)
-		var pull := float(tilt_spec[2]) * clampf(absf(turn) / BANK_TURN, 0.0, 1.0) if tilt_spec.size() >= 3 else 0.0
+		var pull := float(tilt_spec[2]) * clampf(absf(cornering) / BANK_TURN, 0.0, 1.0) if tilt_spec.size() >= 3 else 0.0
 		var want := Vector2(-float(tilt_spec[0]) * cos(aim) * (1.0 - pull), -float(tilt_spec[1]) * sin(aim)) * share
 		_tilt = _tilt.lerp(want, 1.0 - exp(-delta / 0.35))
 	# Steered joints follow the turn on a servo, easing toward their limits (Ryan, 7 October,
@@ -4514,6 +4536,12 @@ func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, grow: floa
 		lead = (turn + end) * 0.5 * stands
 	if bool(move.get("plan", false)) and not is_nan(twist):
 		lead = twist   # a planned footfall knows the turn it stands through (_plan_land)
+	elif not _ahead.is_empty():
+		# Never past the turn it will stand through where its driver says: a foot lifted as the turn onto its
+		# way ran, and landed as it ended, stood toed into a turn the body never made (Ryan, 10 December, of
+		# the Nemesis setting off: "a counter clockwise turn into a right corner, the toe goes the wrong way").
+		var come := (_ahead[clampi(roundi(stands / AHEAD_STEP) - 1, 0, _ahead.size() - 1)] as Vector4).z
+		lead = clampf(lead, minf(0.0, come), maxf(0.0, come))
 	if bool(move.get("plan", false)) and speed > 0.5:
 		# A planned foot faces the way the ground under it goes where that is further into the turn: a long
 		# body's inner fore foot steps in across the corner (Ryan, 7 December, of the Polar Bear: "the inner feet
@@ -4766,6 +4794,10 @@ func _evaluate_gait(aim: float, turn: float) -> void:
 				_gait_rot[name] = _gait_rot.get(name, Vector3.ZERO) + Vector3(float(_pivot_hold[name][0]), float(_pivot_hold[name][1]), float(_pivot_hold[name][2])) * smoothstep(0.0, 1.0, _pivot_up)
 	var body_rot: Vector3 = cyc_body[1]
 	var body_slide: Vector3 = cyc_body[0]
+	if _pivot_up > 0.0 and _pivot_body.size() == 6:
+		var up := smoothstep(0.0, 1.0, _pivot_up)
+		body_slide += Vector3(float(_pivot_body[0]), float(_pivot_body[1]), float(_pivot_body[2])) * up
+		body_rot += Vector3(float(_pivot_body[4]), float(_pivot_body[3]), float(_pivot_body[5])) * up
 	body_rot.z += _bank + _tilt.y
 	body_rot.x += _tilt.x
 	body_slide.x += _drift

@@ -29,9 +29,10 @@ const PARK_TIME = 0.3;   // MechRig: seconds a locked spin takes to park on its 
 const GAP_MIN = 6.0, GAP_MAX = 12.0, GAP_DEBUG = 0.4, WAIT_TICK_MAX = 0.1;   // MechRig: a long frame spends at most this much of the gap
 const MOVE_REF_SPEED = 150.0, MOVE_BLEND_IN = 0.25, MOVE_BLEND_OUT = 0.35;
 const ROCK_ACCEL = 200.0, BANK_TURN = 1.2, DRIFT_UNITS = 12.0;
+const AIM_JUMP = 0.5, PATH_TURN_MOST = 6.0, PATH_SHARE = 2.0;   // MechRig: its aim's step as a move begins or ends, and the fastest its path's turn and its own are read
 const STEER_EASE = 0.12;   // MechRig: seconds a steered joint takes to follow the turn, its servo
 const PIVOT_STEP = 0.35, PIVOT_CAP = 0.75, PIVOT_FADE = 20.0, PIVOT_MIN = 0.15, BANK_SPEED = 37.5;   // MechRig: turning in place steps the legs round, never faster than PIVOT_CAP of its speed (the twenty-first notes; three quarters in the twenty-second); nothing banks standing (the twentieth)
-const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25, PIVOT_RISE = 0.35;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
+const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25, PIVOT_RISE = 0.7;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
 const HEFT_DEFAULT = 0.12, DAMPING = 0.7, STEP = 1 / 60;   // the servos (MechRig._follow) and the longest step anything advances by
 const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_BASE = 0.5, REST_TURN_PER_HEX = 0.38, REST_TURN_ACCEL = 8.0;   // Map3D
 const OVERSTEER_AHEAD = 0.4, OVERSTEER_GAIN = 1.4, OVERSTEER_MAX = 1.45, OVERSTEER_RATE = 7.0, OVERSTEER_WINDOW = 0.5;   // Map3D: the nose leads the path into a corner, from the heading a moment ahead
@@ -558,7 +559,7 @@ class Rig {
     this.bodyActRot = v3(); this.bodyActSlide = v3(); this.bodyMoveRot = v3(); this.bodyMoveSlide = v3();
     this.curves = {}; this.wantRot = {}; this.wantSlide = {}; this.bodyWantRot = v3(); this.bodyWantSlide = v3(); this.servo = {};
     this.strikes = []; this.glow = []; this.glowCache = {};
-    this.dist = 0; this.speed = 0; this.speedWas = 0; this.strideK = 1; this.cycleRate = 0; this.ahead = []; this.blend = 0; this.accel = 0; this.bank = 0; this.tiltP = 0; this.tiltR = 0; this.drift = 0; this.steerVal = {};
+    this.dist = 0; this.speed = 0; this.speedWas = 0; this.strideK = 1; this.cycleRate = 0; this.ahead = []; this.blend = 0; this.accel = 0; this.bank = 0; this.aimWas = 0; this.pathTurn = 0; this.turnEased = 0; this.tiltP = 0; this.tiltR = 0; this.drift = 0; this.steerVal = {};
     this.treadMats = []; this.moveGlow = [];
     for (const part of ((this.gait.treads || {}).parts || [])) root.traverse(n => {
       if (n.isMesh && labelled(n.name, part)) for (const m of [].concat(n.material)) if (m.map) this.treadMats.push([m, m.map.offset.x]);
@@ -1811,10 +1812,15 @@ class Rig {
       else if (!(this.travel > 0)) this.landed = this.landed > 0 ? moveToward(this.landed, 1, delta / LANDING_FINISH) : 1;
     }
     const mv = this.move;
-    this.bank = lerp(this.bank, (mv.bank || 0) * clamp(-turn / BANK_TURN, -1, 1) * clamp(this.speed / BANK_SPEED, 0, 1), 1 - Math.exp(-delta / 0.3));
+    // MechRig.drive: it banks by the share of its turn its path makes, so never into the turn onto its way as it sets off
+    const pathStep = wrapPi(aim - this.aimWas), ease = 1 - Math.exp(-delta / 0.3); this.aimWas = aim;
+    this.pathTurn = lerp(this.pathTurn, clamp(turn + (Math.abs(pathStep) < AIM_JUMP ? pathStep / Math.max(delta, 1e-4) : 0), -PATH_TURN_MOST, PATH_TURN_MOST), ease);
+    this.turnEased = lerp(this.turnEased, clamp(turn, -PATH_TURN_MOST, PATH_TURN_MOST), ease);
+    const cornering = turn * (Math.abs(this.turnEased) > 1e-4 ? clamp(PATH_SHARE * this.pathTurn / this.turnEased, 0, 1) : 1);
+    this.bank = lerp(this.bank, (mv.bank || 0) * clamp(-cornering / BANK_TURN, -1, 1) * clamp(this.speed / BANK_SPEED, 0, 1), ease);
     if (Array.isArray(mv.tilt) && mv.tilt.length >= 2) {
       // MechRig: a third number sheds that share of the nose-down at the whole bank's turn rate (it pulls into the corner)
-      const share = clamp(this.speed / MOVE_REF_SPEED, 0, 1), f = 1 - Math.exp(-delta / 0.35), pull = mv.tilt.length >= 3 ? mv.tilt[2] * clamp(Math.abs(turn) / BANK_TURN, 0, 1) : 0;
+      const share = clamp(this.speed / MOVE_REF_SPEED, 0, 1), f = 1 - Math.exp(-delta / 0.35), pull = mv.tilt.length >= 3 ? mv.tilt[2] * clamp(Math.abs(cornering) / BANK_TURN, 0, 1) : 0;
       this.tiltP = lerp(this.tiltP, -mv.tilt[0] * Math.cos(aim) * (1 - pull) * share, f);
       this.tiltR = lerp(this.tiltR, -mv.tilt[1] * Math.sin(aim) * share, f);
     }
@@ -2638,6 +2644,10 @@ class Rig {
     const end = turn + grow * stands;
     let lead = turn * end < 0 ? (Math.abs(grow) > 1e-4 ? turn * turn / -grow * 0.5 : 0) : (turn + end) * 0.5 * stands;   // short of its end where the turn ends before the foot lifts
     if (this.move.plan && !Number.isNaN(twist)) lead = twist;   // a planned footfall knows the turn it stands through (planLand)
+    else if (this.ahead.length) {   // never past the turn it will stand through, where its driver says (MechRig._heading_lead)
+      const come = this.ahead[clamp(Math.round(stands / AHEAD_STEP) - 1, 0, this.ahead.length - 1)][2];
+      lead = clamp(lead, Math.min(0, come), Math.max(0, come));
+    }
     if (this.move.plan && speed > 0.5) {   // MechRig._heading_lead: a planned foot faces the way the ground under it goes where that is further into the turn
       const way = this.pathWay(p.mid, speed, aim, turn), along = Math.atan2(-way.x, -way.z);
       if (along * turn > 0 && Math.abs(along) > Math.abs(lead)) lead = along;
@@ -2758,6 +2768,10 @@ class Rig {
       for (const [name, h] of Object.entries(tg.hold || {})) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), tw));
     }
     if (this.pivotUp > 0) for (const [name, h] of Object.entries(this.pivotHold)) if (this.joints[name]) addRot(name, mul3(v3(h[0], h[1], h[2]), smoothstep(0, 1, this.pivotUp)));   // its pivot stance, eased in and out
+    if (this.pivotUp > 0 && (g.pivot_body || []).length === 6) {   // MechRig: its pivot stance carries its body too, as an act's body key (dx, dy, dz, yaw, pitch, roll)
+      const pb = g.pivot_body, up = smoothstep(0, 1, this.pivotUp);
+      slide.x += pb[0] * up; slide.y += pb[1] * up; slide.z += pb[2] * up; rot.x += pb[4] * up; rot.y += pb[3] * up; rot.z += pb[5] * up;
+    }
     rot.z += this.bank + this.tiltR;
     rot.x += this.tiltP;
     slide.x += this.drift;

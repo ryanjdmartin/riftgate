@@ -1179,7 +1179,8 @@ class Build:
         round). `pivot` maps a joint to (pitch, yaw, roll) held while it turns on the spot, its pivot
         stance: the limbs it holds stand on nothing meanwhile, and it steps round on the rest (Ryan,
         10 December, of the Baboon: "It can pick its hands up when it pivots and go full biped for
-        that")."""
+        that"); its "body", (dx, dy, dz, yaw, pitch, roll) as an act's body key, carries the body
+        there too, the legs it stands on reaching to where their feet stand."""
         out = {"stride": float(stride), "ease": ease, "tracks": {}, "body": [], "wheels": {}, "steer": {}, "aim": {},
                "hold": {}, "treads": {}, "glow": {}, "rock": float(rock)}
         for name, spec, rest in (("takeoff", takeoff, 0.0), ("landing", landing, 1.0)):
@@ -1222,7 +1223,11 @@ class Build:
             out["hold"][jn] = vals
         if pivot:
             out["pivot"] = {}
+            if "body" in pivot:
+                out["pivot_body"] = [float(x) for x in pivot["body"]]
             for jn, v in pivot.items():
+                if jn == "body":
+                    continue
                 self._keys("the gait's pivot stance", [[0.0] + [float(x) for x in v]], jn)   # the limits check
                 out["pivot"][jn] = [float(x) for x in v]
         if treads:

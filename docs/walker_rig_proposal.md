@@ -306,8 +306,19 @@ nothing, and it steps round on the rest as any two feet on turning ankles do (`M
 answers with the limbs left down). The Baboon rears ten degrees back on its waist with its fists held out
 at its knees' height; every standing turn takes the stance, the sixth of a turn it sets off through
 included. Walking, and through a corner, it is on all fours, its footfalls planned. The Ammit takes the
-same treatment ("they're fundamentally the same"): back on its waist, its lower arms raised before it.
-The Macaque's waits on its own piece (its ankles do not turn, and its gait, the dash, steps no foot).
+same treatment ("they're fundamentally the same"), and a stance may carry the body too (`pivot`'s
+`body`): it rises as its rear does, up and back over its feet, its middle arms wide and low ("something
+closer to its idle rear pose ... there's no way it would balance like that"). The Baboon bends its
+shoulders and elbows just far enough to lift its fists ("Just bend the shoulders and elbows slightly").
+A stance comes in over `PIVOT_RISE`, through its first steps ("doesn't have to be instant, it can rise
+and fall as it steps").
+
+Setting off, a machine turns onto its way as its move begins to roll, and what leaned into that turn
+leaned the wrong way when its first corner went the other ("a counter clockwise turn into a right
+corner, the toe goes the wrong way ... It's not just walkers, I have the same thing on fliers and
+hovers"). A foot's lead is held to the turn its driver says it will stand through (`_heading_lead`), and
+a bank is earned by the share of the turn the path makes (`PATH_SHARE`), so a turn made over a straight
+path banks nothing.
 
 A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
 roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the
