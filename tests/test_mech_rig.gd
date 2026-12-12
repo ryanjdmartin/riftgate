@@ -3511,8 +3511,7 @@ func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_
 		_drive(rig, 80.0, 1.5)
 		var stride := float(rig.gait["stride"])
 		for p in rig._square_plan("main"):
-			var downs: Array = p["downs"]
-			var stands := float(downs.count(true)) / float(downs.size()) * stride / 80.0
+			var stands := MechRig._stance_share(p) * stride / 80.0
 			var straight := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.0)
 			assert_true(Vector2(straight.x, straight.z).length() < 0.05 and absf(straight.y) < 1e-4, "%s %s: going straight it lands where its gait lands it (off by %s)" % [id, p["trio"][2], straight])
 			var held := rig._plan_land(p, 0.2, stride, 80.0, 0.0, 0.6)
@@ -3574,6 +3573,7 @@ func test_a_planned_foot_that_cannot_stay_lifts_early_into_its_swing() -> void:
 				till = INF   # to the nearest of its lifts
 				for l in lifts:
 					till = minf(till, fposmod(float(l) - fposmod((rig._dist + rig._main_offset) / stride, 1.0), 1.0))
+				till *= lifts.size()   # of its own step's cycle
 				if st.has("lock") and not st.has("step") and (till < MechRig.PLAN_EARLY - 0.1 and till > 0.1 if early else till > MechRig.PLAN_EARLY + 0.05 and till < 0.9):
 					found = true
 					break

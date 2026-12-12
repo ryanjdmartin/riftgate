@@ -182,6 +182,8 @@ func test_a_sharp_corner_is_taken_no_faster_than_it_turns_through_a_shallow_one(
 	# Ryan, 9 December: "the quick turn to make the sharp corner looks super awkward regardless of
 	# machine"; "we might need to think about slowing in corners". A third of a turn slows the move
 	# to the pace that turns it as fast as a sixth does at full speed; a sixth is taken at full speed.
+	# The third is rounded out (12 December: "everyone right now is slowing into the sharp corner, and
+	# then turning really fast through it"), so it holds two fifths of its speed and more.
 	var rates: Array = []
 	var slowest: Array = []
 	for route in [[90, 90, 30, 30], [90, 90, -30, -30]]:
@@ -200,7 +202,8 @@ func test_a_sharp_corner_is_taken_no_faster_than_it_turns_through_a_shallow_one(
 		rates.append(rate)
 		slowest.append(slow)
 	assert_true(is_equal_approx(float(slowest[0]), 120.0), "a sixth of a turn is taken at full speed (%f)" % slowest[0])
-	assert_true(float(slowest[1]) < 60.0, "a third slows the move (%f)" % slowest[1])
+	assert_true(float(slowest[1]) < 72.0, "a third slows the move (%f)" % slowest[1])
+	assert_true(float(slowest[1]) > 48.0, "to no less than two fifths of its speed (%f)" % slowest[1])
 	assert_true(float(rates[1]) < float(rates[0]) * 1.1, "so it turns no faster than through the sixth (%f against %f radians a second)" % [rates[1], rates[0]])
 
 

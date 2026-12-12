@@ -362,8 +362,14 @@ A move slows through a corner sharper than a sixth of a turn, for every machine 
 turn to make the sharp corner looks super awkward regardless of machine - walkers do a little spin, jets
 and hovercraft do super weird slides, and the cars straight up slide sideways. I think we might need to
 think about slowing in corners"; `MovePath.smooth`, `CORNER_FULL`): to the pace that turns it no faster
-than a sixth does at full speed, which through a third of a turn is a fifth of its speed at the corner's
-tightest, 1.9 radians a second where it was 4.3. The bear's outer soles still cross there, by 12 units:
+than a sixth does at full speed, 1.9 radians a second where it was 4.3. A third of a turn is rounded
+out (12 December, of Version 439: "everyone right now is slowing into the sharp corner, and then turning
+really fast through it. The Clydesdale look ridiculous with it"): drawn as a shallow corner is, its bend
+bunched at the corner, five times as tight, and a machine crawled there at a fifth of its speed while it
+spun. Its curve's inner control points are held back from the corner (`CORNER_IN_SHARP`, 0.3 and 0.55 of
+the way where a shallow corner's are 0.4 and 0.8, Claude's numbers), so it holds 45 per cent of its speed
+through an arc that passes 0.2 of a hex inside the corner hex's centre (0.14 before), its turn easing in
+over a third of a second as a shallow corner's does. The bear's outer soles still cross there, by 12 units:
 a stride counts ground, whatever the pace. A nose that leads its path (`oversteer`) leads it less the
 slower it goes, by the root of its share of full speed (10 December: "we need to reel in the nose-in for
 the flyers and hovers a bit"): it held its whole lead through a corner taken at a fifth of its speed.
@@ -391,7 +397,15 @@ off the floor. Planned, its stride goes at the turn's rate there as the Baboon's
 turned 41 degrees against the corner and lifts at 54 the other way, a turn of 95 degrees stood through in
 one slow step. The Ammit plans its footfalls too (of Version 437: "Ammit needs the same treatment
 though"): on the Route its forced steps in corners fall from 22 to none and its feet's slip there from
-8.5 units to 1.5. So does the Clydesdale ("Then yes we can go to the other walkers"): forced steps in
+8.5 units to 1.5. Its feet step twice a cycle and its hands three times, and a planned landing counted all
+a foot's time on the floor as one stance, two and three times too long ("The Ammit straight up looks
+really bad in all respects ... I'm assuming it's because of the desynced gait not actually working with
+the baboon's code"): a stance is now a foot's time down over the times it lifts (`_stance_share`), and
+the early lift's and the late excuse's windows are shares of its own step's cycle. A planned landing is
+eased over `PLAN_LAND_EASE` and keeps its own side of a foot standing in its way by the two feet's order
+along the body, never by where that foot stands ("The baboon is kicking it's foot out in the first sharp
+corner"): a hand landed in the way of a hind foot aloft and threw its landing 28 units back in a frame,
+then 40 the other way as it came down. So does the Clydesdale ("Then yes we can go to the other walkers"): forced steps in
 its corners from 20 to none and turning on the spot from 14 to 1. Under way a landing is planned in its
 gait's own stride alone: planned over the stride that sets the Clydesdale off and changes its gait,
 which is worked out foot by foot already, it flicked a hind leg 70 degrees in a frame. Measured and left:
