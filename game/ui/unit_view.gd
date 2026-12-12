@@ -63,7 +63,7 @@ var bars: Array = []              # [[value, max, Color, (pending), (points a no
 var bars_above: bool = false      # true: full-width gauges above the sprite; false: floating
 var stacked: bool = false         # a Sprite's stack (STACK_CHIP_GAP): its chips over its full-width gauge (bars_above), its intent's plate under its feet line, so a finger aiming from below leaves the chips and the gauge's preview in view
 var stack_rows := 1               # the rows of chips a stacked view keeps room for over its gauge; a row past them stands higher, over what stands above it
-var intent_scale := 1.0           # a stacked view's plate drawn this much larger ("Intents can afford to be big")
+var intent_pad := 1.0             # the share of its plate's padding the view keeps (draw_intent's `pad`): all of it, but where a skirmish plate would touch its neighbour's (SkirmishScreen._fit_plates)
 var store: Array = []             # [count, cap, colour, glyph, glows]: a capped store's bar under the heat, a segment a stack up to its cap, lit to its count (the Honey Badger's hopper, the Nemesis's rage), the whole bar glowing and pulsing while full where it glows (the Cassowary's Sustained Recoil); empty for none
 var sprite_density := 1.0         # a machine's render is this much larger than the frame it stands for (MechView3D.density); pixel art is 1
 var intent_kind: String = ""      # "attack", "defend", "heal", "buff", "debuff", "climb", or ""
@@ -158,7 +158,7 @@ func _init() -> void:
 ## What the view draws, to dress another as it (dress()): a foe the spend kills is stood in for by
 ## a copy of its view as it stood, its gauge ticking down a blow at a time, until its killing blow
 ## lands (Ryan, 2 November: "damage needs to be timed to the animation across the board").
-const LOOK := ["display_name", "is_enemy", "massive", "bars", "bars_above", "stacked", "stack_rows", "intent_scale", "store", "sprite_density",
+const LOOK := ["display_name", "is_enemy", "massive", "bars", "bars_above", "stacked", "stack_rows", "intent_pad", "store", "sprite_density",
 	"intent_kind", "intent_value", "intent_strikes", "intent_riders", "intent", "intent_dim", "intent_pending", "intent_lost", "statuses", "chip_wrap",
 	"sprite", "pixel_snap", "used_override", "breathe", "flip_h", "breathe_phase", "ground_shadow", "feet_y",
 	"hover", "sprite_at", "ground_at", "shadow_rx", "shadow_ratio", "empty_pad", "size", "texture_filter"]
@@ -214,9 +214,9 @@ static func stack_above(rows: int, draw_h: float, bars_n: int = 1) -> float:
 	return rows * chip_h() + maxi(0, rows - 1) * row_gap() + STACK_CHIP_GAP + bars_n * BAR_STEP + STACK_GAP + draw_h
 
 
-## And under it: its plate's gap and its plate, `scale` times its own size.
-static func stack_below(scale: float) -> float:
-	return STACK_PLATE_GAP + INTENT_H * scale
+## And under it: its plate's gap and its plate.
+static func stack_below() -> float:
+	return STACK_PLATE_GAP + INTENT_H
 
 
 ## The band the drawing has in the view, (top, bottom): from under the gauges over it to over the
@@ -225,7 +225,7 @@ static func stack_below(scale: float) -> float:
 func _drawing_room() -> Vector2:
 	if stacked:
 		var top := stack_above(stack_rows, 0.0, maxi(1, bars.size())) + _store_step()
-		return Vector2(top, feet_y if feet_y >= 0.0 else size.y - stack_below(intent_scale))
+		return Vector2(top, feet_y if feet_y >= 0.0 else size.y - stack_below())
 	return Vector2(_bars_height() + 2.0, size.y - STATUS_H)
 
 
@@ -813,12 +813,7 @@ func draw_chips(ci: CanvasItem) -> void:
 		# A number the die in hand changes pulses on the coming chips' clock, its plate steady under
 		# it, so it reads as the preview's by its motion, never by a hue.
 		var pulse := beat() if intent_pending else 1.0
-		var k := ir.size.y / INTENT_H   # the plate's scale: drawn at its own size through the canvas's
-		if not is_equal_approx(k, 1.0):
-			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
-		draw_intent(ci, Rect2(ir.position / k, ir.size / k), ich, mono, txt, pulse)
-		if not is_equal_approx(k, 1.0):
-			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_intent(ci, ir, ich, mono, txt, pulse, intent_pad)
 		if locking:
 			# The lock: bracket corners collapsing onto the plate, fading as they land.
 			Hud.brackets(ci, ir.grow(3.0 + 18.0 * (1.0 - acq)), 10.0, Color(ich[2], 1.0 - acq * 0.7), 2.0)
@@ -844,7 +839,7 @@ func chip_layout() -> Array:
 	for ch in chips:
 		widths.append(chip_width(mono, ch))
 	var rows := chip_rows(widths, chip_wrap if chip_wrap > 0.0 else size.x)
-	var span := _screen_span()
+	var span := screen_span()
 	var h := chip_h()
 	var step := h + row_gap()
 	var cy := minf(_visible().end.y + GAP, size.y - 2.0) + h * 0.5
@@ -866,12 +861,14 @@ func chip_layout() -> Array:
 	return out
 
 
-## The screen's span in the view's x, inset 2 px: [left, right] (unbounded without a parent).
-func _screen_span() -> Vector2:
+## The screen's span in the view's x, inset 2 px: [left, right] (unbounded without a parent), the
+## view where it stands, or at `at` in its parent (where it rests: SkirmishScreen._fit_plates).
+func screen_span(at := NAN) -> Vector2:
 	var parent := get_parent() as Control
 	if parent == null:
 		return Vector2(-INF, INF)
-	return Vector2(2.0 - position.x, parent.size.x - position.x - 2.0)
+	var x := position.x if is_nan(at) else at
+	return Vector2(2.0 - x, parent.size.x - x - 2.0)
 
 
 ## The intent as its plate draws it ([glyph, text, Color, "intent", riders, strikes, lost]), or empty
@@ -883,28 +880,45 @@ func intent_chip() -> Array:
 		intent_strikes if intent_value > 0 else 1, intent_lost]
 
 
-## The intent's plate in the view, as drawn: over the drawing, left of the floating gauge, its bottom
-## level with the gauge's lowest bar, held on the screen; a stacked view's under its feet line,
-## `intent_scale` times its own size, centred under the drawing and held on the screen, so a rank's
-## plates stand in one row whatever each drawing's height (Ryan, 2 December: "Intents can afford to be
-## big, so they can take up a whole row"). An empty rect for a dead unit or one showing no intent.
+## The intent's plate in the view, as drawn, keeping `intent_pad` of its padding: over the drawing,
+## left of the floating gauge, its bottom level with the gauge's lowest bar, held on the screen; a
+## stacked view's under its feet line at its own size (Ryan, 12 December: "Go with normal size"),
+## where plate_left puts it, so a rank's plates stand in one row whatever each drawing's height (2
+## December: "Intents can afford to be big, so they can take up a whole row"). An empty rect for a
+## dead unit or one showing no intent.
 func intent_rect() -> Rect2:
 	if dead or intent_kind.is_empty():
 		return Rect2()
-	var w := chip_width(Hud.mono(), intent_chip())
+	var w := chip_width(Hud.mono(), intent_chip(), intent_pad)
 	var vis := _visible()
-	var span := _screen_span()
 	if stacked:
-		var sw := w * intent_scale
-		var sx := clampf(floorf(vis.get_center().x - sw * 0.5), span.x, maxf(span.x, span.y - sw))
 		var foot := feet_y if feet_y >= 0.0 else vis.end.y
-		return Rect2(sx, foot + STACK_PLATE_GAP, sw, INTENT_H * intent_scale)
+		return Rect2(plate_left(vis.get_center().x, screen_span(), w), foot + STACK_PLATE_GAP, w, INTENT_H)
+	var span := screen_span()
 	var x := floorf(vis.get_center().x - w * 0.5)
 	if not bars.is_empty() and not bars_above:
 		x = minf(x, _float_x() - 6.0 - w)   # clear of the floating gauge at the drawing's top-right, its pointer still on the drawing
 	x = clampf(x, span.x, maxf(span.x, span.y - w))
 	var bottom := vis.position.y - FLOAT_LIFT + BAR_H   # the floating gauge's lowest bar's bottom (_draw)
 	return Rect2(x, bottom - INTENT_H, w, INTENT_H)
+
+
+## Where a stacked view's plate `w` wide stands in its x: centred under its drawing's `centre` and held
+## inside the screen's `span` (intent_rect, and SkirmishScreen._fit_plates trying a padding).
+static func plate_left(centre: float, span: Vector2, w: float) -> float:
+	return clampf(floorf(centre - w * 0.5), span.x, maxf(span.x, span.y - w))
+
+
+## The plate's width as (what its marks take, what all of its padding takes): keeping `pad` of its
+## padding it is the first and `pad` times the second (draw_intent), so a fit tries a padding without
+## measuring the plate again. Zero for no intent.
+func plate_widths() -> Vector2:
+	var ch := intent_chip()
+	if ch.is_empty():
+		return Vector2.ZERO
+	var mono := Hud.mono()
+	var bare := draw_intent(null, Rect2(), ch, mono, null, 1.0, 0.0)
+	return Vector2(bare, draw_intent(null, Rect2(), ch, mono) - bare)
 
 
 ## The floating gauge's left edge (a foe's): at the drawing's top-right, held in the view.
@@ -987,12 +1001,12 @@ static func corner_text(t: String) -> String:
 	return t.lstrip("+-×")
 
 
-## A chip's width: an intent's plate (draw_intent), else a square tile, an Ability's hexagon
-## included (its tips stand past the tile up and down, never across). `ch` is [glyph, text, Color,
-## kind, riders].
-static func chip_width(mono: Font, ch: Array) -> float:
+## A chip's width: an intent's plate keeping `pad` of its padding (draw_intent), else a square tile,
+## an Ability's hexagon included (its tips stand past the tile up and down, never across). `ch` is
+## [glyph, text, Color, kind, riders].
+static func chip_width(mono: Font, ch: Array, pad := 1.0) -> float:
 	if _is_intent(ch):
-		return draw_intent(null, Rect2(), ch, mono)
+		return draw_intent(null, Rect2(), ch, mono, null, 1.0, pad)
 	return TILE
 
 
@@ -1149,8 +1163,10 @@ static func _draw_count(ci: CanvasItem, rect: Rect2, text: String, col: Color) -
 ## past one hit the strikes mark and their count after the number (`ch[5]`), each rider after a
 ## divider, its mark and number in its own colour (its term's); `pulse` the alpha of everything on
 ## the plate (a pending number's beat), the plate itself steady; a turn the die in hand takes
-## (`ch[6]`) strikes it through corner to corner, pulsing with its marks.
-static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null, pulse := 1.0) -> float:
+## (`ch[6]`) strikes it through corner to corner, pulsing with its marks. `pad` is the share of its
+## padding it keeps, every gap between its edges, its marks and its dividers (1 all of it; less where
+## plates would touch, SkirmishScreen._fit_plates).
+static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt = null, pulse := 1.0, pad := 1.0) -> float:
 	var col := Color(role_colour("intent", ch[2]), (ch[2] as Color).a)   # the plate in Intent's colour, whatever the chip's own (Ryan, 4 December: "Whole, for sure")
 	var edge := col
 	var font := Hud.display_bold()
@@ -1165,12 +1181,12 @@ static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt 
 	col.a *= pulse   # a pending number's pulse: its marks, never its plate
 	if ci != null:
 		Hud.stroke_poly(ci, Hud.cut(rect, 7.0), Color(edge, col.a), 3.0)
-	var x := rect.position.x + INTENT_PAD
+	var x := rect.position.x + INTENT_PAD * pad
 	if ci != null:
 		Glyphs.draw(ci, str(ch[0]), Vector2(x + INTENT_GLYPH * 0.5, cy), INTENT_GLYPH, col, 3.0)
 	x += INTENT_GLYPH
 	if not text.is_empty():
-		x += 3.0
+		x += 3.0 * pad
 		if ci != null:
 			ci.draw_string(font, Vector2(x, cy + INTENT_TEXT * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_TEXT, col)
 		x += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_TEXT).x
@@ -1178,27 +1194,27 @@ static func draw_intent(ci: CanvasItem, rect: Rect2, ch: Array, mono: Font, txt 
 		# A strike's blow, then its hits (Ryan, 10 December: "{modified base} x hits instead of total,
 		# but still using your new hits icon since the X was ambiguous before"): the strikes mark, then
 		# how many.
-		x += 4.0
+		x += 4.0 * pad
 		if ci != null:
 			Glyphs.draw(ci, "strikes", Vector2(x + INTENT_RIDER_GLYPH * 0.5, cy), INTENT_RIDER_GLYPH, col, 2.0)
-		x += INTENT_RIDER_GLYPH + 2.0
+		x += INTENT_RIDER_GLYPH + 2.0 * pad
 		var hits := str(strikes)
 		if ci != null:
 			ci.draw_string(font, Vector2(x, cy + INTENT_RIDER_TEXT * 0.36), hits, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT, col)
 		x += font.get_string_size(hits, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT).x
-	x += INTENT_PAD
+	x += INTENT_PAD * pad
 	for r in riders:
 		var rt := str(r[1])
-		var rw := 5.0 + INTENT_RIDER_GLYPH + (2.0 + font.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT).x if not rt.is_empty() else 0.0) + 5.0
+		var rw := 5.0 * pad + INTENT_RIDER_GLYPH + (2.0 * pad + font.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT).x if not rt.is_empty() else 0.0) + 5.0 * pad
 		if ci != null:
 			var rc: Color = r[2]   # its term's, by what it lays (Terms)
 			rc.a *= col.a
-			var at := x - 2.0
-			ci.draw_line(Vector2(at - 2.0, rect.position.y + 7.0), Vector2(at - 2.0, rect.end.y - 7.0), Color(col, 0.6 * col.a), 2.0)
-			Glyphs.draw(ci, str(r[0]), Vector2(at + 5.0 + INTENT_RIDER_GLYPH * 0.5, cy), INTENT_RIDER_GLYPH, rc, 2.0)
+			var at := x - 2.0 * pad
+			ci.draw_line(Vector2(at - 2.0 * pad, rect.position.y + 7.0), Vector2(at - 2.0 * pad, rect.end.y - 7.0), Color(col, 0.6 * col.a), 2.0)
+			Glyphs.draw(ci, str(r[0]), Vector2(at + 5.0 * pad + INTENT_RIDER_GLYPH * 0.5, cy), INTENT_RIDER_GLYPH, rc, 2.0)
 			if not rt.is_empty():
-				ci.draw_string(font, Vector2(at + 5.0 + INTENT_RIDER_GLYPH + 2.0, cy + INTENT_RIDER_TEXT * 0.36), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT, rc)
-		x += rw + 4.0
+				ci.draw_string(font, Vector2(at + 5.0 * pad + INTENT_RIDER_GLYPH + 2.0 * pad, cy + INTENT_RIDER_TEXT * 0.36), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, INTENT_RIDER_TEXT, rc)
+		x += rw + 4.0 * pad
 	if lost and ci != null:
 		# Struck through, the die's shut gates' way (structure as well as the beat: Ryan reads by
 		# structure), on a dark edge so it holds over the plate's marks.

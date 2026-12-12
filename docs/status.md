@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1826 tests, 438,827 checks, green on 4.8-beta4 (11 December, the intent eye slanted at the
-  bottom row's end, every runnable chassis held under the numbers' band). Read the checks' count, never
+- Tests: 1828 tests, 438,884 checks, green on 4.8-beta4 (12 December, the foes' plates at their own size, their
+  padding narrowed where two would touch, and the bottom row's gaps given to the eye). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -137,10 +137,11 @@ play line in the to-do's Ryan list.
   Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
   settings are built; the hangar, the mission map and the draft are not. In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
-  plate under its feet, its lines running to its targets (`ChipLayer`). The rows fit every glass
+  plate under its feet at its own size, the padding inside two side by side narrowed where they would
+  touch (12 December, `_fit_plates`), its lines running to its targets (`ChipLayer`). The rows fit every glass
   from 16:9 up (`_lay_rows`, the bible's rows row): the foes take their stacks' room from the top,
-  and on a short glass the gaps round the console give way first, then a foe's second row of chips
-  and its plate's size; a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
+  and on a short glass the gaps round the console give way first, then a foe's second row of chips;
+  a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
   2560), a size down there on his word (7 December). The console's glass is padded and stands clear
   of the front rank, and the floor under it, like Bottom's gap over the machines, keeps the room of
   two rows of the Frames' numbers over the tallest Frame, the Nemesis since the Ammit was brought
@@ -155,7 +156,7 @@ play line in the to-do's Ryan list.
   round and the fight's clock (3 and 4 December, first cuts for his eye: the bible's controls and
   powers' rows, the to-do's line on playing them), and the intent eye at the bottom row's end, past
   a narrowed UNDO and slanted as the row's buttons are (11 December, his "we'll put it in the bottom
-  row like you said" and "Same shape as the others"). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
+  row like you said" and "Same shape as the others"), 66 wide with the row's gaps at 12 (12 December). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
   crossed-swords badge (`Hud.engage_badge`); a pack's threat is bare chevrons pointing down over
   its picture's top right, one a machine it is intended for (an elite's one larger, a gem in its
   notch, the chevrons centred on that corner at every zoom), and the warning sits on the picture

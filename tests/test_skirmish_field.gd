@@ -29,10 +29,10 @@ func _foe_view(top: int, bottom: int) -> UnitView:
 	v.is_enemy = true
 	v.stacked = true   # as the skirmish stands its foes (SkirmishScreen._stack): chips and gauge over it, its plate under its feet
 	v.bars_above = true
-	v.size = Vector2(SkirmishScreen.SLOT_W, UnitView.stack_above(1, 128.0) + UnitView.stack_below(1.0))
+	v.size = Vector2(SkirmishScreen.SLOT_W, UnitView.stack_above(1, 128.0) + UnitView.stack_below())
 	v.sprite = ImageTexture.create_from_image(img)
 	v.pixel_snap = true
-	v.feet_y = v.size.y - UnitView.stack_below(1.0)
+	v.feet_y = v.size.y - UnitView.stack_below()
 	return v
 
 
@@ -109,7 +109,7 @@ func test_the_controls_at_the_bottom_stand_the_machines_under_the_foes() -> void
 	s = _screen("bottom")
 	assert_true(s.MECH_Y >= s.FRONT_Y + s.slot_size.y, "at the bottom the machines stand under the front rank")
 	assert_true(s.ROW_Y >= s.MECH_Y + SkirmishScreen.MECH_SIZE.y, "the powers' row under the machines")
-	assert_true(s.DIE_Y >= s.ROW_Y + SkirmishScreen.EYE, "the dice under the powers' row")
+	assert_true(s.DIE_Y >= s.ROW_Y + SkirmishScreen.POWERS_H, "the dice under the powers' row")
 	assert_true(s.DIE_Y + SkirmishScreen.DIE_SIZE <= s.BOTTOM_Y - 16.0, "the dice clear of the bottom row")
 	assert_eq(s.MECH_Y + SkirmishScreen.MECH_SIZE.y + SkirmishScreen.MECH_POWERS_GAP + SkirmishScreen.CHIP_ROOM, s.ROW_Y, "the machines' row rests on the powers' row, room for three rows of chips between (Ryan, 2 November)")
 	var field: Rect2 = s._bg.grounds[0][0]
@@ -150,24 +150,23 @@ func test_the_rows_fit_every_glass() -> void:
 				var numbers := ArrowLayer.plate_y(s.MECH_Y + SkirmishScreen.MECH_TOP_CLEAR, 1) - ArrowLayer.LABEL_H * 0.5
 				var over := (s.GLASS_END + SkirmishScreen.NUMBERS_UNDER_CONSOLE) if controls == "middle" else (s.FRONT_Y + s.slot_size.y + SkirmishScreen.NUMBERS_UNDER_PLATES)
 				assert_true(numbers >= over - 0.01, "two rows of the Frames' numbers clear of %s (%s)" % ["the console" if controls == "middle" else "the foes' plates", at])
-				var draw_h := s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
+				var draw_h := s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below()
 				var k: float = draw_h * float(d) / SkirmishScreen.FOE_FRAME.y
 				assert_true(k >= 0.99 and absf(k - roundf(k)) < 0.01, "a sprite pixel on whole device pixels (%s: %.2f)" % [at, k])
 		s.H = 1488.0
 		s._lay_rows(1.5)
-		assert_eq([s.foe_rows, s.foe_plate], [2, 1.2], "the 1080 phone: two rows and the large plate (%s)" % controls)
-		var drawn := s.slot_size.y - UnitView.stack_above(2, 0.0) - UnitView.stack_below(1.2)
+		assert_eq(s.foe_rows, 2, "the 1080 phone: two rows of chips (%s)" % controls)
+		var drawn := s.slot_size.y - UnitView.stack_above(2, 0.0) - UnitView.stack_below()
 		assert_true(absf(drawn - 128.0) < 0.01, "its foes at two device pixels a sprite pixel (%s)" % controls)
-		# The 16:9 floor: the gaps that give way give theirs first, then a foe its second row and, with
-		# the console in the middle, its large plate; a dense glass draws its foes a size down.
+		# The 16:9 floor: the gaps that give way give theirs first, then a foe its second row; a dense
+		# glass draws its foes a size down.
 		s.H = 1280.0
 		s._lay_rows(1.5)
-		var floor_form: Array = [1, 1.0] if controls == "middle" else [1, 1.2]
-		assert_eq([s.foe_rows, s.foe_plate], floor_form, "the 16:9 floor: one row, in the middle the plate at its own size (%s)" % controls)
-		drawn = s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
+		assert_eq(s.foe_rows, 1, "the 16:9 floor: one row of chips (%s)" % controls)
+		drawn = s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below()
 		assert_true(absf(drawn - 128.0) < 0.01, "its foes at two device pixels a sprite pixel (%s)" % controls)
 		s._lay_rows(2.0)
-		drawn = s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
+		drawn = s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below()
 		assert_true(absf(drawn - 96.0) < 0.01, "a dense 16:9 glass: its foes a size down, two device pixels a sprite pixel (%s)" % controls)
 		s.free()
 	Settings.display["skirmish_controls"] = was

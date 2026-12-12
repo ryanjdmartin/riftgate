@@ -637,7 +637,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	assert_false(s._reboot_btn.disabled, "live while a machine has spent nothing")
 	assert_eq(s._reboot_btn.mouse_filter, Control.MOUSE_FILTER_IGNORE, "and no button: a touch passes through it")
 	assert_true(s._reboot_btn.socket and not s._reboot_btn.pressed.has_connections(), "a drop's target, nothing wired to a press")
-	assert_true(absf(s._reroll_btn.get_rect().get_center().x - s.W * 0.5) <= SkirmishScreen.EYE, "REROLL about the middle, between the powers (Ryan, 4 December)")
+	assert_true(absf(s._reroll_btn.get_rect().get_center().x - s.W * 0.5) <= SkirmishScreen.POWERS_H, "REROLL about the middle, between the powers (Ryan, 4 December)")
 	assert_true(s._end_btn.position.x + s._end_btn.size.x < s._reboot_btn.position.x and s._reboot_btn.position.x + s._reboot_btn.size.x < s._undo_btn.position.x, "the control between END TURN and UNDO")
 	assert_eq(s._reboot_btn.position.y, s._end_btn.position.y, "on the bottom row")
 	ms.heat = ms.heat_max + 3

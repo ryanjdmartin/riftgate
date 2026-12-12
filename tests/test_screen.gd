@@ -2415,11 +2415,12 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_host() -> void:
 ## so it's fairly centered for both right and left thumbs"): a slot at each end, REROLL in the middle
 ## POWER_GAP from each, all three level and as tall. The intent eye ends the bottom row in both places
 ## for the controls (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row like you said"),
-## as wide as the row is tall and slanted as its buttons are ("Slant the eye too. Same shape as the
-## others"), UNDO in its corner giving it its right end, the row's gap between each, so REBOOT stays
-## centred between END TURN and UNDO; on no pane of its own, and under the replay's shade as the row is. LOG
-## stands in the header, left of MENU ("Log can go in the top bar"), and the controls' quick switch is
-## gone ("the control layout can be in settings").
+## slanted as its buttons are ("Slant the eye too. Same shape as the others") and given the 2 px each
+## of the row's gaps gave up (12 December: "I think you can afford to go to 12px instead of 14 on the
+## bottom. Give the extra 6px to the eye"): END TURN, REBOOT, UNDO and the eye from margin to margin,
+## the row's gap between every two; on no pane of its own, and under the replay's shade as the row is.
+## LOG stands in the header, left of MENU ("Log can go in the top bar"), and the controls' quick switch
+## is gone ("the control layout can be in settings").
 func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_ends_the_bottom_row() -> void:
 	var was: Variant = Settings.display.get("skirmish_controls", "middle")
 	for controls in Settings.SKIRMISH_CONTROLS:
@@ -2429,7 +2430,7 @@ func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_ends_the_bo
 		var right: Rect2 = s._power_views[1].get_rect()
 		var reroll: Rect2 = s._reroll_btn.get_rect()
 		for r in [left, right, reroll]:
-			assert_eq([r.position.y, r.size.y], [s.ROW_Y, SkirmishScreen.EYE], "%s: on the row, as tall as the eye is wide" % controls)
+			assert_eq([r.position.y, r.size.y], [s.ROW_Y, SkirmishScreen.POWERS_H], "%s: on the row, as tall as it" % controls)
 		assert_eq([left.position.x, left.size.x, right.size.x, right.end.x], [12.0, SkirmishScreen.POWER_W, SkirmishScreen.POWER_W, s.W - 12.0], "%s: a slot at each end" % controls)
 		assert_eq([reroll.position.x - left.end.x, right.position.x - reroll.end.x], [SkirmishScreen.POWER_GAP, SkirmishScreen.POWER_GAP], "%s: REROLL between them" % controls)
 		assert_eq(reroll.get_center().x, s.W * 0.5, "%s: in the middle" % controls)
@@ -2437,12 +2438,12 @@ func test_the_row_holds_the_powers_either_side_of_reroll_and_the_eye_ends_the_bo
 		var undo: Rect2 = s._undo_btn.get_rect()
 		var end_turn: Rect2 = s._end_btn.get_rect()
 		var reboot: Rect2 = s._reboot_btn.get_rect()
-		assert_eq(eye_r, Rect2(s.W - 16.0 - SkirmishScreen.EYE, s.BOTTOM_Y, SkirmishScreen.EYE, SkirmishScreen.EYE), "%s: the eye as wide as the row is tall at the row's end, at its margin" % controls)
+		assert_eq(eye_r, Rect2(s.W - 16.0 - SkirmishScreen.EYE_W, s.BOTTOM_Y, SkirmishScreen.EYE_W, SkirmishScreen.BOTTOM_BTN.y), "%s: the eye EYE_W wide at the row's end, at its margin" % controls)
 		assert_eq([eye_r.position.y, eye_r.size.y], [end_turn.position.y, end_turn.size.y], "%s: as tall as the row and level with it" % controls)
-		assert_eq([undo.position.x, undo.position.y, undo.end.x + SkirmishScreen.BOTTOM_GAP], [s.W - 16.0 - SkirmishScreen.BOTTOM_BTN.x, s.BOTTOM_Y, eye_r.position.x], "%s: UNDO in its corner, the row's gap short of the eye" % controls)
-		assert_eq([reboot.position.x - end_turn.end.x, undo.position.x - reboot.end.x], [SkirmishScreen.BOTTOM_GAP, SkirmishScreen.BOTTOM_GAP], "%s: REBOOT still centred between END TURN and UNDO" % controls)
+		assert_eq([end_turn.position.x, end_turn.size.x, undo.size.x], [16.0, SkirmishScreen.BOTTOM_BTN.x, SkirmishScreen.UNDO_W], "%s: END TURN at the left margin, and UNDO narrowed for the eye" % controls)
+		assert_eq([reboot.position.x - end_turn.end.x, undo.position.x - reboot.end.x, eye_r.position.x - undo.end.x], [SkirmishScreen.BOTTOM_GAP, SkirmishScreen.BOTTOM_GAP, SkirmishScreen.BOTTOM_GAP], "%s: the row's gap between every two of its buttons" % controls)
+		assert_eq([reboot.position.y, undo.position.y], [s.BOTTOM_Y, s.BOTTOM_Y], "%s: all on the row" % controls)
 		assert_true(s._eye.slant_px > 0.0 and [s._end_btn.slant_px, s._reboot_btn.slant_px, s._undo_btn.slant_px].all(func(k: float) -> bool: return k == s._eye.slant_px), "%s: the eye slanted as the row's buttons are" % controls)
-		assert_eq(reboot.get_center().x, s.W * 0.5, "%s: in the middle of the row" % controls)
 		assert_false(s._bg.glass.has(eye_r), "%s: on no pane of its own" % controls)
 		assert_true(s._eye.get_index() < s._replay_shade.get_index() and s._undo_btn.get_index() < s._replay_shade.get_index(), "%s: under the replay's shade with the rest of the row, so a tap while the foes act reaches none of it" % controls)
 		if controls == "middle":
@@ -2536,7 +2537,7 @@ func test_the_powers_row_stands_a_gap_over_the_dice_on_any_glass() -> void:
 		s.H = 1488.0 * 1.25   # a taller phone's glass
 		s._lay_rows()
 		assert_true(s.DIE_Y > dice_at, "%s: the dice move down a taller glass" % mode)
-		assert_eq(s.DIE_Y - (s.ROW_Y + SkirmishScreen.EYE), SkirmishScreen.POWERS_DICE_GAP, "%s: the same gap there" % mode)
+		assert_eq(s.DIE_Y - (s.ROW_Y + SkirmishScreen.POWERS_H), SkirmishScreen.POWERS_DICE_GAP, "%s: the same gap there" % mode)
 		if mode == "middle":
 			assert_true(is_equal_approx(s.DIE_Y + SkirmishScreen.DIE_SIZE - s.ROW_Y, console), "the console keeps its size")
 			var grew_over := s.ROW_Y - (s.FRONT_Y + s.slot_size.y) - over
@@ -3553,7 +3554,7 @@ func test_undo_takes_back_the_last_spend_and_wears_no_count() -> void:
 ## "skirmish undo, it doesn't work anymore": a tween timed to the same moment ran a frame ahead of
 ## the clock and left the button shut for good), and it sits bottom-right, END TURN's mirror, where
 ## the withdrawal was (Ryan: "Undo at least should move there").
-func test_undo_opens_once_the_blow_has_played_and_sits_bottom_right() -> void:
+func test_undo_opens_once_the_blow_has_played_and_sits_before_the_eye() -> void:
 	var s := _screen()
 	var ms: Skirmish.MechState = s.sk.mechs[0]
 	ms.unit.die = Die.single(Face.attack(1, Face.Reach.DIRECT))
@@ -3571,7 +3572,7 @@ func test_undo_opens_once_the_blow_has_played_and_sits_bottom_right() -> void:
 	s._process(0.016)
 	assert_false(s._undo_btn.disabled, "then it opens of its own accord, nothing else asked")
 	assert_false(s._undo_waiting, "and stops waiting")
-	assert_eq(s._undo_btn.position, Vector2(SkirmishScreen.W - 16.0 - SkirmishScreen.BOTTOM_BTN.x, s.BOTTOM_Y), "bottom-right")
+	assert_eq(s._undo_btn.get_rect(), s.undo_rect(), "where the bottom row puts it, the intent eye past it")
 	assert_eq(s._undo_btn.position.y, s._end_btn.position.y, "on END TURN's row")
 	assert_true(s._undo_btn.state_marked, "its on and off read by its edge")
 	s.free()
@@ -3627,7 +3628,7 @@ func test_an_intent_arrow_leaves_its_chips_middle_and_the_ranks_stand_slightly_a
 ## A Sprite's stack (Ryan, 2 December, of his thumb over a foe while a die is aimed: "health bar spans
 ## the full width like it does for the Frames, chips go on top", "Intents can afford to be big, so they
 ## can take up a whole row"): its chips over its gauge, each further row over the last, the gauge across
-## the view over the drawing, the drawing on its feet line and its plate under it at the form's scale.
+## the view over the drawing, the drawing on its feet line and its plate under it at its own size.
 ## The whole stack is the view, so a die dropped on its chips, its gauge or its plate lands on the foe.
 func test_a_sprites_stack_runs_chips_gauge_drawing_plate() -> void:
 	var s := _screen()
@@ -3655,12 +3656,127 @@ func test_a_sprites_stack_runs_chips_gauge_drawing_plate() -> void:
 	assert_true(absf(vis.end.y - fv.feet_y) < 1.0, "the drawing on its feet line")
 	var plate := fv.intent_rect()
 	assert_true(plate.size.x > 0.0 and plate.position.y >= fv.feet_y and plate.end.y <= fv.size.y + 0.01, "the plate under the feet line, inside the view")
-	assert_true(absf(plate.size.y - UnitView.INTENT_H * s.foe_plate) < 0.01, "at the form's scale")
-	var room := s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below(s.foe_plate)
+	assert_eq(plate.size.y, UnitView.INTENT_H, "at its own size (Ryan, 12 December: \"Go with normal size\")")
+	var room := s.slot_size.y - UnitView.stack_above(s.foe_rows, 0.0) - UnitView.stack_below()
 	assert_true(absf(fv._silhouette().size.y - room) < 0.01, "the drawing at the size its rows were laid for")
 	var first: Rect2 = chips[0][0]
 	for p in [first.get_center(), Vector2(fv.size.x * 0.5, bars_top + 2.0), plate.get_center()]:
 		assert_eq(s._drop_target_at(fv.get_global_transform() * p), foe, "a die dropped at %s lands on the foe" % p)
+	s.free()
+
+
+## A move that lays two statuses at every Frame with a two-digit blow: a plate wider than a column
+## of four, so two side by side would touch (11 December's busiest renders).
+func _wide_move(f: Foe) -> void:
+	var move := {"id": "wide", "name": "Wide", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["all", "scorch", "ablate"], "scorch": 2, "ablate": 2, "text": ""}
+	f.actions = [move]
+	f.action = move
+	f.attack = 22
+
+
+## A field of four columns, its front rank `foes`, refreshed.
+func _plates_screen(foes: Array) -> SkirmishScreen:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(4, 4)
+	for id in ["badger", "clydesdale"]:
+		sk.add_mech(db.make_mech(id))
+	sk.add_foes(foes)
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	s._refresh(false)
+	return s
+
+
+## The plates in rank `rank`'s row as the field draws them (a massive foe's in the front rank's):
+## [view, its plate on the screen], left to right.
+func _plate_row(s: SkirmishScreen, rank: int) -> Array:
+	var row: Array = []
+	for col in range(s.sk.columns):
+		var views: Array = [s._slot_views[rank][col], s._twin_views[rank][col]]
+		if rank == 0:
+			views.append(s._massive_views[col])
+		for v: UnitView in views:
+			var r := v.intent_rect()
+			if v.visible and r.size.x > 0.0:
+				row.append([v, Rect2(r.position + s._home.get(v, v.position), r.size)])
+	row.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as Rect2).position.x < (b[1] as Rect2).position.x)
+	return row
+
+
+## Each two plates side by side in `row` clear a chip's gap, or are both as narrow as they go; and
+## each is drawn at its own height and at the width its padding's share gives it.
+func _assert_row_fits(row: Array, what: String) -> void:
+	for k in range(row.size() - 1):
+		var a: UnitView = row[k][0]
+		var b: UnitView = row[k + 1][0]
+		var clear := (row[k + 1][1] as Rect2).position.x - (row[k][1] as Rect2).end.x
+		var floored := a.intent_pad == SkirmishScreen.PLATE_PAD_MIN and b.intent_pad == SkirmishScreen.PLATE_PAD_MIN
+		assert_true(clear >= UnitView.CHIP_GAP - 0.01 or floored, "%s: two side by side clear a chip's gap, or are both as narrow as they go (%.1f apart)" % [what, clear])
+	for p in row:
+		var v: UnitView = p[0]
+		var r: Rect2 = p[1]
+		var w := v.plate_widths()
+		assert_true(v.intent_pad >= SkirmishScreen.PLATE_PAD_MIN and v.intent_pad <= 1.0, "%s: its padding's share between the least and all of it" % what)
+		assert_eq(r.size.y, UnitView.INTENT_H, "%s: at its own height" % what)
+		assert_true(absf(r.size.x - (w.x + w.y * v.intent_pad)) < 0.01, "%s: as wide as its marks and its padding's share" % what)
+
+
+## The Sprites' plates stand at their own size, their padding narrowed where two would touch (Ryan,
+## 12 December: "Go with normal size and squeeze padding evenly as needed"): plates clear of each
+## other keep all of their padding; two side by side that would come within a chip's gap narrow
+## alike until they clear it; and a plate whose neighbour changes fits anew.
+func test_plates_that_would_touch_narrow_their_padding_alike() -> void:
+	var foes: Array = []
+	for k in range(4):
+		foes.append(Foe.make("wide", 300, 5))
+	var s := _plates_screen(foes)
+	var row := _plate_row(s, 0)
+	assert_eq(row.size(), 4, "a plate a Sprite")
+	for p in row:
+		assert_eq((p[0] as UnitView).intent_pad, 1.0, "a plain blow's plate, clear of its neighbours, keeps all of its padding")
+	for f in foes:
+		_wide_move(f)
+	s._refresh(false)
+	row = _plate_row(s, 0)
+	_assert_row_fits(row, "four wide plates")
+	for p in row:
+		assert_true((p[0] as UnitView).intent_pad < 1.0, "every plate in a row of touching ones narrowed")
+	# Two alone side by side narrow alike, and fit anew once one of them is plain again.
+	for f in foes.slice(2):
+		f.actions = [Foe.basic_action()]
+		f.action = f.actions[0]
+	s._refresh(false)
+	var a := s._foe_view_for(foes[0])
+	var b := s._foe_view_for(foes[1])
+	var pair := _plate_row(s, 0).filter(func(p: Array) -> bool: return p[0] == a or p[0] == b)
+	assert_eq(pair.size(), 2, "the two wide plates")
+	_assert_row_fits(_plate_row(s, 0), "two wide plates")
+	assert_true(a.intent_pad < 1.0 and is_equal_approx(a.intent_pad, b.intent_pad), "two side by side narrowed alike (%.2f, %.2f)" % [a.intent_pad, b.intent_pad])
+	foes[1].actions = [Foe.basic_action()]
+	foes[1].action = foes[1].actions[0]
+	s._refresh(false)
+	assert_eq([a.intent_pad, b.intent_pad], [1.0, 1.0], "its neighbour plain again, each keeps all of its padding")
+	s.free()
+
+
+## A massive foe's plate stands in the front rank's row and fits there with its neighbours': dealt
+## first, it stands on the first column's centre and the plate beside it a column less the front
+## rank's shift away (the Rotbloom's Bad Breath beside a Rust Monster, 11 December's renders).
+func test_a_massive_foes_plate_fits_in_the_front_ranks_row() -> void:
+	var big := Foe.make("colossus", 300, 9)
+	big.size = 2
+	var foes: Array = [big, Foe.make("wide", 300, 5), Foe.make("wide", 300, 5)]
+	var s := _plates_screen(foes)
+	assert_eq(s.sk.foe_at(0, 0), big, "the heaviest hitter dealt to the first column")
+	for f in foes:
+		_wide_move(f)
+	s._refresh(false)
+	var mv := s._foe_view_for(big)
+	assert_true(mv != null and mv.massive, "the massive foe in its tall view")
+	var row := _plate_row(s, 0)
+	assert_true(row.any(func(p: Array) -> bool: return p[0] == mv), "its plate in the front rank's row")
+	_assert_row_fits(row, "a massive foe's plate among the front rank's")
+	assert_true(mv.intent_pad < 1.0, "a wide plate beside its neighbours narrowed")
 	s.free()
 
 

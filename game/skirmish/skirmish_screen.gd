@@ -50,7 +50,6 @@ const RANK_TOP := 4.0     # the back rank's stacks under the ground's top
 const RANK_GAP := 8.0     # the back rank's plates over the front rank's chips
 var slot_size := Vector2(SLOT_W, 250.0)   # a slot's view, its stack whole, so a die drops anywhere on it (_lay_rows)
 var foe_rows := 2         # the rows of chips each foe's stack keeps room for (UnitView.stack_rows)
-var foe_plate := 1.2      # its intent's plate's scale (UnitView.intent_scale)
 var _laid_scale := 1.0    # the device pixels a design pixel the rows were laid for (_device_scale)
 ## The powers' row's top (the commander's powers on the row the log strip stood on, Ryan, 3
 ## December).
@@ -59,10 +58,10 @@ var ROW_Y := 532.0
 ## and its foot under the dice (_lay_rows).
 var GLASS_TOP := 524.0
 var GLASS_END := 762.0
-## The side of the eye's square button, and the height of the powers' row: the powers' slots and
-## Reroll on it as tall (Ryan, 4 December: "They and the log/view/target buttons should be the same
-## height ... I'd like to keep them square if possible"). The eye ends the bottom row (eye_rect).
-const EYE := 60.0
+## The powers' row's height: the powers' slots and Reroll on it as tall (Ryan, 4 December: "They and
+## the log/view/target buttons should be the same height ... I'd like to keep them square if
+## possible"), as the bottom row's buttons are.
+const POWERS_H := 60.0
 ## Each end of the powers' row, where the slots stand, Reroll taking the row between (Ryan, 4
 ## December: "I think reroll should go between the two powers, first of all, so it's fairly centered
 ## for both right and left thumbs"): the row in thirds, a power's name taking its own steps
@@ -144,8 +143,10 @@ const ALOFT_LIFT := 34.0    # and how much higher a foe that has climbed out of 
 static var ALOFT_DEBUG := OS.get_environment("RIFTGATE_ALOFT_DEBUG") == "1"
 const FIELD_TURN := 15.0    # degrees a machine turns toward the middle, those left of it to the right and those right of it to the left
 var _cam := {}              # _field_camera
-const BOTTOM_BTN := Vector2(210, 60)
-const BOTTOM_GAP := 14.0   # between the bottom row's buttons: END TURN, REBOOT, UNDO and the intent eye
+const BOTTOM_BTN := Vector2(210, 60)   # END TURN, and the bottom row's height
+const BOTTOM_GAP := 12.0   # between the bottom row's buttons: END TURN, REBOOT, UNDO and the intent eye (Ryan, 12 December: "I think you can afford to go to 12px instead of 14 on the bottom")
+const UNDO_W := 136.0      # UNDO, narrowed for the intent eye past it (11 December)
+const EYE_W := 66.0        # the intent eye, given what the row's gaps gave up ("Give the extra 6px to the eye")
 const MECH_POWERS_GAP := 20.0  # with the controls at the bottom, from the machines' row to the powers' row
 const MECH_POWERS_GAP_MIN := 10.0   # what it keeps on a glass short of room
 const PITCH := 172.0
@@ -638,8 +639,9 @@ func _build() -> void:
 	_drone_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drone_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_drone_back)
-	# Formation: six slot views, three massive views (hidden until needed). Ranks need no
-	# label; the back rank is the one behind.
+	# Formation: a slot view a rank a column with a twin slot's right half beside it, and a
+	# massive view a column (the twins and the massive hidden until needed). Ranks need no label;
+	# the back rank is the one behind.
 	for col in range(sk.columns):
 		for rank in range(2):
 			var v := UnitView.new()
@@ -777,8 +779,7 @@ func _build() -> void:
 	_reboot_btn.center_text = true
 	_reboot_btn.state_marked = true
 	_reboot_btn.socket = true
-	var left := 16.0 + BOTTOM_BTN.x + BOTTOM_GAP
-	_place(_reboot_btn, Vector2(left, BOTTOM_Y), Vector2(W - left * 2.0, BOTTOM_BTN.y))
+	_place(_reboot_btn, reboot_rect().position, reboot_rect().size)
 
 	# Mechs: each on its hex of the floor, drawn by the floor's camera, gauges above, chips under.
 	for i in range(n):
@@ -968,12 +969,12 @@ func _build() -> void:
 ## doesn't need to be there"). A glass short of room takes it first from the gaps that give way (a
 ## row's fourth entry, its floor, and its fifth, the order it gives in: the console's pads, its floor
 ## and its field, FIELD_OVER_CONSOLE and the rest, and in Bottom the gaps round the powers' row;
-## Claude's lean, as the log strip once gave way first), then from what a foe keeps: two rows of chips where the glass has room for them, one where it does not, and on the
-## shortest glass its plate at its own size, the roomiest of FOE_FORMS that fits. Where
-## none fits (a dense 16:9 glass, its foes drawn at three device pixels a sprite pixel), the drawing
-## steps down a device pixel a sprite pixel and the forms are tried again, so the rows always fit the
-## glass. `d` lays them for that density in place of the glass's (a test's).
-const FOE_FORMS := [[2, 1.2], [1, 1.2], [1, 1.0]]   # [rows of chips kept, the plate's scale], roomiest first
+## Claude's lean, as the log strip once gave way first), then from what a foe keeps: two rows of
+## chips where the glass has room for them, one where it does not (FOE_ROWS). Where neither fits (a
+## dense 16:9 glass, its foes drawn at three device pixels a sprite pixel), the drawing steps down a
+## device pixel a sprite pixel and the rows are tried again, so the rows always fit the glass. `d`
+## lays them for that density in place of the glass's (a test's).
+const FOE_ROWS := [2, 1]   # the rows of chips a foe keeps room for, roomiest first
 
 func _lay_rows(d: float = 0.0) -> void:
 	FOES_TOP = 58.0 * H / BASE_H
@@ -992,10 +993,9 @@ func _lay_rows(d: float = 0.0) -> void:
 	while true:
 		var draw_h := UnitView.snap_scale(FOE_FRAME, Vector2(SLOT_W, room), _laid_scale) * FOE_FRAME.y
 		var fits := false
-		for form in FOE_FORMS:
-			foe_rows = int(form[0])
-			foe_plate = float(form[1])
-			slot_size = Vector2(SLOT_W, UnitView.stack_above(foe_rows, draw_h) + UnitView.stack_below(foe_plate))
+		for rows in FOE_ROWS:
+			foe_rows = int(rows)
+			slot_size = Vector2(SLOT_W, UnitView.stack_above(foe_rows, draw_h) + UnitView.stack_below())
 			spare = H - (FOES_TOP + RANK_TOP + slot_size.y * 2.0 + RANK_GAP) - fixed
 			fits = spare >= -give
 			if fits:
@@ -1038,8 +1038,8 @@ func _lay_rows(d: float = 0.0) -> void:
 func _below() -> Array:
 	var mechs := MECH_SIZE.y + CHIP_ROOM
 	if controls() == "bottom":
-		return [["MECH_Y", mechs, NUMBERS_UNDER_PLATES + NUMBERS_ROOM], ["ROW_Y", EYE, MECH_POWERS_GAP, MECH_POWERS_GAP_MIN, 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0, 6.0, 1]]
-	return [["GLASS_TOP", 0.0, FIELD_OVER_CONSOLE[0], FIELD_OVER_CONSOLE[1], 3], ["ROW_Y", EYE, CONSOLE_PAD_TOP[0], CONSOLE_PAD_TOP[1], 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP],
+		return [["MECH_Y", mechs, NUMBERS_UNDER_PLATES + NUMBERS_ROOM], ["ROW_Y", POWERS_H, MECH_POWERS_GAP, MECH_POWERS_GAP_MIN, 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0, 6.0, 1]]
+	return [["GLASS_TOP", 0.0, FIELD_OVER_CONSOLE[0], FIELD_OVER_CONSOLE[1], 3], ["ROW_Y", POWERS_H, CONSOLE_PAD_TOP[0], CONSOLE_PAD_TOP[1], 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP],
 		["GLASS_END", 0.0, CONSOLE_PAD_FOOT[0], CONSOLE_PAD_FOOT[1], 1], ["MECH_Y", mechs, MECH_UNDER_CONSOLE[0], MECH_UNDER_CONSOLE[1], 2], ["BOTTOM_Y", BOTTOM_BTN.y, 6.0]]
 
 
@@ -1052,18 +1052,70 @@ func _device_scale() -> float:
 
 
 ## A foe's view stacked (UnitView.stacked; Ryan, 2 December): its chips over its full-width gauge,
-## its plate under its feet, at the rows and the plate the glass gives it (_lay_rows).
+## its plate under its feet, keeping the rows of chips the glass gives it room for (_lay_rows).
 func _stack(v: UnitView) -> void:
 	v.stacked = true
 	v.bars_above = true
 	v.stack_rows = foe_rows
-	v.intent_scale = foe_plate
+
+
+## The least share of its padding a plate narrows to where it would touch its neighbour's (Claude's
+## lean, from 11 December's renders: past it the marks crowd their dividers), and the step it narrows by.
+const PLATE_PAD_MIN := 0.4
+const PLATE_PAD_STEP := 0.01
+
+
+## The Sprites' plates, a rank's row at a time (a massive foe's stands in the front rank's): every plate
+## that would come within a chip's gap of a neighbour's narrows its padding a step, all of them alike,
+## while it does and has padding to give (PLATE_PAD_MIN), and a plate clear of its neighbours keeps all
+## of its own (Ryan, 12 December: "Go with normal size and squeeze padding evenly as needed"). Fitted
+## where each view rests, at every refresh, so a plate the die in hand changes, or a neighbour that
+## falls, fits anew.
+func _fit_plates() -> void:
+	for rank in range(2):
+		var row: Array = []   # [view, its left on the screen, its marks' width, its padding's width at all of it, its drawing's centre, its screen span]
+		for col in range(sk.columns):
+			var views: Array = [_slot_views[rank][col], _twin_views[rank][col]]
+			if rank == 0:
+				views.append(_massive_views[col])
+			for v: UnitView in views:
+				v.intent_pad = 1.0
+				if not v.visible or v.dead:
+					continue
+				var widths := v.plate_widths()
+				if widths != Vector2.ZERO:
+					var at: float = _home.get(v, v.position).x
+					row.append([v, at, widths.x, widths.y, v.drawing_rect().get_center().x, v.screen_span(at)])
+		row.sort_custom(func(a: Array, b: Array) -> bool: return _plate_left(a) < _plate_left(b))
+		var narrowing := true
+		while narrowing:
+			narrowing = false
+			var touching := {}
+			for k in range(row.size() - 1):
+				if _plate_left(row[k]) + _plate_w(row[k]) + UnitView.CHIP_GAP > _plate_left(row[k + 1]):
+					touching[row[k][0]] = true
+					touching[row[k + 1][0]] = true
+			for v: UnitView in touching:
+				if v.intent_pad > PLATE_PAD_MIN:
+					v.intent_pad = maxf(PLATE_PAD_MIN, v.intent_pad - PLATE_PAD_STEP)
+					narrowing = true
+		for p: Array in row:
+			(p[0] as UnitView).queue_redraw()
+
+
+## A plate in _fit_plates' row: its width at its view's padding, and its left edge on the screen.
+static func _plate_w(p: Array) -> float:
+	return float(p[2]) + float(p[3]) * (p[0] as UnitView).intent_pad
+
+
+static func _plate_left(p: Array) -> float:
+	return float(p[1]) + UnitView.plate_left(float(p[4]), p[5], _plate_w(p))
 
 
 ## Reroll on the powers' row: in its middle, between its two ends, POWER_GAP from each.
 func reroll_rect() -> Rect2:
 	var left := 12.0 + POWER_W + POWER_GAP
-	return Rect2(left, ROW_Y, W - left * 2.0, EYE)
+	return Rect2(left, ROW_Y, W - left * 2.0, POWERS_H)
 
 
 ## Where power slot `k` stands: the fight's powers fill the row's two ends either side of Reroll,
@@ -1078,22 +1130,26 @@ func power_slot_rect(k: int) -> Rect2:
 	var to := (r.position.x - POWER_GAP) if left else W - 12.0
 	var count := maxi(1, on_left if left else n - on_left)
 	var w := (to - from - POWER_GAP * (count - 1)) / count
-	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, EYE))
+	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, POWERS_H))
 
 
-## UNDO in its corner, where it always began, its right end given to the intent eye (eye_rect), so
-## REBOOT stays centred between it and END TURN.
+## REBOOT between END TURN and UNDO, the row's gap either side.
+func reboot_rect() -> Rect2:
+	var left := 16.0 + BOTTOM_BTN.x + BOTTOM_GAP
+	return Rect2(left, BOTTOM_Y, undo_rect().position.x - BOTTOM_GAP - left, BOTTOM_BTN.y)
+
+
+## UNDO the row's gap short of the intent eye (eye_rect).
 func undo_rect() -> Rect2:
-	return Rect2(W - 16.0 - BOTTOM_BTN.x, BOTTOM_Y, BOTTOM_BTN.x - BOTTOM_GAP - EYE, BOTTOM_BTN.y)
+	return Rect2(eye_rect().position.x - BOTTOM_GAP - UNDO_W, BOTTOM_Y, UNDO_W, BOTTOM_BTN.y)
 
 
-## The intent eye ends the bottom row, as wide as the row is tall, the row's gap past UNDO at its
-## margin, wherever the controls sit (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row
-## like you said"), slanted as the row's buttons are ("Slant the eye too. Same shape as the others"):
-## the Frames' numbers, shown all turn since 10 December, took the gap it floated in between the
-## fields.
+## The intent eye ends the bottom row at its margin, as tall as the row and EYE_W wide, wherever the
+## controls sit (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row like you said"),
+## slanted as the row's buttons are ("Slant the eye too. Same shape as the others"): the Frames'
+## numbers, shown all turn since 10 December, took the gap it floated in between the fields.
 func eye_rect() -> Rect2:
-	return Rect2(W - 16.0 - EYE, BOTTOM_Y, EYE, EYE)
+	return Rect2(W - 16.0 - EYE_W, BOTTOM_Y, EYE_W, BOTTOM_BTN.y)
 
 
 ## The console's one pane of dark glass with the controls in the middle: from its pad over the powers'
@@ -1125,7 +1181,7 @@ func _foes_ground() -> Rect2:
 ## row of hex centres runs through the machines' feet: the half-offset row (centres at x = n +
 ## 1/2) for an even number of spots, the other for an odd one.
 func _field_camera() -> Dictionary:
-	var horizon := BACK_Y + slot_size.y - UnitView.stack_below(foe_plate) - HORIZON_OVER_FEET
+	var horizon := BACK_Y + slot_size.y - UnitView.stack_below() - HORIZON_OVER_FEET
 	var row := MECH_Y + MECH_FOOT
 	var d := row - horizon
 	var focal := d / tan(deg_to_rad(FIELD_THETA))
@@ -1171,7 +1227,7 @@ func _slot_x(i: int) -> float:
 ## room under it, its shadow flattened as the floor is there.
 func _stand(v: UnitView, top: float, tall: float) -> void:
 	v.ground_shadow = true
-	v.feet_y = tall - UnitView.stack_below(foe_plate)
+	v.feet_y = tall - UnitView.stack_below()
 	v.shadow_ratio = clampf((top + v.feet_y - _cam.horizon) / _cam.focal, 0.14, 0.6)
 
 
@@ -1566,6 +1622,7 @@ func _refresh(save: bool = true) -> void:
 			marks.append(Rect2(_home.get(lv, lv.position) + a.position, a.size).merge(Rect2(_home.get(rv, rv.position) + b.position, b.size)).grow(6.0))
 	if _pair_marks != null:
 		_pair_marks.set_rects(marks)
+	_fit_plates()
 
 	var power_aims := _power_targets()   # the machines a power in hand may land on
 	for i in range(sk.mechs.size()):
@@ -6120,7 +6177,7 @@ func _any_may_reboot() -> bool:
 ## the sides as far as its gap to End turn and Undo, upward toward the row above (the machines
 ## in the middle layout, Reroll in the bottom one, both clear of it), and down to the glass's
 ## edge.
-const REBOOT_DROP := [12.0, 24.0, 12.0, 10.0]
+const REBOOT_DROP := [BOTTOM_GAP, 24.0, BOTTOM_GAP, 10.0]
 
 
 ## Where a die dropped reboots its machine: REBOOT's drawing and REBOOT_DROP round it.
