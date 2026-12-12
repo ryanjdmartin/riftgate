@@ -67,7 +67,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     who deploys, each machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
     FIGHT (a composition fought alone, or one unit built by hand) and SETUP (seed, map
     shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign
-    and a campaign (its draft on SETUP's seed, TEAM's powers brought to every battle).
+    (TEAM's powers brought to every fight) and a campaign (its draft on SETUP's seed, its
+    powers chosen in its own hangar).
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
     dials (below)
   - `battle/` the battle screen (`battle_screen.gd`: the map with the turn around it, the
@@ -78,10 +79,16 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
   - `quick/quick_run_screen.gd` the quick campaign's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
-  - `campaign/campaign_screen.gd` the campaign's screens, a first cut: the draft, the mission
-    map (`front_map.gd` draws it), the hangar, a battle's report with the turn's end, the first
-    battle's offer and the run's end, the battle screen hosted over them; `ui/run_cards.gd`
-    holds the cards and the chooser both runs' screens share
+  - `campaign/campaign_screen.gd` the campaign between its battles, over three places built in
+    code: the staging ground behind the menu (`staging_ground.gd`, the run's Frames walked
+    about the yard by `frame_actor.gd` and guided by `tech.gd`'s helmeted techs), mission
+    select on the briefing room's projection table (`holo_table.gd` and its light,
+    `holo.gdshader`; `mission_map.gd` lays the cities' plates and reads the taps) with the
+    Convergence's band over it (`convergence_band.gd`), and the bay, the hangar as a mechlab
+    (`mech_bay.gd`), where the draft and a win's choices are taken too; `yard_kit.gd` is what
+    the places are built from. A battle's report and the run's end stand over the yard, and
+    the battle screen is hosted over them all; `ui/run_cards.gd` holds the cards and the
+    chooser both runs' screens share
   - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box and the
     pause menu; `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
     joints and acts from the model's sidecar, its parts welded at load); `colour_tuner.gd` (a
@@ -494,8 +501,11 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # onprops, logfull, engage, contact, bosscontact, menu, settings, trials, tune.
 # Quick campaign poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
-# Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run): draft,
-# picked, map, chosen, battle, report, offer, hangar, upgrade, pass, late (a city fallen, a final set), over.
+# Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run,
+# RIFTGATE_TEAM its three Frames): draft, picked, hub (the menu over the yard), map, convergence
+# (the band's sheet), chosen, battle, report, token, offer, hangar, stores, command, chooser (a
+# hardpoint's pieces), upgrade, standdown, lateoffer (a later maker's three kinds), late (a city
+# fallen, a final set), capital, latehub, over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
 # mid-flight; RIFTGATE_SHOT_H=<design height> renders a taller glass (a 1080x2424 phone is 1616)
 # and RIFTGATE_SHOT_SCALE=1.5 at its pixel density (the PNG comes out 1080 wide);
@@ -590,6 +600,8 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_COUNT_DEBUG      every count display counting up a part a second until it falls
 #   RIFTGATE_SPIN_DEBUG       every status's spin held in turn, then let go
 #   RIFTGATE_HEAT_GLOW_DEBUG  every heat glow (the Puffin's shield-lit parts) run from no heat to past its maximum and back, every 12 s
+#   RIFTGATE_YARD_DEBUG       the campaign's staging ground with every Frame kept moving, none standing about (the campaign's menu)
+#   RIFTGATE_TABLE_DEBUG      the campaign's projection table showing every state at once: a rift of each tier, one of them a final, a gate half down, a city fallen and its horde on the road (mission select)
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part
 #   RIFTGATE_PLUME=off        a booster's ring in place of its plume

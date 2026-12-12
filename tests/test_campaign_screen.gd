@@ -49,6 +49,16 @@ func _past_the_first(seed_value: int = 7) -> CampaignScreen:
 	return s
 
 
+## How many die entries a view lists.
+func _entries(node: Node) -> int:
+	var n := 0
+	if node is FaceListView:
+		n += (node as FaceListView).labels.size()
+	for c in node.get_children():
+		n += _entries(c)
+	return n
+
+
 func _words(node: Node) -> String:
 	var out := ""
 	if node is Label:
@@ -166,6 +176,27 @@ func test_every_front_shows_its_makers_offer() -> void:
 	s.free()
 
 
+## A front's sheet says how far its lead domain stands from its final, and which win sets it.
+func test_a_fronts_sheet_says_how_far_its_domain_stands_from_its_final() -> void:
+	var s := _past_the_first()
+	s._show_view("map")
+	var id := str(s.run.fronts()[0])
+	var lead := str(s.run.front(id)["faction"])
+	var name := str(s._db.factions[lead].get("name", lead)).to_upper()
+	s.run.bosses_beaten[lead] = 1
+	s._choose_front(id)
+	var words := _words(s)
+	assert_true(words.contains("%s'S BOSSES BEATEN 1/%d" % [name, Campaign.FINAL_AFTER]), "the domain's bosses beaten, of those that set its final")
+	assert_false(words.contains("A WIN SETS ITS FINAL"), "not yet the win that sets it")
+	s.run.bosses_beaten[lead] = Campaign.FINAL_AFTER - 1
+	s._refresh()
+	assert_true(_words(s).contains("A WIN SETS ITS FINAL"), "the win that sets the final says so")
+	s.run.cities[id].rift["final"] = true
+	s._refresh()
+	assert_true(_words(s).contains("A WIN BEATS %s" % name), "a final's win beats the domain")
+	s.free()
+
+
 ## The player's clock is the Convergence, counted down, and no word on any view says "turn".
 func test_the_convergence_counts_down_and_no_word_says_turn() -> void:
 	var s := _drafted()
@@ -254,6 +285,37 @@ func test_a_choice_waits_to_be_made_and_a_lone_one_is_made() -> void:
 	s._refresh()
 	assert_eq(s._choice, 0, "one thing put up is chosen already")
 	assert_false(s._primary.disabled, "and only taken")
+	s.free()
+
+
+## Everything a maker puts up stands on the glass at once, a row each, and a Frame chosen shows
+## its die under the rows.
+func test_an_offer_shows_every_choice_at_once() -> void:
+	var s := _past_the_first()
+	var maker := str(s._db.city_makers()[0])
+	var choices: Array = Campaign.offer_of(s._db, maker, 2, s.run.held_chassis(), RandomNumberGenerator.new())
+	assert_true(choices.size() > 1, "a maker with more than one thing to put up")
+	s.run.rewards = [{"kind": "offer", "maker": maker, "choices": choices}]
+	s._refresh()
+	var words := _words(s._panel)
+	for it in choices:
+		var id := str(it["id"])
+		var called := ""
+		match str(it["kind"]):
+			"chassis":
+				called = str(s._db.chassis[id].get("name", id))
+			"module":
+				called = s._db.module_name(id)
+			_:
+				called = s._db.component_name(id)
+		assert_true(words.contains(called.to_upper()), "%s is on the glass before anything is chosen" % called)
+	for i in range(choices.size()):
+		if str(choices[i]["kind"]) != "chassis":
+			continue
+		var u := s._db.make_mech(str(choices[i]["id"]))
+		var folded := _entries(s._panel)
+		s._select_reward(i)
+		assert_eq(_entries(s._panel), folded + u.die.faces.size(), "the Frame chosen shows its die under the rows")
 	s.free()
 
 

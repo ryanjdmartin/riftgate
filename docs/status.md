@@ -45,16 +45,16 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1834 tests, 439,355 checks, green on 4.8-beta4 (12 December, the foes' plates at their own size, their
-  padding narrowed where two would touch, the bottom row's gaps given to the eye, and main's planned
-  footfalls merged in). Read the checks' count, never
+- Tests: 1864 tests, 439,677 checks, green on 4.8-beta4 (12 December, the campaign's three places,
+  the Convergence's band and the screens over them, with main's foes' plates merged in). Read the
+  checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 52, the run's 43 and the quick run's 25 (`sim/save.gd`). A save
+- Saves: the battle's version is 52, the run's 44 and the quick run's 25 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -72,7 +72,8 @@ play line in the to-do's Ryan list.
   alone), every act of a Sprite's on a Frame through `Skirmish.turned_by`, and the die, the bot and
   the hit share one calculation (`hit_number`, `hit_taken`; `tests/test_pipeline.gd`,
   `tests/test_lays.gd`). The commander's powers ride every fight since 3 December (Ryan: "I'd
-  rather have this in play. Go with two slots"): two from the harness's Team page, each on a
+  rather have this in play. Go with two slots"): two, chosen in the campaign's hangar and on the
+  harness's Team page for a battle or a quick campaign, each on a
   cooldown in rounds and up again as each fight opens, the sixteen in content drafts on placeholder
   cooldowns and values, his rulings of 4 December the bible's section 8's. The greedy and the
   planner spend them since 7 December (his "You can start it"); the balance runner reads them in a
@@ -127,18 +128,25 @@ play line in the to-do's Ryan list.
   machine on a cache claims it, a lost machine's wreck holds its hex, and the rift's shell walls
   the seven hexes beside it until the Rupture bursts it. Six map shapes by the seed. The rules' The
   battlefield (Laying a move and The button among it); the bible's section 4.
-- **The campaign.** Its rules run in `sim/campaign.gd`, and since 11 December its screens show
-  them, a first cut for his play (`game/campaign/`, the harness's Campaign): the draft (the
-  tender, take three), the mission map (the capital centred, the four cities, a card a front
-  with its tier, ground, domains, boss and gate, the party's card), the hangar (the squad, a
-  refit from the stores, an upgrade by its branch's pick, a rush, the capital's repair), a
-  battle's report with what the turn's end did, the first battle's offer and the run's end, the
-  battle screen hosted over them and the run saved after every change. A rift deals its
-  battle's seed and its boss as it opens, so its card names the ground and the boss. The
-  screens build no verb the run lacks: the offers after the first, a token unpacked, building
-  from a blueprint, procurement and modules are still not built, so past the first battle a
-  win pays salvage and Favour with little to spend them on. What the build found is the
-  bible's section 12 (The campaign and the economy), his to mark. The
+- **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
+  battles (`game/campaign/`, the harness's Campaign), since 12 December in three places built in
+  code, on Ryan's direction of that day (the bible's section 1, the places row): the staging
+  ground behind the menu, the run's own Frames walked about a yard by helmeted techs; the
+  briefing room, mission select on a projection table with the five cities on it, a plate a
+  city and the chosen front's sheet under it; and the bay, the hangar as a mechlab, one Frame
+  on the pad built again as each piece is fitted. The draft and a win's choices are taken in
+  the bay, a battle's report and the run's end stand over the yard, the battle screen is hosted
+  over them and the run saves after every change. The Convergence is the player's clock,
+  counting down to the finale on a band over the menu and mission select that opens its own
+  sheet, and no shown word says "turn" (the bible's section 3, the clock row). A rift deals its
+  battle's seed, its boss and its maker's offer as it opens, so a front's sheet names the
+  ground, the boss, the domain's road to its final and what a win brings; every win brings the
+  boss's token (blueprints of the rift's tier or under) and the maker's offer; a blueprint
+  builds for salvage, modules fit, and the commander's two powers are chosen in the hangar from
+  every power the engine runs. Each place is a first cut to be judged running
+  (`RIFTGATE_YARD_DEBUG=1`, `RIFTGATE_TABLE_DEBUG=1`), and the screens' words are drafts. Not
+  built: procurement, a domain's theme for its token and the powers' unlocks (the bible's
+  section 12 holds those two questions). The
   first battle is built as he decided it (the rules' The first battle). The runner's plain player,
   fighting alone by the map's defence rule (`--muster` gathers each pack its rating's count), loses
   it in every run as tier one is sized (`docs/campaign_run.md`), so the won branch is the tests';
@@ -147,8 +155,8 @@ play line in the to-do's Ryan list.
 - **The screens.** The harness (`godot --path .`) launches a battle as a run deals it, a lone
   fight, a saved battle, the quick campaign and the campaign, and picks a machine's upgrade build and, on its
   Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
-  settings are built, and the campaign's draft, mission map and hangar as a first cut (The
-  campaign, above). In a fight a foe stands
+  settings are built, and the campaign's screens in their three places (The campaign, above).
+  In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
   plate under its feet at its own size, the padding inside two side by side narrowed where they would
   touch (12 December, `_fit_plates`), its lines running to its targets (`ChipLayer`). The rows fit every glass
@@ -347,10 +355,10 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 7. **Balancing for real**, once the sizing, the stock pass and the formations are in: the
    runner's rows on the roster, prices and tier ladders, the heat report, and Ryan's play deciding
    feel.
-8. **The screens**: the campaign's are a first cut since 11 December (the draft, the mission
-   map, the hangar, a run he can play end to end); next his play of it and his marks on what
-   its build found (section 12), then the verbs the run lacks, the host maker's offer and the
-   token first, read off the quick campaign's builders (one code tree).
+8. **The screens**: the campaign's stand in their places since 12 December (the staging ground,
+   the briefing room's table, the bay) and a run plays end to end; next his read of each place
+   running and of the flow in play, the rounds of tweaks that follow, then procurement after the
+   economy pass.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the

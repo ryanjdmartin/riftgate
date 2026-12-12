@@ -707,8 +707,9 @@ func _choose_front(id: String) -> void:
 
 
 ## A front's sheet (the bible's mission map row): its city, the rift's domain and guest, its tier
-## and ground, its boss, how long its gate holds if it is left, and what a win there brings: the
-## boss's token and what the city's maker puts up, one of them taken.
+## and ground, its boss and what its fall does to the domain's road to its final, how long its
+## gate holds if it is left, and what a win there brings: the boss's token and what the city's
+## maker puts up, one of them taken.
 func _front_sheet(f: Dictionary) -> void:
 	var id := str(f["city"])
 	var c: Campaign.City = run.cities[id]
@@ -739,6 +740,9 @@ func _front_sheet(f: Dictionary) -> void:
 		who.clip_text = true
 		row.add_child(who)
 		row.add_child(_codex_button(func() -> void: _codex.open(_db.codex_for_foe(_db.make_foe(boss)))))
+	var road := _final_word(f)
+	if not road.is_empty():
+		_fixed.add_child(Hud.label(road, 14, Palette.ENEMY, Hud.mono()))
 	var falls := int(f["falls_in"])
 	_fixed.add_child(Hud.label("%s  ·  GATE %d/%d  ·  LEFT ALONE IT FALLS IN %d" % [BattleMap.shape_name(str(f["ground"])), int(f["gate"]), int(f["gate_max"]), falls], 14,
 		Palette.LOSS if falls <= 1 else Palette.HULL, Hud.mono()))
@@ -749,6 +753,20 @@ func _front_sheet(f: Dictionary) -> void:
 		_fixed.add_child(Hud.label("A WIN BRINGS %s" % ("THE BOSS'S TOKEN%s" % ("" if offer.is_empty() else ", AND %s" % one).rstrip(" ") if token else one), 15, Palette.HUD, Hud.mono()))
 	for it in offer:
 		_fixed.add_child(_offer_row(it))
+
+
+## What a win at a front does to its lead domain's road to its final: the bosses of the domain
+## beaten of those that set the final (Campaign.FINAL_AFTER), the win that sets it, and a final's
+## win, which beats the domain. "" for a domain already beaten.
+func _final_word(f: Dictionary) -> String:
+	var lead := str(f["faction"])
+	if run.finals_won.has(lead):
+		return ""
+	if bool(f["final"]):
+		return "A WIN BEATS %s. ITS RIFTS CLOSE" % _domain_name(lead)
+	var beaten := int(run.bosses_beaten.get(lead, 0))
+	var word := "%s'S BOSSES BEATEN %d/%d" % [_domain_name(lead), beaten, Campaign.FINAL_AFTER]
+	return word + "  ·  A WIN SETS ITS FINAL" if beaten + 1 >= Campaign.FINAL_AFTER else word
 
 
 ## One thing a maker puts up, a row: a Frame with its codex, a component as its die's entry, a
@@ -1472,8 +1490,9 @@ func _battle_lines(r: Dictionary) -> Array:
 # ---------------------------------------------------------------- what a win owes
 
 ## A won battle's choice, the one owed first (Campaign.reward), taken in the bay: the boss's token,
-## a blueprint of those it unpacks into, then what the city's maker put up, one taken, a Frame of
-## it standing on the pad.
+## a blueprint of those it unpacks into, then what the city's maker put up, one taken. Every choice
+## is a row, all of them on the glass at once; a Frame of them stands on the pad, and the one
+## chosen shows its passive and its die under the rows.
 func _reward() -> void:
 	var r := run.reward()
 	var choices: Array = r.get("choices", [])
@@ -1499,60 +1518,53 @@ func _reward() -> void:
 	elif not run.roster.is_empty():
 		_roster_to_pad(run.roster[clampi(_shown, 0, run.roster.size() - 1)])
 	for i in range(choices.size()):
-		_list.add_child(_reward_card(choices[i], i))
+		_list.add_child(_reward_row(choices[i], i))
+	if _choice >= 0 and _choice < choices.size() and str(choices[_choice]["kind"]) == "chassis":
+		var u := _db.make_mech(str(choices[_choice]["id"]))
+		_list.add_child(RunCards.section(u.display_name.to_upper()))
+		if not u.passive.is_empty():
+			_list.add_child(RunCards.passive_block(u))
+		_list.add_child(RunCards.face_list(u.die.faces, RunCards.labels(_db, u.die.faces)))
 	_primary.text = "TAKE"
 	_primary.set_enabled(_choice >= 0 and _choice < choices.size())
 
 
-func _reward_card(item: Dictionary, index: int) -> Control:
+## One of a win's choices, a row with CHOOSE at its end: a Frame by its name and plate with its
+## codex, a component or a blueprint as its die's entry (a blueprint with what a copy costs), a
+## module with its words.
+func _reward_row(item: Dictionary, index: int) -> Control:
 	var chosen := index == _choice
 	var id := str(item["id"])
 	var kind := str(item["kind"])
-	var panel := HudPanel.new(16.0)
-	if not chosen:
-		panel.border = Color(Palette.HUD, 0.45)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	panel.add_child(box)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	box.add_child(head)
-	var called := ""
-	var plate := ""
-	match kind:
-		"chassis":
-			called = str(_db.chassis[id].get("name", id))
-			plate = "FRAME  ·  " + RunCards.plate(_db, id)
-		"module":
-			called = _db.module_name(id)
-			plate = "MODULE  ·  TIER %d  ·  %s" % [int(_db.modules[id].get("tier", 0)), _maker_name(str(_db.modules[id].get("maker", ""))).to_upper()]
-		_:
-			called = _db.component_name(id)
-			plate = "%s  ·  TIER %d  ·  %s" % ["BLUEPRINT" if kind == "blueprint" else "COMPONENT", _db.component_tier(id), _maker_name(str(_db.components[id].get("maker", ""))).to_upper()]
-	var title := Hud.label(called.to_upper(), 26, Palette.INK, Hud.display_bold())
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.clip_text = true
-	head.add_child(title)
-	var pick := HudButton.new("CHOSEN" if chosen else "CHOOSE", _select_reward.bind(index))
-	pick.filled = chosen
-	pick.font_size = 18
-	pick.custom_minimum_size = Vector2(150, 48)
-	head.add_child(pick)
-	box.add_child(Hud.label(plate, 14, Palette.MUTED, Hud.mono()))
+	var word := "CHOSEN" if chosen else "CHOOSE"
+	var row: Control
 	match kind:
 		"chassis":
 			var u := _db.make_mech(id)
-			if not u.passive.is_empty():
-				box.add_child(RunCards.passive_block(u))
-			box.add_child(RunCards.face_list(u.die.faces, RunCards.labels(_db, u.die.faces)))
-			box.add_child(RunCards.codex_button(_db, _codex, u))
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 8)
+			var words := VBoxContainer.new()
+			words.add_theme_constant_override("separation", 2)
+			words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var called := Hud.label(u.display_name.to_upper(), 22, Palette.INK, Hud.display_bold())
+			called.clip_text = true
+			words.add_child(called)
+			var c: Dictionary = _db.chassis[id]   # its maker is the head's, so the plate here is its numbers alone
+			var plate := Hud.label("FRAME  ·  %s  ·  TIER %d  ·  HULL %d  ·  SHIELD %d" % [str(c.get("size", "")).to_upper(), int(c.get("tier", 0)), int(c.get("hull", 0)), int(c.get("shield", 0))], 13, Palette.MUTED, Hud.mono())
+			plate.clip_text = true
+			words.add_child(plate)
+			line.add_child(words)
+			line.add_child(_codex_button(func() -> void: _codex.open(_db.codex_for_unit(u))))
+			line.add_child(_side_button(word, _select_reward.bind(index)))
+			row = line
 		"module":
-			box.add_child(_wrapped(_db.module_description(id), 18, Palette.INK))
+			row = _word_row("MODULE  ·  %s: %s" % [_db.module_name(id).to_upper(), _db.module_description(id)], Palette.INK, word, _select_reward.bind(index))
+		"blueprint":
+			row = _piece_row(id, "BLUEPRINT  ·  %s  ·  T%d  ·  %d SALVAGE A COPY" % [_db.component_name(id).to_upper(), _db.component_tier(id), run.build_price(id)], word, _select_reward.bind(index))
 		_:
-			box.add_child(RunCards.face_list([RunCards.face_of(_db, id)], [""], false))
-			if kind == "blueprint":
-				box.add_child(Hud.label("BUILDS FOR %d SALVAGE A COPY, WITHOUT LIMIT" % run.build_price(id), 14, Palette.HUD, Hud.mono()))
-	return panel
+			row = _piece_row(id, "COMPONENT  ·  %s  ·  T%d" % [_db.component_name(id).to_upper(), _db.component_tier(id)], word, _select_reward.bind(index))
+	(row.get_child(row.get_child_count() - 1) as HudButton).filled = chosen
+	return row
 
 
 func _select_reward(index: int) -> void:
