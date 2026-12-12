@@ -145,8 +145,10 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   Hypersonic Spike Tether, Instant at a heat more, then its Sonic Needles taking a point a stack
   off the attacks of the foe they are in; Chaos, its needles' bolt leaving its foe one stack in
   place of none, then its weapons dealing 1 more to a foe for each stack of Sonic Needle in it.
-  The Cottonmouth's, a tier two's, each on its drum: Stalker, a weapon whose hits would land on its target alone
-  striking it three times, read as the use is committed. Spitter, always on: the last component it
+  The Cottonmouth's, a tier two's, each on its drum: Stalker, a weapon's use whose shape is the
+  other of its last use's (the drum's, by the rank aimed at: Spread at the front, Penetrate at the
+  back) gaining a stack of Caustic Coating as it resolves, a use with no shape before it (a buff,
+  the skirmish's first) gaining none. Spitter, always on: the last component it
   used this skirmish, a weapon or a debuff, appended to each use of another name that fires as a
   weapon (every piece it aims at a foe leaves the drum as a weapon's shot), before the drum makes it
   the shot, every match merged: its keywords, Rapid and Instant among
@@ -1431,7 +1433,7 @@ On a foe:
   instead), and each but a Suppressed counts as a debuff gained for the Paradox, as the gas itself does. It never
   decays of itself; a foe's cleanse takes it and a Ward turns it away. The round's preview shows
   it as it stands, drawing nothing.
-- **Caustic Coating** (buff, the Cottonmouth's, gained by its drum as a use's shape is the other of its last use's, Spread at the front and Penetrate at the back, a use with no shape before it gaining none): every hit of its weapons, an area's
+- **Caustic Coating** (buff, the Cottonmouth's Stalker): every hit of its weapons, an area's
   included, takes a point of armour a stack off the foe's before it counts; a hit that leaves the
   foe no armour, an unarmoured foe's at one stack, deals 2 more, an add before the foe's own reads.
   It lasts the skirmish; a Purge takes stacks as from any buff.
@@ -2016,7 +2018,7 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   under every other change (Indirect,
   a flat 4, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept but its own
   Spread and Penetrate, its shape being the shot's whole), Penetrate 2 when aimed at the back rank
-  and Spread 2 at the front, shown on the die over the foe it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
+  and Spread 2 at the front, and two strikes of 4 where its hits would land on its target alone, read as the use is committed, shown on the die over the foe it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
   damage runs with its heat, half at no heat to double at its maximum along a straight line, a
   multiply after every add and held at double past the maximum, read at the heat it holds as a
   shot begins (before a Vents all shot fires it); the die's number and the bot read it the same
