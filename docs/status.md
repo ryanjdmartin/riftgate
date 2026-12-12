@@ -45,8 +45,9 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1828 tests, 438,884 checks, green on 4.8-beta4 (12 December, the foes' plates at their own size, their
-  padding narrowed where two would touch, and the bottom row's gaps given to the eye). Read the checks' count, never
+- Tests: 1834 tests, 439,355 checks, green on 4.8-beta4 (12 December, the foes' plates at their own size, their
+  padding narrowed where two would touch, the bottom row's gaps given to the eye, and main's planned
+  footfalls merged in). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -255,7 +256,7 @@ play line in the to-do's Ryan list.
   straight knee in its corners wait on his go (the to-do).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
-  (lowforge's `gait(takeoff=, landing=, turn=)`), planting its own feet (`MechRig._plants_feet`). A
+  (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
   sidecar may name the parts a status its machine lays leaves from (`emitters`, `MechRig.emit`): the
   Echidna's spine beads flare as each needle goes in, the needle drawn on its Sprite a beat after
   the hit. A spend's Chain ping, needles and bolt land after its strikes and fire no shot. The
@@ -359,9 +360,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
   near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 425 (8
-  December, from main at `3293f11`: the Polar Bear steps round on the spot within its legs'
-  reach) is the last publish. Outside viewers do not
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 440 (12
+  December, from main at `b30514f`: a sharp corner rounded out, a planned landing counting each of
+  a foot's stances and eased) is the last publish. Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page

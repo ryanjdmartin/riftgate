@@ -14596,3 +14596,23 @@ the readout's frame and one frame drawn, the best of three, gl_compatibility at 
 
 The battle builds each machine's portrait as it opens, so the first read lands there, not on a tap.
 Not yet read on the Pixel.
+
+## 7 December: the Death Ray's reboot its own rule, by the trace
+
+Ryan, 7 December: "Move whip scorpion line of "death ray gains resolve: reboot" to the death ray
+itself". The reboot after the Ray's fire moves from the Thermal Ejection Manifold to the Ray's own
+entry (`reboots`, read off the entry as spent; `e6430b4`). Before is `79669d5`.
+
+**The behaviour trace** (3276 seeded fights, each tree traced whole): 3223 fights' logs the same
+byte for byte and 53 differing, every one a kit team with the Heliographic Death Ray fitted to
+another machine's hardpoint (the Prairie Dog's or the Clydesdale's, 120 fights in all), where its
+fire now reboots that machine; 18 fights' event counts differ, all among those 53 (203,118 events
+before, 203,407 after). The other 204 records that part, at the first event, are fights with a
+Whip Scorpion, their logs and event counts the same. One of them read whole on both trees
+(`--fight`, 23 events over 226 lines): the 226 lines agree once the Ray's `reboots` and the
+passive's `description` are stripped.
+
+Read: nothing the game deals plays differently, since an Integrated piece is no hardpoint's
+(`ContentDB.is_fixed`). Where a built-in Ray is fitted to another machine (the trace's kits, which
+cycle through every component, and the harness's Team page, which lists it as built-in), its fire
+now reboots that machine, as the rule on the piece says.

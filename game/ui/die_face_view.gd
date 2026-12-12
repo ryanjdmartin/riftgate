@@ -655,7 +655,7 @@ const RULE_MARKS := {
 	"kill_rerolls": "reroll", "team_rerolls": "reroll", "action_price": "reroll", "rolls_target": "reroll",
 	"disrupts_attackers": "disrupt", "passes_heat": "heat", "act_again": "act_again", "turns_die": "changeover",
 	"advances_by": "advance", "charged": "muster", "levels": "levels", "gates": "gated", "holds_all": "hold",
-	"spends": "", "extra_lines": "",
+	"reboots": "shield_vent", "spends": "", "extra_lines": "",
 }
 ## The rules' ink on the die, a printed rule's chip and its mark in a gear (Terms: "plain ink: a
 ## shape, a reach, a rule").

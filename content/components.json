@@ -1606,7 +1606,8 @@
     "heat": 0,
     "vents_all": true,
     "power_per_heat": 1,
-    "per_heat": 2
+    "per_heat": 2,
+    "reboots": true
    },
    "passive": null,
    "tags": [
