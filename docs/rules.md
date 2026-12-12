@@ -155,7 +155,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   the shot, every match merged: its keywords, Rapid and Instant among
   them, each line joining the use's line of that keyword under the same condition, its number
   added, and standing as a line of its own under another (the keyword lands where any of its lines
-  would), and the rules it prints (the die's star), each joining the use's under the same terms,
+  would), and the rules it prints (each its own mark on the die), each joining the use's under the same terms,
   its count added. A Spread or Penetrate carried falls away with the use's own (the drum, below).
   A buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
   component used is the machine's for the skirmish, a reboot leaving it as it was.
@@ -235,8 +235,16 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    likely.
 2. Every foe picks its move, then its target; both show, exact, before the player acts, its
    intent plate under it: the move's kind, its blow's number and strikes, and each rider by its
-   mark, a numbered one with its stacks. A blow's number counts the rallies on their way to it
-   this round (Empowered, below).
+   mark, a numbered one with its stacks. A blow's number is one strike's blow as it leaves the
+   foe, the rallies on their way to it this round counted (Empowered, below), whatever it meets;
+   its hits past one stand after it, the strikes mark and their count, and a blow at every Frame
+   reads the one blow. What its blows will take off a Frame's shield and hull as they land this
+   round, each meeting what the blows before it left (a shield the first took, armour on what
+   passes the shield, a Barrier taking one whole), stands over that Frame's gauges through the
+   player's turn, where its line ends, a number a Frame it lands on (The intent lines, below); a
+   climb's blow, which lands in a round to come, carries none. A move with no blow wears the mark of what it lays as a
+   rider's (the Half-Gel's Engulf, Ablate 1), its number on that mark and none beside its kind's
+   where the mark carries it.
 3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
    spend resolves fully before the next. UNDO takes back the last spend or reroll, in the order
    made, back to the last roll, its floor: the round's roll, a reroll that draws, a spend that
@@ -244,9 +252,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    so it is taken back like a spend, and so does a roll that can land only one way (an Instant
    roll among one entry, a raging Nemesis's fists; a Rapid reroll with one other entry to go to). The trail shows a bar at every roll, every line of it at
    full strength, and UNDO's badge says how many spends it reaches; UNDO opens once a spend's
-   last blow has played. END TURN sits bottom-left and UNDO bottom-right, and UNDO reads on or
-   off by its edge, a heavy solid one or a faint dashed one. END TURN pulses once no
-   die has anywhere to be spent, rerolls aside. A machine that has spent nothing this turn may
+   last blow has played. END TURN sits bottom-left and UNDO bottom-right, the intent eye past it
+   at the row's end, and UNDO reads on or off by its edge, a heavy solid one or a faint dashed one.
+   END TURN pulses once no die has anywhere to be spent, rerolls aside. A machine that has spent nothing this turn may
    give the turn to a reboot, its die dragged onto REBOOT between the two (The reboot, below).
 4. END TURN, the machines' turn's end: a machine's Ablate takes a point a stack, its shield
    first and then its hull past armour, and loses a stack; its Regenerating then pays a point
@@ -254,8 +262,8 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    its Scorched and its Sapped go;
    then heat over a machine's maximum burns hull one for one (half, rounded down, where a rule
    halves it: the Puffin's Heatsink) and stays on the gauge, burning
-   again every turn it stands there; the first such turn since the machine's last reboot is
-   its overheat, and its shield breaks; then each machine's Empowered halves, and a dark entry
+   again every turn it stands there (its shield broke as the heat first passed the maximum:
+   Heat, below); then each machine's Empowered halves, and a dark entry
    whose rounds are done lights again (a cooldown). A rebooting machine has vented as
    its shield dropped, so it carries nothing to burn, and no rule spares it. A Swallowed
    machine neither burns nor overheats, its heat staying for the turn it is back, and
@@ -270,7 +278,10 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    lights, below), a Peacekeeper's Enforcer hits its Sprite and lays its Exposed (Branches,
    above), and a machine whose own attack killed in the round fires what its passive grants for
    it (the Ammit's flare). Nothing ticks or halves here.
-7. A part due to grow back does, in its corpse's slot (below). Next round.
+7. A part due to grow back does, in its corpse's slot (below). Next round. The header's tag
+   says the round, and a new one plays on it as it opens: the tag swells white and settles, two
+   rings go out from it and a sweep runs the bar's foot. The fight's first round and a resumed
+   fight's open on none.
 
 The fight ends the moment it is decided, mid-turn too: victory when no foe stands, defeat when
 every machine is wrecked. There is no round limit.
@@ -318,13 +329,14 @@ whole. A second one renews to the larger count, never adds.
   unlocks it; locks clear each round. A hold shows the whole die, its loadout, every entry as
   the fight has it: its live numbers (Empowered, Sapped and every other source counted) and its
   state, a corrupted entry's stacks at its tile's top corner and a jammed or rebooting one dark with
-  its rounds at the bottom, the one showing marked.
+  its rounds at the bottom, the one showing in brackets and no other dimmed for it.
 - **A folded die** (the Clydesdale's Omni-Functional Carriage Racks): its hardpoints are two
   Carriages of four, Alpha its first four and Bravo its last four, one active at a time (the
   engine's batteries), and every roll and reroll lands among the Carriage active and its Integrated
   pieces, the Changeover live on both. The Changeover (Instant, used on itself) swaps the
-  Carriages, and Instant's roll lands among the Carriage it swapped to, the Changeover included, so
-  it may swap again. Whatever swaps them (the Changeover, a branch's step), a swap sets off what a
+  Carriages, and Instant's roll lands among the Carriage it swapped to, never on the Changeover, so
+  only another roll (a team reroll, the next round's, Workhorse's turn back) brings it round to be
+  used again. Whatever swaps them (the Changeover, a branch's step), a swap sets off what a
   swap gives its machine. Its Ability, Changed Over, is always on it from a fight's first round, its
   count the Carriage active (1 for Alpha, 2 for Bravo) and its chip wearing A or B with no number,
   kept from fight to fight through the battle and gone as the battle ends, so a battle opens on
@@ -402,9 +414,11 @@ whole. A second one renews to the larger count, never adds.
   3, so a debuff through the drum is a weapon.
 - **The die's face**: the kinds are Direct, Indirect, Equipment, Shield, Vent and the blank, and
   every entry reads one way. One main mark at the top says what it is and holds what it
-  delivers: a weapon's sight holds a strike's blow, its strikes beside it (×4); equipment's gear
+  delivers: a weapon's sight holds a strike's blow, its strikes past one beside it by the
+  strikes mark and their count, and held over a foe what the spend will take off it, the mark
+  dropped (The die shows the number, below); equipment's gear
   holds what it grants or lays and no number (a buff's status with its stacks beside it, a
-  debuff's first keyword that does something to a foe in content's order, or the star for a rule
+  debuff's first keyword that does something to a foe in content's order, or the mark of a rule
   of its own; a reach, an area, Rapid and Instant stay on the edge, which never shows a thing twice); a
   shield its number in the shield's colour; a vent its number in heat's colour; a shield that
   cools (the Sutler's Hoist) both numbers in one mark; a reload
@@ -413,12 +427,18 @@ whole. A second one renews to the larger count, never adds.
   for Every Sprite the enemy's formation, both ranks lit, in square brackets; three
   hex cells for an entry spent on a machine, the middle its own, a lit one a machine it may be
   spent on, and for Every Frame and Every Other Frame the three cells under one low arch, the middle
-  lit for the whole team and dark for every other ally. Its costs run along the foot (Costs, below) and its keywords
-  down the edge. What the machine's passive adds sits in its passive box at the foot of the
+  lit for the whole team and dark for every other ally. Its costs run along the foot (Costs, below), and its keywords
+  and its rules down the edge, a rule by a mark of its own (a status's where it names one), each
+  chip in the colour of what put it there: what the piece prints its own colour in a box (a
+  keyword its term's, a rule the ink), what a buff adds or raises the buff's green (Primed's
+  Ablate, a printed Ablate it adds to turned green as well), what a Sprite did the debuff's red
+  (a corruption), and what its machine's passive, form or module adds the Ability's white in the
+  Ability's hexagon (a granted Rapid, the Polar Bear's seal, a module's spill). What the machine's passive adds sits in its passive box at the foot of the
   edge, never joined to the blow: the strikes a Ricochet adds after each shot (the Skua's), a
   stepping die's next entry by its mark and the
   number it will show (the Cassowary's), the shield a zap will pay by the shield's mark ("-2",
-  the Buzzard's). The readout says each on a line of its own, headed by
+  the Buzzard's), the offhand's form riding a weapon by its slot's mark and what it gives (the
+  Macaque's: The offhand, below). The readout says each on a line of its own, headed by
   the same box. A dark entry does nothing, and the die shows its own face dimmed under a veil of
   stripes, a plate on its foot with the clock and its turns left (a cooldown, Rapid's own
   switch-off) or the reboot's mark, the stripes heavier and in Jammed's debuff red (a foe's jam). How each
@@ -636,17 +656,23 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   before the attacker's modifiers, rounded down and never below one (a number of nothing stays
   nothing); every modifier and the foe's own reads then count on each hit. A machine carrying
   Ricochet strikes again after each shot (Ricochet, below).
-- **The die shows the number** one blow will deal after every modifier; a debuff shows none,
-  and a gun whose blow is nothing here shows 0. Aimed at a foe it may strike,
-  it shows that foe's number: its missing hull, conditions on it, its Brittle, its armour off. A
-  Shocked foe's doubling is not folded in (it shows on the foe's chip). Its heat is
-  the heat the spend will add, every modifier in (a Scorched machine's weapons run hotter).
+- **The die shows the number** its next strike will deal after every modifier, its strikes past
+  one by the strikes mark; a debuff shows none, and a gun whose blow is nothing here shows 0. Held
+  over a foe it may strike, it shows what the spend will take off that foe as it lands, the
+  strikes mark dropped, on the die and never on the tether, which the thumb covers: its missing
+  hull, conditions on it, its Brittle, its armour off, a Shocked double, a Barrier taking a blow
+  whole, a consumer's stacks on the first hit, a charged hit, and past a kill the whole of it; the
+  foe's chips the blow reads pulse while it is held there. Its heat is the heat the spend will add,
+  every modifier in (a Scorched machine's weapons run hotter).
 - **Tapping a die** opens its readout, the entry showing alone, its marks as text, each line headed
-  by the mark on the die it says (the main icon, its targeting mark on its target, a keyword's
-  chip, the star, equipment's status chip, each cost's mark, the lock, a corruption): its place and name,
+  by the mark on the die it says, in the colour and the frame the die gives it (the main icon, its
+  targeting mark on its target, a keyword's chip, a rule's mark, equipment's status chip, each
+  cost's mark, the lock, a corruption): its place and name,
   what holds on it (on cooldown with its turns left, a foe's switch-off, corruption), its
-  codex, then a line a mark: its kind by its name with its number as the die prints it (Attack
-  N, Buff or Debuff, the words a Sprite's move says), its heat, its target, what a buff grants,
+  codex, then a line a mark: its kind by its name with its number as the die prints it, its
+  strikes past one after it, and where the fight moves the number off the piece's own, that
+  number and the change in a bracket ("Attack 4 Strikes 2 (3 +1)"; Buff or Debuff, the words a
+  Sprite's move says), its heat, its target, what a buff grants,
   whom first ("The target gains 2 Empowered"), then its keywords as their chips read (how it
   lands, Volatile, what it applies, "Ablate 2", a gate after it, Rapid or Instant), its own rules
   and a written-out grant's line last, then its tags. A number the live sources moved off the
@@ -670,7 +696,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   foe's move (Lure, Disrupt) and for the move's own words (Every Frame, Every Sprite,
   Countdown, Self-Destruct); heat's orange for Overheated, the shield's blue for a price in
   shield, the hull's colour for a price in hull, and ink for a shape, a reach, a rule or a
-  keyword that lays nothing (Chain, Purge, Cleanse); never the HUD colour.
+  keyword that lays nothing (Chain, Purge, Cleanse); never the HUD colour. On the die, a chip its
+  piece does not print wears the colour of what put it there instead (The die's face, above).
   A piece that changes its machine's form wears that form's chip: on the Polar Bear, a buff it
   may spend on itself the seal's while its shell is open, and a weapon the opening's while it is
   sealed; the sealed machine wears a shell round it, a burst as it seals or opens.
@@ -681,24 +708,33 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   while open, translucent over the arrows it draws, a machine's resting on its gauges. It
   shows its name;
   its gauges with their numbers (a machine's shield, hull and heat, and its magazine if it
-  has one; a foe's HP), a maximum something moved off its own coloured with its arrow; its
-  armour, and its cooling where it is granted any (a foe's armour and attack), as the codex's stats, the base with the change
-  beside it ("Armour 2 (+1▲)"); every chip on it by its name and count, a buff's and a debuff's
-  headed by the word ("Buff, Empowered +2", "Debuff, Ablate 2") as an Ability's is, a chip the
-  round's forecast moves saying what is coming on the same line ("Debuff, Brittle 2 (+1
-  incoming)", one the unit lacks "(incoming)", a rally "from" its ralliers), what it does
-  a tap on its term away, and the round's warning of a wreck; then a foe's intent
-  under its chip as the field draws it, a line a mark: its move's name,
-  its blow as it will land read against its own, the machine it is aimed at by name with its
-  move's word after it ("Skua, the hottest Frame"), when it
-  lands, its riders and its rule, a line an effect (a plain blow has none past these); a move on
-  one of its own names its pick, and a Last Gasp at one Frame names its killer. The colours are the
+  has one; a foe's HP), a maximum something moved off its own coloured with its arrow, and what
+  the round's forecast leaves each at, pulsing on its bar as the field's gauge pulses and its
+  change bracketed after the numbers, green for the unit's gain and red for its loss with its
+  arrow ("Shield 6/6 (-4▼)"; heat's rise a loss), held where the field's gauge is held; its armour
+  where it stands above nothing: the total, and where the fight moves it off the codex's number,
+  coloured with its arrow and then that number and each of the fight's sources in a bracket, the
+  source's change in green or red and its mark after it, a tap on the mark its tip ("Armour 3 (1
+  +2 [Armoured])");
+  its cooling where it is granted any; no attack (a foe's moves say what it hits for); every
+  chip on it by its name and count, framed as the field frames it (a status's box, an Ability's
+  hexagon, a coming chip's dashed pulse, Death's solid tile) with no word before the name, the
+  colour and the frame saying what it is to its unit, a chip the round's forecast moves saying
+  what is coming on the same line ("Brittle 2 (+1 incoming)", one the unit lacks "(incoming)", a
+  rally "from" its ralliers), what it does a tap on its term away, and the round's warning of a
+  wreck; then a foe's intent, the plate under the foe its chip, a line a mark: its move's name,
+  its blow as its plate reads it, a strike's over its strikes, with the move's own number and what
+  moved it in a bracket ("Attack 6 Strikes 2 (5 +1)"), when it lands, its riders and its rule, a
+  line an effect (a plain blow has none past these), and last the machine it is aimed at by name
+  with its move's word after it ("Skua, the hottest Frame"); a move on one of its own names its
+  pick, and a Last Gasp at one Frame names its killer. The colours are the
   unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
   cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
 - **The codex** (hold a machine or a foe, on the map or in a fight) is the unit between fights, never a combat
   effect: its numbers, each its chassis's or its kind's own with the change its loadout and
   the battle make in a bracket beside it, the change green up or red down with its arrow
-  ("20 (+18▲)"); its passive and the steps taken on it;
+  ("20 (+18▲)"), its armour only where it stands above nothing and a foe's no attack; its passive
+  and the steps taken on it;
   its active effects, what else it carries between fights (a module, a battle's reward, a
   status the battle keeps), each named with its source; then its die in one column, each
   component a row (its tile, its name, its type as its icon shows it, Weapon, Shield, Vent, or
@@ -711,6 +747,21 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **Every gauge wears its scale**, on the field and in the readouts: a tick a point, every fifth
   long, the fives alone where the ones would stand closer than four design pixels (the tens past
   that); a tick inside the fill is cut in the ground's dark, past it drawn in the bar's colour.
+- **The intent lines** run from under the middle of a foe's plate to the top of the gauges of
+  each Frame its blows land on, one a Frame (every Frame a blow at every Frame reaches, the Frame
+  it strikes once its own falls first, the Frame a lure in hand would turn it to), and each
+  carries at its end what the foe's blows take off that Frame's shield and hull as the round
+  forecast plays them (below), each blow meeting what the blows before it left. That number
+  stands on a plate of its own over the Frame's gauges and shows through the player's turn,
+  its line drawn or not. A Frame's numbers stand in a row of up to four, each left to right as
+  its foe stands, so its place says whose it is with no line drawn, a lone one at the middle;
+  past four, a row a rank, the back rank's over the front's, a rank past four (a twin slot's
+  pair counts two) running on in a row over it. A line in the bottom row ends on the gauges'
+  top under its number, a line higher up in its own. The lines show when asked for: the eye
+  button shows them all, an open readout its unit's, and the die in hand every line it changes,
+  unasked, the changed number pulsing. A line whose blows land nothing there carries no number
+  (the pick a falling Frame leaves, a climb's, whose blow lands in a round to come) and takes a
+  place in the row only while it is drawn.
 - **The gauges forecast the round**: everything the rest of the round will do as it stands,
   played on a copy of the fight with every rule as it runs: the end of the player's turn (what
   Ablate takes, the burns and the overheats), the enemy's turn with each foe's move as announced (a heal, a brace, a
@@ -732,9 +783,14 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   skull pulses the same way, a prediction like any other. The overheat is the
   Overheated chip itself: its count as the turn ends is the hull it burns, so where the round
   raises it the chip shows the raised count coming, as any status's, and no chip of its own says
-  the burn. A foe's intent reads the die in hand the same way: aimed where the
-  spend changes its blow (a Sap on it), its plate shows the blow as the spend would leave it, the
-  plate's marks pulsing on the same clock until the die moves off. A Lure in hand shows its turn before it is spent: the foes it
+  the burn. Where an overheat the round brings will break a standing shield (the die in hand's
+  heat, a hit's in the enemy's turn), Broken pulses coming beside it; a foe's blow that will break
+  the shield shows on the gauge alone. A foe's intent reads the die in hand the same way: every change
+  the spend would make to its plate shows on it, pulsing on the same clock until the die moves off:
+  its number (a Sap on it), its hits, its marks and the move it makes in place of the one it shows
+  (a Disrupt's switch); a turn the spend's stun takes strikes the plate through corner to corner.
+  Every line the spend changes, where its blows land or what they take there (Armoured on the
+  Frame it strikes, a Sap on the foe), is drawn unasked, its number pulsing. A Lure in hand shows its turn before it is spent: the foes it
   would turn draw dashed arrows to its machine, those on it already solid, and the gauges read
   the round as the lure would leave it (a machine's heat a blow taken included).
 - Every number inside a fight is single digits or low tens: a blow 1 to 6, big guns to 10, one
@@ -836,8 +892,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   a stepping die (the Cassowary's Negentropy Spinner) needs none: its move never lands back on it,
   so only a team reroll brings it round to be spent again. A piece that only swaps its folded
   die's Carriages (the Clydesdale's Changeover) needs none either: its use deals and grants nothing,
-  so a chain onto itself swaps back and rolls again, and ends on one use of the Carriage it lands
-  on. An entry is Rapid or Instant, never both.
+  and its roll never lands back on it, so only another roll brings it round. An entry is Rapid or
+  Instant, never both.
 - **Cooldown** (a printed property on specific pieces; a passive may grant one to every weapon
   and equipment its machine aims at a foe, none does today, and the longer stands), a cost printed
   along the entry's foot by its clock: once spent, the entry is dark for the rest of the round
@@ -848,8 +904,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   HP is read once a hit, as the hit begins, so every strike of
   the hit is multiplied or none is: a strike that takes the foe to half does nothing for the
   strikes after it.
-- **Rules written on one piece** are that piece's own text and no keyword: the die wears the
-  star for them and its readout says the rule (a keyword is a word several pieces share). Three
+- **Rules written on one piece** are that piece's own text and no keyword: the die wears a
+  mark of its own for each and its readout says the rule (a keyword is a word several pieces share). Three
   were keywords until they were each found on one piece alone.
 - **The Web Bomb's web** (the funnel-web's): the foe hit wears the Web Bomb's mark, one web
   however often it is webbed; as the round ends the web bursts, Suppressing it and the
@@ -923,7 +979,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - No shield passes its maximum: a shield granted to a full machine is lost.
 
 Component properties, printed on the entry rather than learned as keywords (the die marks
-them with a star): **Vents all** fires the whole heat gauge into the shot, adding its
+each with its own): **Vents all** fires the whole heat gauge into the shot, adding its
 bonus per step of heat fired, the step printed on the entry (the Heliographic Death Ray: +1 per
 2), then its own heat lands. **Fires the shield** fires the whole shield into the shot, adding
 its bonus per step of shield fired, the step printed on the entry (the Shield-burner Cannon: +1
@@ -985,8 +1041,12 @@ Purge touches, and every fight opens on the first. The form is a rider on every 
 machine uses, and every weapon used turns it to the next, the first after the last, a Rapid
 spend's second shot riding the form after; equipment (a buff or a debuff), a reboot or a blank
 carries no form and turns nothing, so a debuff keeps the form up. The die shows the form on each
-weapon it rides, a star on the entry's rail, and the held die's readout names the form and says
-its line; no chip on the machine shows it and no term names the offhand: the passive's text names
+weapon it rides in its passive box, in the Ability's colour: its slot's mark (a rifle, a sword, a
+shield) and what it gives, the blow the rifle lands to the right and the sword's hit again by
+their numbers (over a foe in hand, what the foe takes; the rifle's nothing over a foe with none to
+its right), a status it lays on the machine by its mark and stacks (a set for every Sprite reached
+counted over the foe in hand, for one without), a keyword it adds by its mark and number. The held
+die's readout names the form and says its line, headed by the same box; no chip on the machine shows it and no term names the offhand: the passive's text names
 each form, a tap on a form's name (wherever text names it) opens its line, and the model holds
 the form up. The rifle: each strike also lands a blow of 2 on the foe to the right of
 the target in its rank (a twin's right half beside its left, nothing at the rank's end or past an
@@ -1006,7 +1066,7 @@ every weapon its machine fires): damage past the kill of a front-rank foe
 carries into the foe behind it as plain damage, the killing strike's excess and every later
 strike of the spend whole, aimed at nobody, so Shocked behind neither doubles it nor is
 spent, and as a hit no use makes, its number alone, no bonus of its machine's riding it; it is the module's own rule and no keyword, so each weapon wears the
-star, the die's readout reading the module's line.
+spill's mark in the Ability's hexagon, the die's readout reading the module's line.
 **The Juggernaut Drive** (the Wild Boar's): every weapon it fires is Direct and Penetrate 2, and
 while it has a Barrier or Armoured it holds Juggernaut (Buffs, below), its weapons ignoring
 armour, Penetrate's hits among them. Its Breaching Plow is a Rapid buff on itself, Armoured 2, so
@@ -1144,7 +1204,10 @@ On a machine:
   its Sprite knocks it off (on a Sprite the field holds, its own Cleanse alone). Its machine
   Swallowed, it stays on its Sprite. Its machine's Peacekeeper steps add its reboot's Suppress and
   its round end's hit and Exposed (Branches, above); on the screen each sparks across as the lock's
-  Suppress does.
+  Suppress does. Its chip says where the drone is, by its passive's name: docked, its machine wears
+  it as an Ability ("Askari Enforcement Drone: Docked."); out, its Sprite wears it, a debuff's chip
+  as the mark a Cleanse knocks off ("Askari Enforcement Drone: Deployed."), and its machine none. The
+  passive itself wears no chip: a chassis's passive is its codex's.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as
@@ -1294,7 +1357,7 @@ On a machine:
 - **Sealed** (Ability, the Polar Bear's form): equipment it spends on itself (a buff dropped on
   itself) seals it. Sealed's numbers are the status's own, whatever passive lets a machine seal:
   armour +3, any cooling it is granted stopped (a chassis has none of its own), 3 heat more at
-  the end of each turn before the overheat. While it is Sealed, its Lockdown gives its Cryo
+  the end of each turn before the burn. While it is Sealed, its Lockdown gives its Cryo
   Flinger Spread (one foe open, its rank's three sealed);
   a weapon it fires opens it, and so does a reboot: the shell and its armour go as the die
   drops, so the seal's clock adds nothing that turn and it stands bare and open through the
@@ -1305,7 +1368,7 @@ On a machine:
   each strike lands: the strike that meets the stacks takes the 1 and its hit spends them, so a
   later strike of the same spend lands plain.
 - **Ablate** (debuff, from a foe's ablate; a foe's Ablate below is the same rule on the
-  other body): a point a stack as its turn ends, at END TURN, before the overheat, off the
+  other body): a point a stack as its turn ends, at END TURN, before the burn, off the
   shield first and then off the hull past armour, then a stack fades. A tick is no blow: a
   Barrier neither stops it nor is spent on it, and nothing that reads a blow fires; a shield
   it takes to nothing is broken, and what it takes from the hull is hull damage for every
@@ -1533,12 +1596,15 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
 ### Heat
 - A weapon adds its heat when spent, once a spend, through the attacker's modifiers in the
   blow's order: adds, then multiplies (so a machine whose heat is doubled doubles Scorched's
-  extra too). A spend is never refused for its heat. Heat may pass the maximum during the
-  player's turn harmlessly, and it stays there: at the end of the turn, before the enemy acts,
-  every point past the maximum burns a point of hull, and burns again every turn it stands
+  extra too). A spend is never refused for its heat. Heat may pass the maximum, and it stays
+  there. The first time since its last reboot that a machine's heat passes its maximum is its
+  overheat: its shield breaks at once, whatever heated it and whenever (its own spend, a pull or
+  a pass, a hit's heat in the enemy's turn, its turn's start, a seal's heat as the turn ends),
+  before anything answers the gain, and what an overheat sets off fires, once between reboots.
+  Cooling after it saves the burn, never the shield. At the end of the turn, before the enemy
+  acts, every point past the maximum burns a point of hull, and burns again every turn it stands
   (Overheated, a stack a point); a rule may halve the burn, rounded down (the Puffin's Heatsink),
-  never the overheat's break. The first such turn since the machine's last reboot is its
-  overheat: its shield breaks, and what an overheat sets off fires, once between reboots. With
+  never the overheat's break. A Swallowed machine has its overheat the turn it is back. With
   volatile and what its Ablate takes, it is the way a machine dies on its own turn. Nothing cools by itself: a reboot
   takes the heat to nothing, and what cooling a machine is granted (a vent, a module, a
   passive) takes the stacks past the maximum first. Heat starts each fight at zero.
@@ -1636,7 +1702,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   Momentum and is whole and cold, then drills the foe its blows and its mark pay most on, and it
   leans its squad's uses onto a foe a drill is in.
 - The fight bot reboots a machine past its maximum, unless a vent it shows takes it back
-  under; one whose shield is broken when a blow is coming or its heat is half spent; one whose
+  under (which saves the burn, its shield broken all the same); one whose shield is broken when a blow is coming or its heat is half spent; one whose
   entry would pass its maximum, where it has heat to shed and this round's blows would take a
   point of its shield or less; and a die left idle, where there is something to get back. A
   machine whose reboot fires a piece first (the Whip Scorpion's) fires it at its best target
@@ -1661,7 +1727,8 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   any source (a spend of its own, a foe's Scorched, a passive's), stands up a point of shield as
   the gauge climbs, on a shield that stands and up to its maximum; a Broken shield gains none
   until the reboot, so its heat is its fuel and its clock at once, and the overheat it walks
-  toward breaks the shield it built. A shield cost is paid first as the entry is spent, and the
+  toward breaks the shield it built the moment its heat passes the maximum, the heat that takes it
+  there standing up none. A shield cost is paid first as the entry is spent, and the
   heat stands shield back from what the cost leaves. It has no shield armour of its own: its
   lock, the Hardlight Pulse, a lure of heat 3, lays Hardened Light 1 on it, up to 3, so its
   taunt stands up its shield and hardens it, and heat is the one gate to both.
@@ -1830,9 +1897,8 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   the heal mended, whoever else carries more marks (the Cleric's Cure, one patient).
 - **A take** (Gilgamesh's Collect): a blow that lays Jammed on the entry its machine shows, then a step
   of his own: he gains Appropriated, that entry's number, a weapon's printed blow and 1 for
-  anything else, a fake. Appropriated is his Ability, a chip he wears from the fight's start
-  whose number is the piece he holds: no Purge reaches it, and what he takes next replaces
-  it. His Borrowed Blade is a blow whose number is his Appropriated in place of his attack; it
+  anything else, a fake. Appropriated is his Ability, a chip he wears while he holds a piece,
+  its number that piece's: no Purge reaches it, and what he takes next replaces it. His Borrowed Blade is a blow whose number is his Appropriated in place of his attack; it
   comes only as Collect's follow-up, only while he holds something, and the swing spends it. A
   Ward turns the jam and the take away together.
 - **A special** stands in the blow's place as a move's first step, or follows it as a later one: brace (Armoured, its value in stacks, an armour point each, until the
@@ -1905,7 +1971,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   may fell it, then Vitriol what that leaves, and each loses a stack; its Regenerating pays;
   its Empowered halves; its Sapped goes; its Numbed loses a stack. A
   suppressed foe does nothing and its turn ends the same way, its Suppressed spent and its stun
-  resist landing as Numbed. A foe with no machine to strike (every one fallen or out of the fight) loses its blow
+  resist landing as Numbed; on screen it is lit at its place all the same, lurches toward the
+  machines and is caught short, shuddering, while its Suppressed chip flares and the status's name
+  rises off it, to the console's refusal. A foe with no machine to strike (every one fallen or out of the fight) loses its blow
   alone: a special or a step on its own side acts, and the turn goes on to the foes
   after it.
 - **A split** (the Gel): a dead Gel splits into two Half-Gels (one deep) once the spend that
@@ -1976,8 +2044,8 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   Buzzard's, 2 a fall), a shield gain like any, so a broken shield takes none.
 - On buffing an ally a passive may **pull** the ally's heat (the Puffin's Downwash Exchanger:
   up to 6, or all of it in its Heatsink): that much of what the ally carries, its overheat first,
-  comes off it onto this machine through the heat path, so this machine may pass its own maximum
-  and burns for it as the turn ends. A piece that passes heat pulls none: its heat goes the other
+  comes off it onto this machine through the heat path, so this machine may pass its own maximum,
+  its shield breaking as it does (Heat), and burns for it as the turn ends. A piece that passes heat pulls none: its heat goes the other
   way.
 - A passive may charge every weapon its machine spends a **zap**, a cost in shield for a flat
   add (the Buzzard's: 2 shield for +2). It is paid unasked as the spend begins whenever the
@@ -1989,7 +2057,7 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   each hits twice as often, and each hit's base weapon damage
   (its number and what the entry prints) is halved, rounded down and never below one, every
   buff and passive and the foe's conditions counting on each hit after it, its armour too; the
-  die shows a hit's blow with the hits beside it ("1 ×2"). A debuff deals nothing to halve and hits twice
+  die shows a hit's blow, the hits beside it by the strikes mark and their count. A debuff deals nothing to halve and hits twice
   all the same, its riders landing on each hit (a web, a Lure, a Disrupt, Shocked, Exposed
   and a swap still land once a spend).
 - Conditions: the reach is direct or
@@ -2068,7 +2136,9 @@ a stat.
   edge; a tear has none, as the rift has none. Three gauges stand at the top of the screen whatever the scroll: the gate's integrity,
   Rift Pressure toward the next spawn (a box a turn of the beat) and the Rupture meter toward its
   Fractures (a notch a Fracture, those earned lit); the gate and the rift carry no bar on the map
-  and are no selection. A gauge that changes flashes. The boss's picture stands far larger than
+  and are no selection. A gauge that changes flashes: its plate floods in its colour and three rings
+  go out from it; the gate's, struck, floods in the loss colour, shakes, and the hit falls from it
+  as its number. The boss's picture stands far larger than
   a pack's and is drawn for that size: a picture of its own (`art/foes/<id>_boss.png`, cut from
   its combat sprite), its token serving the small faces (an edge tag, a hunter's plate). The
   field reads apart from the scenery past it in both worlds: the reconstruction's grid lies on
@@ -2378,7 +2448,9 @@ a stat.
 - **The round is shown** as the player's turn ends: the machines' planned moves play where the
   player is looking; then the map glides out to the whole field, the round's number stands
   mid-map (ROUND N, the round opening) while every pack walks and the seam grows together, a
-  ring riding the seam's edge; then the wall's strikes, each in turn: the map glides in on the
+  ring riding the seam's edge, and the rift's gauge stands centred under the number, the turn's
+  box filling white as the seam grows (a tick that fills the beat floods it white, rings going
+  out, the rift sending); then the wall's strikes, each in turn: the map glides in on the
   pack that struck, the hit's number bursts on the wall hex it hit with a ring and a wash in the
   loss colour, and the gate's gauge flashes and falls by that hit as each is shown (the gauge
   stands through the round until then); the packs the tide sent this turn burst in where they landed,
@@ -2435,7 +2507,12 @@ a stat.
   A Fracture pays out as a fight ends, announced over
   the map (FRACTURE with its count and what it brings, the last THE RUPTURE); an elite it
   brings is unseen until the map has glided in on its hex, zoomed, then bursts out under the
-  band, which names it. At the Fractures
+  band, which names it. A fight's outcome over the battle carries its summary above BACK TO THE
+  FIELD, read from what the fight will pay before the battle is told: the meter's gauge standing
+  a moment where it stood, then growing to where the fight leaves it, flashing as it starts and
+  again at each Fracture it passes, and under it the salvage and the Anathema the fight earned,
+  counting up, Anathema in pips (a worn pack's share to the hundredth). The salvage is what the
+  fight adds to the battle's, banked at its end as ever. At the Fractures
   the tier names (tier one's first; tier two's first and third; tier three's first, second and
   fourth) the lead domain's next own elite composition not yet sent this battle emerges at the
   rift, or a wanderer (`wanders`: Gilgamesh, the Reaper, the Wild Hunt, the World Eater, the

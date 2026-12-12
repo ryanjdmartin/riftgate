@@ -45,8 +45,9 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1816 tests, 438,322 checks, green on 4.8-beta4 (11 December, the campaign's screens'
-  first cut). Read the checks' count, never
+- Tests: 1834 tests, 439,355 checks, green on 4.8-beta4 (12 December, the foes' plates at their own size, their
+  padding narrowed where two would touch, the bottom row's gaps given to the eye, and main's planned
+  footfalls merged in). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -149,23 +150,26 @@ play line in the to-do's Ryan list.
   settings are built, and the campaign's draft, mission map and hangar as a first cut (The
   campaign, above). In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
-  plate under its feet, its lines running to its targets (`ChipLayer`). The rows fit every glass
+  plate under its feet at its own size, the padding inside two side by side narrowed where they would
+  touch (12 December, `_fit_plates`), its lines running to its targets (`ChipLayer`). The rows fit every glass
   from 16:9 up (`_lay_rows`, the bible's rows row): the foes take their stacks' room from the top,
-  and on a short glass the gaps round the console give way first, then a foe's second row of chips
-  and its plate's size; a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
+  and on a short glass the gaps round the console give way first, then a foe's second row of chips;
+  a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
   2560), a size down there on his word (7 December). The console's glass is padded and stands clear
-  of the front rank, the floor under it keeps the eye's room, and the Ammit was brought down to the
-  Nemesis's height so the eye may float into the band no machine reaches (6 December, his notes on
-  the merge's layout). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
+  of the front rank, and the floor under it, like Bottom's gap over the machines, keeps the room of
+  two rows of the Frames' numbers over the tallest Frame, the Nemesis since the Ammit was brought
+  down to it (6 December, his notes on the merge's layout; 11 December, his "make sure you're using
+  the tallest possible frame when sizing": a live test holds every runnable chassis under the band). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
   (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
   stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
   that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
   other tap lands at once). The
   console is one pane of dark glass: the two power slots at the row's ends with Reroll between,
   each aimed by a drag as a die is, Recalibrate by a tap, LOG beside MENU in the header with the
-  round and the fight's clock, and the intent eye floating between the fields (3 and 4 December,
-  first cuts for his eye: the bible's controls and powers' rows, the to-do's line on playing
-  them). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
+  round and the fight's clock (3 and 4 December, first cuts for his eye: the bible's controls and
+  powers' rows, the to-do's line on playing them), and the intent eye at the bottom row's end, past
+  a narrowed UNDO and slanted as the row's buttons are (11 December, his "we'll put it in the bottom
+  row like you said" and "Same shape as the others"), 66 wide with the row's gaps at 12 (12 December). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
   crossed-swords badge (`Hud.engage_badge`); a pack's threat is bare chevrons pointing down over
   its picture's top right, one a machine it is intended for (an elite's one larger, a gem in its
   notch, the chevrons centred on that corner at every zoom), and the warning sits on the picture
@@ -191,7 +195,34 @@ play line in the to-do's Ryan list.
   (`art/glyphs/`, built by `tools/marks.py`, the folder's README), rasterised smooth and tinted
   (`Glyphs.draw`); the die's grammar and the HUD buttons stay lines. The marks passed on 6
   December after ten rounds ("Let's ship them"); SMOOTH on COLOURS (`Hud.smooth_2d`) shows the
-  window's 2D under MSAA 4x.
+  window's 2D under MSAA 4x. A unit's readout on a tap (his notes of 9 December): each gauge
+  with the round's change (a pulsing overlay, the change bracketed after its numbers), armour
+  only above nothing and there its total with the codex's number and the fight's sources by
+  mark (`EntryReadout.chain_parts`), no attack on a Sprite and no copy of its intent chip, and
+  no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone a
+  chip by its passive's name, docked (an Ability) or deployed, and a chassis's passive no chip.
+  His answers of 9 and 10 December are built: a Sprite's plate reads one strike's blow as it leaves
+  it, its hits past one a strikes mark after it, and what its blows take off a Frame's shield and
+  hull stands on a plate over that Frame's gauges all the player's turn, at its line's end, line
+  drawn or not, left to right as the Sprites stand, a row of up to four and past four a row a rank
+  (his "two rows of 4"), laid again once the machines frame their models (a fight set up out of
+  the tree had laid them over the whole frame); the die reads its strike's blow with the mark, and held over a Sprite what
+  the spend takes off it (Shocked and Barrier in), the mark dropped; the readouts read per hit,
+  {blow} ({base} + {modifiers}); every change a held die makes to a plate pulses, and a line whose
+  number it changes shows unasked, pulsing; the target closes the Sprite's readout; the hangar's
+  attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
+  die chip wears the colour of what put it there, each rule a mark of its own, the star gone
+  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`). The strikes mark and the
+  fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
+  cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
+  first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
+  with its numbers (`Skirmish.rider_numbers`), a new round played on the fight's header
+  (`RoundCue`), the battle's gauges flashing at every move, a fight's summary over its outcome
+  (`FightSummary`, read from `Battle.fight_pay`) and the rift's gauge on the round's overlay
+  (`RoundRift`); then a stunned foe's lost action played at its place in the foes' turn
+  (`Skirmish.turn_skips`, `UnitView.stall`), a move with no blow wearing the mark of what it lays
+  (the Half-Gel's Engulf, its Ablate 1 on the mark) and the Changeover's roll never landing back on
+  it (the rules' The folded die).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
@@ -336,7 +367,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
   rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.752 since, unpublished
+  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.753 since, unpublished
   (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
   `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
   checked against the live page byte for byte first. After main merges in, check the tables

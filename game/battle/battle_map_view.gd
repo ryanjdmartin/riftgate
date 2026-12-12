@@ -1327,7 +1327,7 @@ func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable
 	_cut_cam = Vector3(mid.x, mid.y, zoom_min())
 	tw.tween_callback(func() -> void:
 		if called.is_valid():
-			called.call(stand + strikes_s + (ROUND_SPAWN if bursts else 0.0))
+			called.call(stand + strikes_s + (ROUND_SPAWN if bursts else 0.0), stand)   # how long it stands, and how long the seam grows
 		_seam_front = _ring_t
 		_seam_grow = stand
 		_held_px = {}   # the walks take them from here

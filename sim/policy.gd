@@ -355,8 +355,9 @@ func _wants_reboot(sk: Skirmish, ms: Skirmish.MechState) -> bool:
 	if drill_working(sk, ms):
 		return ms.overheat_stacks() > 0
 	if ms.overheat_stacks() > 0:
-		# A vent showing that takes it back under its maximum is the cheaper way down: it keeps
-		# the shield a reboot would drop (the kits that still roll a vent).
+		# A vent showing that takes it back under its maximum saves the burn (the kits that still
+		# roll a vent); the shield broke as the gauge passed the maximum, so only the reboot brings
+		# that back.
 		var shown := ms.face()
 		var vents := shown.power if shown != null and shown.kind == Face.Kind.VENT else 0
 		return blind or vents < ms.overheat_stacks()
@@ -1858,12 +1859,13 @@ func heat_cost_of(sk: Skirmish, ms: Skirmish.MechState, added: int) -> float:
 	# scale): heat that stays banks its next shot, read at a share (shot_worth); past the maximum the
 	# burn above prices it.
 	cost -= shot_worth(sk, ms, int(fc["heat_after"]) + added) - shot_worth(sk, ms, int(fc["heat_after"]))
-	# The first turn past the maximum breaks the shield, and what stands there burns again
-	# every turn: the shield it would lose, and the burn once more.
+	# Passing the maximum breaks the shield at once (Skirmish._overheat), whatever cools the gauge
+	# before the turn ends, and what stands past it as the turn ends burns again every turn: the
+	# shield it would lose, and the burn once more.
 	if over > 0:
 		cost += float(burn) * HULL_WEIGHT
-		if int(fc["overheat"]) <= 0 and not ms.overheated:
-			cost += float(ms.unit.shield) * HULL_WEIGHT
+	if (over > 0 or ms.heat + added > ms.heat_max) and int(fc["overheat"]) <= 0 and not ms.overheated:
+		cost += float(ms.unit.shield) * HULL_WEIGHT
 	# The cautious persona: the heat this spend leaves above its line (under the maximum, past
 	# which the overheat above prices it), as an overheat's hull.
 	var line := caution_line(ms)
@@ -2578,7 +2580,7 @@ static func rapid_worth(ms: Skirmish.MechState, f: Face, quick: bool) -> float:
 	if f == null or quick or not f.acts_again() or Effects.steps_die(ms.unit):
 		return 0.0
 	if f.turns_die and Effects.folds_die(ms.unit) > 0:
-		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to
+		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to, never on itself
 	return ROLL_AGAIN_WEIGHT * _raw_attack_mean(ms)
 
 
