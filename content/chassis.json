@@ -2042,14 +2042,16 @@
    "name": "Cottonmouth",
    "designation": "Pattern 16 Hover Gunboat",
    "maker": "wainwright_sutler",
-   "tier": 1,
+   "tier": 2,
    "design": {
     "fantasy": "Ryan, 13 October: a simple hovercraft with a deck gun, and everything it fires goes through the deck gun. Ryan, 19 October: \"I picture it honestly not as a deck gun, but like a big rotating set of barrels with the guns mounted (invisibly) inside, like a multi shot grenade launcher. We call it a fan boat but the profile is more sophisticated than that, it is still future-tech after all.\" Named by Ryan, 19 October: the water moccasin, the bayou's snake.",
-    "niche": "The maker's versatility in a third form, of reach (Ryan, 19 October: the Clydesdale's is loadout, the gunship's stats, this one's reach), a tier one that plugs holes in many draft compositions. Every weapon it fires leaves the drum as the drum's Indirect shot with the weapon's own keywords, so a keyword shell of any maker becomes an area shot at any reach; the shape follows the aim (the back rank punched through, the front rank sprayed), so a column or a row is the decision on every shot. It spreads statuses well, which steps on Aphelion's toes and is fine (Ryan: status spread is no monopoly and no complete identity). It locks nothing, as the Clydesdale and the gunship do."
+    "niche": "The maker's versatility in a third form, of reach (Ryan, 19 October: the Clydesdale's is loadout, the gunship's stats, this one's reach), a tier two that plugs holes in many compositions. Every weapon it fires leaves the drum as the drum's Indirect shot with the weapon's own keywords, so a keyword shell of any maker becomes an area shot at any reach; the shape follows the aim (the back rank punched through, the front rank sprayed), so a column or a row is the decision on every shot. It spreads statuses well, which steps on Aphelion's toes and is fine (Ryan: status spread is no monopoly and no complete identity). It locks nothing, as the Clydesdale and the gunship do.",
+    "one_off": "Four effects where a passive holds three: the drum's shot, its shape at each rank and the coating a switch of shape gains, one idea, the drum (Ryan, 12 December: \"Caustic Coating gets baked into its existing t2 kit\").",
+    "notes": "Tier two since 12 December, the funnel-web down in its place (Ryan, 11 December: \"Let's swap\"): its drum drops a gun's number and shape, which is all a basic is, so a tier one's stock showed nothing of it, and a tier two may stock the keyword shells it is for (its stock is still its tier one's, the stock re-deal's to deal). His kit for it at tier two, 12 December: \"we give the cottonmouth step 2 of Stalker, and step 1 of Spitter. And Caustic Coating gets baked into its existing t2 kit, along with a damage buff to the drum: 4 damage, spread/pen 2.\" So the drum's shot is 4 with Spread 2 or Penetrate 2, the coating's gain is the passive's, and each direction is one step; Spitter II, the drum on every Sprite, is out with a tier two's one pick. Its hull and shield rose a tier's lift, 20 and 6 to 24 and 8 (\"rescale the stats appropriately\"; the lift the session's reading). The session's reading, his to turn: Stalker's lone target takes the drum's shot three times, 4 three times now, where his line of 28 November said 3x3 of a drum of 3."
    },
    "codex": "",
-   "hull": 20,
-   "shield": 6,
+   "hull": 24,
+   "shield": 8,
    "movespeed": 6,
    "heat_max": 10,
    "hardpoints": 4,
@@ -2071,12 +2073,12 @@
    "passive": {
     "id": "adaptive_munitions_drum",
     "name": "Adaptive Munitions Drum",
-    "description": "Weapons and Debuffs Gain:\n  Fire as the drum: Indirect, 3, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 1.\n  If the target is in the front rank, gain Spread 1.",
+    "description": "Weapons and Debuffs Gain:\n  Fire as the drum: Indirect, 4, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 2.\n  If the target is in the front rank, gain Spread 2.\nWeapons Gain:\n  Resolve: If the last used component had a different shape from this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
     "effects": [
      {
       "trigger": "static",
       "effect": "rewrite_weapon",
-      "value": 3,
+      "value": 4,
       "reach": "indirect",
       "heat": 3,
       "tag": "ballistic"
@@ -2087,7 +2089,7 @@
       "value": "penetrate",
       "when": "target_rank",
       "rank": "back",
-      "number": 1
+      "number": 2
      },
      {
       "trigger": "static",
@@ -2095,7 +2097,13 @@
       "value": "cleave",
       "when": "target_rank",
       "rank": "front",
-      "number": 1
+      "number": 2
+     },
+     {
+      "trigger": "static",
+      "effect": "shape_switch",
+      "value": "caustic_coating",
+      "stacks": 1
      }
     ]
    },
@@ -2104,22 +2112,11 @@
      "id": "stalker",
      "name": "Stalker",
      "design": {
-      "notes": "Ryan, 28 November: \"Stalker 1: Weapons Gain: Resolve: If the last used component had a different shape than this one (spread vs. penetrate), gain 1 Caustic Coating.\" \"Stalker 2: Weapons Gain: Commit: If only the target would be hit, fire as 3x3 instead.\" His the same day: the 3x3 is \"three hits on one, by definition that there's nothing else to hit being the only way the 3x3 procs\", and Caustic Coating \"lasts the skirmish because no duration is defined\". A shot's shape is the drum's, by the rank it is aimed at; a use with no shape before it (a buff, the skirmish's first) gains nothing (Claude's lean, standing). Spread and Penetrate take their capitals in the step's line, terms by the text standard's rule 15."
+      "notes": "Ryan, 28 November, its second step then and its one step since 12 December: \"Weapons Gain: Commit: If only the target would be hit, fire as 3x3 instead.\" His the same day: the 3x3 is \"three hits on one, by definition that there's nothing else to hit being the only way the 3x3 procs\". The drum's shot three times, so 4 three times since the drum's 4 (the session's reading). Its first step of then, the Caustic Coating a switch of shape gains, is the passive's since 12 December."
      },
      "steps": [
-      {
-       "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape from this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "shape_switch",
-         "value": "caustic_coating",
-         "stacks": 1
-        }
-       ]
-      },
-      {
-       "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 3 ×3 instead.",
+    {
+     "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 4 ×3 instead.",
        "effects": [
         {
          "trigger": "static",
@@ -2134,7 +2131,7 @@
      "id": "spitter",
      "name": "Spitter",
      "design": {
-      "notes": "Ryan, 28 November: \"Spitter 2: The Adaptive Munitions Drum no longer targets, and hits all Sprites instead.\" Spitter I in his words of 29 November: \"Commit: If the last used component was a weapon or debuff, and had a different name than this component, add its keywords and unique effects to this one\", always on rather than at the Commit (\"it shouldn't be a 'commit' trigger, it's just always on if applicable\"), so its line takes no label (the text standard: an always-on line has none). The carry \"should be very simple\": \"take the previous one, and append it to the new one, and merge anything that's a match\", a carried number adding to a matching line (\"add, not replace\", 28 November) and a line under another condition its own (\"If one has ablate, and the other has ablate with a condition, those should not get merged\"); \"whether you grab spread and penetrate doesn't matter since the drum should always be ignoring those\". Unique effects are the star's rules, never a buff on the piece and never its tags (\"those are properties not effects\"); Rapid rides (\"we have to watch the Rapid interaction ... the heat is flattened for the cottonmouth, so we have control\"). His two leans confirmed (\"Your two leans are correct\"): a use with no shape before it gains no coating, and the last used component is the skirmish's, a reboot between or not. Spitter II is the Every Foe reach on its shots."
+      "notes": "Its one step since 12 December, its first of two until then, in his words of 29 November: \"Commit: If the last used component was a weapon or debuff, and had a different name than this component, add its keywords and unique effects to this one\", always on rather than at the Commit (\"it shouldn't be a 'commit' trigger, it's just always on if applicable\"), so its line takes no label (the text standard: an always-on line has none). The carry \"should be very simple\": \"take the previous one, and append it to the new one, and merge anything that's a match\", a carried number adding to a matching line (\"add, not replace\", 28 November) and a line under another condition its own (\"If one has ablate, and the other has ablate with a condition, those should not get merged\"); \"whether you grab spread and penetrate doesn't matter since the drum should always be ignoring those\". Unique effects are the star's rules, never a buff on the piece and never its tags (\"those are properties not effects\"); Rapid rides (\"we have to watch the Rapid interaction ... the heat is flattened for the cottonmouth, so we have control\"). His two leans confirmed (\"Your two leans are correct\"): a use with no shape before it gains no coating, and the last used component is the skirmish's, a reboot between or not. Its second step of then, the drum on every Sprite, went with the move to tier two."
      },
      "steps": [
       {
@@ -2145,19 +2142,8 @@
          "effect": "carry_last"
         }
        ]
-      },
-      {
-       "description": "The Adaptive Munitions Drum no longer targets, and hits Every Sprite instead.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "set_reach",
-         "value": "every_foe",
-         "when": "weapon"
-        }
-       ]
       }
-     ]
+   ]
     }
    ],
    "flavour": ""

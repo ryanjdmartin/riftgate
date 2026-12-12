@@ -145,10 +145,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   Hypersonic Spike Tether, Instant at a heat more, then its Sonic Needles taking a point a stack
   off the attacks of the foe they are in; Chaos, its needles' bolt leaving its foe one stack in
   place of none, then its weapons dealing 1 more to a foe for each stack of Sonic Needle in it.
-  The Cottonmouth's, a tier one's, each on its drum: Stalker, a weapon's use whose shape is the
-  other of its last use's (the drum's, by the rank aimed at: Spread at the front, Penetrate at the
-  back) gaining a stack of Caustic Coating as it resolves, a use with no shape before it (a buff,
-  the skirmish's first) gaining none; then a weapon whose hits would land on its target alone
+  The Cottonmouth's, a tier two's, each on its drum: Stalker, a weapon whose hits would land on its target alone
   striking it three times, read as the use is committed. Spitter, always on: the last component it
   used this skirmish, a weapon or a debuff, appended to each use of another name that fires as a
   weapon (every piece it aims at a foe leaves the drum as a weapon's shot), before the drum makes it
@@ -157,7 +154,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   added, and standing as a line of its own under another (the keyword lands where any of its lines
   would), and the rules it prints (the die's star), each joining the use's under the same terms,
   its count added. A Spread or Penetrate carried falls away with the use's own (the drum, below).
-  A buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
+  A buff carries nothing. The last
   component used is the machine's for the skirmish, a reboot leaving it as it was.
   The Clydesdale's, a tier one's: Workhorse, a swap toward Bravo granting it 1 Armoured and one
   toward Alpha 1 Empowered, then its first use each round that is neither Rapid nor Instant
@@ -399,7 +396,7 @@ whole. A second one renews to the larger count, never adds.
   weapon is: its keywords are its whole effect, no effect adds damage to it (Empowered, Spun
   Up), no primer rides it, and its heat is paid as a weapon's. A debuff's entry is read as it is
   spent: the Cottonmouth's drum fires every weapon and equipment it aims at a foe as its shot of
-  3, so a debuff through the drum is a weapon.
+  4, so a debuff through the drum is a weapon.
 - **The die's face**: the kinds are Direct, Indirect, Equipment, Shield, Vent and the blank, and
   every entry reads one way. One main mark at the top says what it is and holds what it
   delivers: a weapon's sight holds a strike's blow, its strikes beside it (×4); equipment's gear
@@ -891,8 +888,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   many stacks of Aftershock a hit, a light's own slot's included, laid once the hits are done.
 - **Volatile Gas** (with a number; the Cottonmouth's Integrated Volatile Gas Canister): each foe
   hit gains that many stacks of Volatile Gas a strike, laid once the strikes are done. The
-  Canister is equipment, so the Cottonmouth's drum fires it as its shot (3, Indirect, heat 3,
-  Spread 1 at the front, Penetrate 1 at the back), the gas on every foe the shot hits.
+  Canister is equipment, so the Cottonmouth's drum fires it as its shot (4, Indirect, heat 3,
+  Spread 2 at the front, Penetrate 2 at the back), the gas on every foe the shot hits.
 - **Brittle** (with a number, the same on either side; Wainwright & Sutler's on-hit on ours):
   each foe hit gains that many stacks of Brittle a strike (Brittle 2: two stacks), laid once
   the strikes are done, so no strike of the spend feeds on what it lays. A foe's blow that
@@ -1434,7 +1431,7 @@ On a foe:
   instead), and each but a Suppressed counts as a debuff gained for the Paradox, as the gas itself does. It never
   decays of itself; a foe's cleanse takes it and a Ward turns it away. The round's preview shows
   it as it stands, drawing nothing.
-- **Caustic Coating** (buff, the Cottonmouth's Stalker I): every hit of its weapons, an area's
+- **Caustic Coating** (buff, the Cottonmouth's, gained by its drum as a use's shape is the other of its last use's, Spread at the front and Penetrate at the back, a use with no shape before it gaining none): every hit of its weapons, an area's
   included, takes a point of armour a stack off the foe's before it counts; a hit that leaves the
   foe no armour, an unarmoured foe's at one stack, deals 2 more, an add before the foe's own reads.
   It lasts the skirmish; a Purge takes stacks as from any buff.
@@ -2017,9 +2014,9 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   keyword anew sets it (a branch's later step at its new number). The
   Cottonmouth's replaces the shot of every weapon and equipment it aims at a foe whole, first,
   under every other change (Indirect,
-  a flat 3, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept but its own
-  Spread and Penetrate, its shape being the shot's whole), Penetrate 1 when aimed at the back rank
-  and Spread 1 at the front, shown on the die over the foe it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
+  a flat 4, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept but its own
+  Spread and Penetrate, its shape being the shot's whole), Penetrate 2 when aimed at the back rank
+  and Spread 2 at the front, shown on the die over the foe it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
   damage runs with its heat, half at no heat to double at its maximum along a straight line, a
   multiply after every add and held at double past the maximum, read at the heat it holds as a
   shot begins (before a Vents all shot fires it); the die's number and the bot read it the same

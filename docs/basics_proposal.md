@@ -13,12 +13,12 @@ The kit row of the bible and the basics' paragraph of `docs/rules.md` change whe
 | Rivet Gun | Direct | 3 | 4 | as built: the vanilla |
 | Laser Carbine | Direct | 4 | 5 | as built |
 | Twin Autoguns | Direct | 2 twice | 5 | was 3 for 4 (the split a point of heat, the bench's price) |
-| A set-up gun, unnamed | Direct | 1, Spread 1 | 3 | new |
+| Scattershot Coilgun, the set-up gun | Direct | 1, Spread 1 | 3 | new |
 | Ankle Mortar | Indirect | 3 | 5 | as built |
-| Airburst Shell | Indirect | 2, Spread 1 | 5 | a tier-one find until now (2 for 4 with Brittle); "Airburst at 5" |
+| Airburst Rocket | Indirect | 2, Spread 1 | 5 | a tier-one find until now (2 for 4 with Brittle); "Airburst at 5" |
 | Enfilade Beam | Direct | 2, Penetrate 2 | 4 | a tier-one find until now (4 for 5, Penetrate 3); "Enfilade at 4" |
 | Halo Projector | itself or an ally | Barrier, cooldown 1 | 0 | as built |
-| A Lure piece, unnamed, in the Shoring Jack's place | Direct, one Sprite | Lure, 1 Armoured on its machine | 1 | new; no cooldown ("Yup lock it") |
+| Tomography Laser, the Lure piece, in the Shoring Jack's place | Direct, one Sprite | Lure, 1 Armoured on its machine | 1 | new; no cooldown ("Yup lock it") |
 
 His lines that set it: "I still want to keep true riders to T1 pieces. So ablate, shock,
 empowered, etc.", so Spread, Penetrate and a split are shapes a basic may hold and a rider is a
@@ -60,10 +60,10 @@ two each.
    the Ankle Mortar, the Twin Autoguns and the set-up gun; Minerva the Rivet Gun and the Lure
    piece; Kestrel the Laser Carbine and the Airburst; Aphelion the Halo Projector and the
    Enfilade Beam.
-2. The names, his. The Enfilade Beam keeps its; the Airburst keeps the word and loses the
-   shell, Kestrel's now ("perhaps reimagined as a kind of missile or bomb and not a 'shell'");
-   the set-up gun is "some kind of scattergun or shotgun, but future-tech", the Lure piece "some
-   kind of targeting beam". Candidates went to him in chat on 11 December.
+2. The names, settled (his, 12 December: "Tomography Laser, Airburst Rocket, Scattershot
+   Coilgun"): the Lure piece, Minerva's; the Airburst, Kestrel's, a rocket and no shell; the
+   set-up gun, W&S's. The Enfilade Beam keeps its name. Below, the table's set-up gun, Airburst
+   and Lure piece are these three.
 3. The stock dice of tier one, dealt whole from this list and never adapted from what stood
    (his: "that was always just kind of thrown together without much thought"). Claude's draft,
    in chat on 11 December, for his turn:
@@ -86,7 +86,6 @@ two each.
 4. The finds the list overlaps, for the tier-one bench (`docs/briefs/foes_line.md`, section 6):
    the Howitzer beside the Airburst, the Slugthrower's bench trade now the Autoguns', the
    Proximity Klaxon beside the Lure piece, the Decoherence Veil and the Blast Door as they were.
-5. The Cottonmouth at tier two: its branches cut to a step each, his call, and its stock, which
-   may hold the keyword shells its drum is for.
+5. The Cottonmouth's stock at tier two, which may hold the keyword shells its drum is for.
 6. A read over content before any number is trusted: the list laid over tier one's second
    battle (`sim/refit.gd`'s spec), then his play.

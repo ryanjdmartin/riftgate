@@ -26,7 +26,7 @@ extends SceneTree
 ## cell at twenty seeds is a direction.
 
 const OUT := "res://docs/battle_run.md"
-const SQUADS := [["badger", "skua", "cassowary", "storm_petrel"], ["badger", "storm_petrel", "prairie_dog", "cottonmouth"], ["badger", "skua", "cottonmouth", "cassowary"]]
+const SQUADS := [["badger", "skua", "cassowary", "storm_petrel"], ["badger", "storm_petrel", "prairie_dog", "funnel_web"], ["badger", "skua", "funnel_web", "cassowary"]]
 
 var seeds := 20
 var first_seed := 1
