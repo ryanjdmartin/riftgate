@@ -17,8 +17,12 @@ extends RefCounted
 ## Rules, in one place:
 ##   won battle     the city's gate is restored to full (the siege is lifted) and its rift
 ##                  closes; the city opens no new rift for QUIET_TURNS; the battle's salvage
-##                  banks; the boss drops a research token of its faction; the host maker
-##                  owes an offer (the first battle's is the fourth machine, below)
+##                  banks; the boss's research token and the host maker's offer are owed, a
+##                  choice of each taken before the run goes on (rewards, take; the first
+##                  battle's offer is the fourth machine, below)
+##   a rift's offer what its city's maker puts up for a win there, dealt as the rift opens so
+##                  its card shows it: a chassis, a component and a module from its catalogue,
+##                  one taken free
 ##   third boss     a domain's FINAL_AFTER-th boss beaten sets its final: every standing
 ##                  city's rift it leads turns final at once, its hero the boss, and so does
 ##                  every rift it leads after
@@ -39,8 +43,8 @@ extends RefCounted
 ##                  domain's (content's mark, ContentDB.opening_faction) and no turn passes
 ##                  until one is fought; it is fought by the draft's machines and brings the
 ##                  fourth: won, a choice of one of OFFER_MACHINES of the host maker's
-##                  machines, taken before the next battle or pass (take_machine); not won,
-##                  the machine left on the tender
+##                  machines, its rift's offer, taken before the next battle or pass (take);
+##                  not won, the machine left on the tender
 ##   the party      dealt as the run starts, one hero to each domain from its bench, the front
 ##                  jobs and the back as even as the benches allow; a domain's final is fought
 ##                  against its hero with its wildlife and counts when the hero falls; the
@@ -71,9 +75,11 @@ const FAVOUR_DOCK := 1        # Favour docked per point of gate damage the city 
 const START_FAVOUR := 100     # enough for one rush
 const RUSH_PRICE := 100       # Favour to bring a wreck out of the shop now (6 October: a choice after a wreck, never routine repair)
 const UPGRADE_PRICE := 60     # salvage to buy a machine up a tier (the bible's tiers row: "cheap", the Convergence its gate); a placeholder, the economy pass's to price
+const BUILD_PRICE := [30, 60, 120]   # salvage to build one copy from an owned blueprint, by the component's tier, one to three (the bible's blueprint row: "Only a blueprint builds. For salvage, without limit"); one price a tier, the economy pass's first shape and its to set
 const REPAIR_COST := 5        # salvage a point of the capital's gate costs (the one priced repair, section 3; materials, so salvage)
 const START_MACHINES := 3     # a run starts with three machines and all SQUAD slots; the fourth is the first battle's offer, a choice among the host maker's chassis (Ryan, 11 November; bought when the player chose, 7 October, until then)
 const OFFER_MACHINES := 3     # the first battle's offer: a choice of one of this many of the host maker's machines (Ryan, 19 November: "a choice of 1 of 3 machines from the maker")
+const TOKEN_CHOICES := 3      # a research token unpacks into a choice of one of this many blueprints (the bible's offers row)
 const CONVERGENCE_PER_TURN := 1   # a turn passed raises it too, so waiting never stops the clock
 const TIER_EVERY := 4         # Convergence per tier
 const FINALE_AT := 12         # the Convergence that makes the finale due (twelve battles, section 3); each fallen city brings it one sooner
@@ -92,7 +98,7 @@ class City:
 	var gate_max: int = 0
 	var fallen: bool = false
 	var quiet: int = 0              # turns left before a new rift may open here
-	var rift: Dictionary = {}       # empty for none; {"faction", "guest", "final", "tier", "seed", "boss"} (_rift)
+	var rift: Dictionary = {}       # empty for none; {"faction", "guest", "final", "tier", "seed", "boss", "offer"} (_rift)
 
 
 ## One machine of the roster: a chassis, what is fitted on its hardpoints, and the shop.
@@ -100,6 +106,7 @@ class Machine:
 	var uid: int = 0
 	var chassis: String = ""
 	var loadout: Array = []         # hardpoint components fitted, in die order; fixed ones are the chassis's
+	var modules: Array = []         # the modules in its slots, in slot order (module_slots)
 	var shop: int = 0               # battles left in the shop; 0 is ready
 	var tier: int = 0               # the machine's tier (ContentDB.machine_tier), 0 its chassis's: bought up in the hangar (upgrade); a wreck keeps it
 	var branches: Array = []        # its upgrades' picks along its chassis's branches, in the order taken
@@ -117,13 +124,17 @@ var turn: int = 0                 # turns ended
 var convergence: int = 0       # the campaign's clock toward the finale (named the Convergence, Ryan, 7 October)
 var cities: Dictionary = {}       # city id -> City, the capital last
 var roster: Array = []            # Machine
-var components: Dictionary = {}   # component id -> count owned and not fitted
+var components: Dictionary = {}   # the stores: component id -> copies owned and not fitted
+var modules: Dictionary = {}      # the stores: module id -> copies owned and not fitted
 var salvage: int = 0             # materials, earned by fighting (kills, loot); spent on building and the capital's gate (module slots are a number of the chassis, never bought)
 var favour: int = 0              # the Council's Favour, earned by results (a won battle, docked for gate damage); spent on procurement and rushes
 var blueprints: Array = []        # component ids the run can build without limit: the tier-one blueprints at the start (7 October), more from loot, offers and research
-var tokens: Array = []            # research tokens, by the faction whose boss dropped them (unpacked in the hangar, not built)
-var offers: Array = []            # city ids whose maker owes an offer (the offer itself waits on the catalogues); the first battle's is `machine_offer`
-var machine_offer: Dictionary = {}   # the first battle's fourth machine while its choice waits: {"maker", "choices": [chassis ids]}, empty for none; no battle starts and no turn passes until one is taken (take_machine)
+## What a won battle owes, in the order it is taken, one choice of each (take): the boss's research
+## token, {"kind": "token", "faction", "choices"}, its choices blueprints the run lacks, then the
+## host maker's offer, {"kind": "offer", "maker", "choices"}, the rift's own as it was dealt (the
+## first battle's the fourth machine). A choice is {"kind": "blueprint", "chassis", "component" or
+## "module", "id"}. No battle starts and no turn passes while one waits.
+var rewards: Array = []
 var bosses_beaten: Dictionary = {}   # faction id -> bosses beaten this run
 var anathema: Dictionary = {}        # faction id -> the menace of its foes killed this run, every battle however it ended (the Rupture meter's weight; recorded beside the count of three bosses, which still decides the final)
 var bosses_ended: Dictionary = {}    # faction id -> the bosses its battles ended on this run, by foe id, so the next draws another
@@ -134,8 +145,9 @@ var battle_city: String = ""
 var squad: Array = []             # roster uids fighting `battle`
 var history: Array = []           # one report a battle (finish_battle's)
 ## The commander's powers the squad brings to every fight of every battle, by id in slot order (the
-## bible's section 8; Battle.powers): set as the run is made, by whoever makes it (the harness's
-## Team page; a runner and a test bring none). Where a run picks them is the bible's section 12.
+## bible's section 8: "chosen in the hangar"; Battle.powers), set in the hangar (set_power). A run
+## made bare brings none (a runner, a test: the foes are sized against the squad alone); the
+## campaign's screen opens a run on content's first, one a slot (Commander.defaults).
 var powers: Array = []
 var sponsorship: Dictionary = {}   # measure -> the run's tally (the bible's Sponsorship row; never shown live): each battle's added at its end; sponsorship_by_maker reads it through the makers' content
 var _next_uid: int = 1
@@ -304,6 +316,21 @@ func finale_due() -> bool:
 	return convergence >= FINALE_AT - fallen_count()
 
 
+## The Convergence as the player reads it (Ryan, 12 December: "Convergence should probably count
+## DOWN for the player, even if we track it upwards in the engine. Things converge by reducing"):
+## the battles and stand-downs left before the finale is due, FINALE_AT at a run's start, one less
+## for each that ends and one less again for each city that falls; 0 once the finale is due.
+func convergence_left() -> int:
+	return maxi(0, FINALE_AT - fallen_count() - convergence)
+
+
+## How many more of them until the rifts open a tier up, -1 when no higher tier comes before the
+## finale: the count the Convergence's track marks its tiers by.
+func next_tier_in() -> int:
+	var at := (tier() + 1) * TIER_EVERY
+	return at - convergence if at < FINALE_AT - fallen_count() else -1
+
+
 ## Where a battle can be fought: every standing city under an open rift, or, once the
 ## finale is due, the capital alone.
 func fronts() -> Array:
@@ -345,17 +372,17 @@ static func salvage_for(menace_killed: int) -> int:
 
 
 ## Open a battle at `city_id` with the ready machines `uids` (one to SQUAD). Null when the
-## run is not between battles, the first battle's machine is still to be taken, the city is no
-## front, or the squad is not ready.
+## run is not between battles, a won battle's choice is still to be taken (rewards), the city is
+## no front, or the squad is not ready.
 func start_battle(city_id: String, uids: Array) -> Battle:
-	if state != PICK or not machine_offer.is_empty() or not fronts().has(city_id) or uids.is_empty() or uids.size() > SQUAD:
+	if state != PICK or not rewards.is_empty() or not fronts().has(city_id) or uids.is_empty() or uids.size() > SQUAD:
 		return null
 	var team: Array = []
 	for uid in uids:
 		var m := machine(int(uid))
 		if m == null or m.shop > 0:
 			return null
-		team.append(db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout, [], m.branches.duplicate(), m.tier))
+		team.append(db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout, m.modules, m.branches.duplicate(), m.tier))
 	var c: City = cities[city_id]
 	var b := Battle.new(int(c.rift["seed"]))   # the rift's own, dealt as it opened, so its card names the ground
 	# The tier is the rift's, locked as it opened and shown on its card (Ryan's form, the curve
@@ -395,7 +422,8 @@ func start_battle(city_id: String, uids: Array) -> Battle:
 ## {"turn", "city", "faction", "guest", "result" ("won", "held" or "fell"), "wiped",
 ##  "gate_left", "salvage", "favour", "wrecked" (uids), "phases"},
 ## and after the run's first battle "offer" (the machines its maker puts up, one to be taken) or
-## "sent" (the machine that came unasked). Empty when no battle has finished.
+## "sent" (the machine that came unasked). A won battle's choices wait in `rewards`. Empty when no
+## battle has finished.
 func finish_battle() -> Dictionary:
 	if state != BATTLE or battle == null or battle.state != Battle.State.DONE:
 		return {}
@@ -438,6 +466,8 @@ func finish_battle() -> Dictionary:
 		report["result"] = "won"
 		c.gate = c.gate_max
 		var final := bool(c.rift.get("final", false))
+		if not c.capital:
+			_owe(c, b.tier)   # before the rift closes: its offer and its seed are the rift's
 		c.rift = {}
 		c.quiet = QUIET_TURNS
 		var banked := salvage_for(b.menace_killed) + _bank_loot(b, report)
@@ -448,9 +478,6 @@ func finish_battle() -> Dictionary:
 		var fee := maxi(0, FAVOUR_PER_WIN - gate_damage * FAVOUR_DOCK)
 		favour += fee
 		report["favour"] = fee
-		tokens.append(faction)
-		if not first:
-			offers.append(c.id)   # the first battle's offer is the fourth machine (below)
 		bosses_beaten[faction] = int(bosses_beaten.get(faction, 0)) + 1
 		if not final and not c.capital and b.lineup.size() == 1:
 			var ended: Array = bosses_ended.get(faction, [])
@@ -473,7 +500,7 @@ func finish_battle() -> Dictionary:
 		report["salvage"] = banked
 	report["gate_left"] = c.gate
 	if first:
-		_bring_the_fourth(c.id, b.outcome == Battle.Outcome.VICTORY, b.tier, report)
+		_bring_the_fourth(report)
 	for k in b.sponsorship.keys():
 		sponsorship[k] = int(sponsorship.get(k, 0)) + int(b.sponsorship[k])
 	history.append(report)
@@ -513,22 +540,37 @@ func _bank_loot(b: Battle, report: Dictionary) -> int:
 	return got
 
 
+## What a won battle at `c` owes (rewards), taken in order before the run goes on: the boss's
+## research token, a choice of TOKEN_CHOICES blueprints the run lacks at the rift's tier (the
+## bible's offers row; a domain's theme has no content yet, so every maker's pieces are drawn from),
+## none where the run holds them all; then the host maker's offer, the rift's own as it was dealt
+## when it opened and its card showed it (deal_offer), less a chassis the roster has come to hold.
+## Both are drawn on streams of the rift's seed, so the run's own rolls never move for them.
+func _owe(c: City, battle_tier: int) -> void:
+	rewards = []
+	var r := RandomNumberGenerator.new()
+	r.seed = int(c.rift.get("seed", 0)) * 37 + 5
+	var prints := blueprints_open(db, battle_tier + 1, blueprints, TOKEN_CHOICES, r)
+	if not prints.is_empty():
+		rewards.append({"kind": "token", "faction": str(c.rift.get("faction", "")), "choices": prints})
+	var held := held_chassis()
+	var put: Array = (c.rift.get("offer", []) as Array).filter(func(it) -> bool:
+		return str(it.get("kind", "")) != "chassis" or not held.has(str(it.get("id", ""))))
+	if not put.is_empty():
+		rewards.append({"kind": "offer", "maker": c.id, "choices": put.duplicate(true)})
+
+
 ## The first battle brings the fourth machine (the bible's squad row; Ryan, 19 November: "First
 ## battle, meadow, 3 machines from the draft, reward is a choice of 1 of 3 machines from the
-## maker, or the missing 4th draft pick on loss"). Won, the host maker puts up OFFER_MACHINES of
-## its machines and the choice waits (machine_offer, take_machine), on a stream of its own as
-## the tender's is. Not won, or a maker with none the roster lacks, the draft's missing pick
-## comes unasked: the machine left on the tender, and with nothing left there (a tender shorter
-## than a squad) content's first tier-one machine the engine fields and the roster lacks, so no
-## run is left a machine short of the fights sized for four.
-func _bring_the_fourth(maker: String, battle_won: bool, battle_tier: int, report: Dictionary) -> void:
-	if battle_won:
-		var r := RandomNumberGenerator.new()
-		r.seed = seed_value * 9173 + 61
-		var picks := machines_of(db, maker, battle_tier, held_chassis(), OFFER_MACHINES, r)
-		if not picks.is_empty():
-			machine_offer = {"maker": maker, "choices": picks}
-			report["offer"] = picks.duplicate()
+## maker, or the missing 4th draft pick on loss"). Won, the host maker's machines are its rift's
+## offer and the choice waits (_owe, take). Not won, or a maker with none the roster lacks, the
+## draft's missing pick comes unasked: the machine left on the tender, and with nothing left there
+## (a tender shorter than a squad) content's first tier-one machine the engine fields and the
+## roster lacks, so no run is left a machine short of the fights sized for four.
+func _bring_the_fourth(report: Dictionary) -> void:
+	for rw in rewards:
+		if str(rw.get("kind", "")) == "offer":
+			report["offer"] = (rw["choices"] as Array).map(func(it) -> String: return str(it["id"]))
 			return
 	var left := tender_left()
 	if left.is_empty():
@@ -539,6 +581,80 @@ func _bring_the_fourth(maker: String, battle_won: bool, battle_tier: int, report
 				break
 	if not left.is_empty():
 		report["sent"] = add_machine(str(left[0])).chassis
+
+
+## What a city's maker puts up for a win at its rift, dealt as the rift opens (the bible's offers
+## row; Ryan, 12 December: "let's show the maker offer always, not just for the first one"): before
+## the run's first battle its machines, up to OFFER_MACHINES of them (the fourth machine's choice);
+## after it one of each kind from its catalogue (offer_of). On a stream of the rift's own seed.
+func deal_offer(city_id: String, rift_tier: int, rift_seed: int) -> Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = rift_seed * 31 + 11
+	if first_battle_pending():
+		return machines_of(db, city_id, rift_tier, held_chassis(), OFFER_MACHINES, r).map(func(id) -> Dictionary:
+			return {"kind": "chassis", "id": str(id)})
+	return offer_of(db, city_id, rift_tier + 1, held_chassis(), r)
+
+
+## A maker's offer after a won battle, for both modes (the quick campaign deals its own here, the
+## maker drawn from all five): one of each kind it can put up from its catalogue. A chassis the
+## engine can field, at or under the battle's tier (`shown`, one to three) and not one the roster
+## holds (`held`); a component of the battle's tier, else the highest under it the maker makes; a
+## module at or under the tier. Each a choice {"kind", "id"}; fewer where the maker has fewer.
+static func offer_of(content: ContentDB, maker: String, shown: int, held: Array, r: RandomNumberGenerator) -> Array:
+	var out: Array = []
+	var bodies: Array = []
+	for id in content.chassis.keys():
+		var c: Dictionary = content.chassis[id]
+		if str(c.get("maker", "")) == maker and int(c.get("tier", 0)) <= shown and content.chassis_runnable(str(id)) and not held.has(str(id)):
+			bodies.append(str(id))
+	if not bodies.is_empty():
+		out.append({"kind": "chassis", "id": bodies[r.randi_range(0, bodies.size() - 1)]})
+	for item_tier in range(shown, 0, -1):
+		var pieces: Array = pieces_of(content, item_tier).filter(func(it) -> bool: return it["kind"] == "component" and str(content.components[it["id"]].get("maker", "")) == maker)
+		if not pieces.is_empty():
+			out.append(pieces[r.randi_range(0, pieces.size() - 1)])
+			break
+	var mods: Array = []
+	for item_tier in range(shown, 0, -1):
+		for it in pieces_of(content, item_tier):
+			if it["kind"] == "module" and str(content.modules[it["id"]].get("maker", "")) == maker:
+				mods.append(it)
+	if not mods.is_empty():
+		out.append(mods[r.randi_range(0, mods.size() - 1)])
+	return out
+
+
+## The pieces of a tier a run may find, for both modes: the components the game deals that are
+## neither Integrated nor a basic, and the modules it deals, each a choice {"kind", "id"}.
+static func pieces_of(content: ContentDB, item_tier: int) -> Array:
+	var out: Array = []
+	for cid in content.components.keys():
+		if content.component_tier(str(cid)) == item_tier and content.component_dealt(str(cid)) and not content.is_basic(str(cid)):
+			out.append({"kind": "component", "id": str(cid)})
+	for mid in content.modules.keys():
+		if int(content.modules[mid].get("tier", 0)) == item_tier and content.module_dealt(str(mid)):
+			out.append({"kind": "module", "id": str(mid)})
+	return out
+
+
+## A research token's choices: up to `count` blueprints the run lacks (`owned`, component ids), of
+## tier `shown` (one to three) while that tier has them, then the tiers under it, drawn by `r`.
+## Each a choice {"kind": "blueprint", "id"}; empty when the run holds every one.
+static func blueprints_open(content: ContentDB, shown: int, owned: Array, count: int, r: RandomNumberGenerator) -> Array:
+	var out: Array = []
+	for item_tier in range(shown, 0, -1):
+		var open: Array = []
+		for it in pieces_of(content, item_tier):
+			if it["kind"] == "component" and not owned.has(it["id"]):
+				open.append({"kind": "blueprint", "id": it["id"]})
+		_shuffle(open, r)
+		for it in open:
+			if out.size() < count:
+				out.append(it)
+		if out.size() >= count:
+			break
+	return out
 
 
 ## The machines a maker puts up after a battle: up to `count` of those it could (machines_open),
@@ -578,15 +694,33 @@ func tender_left() -> Array:
 	return tender(db, seed_value).filter(func(id) -> bool: return not held.has(str(id)))
 
 
-## Take one of the machines the first battle's offer holds: it joins the roster in its stock
-## loadout, ready. Null when no offer waits or `index` names none of its choices.
-func take_machine(index: int) -> Machine:
-	var choices: Array = machine_offer.get("choices", [])
-	if state != PICK or index < 0 or index >= choices.size():
-		return null
-	var m := add_machine(str(choices[index]))
-	machine_offer = {}
-	return m
+## Take one of the choices of the reward owed first (rewards): a blueprint joins the run's, a
+## chassis the roster in its stock, ready, a component or a module the stores, one copy. False
+## when nothing waits or `index` names none of its choices.
+func take(index: int) -> bool:
+	if state != PICK or rewards.is_empty():
+		return false
+	var choices: Array = (rewards[0] as Dictionary).get("choices", [])
+	if index < 0 or index >= choices.size():
+		return false
+	var id := str(choices[index].get("id", ""))
+	match str(choices[index].get("kind", "")):
+		"blueprint":
+			if not blueprints.has(id):
+				blueprints.append(id)
+		"chassis":
+			add_machine(id)
+		"component":
+			_store(id)
+		"module":
+			modules[id] = int(modules.get(id, 0)) + 1
+	rewards.pop_front()
+	return true
+
+
+## The reward owed first, {} when none waits.
+func reward() -> Dictionary:
+	return rewards[0] if not rewards.is_empty() else {}
 
 
 ## The boss a rift a domain leads draws as it opens (the bible's section 9, decided 15 October;
@@ -721,10 +855,10 @@ func first_battle_pending() -> bool:
 ## gate at the capital needs to be fought right now, the Council demands it"), so the Convergence
 ## never runs past the finale's; nor before the run's first battle is fought (Ryan, 19 November:
 ## "there being nothing to do initially, I feel like the first battle in a campaign should just
-## be a forced city choice with no option to pass"); nor while the first battle's machine is
-## still to be taken. False when refused.
+## be a forced city choice with no option to pass"); nor while a won battle's choice is still to
+## be taken (rewards). False when refused.
 func pass_turn() -> bool:
-	if state != PICK or finale_due() or first_battle_pending() or not machine_offer.is_empty():
+	if state != PICK or finale_due() or first_battle_pending() or not rewards.is_empty():
 		return false
 	_end_turn("")
 	return true
@@ -793,7 +927,7 @@ func _end_turn(fought: String) -> void:
 func _open_rifts() -> void:
 	var cap := capital()
 	if finale_due() and cap != null and cap.rift.is_empty():
-		cap.rift = _roll_rift()
+		cap.rift = _roll_rift("")   # the finale's: winning it wins the run, so no maker puts anything up
 		cap.rift["final"] = false   # the capital's is the finale, never a domain's final
 	var open := 0
 	var free: Array = []
@@ -806,7 +940,7 @@ func _open_rifts() -> void:
 			free.append(c)
 	while open < RIFTS_BASE + tier() and not free.is_empty():
 		var c: City = free.pop_at(rng.randi_range(0, free.size() - 1))
-		c.rift = _roll_rift()
+		c.rift = _roll_rift(c.id)
 		open += 1
 
 
@@ -817,7 +951,7 @@ func _open_rifts() -> void:
 ## content marks one (Ryan, 19 November: the first battle is the Meadow's, the one fought by
 ## three machines), so which city to defend first chooses the maker whose machines are offered
 ## and never the foe; no turn passes before that battle (pass_turn), so no other rift opens.
-func _roll_rift() -> Dictionary:
+func _roll_rift(city_id: String) -> Dictionary:
 	var all: Array = db.factions.keys()
 	var leads: Array = []
 	for f in all:
@@ -839,22 +973,28 @@ func _roll_rift() -> Dictionary:
 				others.append(f)
 		if not others.is_empty():
 			guest = str(others[rng.randi_range(0, others.size() - 1)])
-	return _rift(lead, guest, int(bosses_beaten.get(lead, 0)) >= FINAL_AFTER and not finals_won.has(lead))
+	return _rift(lead, guest, int(bosses_beaten.get(lead, 0)) >= FINAL_AFTER and not finals_won.has(lead), city_id)
 
 
 ## A rift as it opens, whole: its domains, whether it is its lead's final, the tier it is locked
-## at, and what its card names before it is fought (the bible's mission map row: the ground and
-## the boss), its battle's seed, which draws the map's shape, and its boss (draw_boss; a final's
-## is the domain's dealt hero and the capital's the party's line, so neither draws one).
-func _rift(lead: String, guest: String, final: bool) -> Dictionary:
-	return {"faction": lead, "guest": guest, "final": final, "tier": tier(),
-		"seed": rng.randi_range(1, 1 << 30), "boss": "" if final or finale_due() else draw_boss(lead)}
+## at, and what its card names before it is fought (the bible's mission map row: the ground, the
+## boss and what a win brings), its battle's seed, which draws the map's shape, its boss (draw_boss;
+## a final's is the domain's dealt hero and the capital's the party's line, so neither draws one)
+## and its city's maker's offer (deal_offer; none with no city named, the capital's).
+func _rift(lead: String, guest: String, final: bool, city_id: String = "") -> Dictionary:
+	var rift := {"faction": lead, "guest": guest, "final": final, "tier": tier(),
+		"seed": rng.randi_range(1, 1 << 30), "boss": "" if final or finale_due() else draw_boss(lead), "offer": []}
+	if not city_id.is_empty():
+		rift["offer"] = deal_offer(city_id, int(rift["tier"]), int(rift["seed"]))
+	return rift
 
 
 ## What a front's card says (the bible's mission map row), "" and 0 where it has none:
 ## {"city", "capital", "faction", "guest", "tier" (from 0), "final", "boss" (a foe id: the rift's
 ## boss, or its final's hero; "" at the capital, whose line is the party's), "ground" (a map shape,
-## BattleMap.KINDS), "gate", "gate_max", "falls_in" (turns_to_fall)}. Empty for a city with no front.
+## BattleMap.KINDS), "gate", "gate_max", "falls_in" (turns_to_fall), "token" (whether a win's
+## token has a blueprint to unpack into, token_waits), "offer" (what its maker puts up for a win,
+## the rift's own: choices {"kind", "id"})}. Empty for a city with no front.
 func front(city_id: String) -> Dictionary:
 	if not fronts().has(city_id):
 		return {}
@@ -865,7 +1005,15 @@ func front(city_id: String) -> Dictionary:
 		"tier": tier() if c.capital else int(c.rift.get("tier", 0)), "final": final,
 		"boss": "" if c.capital else (str(party.get(lead, "")) if final else str(c.rift.get("boss", ""))),
 		"ground": map_kind if BattleMap.KINDS.has(map_kind) else BattleMap.kind_for_seed(int(c.rift.get("seed", 0))),
-		"gate": c.gate, "gate_max": c.gate_max, "falls_in": turns_to_fall(c.id)}
+		"gate": c.gate, "gate_max": c.gate_max, "falls_in": turns_to_fall(c.id),
+		"token": not c.capital and token_waits(int(c.rift.get("tier", 0))),
+		"offer": (c.rift.get("offer", []) as Array).duplicate(true)}
+
+
+## Whether a win at a rift of `rift_tier` brings a token with anything in it: a blueprint at its
+## tier or under it that the run lacks (_owe unpacks it from the same pieces).
+func token_waits(rift_tier: int) -> bool:
+	return not blueprints_open(db, rift_tier + 1, blueprints, 1, RandomNumberGenerator.new()).is_empty()
 
 
 # ---------------------------------------------------------------- the hangar
@@ -967,3 +1115,72 @@ func fit(uid: int, slot: int, component_id: String) -> bool:
 
 func _store(component_id: String) -> void:
 	components[component_id] = int(components.get(component_id, 0)) + 1
+
+
+## What one copy of a component costs to build, in salvage, by its tier (BUILD_PRICE); 0 for one
+## no blueprint builds (an Integrated piece, a draft).
+func build_price(component_id: String) -> int:
+	var t := db.component_tier(component_id)
+	return int(BUILD_PRICE[t - 1]) if t >= 1 and t <= BUILD_PRICE.size() and db.component_dealt(component_id) else 0
+
+
+## Build one copy from an owned blueprint into the stores (the bible's blueprint row: only a
+## blueprint builds, for salvage, without limit). False and nothing spent when the run is not
+## between battles, lacks the blueprint or the salvage.
+func build(component_id: String) -> bool:
+	var price := build_price(component_id)
+	if state != PICK or price <= 0 or not blueprints.has(component_id) or salvage < price:
+		return false
+	salvage -= price
+	_store(component_id)
+	return true
+
+
+## How many modules this machine takes (ContentDB.module_slots: its chassis's, and what its
+## picks add).
+func module_slots(m: Machine) -> int:
+	return db.module_slots(m.chassis, m.branches, m.tier)
+
+
+## Put a module from the stores in a slot of a machine, the one it replaces going back to them; ""
+## empties the slot (QuickRun.fit_module's verb). A slot past the filled ones takes the next free.
+## False when refused: a battle under way, a slot the machine lacks, nothing to take out, or none
+## in the stores.
+func fit_module(uid: int, slot: int, module_id: String) -> bool:
+	var m := machine(uid)
+	if state != PICK or m == null or slot < 0 or slot >= module_slots(m):
+		return false
+	if module_id.is_empty():
+		if slot >= m.modules.size():
+			return false
+		modules[str(m.modules[slot])] = int(modules.get(str(m.modules[slot]), 0)) + 1
+		m.modules.remove_at(slot)
+		return true
+	if int(modules.get(module_id, 0)) <= 0:
+		return false
+	modules[module_id] = int(modules[module_id]) - 1
+	if int(modules[module_id]) <= 0:
+		modules.erase(module_id)
+	if slot < m.modules.size():
+		modules[str(m.modules[slot])] = int(modules.get(str(m.modules[slot]), 0)) + 1
+		m.modules[slot] = module_id
+	else:
+		m.modules.append(module_id)
+	return true
+
+
+## Bring a power in a slot (the bible's section 8: two powers, chosen in the hangar). Every power
+## the engine runs is open to every run until what unlocks one is decided (Ryan, 12 December: "All
+## unlocked powers are available. Powers unlock as part of meta progression, the mechanic of which
+## we haven't decided"). A power another slot holds trades places with this slot's. False when
+## refused: a battle under way, no such slot, or no such power.
+func set_power(slot: int, power_id: String) -> bool:
+	if state != PICK or slot < 0 or slot >= Commander.slots(db) or not Commander.ids(db).has(power_id):
+		return false
+	var picks: Array = Commander.legal(powers, db)
+	var at := picks.find(power_id)
+	if at >= 0 and at != slot:
+		picks[at] = picks[slot]
+	picks[slot] = power_id
+	powers = picks
+	return true

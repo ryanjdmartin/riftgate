@@ -22,8 +22,10 @@ extends SceneTree
 ## Its starting team is three of the run's tender at random (the draft, 7 October), and its
 ## first battle brings the fourth machine (19 November: won, it takes the first of the host
 ## maker's machines put up, drawn by the seed, so no preference; lost, the tender's leftover
-## comes unasked). Nothing else brings anything in yet (the later offers, research and building
-## are not built), so a run is those four and what it loses.
+## comes unasked). Of every won battle's choices it takes the first: the token's first blueprint
+## and the first thing the host maker puts up, its chassis where it has one, so the roster
+## grows a machine a win and the four that deploy are the first four ready. It builds nothing,
+## fits nothing and brings no commander's powers.
 
 const OUT := "res://docs/campaign_run.md"
 
@@ -150,10 +152,14 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 		var tier := c.tier()
 		var hero := str(c.party.get(b.faction, "")) if bool(c.cities[city].rift.get("final", false)) else ""
 		var r := c.finish_battle()
-		# The first battle's machine (19 November): the plain player takes the first put up.
-		if not c.machine_offer.is_empty():
-			var taken := c.take_machine(0)
-			r["fourth"] = taken.chassis if taken != null else ""
+		# A won battle's choices: the plain player takes the first of each, the first battle's
+		# machine (19 November) among them.
+		var machines := c.roster.size()
+		while not c.rewards.is_empty():
+			c.take(0)
+		out["machines_taken"] = int(out.get("machines_taken", 0)) + c.roster.size() - machines
+		if r.has("offer"):
+			r["fourth"] = c.roster[c.roster.size() - 1].chassis if c.roster.size() > machines else ""
 		elif r.has("sent"):
 			r["fourth"] = str(r["sent"])
 		if r.has("fourth"):
@@ -252,7 +258,7 @@ func report() -> String:
 	if not asides.strip_edges().is_empty():
 		L.append(asides.strip_edges())
 	L.append("")
-	L.append("Every number the campaign uses is a placeholder (`sim/campaign.gd`); this measures them against a plain player, it does not tune them. The first battle is the opening domain's and brings the fourth machine (won, the first of the host maker's machines put up; lost, the tender's leftover); nothing else brings anything in yet (the later offers, research and building are not built), so every run is those four and what it loses. The player defends the front nearest to falling with every ready machine, rushes a wreck with Favour only when nobody is ready, buys every machine up a tier as the Convergence opens it, and puts the rest of its salvage into the capital's gate; on the map it plays %s Read the bands." % [
+	L.append("Every number the campaign uses is a placeholder (`sim/campaign.gd`); this measures them against a plain player, it does not tune them. The first battle is the opening domain's and brings the fourth machine (won, the first of the host maker's machines put up; lost, the tender's leftover); of every won battle's choices after it the player takes the first, the token's first blueprint and the first thing the host maker puts up (its chassis where it has one), and it builds and fits nothing, so a run is its machines in their stock. The player defends the front nearest to falling with every ready machine, rushes a wreck with Favour only when nobody is ready, buys every machine up a tier as the Convergence opens it, and puts the rest of its salvage into the capital's gate; on the map it plays %s Read the bands." % [
 		"the player that gathers (`--muster`, BattleBot.Rule.MUSTER): a hunter's catch first, then each pack in the order it reaches the wall takes as many machines as it is rated, the nearest that can reach it this turn, a pack short of its rating fought one short when it strikes the wall this coming turn and gathered on otherwise, the boss first once its seal breaks (the race for it), a machine left over taking a cache its move reaches or walking toward the pack that reaches the wall soonest, never the sealed boss, every fight fought out." if map_rule == BattleBot.Rule.MUSTER else
 		"the defence rule (the long wall brief, section 5): a hunter's catch first, then every machine onto the pack it can stand beside that reaches the wall soonest, ties by the larger threat rating and then the nearer, a machine with no pack in reach taking a cache its move reaches (the nearest, the higher kind on a tie) and the rest walking toward the pack that reaches the wall soonest, never the sealed boss, every fight fought out."])
 	L.append("")
@@ -267,6 +273,7 @@ func report() -> String:
 	var passes := 0
 	var rushes := 0
 	var upgrades := 0
+	var taken := 0
 	var fights_all := 0
 	var kit_left: Array[float] = []
 	for r in results:
@@ -284,6 +291,7 @@ func report() -> String:
 		passes += int(r["passes"])
 		rushes += int(r["rushes"])
 		upgrades += int(r["upgrades"])
+		taken += int(r.get("machines_taken", 0))
 		var kit: Array = r["kit"]
 		kit_left.append(100.0 * float(kit[0]) / maxf(1.0, float(kit[1])))
 	L.append("## The runs")
@@ -299,6 +307,7 @@ func report() -> String:
 	L.append("| Hardpoints still filled at the end, percent | %s |" % _band(kit_left))
 	L.append("| Turns passed with nobody ready | %d in all | |" % passes)
 	L.append("| Wrecks rushed | %d in all | |" % rushes)
+	L.append("| Machines taken from a maker's offer | %d in all | the first battle's fourth among them; the plain player takes the chassis whenever one is put up |" % taken)
 	L.append("| Machines bought up a tier | %d in all | the plain player buys each up as the Convergence opens it, its first pick each time, at UPGRADE_PRICE salvage |" % upgrades)
 	L.append("| Battles the bot could not finish (run abandoned) | %d | |" % stalled)
 	L.append("")

@@ -172,8 +172,8 @@ func _build_menu() -> void:
 	_quick_resume_btn = _button("Resume quick campaign", _on_quick_resume, 52, 18)
 	_quick_resume_btn.visible = SaveGame.quick_exists()
 	quick.add_child(_quick_resume_btn)
-	# The campaign (11 December, a first cut): the draft, the mission map and the hangar over
-	# sim/campaign.gd, seeded by SETUP's seed, the TEAM page's powers brought to every battle.
+	# The campaign: its own screens over sim/campaign.gd (the draft, the menu, mission select and the
+	# hangar), seeded by SETUP's seed. Its powers are chosen in its hangar, never on TEAM.
 	var campaign := HBoxContainer.new()
 	campaign.add_theme_constant_override("separation", 12)
 	col.add_child(campaign)
@@ -218,7 +218,7 @@ func _build_team(page: VBoxContainer) -> void:
 ## the engine runs listed by name with its cooldown. Picking one another slot holds swaps the two.
 func _build_commander(page: VBoxContainer) -> void:
 	page.add_child(_section("Commander"))
-	page.add_child(_hint("The powers the squad brings to every fight, the battle's and the quick campaign's alike. Each is up as a fight opens and goes dark for its cooldown once used."))
+	page.add_child(_hint("The powers the squad brings to every fight, the battle's and the quick campaign's alike (the campaign picks its own in its hangar). Each is up as a fight opens and goes dark for its cooldown once used."))
 	for slot in range(setup.powers.size()):
 		var ob := _picker()
 		for id in Commander.ids(db):
@@ -971,7 +971,6 @@ func _on_campaign() -> void:
 	setup.save()
 	var screen := CampaignScreen.new()
 	screen.seed_value = setup.seed_value
-	screen.powers = setup.powers.duplicate()
 	_show_campaign(screen)
 
 

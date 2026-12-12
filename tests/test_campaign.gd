@@ -22,11 +22,24 @@ func _mixed_chassis(db: ContentDB) -> String:
 	return ""
 
 
-## Start a battle at a front (the first, unless named) with every ready machine. The first
-## battle's machine, where its choice still waits, is taken first: no battle starts before it.
+## Take the first choice of every reward a won battle owes (the token's, then the offer's).
+func _take_all(c: Campaign) -> void:
+	while not c.rewards.is_empty():
+		c.take(0)
+
+
+## The maker's offer among the rewards a won battle owes, {} with none.
+func _offer(c: Campaign) -> Dictionary:
+	for rw in c.rewards:
+		if str(rw.get("kind", "")) == "offer":
+			return rw
+	return {}
+
+
+## Start a battle at a front (the first, unless named) with every ready machine. A won battle's
+## choices, where they still wait, are taken first: no battle starts before them.
 func _battle(c: Campaign, city: String = "") -> Battle:
-	if not c.machine_offer.is_empty():
-		c.take_machine(0)
+	_take_all(c)
 	var uids: Array = []
 	for m in c.ready_machines().slice(0, Campaign.SQUAD):
 		uids.append(m.uid)
@@ -224,18 +237,30 @@ func test_a_won_battle_lifts_the_siege_and_banks_its_salvage() -> void:
 	assert_eq(c.salvage, Campaign.START_SALVAGE + (350 * Campaign.SALVAGE_PER_PIP) / ContentDB.MENACE_PER_PIP, "the salvage banks, by the pips of menace killed")
 	assert_eq(Campaign.salvage_for(ContentDB.worth_of(3)), 3 * Campaign.SALVAGE_PER_PIP, "a formation's fall three pips' worth")
 	assert_eq(int(c.anathema.get(faction, 0)), 350, "and Anathema takes the menace")
-	assert_true(c.tokens.has(faction), "the boss drops a research token of its faction")
-	assert_false(c.offers.has(front), "the first battle's offer is the fourth machine, never the catalogue's")
+	assert_eq(str(c.reward().get("kind", "")), "token", "the boss's research token is owed first")
+	assert_eq(str(c.reward().get("faction", "")), faction, "of its faction")
+	for it in _offer(c).get("choices", []):
+		assert_eq(str(it["kind"]), "chassis", "the first battle's offer is the fourth machine, never the catalogue's")
 	assert_eq(c.turn, 1, "the turn ends")
 	assert_eq(c.state, Campaign.PICK, "back between battles")
-	# A battle after the first: the host maker owes its offer.
-	var b2 := _battle(c)
-	var front2 := c.battle_city
+	# A battle after the first: the host maker owes the offer its rift's card showed.
+	_take_all(c)
+	var front2 := str(c.fronts()[0])
+	var shown: Array = c.front(front2)["offer"]
+	assert_true(not shown.is_empty(), "a front's card shows what its maker puts up")
+	var kinds := {}
+	for it in shown:
+		assert_false(kinds.has(it["kind"]), "one of each kind")
+		kinds[it["kind"]] = true
+		assert_true(["chassis", "component", "module"].has(it["kind"]), "a chassis, a component or a module")
+		var of_maker := str((c.db.chassis if it["kind"] == "chassis" else (c.db.components if it["kind"] == "component" else c.db.modules))[it["id"]].get("maker", ""))
+		assert_eq(of_maker, front2, "from the host maker's catalogue")
+	var b2 := _battle(c, front2)
 	_end(b2, Battle.Outcome.VICTORY)
 	var r2 := c.finish_battle()
-	assert_true(c.offers.has(front2), "the host maker owes an offer")
-	assert_false(r2.has("offer") or r2.has("sent"), "and no machine comes with it")
-	assert_true(c.machine_offer.is_empty(), "nothing waits")
+	assert_eq(_offer(c).get("choices", []), shown, "the host maker owes what the card showed")
+	assert_eq(str(_offer(c).get("maker", "")), front2, "the maker whose city was defended")
+	assert_false(r2.has("offer") or r2.has("sent"), "and no machine comes unasked with it")
 
 
 ## The first battle (the bible's squad row; Ryan, 19 November: "First battle, meadow, 3 machines
@@ -261,10 +286,10 @@ func test_a_run_opens_on_a_forced_choice_of_city_in_the_opening_domain() -> void
 		var b := _battle(c)
 		_end(b, Battle.Outcome.VICTORY)
 		c.finish_battle()
-		c.take_machine(0)
+		_take_all(c)
 		assert_true(c.pass_turn(), "a turn passes once the first battle is behind the run")
 		for i in range(12):
-			later[str(c._roll_rift()["faction"])] = true
+			later[str(c._roll_rift("")["faction"])] = true
 	assert_true(later.size() > 1, "after the first battle a rift's lead is any domain")
 	# With no domain marked the first rifts roll as any other: the mark is the whole rule.
 	var plain := ContentDB.new()
@@ -276,7 +301,7 @@ func test_a_run_opens_on_a_forced_choice_of_city_in_the_opening_domain() -> void
 	free.db = plain
 	var first := {}
 	for i in range(40):
-		first[str(free._roll_rift()["faction"])] = true
+		first[str(free._roll_rift("")["faction"])] = true
 	assert_true(first.size() > 1, "unmarked, a first rift's lead is any domain")
 
 
@@ -305,9 +330,11 @@ func test_the_first_battle_won_offers_three_of_the_host_makers_machines() -> voi
 		_end(b, Battle.Outcome.VICTORY)
 		var r := c.finish_battle()
 		assert_eq(r["result"], "won", "won")
-		var choices: Array = c.machine_offer.get("choices", [])
-		assert_eq(str(c.machine_offer.get("maker", "")), front, "the maker whose city was defended")
+		var choices: Array = _offer(c).get("choices", []).map(func(it) -> String: return str(it["id"]))
+		assert_eq(str(_offer(c).get("maker", "")), front, "the maker whose city was defended")
 		assert_eq(r["offer"], choices, "the report names them")
+		for it in _offer(c).get("choices", []):
+			assert_eq(str(it["kind"]), "chassis", "machines alone")
 		assert_eq(choices.size(), mini(Campaign.OFFER_MACHINES, open.size()), "three, or as many as the maker has that the roster lacks")
 		assert_true(choices.size() >= 1, "seed %d: every city maker has a machine to put up" % seed_value)
 		var once := {}
@@ -325,16 +352,21 @@ func test_the_first_battle_won_offers_three_of_the_host_makers_machines() -> voi
 		assert_false(c.fronts().is_empty(), "a front stands open")
 		assert_eq(c.start_battle(str(c.fronts()[0]), uids), null, "no battle before the machine is taken")
 		assert_false(c.pass_turn(), "and no turn passed")
-		assert_eq(c.take_machine(-1), null, "a choice outside the offer takes nothing")
-		assert_eq(c.take_machine(choices.size()), null, "nor one past its end")
+		if str(c.reward().get("kind", "")) == "token":
+			var prints := c.blueprints.size()
+			assert_true(c.take(0), "the token's blueprint first")
+			assert_eq(c.blueprints.size(), prints + 1, "one blueprint more")
+		assert_false(c.take(-1), "a choice outside the offer takes nothing")
+		assert_false(c.take(choices.size()), "nor one past its end")
 		var pick := seed_value % choices.size()
-		var m := c.take_machine(pick)
+		assert_true(c.take(pick), "one taken")
+		var m: Campaign.Machine = c.roster[c.roster.size() - 1]
 		assert_eq(m.chassis, str(choices[pick]), "the machine chosen")
 		assert_eq(m.loadout, c.db.chassis[m.chassis].get("loadout", []), "in its stock loadout")
 		assert_eq(m.shop, 0, "ready")
 		assert_eq(c.roster.size(), Campaign.SQUAD, "the fourth machine")
-		assert_true(c.machine_offer.is_empty(), "the offer is spent")
-		assert_eq(c.take_machine(0), null, "one machine, once")
+		assert_true(c.rewards.is_empty(), "the offer is spent")
+		assert_false(c.take(0), "one machine, once")
 		var b2 := _battle(c)
 		assert_true(b2 != null, "the run goes on")
 		assert_eq(b2.mechs().size(), Campaign.SQUAD, "with four on the field")
@@ -343,7 +375,7 @@ func test_the_first_battle_won_offers_three_of_the_host_makers_machines() -> voi
 		var ba := _battle(again, front)
 		_end(ba, Battle.Outcome.VICTORY)
 		again.finish_battle()
-		assert_eq(again.machine_offer.get("choices", []), choices, "a seed's offer is its own")
+		assert_eq(_offer(again).get("choices", []).map(func(it) -> String: return str(it["id"])), choices, "a seed's offer is its own")
 
 
 func test_the_first_battle_lost_sends_the_machine_left_on_the_tender() -> void:
@@ -364,7 +396,7 @@ func test_the_first_battle_lost_sends_the_machine_left_on_the_tender() -> void:
 			var r := c.finish_battle()
 			assert_ne(r["result"], "won", "not won")
 			assert_eq(str(r["sent"]), str(left[0]), "the draft's missing pick comes unasked")
-			assert_true(c.machine_offer.is_empty(), "no choice waits")
+			assert_true(c.rewards.is_empty(), "no choice waits")
 			assert_eq(c.roster.size(), Campaign.SQUAD, "the fourth machine")
 			var fourth: Campaign.Machine = c.roster[c.roster.size() - 1]
 			assert_eq(fourth.chassis, str(left[0]), "the machine left on the tender")
@@ -414,15 +446,14 @@ func test_a_maker_with_nothing_to_put_up_sends_the_tenders_leftover() -> void:
 	var c := Campaign.new(6, theirs)
 	var left := c.tender_left()
 	assert_true(not left.is_empty(), "the tender still holds machines the roster lacks")
-	var rift: Dictionary = c._roll_rift()
 	for city in c.cities.values():
 		city.rift = {}
-	c.cities[maker].rift = rift
+	c.cities[maker].rift = c._roll_rift(maker)
 	var b := _battle(c, maker)
 	_end(b, Battle.Outcome.VICTORY)
 	var rep := c.finish_battle()
 	assert_eq(rep["result"], "won", "won")
-	assert_true(c.machine_offer.is_empty(), "the maker has nothing to put up")
+	assert_true(_offer(c).is_empty(), "the maker has nothing to put up")
 	assert_eq(str(rep["sent"]), str(left[0]), "so the machine left on the tender comes")
 	assert_eq(c.roster.size(), theirs.size() + 1, "one machine more")
 
@@ -484,7 +515,7 @@ func test_a_wipe_lets_the_horde_strike_and_the_city_holds_wounded() -> void:
 	assert_true(not c.cities[front].fallen, "the city stands")
 	assert_true(not c.cities[front].rift.is_empty(), "its rift stays open")
 	assert_eq(c.salvage, Campaign.START_SALVAGE + Campaign.salvage_for(200), "the salvage was in the city and is kept")
-	assert_eq(c.tokens.size(), 0, "no token")
+	assert_true(c.rewards.is_empty(), "no token and no offer")
 	assert_eq(c.roster.filter(func(m) -> bool: return m.shop > 0).size(), Campaign.START_MACHINES, "every machine that fought is in the shop")
 	assert_eq(c.ready_machines().size(), 1, "the machine the tender sends after a first battle lost is the one ready")
 
@@ -522,7 +553,7 @@ func test_a_wreck_keeps_its_kit_and_sits_out_a_battle() -> void:
 	assert_eq(m.loadout, stock, "its kit kept whole")
 	assert_eq(m.shop, Campaign.SHOP_BATTLES, "in the shop")
 	assert_true(not c.ready_machines().has(m), "not ready")
-	c.take_machine(0)   # the first battle's machine: no turn passes before it is taken
+	_take_all(c)   # the first battle's choices: no turn passes before they are taken
 	assert_true(c.pass_turn(), "a turn passed")
 	assert_eq(m.shop, 0, "back after a battle's time")
 
@@ -734,6 +765,128 @@ func test_fit_and_strip_move_components_through_the_stock() -> void:
 ## October): a faction's `boss` may be a list, each battle drawing one its domain has not ended on
 ## this run, any of them once every one has been; a domain with one boss draws nothing from the
 ## seed; a won battle records its boss, and the save keeps what each domain has ended.
+## The Convergence as the player reads it: a count down to the finale (Ryan, 12 December).
+func test_the_convergence_counts_down_to_the_finale() -> void:
+	var c := _run()
+	assert_eq(c.convergence_left(), Campaign.FINALE_AT, "a run opens on the whole count")
+	assert_eq(c.next_tier_in(), Campaign.TIER_EVERY, "the rifts open a tier up after a tier's worth")
+	var b := _battle(c)
+	_end(b, Battle.Outcome.VICTORY)
+	c.finish_battle()
+	assert_eq(c.convergence_left(), Campaign.FINALE_AT - 1, "a battle fought brings it down one")
+	_take_all(c)
+	c.pass_turn()
+	assert_eq(c.convergence_left(), Campaign.FINALE_AT - 2, "and so does a stand-down")
+	assert_eq(c.next_tier_in(), Campaign.TIER_EVERY - 2, "the tier's step two nearer")
+	for city in c.cities.values():
+		if not city.capital:
+			c._fall(city)
+			break
+	assert_eq(c.convergence_left(), Campaign.FINALE_AT - 3, "a city fallen brings it down one more")
+	c.convergence = Campaign.FINALE_AT
+	assert_eq(c.convergence_left(), 0, "never under nothing: the finale is due")
+	assert_true(c.finale_due(), "due")
+	assert_eq(c.next_tier_in(), -1, "and no tier comes after")
+
+
+## The boss's research token (the bible's offers row): a choice of blueprints the run lacks.
+func test_a_token_unpacks_into_blueprints_the_run_lacks() -> void:
+	var c := _run(4)
+	var b := _battle(c)
+	_end(b, Battle.Outcome.VICTORY)
+	c.finish_battle()
+	var token := c.reward()
+	assert_eq(str(token.get("kind", "")), "token", "the token first")
+	var choices: Array = token.get("choices", [])
+	assert_eq(choices.size(), Campaign.TOKEN_CHOICES, "a choice of three")
+	var once := {}
+	for it in choices:
+		assert_eq(str(it["kind"]), "blueprint", "blueprints")
+		assert_false(c.blueprints.has(it["id"]), "%s is one the run lacks" % it["id"])
+		assert_eq(c.db.component_tier(it["id"]), 1, "of the rift's tier")
+		assert_false(c.db.is_basic(it["id"]), "never a basic")
+		assert_false(once.has(it["id"]), "each once")
+		once[it["id"]] = true
+	var pick := str(choices[1]["id"])
+	assert_true(c.take(1), "one taken")
+	assert_true(c.blueprints.has(pick), "it is the run's")
+	assert_eq(str(c.reward().get("kind", "")), "offer", "the maker's offer next")
+	# A run that holds every blueprint is owed no token.
+	var r := RandomNumberGenerator.new()
+	var all: Array = c.db.components.keys()
+	assert_true(Campaign.blueprints_open(c.db, 3, all, 3, r).is_empty(), "nothing left to find")
+
+
+## Only a blueprint builds, for salvage, without limit (the bible's blueprint row).
+func test_a_blueprint_builds_copies_for_salvage() -> void:
+	var c := _run()
+	var basic := str(c.blueprints[0])
+	var price := c.build_price(basic)
+	assert_eq(price, int(Campaign.BUILD_PRICE[0]), "a basic at tier one's price")
+	assert_false(c.build(basic), "nothing to build with at the start")
+	c.salvage = price * 2 + 1
+	assert_true(c.build(basic), "built")
+	assert_true(c.build(basic), "and again: without limit")
+	assert_eq(int(c.components.get(basic, 0)), 2, "two copies in the stores")
+	assert_eq(c.salvage, 1, "paid for")
+	assert_false(c.build(basic), "no salvage, no build")
+	var other := ""
+	for cid in c.db.components.keys():
+		if c.db.component_tier(str(cid)) == 2 and c.db.component_dealt(str(cid)):
+			other = str(cid)
+			break
+	c.salvage = 1000
+	assert_false(c.build(other), "no blueprint, no build")
+	assert_eq(c.build_price(other), int(Campaign.BUILD_PRICE[1]), "a tier two at its tier's price")
+	for cid in c.db.components.keys():
+		if c.db.is_fixed(str(cid)):
+			assert_eq(c.build_price(str(cid)), 0, "an Integrated piece is never built")
+			break
+
+
+func test_modules_fit_from_the_stores_into_a_machines_slots() -> void:
+	var c := _run()
+	var m: Campaign.Machine = c.roster[0]
+	var slots := c.module_slots(m)
+	assert_true(slots >= 1, "a machine has module slots")
+	var mods: Array = []
+	for mid in c.db.modules.keys():
+		if c.db.module_dealt(str(mid)):
+			mods.append(str(mid))
+	assert_false(c.fit_module(m.uid, 0, mods[0]), "none in the stores")
+	c.modules[mods[0]] = 1
+	c.modules[mods[1]] = 1
+	assert_true(c.fit_module(m.uid, 0, mods[0]), "fitted")
+	assert_eq(m.modules, [mods[0]], "in its slot")
+	assert_false(c.modules.has(mods[0]), "out of the stores")
+	assert_true(c.fit_module(m.uid, 0, mods[1]), "swapped")
+	assert_eq(m.modules, [mods[1]], "the new one in")
+	assert_eq(int(c.modules.get(mods[0], 0)), 1, "the old one back in the stores")
+	assert_false(c.fit_module(m.uid, slots, mods[0]), "no slot past its chassis's")
+	var b := c.start_battle(str(c.fronts()[0]), [m.uid])
+	assert_eq(b.mechs()[0].modules, [mods[1]], "the battle's machine carries it")
+	assert_false(c.fit_module(m.uid, 0, ""), "never mid-battle")
+
+
+## The commander's powers are chosen in the hangar (the bible's section 8), two a squad.
+func test_the_hangar_sets_the_commanders_powers() -> void:
+	var c := _run()
+	var all := Commander.ids(c.db)
+	assert_true(c.powers.is_empty(), "a bare run brings none")
+	assert_true(c.set_power(1, str(all[3])), "a power set in the second slot")
+	assert_eq(c.powers.size(), Commander.slots(c.db), "every slot filled")
+	assert_eq(str(c.powers[1]), str(all[3]), "where it was put")
+	var other := str(c.powers[0])
+	assert_true(c.set_power(1, other), "the power the other slot holds")
+	assert_eq(str(c.powers[1]), other, "moves here")
+	assert_eq(str(c.powers[0]), str(all[3]), "and the two trade places")
+	assert_false(c.set_power(Commander.slots(c.db), str(all[0])), "no slot past the squad's")
+	assert_false(c.set_power(0, "no_such_power"), "nor a power the game lacks")
+	var b := _battle(c)
+	assert_eq(b.powers, c.powers, "the battle brings them")
+	assert_false(c.set_power(0, str(all[0])), "never mid-battle")
+
+
 func test_each_battle_draws_a_boss_its_domain_has_not_ended_on_this_run() -> void:
 	var c := _run(9)
 	var front := str(c.fronts()[0])
@@ -792,15 +945,18 @@ func test_the_run_saves_and_resumes_between_battles_and_mid_battle() -> void:
 	_end(b, Battle.Outcome.VICTORY)
 	c.finish_battle()
 	c.roster[0].shop = 1
-	assert_false(c.machine_offer.is_empty(), "the first battle's machines wait on a choice")
+	assert_false(_offer(c).is_empty(), "the first battle's machines wait on a choice")
 	assert_true(SaveGame.save_campaign(c, TMP), "saved between battles")
 	var c2 := SaveGame.load_campaign(TMP)
 	assert_true(c2 != null, "loaded")
 	assert_eq(JSON.stringify(SaveGame.campaign_to_dict(c2)), JSON.stringify(SaveGame.campaign_to_dict(c)), "the same run")
-	assert_eq(c2.machine_offer, c.machine_offer, "the waiting machines ride in the save")
+	assert_eq(c2.rewards, c.rewards, "the waiting choices ride in the save")
 	# Both go on alike: the random stream came back too.
-	assert_eq(c2.take_machine(0).chassis, c.take_machine(0).chassis, "the same machine taken")
-	assert_true(c.pass_turn(), "the turn passes once it is")
+	_take_all(c)
+	_take_all(c2)
+	assert_eq(c2.held_chassis(), c.held_chassis(), "the same machine taken")
+	assert_eq(c2.blueprints, c.blueprints, "and the same blueprint")
+	assert_true(c.pass_turn(), "the turn passes once they are")
 	c2.pass_turn()
 	assert_eq(JSON.stringify(SaveGame.campaign_to_dict(c2)), JSON.stringify(SaveGame.campaign_to_dict(c)), "and plays on the same")
 	# Mid-battle, with a wreck on the battle's books.
@@ -1190,7 +1346,7 @@ func test_a_third_boss_beaten_turns_every_open_rift_its_domain_leads_final() -> 
 	assert_eq(b2.boss.lineup, [str(c.party[fid])], "the battle there is its final: the dealt hero commands it")
 	var turned := false
 	for i in range(80):
-		var rift := c._roll_rift()
+		var rift := c._roll_rift("")
 		if str(rift["faction"]) == fid:
 			turned = true
 			assert_true(bool(rift["final"]), "a rift it leads after is dealt final")
@@ -1242,7 +1398,7 @@ func test_a_won_final_closes_its_domains_other_rifts() -> void:
 	assert_false(c.fronts().has(fallen), "and is no front")
 	c.convergence = Campaign.TIER_EVERY * Campaign.GUEST_TIER
 	for i in range(60):
-		var rift := c._roll_rift()
+		var rift := c._roll_rift("")
 		assert_true(str(rift["faction"]) != fid and str(rift["guest"]) != fid, "a beaten domain leads and guests no new rift")
 
 
