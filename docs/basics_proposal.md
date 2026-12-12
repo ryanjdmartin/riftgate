@@ -73,8 +73,8 @@ two each.
    | Badger | set-up gun, Enfilade Beam, Lure piece | an Ore a Sprite damaged; armour under a Lure |
    | Baboon | Laser Carbine, Enfilade Beam, Airburst Shell, Halo Projector | support from the back, a Barrier to give |
    | Wild Boar | Rivet Gun, Laser Carbine, set-up gun, Enfilade Beam, Lure piece | every gun Direct under Juggernaut, the Lure's Armoured holding it |
-   | Echidna | Twin Autoguns, set-up gun, Airburst Shell, Lure piece | a Sonic Needle a hit, wide and deep; a front Lure beside its Tether |
-   | White Rhino | Rivet Gun, Ankle Mortar, Lure piece | a weapon to set its Drone at either rank |
+   | Echidna | Twin Autoguns, set-up gun, Airburst, Halo Projector | a Sonic Needle a hit, wide and deep; no Lure piece (his, 12 December: "the echidna and rhino do not want the lures based on their kit and roles") |
+   | White Rhino | Rivet Gun, Ankle Mortar, Halo Projector | a weapon to set its Drone at either rank; no Lure piece, as the Echidna |
    | Prairie Dog | Twin Autoguns, set-up gun, Halo Projector | Brittle a blow, after its Flakshot |
    | Macaque | Laser Carbine, Enfilade Beam, Twin Autoguns, Rivet Gun | four weapons, each turning its offhand |
    | Cassowary | Rivet Gun, Twin Autoguns, Ankle Mortar, Halo Projector, Laser Carbine | the Carbine last, where the doubled hit lands |
