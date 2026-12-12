@@ -727,7 +727,7 @@
    "design": {
     "fantasy": "Ryan's tank that fights (14 October: a unit that \"still wants to get hit, but actually has to worry slightly about its own hull\"; 15 October: \"We just need to make the tank not only use tank abilities\"): an armoured car on six boxed wheels, his pick of 15 November (\"I like the armoured car\"), turning on the spot as the tracked machines do, nicknamed for how it acts and not drawn as the animal (\"remember the machines were nicknamed after animals they resemble or act like\"). Its spines are the Sonic Needles it leaves in whatever it strikes and whatever strikes it, his of 15 October (\"Sonic Needle (sonic the hedgehog reference)\"), the Knuckles in it the soft reference of his second round. The designation is a session's draft: a seismic survey car drives acoustic spikes into the rock on a line and listens to them, which is the Tether's.",
     "niche": "tank that punishes (Ryan, 20 November): every foe it strikes and every foe that strikes it takes a Sonic Needle; the needles conduct Chain, and every third in a foe fires Chain 2 through every conductor, that foe included; its Tether lures and saps, so the lured foe's blow is the second needle.",
-    "notes": "His kit of 20 November, built at tier one, where it takes the Mole's place (\"Now leaning T1 with this kit, would bump out the Mole who is admittedly pretty complex and niche\"). Its numbers are his shape and the session's placeholders: armour 0 his, shield 10 above the tier-one mean of 8 and hull 24 the medium's (\"Shield above average, hull average (as you see fit)\"), move 4, fast for a Minerva (his \"relatively fast for a Minerva\" of 15 October). Its stock is basics since 23 November, as every tier-one die's is (Ryan: \"Quite a few T1 chassis are still stocking tier 1 pieces instead of just basic pieces. Things like the Echidna coming stock with the Arc Fault Cannon and Howitzer is clearly a high performing build\"): the Rivet Gun, the Ankle Mortar where the Howitzer stood, the Twin Autoguns where the Arc Fault Cannon stood, and the Shoring Jack. Its look is look A with five spines a bank, his pick of 24 November (\"Go with five a bank, build the model\"), its model built that day (the bible's Echidna row; the look rounds and their brief in git)."
+    "notes": "His kit of 20 November, built at tier one, where it takes the Mole's place (\"Now leaning T1 with this kit, would bump out the Mole who is admittedly pretty complex and niche\"). Its numbers are his shape and the session's placeholders: armour 0 his, shield 10 above the tier-one mean of 8 and hull 24 the medium's (\"Shield above average, hull average (as you see fit)\"), move 4, fast for a Minerva (his \"relatively fast for a Minerva\" of 15 October). Its stock is basics since 23 November, as every tier-one die's is (Ryan: \"Quite a few T1 chassis are still stocking tier 1 pieces instead of just basic pieces. Things like the Echidna coming stock with the Arc Fault Cannon and Howitzer is clearly a high performing build\"): the Rivet Gun, the Ankle Mortar where the Howitzer stood, the Twin Autoguns where the Arc Fault Cannon stood, and the Shoring Jack. Its look is look A with five spines a bank, his pick of 24 November (\"Go with five a bank, build the model\"), its model built that day (the bible's Echidna row; the look rounds and their brief in git). A use lays one needle in each Sprite it hits, however many its strikes, since 12 December (Ryan: \"The echidna probably needs to be changed to just resolve apply 1 to targets hit, not 1 per hit\"), said as the basics gained guns of two and three strikes; a foe's blows on it lay one each as before, the half he keeps (\"I don't want to give up on the take-a-hit part of the passive since that gives two directions to build\")."
    },
    "codex": "",
    "hull": 24,
@@ -753,13 +753,14 @@
    "passive": {
     "id": "sonic_needles",
     "name": "Sonic Needles",
-    "description": "Weapons and Debuffs Gain:\n  Resolve: Each Sprite hit gains 1 Sonic Needle per hit.\nWhen Hit: The attacker gains 1 Sonic Needle.",
+    "description": "Weapons and Debuffs Gain:\n  Resolve: Each Sprite hit gains 1 Sonic Needle.\nWhen Hit: The attacker gains 1 Sonic Needle.",
     "effects": [
      {
       "trigger": "on_attack",
       "effect": "lay_status",
       "value": "sonic_needle",
-      "stacks": 1
+      "stacks": 1,
+      "once": "spend"
      },
      {
       "trigger": "on_struck",

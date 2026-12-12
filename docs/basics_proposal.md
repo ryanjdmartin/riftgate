@@ -1,6 +1,6 @@
 # The basics, reshaped
 
-Ryan's, 9 to 11 December, in chat: the six basics do not cover the game's shapes ("AoE is a
+Ryan's, 9 to 12 December, in chat: the six basics do not cover the game's shapes ("AoE is a
 primary part of our game and it isn't represented as a core piece"), and four reach the front
 alone where two reach the back. Nothing here is content yet: the names and makers are his, and
 every tier-one stock die is dealt again from this list (its table goes to him in chat first).
@@ -19,6 +19,7 @@ The kit row of the bible and the basics' paragraph of `docs/rules.md` change whe
 | Enfilade Beam | Direct | 2, Penetrate 2 | 4 | a tier-one find until now (4 for 5, Penetrate 3); "Enfilade at 4" |
 | Halo Projector | itself or an ally | Barrier, cooldown 1 | 0 | as built |
 | Tomography Laser, the Lure piece, in the Shoring Jack's place | Direct, one Sprite | Lure, 1 Armoured on its machine | 1 | new; no cooldown ("Yup lock it") |
+| The laser artillery, Aphelion's, its name open | Indirect | 1 three times | 5 | new, the tenth (12 December: "I think it's worth it, let's build it. Maybe a kind of laser artillery for Aphelion?") |
 
 His lines that set it: "I still want to keep true riders to T1 pieces. So ablate, shock,
 empowered, etc.", so Spread, Penetrate and a split are shapes a basic may hold and a rider is a
@@ -44,6 +45,14 @@ seldom at 4 heat and never at 3 (his: "that chip damage is very efficient agains
 At a maximum of 12 a point of heat is no constant price: 3 holds four shots, 4 three, 5 and 6
 two each.
 
+The three strikes of 1 from Indirect read as the Ankle Mortar wherever nothing is plated, its
+strikes all going into the one body it is aimed at, and as nothing behind a point of plate (a
+squad of it never finishes a plated formation). So its worth is all in what counts hits, a
+Brittle, an add a hit, a passive that reads each one, and the model holds none of those: it is a
+piece for the machines that count, and a weaker Mortar on the rest. A Direct 5 for 7 heat reads
+best of the plain guns against plate and behind the Carbine everywhere else; an Indirect 4 for 6
+reads as the Carbine, the model having no back rank worth reaching.
+
 ## Set aside, each with what it failed
 
 - A plain 2 for 3 heat: the vanilla's equal against a standard 4, so it crowds the Rivet Gun.
@@ -58,12 +67,23 @@ two each.
 1. The makers, settled (his, 11 December: "We don't want 70% of the basics to be W&A"; "Give
    W&S the scattergun and kestrel the airburst shell ... Otherwise the makers are fine"): W&S
    the Ankle Mortar, the Twin Autoguns and the set-up gun; Minerva the Rivet Gun and the Lure
-   piece; Kestrel the Laser Carbine and the Airburst; Aphelion the Halo Projector and the
-   Enfilade Beam.
+   piece; Kestrel the Laser Carbine and the Airburst; Aphelion the Halo Projector, the
+   Enfilade Beam and the laser artillery. So three, three, two and two, and his question of 12
+   December is open: "is there any way to bring it up to 3 per maker? Or back down to 2?"
+   Up to twelve, the two that cost nothing new are plain tier-one finds today, a rung of the
+   ladder each and no shape: Kestrel's Transonic Rifle (Direct 5 for 7 heat) and Minerva's
+   Shotfire Rack (Indirect 4, 6 heat on the ladder where it is a find at 5). Down to eight, two
+   of the ten go, and every pair is a shape he added or the plain Indirect. Ward and Cleanse
+   are the other pair that would make twelve, and his own line above keeps them finds. Claude's
+   lean, his to turn: ten as it stands, the kit row's test being that plain entries differing
+   only by number are no decision.
 2. The names, settled (his, 12 December: "Tomography Laser, Airburst Rocket, Scattershot
    Coilgun"): the Lure piece, Minerva's; the Airburst, Kestrel's, a rocket and no shell; the
    set-up gun, W&S's. The Enfilade Beam keeps its name. Below, the table's set-up gun, Airburst
    and Lure piece are these three.
+   The laser artillery's name is open; Claude's candidates, in Aphelion's register: Syzygy
+   Battery (three bodies in a line), Zenith Triplet (a triplet is a lens of three elements),
+   Pulsar Mortar.
 3. The stock dice of tier one, dealt whole from this list and never adapted from what stood
    (his: "that was always just kind of thrown together without much thought"). Claude's draft,
    in chat on 11 December, for his turn:
@@ -73,19 +93,26 @@ two each.
    | Badger | set-up gun, Enfilade Beam, Lure piece | an Ore a Sprite damaged; armour under a Lure |
    | Baboon | Laser Carbine, Enfilade Beam, Airburst Shell, Halo Projector | support from the back, a Barrier to give |
    | Wild Boar | Rivet Gun, Laser Carbine, set-up gun, Enfilade Beam, Lure piece | every gun Direct under Juggernaut, the Lure's Armoured holding it |
-   | Echidna | Twin Autoguns, set-up gun, Airburst, Halo Projector | a Sonic Needle a hit, wide and deep; no Lure piece (his, 12 December: "the echidna and rhino do not want the lures based on their kit and roles") |
+   | Echidna | Rivet Gun, set-up gun, Airburst, Halo Projector | a Sonic Needle in each Sprite a use hits, one a use since 12 December, so its guns are wide and a split adds nothing; a blow its Barrier takes whole still lays its needle; no Lure piece (his, 12 December: "the echidna and rhino do not want the lures based on their kit and roles") |
    | White Rhino | Rivet Gun, Ankle Mortar, Halo Projector | a weapon to set its Drone at either rank; no Lure piece, as the Echidna |
-   | Prairie Dog | Twin Autoguns, set-up gun, Halo Projector | Brittle a blow, after its Flakshot |
+   | Prairie Dog | laser artillery, set-up gun, Halo Projector | Brittle a blow, after its Flakshot: three strikes or three Sprites |
    | Macaque | Laser Carbine, Enfilade Beam, Twin Autoguns, Rivet Gun | four weapons, each turning its offhand |
-   | Cassowary | Rivet Gun, Twin Autoguns, Ankle Mortar, Halo Projector, Laser Carbine | the Carbine last, where the doubled hit lands |
-   | Funnel-web, tier one since 11 December in the Cottonmouth's place | set-up gun, Twin Autoguns, Airburst, Enfilade Beam | a Vitriol a hit on each Sprite looking away |
+   | Cassowary | Rivet Gun, Twin Autoguns, laser artillery, Halo Projector, Laser Carbine | a Sustained Recoil a hit, so two and three strikes charge it and the Carbine is the hit worth doubling; its cylinder opens on a random entry, so no order lines that up by itself |
+   | Funnel-web, tier one since 11 December in the Cottonmouth's place | set-up gun, Twin Autoguns, laser artillery, Airburst | a Vitriol a hit on each Sprite looking away: two wide, two deep, two Direct and two Indirect |
    | Skua | Twin Autoguns, Enfilade Beam, Rivet Gun | a weapon a round, cool enough to keep its shield up |
    | Storm Petrel | Laser Carbine, Airburst Shell, Enfilade Beam, Rivet Gun | hot guns as fuel, 5, 5, 4 and 4 |
    | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Shell. Bravo: Lure piece twice, Halo Projector twice | offence against defence, two Direct and two Indirect |
 
+   The laser artillery is on the three dice that count hits (12 December, Claude's placing: the
+   Prairie Dog, the Cassowary, the Funnel-web) and the Echidna's row follows its needle; every
+   other row is the 11 December draft, and Claude told him which were thinly reasoned (the
+   Baboon, the Macaque, the Skua, the Storm Petrel, and the Rivet Guns that fill). With it the
+   Twin Autoguns are on five dice where they were on seven.
+
 4. The finds the list overlaps, for the tier-one bench (`docs/briefs/foes_line.md`, section 6):
    the Howitzer beside the Airburst, the Slugthrower's bench trade now the Autoguns', the
-   Proximity Klaxon beside the Lure piece, the Decoherence Veil and the Blast Door as they were.
+   Proximity Klaxon beside the Lure piece, the Flechette Pod beside the laser artillery, the
+   Decoherence Veil and the Blast Door as they were.
 5. The Cottonmouth's stock at tier two, which may hold the keyword shells its drum is for.
 6. A read over content before any number is trusted: the list laid over tier one's second
    battle (`sim/refit.gd`'s spec), then his play.

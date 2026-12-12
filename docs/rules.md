@@ -1359,10 +1359,10 @@ On a foe:
   weapon over every foe strikes, which the game targets rather than the player. A blow that
   only reaches it (an area's, a spill, a Mine's blast) neither doubles nor spends it, nor does Chain's ping, and equipment leaves it standing; it never stacks.
   It conducts Chain.
-- **Sonic Needle** (debuff, the Echidna's): a stack for every strike of the Echidna's weapons and
-  equipment that reaches the foe, an area's neighbours included and Chain's ping never, and a
-  stack for every blow the foe lands on the Echidna, whatever the blow dealt; a blow that wrecks
-  it lays none. It conducts Chain. The stacks land one at a time, and the one that brings the foe
+- **Sonic Needle** (debuff, the Echidna's): a stack for each use of the Echidna's weapons and
+  equipment that reaches the foe, one however many strikes the use has, an area's neighbours
+  included and Chain's ping never, and a stack for every blow the foe lands on the Echidna,
+  whatever the blow dealt; a blow that wrecks it lays none. It conducts Chain. The stacks land one at a time, and the one that brings the foe
   to 3 fires the bolt before the next lands: the Echidna fires Chain 2, aimed at nothing, so every
   foe on the field that conducts loses 2 HP, that foe included while it stands, as Chain's ping
   does (no rider and no needle, Shocked neither doubled nor spent, no armour, Brittle or Barrier
