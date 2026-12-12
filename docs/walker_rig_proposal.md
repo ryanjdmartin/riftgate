@@ -362,8 +362,14 @@ A move slows through a corner sharper than a sixth of a turn, for every machine 
 turn to make the sharp corner looks super awkward regardless of machine - walkers do a little spin, jets
 and hovercraft do super weird slides, and the cars straight up slide sideways. I think we might need to
 think about slowing in corners"; `MovePath.smooth`, `CORNER_FULL`): to the pace that turns it no faster
-than a sixth does at full speed, which through a third of a turn is a fifth of its speed at the corner's
-tightest, 1.9 radians a second where it was 4.3. The bear's outer soles still cross there, by 12 units:
+than a sixth does at full speed, 1.9 radians a second where it was 4.3. A third of a turn is rounded
+out (12 December, of Version 439: "everyone right now is slowing into the sharp corner, and then turning
+really fast through it. The Clydesdale look ridiculous with it"): drawn as a shallow corner is, its bend
+bunched at the corner, five times as tight, and a machine crawled there at a fifth of its speed while it
+spun. Its curve's inner control points are held back from the corner (`CORNER_IN_SHARP`, 0.3 and 0.55 of
+the way where a shallow corner's are 0.4 and 0.8, Claude's numbers), so it holds 45 per cent of its speed
+through an arc that passes 0.2 of a hex inside the corner hex's centre (0.14 before), its turn easing in
+over a third of a second as a shallow corner's does. The bear's outer soles still cross there, by 12 units:
 a stride counts ground, whatever the pace. A nose that leads its path (`oversteer`) leads it less the
 slower it goes, by the root of its share of full speed (10 December: "we need to reel in the nose-in for
 the flyers and hovers a bit"): it held its whole lead through a corner taken at a fifth of its speed.
@@ -374,16 +380,39 @@ issue"). An outer foot goes about a third further through a full-speed corner th
 foot standing as its machine gathers speed further than its landing counted, so its leg ran out (a hip or
 a knee at its limit, the foot short of where it stood) a tenth to a third of a cycle before its gait
 lifted it: it took the forced step, landed and lifted again at once, which is the skip. With its gait's
-lift no more than `PLAN_EARLY` of a cycle off (0.35, Claude's number, the furthest the Route's corners
-asked for), it lifts into that swing there and then, the one swing so much the longer and as high as its
-gait's own; further off than that it steps as before. On the Route the forced steps in its corners fall
+lift no more than `PLAN_EARLY` of a cycle off (0.45, Claude's number, the furthest the Route's corners
+asked for), it lifts into that swing there and then, the one swing so much the longer, rising as its
+gait lifts it and held at its height until its gait is past that; further off than that it steps as
+before. Such a foot lifts once its leg leaves it `PLAN_EARLY_MISS` of the machine's size short (0.002,
+Claude's; `PLANT_MISS`, 0.01, for any other), since at the whole of that the bear's outer hind foot slid
+five frames before it lifted and three more along the floor in a swing stretched to the longer time (of
+Version 437: "Bear has the slightest amount of slide in its outer rear leg on normal turns"). It lands
+short of the fore foot's heel there (section 5a's clearance), so it stands a quarter of a cycle of the
+corner, not a half. On the Route the forced steps in its corners fall
 from 7 to 1 for the Baboon and from 4 to none for the bear, with the cadence as it was. The Nemesis plans
 its footfalls too (`move.plan`): unplanned, its stride kept a slow corner's turn out of its rate, so
 through the sharp corner it crawled at the fifth of its pace the move slows to, one foot hanging while
 the other stood its ankle from 6 degrees to its limit at 55 and was stepped out from under it, both feet
 off the floor. Planned, its stride goes at the turn's rate there as the Baboon's does, and the foot lands
 turned 41 degrees against the corner and lifts at 54 the other way, a turn of 95 degrees stood through in
-one slow step. Still open: that one step where two would look surer (a floor under a slow corner's
+one slow step. The Ammit plans its footfalls too (of Version 437: "Ammit needs the same treatment
+though"): on the Route its forced steps in corners fall from 22 to none and its feet's slip there from
+8.5 units to 1.5. Its feet step twice a cycle and its hands three times, and a planned landing counted all
+a foot's time on the floor as one stance, two and three times too long ("The Ammit straight up looks
+really bad in all respects ... I'm assuming it's because of the desynced gait not actually working with
+the baboon's code"): a stance is now a foot's time down over the times it lifts (`_stance_share`), and
+the early lift's and the late excuse's windows are shares of its own step's cycle. A planned landing is
+eased over `PLAN_LAND_EASE` and keeps its own side of a foot standing in its way by the two feet's order
+along the body, never by where that foot stands ("The baboon is kicking it's foot out in the first sharp
+corner"): a hand landed in the way of a hind foot aloft and threw its landing 28 units back in a frame,
+then 40 the other way as it came down. So does the Clydesdale ("Then yes we can go to the other walkers"): forced steps in
+its corners from 20 to none and turning on the spot from 14 to 1. Under way a landing is planned in its
+gait's own stride alone: planned over the stride that sets the Clydesdale off and changes its gait,
+which is worked out foot by foot already, it flicked a hind leg 70 degrees in a frame. Measured and left:
+the Cassowary (planned, its 6 forced steps in corners go and its slip there rises from 1.5 units to 2.6;
+it runs, and "Cassowary looks good still"), and the spiders, which planning does not help as built (the
+Funnel-web's forced steps in corners 18 to 19, the Whip Scorpion's 26 to 44, its lifts doubled): a planned
+landing counts an upright leg's reach (`_leg_reach`), and a splayed leg needs its own. Still open: that one step where two would look surer (a floor under a slow corner's
 cadence, which the standing ruling on cadence in a turn leaves his call), and a foot's early swing
 passing lower over the hand ahead of it than its step did in the Baboon's second sharp corner.
 

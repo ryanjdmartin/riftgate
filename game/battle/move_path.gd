@@ -29,6 +29,8 @@ const ARC_STEPS := 24        # samples per corner arc
 const ACCEL_DEFAULT := 0.6   # seconds from rest to full speed
 const FINE := 24             # samples a straight span is cut into, so the speed profile is smooth within a hex
 const CORNER_FULL := PI / 3.0   # the sharpest corner taken at full speed: a sixth of a turn, a hex route's shallowest
+const CORNER_IN := Vector2(0.4, 0.8)         # how far toward the corner its curve's two inner control points lie on each leg, from where the arc starts: up to CORNER_FULL,
+const CORNER_IN_SHARP := Vector2(0.3, 0.55)  # and at twice it, a third of a turn, where they round the corner out (held back further its turn snapped on: at 0.1 and 0.5 in a fiftieth of a second)
 
 var points: PackedVector2Array = PackedVector2Array()   # the curve, sampled
 var arc: PackedFloat32Array = PackedFloat32Array()      # distance along the curve at each sample
@@ -83,11 +85,18 @@ static func smooth(centres: Array) -> Array:
 	return [pts, turns, pace]
 
 
-## The six control points of the corner at `p` on the way from `a` to `b`.
+## The six control points of the corner at `p` on the way from `a` to `b`. A corner sharper than
+## CORNER_FULL is rounded out, its inner points held back from the corner (Ryan, 12 December: "everyone
+## right now is slowing into the sharp corner, and then turning really fast through it"): drawn in as far
+## as a shallow one's, a third of a turn bunched its bend at the corner, five times as tight there, so a
+## machine crawled at a fifth of its speed while it spun; rounded, it holds 45 per cent of it, its turn
+## easing in over a third of a second as a shallow corner's does.
 static func _corner(a: Vector2, p: Vector2, b: Vector2) -> Array:
 	var p1 := p + (a - p) * CUT
 	var p2 := p + (b - p) * CUT
-	return [p1, p1.lerp(p, 0.4), p1.lerp(p, 0.8), p2.lerp(p, 0.8), p2.lerp(p, 0.4), p2]
+	var sharp := clampf((absf((p - a).angle_to(b - p)) - CORNER_FULL) / CORNER_FULL, 0.0, 1.0)
+	var inner := CORNER_IN.lerp(CORNER_IN_SHARP, sharp)
+	return [p1, p1.lerp(p, inner.x), p1.lerp(p, inner.y), p2.lerp(p, inner.y), p2.lerp(p, inner.x), p2]
 
 
 ## A corner's samples, each [point, how sharply the curve bends there: radians a pixel, across its two neighbours].

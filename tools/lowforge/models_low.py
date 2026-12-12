@@ -876,7 +876,7 @@ def clydesdale(b):
                        {"limbs": gallop, "duty": 0.34, "stride": stride, "tracks": tracks, "body": body}, steps=1)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear", start=("trot", 0.5, 0.95, hand))
     b.gait_option("trot", stride=tstride, tracks=ttracks, body=tbody, ease="linear")
-    b.move(accel=1.4, heft=0.24)
+    b.move(accel=1.4, heft=0.24, plan=True)   # its footfalls planned, as the Polar Bear's (Ryan, 11 December: "Then yes we can go to the other walkers")
     # The changeover (the form changed_over, held while the second battery is up): the first
     # battery pivots upright and sinks as the second's trapdoors drop open, the second rises as the
     # first is down, the first's trapdoors swing up shut and the second pivots down to rest;
@@ -7701,7 +7701,7 @@ def ammit(b):
     b.fires = {"soulcutter_talons": [("threat", 1.1, 2.6, 1.55), ("rear", 1.75, 3.3, W1)],
                "quintessence_tap": ("threat", 0.4, 1.5)}
     _flare_scale(b, "tail_slot", VENT_FLARE)   # its rear vent's flares kept gold on its sickly amber (Ryan, 3 November, the second notes)
-    b.move(accel=1.0, heft=0.2)
+    b.move(accel=1.0, heft=0.2, plan=True)   # its footfalls planned, as the Nemesis's (Ryan, 11 December: "Ammit needs the same treatment though")
     # Its death: it curls up where it stands (Ryan, 17 November, the eighth notes, of a slow surrender
     # that laid its arms out on the floor and lay down: "The ammit does a weird kind of hop. I more
     # envisioned it curling forward, folding all its arms in, assuming a kind of fetal position but still
