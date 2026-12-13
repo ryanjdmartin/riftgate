@@ -696,8 +696,11 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   foe's move (Lure, Disrupt) and for the move's own words (Every Frame, Every Sprite,
   Countdown, Self-Destruct); heat's orange for Overheated, the shield's blue for a price in
   shield, the hull's colour for a price in hull, and ink for a shape, a reach, a rule or a
-  keyword that lays nothing (Chain, Purge, Cleanse); never the HUD colour. On the die, a chip its
-  piece does not print wears the colour of what put it there instead (The die's face, above).
+  keyword that lays nothing (Chain, Purge, Cleanse); never the HUD colour, which marks game
+  state, no role's: the free-reroll and Rebooting chips, a die's lock mark, the aim's crosshair
+  and tether and the gate's bar on the battle's top bar wear it, the word Rebooting in text the
+  ink. On the die, a chip its piece does not print wears the colour of what put it there
+  instead (The die's face, above).
   A piece that changes its machine's form wears that form's chip: on the Polar Bear, a buff it
   may spend on itself the seal's while its shell is open, and a weapon the opening's while it is
   sealed; the sealed machine wears a shell round it, a burst as it seals or opens.
