@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1864 tests, 439,677 checks, green on 4.8-beta4 (12 December, the campaign's three places,
-  the Convergence's band and the screens over them, with main's foes' plates merged in). Read the
+- Tests: 1869 tests, 439,912 checks, green on 4.8-beta4 (13 December, the staging ground's
+  settings, the sculpted crew and the table seen close). Read the
   checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
@@ -129,25 +129,30 @@ play line in the to-do's Ryan list.
   the seven hexes beside it until the Rupture bursts it. Six map shapes by the seed. The rules' The
   battlefield (Laying a move and The button among it); the bible's section 4.
 - **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
-  battles (`game/campaign/`, the harness's Campaign), since 12 December in three places built in
-  code, on Ryan's direction of that day (the bible's section 1, the places row): the staging
-  ground behind the menu, the run's own Frames walked about a yard by helmeted techs; the
-  briefing room, mission select on a projection table with the five cities on it, a plate a
-  city and the chosen front's sheet under it; and the bay, the hangar as a mechlab, one Frame
-  on the pad built again as each piece is fitted. The draft and a win's choices are taken in
-  the bay, a battle's report and the run's end stand over the yard, the battle screen is hosted
-  over them and the run saves after every change. The Convergence is the player's clock,
-  counting down to the finale on a band over the menu and mission select that opens its own
-  sheet, and no shown word says "turn" (the bible's section 3, the clock row). A rift deals its
-  battle's seed, its boss and its maker's offer as it opens, so a front's sheet names the
-  ground, the boss, the domain's road to its final and what a win brings; every win brings the
-  boss's token (blueprints of the rift's tier or under) and the maker's offer; a blueprint
-  builds for salvage, modules fit, and the commander's two powers are chosen in the hangar from
-  every power the engine runs. Each place is a first cut to be judged running
-  (`RIFTGATE_YARD_DEBUG=1`, `RIFTGATE_TABLE_DEBUG=1`), and the screens' words are drafts. Not
-  built: procurement, a domain's theme for its token and the powers' unlocks (the bible's
-  section 12 holds those two questions, and a third the front model raised: whether which
-  domain to chase is the player's call). The
+  battles (`game/campaign/`, the harness's Campaign), in three places built in code on Ryan's
+  direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly
+  what I envisioned. The UI flow needs work but the direction is solid"; the bible's section 1,
+  the places row): the staging ground behind the menu, the run's own Frames walked about by
+  helmeted techs in one of three settings (the capital's yard, a rail head, a camp by a front)
+  at dawn, by day, at dusk or at night, quiet, steady or busy, another setting and hour at each
+  step of the Convergence, with a Frame in the shop coned off under a torch; the briefing room,
+  mission select on a projection table seen close with the five cities on it, officers moving
+  about it, a plate a city and the chosen front's sheet under it; and the bay, the hangar as a
+  mechlab, one Frame on the pad built again as each piece is fitted. The draft and a win's
+  choices are taken in the bay, a battle's report and the run's end stand over the staging
+  ground, the battle screen is hosted over them and the run saves after every change. The
+  Convergence is the player's clock, counting down to the finale on a band over the menu and
+  mission select that opens its own sheet, and no shown word says "turn" (the bible's section 3,
+  the clock row). A rift deals its battle's seed, its boss and its maker's offer as it opens, so
+  a front's sheet names the ground, the boss, the domain's road to its final and what a win
+  brings; every win brings the boss's token (blueprints of the rift's tier or under) and the
+  maker's offer; a blueprint builds for salvage, modules fit, and the commander's two powers
+  are chosen in the hangar from every power the engine runs. Each place is a second cut to be
+  judged running (`RIFTGATE_YARD_DEBUG=1`, `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`), what
+  of the flow needs work is his to say, and the screens' words are drafts. Not built:
+  procurement, a domain's theme for its token (a content session's: the to-do) and the powers'
+  unlocks (every power open until he decides them). The bible's section 12 holds what unlocks a
+  power and whether which domain to chase is a plan or the moment's call. The
   first battle is built as he decided it (the rules' The first battle). The runner's plain player,
   fighting alone by the map's defence rule (`--muster` gathers each pack its rating's count), loses
   it in every run as tier one is sized (`docs/campaign_run.md`), so the won branch is the tests';
@@ -358,10 +363,10 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 7. **Balancing for real**, once the sizing, the stock pass and the formations are in: the
    runner's rows on the roster, prices and tier ladders, the heat report, and Ryan's play deciding
    feel.
-8. **The screens**: the campaign's stand in their places since 12 December (the staging ground,
-   the briefing room's table, the bay) and a run plays end to end; next his read of each place
-   running and of the flow in play, the rounds of tweaks that follow, then procurement after the
-   economy pass.
+8. **The screens**: the campaign's stand in their places (the staging ground's three settings,
+   the briefing room's table, the bay) and a run plays end to end, the art direction his since
+   13 December; next what of the flow needs work, in his words, and his read of the second cut
+   running, the rounds of tweaks that follow, then procurement after the economy pass.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the

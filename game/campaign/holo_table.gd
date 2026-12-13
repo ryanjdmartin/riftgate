@@ -10,8 +10,11 @@ extends SubViewport
 ## rift stands beside the city it besieges, taller a tier, a final's crowned, and its domain's
 ## ground bleeds out from it over the hexes, further as the gate falls; a fallen city lies broken
 ## under that ground and its horde marches its road on the capital; the Convergence is the dial
-## about the capital, a cell for each battle or stand-down left. CARE's officers stand at the far
-## end, lit by it.
+## about the capital, a cell for each battle or stand-down left. The eye stands close (Ryan, 13
+## December: "mission select table looks great, but zoom into it, the humans can be moving about it
+## not fully in frame"): the bed's glass fills what the band and the sheet leave of the screen, side
+## to side, and CARE's officers work round it, lit by it and cut by the frame: leaning on its far
+## rim, pointing a thing out, reading a slate, walking its aisle to another place at it.
 ##
 ## The table shows and is never asked: `sync` gives it the run's state (sites_of, dial_of) and
 ## `screen_of` says where a city stands on the glass, for the words and taps drawn over it
@@ -34,11 +37,16 @@ const VEIN_FROM := 0.28      # the land past this of the ragged edge's noise sho
 const GAUGE_CELLS := 20               # cells of a city's gate ring, and of the capital's
 const CAPITAL_CELLS := 30
 const FOV := 34.0                     # degrees across the glass's width
-const PITCH := 58.0                   # degrees the eye looks down
-const HEADROOM := 168.0               # design pixels kept over the bed's far edge: the officers stand there
-const FOOTROOM := 26.0                # and under its near edge
-const SIDE := 20.0                    # and either side of it
+const PITCH := 66.0                   # degrees the eye looks down where the window is tall enough for it,
+const PITCH_MIN := 42.0               # and the least it stoops to where a tall sheet leaves less
+const HEADROOM := 78.0                # design pixels kept over the table's far edge: whoever stands there shows to the chest
+const FOOTROOM := 14.0                # and under its near edge
+const SIDE := 4.0                     # and either side of the bed's glass: the bezel leaves the screen
 const EYE_EASE := 3.4                 # per second, the eye to a new framing
+const RIM := 0.2                      # the bezel about the bed
+const SPOT_OUT := 0.3                 # metres off the bezel a place at the table is,
+const AISLE_OUT := 0.85               # and the aisle round it
+const AMBLE := 0.95                   # metres a second, an officer going round to another place
 
 const LAND := 0
 const WATER := 1
@@ -78,6 +86,9 @@ var _pulses: Array = []               # [node, its period, its phase]: a ring sw
 var _hordes: Array = []               # [pips (Array of Node3D), from, to]
 var _bracket: Node3D = null
 var _techs: Array = []
+var _spots: Array = []                # a place at the table: [where, the yaw that faces the bed, whose it is (a Tech) or null]
+var _crew: Array = []                 # who moves about it: [tech, its place, seconds until it does something else]
+var _rng := RandomNumberGenerator.new()
 var _glows: Array = []                # [material, its energy, its period, its phase]: the room's own lights that breathe
 var _live_glows: Array = []           # and the projection's, built each sync
 
@@ -293,7 +304,7 @@ func _build_table() -> void:
 	var plate := YardKit.skin("gate_plate", Color(0.8, 0.84, 0.9), 1.2, 0.5, 0.4)
 	var dark := YardKit.skin("gate_dark", Color(0.8, 0.8, 0.86), 1.2)
 	var strip := YardKit.glow(Color("60ffb0"), 2.6)
-	var rim := 0.2
+	var rim := RIM
 	b.box(Vector3(BED.x + 0.5, TOP - 0.14, BED.y + 0.5), Vector3(0.0, (TOP - 0.14) * 0.5, 0.0), dark)
 	for side in [-1.0, 1.0]:
 		var x: float = side * (BED.x + rim) * 0.5
@@ -333,15 +344,29 @@ func _build_table() -> void:
 	_glows.append([curtain, 1.0, 5.3, 0.0])
 
 
-## The officers at the table's far end and the room's consoles.
+## Who works the room: officers at places round the table who lean on its rim, point a thing out,
+## read a slate, talk, and now and then walk the aisle round to another place; one at the far
+## console and a runner along it.
 func _build_crew() -> void:
-	var far := -BED.y * 0.5 - 0.62
-	for k in range(3):
+	_rng.seed = 97
+	var hx := BED.x * 0.5 + RIM + SPOT_OUT
+	var hz := BED.y * 0.5 + RIM + SPOT_OUT
+	for x in [-1.0, 0.0, 1.0]:
+		_spots.append([Vector3(x, 0.0, -hz), PI, null])              # along the far rim
+	for z in [-1.2, -0.1, 1.0]:
+		_spots.append([Vector3(-hx, 0.0, z), -PI * 0.5, null])       # down each side
+		_spots.append([Vector3(hx, 0.0, z), PI * 0.5, null])
+	var first := [[0, "lean"], [2, "point"], [3, "slate"], [4, "lean"], [6, "talk"]]
+	for k in range(first.size()):
+		var spot := int(first[k][0])
 		var t := Tech.make("officer", 11 + k * 5)
-		t.position = Vector3(-0.9 + k * 0.85, 0.0, far - (0.12 if k == 1 else 0.0))
+		t.position = _spots[spot][0]
 		add_child(t)
-		t.stand("talk" if k != 1 else "stand", PI + (0.5 - k * 0.45))   # turned to the table, and a little to each other
+		t.stand(str(first[k][1]), float(_spots[spot][1]))
+		t.rotation.y = float(_spots[spot][1])
+		_spots[spot][2] = t
 		_techs.append(t)
+		_crew.append([t, spot, 4.0 + k * 2.7])
 	var desk := Tech.make("officer", 41)
 	desk.position = Vector3(2.5, 0.0, -3.7)
 	add_child(desk)
@@ -354,6 +379,102 @@ func _build_crew() -> void:
 	_techs.append(runner)
 	for t in _techs:
 		(t as Tech).tick(0.5)
+
+
+## What an officer at a place does there, by what the place is: a far place looks down the bed, so
+## it may point; a side place is seen by its edge alone.
+func _job_at(spot: int) -> String:
+	var jobs := ["lean", "lean", "point", "slate", "talk"] if spot < 3 else ["lean", "slate", "stand", "lean"]
+	return jobs[_rng.randi() % jobs.size()]
+
+
+## The aisle's corners, round the table as a clock seen from above from its far left, and its length.
+func _aisle() -> Array:
+	var x := BED.x * 0.5 + RIM + AISLE_OUT
+	var z := BED.y * 0.5 + RIM + AISLE_OUT
+	return [Vector3(-x, 0.0, -z), Vector3(x, 0.0, -z), Vector3(x, 0.0, z), Vector3(-x, 0.0, z)]
+
+
+## How far round the aisle a place stands, from its far left corner.
+func _aisle_of(at: Vector3) -> float:
+	var c := _aisle()
+	var x: float = (c[1] as Vector3).x
+	var z: float = (c[2] as Vector3).z
+	if at.z <= -z + AISLE_OUT + 1e-3 and absf(at.x) < x:
+		return at.x + x                                   # the far side
+	if at.x > 0.0:
+		return 2.0 * x + (at.z + z)                       # the right
+	return 4.0 * x + 2.0 * z + (z - at.z)                 # the left, coming back up it
+
+
+## The aisle's point that far round it.
+func _aisle_at(along: float) -> Vector3:
+	var c := _aisle()
+	var x: float = (c[1] as Vector3).x
+	var z: float = (c[2] as Vector3).z
+	var sides := [2.0 * x, 2.0 * z, 2.0 * x, 2.0 * z]
+	var left := fposmod(along, 4.0 * (x + z))
+	for k in range(4):
+		if left <= float(sides[k]):
+			return (c[k] as Vector3).lerp(c[(k + 1) % 4], left / float(sides[k]))
+		left -= float(sides[k])
+	return c[0]
+
+
+## The way from one place at the table to another: out to the aisle, the shorter way round it by
+## its corners, and in.
+func _way(from: int, to: int) -> Array:
+	var c := _aisle()
+	var x: float = (c[1] as Vector3).x
+	var z: float = (c[2] as Vector3).z
+	var round := 4.0 * (x + z)
+	var a := _aisle_of(_spots[from][0])
+	var b := _aisle_of(_spots[to][0])
+	var ahead := fposmod(b - a, round)
+	var turn := 1.0 if ahead <= round * 0.5 else -1.0
+	var span := ahead if turn > 0.0 else round - ahead
+	var marks := [0.0, 2.0 * x, 2.0 * x + 2.0 * z, 4.0 * x + 2.0 * z]
+	var passed: Array = []
+	for m in marks:
+		var off := fposmod((float(m) - a) * turn, round)
+		if off > 1e-3 and off < span:
+			passed.append(off)
+	passed.sort()
+	var out: Array = [_aisle_at(a)]
+	for off in passed:
+		out.append(_aisle_at(a + float(off) * turn))
+	out.append(_aisle_at(b))
+	out.append(_spots[to][0])
+	return out
+
+
+## The officers about the table: each stays at its work a while, then takes up another or goes
+## round to a place nobody has.
+func _tick_crew(delta: float) -> void:
+	for m in _crew:
+		var t: Tech = m[0]
+		if t.moving:
+			continue
+		m[2] = float(m[2]) - delta
+		if float(m[2]) > 0.0:
+			continue
+		m[2] = _rng.randf_range(7.0, 16.0)
+		var here := int(m[1])
+		var free: Array = []
+		for k in range(_spots.size()):
+			if _spots[k][2] == null:
+				free.append(k)
+		if not free.is_empty() and _rng.randf() < 0.45:
+			var to := int(free[_rng.randi() % free.size()])
+			_spots[here][2] = null
+			_spots[to][2] = t
+			m[1] = to
+			var job := _job_at(to)
+			var yaw := float(_spots[to][1])
+			t.arrived = func() -> void: t.stand(job, yaw)
+			t.walk(_way(here, to), job, AMBLE)
+		else:
+			t.stand(_job_at(here), float(_spots[here][1]))
 
 
 # ---------------------------------------------------------------- the land
@@ -864,42 +985,55 @@ func _build_camera() -> void:
 	_camera.transform = Transform3D(Basis.looking_at(_aim - _eye, Vector3.UP), _eye)
 
 
-## Where the eye stands for the glass as it is covered now: as near as the bed's four corners fit
-## what is left of it, its far edge clear of the band by the officers' height, its middle in the
-## window's.
+## Where the eye stands for the glass as it is covered now: close enough that the bed's glass
+## reaches the screen's sides at its near end, the table's near edge on the sheet, and looking down
+## as steeply as leaves the table's far edge clear of the band; where a tall sheet leaves too little
+## for that, it stoops, and at its lowest it backs off.
 func _frame() -> void:
-	var p := deg_to_rad(PITCH)
-	var back := Vector3(0.0, sin(p), cos(p))
 	var top := _window.x + HEADROOM
 	var foot := _view.y - _window.y - FOOTROOM
-	var hx := BED.x * 0.5 + 0.2
-	var hz := BED.y * 0.5 + 0.2
-	var d := 3.6
+	var pitch := PITCH
+	var fit := _fit(pitch, foot, 0.0)
+	while _project(fit[0], fit[1], Vector3(0.0, TOP, -BED.y * 0.5 - RIM)).y < top and pitch > PITCH_MIN:
+		pitch -= 1.0
+		fit = _fit(pitch, foot, 0.0)
+	if _project(fit[0], fit[1], Vector3(0.0, TOP, -BED.y * 0.5 - RIM)).y < top:
+		fit = _fit(pitch, foot, top)
+	_eye_goal = fit[0]
+	_aim_goal = fit[1]
+	if _eye == Vector3.ZERO:
+		_eye = _eye_goal
+		_aim = _aim_goal
+
+
+## The nearest eye at `pitch` degrees down whose view holds the bed's glass side to side with the
+## table's near edge at `foot` on the glass, and, where `top` is given, its far edge under it:
+## [the eye, what it looks at].
+func _fit(pitch: float, foot: float, top: float) -> Array:
+	var p := deg_to_rad(pitch)
+	var back := Vector3(0.0, sin(p), cos(p))
+	var hx := BED.x * 0.5 + 0.035
+	var hz := BED.y * 0.5 + RIM
+	var d := 3.0
 	var aim := Vector3(0.0, TOP, 0.0)
-	while d < 16.0:
-		# Slide what it looks at along the bed until the bed's two ends sit evenly in the window.
-		var lo := -3.0
-		var hi := 3.0
-		for step in range(18):
+	while d < 18.0:
+		# Slide what it looks at along the bed until the table's near edge sits at the foot.
+		var lo := -5.0
+		var hi := 5.0
+		for step in range(20):
 			var z := (lo + hi) * 0.5
 			aim = Vector3(0.0, TOP, z)
-			var far_y := _project(aim + back * d, aim, Vector3(0.0, TOP, -hz)).y
-			var near_y := _project(aim + back * d, aim, Vector3(0.0, TOP, hz)).y
-			if (far_y - top) > (foot - near_y):
+			if _project(aim + back * d, aim, Vector3(0.0, TOP, hz)).y > foot:
 				lo = z   # too low on the glass: look nearer, and the bed climbs it
 			else:
 				hi = z
 		var eye := aim + back * d
-		var far := _project(eye, aim, Vector3(hx, TOP, -hz))
-		var near := _project(eye, aim, Vector3(hx, TOP, hz))
-		if far.y >= top and near.y <= foot and near.x <= _view.x - SIDE:
+		var wide := _project(eye, aim, Vector3(hx, TOP, BED.y * 0.5)).x <= _view.x - SIDE
+		var tall := top <= 0.0 or _project(eye, aim, Vector3(0.0, TOP, -hz)).y >= top
+		if wide and tall:
 			break
-		d += 0.1
-	_aim_goal = aim
-	_eye_goal = aim + back * d
-	if _eye == Vector3.ZERO:
-		_eye = _eye_goal
-		_aim = _aim_goal
+		d += 0.05
+	return [aim + back * d, aim]
 
 
 ## Where a point of the room lands on the glass, in design pixels, seen from `eye` looking at `to`.
@@ -940,5 +1074,6 @@ func tick(delta: float) -> void:
 			pip.scale = Vector3.ONE * clampf(minf(t, 1.0 - t) * 9.0, 0.0, 1.0)
 	if _bracket != null:
 		_bracket.rotation.y = _clock * 0.5
+	_tick_crew(delta)
 	for t in _techs:
 		(t as Tech).tick(delta)

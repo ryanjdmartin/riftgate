@@ -585,6 +585,8 @@ func test_the_places_build_and_show_the_run() -> void:
 	s._on_primary()
 	assert_true(s._yard != null, "the yard stands behind the menu")
 	assert_eq(s._yard._frames.size(), Campaign.START_MACHINES, "the run's own Frames in it")
+	var first := StagingGround.scene_of(s.run.seed_value, 0)
+	assert_eq([s._yard.setting, s._yard.hour, s._yard.bustle], [first["setting"], first["hour"], first["bustle"]], "in the scene of the run's first step")
 	assert_eq(s._bay.render_target_update_mode, SubViewport.UPDATE_DISABLED, "and the bay is no longer drawn")
 	s._show_view("map")
 	assert_true(s._map != null, "the table for mission select")
@@ -603,6 +605,9 @@ func test_the_places_build_and_show_the_run() -> void:
 	s._on_primary()
 	_take_all(s)
 	assert_eq(s._yard._frames.size(), Campaign.SQUAD, "the fourth Frame joins the yard")
+	var next := StagingGround.scene_of(s.run.seed_value, s.run.turn)
+	assert_true(s.run.turn > 0 and s._yard.setting == str(next["setting"]) and s._yard.hour == str(next["hour"]), "and the ground is another setting at another hour, the Convergence having moved on")
+	assert_ne(s._yard.setting, str(first["setting"]), "never the one before")
 	s._show_view("hangar")
 	assert_eq(s._placed, "bay", "the hangar is the bay")
 	var m: Campaign.Machine = s.run.roster[0]

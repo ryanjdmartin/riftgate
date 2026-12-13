@@ -80,8 +80,11 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `quick/quick_run_screen.gd` the quick campaign's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
   - `campaign/campaign_screen.gd` the campaign between its battles, over three places built in
-    code: the staging ground behind the menu (`staging_ground.gd`, the run's Frames walked
-    about the yard by `frame_actor.gd` and guided by `tech.gd`'s helmeted techs), mission
+    code: the staging ground behind the menu (`staging_ground.gd` conducts a scene of a
+    setting, an hour and a bustle: the setting is a `staging_set.gd`, the capital's yard in
+    `staging_yard.gd`, the rail head in `staging_rail.gd`, the camp in `staging_camp.gd`;
+    the run's Frames are walked about it by `frame_actor.gd` and guided by `tech.gd`'s
+    helmeted techs, and `yard_wheels.gd` is what drives and rolls through it), mission
     select on the briefing room's projection table (`holo_table.gd` and its light,
     `holo.gdshader`; `mission_map.gd` lays the cities' plates and reads the taps) with the
     Convergence's band over it (`convergence_band.gd`), and the bay, the hangar as a mechlab
@@ -602,7 +605,8 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_COUNT_DEBUG      every count display counting up a part a second until it falls
 #   RIFTGATE_SPIN_DEBUG       every status's spin held in turn, then let go
 #   RIFTGATE_HEAT_GLOW_DEBUG  every heat glow (the Puffin's shield-lit parts) run from no heat to past its maximum and back, every 12 s
-#   RIFTGATE_YARD_DEBUG       the campaign's staging ground with every Frame kept moving, none standing about (the campaign's menu)
+#   RIFTGATE_YARD_DEBUG       the campaign's staging ground with every Frame kept moving, none standing about, and its wheels, crane, trains and convoy never waiting (the campaign's menu)
+#   RIFTGATE_YARD_SCENE=rail,night,busy   the staging ground's scene by its parts, any of them in any order: yard, rail or camp; dawn, day, dusk or night; quiet, steady or busy (unnamed, a part is the run's step's own)
 #   RIFTGATE_TABLE_DEBUG      the campaign's projection table showing every state at once: a rift of each tier, one of them a final, a gate half down, a city fallen and its horde on the road (mission select)
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part

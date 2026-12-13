@@ -1,8 +1,8 @@
 class_name YardKit
 extends RefCounted
 
-## What the campaign's places are built from (the staging ground, the briefing room's table, the
-## maintenance bay): ground, buildings and props made by code, as the battlefield builds its city
+## What the campaign's places are built from (the staging ground's settings, the briefing room's
+## table, the maintenance bay): ground, buildings and props made by code, as the battlefield builds its city
 ## blocks, and skinned with the models' own 64 pixel tiles, so a shed stands beside a Frame in the
 ## Frame's own paint. A place is real, never the reconstruction (the bible's art direction: the
 ## battlefield is CARE's holographic reconstruction), so it is lit by a sun or its lamps and seen
@@ -129,6 +129,62 @@ static func hazard(metres: float = 1.6) -> StandardMaterial3D:
 	return _skins[key]
 
 
+## A track's bed from above: sleepers across its ballast, one every `pitch` metres along z, drawn
+## here so they lie at a sleeper's pitch along any length of line.
+static func sleepers(pitch: float = 0.7) -> StandardMaterial3D:
+	var key := "sleepers|%.2f" % pitch
+	if not _skins.has(key):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11
+		var img := Image.create(16, 16, true, Image.FORMAT_RGB8)
+		for y in range(16):
+			for x in range(16):
+				var base := Color("3a2e26") if y < 6 else Color("6a625a")
+				img.set_pixel(x, y, base.lightened(rng.randf() * 0.14) if rng.randf() < 0.5 else base.darkened(rng.randf() * 0.14))
+		img.generate_mipmaps()
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = ImageTexture.create_from_image(img)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_triplanar_sharpness = 8.0
+		m.uv1_scale = Vector3(1.0 / 3.2, 1.0, 1.0 / pitch)
+		m.roughness = 1.0
+		_skins[key] = m
+	return _skins[key]
+
+
+## Sandbags laid in courses, drawn here so a wall of them is one box: a bag 0.7 long and a course
+## a quarter of a metre high on any face, each course half a bag along from the one under it.
+static func sandbags() -> StandardMaterial3D:
+	var key := "sandbags"
+	if not _skins.has(key):
+		var img := Image.create(32, 32, true, Image.FORMAT_RGB8)
+		for y in range(32):
+			for x in range(32):
+				var along := posmod(x + (16 if y >= 16 else 0), 32)
+				var up := y % 16
+				var c := Color("8f8466")
+				if up == 0 or along == 0:
+					c = Color("4a4434")   # the seams
+				elif up < 4:
+					c = Color("a39878")   # a bag's crown
+				elif up > 12:
+					c = Color("7b7157")
+				img.set_pixel(x, y, c)
+		img.generate_mipmaps()
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = ImageTexture.create_from_image(img)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_triplanar_sharpness = 8.0
+		m.uv1_scale = Vector3(1.0 / 0.7, 1.0 / 0.5, 1.0 / 0.7)
+		m.roughness = 1.0
+		_skins[key] = m
+	return _skins[key]
+
+
 ## A city block's face at dusk: storeys of windows, some lit, the lit ones glowing. `lit` is the
 ## share of them lit and `warm` their light; one tile covers `metres` each way.
 static func facade(seed_value: int, wall: Color, lit: float = 0.3, warm: Color = Color(1.0, 0.82, 0.5), metres: float = 24.0, energy: float = 1.6) -> StandardMaterial3D:
@@ -246,6 +302,147 @@ class Batch:
 		_tools = {}
 		_order = []
 		return mi
+
+
+## What moves in a place and wears many colours: boxes, tapers and lathed skins laid into one
+## mesh of flat faces whose colours ride its vertices, so a figure's limb is one mesh however many
+## pieces it is made of. A piece is laid in the finish set as it is added (`finish`): matte cloth
+## and paint, gloss for glass and wet metal, bright for what shows in any light (a reflective
+## band, a lens, a screen). Every piece is convex, or a stack of convex bands, and is wound by its
+## own middle, so none is authored inside out.
+class Cast:
+	extends RefCounted
+
+	const MATTE := 0
+	const GLOSS := 1
+	const BRIGHT := 2
+
+	var finish := MATTE
+	var _tools: Array = [null, null, null]
+
+	func _tool() -> SurfaceTool:
+		if _tools[finish] == null:
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			_tools[finish] = st
+		return _tools[finish]
+
+	## A flat face of a convex piece whose middle is `centre`: its corners in order round it.
+	func _face(pts: Array, centre: Vector3, colour: Color) -> void:
+		var n := Vector3.ZERO
+		var mid := Vector3.ZERO
+		for i in range(pts.size()):
+			var p: Vector3 = pts[i]
+			var q: Vector3 = pts[(i + 1) % pts.size()]
+			n += Vector3((p.y - q.y) * (p.z + q.z), (p.z - q.z) * (p.x + q.x), (p.x - q.x) * (p.y + q.y))
+			mid += p
+		if n.length_squared() < 1e-16:
+			return   # a face of no area: a cone's point
+		n = n.normalized()
+		mid /= float(pts.size())
+		var order: Array = pts
+		if n.dot(mid - centre) > 0.0:   # the engine draws a face whose corners run clockwise from outside
+			order = pts.duplicate()
+			order.reverse()
+		else:
+			n = -n
+		var st := _tool()
+		for i in range(1, order.size() - 1):
+			var a: Vector3 = order[0]
+			var b: Vector3 = order[i]
+			var c: Vector3 = order[i + 1]
+			if (b - a).cross(c - a).length_squared() < 1e-16:
+				continue
+			for v in [a, b, c]:
+				st.set_color(colour)
+				st.set_normal(n)
+				st.add_vertex(v)
+
+	## A box of `size`, its middle at `at`, turned `rot`; a taper where `top` (its upper end's
+	## size across and along) is given, that end moved `shift` across and along.
+	func box(size: Vector3, at: Vector3, colour: Color, rot: Vector3 = Vector3.ZERO, top: Vector2 = Vector2(-1.0, -1.0), shift: Vector2 = Vector2.ZERO) -> void:
+		var xf := Transform3D(Basis.from_euler(rot), at)
+		var up := top if top.x >= 0.0 else Vector2(size.x, size.z)
+		var h := size.y * 0.5
+		var foot: Array = []
+		var head: Array = []
+		for c in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
+			foot.append(xf * Vector3(c.x * size.x * 0.5, -h, c.y * size.z * 0.5))
+			head.append(xf * Vector3(c.x * up.x * 0.5 + shift.x, h, c.y * up.y * 0.5 + shift.y))
+		var centre := xf * Vector3(shift.x * 0.5, 0.0, shift.y * 0.5)
+		_face(foot, centre, colour)
+		_face(head, centre, colour)
+		for i in range(4):
+			var j := (i + 1) % 4
+			_face([foot[i], foot[j], head[j], head[i]], centre, colour)
+
+	## A skin over rings stacked up its own y, `sides` flat faces round: a ring is [its height, its
+	## radius across, its radius along] and, off the axis, [.., its middle across, its middle
+	## along]. An end ring with a radius is capped, one with none is a point. `colours` is one
+	## colour, or one for each band between two rings; `square` from 0, a round section, to 1, a
+	## box's with its corners cut (a chest, a pelvis).
+	func lathe(rings: Array, sides: int, at: Vector3, colours: Variant, rot: Vector3 = Vector3.ZERO, square: float = 0.0) -> void:
+		var xf := Transform3D(Basis.from_euler(rot), at)
+		var power := lerpf(1.0, 0.5, square)
+		var rows: Array = []
+		var mids: Array = []
+		for ring in rings:
+			var r: Array = ring
+			var mid := Vector3(float(r[3]) if r.size() > 3 else 0.0, float(r[0]), float(r[4]) if r.size() > 4 else 0.0)
+			var row: Array = []
+			for i in range(sides):
+				var a := TAU * (float(i) + 0.5) / float(sides)
+				var across := signf(cos(a)) * pow(absf(cos(a)), power) * float(r[1])
+				var along := signf(sin(a)) * pow(absf(sin(a)), power) * float(r[2])
+				row.append(xf * (mid + Vector3(across, 0.0, along)))
+			rows.append(row)
+			mids.append(xf * mid)
+		var last := rows.size() - 1
+		for k in range(last):
+			var colour: Color = (colours as Array)[mini(k, (colours as Array).size() - 1)] if colours is Array else colours
+			var centre: Vector3 = ((mids[k] as Vector3) + (mids[k + 1] as Vector3)) * 0.5
+			for i in range(sides):
+				var j := (i + 1) % sides
+				_face([rows[k][i], rows[k][j], rows[k + 1][j], rows[k + 1][i]], centre, colour)
+			if k == 0:
+				_face(rows[0], centre, colour)
+			if k == last - 1:
+				_face(rows[last], centre, colour)
+
+	## A tube standing on its end: its radius at its foot and at its top, its section stretched
+	## `squash` across and along.
+	func tube(foot: float, top: float, height: float, sides: int, at: Vector3, colour: Color, rot: Vector3 = Vector3.ZERO, squash: Vector2 = Vector2.ONE) -> void:
+		lathe([[-height * 0.5, foot * squash.x, foot * squash.y], [height * 0.5, top * squash.x, top * squash.y]], sides, at, colour, rot)
+
+	## The lot as one mesh, a surface a finish used, each wearing its paint.
+	func mesh() -> ArrayMesh:
+		var out := ArrayMesh.new()
+		for f in range(_tools.size()):
+			if _tools[f] == null:
+				continue
+			(_tools[f] as SurfaceTool).commit(out)
+			out.surface_set_material(out.get_surface_count() - 1, YardKit.paint(f))
+		return out
+
+
+## The paint a Cast's finish wears: its colour its vertices' own.
+static func paint(finish: int) -> StandardMaterial3D:
+	var key := "paint|%d" % finish
+	if not _flats.has(key):
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true   # a vertex holds a colour as it is written, as a material does
+		match finish:
+			Cast.GLOSS:
+				m.roughness = 0.12
+				m.metallic = 0.55
+			Cast.BRIGHT:
+				m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				m.albedo_color = Color(1.35, 1.35, 1.35)   # past white, so the place's glow takes it a little
+			_:
+				m.roughness = 0.92
+		_flats[key] = m
+	return _flats[key]
 
 
 ## One mesh on a node of its own, for what moves or is lit by itself.

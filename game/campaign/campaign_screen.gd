@@ -4,8 +4,9 @@ extends Control
 ## The campaign between its battles (sim/campaign.gd, the bible's section 3), in the places CARE
 ## works in (Ryan, 12 December: "immersion means matching the style of the battles and skirmish,
 ## with the same fidelity and flair"). The run is read and changed through four places:
-##   the staging ground  the menu between battles, MISSION SELECT and HANGAR over the yard where
-##                       the run's own Frames are marshalled about (StagingGround)
+##   the staging ground  the menu between battles, MISSION SELECT and HANGAR over the ground where
+##                       the run's own Frames are marshalled about (StagingGround): another
+##                       setting, hour and bustle at each step of the Convergence
 ##   the briefing room   mission select: the country on the table (MissionMap, HoloTable), the
 ##                       Convergence over it (ConvergenceBand), and the sheet of the front chosen:
 ##                       its rift, its boss, its gate, what its maker puts up for a win, DEPLOY
@@ -45,6 +46,7 @@ var _scrim: TextureRect           # the place darkened behind the head, so its w
 var _yard: StagingGround = null
 var _yard_tex: TextureRect = null
 var _yard_of := ""                # the roster the yard was built for
+var _yard_scene := ""             # and the scene it is: its setting, hour and bustle
 var _map: MissionMap = null
 var _bay: MechBay = null
 var _bay_tex: TextureRect = null
@@ -108,6 +110,7 @@ func _build() -> void:
 	_map = null
 	_bay = null
 	_yard_of = ""
+	_yard_scene = ""
 	_bay_of = ""
 	_placed = ""
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -365,8 +368,9 @@ func _show_place(place: String) -> void:
 		_run_place(_map.table, null, place == "table")
 
 
-## The yard, with the roster's Frames as they stand: built once, and its Frames stood in it again
-## when one has joined or been refitted.
+## The staging ground as the run stands: its scene is the step's own (StagingGround.scene_of),
+## so it is built again when the Convergence has moved on, and the roster's Frames are stood in it
+## again when one has joined, been refitted, or gone into or come out of the shop.
 func _stand_yard() -> void:
 	var frames: Array = []
 	var key := ""
@@ -374,13 +378,20 @@ func _stand_yard() -> void:
 		if frames.size() >= StagingGround.MAX_FRAMES:
 			break
 		var u := _unit(m)
-		frames.append({"chassis": m.chassis, "plan": MechView3D.plan_for(u, _db), "paint": u.paint, "uid": m.uid})
-		key += _fit_key(m) + "|"
+		frames.append({"chassis": m.chassis, "plan": MechView3D.plan_for(u, _db), "paint": u.paint, "uid": m.uid, "shop": m.shop > 0})
+		key += "%s:%s|" % [_fit_key(m), m.shop > 0]
+	var scene := StagingGround.scene_of(run.seed_value, run.turn)
+	var scene_key := "%s,%s,%s" % [scene["setting"], scene["hour"], scene["bustle"]]
+	if _yard != null and scene_key != _yard_scene:
+		_yard_tex.queue_free()
+		_yard.queue_free()
+		_yard = null
 	if _yard == null:
 		_yard = StagingGround.new()
 		_scene.add_child(_yard)
-		_yard.setup(_db, frames, _glass, Hud.density(self), run.seed_value)
+		_yard.setup(_db, frames, _glass, Hud.density(self), run.seed_value, scene)
 		_yard_tex = _picture(_yard)
+		_yard_scene = scene_key
 	elif key != _yard_of:
 		_yard.show_frames(frames)
 	_yard_of = key

@@ -1,0 +1,314 @@
+class_name YardWheels
+extends RefCounted
+
+## What drives about a place and what stands parked in it: a tug and its trailers, a lorry under a
+## tilt or a tank, a forklift, and the rail head's wagons and its locomotive. Each is one mesh of
+## flat painted faces (YardKit.Cast), sculpted once and shared by every one of its kind; its nose
+## is toward -z and it stands on the ground at its own origin, a wagon and a locomotive on rails
+## whose heads are RAIL_TOP over it.
+
+const RAIL_TOP := 0.2        # a rail's head over the ground
+const GAUGE := 0.72          # a rail from its track's middle
+const WAGON_PITCH := 14.7    # a wagon's length over its couplings
+const LOCO_PITCH := 18.0     # the locomotive's
+
+const SEAT := {"tug": Vector3(0.0, 0.73, 0.1), "forklift": Vector3(0.0, 0.77, 0.5)}   # where its driver sits, by kind
+const BEACON := {"tug": Vector3(0.0, 2.36, -0.03), "forklift": Vector3(0.0, 2.47, 0.3), "lorry_tank": Vector3(0.0, 3.25, -2.55)}   # where its beacon stands
+
+const PAINT := Color("e8b820")
+const DARK := Color("1c1e22")
+const TYRE := Color("121316")
+const STEEL := Color("8a8f96")
+const GLASS := Color("1a2a3a")
+const LAMP := Color("fff4d0")
+const TAIL := Color("ff2a1a")
+const WOOD := Color("8a6a42")
+const OLIVE := Color("59604c")
+const RED := Color("b0382a")
+const BLUE := Color("2a4e7a")
+const SLATE := Color("39424c")
+const MINT := Color("49c890")
+
+static var _meshes: Dictionary = {}
+
+
+## One of `kind`: "tug", "trailer_crates", "trailer_drums", "lorry_tilt", "lorry_tank", "forklift",
+## "wagon_flat", "wagon_crates", "wagon_boxes", "wagon_tarp", "wagon_tank" or "loco".
+static func make(kind: String) -> MeshInstance3D:
+	if not _meshes.has(kind):
+		_meshes[kind] = _sculpt(kind)
+	var mi := MeshInstance3D.new()
+	mi.mesh = _meshes[kind]
+	return mi
+
+
+static func _sculpt(kind: String) -> ArrayMesh:
+	var c := YardKit.Cast.new()
+	match kind:
+		"tug":
+			_tug(c)
+		"trailer_crates", "trailer_drums":
+			_trailer(c, kind == "trailer_drums")
+		"lorry_tilt", "lorry_tank":
+			_lorry(c, kind == "lorry_tank")
+		"forklift":
+			_forklift(c)
+		"loco":
+			_loco(c)
+		_:
+			_wagon(c, kind.trim_prefix("wagon_"))
+	return c.mesh()
+
+
+static func _wheel(c: YardKit.Cast, at: Vector3, radius: float, width: float, hub: Color = STEEL) -> void:
+	var rot := Vector3(0.0, 0.0, PI * 0.5)
+	c.tube(radius, radius, width, 12, at, TYRE, rot)
+	c.tube(radius * 0.56, radius * 0.5, width + 0.05, 8, at, hub, rot)
+
+
+static func _lights(c: YardKit.Cast, at: Vector3, size: Vector3, colour: Color) -> void:
+	c.finish = YardKit.Cast.BRIGHT
+	for side in [-1.0, 1.0]:
+		c.box(size, Vector3(side * at.x, at.y, at.z), colour)
+	c.finish = YardKit.Cast.MATTE
+
+
+## A case strapped down: its box and two bands round it.
+static func _case(c: YardKit.Cast, size: Vector3, at: Vector3, colour: Color, band: Color = DARK) -> void:
+	c.box(size, at, colour)
+	for k in [-0.28, 0.28]:
+		c.box(Vector3(size.x + 0.04, size.y + 0.04, 0.07), at + Vector3(0.0, 0.0, k * size.z), band)
+
+
+## The tug: an open tractor under a canopy, a ballast deck behind its seat and a hitch.
+static func _tug(c: YardKit.Cast) -> void:
+	c.box(Vector3(1.5, 0.34, 3.5), Vector3(0.0, 0.56, 0.0), PAINT)
+	for z in [-1.84, 1.84]:
+		c.box(Vector3(1.62, 0.2, 0.18), Vector3(0.0, 0.46, z), DARK)
+	c.box(Vector3(1.3, 0.5, 1.05), Vector3(0.0, 0.98, -1.2), PAINT, Vector3.ZERO, Vector2(1.2, 0.85), Vector2(0.0, 0.06))   # the bonnet
+	c.box(Vector3(1.0, 0.3, 0.06), Vector3(0.0, 0.95, -1.74), DARK)
+	c.box(Vector3(1.34, 0.04, 1.0), Vector3(0.0, 0.745, -0.2), DARK)                 # the footwell
+	c.box(Vector3(0.6, 0.14, 0.52), Vector3(0.0, 1.07, 0.22), DARK)                  # the seat
+	c.box(Vector3(0.6, 0.6, 0.12), Vector3(0.0, 1.42, 0.52), DARK, Vector3(0.12, 0.0, 0.0))
+	c.tube(0.03, 0.03, 0.56, 6, Vector3(0.0, 1.3, -0.58), STEEL, Vector3(0.7, 0.0, 0.0))    # the column and the wheel
+	c.tube(0.2, 0.2, 0.04, 10, Vector3(0.0, 1.5, -0.4), DARK, Vector3(0.7, 0.0, 0.0))
+	for x in [-0.64, 0.64]:
+		for z in [-0.7, 0.64]:
+			c.box(Vector3(0.07, 1.46, 0.07), Vector3(x, 1.47, z), DARK)                 # the canopy's posts
+	c.box(Vector3(1.44, 0.07, 1.54), Vector3(0.0, 2.23, -0.03), PAINT)
+	c.box(Vector3(1.5, 0.3, 1.05), Vector3(0.0, 0.88, 1.2), PAINT)                   # the ballast deck
+	_case(c, Vector3(0.9, 0.36, 0.5), Vector3(0.0, 1.21, 1.22), RED)
+	c.box(Vector3(0.22, 0.14, 0.36), Vector3(0.0, 0.52, 1.98), STEEL)                # the hitch
+	for x in [-0.8, 0.8]:
+		for z in [-1.15, 1.15]:
+			_wheel(c, Vector3(x, 0.38, z), 0.38, 0.3)
+			c.box(Vector3(0.36, 0.07, 0.95), Vector3(x * 1.07, 0.84, z), DARK)
+	_lights(c, Vector3(0.48, 1.0, -1.75), Vector3(0.2, 0.14, 0.05), LAMP)
+	_lights(c, Vector3(0.6, 0.62, 1.77), Vector3(0.16, 0.1, 0.05), TAIL)
+
+
+## A trailer behind a tug: a low deck on four small wheels under cases, or under drums.
+static func _trailer(c: YardKit.Cast, drums: bool) -> void:
+	c.box(Vector3(1.4, 0.1, 2.5), Vector3(0.0, 0.57, 0.0), Color("4a4f56"))
+	for z in [-1.25, 1.25]:
+		c.box(Vector3(1.4, 0.3, 0.05), Vector3(0.0, 0.77, z), PAINT)
+	c.box(Vector3(0.08, 0.08, 0.9), Vector3(0.0, 0.45, -1.65), STEEL)
+	for x in [-0.62, 0.62]:
+		for z in [-0.85, 0.85]:
+			_wheel(c, Vector3(x, 0.24, z), 0.24, 0.16)
+	if drums:
+		for x in [-0.34, 0.34]:
+			for z in [-0.7, 0.0, 0.7]:
+				c.lathe([[0.0, 0.29, 0.29], [0.3, 0.3, 0.3], [0.36, 0.3, 0.3], [0.88, 0.29, 0.29]], 10, Vector3(x, 0.62, z), [BLUE, Color("c8ccd0"), BLUE])
+	else:
+		_case(c, Vector3(1.1, 0.7, 1.0), Vector3(0.0, 0.97, -0.62), WOOD)
+		_case(c, Vector3(0.95, 0.5, 0.95), Vector3(0.08, 0.87, 0.6), OLIVE)
+		_case(c, Vector3(0.6, 0.4, 0.6), Vector3(-0.12, 1.32, 0.55), RED)
+
+
+## A cab-over lorry, under a canvas tilt or carrying a tank.
+static func _lorry(c: YardKit.Cast, tank: bool) -> void:
+	var cab := Color("c8ccd0") if tank else OLIVE
+	c.box(Vector3(1.1, 0.26, 7.0), Vector3(0.0, 0.82, 0.1), DARK)
+	for x in [-1.02, 1.02]:
+		_wheel(c, Vector3(x, 0.5, -2.45), 0.5, 0.34)
+		for z in [1.5, 2.65]:
+			_wheel(c, Vector3(x * 0.93, 0.5, z), 0.5, 0.56)
+		c.box(Vector3(0.44, 0.08, 1.3), Vector3(x * 1.02, 1.08, -2.45), DARK)
+		c.box(Vector3(0.5, 0.5, 1.1), Vector3(x * 0.96, 0.98, -0.55), STEEL)             # a tank a side, under the bed
+		c.box(Vector3(0.08, 0.42, 0.2), Vector3(x * 1.4, 2.5, -3.3), DARK)               # a mirror
+	c.box(Vector3(2.4, 1.85, 1.9), Vector3(0.0, 2.0, -2.55), cab)
+	c.box(Vector3(2.4, 0.22, 1.9), Vector3(0.0, 3.035, -2.55), cab, Vector3.ZERO, Vector2(2.2, 1.6))
+	c.box(Vector3(2.5, 0.36, 0.3), Vector3(0.0, 0.95, -3.55), DARK)
+	c.box(Vector3(1.5, 0.5, 0.05), Vector3(0.0, 1.5, -3.52), DARK)
+	c.finish = YardKit.Cast.GLOSS
+	c.box(Vector3(2.1, 0.85, 0.05), Vector3(0.0, 2.42, -3.51), GLASS)
+	for x in [-1.21, 1.21]:
+		c.box(Vector3(0.05, 0.7, 1.0), Vector3(x, 2.47, -2.8), GLASS)
+	c.finish = YardKit.Cast.MATTE
+	_lights(c, Vector3(0.92, 1.45, -3.53), Vector3(0.3, 0.2, 0.06), LAMP)
+	_lights(c, Vector3(1.0, 1.05, 3.62), Vector3(0.24, 0.16, 0.06), TAIL)
+	c.box(Vector3(2.5, 0.2, 5.0), Vector3(0.0, 1.25, 1.05), DARK)                    # the bed
+	if tank:
+		var shell := Color("d8dde2")
+		c.lathe([[-2.45, 0.0, 0.0], [-2.3, 1.12, 0.92], [-0.6, 1.12, 0.92], [0.6, 1.12, 0.92], [2.3, 1.12, 0.92], [2.45, 0.0, 0.0]], 12,
+			Vector3(0.0, 2.37, 1.05), [shell, shell, Color("e8741a"), shell, shell], Vector3(PI * 0.5, 0.0, 0.0))
+		c.box(Vector3(0.6, 0.06, 4.0), Vector3(0.0, 3.32, 1.05), STEEL)
+		for z in [0.2, 1.9]:
+			c.tube(0.3, 0.3, 0.16, 8, Vector3(0.0, 3.38, z), STEEL)
+		for z in [-0.6, 2.7]:
+			c.box(Vector3(2.0, 0.5, 0.3), Vector3(0.0, 1.6, z), DARK)
+		c.box(Vector3(2.3, 0.6, 0.5), Vector3(0.0, 1.65, 3.3), cab)
+		for x in [-1.14, 1.14]:
+			c.box(Vector3(0.04, 0.5, 0.5), Vector3(x, 2.37, 1.05), RED, Vector3(PI * 0.25, 0.0, 0.0))
+	else:
+		var canvas := Color("6b6f58")
+		c.box(Vector3(2.46, 1.35, 4.9), Vector3(0.0, 2.03, 1.05), canvas)
+		c.box(Vector3(2.46, 0.5, 4.9), Vector3(0.0, 2.955, 1.05), canvas, Vector3.ZERO, Vector2(1.3, 4.9))
+		for k in range(5):
+			c.box(Vector3(2.52, 1.37, 0.08), Vector3(0.0, 2.03, -1.25 + k * 1.15), canvas.darkened(0.25))
+		c.box(Vector3(2.3, 1.2, 0.04), Vector3(0.0, 2.0, 3.51), canvas.darkened(0.4))
+
+
+## A forklift, a case on a pallet on its forks.
+static func _forklift(c: YardKit.Cast) -> void:
+	var paint := Color("e8741a")
+	c.box(Vector3(1.2, 0.3, 0.8), Vector3(0.0, 0.6, -0.1), paint)                    # the footwell
+	c.box(Vector3(1.2, 0.62, 0.9), Vector3(0.0, 0.78, 0.75), paint)                  # the hood under the seat
+	c.box(Vector3(1.24, 0.75, 0.5), Vector3(0.0, 0.85, 1.42), Color("2a2c30"), Vector3.ZERO, Vector2(1.1, 0.4))   # the counterweight
+	c.box(Vector3(1.2, 0.5, 0.1), Vector3(0.0, 0.7, -0.52), DARK)
+	c.box(Vector3(0.5, 0.12, 0.5), Vector3(0.0, 1.13, 0.62), DARK)                   # the seat
+	c.box(Vector3(0.5, 0.5, 0.1), Vector3(0.0, 1.44, 0.9), DARK, Vector3(0.1, 0.0, 0.0))
+	c.tube(0.03, 0.03, 0.8, 6, Vector3(0.0, 1.15, -0.22), STEEL, Vector3(0.45, 0.0, 0.0))
+	c.tube(0.17, 0.17, 0.04, 10, Vector3(0.0, 1.52, -0.04), DARK, Vector3(0.45, 0.0, 0.0))
+	for x in [-0.54, 0.54]:
+		c.box(Vector3(0.07, 1.6, 0.07), Vector3(x, 1.6, -0.44), DARK)                # the guard over the seat
+		c.box(Vector3(0.07, 1.3, 0.07), Vector3(x, 1.75, 1.08), DARK)
+		c.box(Vector3(0.1, 2.5, 0.14), Vector3(x * 0.78, 1.5, -0.68), DARK)           # the mast
+		c.box(Vector3(0.12, 0.05, 1.1), Vector3(x * 0.52, 0.72, -1.36), STEEL)       # a fork
+		_wheel(c, Vector3(x * 1.07, 0.33, -0.3), 0.33, 0.26)
+		_wheel(c, Vector3(x * 0.93, 0.27, 1.0), 0.27, 0.2)
+	c.box(Vector3(1.16, 0.06, 1.62), Vector3(0.0, 2.4, 0.3), DARK)
+	for y in [0.4, 1.4, 2.7]:
+		c.box(Vector3(0.94, 0.1, 0.1), Vector3(0.0, y, -0.68), DARK)
+	c.tube(0.05, 0.05, 1.6, 6, Vector3(0.0, 1.3, -0.6), STEEL)
+	c.box(Vector3(1.0, 0.5, 0.06), Vector3(0.0, 0.95, -0.78), DARK)                  # the carriage and its rest
+	c.box(Vector3(1.0, 0.5, 0.04), Vector3(0.0, 1.45, -0.78), STEEL)
+	c.box(Vector3(1.1, 0.12, 1.0), Vector3(0.0, 0.81, -1.4), WOOD)
+	_case(c, Vector3(1.0, 0.8, 0.9), Vector3(0.0, 1.27, -1.4), OLIVE)
+	_lights(c, Vector3(0.45, 2.28, -0.5), Vector3(0.16, 0.12, 0.06), LAMP)
+	_lights(c, Vector3(0.45, 1.0, 1.68), Vector3(0.14, 0.1, 0.05), TAIL)
+
+
+## A rail wheel: its tread and its flange.
+static func _rail_wheel(c: YardKit.Cast, at: Vector3, radius: float) -> void:
+	var rot := Vector3(0.0, 0.0, PI * 0.5)
+	c.tube(radius, radius, 0.14, 12, at, Color("5a5f66"), rot)
+	c.tube(radius + 0.05, radius + 0.05, 0.04, 12, at - Vector3(signf(at.x) * 0.08, 0.0, 0.0), Color("3a3f45"), rot)
+
+
+## A wagon's or a locomotive's end: its buffers and its coupling.
+static func _buffers(c: YardKit.Cast, z: float, y: float) -> void:
+	var rot := Vector3(PI * 0.5, 0.0, 0.0)
+	for x in [-0.88, 0.88]:
+		c.tube(0.13, 0.13, 0.5, 8, Vector3(x, y, z + signf(z) * 0.25), DARK, rot)
+		c.tube(0.24, 0.24, 0.06, 10, Vector3(x, y, z + signf(z) * 0.52), STEEL, rot)
+	c.box(Vector3(0.3, 0.3, 0.6), Vector3(0.0, y - 0.1, z + signf(z) * 0.2), DARK)
+
+
+## A bogie under a wagon or a locomotive: its frame, and a pair of wheels at each of `axles` along it.
+static func _bogie(c: YardKit.Cast, z: float, axles: Array, radius: float) -> void:
+	var y := RAIL_TOP + radius
+	var long := (float(axles[axles.size() - 1]) - float(axles[0])) + radius * 2.0 + 0.3
+	c.box(Vector3(2.0, 0.26, long), Vector3(0.0, y + 0.05, z), Color("2a2c30"))
+	for a in axles:
+		for x in [-GAUGE, GAUGE]:
+			_rail_wheel(c, Vector3(x, y, z + float(a)), radius)
+			c.box(Vector3(0.2, 0.28, 0.3), Vector3(x * 1.36, y, z + float(a)), DARK)
+
+
+## A flat wagon, 13.6 long over its deck: bare with its stakes up ("flat"), or under cases
+## ("crates"), two containers ("boxes"), a Frame's bulk sheeted over ("tarp") or a tank ("tank").
+static func _wagon(c: YardKit.Cast, load: String) -> void:
+	var deck := Color("6a4a3c")
+	c.box(Vector3(2.9, 0.2, 13.6), Vector3(0.0, 1.22, 0.0), deck)
+	c.box(Vector3(0.5, 0.45, 13.0), Vector3(0.0, 0.92, 0.0), DARK)
+	for x in [-1.3, 1.3]:
+		c.box(Vector3(0.16, 0.4, 13.2), Vector3(x, 0.95, 0.0), DARK)
+	for z in [-4.6, 4.6]:
+		_bogie(c, z, [-0.85, 0.85], 0.46)
+	for z in [-6.8, 6.8]:
+		_buffers(c, z, 1.05)
+	match load:
+		"crates":
+			var paints := [WOOD, OLIVE, Color("70767c"), WOOD]
+			for k in range(4):
+				var tall := 1.5 + 0.5 * float(k % 2)
+				_case(c, Vector3(2.4, tall, 2.7), Vector3(0.0, 1.32 + tall * 0.5, -4.8 + k * 3.2), paints[k], PAINT)
+		"boxes":
+			var paints := [Color("8c3a2a"), BLUE]
+			for k in range(2):
+				var at := Vector3(0.0, 2.62, -3.2 + k * 6.4)
+				c.box(Vector3(2.44, 2.6, 6.06), at, paints[k])
+				for x in [-1.2, 1.2]:
+					for z in [-3.0, 3.0]:
+						c.box(Vector3(0.14, 2.64, 0.14), at + Vector3(x, 0.0, z), paints[k].darkened(0.35))
+				for x in [-0.5, 0.5]:
+					c.box(Vector3(0.06, 2.3, 0.06), at + Vector3(x, 0.0, 3.05), STEEL)
+		"tarp":
+			var sheet := Color("5d6450")
+			c.box(Vector3(2.7, 1.7, 10.6), Vector3(0.0, 2.17, 0.0), sheet, Vector3.ZERO, Vector2(2.2, 9.2))
+			c.box(Vector3(2.1, 1.5, 4.4), Vector3(0.0, 3.76, -0.8), sheet, Vector3.ZERO, Vector2(1.1, 2.4))
+			c.box(Vector3(1.9, 0.8, 2.6), Vector3(0.0, 3.4, 3.2), sheet, Vector3.ZERO, Vector2(1.2, 1.6))
+			for k in range(6):
+				c.box(Vector3(2.76, 1.72, 0.08), Vector3(0.0, 2.17, -4.2 + k * 1.68), sheet.lightened(0.22), Vector3.ZERO, Vector2(2.26, 0.08))
+		"tank":
+			var shell := Color("4a4f56")
+			c.lathe([[-6.2, 0.0, 0.0], [-5.9, 1.3, 1.3], [-1.0, 1.3, 1.3], [1.0, 1.3, 1.3], [5.9, 1.3, 1.3], [6.2, 0.0, 0.0]], 12,
+				Vector3(0.0, 2.72, 0.0), [shell, shell, Color("e8741a"), shell, shell], Vector3(PI * 0.5, 0.0, 0.0))
+			c.tube(0.5, 0.5, 0.4, 10, Vector3(0.0, 4.15, 0.0), shell)
+			c.box(Vector3(0.7, 0.05, 6.0), Vector3(0.0, 4.06, 0.0), STEEL)
+			for z in [-4.4, 4.4]:
+				c.box(Vector3(2.4, 0.5, 0.4), Vector3(0.0, 1.55, z), DARK)
+		_:
+			for k in range(7):
+				for x in [-1.4, 1.4]:
+					c.box(Vector3(0.1, 0.8, 0.1), Vector3(x, 1.72, -6.0 + k * 2.0), STEEL)
+
+
+## The locomotive: a cab at its nose and a long hood behind it, in CARE's slate with its band.
+static func _loco(c: YardKit.Cast) -> void:
+	c.box(Vector3(2.9, 0.5, 16.6), Vector3(0.0, 1.3, 0.0), DARK)
+	for z in [-5.2, 5.2]:
+		_bogie(c, z, [-1.5, 0.0, 1.5], 0.52)
+	c.lathe([[-1.8, 0.0, 0.0], [-1.6, 0.62, 0.62], [1.6, 0.62, 0.62], [1.8, 0.0, 0.0]], 10, Vector3(0.0, 0.92, 0.0), Color("2a2c30"), Vector3(PI * 0.5, 0.0, 0.0))   # the tank between its bogies
+	for z in [-8.3, 8.3]:
+		_buffers(c, z, 1.15)
+	c.box(Vector3(2.8, 2.4, 11.6), Vector3(0.0, 2.75, 2.4), SLATE)                   # the hood
+	c.box(Vector3(2.84, 0.32, 11.6), Vector3(0.0, 2.1, 2.4), MINT)
+	c.box(Vector3(2.4, 0.2, 11.2), Vector3(0.0, 4.05, 2.4), Color("2a3038"), Vector3.ZERO, Vector2(1.8, 10.8))
+	c.box(Vector3(3.0, 2.75, 2.7), Vector3(0.0, 2.93, -4.85), SLATE)                 # the cab
+	c.box(Vector3(3.04, 0.32, 2.7), Vector3(0.0, 2.1, -4.85), MINT)
+	c.box(Vector3(3.0, 0.24, 2.7), Vector3(0.0, 4.42, -4.85), Color("2a3038"), Vector3.ZERO, Vector2(2.4, 2.3))
+	c.box(Vector3(2.7, 1.6, 1.9), Vector3(0.0, 2.35, -7.15), PAINT, Vector3.ZERO, Vector2(2.5, 1.5), Vector2(0.0, 0.2))   # the nose
+	c.box(Vector3(2.8, 0.5, 0.3), Vector3(0.0, 0.75, -8.2), PAINT, Vector3(0.3, 0.0, 0.0))    # the pilot under it
+	c.box(Vector3(2.8, 0.5, 0.3), Vector3(0.0, 0.75, 8.2), DARK, Vector3(-0.3, 0.0, 0.0))
+	c.finish = YardKit.Cast.GLOSS
+	for x in [-0.7, 0.7]:
+		c.box(Vector3(1.2, 0.8, 0.05), Vector3(x, 3.62, -6.21), GLASS)
+		c.box(Vector3(1.2, 0.8, 0.05), Vector3(x, 3.62, -3.49), GLASS)
+	for x in [-1.51, 1.51]:
+		c.box(Vector3(0.05, 0.75, 1.3), Vector3(x, 3.6, -4.85), GLASS)
+	c.finish = YardKit.Cast.MATTE
+	for x in [-1.41, 1.41]:
+		for z in [0.2, 3.2, 6.2]:
+			c.box(Vector3(0.04, 1.1, 2.2), Vector3(x, 3.15, z), Color("2a3038"))           # the hood's grilles
+		c.box(Vector3(0.3, 0.1, 0.9), Vector3(x * 1.02, 1.15, -4.85), STEEL)             # the cab's step
+	for z in [1.0, 3.6, 6.2]:
+		c.tube(0.62, 0.62, 0.16, 10, Vector3(0.0, 4.2, z), DARK)                       # the fans
+	c.box(Vector3(0.7, 0.4, 1.2), Vector3(0.0, 4.32, -1.6), DARK)                    # the exhaust
+	_lights(c, Vector3(0.9, 1.95, -8.13), Vector3(0.32, 0.22, 0.06), LAMP)
+	c.finish = YardKit.Cast.BRIGHT
+	c.box(Vector3(0.44, 0.2, 0.06), Vector3(0.0, 4.2, -6.22), LAMP)
+	c.finish = YardKit.Cast.MATTE
+	_lights(c, Vector3(0.9, 1.8, 8.22), Vector3(0.24, 0.16, 0.06), TAIL)

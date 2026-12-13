@@ -2679,17 +2679,25 @@ Campaign), in the places CARE works in: Its screens, below.
   far).
 - **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
   HUD's own panels:
-  - **The staging ground**, behind the menu between battles: a yard inside the capital's wall
-    at dusk, hangars either side and the Arsenal's gate at its far end, where the run's own
-    Frames, as they are fitted, work round the lanes between lay-bys, a marshal in a helmet
-    waving each into its stop and a mechanic coming out to one that stands (`StagingGround`,
+  - **The staging ground**, behind the menu between battles: one of three settings (a yard
+    inside the capital's wall, hangars either side and the Arsenal's gate at its far end; a
+    rail head, its platform, gantry crane and goods shed, trains through on the far line; a
+    camp by a front, revetments, tents and the wire, the rift large over it), at dawn, by
+    day, at dusk or at night, and quiet, steady or busy. The setting and the hour change with
+    every step of the Convergence, so a run sees no setting twice at one hour until it has
+    seen every pair, and the bustle is the step's own draw (`StagingGround.scene_of`).
+    Whatever the scene, the run's own Frames, as they are fitted, work round the lanes between
+    lay-bys, a marshal in a helmet waving each into its stop and a mechanic coming out to one
+    that stands; a Frame in the shop keeps its stop, coned off under a mechanic's torch. It is
+    played for as long as it is looked at, never looped (`StagingGround`, `StagingSet`,
     `FrameActor`, `Tech`). It carries nothing the game reads. Over it the
     Convergence's band, the purse (salvage and Favour), how many fronts stand open, the Frames
     in the shop, and MISSION SELECT and HANGAR. A battle's report and the run's end are pages
-    over the yard: the battle's result, what it paid, and what the Convergence's fall did to
+    over the staging ground: the battle's result, what it paid, and what the Convergence's fall did to
     every other city.
-  - **The briefing room**, mission select: the country in light on a projection table
-    (`HoloTable`, `MissionMap`), the capital walled at its middle, a city at each corner and a
+  - **The briefing room**, mission select: the country in light on a projection table seen
+    close, its officers moving about it half out of the frame (`HoloTable`, `MissionMap`),
+    the capital walled at its middle, a city at each corner and a
     road from each to the capital. A city's gate is the ring about its wall; a rift stands
     beside the city it besieges, taller a tier and a final's crowned, and its domain's ground
     bleeds out from it over the table, further as the gate falls; a fallen city lies broken
@@ -2717,8 +2725,9 @@ Campaign), in the places CARE works in: Its screens, below.
     glass at once, a Frame put up standing on the pad and the one chosen showing its passive
     and its die under the rows.
   The run saves after every change and resumes where it stood, a battle under way included.
-  `RIFTGATE_YARD_DEBUG=1` keeps every Frame in the yard moving and `RIFTGATE_TABLE_DEBUG=1`
-  shows every state of the table at once, to judge each running. The screens' words are
+  `RIFTGATE_YARD_DEBUG=1` keeps everything on the staging ground moving, `RIFTGATE_YARD_SCENE`
+  stands a scene by its parts (`rail,night,busy`) and `RIFTGATE_TABLE_DEBUG=1` shows every
+  state of the table at once, to judge each running. The screens' words are
   furniture, drafts until the flow settles.
 - Not built: procurement (the shelf, bought with Favour), a domain's theme for its token, the
   commander's unlocks, Sponsorship's offer at a run's end, livery.
