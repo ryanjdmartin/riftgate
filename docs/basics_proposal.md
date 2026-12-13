@@ -1,12 +1,12 @@
 # The basics, reshaped
 
-Ryan's, 9 to 12 December, in chat: the six basics do not cover the game's shapes ("AoE is a
+Ryan's, 9 to 13 December, in chat: the six basics do not cover the game's shapes ("AoE is a
 primary part of our game and it isn't represented as a core piece"), and four reach the front
 alone where two reach the back. Nothing here is content yet: the names and makers are his, and
 every tier-one stock die is dealt again from this list (its table goes to him in chat first).
 The kit row of the bible and the basics' paragraph of `docs/rules.md` change when it lands.
 
-## The list he locked
+## The list: ten he locked, an eleventh he named, a twelfth open
 
 | Piece | Reach | Number | Heat | Against today |
 |---|---|---|---|---|
@@ -20,13 +20,17 @@ The kit row of the bible and the basics' paragraph of `docs/rules.md` change whe
 | Halo Projector | itself or an ally | Barrier, cooldown 1 | 0 | as built |
 | Tomography Laser, the Lure piece, in the Shoring Jack's place | Direct, one Sprite | Lure, 1 Armoured on its machine | 1 | new; no cooldown ("Yup lock it") |
 | The laser artillery, Aphelion's, its name open | Indirect | 1 three times | 5 | new, the tenth (12 December: "I think it's worth it, let's build it. Maybe a kind of laser artillery for Aphelion?") |
+| A Cleanse piece, Aphelion's, its name and its line open | itself or an ally | Cleanse | 0 | new, the eleventh (13 December: "I think a cleanse piece is appropriate"); the heat and no cooldown are Claude's draft |
+| The twelfth, open | | | | 13 December: "It could just be a big hitter ... But I wonder if there's another interesting shape"; the bench is below |
 
 His lines that set it: "I still want to keep true riders to T1 pieces. So ablate, shock,
 empowered, etc.", so Spread, Penetrate and a split are shapes a basic may hold and a rider is a
 find's. Of the Lure: "Yes to no Cooldown, and it should be a single target. Very few pieces
-currently grant multi target lure and that makes it a chassis specialty." Ward and Cleanse stay
-finds: he is "leery of creating a polarized balance situation, where riders are tuned around
-the existence of Cleanse".
+currently grant multi target lure and that makes it a chassis specialty." Ward stays a find.
+Cleanse did too, he being "leery of creating a polarized balance situation, where riders are
+tuned around the existence of Cleanse", until 13 December: "I think a cleanse piece is
+appropriate." Twelve is his the same day: "As far as adding 2 more, I think we might as well,
+just because round numbers are good."
 
 Claude's leans he took, each a reason and no rule: the Lure Direct, since every Lure in
 content is Indirect and tier one's back rank holds the rider-layers, so the basic moves damage
@@ -58,7 +62,9 @@ reads as the Carbine, the model having no back rank worth reaching.
 - A plain 2 for 3 heat: the vanilla's equal against a standard 4, so it crowds the Rivet Gun.
 - 1 three times, or 1 twice, for 3 heat (his): balanced only where a point of armour is common,
   and useless there.
-- An Empowered basic, a debuff basic: a rider is tier one's.
+- An Empowered basic, a debuff basic: a rider is tier one's (10 December). Open again for the
+  twelfth alone on his line of 13 December: "even if it carries one of the more simple riders,
+  perhaps".
 - An Indirect or a free Lure: the Proximity Klaxon without its Spread, and the Integrated
   Lures undercut.
 
@@ -68,15 +74,45 @@ reads as the Carbine, the model having no back rank worth reaching.
    W&S the scattergun and kestrel the airburst shell ... Otherwise the makers are fine"): W&S
    the Ankle Mortar, the Twin Autoguns and the set-up gun; Minerva the Rivet Gun and the Lure
    piece; Kestrel the Laser Carbine and the Airburst; Aphelion the Halo Projector, the
-   Enfilade Beam and the laser artillery. So three, three, two and two, and his question of 12
-   December is open: "is there any way to bring it up to 3 per maker? Or back down to 2?"
-   Up to twelve, the two that cost nothing new are plain tier-one finds today, a rung of the
-   ladder each and no shape: Kestrel's Transonic Rifle (Direct 5 for 7 heat) and Minerva's
-   Shotfire Rack (Indirect 4, 6 heat on the ladder where it is a find at 5). Down to eight, two
-   of the ten go, and every pair is a shape he added or the plain Indirect. Ward and Cleanse
-   are the other pair that would make twelve, and his own line above keeps them finds. Claude's
-   lean, his to turn: ten as it stands, the kit row's test being that plain entries differing
-   only by number are no decision.
+   Enfilade Beam and the laser artillery. Twelve is his (13 December, above), three a maker.
+   His Cleanse piece is Aphelion's, which makes Aphelion four with Minerva and Kestrel at two,
+   so one of Aphelion's moves, his to say. Claude's lean: the Enfilade Beam to Kestrel (two
+   lasers and a rocket), leaving the twelfth Minerva's. The other way, should the twelfth be
+   Kestrel's: the Barrier basic as Minerva's Blast Door, a find today with the Halo
+   Projector's own face.
+
+   The Cleanse piece, Claude's draft of its line for his turn: Cleanse, itself or an ally, no
+   heat, no cooldown, nothing more. It lifts every rider tier one's foes lay (Ablate, Scorched,
+   Brittle, Sapped, Exposed, a foe's Jammed and Corrupted). It is a dead entry where nobody
+   carries one, so a cooldown would only cost it more; and a reboot lifts Jammed and Corrupted
+   already, so it is one cure of two and no rider need be sized against it.
+
+   The twelfth, a bench for his pick (13 December), each a line and its hole:
+   - Direct 2, Brittle 1, 4 heat: the vanilla with a point traded for the simplest rider, a
+     point more from every weapon hit on that Sprite until its turn. The basics hold no piece
+     that makes another machine's piece better; this one is who fires first. It partners the
+     two guns of several strikes and is what the 1s and 2s lack against plate (Brittle counts
+     before armour). Hole: Brittle is the Prairie Dog's kit, and at 1 the edge is small.
+     Claude's pick, Minerva's.
+   - Direct, Shocked, 2 heat, no damage (Aphelion's Polarity Projector, a find today): the next
+     weapon hit aimed at that Sprite is doubled. It pays the few big numbers where Brittle pays
+     the many small. Hole: a doubled Carbine fells most of tier one's middle bodies, and he
+     named Shock a find's rider.
+   - Empowered 1, itself or an ally, no heat: a fourth support beside the Barrier, the Lure
+     and the Cleanse. Hole: a turn for a point a hit is often less than a gun, and at 2 it is
+     Kestrel's tier-two Overcharge Coil.
+   - Indirect, Exposed, 1 heat, no damage: the Sprite stands in Direct reach and its armour
+     counts for nothing through the next turn. It answers the two things the list is short of,
+     the back rank for five Direct guns and plate for the small ones. Hole: it is the Swift's
+     and the Lammergeier's Integrated trick, a chassis specialty by the test he gave the
+     many-target Lure.
+   - The big hitter: Kestrel's Transonic Rifle (Direct 5 for 7 heat) or Minerva's Shotfire
+     Rack (Indirect 4, 6 heat on the ladder). Hole: a rung of the ladder and no shape.
+   - Passed over: a gun that ignores armour (the Honey Badger's Claw is that line, and the
+     Wild Boar's Juggernaut and the Cassowary's Deadeye sell it), an Ablate gun (the
+     Incendiary Shells as they stand, slow against swarms), a Sapped gun (it would out-sap
+     the Echidna's and the Baboon's own pieces), an entry that grants a reroll (always spent,
+     so no decision), a rolled range (the rules give a weapon one number).
 2. The names, settled (his, 12 December: "Tomography Laser, Airburst Rocket, Scattershot
    Coilgun"): the Lure piece, Minerva's; the Airburst, Kestrel's, a rocket and no shell; the
    set-up gun, W&S's. The Enfilade Beam keeps its name. Below, the table's set-up gun, Airburst
@@ -103,6 +139,8 @@ reads as the Carbine, the model having no back rank worth reaching.
    | Storm Petrel | Laser Carbine, Airburst Shell, Enfilade Beam, Rivet Gun | hot guns as fuel, 5, 5, 4 and 4 |
    | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Shell. Bravo: Lure piece twice, Halo Projector twice | offence against defence, two Direct and two Indirect |
 
+   Neither the Cleanse piece nor the twelfth is on a die yet: the table is dealt again from
+   the twelve once both have their lines.
    The laser artillery is on the three dice that count hits (12 December, Claude's placing: the
    Prairie Dog, the Cassowary, the Funnel-web) and the Echidna's row follows its needle; every
    other row is the 11 December draft, and Claude told him which were thinly reasoned (the

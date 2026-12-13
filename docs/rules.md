@@ -947,7 +947,7 @@ the Ablate it prints, after the blow; the round preview with the die in hand cou
 hopper and strikes once for every Ore it empties, the armour the Ore stood for going with it; it
 puts no Ore in, and with none in the hopper it is a dead entry, nowhere to land. **Braces**:
 spending it Armours its owner, the stacks it says, an armour point each, until its side's
-next turn begins (the Shift Whistle prints it). **The Quintessence Tap** (the Ammit's, equipment spent on
+next turn begins (the Shift Whistle prints it, and the Echidna's Supersonic Spike Tether, 2). **The Quintessence Tap** (the Ammit's, equipment spent on
 itself, cooldown 3): it consumes the Ammit's Essence, as much as it holds up to 5, and grants a
 stack of Empowered for each, the die showing what it would take now; and its machine gains
 Essence Flare, a buff, until the round's end. While a live machine carries Essence Flare no
