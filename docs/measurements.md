@@ -14616,3 +14616,59 @@ Read: nothing the game deals plays differently, since an Integrated piece is no 
 (`ContentDB.is_fixed`). Where a built-in Ray is fitted to another machine (the trace's kits, which
 cycle through every component, and the harness's Team page, which lists it as built-in), its fire
 now reboots that machine, as the rule on the piece says.
+
+## 12 December: the choice of front with every battle won, on the campaign's own engine
+
+**The question** (12 December, a critical read of the campaign's flow as its mission select was
+built: the bible's section 3 has "which domains to chase is always a choice: one or two the
+goal, three a feat"; is the count the design's, and is which domain the player's?).
+`tools/front_model.gd`: the campaign's own engine (`Campaign`) with every battle it starts ended
+as a win and nothing fought, so what is read is the ceiling a squad that never loses plays
+under. A player is two rules. Its guard: a front whose gate holds that many points of the
+Convergence or fewer is fought first, the lowest gate among them (1 fights only what falls if
+left this once, 2 keeps every gate a point clear of that). Its pick past the guard: any front at
+random, the oldest (the lowest gate), the chase (the front whose lead domain stands nearest its
+final, a final first) or a domain aimed at (the fronts it leads before any other, the lowest
+gate where it leads none). 200 runs from seed 1 a row, on the content as at `d59654b`.
+
+| Guard | Pick | Cities fallen a run | Fronts a gate chose, by the Convergence's tier | Domains beaten: runs with 0, 1, 2, 3, 4 | Mean |
+|---|---|---|---|---|---|
+| 1 | any | 0.04 | 7%, 27%, 40% | 4, 70, 116, 10, 0 | 1.66 |
+| 1 | oldest | 0.00 | 0%, 0%, 0% | 3, 59, 127, 11, 0 | 1.73 |
+| 1 | chase | 0.05 | 0%, 25%, 34% | 0, 43, 138, 19, 0 | 1.88 |
+| 2 | any | 0.00 | 19%, 64%, 87% | 3, 68, 119, 10, 0 | 1.68 |
+| 2 | oldest | 0.00 | 0%, 43%, 81% | 3, 59, 127, 11, 0 | 1.73 |
+| 2 | chase | 0.00 | 5%, 63%, 87% | 3, 65, 118, 14, 0 | 1.72 |
+
+A domain aimed at, against the same seeds with the front picked at random:
+
+| Guard | Domain | Beaten when aimed at | Beaten when the front is any | Domains beaten a run when aimed at | Cities fallen a run |
+|---|---|---|---|---|---|
+| 1 | The Meadow | 90% | 80% | 1.68 | 0.01 |
+| 1 | The Waste | 37% | 23% | 1.69 | 0.03 |
+| 1 | The Marsh | 44% | 32% | 1.70 | 0.05 |
+| 1 | The Peak | 40% | 32% | 1.61 | 0.03 |
+| 2 | The Meadow | 84% | 83% | 1.70 | 0.00 |
+| 2 | The Waste | 25% | 22% | 1.71 | 0.00 |
+| 2 | The Marsh | 34% | 30% | 1.68 | 0.00 |
+| 2 | The Peak | 34% | 34% | 1.67 | 0.00 |
+
+Read: the count is the arithmetic's, and it is the row's goal. Twelve points of the Convergence
+against four wins a domain (three bosses and its final), each rift's lead rolled among the
+domains still standing, give a squad that never loses 1.7 domains a run whichever front it
+takes (1.66 to 1.73): one or two in nine runs of ten, three in one of twenty, four never. Taking
+the front nearest a final lifts that to 1.9 and three domains to one run of ten, and only where
+gates are let ride to their last point (a guard of 1); with every gate kept a point clear it
+buys nothing (1.72). Which domain is mostly the roll's. The Meadow, which leads both of a run's
+first rifts, is beaten in four runs of five however the front is picked (80 and 83%), nine of
+ten aimed at under a guard of 1. Each of the other three is beaten in 22 to 34% of runs unaimed;
+aimed at, in 37 to 44% under a guard of 1, a lift of 8 to 14 points, and in 25 to 34% under a
+guard of 2, a lift of 0 to 4, inside a cell's band at these seeds (about 7 points): a front can
+be taken only while it stands open, and four of one domain's must be. The gates agree with 24
+October's turn loop: the rotation (the oldest front) never lets a gate within a point of falling
+and loses no city, and no player with a guard of 2 loses one; a guard of 1 loses 0.01 to 0.05
+cities a run, where two gates stand a point from falling at once. A gate chooses the front more
+as the Convergence falls: under a guard of 2 with the front otherwise at random, 19% of the
+fronts fought in tier one, 64% in tier two and 87% in tier three; under a guard of 1, 7, 27 and
+40%. What this cannot read: a battle lost, a squad's strength (a real run also chooses between
+the front it wants and the one it can win) and what a win brings, since nothing here is fought.

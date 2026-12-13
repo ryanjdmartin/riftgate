@@ -146,7 +146,8 @@ play line in the to-do's Ryan list.
   every power the engine runs. Each place is a first cut to be judged running
   (`RIFTGATE_YARD_DEBUG=1`, `RIFTGATE_TABLE_DEBUG=1`), and the screens' words are drafts. Not
   built: procurement, a domain's theme for its token and the powers' unlocks (the bible's
-  section 12 holds those two questions). The
+  section 12 holds those two questions, and a third the front model raised: whether which
+  domain to chase is the player's call). The
   first battle is built as he decided it (the rules' The first battle). The runner's plain player,
   fighting alone by the map's defence rule (`--muster` gathers each pack its rating's count), loses
   it in every run as tier one is sized (`docs/campaign_run.md`), so the won branch is the tests';
@@ -291,6 +292,8 @@ play line in the to-do's Ryan list.
   skipped (the bible's row; the README's Sound).
 - **The runners and tools.** `tools/balance.gd` plays the skirmish on `sim/policy.gd`'s ladder,
   `tools/campaign_run.gd` whole runs and `tools/battle_run.gd` one battle by squads;
+  `tools/front_model.gd` plays the campaign's own engine with every battle won, the choice of
+  front apart from the fights;
   `tools/anchor_read.gd` reads every fight of a tier at its rating on every squad of its pool, the
   measure the sizing stands on. The bot prices every step of a foe's move and fall by one table
   (`Policy.effect_cost`) and reads a purge ahead of a blow; a brace, a summon, a revival, a
