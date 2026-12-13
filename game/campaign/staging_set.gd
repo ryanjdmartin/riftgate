@@ -18,8 +18,12 @@ extends RefCounted
 
 const EYE_M := 1.7           # a person's eye over the ground
 const FOOT_FOV := Vector2(26.0, 68.0)   # degrees, top to bottom: how far the lens at a person's height is drawn in, and let out
-const FOOT_FILL := Vector2(0.94, 0.62)   # the share of the picture a Frame's box seen from there takes at the most: across it, and up it between the screen's own bands
+const FOOT_FILL := Vector2(0.88, 0.62)   # the share of the picture a Frame's box seen from there takes at the most: across it, and up it between the screen's own bands
 const NEAR_M := 5.5          # the two of the crew by that lens stand this far ahead of it at its widest, and further as it is drawn in
+const KIT_ROOM := 5.5        # metres out from a Frame's flank that the crew's kit stands within (StagingWorks),
+const KIT_TOP := 2.6         # and how high: a cart, a trailer, whoever works at them
+const HOLD := 0.88           # the share of the way to the picture's side edge a Frame may reach before a view that stands still turns to bring it in
+const LOOK_ROOM := 0.85      # the share of what the first site's Frame leaves free at the picture's side edge that a lens's own slow look may take up
 
 var ground: StagingGround
 
@@ -35,9 +39,73 @@ func crew() -> void:
 
 
 ## Where the lens stands for `view`, what it looks at, and its field of view in degrees top to
-## bottom; and, for a view that has two of the crew standing by the lens, where (`foot_view`).
+## bottom, as the setting composes it; and, for a view that has two of the crew standing by the
+## lens, where (`foot_view`). The ground takes it through `lens`.
 func eye(_view: String) -> Array:
 	return [Vector3(30.0, 14.0, 40.0), Vector3(0.0, 2.0, -30.0), 62.0]
+
+
+## The lens the ground takes for `view`: `eye`'s, and one that stands still (a mast's, a roof's,
+## the air's) turned to hold the first site's Frame (`held`).
+func lens(view: String) -> Array:
+	var from := eye(view)
+	return from if from.size() > 3 else held(from)
+
+
+## A view that stands still, turned about where it stands, and no further than it needs, so the
+## Frame on the first site (StagingGround.hero) is whole across the picture whatever chassis it
+## is: one whose box runs past HOLD of the way to a side edge is brought in to it, and one too
+## wide for both edges is put in the middle. A Frame already inside leaves the view as it is.
+func held(from: Array) -> Array:
+	var eye_at: Vector3 = from[0]
+	var aim: Vector3 = from[1]
+	var half := _half_width(float(from[2]))
+	for _turn in range(4):
+		var across := reach(eye_at, aim, float(from[2]))
+		var off := 0.0
+		if across.y - across.x >= 2.0 * HOLD:
+			off = (across.x + across.y) * 0.5
+		elif across.y > HOLD:
+			off = across.y - HOLD
+		elif across.x < -HOLD:
+			off = across.x + HOLD
+		if absf(off) < 0.004:
+			break
+		aim = eye_at + (aim - eye_at).rotated(Vector3.UP, -atan(off * half))
+	return [eye_at, aim, from[2]]
+
+
+## How far across the picture the box of the Frame on the first site runs through a lens at
+## `eye_at` aimed at `aim` (`fov` degrees, top to bottom): to its left and to its right, each a
+## share of the way from the picture's middle to its side edge.
+func reach(eye_at: Vector3, aim: Vector3, fov: float) -> Vector2:
+	var h := ground.hero()
+	var at: Vector3 = h["at"]
+	var size: Vector2 = h["size"]
+	var half := _half_width(fov)
+	var ahead := (aim - eye_at).normalized()
+	var right := ahead.cross(Vector3.UP).normalized()
+	var out := Vector2(INF, -INF)
+	for x in [-0.5, 0.5]:
+		for z in [-0.5, 0.5]:
+			for up in [0.0, float(h["top"])]:
+				var p := by(at, float(h["yaw"]), x * size.x, z * size.y, up) - eye_at
+				var across := p.dot(right) / (maxf(1.0, p.dot(ahead)) * half)
+				out = Vector2(minf(out.x, across), maxf(out.y, across))
+	return out
+
+
+## The metres a lens at `eye_at` aimed at `aim` may carry its aim to either side, in a slow look
+## of its own, with the first site's Frame still whole across the picture: LOOK_ROOM's share of
+## what its box leaves free at the nearer side edge.
+func look_room(eye_at: Vector3, aim: Vector3, fov: float) -> float:
+	var across := reach(eye_at, aim, fov)
+	return maxf(0.0, 1.0 - maxf(-across.x, across.y)) * LOOK_ROOM * _half_width(fov) * eye_at.distance_to(aim)
+
+
+## The picture's half width a metre out from a lens of `fov` degrees, top to bottom.
+func _half_width(fov: float) -> float:
+	return tan(deg_to_rad(fov * 0.5)) * float(ground.size.x) / float(maxi(1, ground.size.y))
 
 
 ## Where the rift's light stands on the sky, and how large (1 as the capital sees it).
@@ -127,50 +195,64 @@ func site_tower(b: YardKit.Batch, at: Vector3, yaw: float, flank: float, tall: f
 
 
 ## The view from a person's height of the Frame on the first site (StagingGround.hero), from
-## where a person stands at `spot`: the lens is turned onto the middle of what the Frame shows
-## from there (its nearer end shows the larger) and drawn in or let out until its whole box takes
-## `fill` of the picture's width (or FOOT_FILL's share of its height, whichever comes first), so
-## the largest Frame and the least are both held from the one place; from nearer than its widest
-## holds, the Frame runs out of the picture. Returns `eye`'s three and a fourth: where the two of
-## the crew by the lens stand, at the picture's edge on the side the Frame's kit is not, no
-## further ahead of the lens than `near_most` (how far the ground before it is theirs to stand
-## on).
-func foot_view(spot: Vector3, near_most: float = 10.0, fill: float = FOOT_FILL.x) -> Array:
+## where a person stands at `spot`: the lens is turned onto the middle of what the Frame and the
+## crew's kit on its flank show from there (the nearer end shows the larger) and drawn in or let
+## out until the whole of that takes `fill` of the picture's width (or FOOT_FILL's share of its
+## height, whichever comes first), so the largest Frame and the least are both held from the one
+## place. The kit's flank is taken in `kit_room` metres out, or as much of that as the lens let
+## out to its limit still holds with the whole Frame; from nearer than its widest holds, the Frame
+## runs out of the picture. Returns `eye`'s three and a fourth: where the two of the crew by the
+## lens stand, at the picture's edge on the side the Frame's kit is not, no further ahead of the
+## lens than `near_most` (how far the ground before it is theirs to stand on).
+func foot_view(spot: Vector3, near_most: float = 10.0, fill: float = FOOT_FILL.x, kit_room: float = KIT_ROOM) -> Array:
 	var h := ground.hero()
 	var at: Vector3 = h["at"]
 	var top := float(h["top"])
 	var size: Vector2 = h["size"]
 	var yaw := float(h["yaw"])
+	var kit := float(h["kit"])
 	var stood := Vector3(spot.x, 0.0, spot.z)
 	var eye_at := stood + Vector3(0.0, EYE_M, 0.0)
 	var to := Vector3(at.x, 0.0, at.z) - stood
 	var dist := maxf(1.0, to.length())
+	var aspect := float(ground.size.x) / float(maxi(1, ground.size.y))
 	var look := to / dist
 	var right := Vector3(-look.z, 0.0, look.x)
-	var corners: Array = []
-	var bears := Vector2(INF, -INF)   # how far its corners bear off the line to its middle: the furthest left, and right
-	for x in [-0.5, 0.5]:
-		for z in [-0.5, 0.5]:
-			var corner := by(at, yaw, x * size.x, z * size.y)
-			corners.append(corner)
-			corners.append(corner + Vector3(0.0, top, 0.0))
+	var aim := at
+	var half := 0.0   # the tangent of half the angle, top to bottom, of the lens that holds it all
+	for room in [kit_room, kit_room * 0.5, 0.0]:
+		var corners: Array = []
+		for x in [-0.5, 0.5]:
+			for z in [-0.5, 0.5]:
+				var corner := by(at, yaw, x * size.x, z * size.y)
+				corners.append(corner)
+				corners.append(corner + Vector3(0.0, top, 0.0))
+				if room > 0.0 and x * kit > 0.0:
+					var out := by(at, yaw, kit * (size.x * 0.5 + room), z * size.y)
+					corners.append(out)
+					corners.append(out + Vector3(0.0, KIT_TOP, 0.0))
+		look = to / dist
+		right = Vector3(-look.z, 0.0, look.x)
+		var bears := Vector2(INF, -INF)   # how far its corners bear off the line to the Frame's middle: the furthest left, and right
+		for corner in corners:
 			var bearing := atan2((corner - stood).dot(right), maxf(0.1, (corner - stood).dot(look)))
 			bears = Vector2(minf(bears.x, bearing), maxf(bears.y, bearing))
-	look = look.rotated(Vector3.UP, -(bears.x + bears.y) * 0.5)
-	right = Vector3(-look.z, 0.0, look.x)
-	var aim := stood + look * dist + Vector3(0.0, top * 0.5, 0.0)
-	var aspect := float(ground.size.x) / float(maxi(1, ground.size.y))
-	var ahead := (aim - eye_at).normalized()
-	var over := right.cross(ahead)
-	var half := 0.0   # the tangent of half the angle, top to bottom, of the lens that holds its box
-	for corner in corners:
-		var p: Vector3 = corner - eye_at
-		var depth := maxf(1.0, p.dot(ahead))
-		half = maxf(half, maxf(absf(p.dot(right)) / (depth * fill * aspect), absf(p.dot(over)) / (depth * FOOT_FILL.y)))
+		look = look.rotated(Vector3.UP, -(bears.x + bears.y) * 0.5)
+		right = Vector3(-look.z, 0.0, look.x)
+		aim = stood + look * dist + Vector3(0.0, top * 0.5, 0.0)
+		var ahead := (aim - eye_at).normalized()
+		var over := right.cross(ahead)
+		half = 0.0
+		for corner in corners:
+			var p: Vector3 = corner - eye_at
+			var depth := maxf(1.0, p.dot(ahead))
+			half = maxf(half, maxf(absf(p.dot(right)) / (depth * fill * aspect), absf(p.dot(over)) / (depth * FOOT_FILL.y)))
+		if rad_to_deg(2.0 * atan(half)) <= FOOT_FOV.y:
+			break
 	var fov := clampf(rad_to_deg(2.0 * atan(half)), FOOT_FOV.x, FOOT_FOV.y)
 	half = tan(deg_to_rad(fov * 0.5))
 	var before := minf(near_most, NEAR_M * tan(deg_to_rad(FOOT_FOV.y * 0.5)) / half)
-	var kit_way := Vector3(cos(yaw), 0.0, -sin(yaw)) * float(h["kit"])
+	var kit_way := Vector3(cos(yaw), 0.0, -sin(yaw)) * kit
 	var side := -1.0 if kit_way.dot(right) > 0.0 else 1.0
 	var near := stood + look * before + right * side * before * half * aspect * 0.84
 	return [eye_at, aim, fov, near]

@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1875 tests, 440,367 checks, green on 4.8-beta4 (13 December, the staging ground
-  between operations). Read the
+- Tests: 1876 tests, 441,844 checks, green on 4.8-beta4 (13 December, the staging ground's
+  views holding its first Frame). Read the
   checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
@@ -137,7 +137,8 @@ play line in the to-do's Ryan list.
   view changing with each step of the Convergence: the run's own Frames stood down on sites of
   their own at sizes scaled up by class, the crew's work built about each, one Frame at a time
   taxiing out and back with its way closed, a flyer on a cradle trailer or up on a test flight
-  (his second notes of the 13th, the same row); the briefing room,
+  (his second notes of the 13th, the same row), every view holding the first site's Frame
+  whole; the briefing room,
   mission select on a projection table seen close with the five cities on it, officers moving
   about it, a plate a city and the chosen front's sheet under it; and the bay, the hangar as a
   mechlab, one Frame on the pad built again as each piece is fitted. The draft and a win's
@@ -151,9 +152,12 @@ play line in the to-do's Ryan list.
   maker's offer; a blueprint builds for salvage, modules fit, and the commander's two powers
   are chosen in the hangar from every power the engine runs. The staging ground is a third cut
   and the table and the bay a second, each to be judged running (`RIFTGATE_YARD_DEBUG=1`,
-  `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`); the bay still stands its Frame up, playing
-  its own acts, at the bay's own smaller sizes (the to-do's call); what of the flow needs work
-  is his to say, and the screens' words are drafts. Not built:
+  `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`; `tools/yard_clip.gd` makes a clip of the
+  ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
+  acts, at the bay's own smaller sizes (the to-do's call); a busy scene seen from the air draws
+  about what the battle's whole map does, three fifths of it the crew, and its frame rate on
+  the phone is unmeasured (the measurements' entry of 13 December, with the remedy not built);
+  what of the flow needs work is his to say, and the screens' words are drafts. Not built:
   procurement, a domain's theme for its token (a content session's: the to-do) and the powers'
   unlocks (every power open until he decides them). The bible's section 12 holds what unlocks a
   power and whether which domain to chase is a plan or the moment's call. The

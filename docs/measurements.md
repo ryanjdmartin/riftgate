@@ -14672,3 +14672,42 @@ as the Convergence falls: under a guard of 2 with the front otherwise at random,
 fronts fought in tier one, 64% in tier two and 87% in tier three; under a guard of 1, 7, 27 and
 40%. What this cannot read: a battle lost, a squad's strength (a real run also chooses between
 the front it wants and the one it can win) and what a win brings, since nothing here is fought.
+
+## 13 December: the staging ground's draw calls, in a cloud session
+
+**What the scene behind the menu costs to draw**, for the phone's sake (bible section 11: a
+phone pays per draw call far more than per vertex). The staging ground alone on the
+Compatibility renderer (the phone's) in a cloud container, whose renderer is Mesa's llvmpipe on
+the CPU: its frame times say nothing about a phone, its draw calls and triangles are the
+engine's own count of the visible pass (`Viewport.get_render_info`). A busy scene of each
+setting, five Frames (the Macaque, the Badger, the Kite, the White Rhino, the Clydesdale),
+36 to 38 of the crew and four or five vehicles, a still from each view after three seconds'
+play at 540 by 960. Draw calls / triangles:
+
+| Setting | A person's height | A mast | A roof | The air |
+|---|---|---|---|---|
+| The yard, dusk | 734 / 33 k | 1,278 / 49 k | 1,360 / 39 k | 2,310 / 115 k |
+| The rail head, day | 486 / 28 k | 871 / 51 k | 1,432 / 66 k | 2,191 / 129 k |
+| The camp, night | 698 / 59 k | 507 / 46 k | 1,497 / 83 k | 2,197 / 147 k |
+
+The sun's shadow pass draws 26 to 139 thousand triangles more. Every lit surface is drawn
+twice in the visible pass (the base pass, then the sun's own pass, since the sun casts a
+shadow), so a part costs two calls a material.
+
+The rail head from the air (2,191) with each kind hidden in turn: the crew 1,305 (36 of them,
+about 36 calls and 2,500 triangles each: thirteen moving parts and what it carries, up to
+three finishes a part), the five Frames 610, the vehicles 137 with their drivers, the place
+itself 255. The crew are three fifths of the heaviest view.
+
+Taken: the yard's gate and wall, the Arsenal's own models stood there as buildings, are welded
+a material as the machines are (`MechWeld`), since nothing of them moves: the yard from the air
+2,913 draw calls before and 2,310 after, the two stills differing in 19 pixels of 518,400.
+
+For scale, the battle on the same container the same day (`tools/perf_probe.gd`, its default
+team): 1,578 draw calls and 132 k triangles with the whole map in view, 1,380 and 92 k zoomed
+in. On the Pixel the still map held 60 fps at 2,294 draw calls (3 December), and the frame
+log's windows of 2,000 and more ran 17.4 ms (4 December). So the busy scene from the air draws about what the
+battle's whole map does, without the map's own 2D pass, and every other view half of it or
+less. Not measured: the phone. If the air's view reads under 60 there, the crew are where the
+calls are: a figure drawn in fewer parts from far off, or its finishes folded into one
+material (a third of its calls).

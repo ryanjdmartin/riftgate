@@ -48,7 +48,7 @@ func eye(view: String) -> Array:
 		"air":    # from high over the city's south-east, across the whole yard to the wall
 			return [Vector3(84.0, 128.0, 110.0), Vector3(-4.0, 0.0, -44.0), 54.0]
 		_:        # from a mast on the east row, across the line at the great hall's door, the first site's Frame before it
-			return [Vector3(47.0, 13.0, -8.0), Vector3(5.0, 5.5, -50.0), 60.0]
+			return [Vector3(47.0, 13.0, -8.0), Vector3(8.0, 5.5, -52.5), 60.0]
 
 
 func admits(wide: float, tall: float) -> bool:

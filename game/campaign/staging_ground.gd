@@ -114,6 +114,7 @@ var _camera: Camera3D
 var _eye := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _fixed := false          # the lens put where a caller asked (look): it keeps still
+var _look_room := 0.0        # metres the lens may carry its aim to either side with the first site's Frame still whole in the picture (StagingSet.look_room)
 var _clock := 0.0
 var _sites: Array = []       # each {"at", "yaw", "way": its way off the scene into the great bay, "kit": the flank its crew's kit stands on, "holder": its Frame's place in _frames or -1}
 var _pad: Dictionary = {}    # the flyer's: {"at", "yaw", "out": the bearing it flies off on, "kit", "holder"}; empty where the setting has none
@@ -308,10 +309,12 @@ func painted(colour: Color) -> Color:
 	return Color(colour.r * k, colour.g * k, colour.b * k, colour.a)
 
 
-## One of the Arsenal's own structures (the gate, a length of the wall) at a building's size.
+## One of the Arsenal's own structures (the gate, a length of the wall) at a building's size,
+## its parts welded a material: nothing of it moves here, and a phone pays a draw call a part.
 func structure(id: String) -> Node3D:
 	var node: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
 	MechView3D.toon(node, "arsenal", "clean", {}, false)
+	MechWeld.weld(node)
 	node.scale = Vector3.ONE * STRUCTURE_M
 	return node
 
@@ -773,9 +776,11 @@ func _build_frames(frames: Array) -> void:
 		actor.rig.idles = false
 		add_child(actor)
 		_frames.append({"actor": actor, "site": {}, "shop": bool(f.get("shop", false)), "job": "rest", "works": null, "trailer": null, "rest": 0.0})
-	# The pad is the first flyer's that is out of the shop; the rest take the sites in their order, the largest first.
+	# The pad is the first flyer's that is out of the shop, where another Frame is left to stand on
+	# the first site, which every view is taken of; the rest take the sites in their order, the
+	# largest first.
 	var order: Array = range(_frames.size())
-	if not _pad.is_empty():
+	if not _pad.is_empty() and _frames.size() > 1:
 		for i in order:
 			if (_frames[i]["actor"] as FrameActor).flyer and not bool(_frames[i]["shop"]):
 				_stand(i, _pad, "flight")
@@ -1256,10 +1261,11 @@ func _build_camera() -> void:
 ## (a person's height: StagingSet.foot_view), they stand there talking, so near that the picture's
 ## edge cuts them.
 func _frame_view() -> void:
-	var lens: Array = place.eye(view)
+	var lens: Array = place.lens(view)
 	_eye = lens[0]
 	_aim = lens[1]
 	_camera.fov = float(lens[2])
+	_look_room = place.look_room(_eye, _aim, _camera.fov)
 	for t in _near:
 		dismiss(t)
 	_near = []
@@ -1286,7 +1292,8 @@ func look(eye: Vector3, target: Vector3, fov: float) -> void:
 
 ## The lens as it is this moment: each view keeps a little life of its own, a person's breathing
 ## and slow look along, a mast's sway, a roof's slow look across, and from the air a slow turn
-## about what it looks at. The far rift's light stands square to it.
+## about what it looks at; a look to the side goes no further than leaves the first site's Frame
+## whole in the picture (`_look_room`). The far rift's light stands square to it.
 func _place_lens() -> void:
 	var eye := _eye
 	var aim := _aim
@@ -1297,12 +1304,12 @@ func _place_lens() -> void:
 			"air":
 				eye = aim + (eye - aim).rotated(Vector3.UP, sin(_clock * 0.045) * 0.16) + Vector3(0.0, sin(_clock * 0.07) * 3.0, 0.0)
 			"roof":
-				aim += across * sin(_clock * 0.11) * 3.0
+				aim += across * sin(_clock * 0.11) * minf(3.0, _look_room)
 			"mast":
 				eye += Vector3(sin(_clock * 0.21) * 0.25, sin(_clock * 0.33) * 0.12, 0.0)
 			_:
 				eye += Vector3(sin(_clock * 0.5) * 0.04, sin(_clock * 0.83) * 0.025, 0.0)
-				aim += across * sin(_clock * 0.09) * 1.2 + Vector3(0.0, sin(_clock * 0.13) * 0.3, 0.0)
+				aim += across * sin(_clock * 0.09) * minf(1.2, _look_room) + Vector3(0.0, sin(_clock * 0.13) * 0.3, 0.0)
 	_camera.transform = Transform3D(Basis.looking_at(aim - eye, Vector3.UP), eye)
 	for mi in _rift:
 		var at: Vector3 = (mi as Node3D).position

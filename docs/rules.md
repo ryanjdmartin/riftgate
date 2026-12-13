@@ -2700,14 +2700,18 @@ Campaign), in the places CARE works in: Its screens, below.
     off its site and along the line into the setting's great bay is closed to whatever
     drives or walks and cleared, and it taxis out; later it comes back, is halted on its
     site, turns to face the way it stood and stands down. The Frame on the first site, the
-    largest, never leaves: every view is taken of it, and a work light stands by it after
-    dark. A flyer has no gear to stand on, so it rests on a cradle trailer, and the one on
-    the pad lifts off for a test flight, passes over and comes back down. A hovercraft taxis
-    on its cushion and settles onto the ground where it stands down. A busier scene has more
-    of the crew on foot, more wheels about and more of the Frames worked on, never more
-    Frames moving. It is played for as long as it is looked at, never looped
-    (`StagingGround`, `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries
-    nothing the game reads. Over it the
+    largest, never leaves: every view is taken of it and holds it whole whatever chassis it
+    is, through the slow look each lens keeps of its own (the lens at a person's height
+    drawn in or let out, taking in the crew's kit on its flank where it has the room; a
+    view that stands still turned no further than it needs), and a work light stands by it
+    after dark. A flyer has no gear to stand on, so it rests on a cradle trailer, and the
+    first of them, where another Frame is left for the first site, stands on the pad and
+    lifts off for a test flight, passes over and comes back down. A hovercraft taxis on its
+    cushion and settles onto the ground where it stands down. A busier scene has more of the
+    crew on foot, more wheels about and more of the Frames worked on, never more Frames
+    moving. It is played for as long as it is looked at, never looped (`StagingGround`,
+    `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
+    Over it the
     Convergence's band, the purse (salvage and Favour), how many fronts stand open, the Frames
     in the shop, and MISSION SELECT and HANGAR. A battle's report and the run's end are pages
     over the staging ground: the battle's result, what it paid, and what the Convergence's fall did to

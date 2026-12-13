@@ -117,7 +117,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`, `corner_model.py` (fed by `corner_drive.gd`)
-  - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
+  - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`, `yard_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
   - Art: `lowforge/` builds the machines, the gate, the wall and the caches by code
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
@@ -653,6 +653,7 @@ RIFTGATE_FIT="1:photosphere_lance,4:blazethrower" godot --path . --resolution 36
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/act_shot.gd -- badger minerva test_claw 1.4 claw.png front   # one act frozen 1.4 s in; "gait 0.5" a stride, "lose 3" its slump, "fire:spotting_flare 2.9" that weapon after it fires; RIFTGATE_HEAT=1 its heat glow at its maximum
 godot --path . --resolution 360x640 -s tools/gait_clip.gd -- clydesdale wainwright_sutler clip/clydesdale 8 front 480x400 trot   # a machine walking at its map pace, every frame a PNG; then ffmpeg -framerate 30 -i clip/clydesdale_%04d.png -pix_fmt yuv420p clydesdale.mp4
 RIFTGATE_TEAM=white_rhino,badger RIFTGATE_DRONE_DEBUG=1 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 360x640 -s tools/skirmish_clip.gd -- clip/drone 12 0,60,720,900   # the skirmish screen played, every frame a JPG (cropped to a design rect); then ffmpeg -framerate 30 -i clip/drone_%04d.jpg -pix_fmt yuv420p drone.mp4
+RIFTGATE_YARD_SCENE=rail,dusk,quiet,foot RIFTGATE_SHOT_SCALE=0.75 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 270x480 -s tools/yard_clip.gd -- clip/rail 36 61 giant_sloth,stingray,cassowary,lammergeier,macaque 7   # the campaign's staging ground alone, 36 s of it from 61 s in, every frame a JPG (those Frames, that seed; with no seconds one still, clip/rail.png); then ffmpeg -framerate 30 -i clip/rail_%04d.jpg -pix_fmt yuv420p rail.mp4
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/fit_sheet.gd -- fit_sheet.png [polar_bear buzzard] [--cell 220]   # every machine's stock, then each class on all its mounts; run it after a model's mounts change
 # a proposal's look test (tools/lowforge/looks/, never content): built like a unit, rendered at a
 # set yaw and pitch, then its art/models/ files deleted again

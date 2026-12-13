@@ -5,10 +5,13 @@ extends TestCase
 ## every chassis; each setting standing the run's Frames stood down on sites of their own, a flyer
 ## on a trailer; a Frame moving only to leave the scene and come back, its feet on the ground as
 ## it goes and nothing in its way; a hovercraft's cushion holding it off the ground; the pad's
-## flyer flying and coming down; every view of a setting holding the Frame on its first site; and
-## the lamps a setting stands against what the phone's renderer lights a mesh by.
+## flyer flying and coming down, a flyer alone taking the first site; every view of a setting
+## holding the Frame on its first site whole, through the lens's own look; and the lamps a setting
+## stands against what the phone's renderer lights a mesh by.
 
 const STEP := 1.0 / 15.0
+const LOOK_STEP := 1.75     # seconds between the moments a lens's own slow look is read at,
+const LOOK_MOMENTS := 160   # over more than the longest of its turns
 
 static var _measured: Dictionary = {}   # chassis -> {"extent", "flyer", "hover"}: every one with a model, at the ground's sizes
 
@@ -42,19 +45,6 @@ func _sizes(db: ContentDB) -> Dictionary:
 			_measured[str(id)] = {"extent": a.extent, "flyer": a.flyer, "hover": a.hover}
 			a.free()
 	return _measured
-
-
-## The runnable chassis that goes on the ground and reaches furthest across (`axis` 0), up (1) or
-## along (2): the largest is found, never assumed.
-func _furthest(db: ContentDB, axis: int) -> String:
-	var sizes := _sizes(db)
-	var best := ""
-	for id in sizes.keys():
-		if bool(sizes[id]["flyer"]) or not db.chassis_runnable(str(id)):
-			continue
-		if best == "" or (sizes[id]["extent"] as Vector3)[axis] > (sizes[best]["extent"] as Vector3)[axis]:
-			best = str(id)
-	return best
 
 
 ## The runnable chassis that fly, or that do not, the largest first.
@@ -357,6 +347,19 @@ func test_the_pads_flyer_flies_and_comes_down_where_it_stood() -> void:
 	g.free()
 
 
+func test_a_flyer_alone_stands_on_the_first_site() -> void:
+	var db := ContentDB.load_default()
+	var flyers := _by_bulk(db, true)
+	assert_true(not flyers.is_empty(), "content has a Frame that flies")
+	for setting in StagingGround.SETTINGS:
+		var g := _ground(db, [_frame(db, flyers[0], 1)], {"setting": setting, "hour": "day", "bustle": "quiet", "view": "mast"})
+		assert_eq(int(g._sites[0]["holder"]), 0, "%s: a flyer alone stands on the first site, which every view is taken of" % setting)
+		assert_true(g._frames[0]["trailer"] != null and (g._frames[0]["actor"] as FrameActor).position.is_equal_approx(_rest_of(g._frames[0])), "%s: on a trailer of its own" % setting)
+		assert_true(g._pad.is_empty() or int(g._pad["holder"]) < 0, "%s: and the pad stands empty" % setting)
+		assert_true(g._flight.is_empty(), "%s: with nothing to fly from it" % setting)
+		g.free()
+
+
 func test_a_frame_in_the_shop_is_under_repair_where_it_stands() -> void:
 	var db := ContentDB.load_default()
 	var g := _ground(db, _frames(db, StagingGround.MAX_FRAMES, 2), {"setting": "yard", "hour": "night", "bustle": "busy", "view": "roof"})
@@ -381,50 +384,73 @@ func test_a_frame_in_the_shop_is_under_repair_where_it_stands() -> void:
 	g.free()
 
 
-## Every view of a setting is taken of the Frame on its first site, whichever chassis that is: the
-## widest that goes on the ground, the tallest, the longest and the least are each in the picture
-## from every one, and from a person's height the lens is drawn in or let out until the whole of
-## it is, two of the crew by it.
+## Every view of a setting is taken of the Frame on its first site, whichever chassis that is:
+## every one that runs is whole across the picture from every view, as the lens rests and through
+## the whole of the slow look it keeps of its own, and from a person's height the lens is drawn
+## in or let out until the whole of it is, two of the crew by it.
 func test_every_view_holds_the_first_sites_frame() -> void:
 	var db := ContentDB.load_default()
-	var walkers := _by_bulk(db, false)
+	var sizes := _sizes(db)
+	var ids: Array = []
+	for id in sizes.keys():
+		if db.chassis_runnable(str(id)):
+			ids.append(str(id))
+	ids.sort()
+	assert_true(ids.size() >= 2, "content has Frames to stand")
 	var aspect := 360.0 / 640.0
-	var chosen: Array = []
-	for id in [_furthest(db, 0), _furthest(db, 1), _furthest(db, 2), walkers[walkers.size() - 1]]:
-		if not chosen.has(id):
-			chosen.append(id)
-	assert_true(chosen.size() >= 2, "content has a largest Frame and a least to stand")
 	for setting in StagingGround.SETTINGS:
-		for id in chosen:
-			var g := _ground(db, [_frame(db, id, 1)], {"setting": setting, "hour": "day", "bustle": "quiet", "view": "foot"})
+		var g := _ground(db, [_frame(db, ids[0], 1)], {"setting": setting, "hour": "day", "bustle": "quiet", "view": "foot"})
+		for id in ids:
+			g.show_frames([_frame(db, id, 1)])
 			var h := g.hero()
 			var at: Vector3 = h["at"]
 			var top := float(h["top"])
-			assert_true(at.is_equal_approx(g._sites[0]["at"]), "%s: the one Frame stands on the first site" % setting)
-			assert_eq(g._near.size(), 2, "%s: two of the crew by the lens at a person's height" % setting)
+			var size: Vector2 = h["size"]
+			assert_true(at.is_equal_approx(g._sites[0]["at"]), "%s: %s alone stands on the first site" % [setting, id])
+			var a: FrameActor = g._frames[0]["actor"]
+			var inside := true
+			var tall := Vector2(INF, -INF)   # its shape as it was built, from its lowest point to its highest
+			for point in a.shape():
+				inside = inside and absf(point.x) <= size.x * 0.5 + 0.01 and absf(point.z) <= size.y * 0.5 + 0.01
+				tall = Vector2(minf(tall.x, point.y), maxf(tall.y, point.y))
+			assert_true(inside and tall.y - tall.x <= top - float(g._frames[0]["rest"]) + 0.01, "%s: the whole of %s is inside the box the views are taken of" % [setting, id])
+			var box: Array = []
+			for x in [-0.5, 0.5]:
+				for z in [-0.5, 0.5]:
+					for up in [0.0, top]:
+						box.append(StagingSet.by(at, float(h["yaw"]), x * size.x, z * size.y, up))
 			for view in StagingGround.VIEWS:
-				var lens: Array = g.place.eye(view)
+				g.view = view
+				g._frame_view()
+				var lens: Array = g.place.lens(view)
 				var eye: Vector3 = lens[0]
 				var aim: Vector3 = lens[1]
 				var fov := float(lens[2])
 				var mid := _in_picture(at + Vector3(0.0, top * 0.5, 0.0), eye, aim, fov, aspect)
 				assert_true(mid.z > 0.0 and absf(mid.x) < 0.8 and absf(mid.y) < 0.8, "%s from %s: %s is in the picture (at %.2f, %.2f)" % [setting, view, id, mid.x, mid.y])
-				if view != "foot":
-					continue
-				assert_true(is_equal_approx(eye.y, StagingSet.EYE_M), "%s: the lens at a person's height" % setting)
-				assert_true(fov >= StagingSet.FOOT_FOV.x - 0.01 and fov <= StagingSet.FOOT_FOV.y + 0.01, "%s: drawn in and let out within its limits (%.0f)" % [setting, fov])
-				var a: FrameActor = g._frames[0]["actor"]
-				var turned := Basis(Vector3.UP, a.yaw())
 				var widest := 0.0
 				var highest := -INF
-				for point in a.shape():
-					var p := _in_picture(a.position + turned * point, eye, aim, fov, aspect)
+				for corner in box:
+					var p := _in_picture(corner, eye, aim, fov, aspect)
 					widest = maxf(widest, absf(p.x))
 					highest = maxf(highest, p.y)
-				assert_true(widest <= 1.0, "%s from a person's height: the whole of %s is across the picture (%.2f)" % [setting, id, widest])
+				assert_true(widest <= 1.0, "%s from %s: the whole of %s is across the picture (%.2f)" % [setting, view, id, widest])
+				var swung := 0.0
+				for moment in range(LOOK_MOMENTS):
+					g._clock = moment * LOOK_STEP
+					g._place_lens()
+					var cam: Transform3D = g._camera.transform
+					for corner in box:
+						swung = maxf(swung, absf(_in_picture(corner, cam.origin, cam.origin - cam.basis.z, g._camera.fov, aspect).x))
+				assert_true(swung <= 1.0, "%s from %s: and through the whole of the lens's own look (%.2f)" % [setting, view, swung])
+				if view != "foot":
+					continue
+				assert_eq(g._near.size(), 2, "%s: two of the crew by the lens at a person's height" % setting)
+				assert_true(is_equal_approx(eye.y, StagingSet.EYE_M), "%s: the lens at a person's height" % setting)
+				assert_true(fov >= StagingSet.FOOT_FOV.x - 0.01 and fov <= StagingSet.FOOT_FOV.y + 0.01, "%s: drawn in and let out within its limits (%.0f)" % [setting, fov])
 				assert_true(highest <= 0.7, "%s: and its top is under the screen's own band (%.2f)" % [setting, highest])
 				assert_true((lens[3] as Vector3).y == 0.0 and (lens[3] as Vector3).distance_to(Vector3(eye.x, 0.0, eye.z)) < 16.0, "%s: the two by the lens stand on the ground near it" % setting)
-			g.free()
+		g.free()
 
 
 ## The phone's renderer lights a mesh by so many lamps of a kind, and a setting's ground is one
