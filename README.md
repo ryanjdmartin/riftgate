@@ -106,7 +106,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
     `pages/tide_bench_marks_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
-    `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning)
+    `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning), `front_model.gd` (the
+    choice of front on the campaign's own engine, every battle won)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
     `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
@@ -429,6 +430,7 @@ python3 tools/pricing_run.py run vanilla --parts vanilla,vanillaheat,ladders --b
 # models apart from content, seconds each
 python3 tools/turn_loop.py --seeds 2000            # the campaign's turn loop from sim/campaign.gd's constants, every battle won: the pressure the fronts put on the cities
 python3 tools/turn_loop.py --seeds 2000 --widen 3  # with a rift that steps a tier up once it has bled its city three times
+perl -e 'alarm 2700; exec @ARGV' godot --headless --path . -s tools/front_model.gd -- --seeds 200   # the choice of front on the campaign's own engine, every battle won: the fronts a gate chooses, the cities fallen and the domains beaten, by the player's guard and pick, and a domain aimed at against a front picked at random (about twenty minutes; --trace SEED --guard N --pick any|oldest|chase|<domain> prints one run)
 python3 tools/basics_model.py                      # the stock guns against rank and file: shots to kill, the gun that deals one more by its heat, the rider ladder, a bench of guns by its spends to kill five marks
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
