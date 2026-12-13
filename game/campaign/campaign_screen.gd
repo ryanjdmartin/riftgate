@@ -5,8 +5,8 @@ extends Control
 ## works in (Ryan, 12 December: "immersion means matching the style of the battles and skirmish,
 ## with the same fidelity and flair"). The run is read and changed through four places:
 ##   the staging ground  the menu between battles, MISSION SELECT and HANGAR over the ground where
-##                       the run's own Frames are marshalled about (StagingGround): another
-##                       setting, hour and bustle at each step of the Convergence
+##                       the run's own Frames stand between operations (StagingGround): another
+##                       setting, hour, bustle and view at each step of the Convergence
 ##   the briefing room   mission select: the country on the table (MissionMap, HoloTable), the
 ##                       Convergence over it (ConvergenceBand), and the sheet of the front chosen:
 ##                       its rift, its boss, its gate, what its maker puts up for a win, DEPLOY
@@ -381,7 +381,7 @@ func _stand_yard() -> void:
 		frames.append({"chassis": m.chassis, "plan": MechView3D.plan_for(u, _db), "paint": u.paint, "uid": m.uid, "shop": m.shop > 0})
 		key += "%s:%s|" % [_fit_key(m), m.shop > 0]
 	var scene := StagingGround.scene_of(run.seed_value, run.turn)
-	var scene_key := "%s,%s,%s" % [scene["setting"], scene["hour"], scene["bustle"]]
+	var scene_key := "%s,%s,%s,%s" % [scene["setting"], scene["hour"], scene["bustle"], scene["view"]]
 	if _yard != null and scene_key != _yard_scene:
 		_yard_tex.queue_free()
 		_yard.queue_free()

@@ -12,6 +12,7 @@ extends SubViewport
 
 const PAD_R := 5.4            # the pad, across its middle to its rim
 const PAD_H := 0.3
+const HOVER := 0.3            # a flyer has no gear to stand on: up over the pad, its lowest point hovers this far off the plate
 const WALL_Z := -10.5         # the bay's back wall
 const WALL_X := 12.5          # and its sides
 const TALL := 17.0
@@ -68,7 +69,7 @@ func _process(delta: float) -> void:
 ## Stand the Frame of `chassis` on the pad, wearing `plan` (MechView3D.plan_for) in `paint`; the
 ## pad keeps its turn, so a Frame refitted stands as it stood. False for a chassis with no model.
 func show_frame(chassis: String, plan: Array = [], paint: Dictionary = {}, uid: int = 0) -> bool:
-	var next := FrameActor.make(_db, chassis, plan, paint, uid, "skirmish", true)
+	var next := FrameActor.make(_db, chassis, plan, paint, uid, "skirmish")
 	if _actor != null:
 		_pad.remove_child(_actor)
 		_actor.queue_free()
@@ -78,8 +79,7 @@ func show_frame(chassis: String, plan: Array = [], paint: Dictionary = {}, uid: 
 		return false
 	_actor = next
 	_pad.add_child(_actor)
-	_actor.put(Vector3.ZERO, FACING)
-	_actor.position.y = PAD_H
+	_actor.put(Vector3(0.0, PAD_H + (HOVER if _actor.flyer else 0.0), 0.0), FACING)
 	_actor.tick(0.05)
 	_frame()
 	return true

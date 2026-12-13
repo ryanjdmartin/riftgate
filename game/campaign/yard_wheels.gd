@@ -2,10 +2,11 @@ class_name YardWheels
 extends RefCounted
 
 ## What drives about a place and what stands parked in it: a tug and its trailers, a lorry under a
-## tilt or a tank, a forklift, and the rail head's wagons and its locomotive. Each is one mesh of
-## flat painted faces (YardKit.Cast), sculpted once and shared by every one of its kind; its nose
-## is toward -z and it stands on the ground at its own origin, a wagon and a locomotive on rails
-## whose heads are RAIL_TOP over it.
+## tilt or a tank, a forklift, a power cart, and the rail head's wagons and its locomotive. Each is
+## one mesh of flat painted faces (YardKit.Cast), sculpted once and shared by every one of its
+## kind; its nose is toward -z and it stands on the ground at its own origin, a wagon and a
+## locomotive on rails whose heads are RAIL_TOP over it. Two are built to what they serve, one a
+## time: a flyer's cradle trailer (`cradle`) and a boom lift reaching up to a Frame (`lift`).
 
 const RAIL_TOP := 0.2        # a rail's head over the ground
 const GAUGE := 0.72          # a rail from its track's middle
@@ -13,7 +14,10 @@ const WAGON_PITCH := 14.7    # a wagon's length over its couplings
 const LOCO_PITCH := 18.0     # the locomotive's
 
 const SEAT := {"tug": Vector3(0.0, 0.73, 0.1), "forklift": Vector3(0.0, 0.77, 0.5)}   # where its driver sits, by kind
-const BEACON := {"tug": Vector3(0.0, 2.36, -0.03), "forklift": Vector3(0.0, 2.47, 0.3), "lorry_tank": Vector3(0.0, 3.25, -2.55)}   # where its beacon stands
+const BEACON := {"tug": Vector3(0.0, 2.36, -0.03), "forklift": Vector3(0.0, 2.47, 0.3), "lorry_tank": Vector3(0.0, 3.25, -2.55), "cart_power": Vector3(0.0, 1.62, 0.2)}   # where its beacon stands
+const DECK := 0.95           # a cradle trailer's deck over the ground
+const VALVE := Vector3(1.2, 1.2, 3.1)   # a tank lorry's valve, on its right flank at its tail: where its hose leaves it
+const LIFT_PIVOT := Vector3(0.0, 1.75, 0.7)   # where a boom lift's boom leaves its turret
 
 const PAINT := Color("e8b820")
 const DARK := Color("1c1e22")
@@ -33,7 +37,7 @@ static var _meshes: Dictionary = {}
 
 
 ## One of `kind`: "tug", "trailer_crates", "trailer_drums", "lorry_tilt", "lorry_tank", "forklift",
-## "wagon_flat", "wagon_crates", "wagon_boxes", "wagon_tarp", "wagon_tank" or "loco".
+## "cart_power", "wagon_flat", "wagon_crates", "wagon_boxes", "wagon_tarp", "wagon_tank" or "loco".
 static func make(kind: String) -> MeshInstance3D:
 	if not _meshes.has(kind):
 		_meshes[kind] = _sculpt(kind)
@@ -53,6 +57,8 @@ static func _sculpt(kind: String) -> ArrayMesh:
 			_lorry(c, kind == "lorry_tank")
 		"forklift":
 			_forklift(c)
+		"cart_power":
+			_power_cart(c)
 		"loco":
 			_loco(c)
 		_:
@@ -198,6 +204,103 @@ static func _forklift(c: YardKit.Cast) -> void:
 	_case(c, Vector3(1.0, 0.8, 0.9), Vector3(0.0, 1.27, -1.4), OLIVE)
 	_lights(c, Vector3(0.45, 2.28, -0.5), Vector3(0.16, 0.12, 0.06), LAMP)
 	_lights(c, Vector3(0.45, 1.0, 1.68), Vector3(0.14, 0.1, 0.05), TAIL)
+
+
+## A ground power cart: a generator in its housing on two wheels and a jockey wheel, its drawbar
+## down, a reel of cable at its tail.
+static func _power_cart(c: YardKit.Cast) -> void:
+	c.box(Vector3(1.3, 0.12, 2.1), Vector3(0.0, 0.52, 0.1), DARK)
+	c.box(Vector3(1.24, 0.86, 1.6), Vector3(0.0, 1.01, 0.0), PAINT, Vector3.ZERO, Vector2(1.16, 1.5))
+	c.box(Vector3(1.0, 0.06, 1.3), Vector3(0.0, 1.47, 0.0), DARK)
+	for x in [-0.63, 0.63]:
+		c.box(Vector3(0.04, 0.5, 1.0), Vector3(x, 1.0, 0.0), Color("2a2c30"))      # its grilles
+		_wheel(c, Vector3(x * 1.1, 0.3, 0.25), 0.3, 0.2)
+	c.tube(0.36, 0.36, 0.3, 10, Vector3(0.0, 0.95, 1.0), DARK, Vector3(0.0, 0.0, PI * 0.5))   # the reel
+	c.tube(0.2, 0.2, 0.34, 8, Vector3(0.0, 0.95, 1.0), Color("e8741a"), Vector3(0.0, 0.0, PI * 0.5))
+	c.box(Vector3(0.08, 0.08, 1.1), Vector3(0.0, 0.42, -1.45), STEEL, Vector3(-0.2, 0.0, 0.0))   # the drawbar, down
+	_wheel(c, Vector3(0.0, 0.14, -0.9), 0.14, 0.1)
+	c.finish = YardKit.Cast.BRIGHT
+	c.box(Vector3(0.5, 0.2, 0.03), Vector3(0.0, 1.2, -0.77), Color("60ffb0"))    # its panel, lit
+	c.finish = YardKit.Cast.MATTE
+
+
+## A flyer's cradle trailer, built to the one it carries (a flyer hovers and has no gear to stand
+## on): a low deck `long` by `wide` on its axles with its drawbar at its nose, chocked where it
+## stands, and saddles across it, each [where along the deck it stands (positive ahead), how high
+## over the ground its pad holds the flyer's belly, how wide the pad]. Its origin is on the ground
+## under its middle, its nose toward -z.
+static func cradle(long: float, wide: float, saddles: Array) -> MeshInstance3D:
+	var c := YardKit.Cast.new()
+	var half := long * 0.5
+	c.box(Vector3(wide, 0.16, long), Vector3(0.0, DECK - 0.08, 0.0), Color("4a4f56"))
+	c.box(Vector3(wide * 0.5, 0.34, long - 0.6), Vector3(0.0, DECK - 0.33, 0.0), DARK)   # its spine
+	for x in [-1.0, 1.0]:
+		c.box(Vector3(0.1, 0.22, long), Vector3(x * (wide * 0.5 - 0.05), DECK - 0.09, 0.0), PAINT)
+	for z in [-half, half]:
+		c.box(Vector3(wide, 0.22, 0.1), Vector3(0.0, DECK - 0.09, z), PAINT)
+	var axles: Array = [half - 1.0, half - 2.1, -half + 1.1] if long > 7.0 else [half - 1.0, -half + 1.1]
+	for z in axles:
+		c.box(Vector3(wide - 0.3, 0.14, 0.14), Vector3(0.0, 0.44, z), DARK)
+		for x in [-1.0, 1.0]:
+			for k in [0.0, 0.38]:
+				_wheel(c, Vector3(x * (wide * 0.5 - 0.3 - k), 0.44, float(z)), 0.44, 0.3)
+			c.box(Vector3(0.5, 0.2, 0.3), Vector3(x * (wide * 0.5 - 0.45), 0.1, float(z) + 0.56), PAINT, Vector3.ZERO, Vector2(0.5, 0.06), Vector2(0.0, -0.12))   # a chock
+	c.box(Vector3(0.12, 0.12, 2.4), Vector3(0.0, 0.6, -half - 1.1), STEEL, Vector3(-0.1, 0.0, 0.0))   # the drawbar
+	c.tube(0.14, 0.14, 0.06, 8, Vector3(0.0, 0.48, -half - 2.3), STEEL)
+	for x in [-1.0, 1.0]:   # a jack at each corner, down
+		for z in [-half + 0.3, half - 0.3]:
+			c.box(Vector3(0.12, DECK - 0.1, 0.12), Vector3(x * (wide * 0.5 + 0.1), (DECK - 0.1) * 0.5, z), STEEL)
+			c.box(Vector3(0.34, 0.05, 0.34), Vector3(x * (wide * 0.5 + 0.1), 0.025, z), DARK)
+	for sd in saddles:
+		var z := -float(sd[0])
+		var top := float(sd[1])
+		var pad := minf(float(sd[2]), wide - 0.2)
+		for x in [-1.0, 1.0]:
+			c.box(Vector3(0.16, top - DECK - 0.16, 0.16), Vector3(x * (pad * 0.5 - 0.1), (top - 0.16 + DECK) * 0.5, z), PAINT)
+			c.box(Vector3(0.1, 0.1, Vector2(top - DECK - 0.3, 0.9).length()), Vector3(x * (pad * 0.5 - 0.1), (top + DECK) * 0.5 - 0.1, z + 0.5), STEEL, Vector3(atan2(top - DECK - 0.3, 0.9), 0.0, 0.0))   # its brace
+		c.box(Vector3(pad, 0.12, 0.5), Vector3(0.0, top - 0.1, z), PAINT)
+		c.box(Vector3(pad - 0.1, 0.06, 0.6), Vector3(0.0, top - 0.03, z), DARK)                                            # the pad
+	var mi := MeshInstance3D.new()
+	mi.mesh = c.mesh()
+	return mi
+
+
+## A boom lift, built to where it is to reach: its basket's floor `height` over the ground and
+## `reach` ahead of its own middle, at the end of a boom out of its turret. Its origin is on the
+## ground under its middle, its nose toward -z.
+static func lift(reach: float, height: float) -> MeshInstance3D:
+	var c := YardKit.Cast.new()
+	var paint := Color("e8741a")
+	c.box(Vector3(1.9, 0.5, 3.2), Vector3(0.0, 0.7, 0.0), paint)
+	c.box(Vector3(1.7, 0.2, 2.4), Vector3(0.0, 1.05, 0.0), DARK)
+	for x in [-0.98, 0.98]:
+		for z in [-1.1, 1.1]:
+			_wheel(c, Vector3(x, 0.42, z), 0.42, 0.32)
+	c.box(Vector3(1.3, 0.75, 1.5), Vector3(0.0, 1.5, 0.75), paint, Vector3.ZERO, Vector2(1.1, 1.2))   # the turret and its counterweight
+	c.box(Vector3(1.4, 0.6, 0.6), Vector3(0.0, 1.35, 1.7), Color("2a2c30"))
+	var foot := LIFT_PIVOT
+	var head := Vector3(0.0, height + 0.25, -reach + 0.75)   # the boom's end, at the basket's back
+	var span := head - foot
+	var tilt := atan2(span.y, -span.z)
+	c.box(Vector3(0.42, 0.42, span.length() * 0.6), foot + span * 0.3, paint, Vector3(tilt, 0.0, 0.0))
+	c.box(Vector3(0.3, 0.3, span.length() * 0.55), foot + span * 0.72, Color("c8ccd0"), Vector3(tilt, 0.0, 0.0))
+	c.box(Vector3(0.2, 0.5, 0.2), head + Vector3(0.0, -0.1, 0.0), DARK)
+	# The basket: its floor, a kick plate round it and a rail on four posts.
+	var floor_at := Vector3(0.0, height, -reach)
+	c.box(Vector3(1.5, 0.08, 1.0), floor_at + Vector3(0.0, -0.04, 0.0), DARK)
+	for x in [-0.72, 0.72]:
+		for z in [-0.47, 0.47]:
+			c.box(Vector3(0.06, 1.1, 0.06), floor_at + Vector3(x, 0.55, z), paint)
+		c.box(Vector3(0.04, 0.04, 0.94), floor_at + Vector3(x, 1.1, 0.0), paint)
+		c.box(Vector3(0.04, 0.04, 0.94), floor_at + Vector3(x, 0.6, 0.0), paint)
+		c.box(Vector3(0.03, 0.2, 0.94), floor_at + Vector3(x, 0.1, 0.0), paint)
+	for z in [-0.47, 0.47]:
+		c.box(Vector3(1.44, 0.04, 0.04), floor_at + Vector3(0.0, 1.1, z), paint)
+		c.box(Vector3(1.44, 0.2, 0.03), floor_at + Vector3(0.0, 0.1, z), paint)
+	_lights(c, Vector3(0.7, 0.8, -1.62), Vector3(0.2, 0.14, 0.05), LAMP)
+	var mi := MeshInstance3D.new()
+	mi.mesh = c.mesh()
+	return mi
 
 
 ## A rail wheel: its tread and its flange.

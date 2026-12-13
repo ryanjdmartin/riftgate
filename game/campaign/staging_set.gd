@@ -1,44 +1,43 @@
 class_name StagingSet
 extends RefCounted
 
-## A setting of the staging ground (StagingGround): where the scene is. It gives the lanes their
-## measures, builds the ground and what stands on it, lays the stops along the lanes, puts out the
-## crew and the wheels its bustle calls for beyond the stops' own, and says where the lens stands
-## and where the rift's light is on its sky. What the hour lights and how busy the place is are
-## the ground's to say (`light`, `pace`, `lit`, `inside`), and so is everything a setting builds
-## with (`lamp`, `tower`, `clouds`, `hills`, `tech`, `pair`, `walker`, `porter`, `motor`, `drive`, `blink`). Every setting
-## keeps the lens at the lanes' south end, looking north up them: the Frames go north up the east
-## lane and south down the west, between lay-bys either side and a hold past the north end.
+## A setting of the staging ground (StagingGround): where the scene is. It builds the ground and
+## what stands on it; gives the ground its sites (where the Frames stand between operations, each
+## with its way off the scene into the setting's great bay), its pad (where a flyer lifts off and
+## comes down) and its marshals' posts; puts out the crew and the wheels its bustle calls for
+## beyond a Frame's own; and says where the lens stands for each view of it and where the rift's
+## light is on its sky. What the hour lights and how busy the place is are the ground's to say
+## (`light`, `pace`, `lit`, `inside`), and so is everything a setting builds with (`site`, `pad`,
+## `post`, `lamp`, `tower`, `flood`, `glow_light`, `clouds`, `hills`, `tech`, `pair`, `walker`,
+## `porter`, `motor`, `drive`, `blink`). North is -z, and a facing is a turn from it: 0 north, a
+## quarter turn (PI / 2) west.
+##
+## A setting has four views of itself (StagingGround.VIEWS: from a person's height among the
+## Frames, from a mast, from a roof and from the air), no two alike in where they stand and what
+## they look across, and none straight down the line its Frames taxi on.
+
+const EYE_M := 1.7           # a person's eye over the ground
+const FOOT_FOV := Vector2(26.0, 68.0)   # degrees, top to bottom: how far the lens at a person's height is drawn in, and let out
+const FOOT_FILL := Vector2(0.94, 0.62)   # the share of the picture a Frame's box seen from there takes at the most: across it, and up it between the screen's own bands
+const NEAR_M := 5.5          # the two of the crew by that lens stand this far ahead of it at its widest, and further as it is drawn in
 
 var ground: StagingGround
 
 
-## The lanes' measures (StagingGround's of the same names): a lane's middle either side of the
-## ground's, a lay-by's middle, the fronts where a lay-by's crew wait, where the lanes turn round
-## at the south and at the north, and how far past their ends a turn's apex stands.
-func measures() -> Dictionary:
-	return {"lane": 4.4, "bay": 10.9, "front": 16.5, "south": 34.0, "north": -66.0, "turn": 8.0}
-
-
-## The ground and all that stands on it.
+## The ground and all that stands on it, its sites, its pad and its marshals' posts among them.
 func build() -> void:
 	pass
 
 
-## The stops, in the circuit's order (StagingGround.lay_by up the east lane, its hold, then down
-## the west), and their marks on the ground.
-func stops() -> void:
-	pass
-
-
-## Who is out besides the stops' own crew, and what drives about, by the bustle.
+## Who is out besides the Frames' own crews, and what drives about, by the bustle.
 func crew() -> void:
 	pass
 
 
-## Where the lens stands, what it looks at, and its field of view in degrees top to bottom.
-func eye() -> Array:
-	return [Vector3(0.8, 15.5, 40.0), Vector3(0.0, 1.5, -34.0), 64.0]
+## Where the lens stands for `view`, what it looks at, and its field of view in degrees top to
+## bottom; and, for a view that has two of the crew standing by the lens, where (`foot_view`).
+func eye(_view: String) -> Array:
+	return [Vector3(30.0, 14.0, 40.0), Vector3(0.0, 2.0, -30.0), 62.0]
 
 
 ## Where the rift's light stands on the sky, and how large (1 as the capital sees it).
@@ -51,12 +50,206 @@ func tick(_delta: float) -> void:
 	pass
 
 
-## A lay-by's paint on a made ground: its outline, the stop bar at its far end and its number.
-func paint_bay(b: YardKit.Batch, at: Vector3, ahead: float, number: String, colour: Color = Color("d8d8d0")) -> void:
+## Whether a Frame so wide and so tall goes through the door of the setting's great bay, with a
+## metre to spare each side and overhead: every chassis that taxis must.
+func admits(_wide: float, _tall: float) -> bool:
+	return false
+
+
+## `admits` for a door with square jambs, `door` its width and its height.
+static func through(door: Vector2, wide: float, tall: float) -> bool:
+	return wide + 2.0 <= door.x and tall + 1.0 <= door.y
+
+
+## A point by something that stands at `at` facing `yaw` (a site, a hall's door): `across` to its
+## right, `ahead` of it and `up`.
+static func by(at: Vector3, yaw: float, across: float, ahead: float, up: float = 0.0) -> Vector3:
+	return at + Basis(Vector3.UP, yaw) * Vector3(across, up, -ahead)
+
+
+## A site's marks, under a node of their own turned as the site faces (x to its right, -z ahead):
+## the outline of its room, a striped bar across its front where `bar` asks one, and its number
+## beside its front, read from the line it opens onto; on `floor` where the site is laid with one
+## (a camp's matting). Returns the node, for what else a setting stands on the site.
+func mark_site(at: Vector3, yaw: float, number: String, colour: Color = Color("d8d8d0"), floor: Material = null, bar: bool = true) -> Node3D:
+	var node := Node3D.new()
+	node.position = at
+	node.rotation.y = yaw
+	ground.add_child(node)
+	var b := YardKit.Batch.new()
+	var room := StagingGround.SITE
 	var line := YardKit.flat(colour)
-	var side := signf(at.x)
-	for z in [-8.0, 8.0]:
-		b.box(Vector3(9.0, 0.02, 0.25), Vector3(at.x, 0.05, at.z + z), line)
-	b.box(Vector3(0.25, 0.02, 16.0), Vector3(at.x + side * 4.5, 0.05, at.z), line)
-	b.box(Vector3(9.0, 0.03, 0.9), Vector3(at.x, 0.05, at.z + ahead * 8.9), YardKit.hazard(1.2))
-	YardKit.words(ground, number, Vector3(at.x, 0.07, at.z - ahead * 5.5), 3.4, ground.painted(colour), Vector3(-PI * 0.5, 0.0, 0.0))
+	if floor != null:
+		b.box(Vector3(room.x, 0.05, room.y), Vector3(0.0, 0.02, 0.0), floor)
+	for x in [-0.5, 0.5]:
+		b.box(Vector3(0.25, 0.02, room.y), Vector3(x * room.x, 0.06, 0.0), line)
+	b.box(Vector3(room.x, 0.02, 0.25), Vector3(0.0, 0.06, room.y * 0.5), line)
+	if bar:
+		b.box(Vector3(room.x, 0.03, 0.9), Vector3(0.0, 0.06, -room.y * 0.5), YardKit.hazard(1.2))
+	else:
+		b.box(Vector3(room.x, 0.02, 0.25), Vector3(0.0, 0.06, -room.y * 0.5), line)
+	b.build(node, false)
+	YardKit.words(node, number, Vector3(-room.x * 0.5 + 3.2, 0.09, -room.y * 0.5 + 4.0), 3.4, ground.painted(colour), Vector3(-PI * 0.5, PI, 0.0))
+	return node
+
+
+## The pad's marks, as a site's: a ring, and a point in it showing the way a flyer stands; on
+## `floor` where the pad is laid with one.
+func mark_pad(at: Vector3, yaw: float, colour: Color = Color("e8b820"), floor: Material = null) -> Node3D:
+	var node := Node3D.new()
+	node.position = at
+	node.rotation.y = yaw
+	ground.add_child(node)
+	var b := YardKit.Batch.new()
+	var room := StagingGround.SITE
+	var line := YardKit.flat(colour)
+	if floor != null:
+		b.box(Vector3(room.x + 4.0, 0.05, room.y + 2.0), Vector3(0.0, 0.02, 0.0), floor)
+	var r := room.x * 0.5 - 0.5
+	var n := 28
+	for k in range(n):
+		var a := TAU * k / float(n)
+		b.box(Vector3(TAU * r / float(n) * 0.72, 0.02, 0.4), Vector3(sin(a) * r, 0.06, cos(a) * r), line, Vector3(0.0, a, 0.0))
+	for side in [-1.0, 1.0]:   # the point: two bars to a head, and a stem
+		b.box(Vector3(0.5, 0.02, 6.0), Vector3(side * 1.7, 0.06, -1.0), line, Vector3(0.0, side * 0.6, 0.0))
+	b.box(Vector3(0.5, 0.02, 5.4), Vector3(0.0, 0.06, 1.2), line)
+	b.build(node, false)
+	return node
+
+
+## A floodlight tower for the site at `at`: at its back corner on `flank` (-1 its left, 1 its
+## right), astern of where its crew's kit stands, and lighting the whole of it. One of the
+## setting's eight lamps.
+func site_tower(b: YardKit.Batch, at: Vector3, yaw: float, flank: float, tall: float = 26.0) -> void:
+	var foot := by(at, yaw, flank * (StagingGround.SITE.x * 0.5 + 2.5), -(StagingGround.SITE.y * 0.5 - 2.0))
+	var toward := at - foot
+	ground.tower(b, foot, toward, tall, toward.length() * 0.85)
+
+
+## The view from a person's height of the Frame on the first site (StagingGround.hero), from
+## where a person stands at `spot`: the lens is turned onto the middle of what the Frame shows
+## from there (its nearer end shows the larger) and drawn in or let out until its whole box takes
+## `fill` of the picture's width (or FOOT_FILL's share of its height, whichever comes first), so
+## the largest Frame and the least are both held from the one place; from nearer than its widest
+## holds, the Frame runs out of the picture. Returns `eye`'s three and a fourth: where the two of
+## the crew by the lens stand, at the picture's edge on the side the Frame's kit is not, no
+## further ahead of the lens than `near_most` (how far the ground before it is theirs to stand
+## on).
+func foot_view(spot: Vector3, near_most: float = 10.0, fill: float = FOOT_FILL.x) -> Array:
+	var h := ground.hero()
+	var at: Vector3 = h["at"]
+	var top := float(h["top"])
+	var size: Vector2 = h["size"]
+	var yaw := float(h["yaw"])
+	var stood := Vector3(spot.x, 0.0, spot.z)
+	var eye_at := stood + Vector3(0.0, EYE_M, 0.0)
+	var to := Vector3(at.x, 0.0, at.z) - stood
+	var dist := maxf(1.0, to.length())
+	var look := to / dist
+	var right := Vector3(-look.z, 0.0, look.x)
+	var corners: Array = []
+	var bears := Vector2(INF, -INF)   # how far its corners bear off the line to its middle: the furthest left, and right
+	for x in [-0.5, 0.5]:
+		for z in [-0.5, 0.5]:
+			var corner := by(at, yaw, x * size.x, z * size.y)
+			corners.append(corner)
+			corners.append(corner + Vector3(0.0, top, 0.0))
+			var bearing := atan2((corner - stood).dot(right), maxf(0.1, (corner - stood).dot(look)))
+			bears = Vector2(minf(bears.x, bearing), maxf(bears.y, bearing))
+	look = look.rotated(Vector3.UP, -(bears.x + bears.y) * 0.5)
+	right = Vector3(-look.z, 0.0, look.x)
+	var aim := stood + look * dist + Vector3(0.0, top * 0.5, 0.0)
+	var aspect := float(ground.size.x) / float(maxi(1, ground.size.y))
+	var ahead := (aim - eye_at).normalized()
+	var over := right.cross(ahead)
+	var half := 0.0   # the tangent of half the angle, top to bottom, of the lens that holds its box
+	for corner in corners:
+		var p: Vector3 = corner - eye_at
+		var depth := maxf(1.0, p.dot(ahead))
+		half = maxf(half, maxf(absf(p.dot(right)) / (depth * fill * aspect), absf(p.dot(over)) / (depth * FOOT_FILL.y)))
+	var fov := clampf(rad_to_deg(2.0 * atan(half)), FOOT_FOV.x, FOOT_FOV.y)
+	half = tan(deg_to_rad(fov * 0.5))
+	var before := minf(near_most, NEAR_M * tan(deg_to_rad(FOOT_FOV.y * 0.5)) / half)
+	var kit_way := Vector3(cos(yaw), 0.0, -sin(yaw)) * float(h["kit"])
+	var side := -1.0 if kit_way.dot(right) > 0.0 else 1.0
+	var near := stood + look * before + right * side * before * half * aspect * 0.84
+	return [eye_at, aim, fov, near]
+
+
+## A hall: a shed of panels on a dark footing under a ridge roof, its door open on a lit floor
+## with a crane's beam under the roof and racks along the back. `at` is the middle of its door's
+## threshold and `yaw` the way its door faces; `size` its front's width, its eaves' height and
+## its depth, `door` its door's width and height, and its fittings are as large as it is tall;
+## `number` is painted on the board over the door where one is given. Its own light comes out
+## through its door: one of the setting's six lights with no beam (StagingGround.glow_light).
+func hall(b: YardKit.Batch, at: Vector3, yaw: float, size: Vector3, door: Vector2, number: String = "", shell: Material = null) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, yaw), at)
+	var rot := Vector3(0.0, yaw, 0.0)
+	if shell == null:
+		shell = YardKit.skin("kite_panel", Color(0.78, 0.8, 0.82))
+	var foot := YardKit.skin("gate_plate", Color(0.9, 0.9, 0.95))
+	var roof := YardKit.skin("badger_plate", Color(0.6, 0.62, 0.66))
+	var dark := YardKit.skin("gate_dark")
+	var strip := ground.inside(Color("ffe6b0"), 2.4)
+	var wide := size.x
+	var tall := size.y
+	var deep := size.z
+	var big := tall / 13.0
+	var jamb := (wide - door.x) * 0.5
+	var rise := wide * 0.14
+	b.box(Vector3(wide, tall, 0.6), xf * Vector3(0.0, tall * 0.5, deep), shell, rot)                              # the back
+	for k in [-1.0, 1.0]:
+		b.box(Vector3(0.6, tall, deep), xf * Vector3(k * wide * 0.5, tall * 0.5, deep * 0.5), shell, rot)           # the ends
+		b.box(Vector3(jamb, tall, 0.7), xf * Vector3(k * (door.x + jamb) * 0.5, tall * 0.5, 0.0), shell, rot)       # the front's two sides
+		b.box(Vector3(0.7 * big, door.y, 0.9), xf * Vector3(k * (door.x * 0.5 + 0.2), door.y * 0.5, -0.1), YardKit.hazard(), rot)
+		b.box(Vector3(jamb - 0.7, 1.1, 0.85), xf * Vector3(k * (door.x + jamb + 0.7) * 0.5, 0.55, -0.08), foot, rot)
+	b.box(Vector3(door.x, tall - door.y, 0.7), xf * Vector3(0.0, (tall + door.y) * 0.5, 0.0), shell, rot)            # the lintel
+	b.box(Vector3(door.x + 0.6, 1.5 * big, 1.4 * big), xf * Vector3(0.0, door.y + 0.75 * big, 0.7 * big), dark, rot)   # the shutter, rolled up
+	b.box(Vector3(wide + 1.2, 0.5, deep + 1.2), xf * Vector3(0.0, tall + 0.25, deep * 0.5), roof, rot)               # the eaves
+	b.prism(Vector3(wide + 1.2, rise, deep + 1.2), xf * Vector3(0.0, tall + 0.5 + rise * 0.5, deep * 0.5), roof, rot)
+	b.box(Vector3(wide - 1.0, 0.06, deep - 1.0), xf * Vector3(0.0, 0.03, deep * 0.5), YardKit.skin("concrete", Color(0.42, 0.43, 0.46), 4.0), rot)
+	var strips := maxi(3, int(deep / 7.0))
+	for k in range(strips):   # the lamps under the roof, and the roof's vents over them
+		var d := 4.0 + k * (deep - 8.0) / float(strips - 1)
+		b.box(Vector3(wide - 6.0, 0.2 * big, 0.5 * big), xf * Vector3(0.0, tall - 0.4, d), strip, rot)
+		b.box(Vector3(2.4, 1.2, 2.4) * big, xf * Vector3((k % 3 - 1) * wide * 0.22, tall + 0.5 + rise * (1.0 - absf(k % 3 - 1.0) * 0.44) + 0.2, d), YardKit.skin("gate_vent"), rot)
+	b.box(Vector3(wide - 1.4, 1.1 * big, 1.0 * big), xf * Vector3(0.0, tall - 1.6 * big, deep * 0.5), YardKit.hazard(), rot)   # the crane's beam
+	b.box(Vector3(1.6, 1.4, 1.6) * big, xf * Vector3(wide * 0.16, tall - 3.0 * big, deep * 0.5), dark, rot)                    # and its block
+	var racks := maxi(3, int(wide / 6.5))
+	for k in range(racks):   # racks along the back
+		var high := (5.0 + (k % 2) * 1.5) * minf(big, 1.5)
+		b.box(Vector3(3.2, high, 1.6), xf * Vector3(-wide * 0.5 + 3.0 + k * (wide - 6.0) / float(racks - 1), high * 0.5, deep - 1.6), YardKit.skin("badger_panel", Color(0.7, 0.72, 0.75)), rot)
+	b.box(Vector3(wide * 0.8, 0.3, 0.2), xf * Vector3(0.0, tall - 0.2, -0.3), ground.lit(Color("ffe6b0"), 2.4), rot)           # a strip under the eaves
+	if not number.is_empty():
+		b.box(Vector3(6.0 * big, 2.2 * big, 0.3), xf * Vector3(0.0, tall - 1.4 * big, -0.2), YardKit.skin("gate_livery"), rot)
+		YardKit.words(ground, number, xf * Vector3(0.0, tall - 1.45 * big, -0.38), 1.9 * big, ground.painted(Color("f4f4ee")), Vector3(0.0, yaw + PI, 0.0))
+	ground.glow_light(xf * Vector3(0.0, tall * 0.62, 6.0 * big), Color("ffdca0"), 9.0 * ground.light("indoors"), 26.0 * big)
+	ground.blink(xf * Vector3(0.0, tall + 0.9 + rise, deep * 0.5), Color("ff2a1a"), 2.4)
+
+
+## A great hall: a hall (`hall`) with room for the largest Frame, where one goes when it leaves
+## the scene. Two portals stand over its bay, their legs clear of anything that comes in; a
+## gallery runs down each side with stores under it; and its deep end is lit as its door is, so it
+## takes two of the setting's six lights with no beam.
+func great_hall(b: YardKit.Batch, at: Vector3, yaw: float, size: Vector3, door: Vector2, number: String = "", shell: Material = null) -> void:
+	hall(b, at, yaw, size, door, number, shell)
+	var steel := YardKit.skin("badger_plate", Color(0.7, 0.72, 0.78), 2.0, 0.6, 0.3)
+	var deck := YardKit.skin("gate_vent", Color(0.8, 0.82, 0.86), 1.6)
+	var tints := [Color(0.75, 0.3, 0.2), Color(0.22, 0.4, 0.62), Color(0.5, 0.52, 0.56)]
+	var rot := Vector3(0.0, yaw, 0.0)
+	var legs := door.x * 0.5 + 3.0
+	var beam := size.y - 3.4
+	for deep in [size.z * 0.25, size.z * 0.62]:
+		for side in [-1.0, 1.0]:
+			b.box(Vector3(1.0, beam - 0.6, 1.0), by(at, yaw, side * legs, -deep, (beam - 0.6) * 0.5), YardKit.hazard(), rot)
+		b.box(Vector3(2.0 * legs + 1.0, 1.2, 1.2), by(at, yaw, 0.0, -deep, beam), steel, rot)
+	var run := size.z - 8.0
+	var bays := maxi(2, int(run / 10.0))
+	for side in [-1.0, 1.0]:
+		b.box(Vector3(4.0, 0.3, run), by(at, yaw, side * (size.x * 0.5 - 2.4), -size.z * 0.5, 9.0), deck, rot)
+		b.box(Vector3(0.1, 0.1, run), by(at, yaw, side * (size.x * 0.5 - 4.3), -size.z * 0.5, 10.2), steel, rot)
+		for k in range(bays + 1):
+			b.box(Vector3(0.3, 9.0, 0.3), by(at, yaw, side * (size.x * 0.5 - 4.2), -4.0 - k * run / float(bays), 4.5), steel, rot)
+		for k in range(bays):
+			b.box(Vector3(2.4, 2.6, 6.0), by(at, yaw, side * (size.x * 0.5 - 2.2), -4.0 - (k + 0.5) * run / float(bays), 1.3), YardKit.skin("clydesdale_panel", tints[k % 3], 2.4), rot)
+	ground.glow_light(by(at, yaw, 0.0, -size.z * 0.62, size.y * 0.6), Color("ffdca0"), 7.0 * ground.light("indoors"), size.z * 0.7)

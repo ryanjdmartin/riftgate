@@ -1,150 +1,178 @@
 class_name StagingYard
 extends StagingSet
 
-## The yard inside the capital's wall, seen from a mast at its south end: hangars either side, the
-## city's blocks behind them, the Arsenal's gate at the far end. The Frames work round it between
-## lay-bys in front of the hangars and a hold before the gate; the rest of the crew talk at the
-## open doors, walk the fronts, carry from the depot when it is busy, and run a tug up the middle.
+## The yard inside the capital's wall. A taxi line runs up its middle to the Arsenal's gate, and
+## the Frames stand out of doors on painted sites either side of it: the hangars along the rows
+## were built for the light ones and take nothing heavier. The great hall on the west takes any of
+## them through its door, and is where a Frame goes when it leaves the scene. The pad is at the
+## south-west beside the depot, the fuel farm and the vehicle park across the line from it, the
+## operations block and its tower at the north-east, and the city's blocks stand all round but the
+## north, where the wall is. The crew talk at the doors, walk the roads and cross the line, carry
+## from the depot when it is busy, and run tugs, a forklift, a bowser and a lorry about.
 
-const FRONT := 16.5          # the hangars' fronts, either side of the yard's middle
-const LANE := 4.4            # a lane's middle: north up the east one, south down the west
-const BAY := 10.9            # a lay-by's middle
-const SOUTH := 34.0          # where the lanes turn round, under the lens
-const NORTH := -66.0         # and where they turn before the gate
-const TURN := 8.0            # how far past its lanes' ends a turn's apex stands
-const WALL_Z := -112.0       # the wall's line
+const LINE := 8.0            # half the taxi line's width, up the yard's middle
+const STAND := 22.0          # a site's middle from the line's
+const APRON := Vector2(-128.0, 80.0)   # the line's ends: before the gate, and at the yard's south
+const HALL_AT := Vector3(-37.0, 0.0, -74.0)   # the great hall's door: the middle of its threshold, facing east
+const HALL := Vector3(52.0, 24.0, 64.0)       # its front's width, its eaves' height and its depth
+const HALL_DOOR := Vector2(28.0, 18.0)
+const EAST := 48.0           # the east row's fronts,
+const WEST := -48.0          # and the west's
+const ROAD := 42.0           # a service road's middle, behind the sites either side
+const CROSS := Vector2(-112.0, 50.0)   # where the roads cross the line: before the operations block, and at the south
+const PAD := Vector3(-22.0, 0.0, 54.0)
+const WALL_Z := -160.0       # the wall's line
+const FOOT := Vector3(-20.0, 0.0, -43.0)   # where a person stands for the view from that height: between the great hall and the west row
 
-
-func measures() -> Dictionary:
-	return {"lane": LANE, "bay": BAY, "front": FRONT, "south": SOUTH, "north": NORTH, "turn": TURN}
+## The sites, in the order the eye should find a Frame on them: where, the way it faces, and the
+## flank its crew's kit stands on.
+const SITES := [
+	[Vector3(STAND, 0.0, -42.0), PI * 0.5, -1.0],
+	[Vector3(-STAND, 0.0, -26.0), -PI * 0.5, 1.0],
+	[Vector3(-STAND, 0.0, 6.0), -PI * 0.5, 1.0],
+	[Vector3(STAND, 0.0, -74.0), PI * 0.5, -1.0],
+	[Vector3(STAND, 0.0, 30.0), PI * 0.5, 1.0],
+]
 
 
 func rift() -> Array:
-	return [Vector3(-46.0, 52.0, WALL_Z - 330.0), 1.0]
+	return [Vector3(240.0, 52.0, -560.0), 1.0]
+
+
+func eye(view: String) -> Array:
+	match view:
+		"foot":   # from beside the great hall, across the line at the first site's Frame head on, the old hangars behind it
+			return foot_view(FOOT, 9.5)
+		"roof":   # from the great hall's roof, over the line at the east row, the tower and the city
+			return [Vector3(-40.0, 32.0, -50.0), Vector3(25.0, 6.0, -47.0), 58.0]
+		"air":    # from high over the city's south-east, across the whole yard to the wall
+			return [Vector3(84.0, 128.0, 110.0), Vector3(-4.0, 0.0, -44.0), 54.0]
+		_:        # from a mast on the east row, across the line at the great hall's door, the first site's Frame before it
+			return [Vector3(47.0, 13.0, -8.0), Vector3(5.0, 5.5, -50.0), 60.0]
+
+
+func admits(wide: float, tall: float) -> bool:
+	return through(HALL_DOOR, wide, tall)
 
 
 func build() -> void:
 	_build_ground()
+	_build_sites()
+	_build_hall()
 	_build_rows()
 	_build_city()
 	_build_wall()
 	_build_lamps()
+	ground.clouds(18)
 
 
 func _build_ground() -> void:
 	var b := YardKit.Batch.new()
 	var slab := YardKit.skin("concrete", Color(0.72, 0.72, 0.74), 6.0)
 	var tar := YardKit.skin("gravel", Color(0.3, 0.31, 0.34), 5.0)
+	var road := YardKit.skin("gravel", Color(0.4, 0.41, 0.44), 5.0)
 	var yellow := YardKit.flat(Color("e8b820"))
 	var white := YardKit.flat(Color("d8d8d0"))
-	b.box(Vector3(360.0, 1.0, 300.0), Vector3(0.0, -0.5, -70.0), slab)
-	var run := SOUTH - NORTH + 2.0 * TURN + 8.0
-	var mid := (SOUTH + NORTH) * 0.5
-	for side in [-1.0, 1.0]:
-		b.box(Vector3(8.4, 0.04, run), Vector3(side * LANE, 0.02, mid), tar)
-		for edge in [-4.3, 4.3]:
-			b.box(Vector3(0.22, 0.02, run), Vector3(side * LANE + edge, 0.05, mid), yellow)
-	# The lanes' turns, and the hold before the gate.
-	b.box(Vector3(18.4, 0.04, 2.0 * TURN + 6.0), Vector3(0.0, 0.02, NORTH - TURN), tar)
-	b.box(Vector3(22.0, 0.04, 22.0), Vector3(0.0, 0.02, -90.0), tar)
-	for k in range(12):   # the hold's chevrons, pointing at the gate
-		var z := -80.0 - k * 1.7
+	b.box(Vector3(1000.0, 1.0, 1000.0), Vector3(0.0, -0.5, -40.0), slab)
+	var run := APRON.y - APRON.x
+	var mid := (APRON.x + APRON.y) * 0.5
+	b.box(Vector3(2.0 * LINE, 0.04, run), Vector3(0.0, 0.02, mid), tar)                          # the line
+	for edge in [-LINE, LINE]:
+		b.box(Vector3(0.22, 0.02, run), Vector3(edge, 0.05, mid), yellow)
+	b.box(Vector3(0.3, 0.02, run - 8.0), Vector3(0.0, 0.05, mid), yellow)                        # its middle
+	# The way off the line into the great hall.
+	b.box(Vector3(-HALL_AT.x - LINE, 0.04, HALL_DOOR.x), Vector3((HALL_AT.x - LINE) * 0.5, 0.02, HALL_AT.z), tar)
+	b.box(Vector3(-HALL_AT.x, 0.02, 0.3), Vector3(HALL_AT.x * 0.5, 0.05, HALL_AT.z), yellow)
+	# The hold before the gate, its chevrons pointing at it, and the road on to the gate.
+	b.box(Vector3(26.0, 0.04, 24.0), Vector3(0.0, 0.02, APRON.x - 8.0), tar)
+	for k in range(10):
+		var z := APRON.x + 2.0 - k * 1.7
 		b.box(Vector3(5.0, 0.02, 0.5), Vector3(-2.2, 0.06, z), yellow, Vector3(0.0, 0.5, 0.0))
 		b.box(Vector3(5.0, 0.02, 0.5), Vector3(2.2, 0.06, z), yellow, Vector3(0.0, -0.5, 0.0))
-	# The middle's hatching, where the tug runs.
-	var z0 := NORTH + 14.0
-	while z0 < SOUTH - 6.0:
-		b.box(Vector3(1.6, 0.02, 0.35), Vector3(0.0, 0.05, z0), white, Vector3(0.0, 0.6, 0.0))
-		z0 += 2.4
+	# The service roads behind the sites, and where they cross the line.
+	for side in [-1.0, 1.0]:
+		var z0 := CROSS.x if side > 0.0 else -46.0
+		b.box(Vector3(10.0, 0.03, CROSS.y - z0 + 5.0), Vector3(side * ROAD, 0.015, (CROSS.y + z0) * 0.5 + 2.5), road)
+		for edge in [-5.0, 5.0]:
+			b.box(Vector3(0.16, 0.02, CROSS.y - z0), Vector3(side * ROAD + edge, 0.04, (CROSS.y + z0) * 0.5), white)
+	for z in [CROSS.x, CROSS.y]:
+		b.box(Vector3(ROAD + 5.0 - LINE, 0.03, 9.0), Vector3((ROAD + 5.0 + LINE) * 0.5, 0.015, z), road)
+	# The open apron east of the line, hatched where nothing stands.
+	var z1 := -27.0
+	while z1 < 16.0:
+		b.box(Vector3(14.0, 0.02, 0.3), Vector3(22.0, 0.05, z1), white, Vector3(0.0, 0.6, 0.0))
+		z1 += 3.4
 	b.build(ground, false)
 
 
-func stops() -> void:
-	var paint := YardKit.Batch.new()
+## The sites and their marks, each site's way off the scene (onto the line, along it and in at the
+## great hall's door), the pad, and the marshals' posts.
+func _build_sites() -> void:
+	var b := YardKit.Batch.new()
+	var yellow := YardKit.flat(Color("e8b820"))
+	var inside := HALL_AT + Vector3(-27.0, 0.0, 0.0)   # where a Frame stands in the hall
 	var n := 1
-	for z in [6.0, -25.0, -46.0]:   # the east side's lay-bys, north up the lane
-		ground.lay_by(1.0, z)
-		paint_bay(paint, Vector3(BAY, 0.0, z), -1.0, str(n))
+	for s in SITES:
+		var at: Vector3 = s[0]
+		var way: Array = [Vector3(0.0, 0.0, at.z)]
+		var spot: Variant = null
+		if is_equal_approx(at.z, HALL_AT.z):   # straight across the line and in: its marshal stands by the door's south post
+			spot = Vector3(HALL_AT.x + 7.0, 0.0, HALL_AT.z + HALL_DOOR.x * 0.5 + 4.0)
+		else:
+			way.append(Vector3(0.0, 0.0, HALL_AT.z))
+		way.append(inside)
+		ground.site(at, float(s[1]), way, float(s[2]), spot)
+		mark_site(at, float(s[1]), str(n))
+		b.box(Vector3(LINE, 0.02, 0.3), Vector3(signf(at.x) * LINE * 0.5, 0.05, at.z), yellow)   # its lead onto the line
 		n += 1
-	ground.hold()
-	for z in [-47.0, -19.0, 5.0]:   # the west side's, south down it
-		ground.lay_by(-1.0, z)
-		paint_bay(paint, Vector3(-BAY, 0.0, z), 1.0, str(n))
-		n += 1
-	paint.build(ground, false)
+	b.build(ground, false)
+	ground.pad(PAD, 0.0, -PI * 0.25, -1.0)
+	mark_pad(PAD, 0.0, Color("e8b820"), YardKit.skin("concrete", Color(0.5, 0.5, 0.53), 6.0))
+	ground.post(Vector3(-LINE - 1.6, 0.0, -44.3), Vector3(0.0, 0.0, -44.3))
+	ground.post(Vector3(LINE + 1.6, 0.0, -8.0), Vector3(0.0, 0.0, -8.0))
+	ground.post(Vector3(-LINE - 2.0, 0.0, 28.0), Vector3(0.0, 0.0, 28.0))
 
 
-## The rows either side of the yard: two hangars and a depot on the west, the operations block
-## with its tower, a hangar and the fuel farm on the east.
+## The great hall: the one roof in the yard a heavy Frame goes under. Portals over its bay, a
+## gallery down each side, and stores along its walls.
+func _build_hall() -> void:
+	var b := YardKit.Batch.new()
+	great_hall(b, HALL_AT, -PI * 0.5, HALL, HALL_DOOR, "01")
+	b.build(ground)
+
+
+## The rows either side: two of the old hangars, the operations block with its tower, the vehicle
+## park and the fuel farm on the east; a hangar and the depot on the west.
 func _build_rows() -> void:
 	var b := YardKit.Batch.new()
-	_hangar(b, -1.0, -64.0, -38.0, "01")
-	_hangar(b, -1.0, -34.0, -8.0, "02")
-	_hangar(b, 1.0, -38.0, -12.0, "03")
+	hall(b, Vector3(EAST, 0.0, -62.0), PI * 0.5, Vector3(26.0, 13.0, 18.0), Vector2(15.0, 10.6), "03")
+	hall(b, Vector3(EAST, 0.0, -30.0), PI * 0.5, Vector3(26.0, 13.0, 18.0), Vector2(15.0, 10.6), "04")
+	hall(b, Vector3(WEST, 0.0, -22.0), -PI * 0.5, Vector3(26.0, 13.0, 18.0), Vector2(15.0, 10.6), "02")
 	_depot(b)
 	_operations(b)
 	_fuel_farm(b)
 	b.build(ground)
+	# The vehicle park: what is not out stands here.
+	var parked := [["lorry_tilt", Vector3(EAST + 5.0, 0.0, -6.0)], ["tug", Vector3(EAST + 3.0, 0.0, 1.0)], ["trailer_drums", Vector3(EAST + 6.6, 0.0, 1.0)],
+		["forklift", Vector3(EAST + 3.0, 0.0, 6.0)], ["lorry_tank", Vector3(EAST + 5.0, 0.0, 12.0)]]
+	for p in parked:
+		var v := YardWheels.make(str(p[0]))
+		v.position = p[1]
+		v.rotation.y = PI * 0.5   # its nose to the road
+		ground.add_child(v)
 
 
-## A hangar on the yard's `side` (-1 west, 1 east) from `z0` north to `z1`: a shed of panels on a
-## dark footing under a ridge roof, its door open on a lit floor with a crane's beam and racks.
-func _hangar(b: YardKit.Batch, side: float, z0: float, z1: float, number: String) -> void:
-	var shell := YardKit.skin("kite_panel", Color(0.78, 0.8, 0.82))
-	var foot := YardKit.skin("gate_plate", Color(0.9, 0.9, 0.95))
-	var roof := YardKit.skin("badger_plate", Color(0.6, 0.62, 0.66))
-	var dark := YardKit.skin("gate_dark")
-	var floor_m := YardKit.skin("concrete", Color(0.42, 0.43, 0.46), 4.0)
-	var lamp := ground.inside(Color("ffe6b0"), 2.4)
-	var wide := z1 - z0
-	var deep := 18.0
-	var tall := 13.0
-	var door_w := 15.0
-	var door_h := 10.6
-	var zc := (z0 + z1) * 0.5
-	var x0 := side * FRONT
-	var xc := side * (FRONT + deep * 0.5)
-	b.box(Vector3(0.6, tall, wide), Vector3(side * (FRONT + deep), tall * 0.5, zc), shell)              # the back
-	for z in [z0, z1]:
-		b.box(Vector3(deep, tall, 0.6), Vector3(xc, tall * 0.5, z), shell)                              # the ends
-	var jamb := (wide - door_w) * 0.5
-	for k in [-1.0, 1.0]:
-		b.box(Vector3(0.7, tall, jamb), Vector3(x0, tall * 0.5, zc + k * (door_w + jamb) * 0.5), shell)   # the front's two sides
-		b.box(Vector3(0.9, door_h, 0.7), Vector3(x0 - side * 0.1, door_h * 0.5, zc + k * (door_w * 0.5 + 0.2)), YardKit.hazard())
-		b.box(Vector3(0.85, 1.1, jamb - 0.7), Vector3(x0 - side * 0.08, 0.55, zc + k * (door_w + jamb + 0.7) * 0.5), foot)
-	b.box(Vector3(0.7, tall - door_h, door_w), Vector3(x0, (tall + door_h) * 0.5, zc), shell)            # the lintel
-	b.box(Vector3(1.4, 1.5, door_w + 0.6), Vector3(x0 + side * 0.7, door_h + 0.75, zc), dark)            # the shutter, rolled up
-	b.box(Vector3(deep + 1.2, 0.5, wide + 1.2), Vector3(xc, tall + 0.25, zc), roof)                      # the eaves
-	b.prism(Vector3(wide + 1.2, 3.6, deep + 1.2), Vector3(xc, tall + 2.3, zc), roof, Vector3(0.0, PI * 0.5, 0.0))
-	b.box(Vector3(deep - 1.0, 0.06, wide - 1.0), Vector3(xc, 0.03, zc), floor_m)                         # the floor
-	for k in range(3):   # the lamps under the roof, and the roof's vents over them
-		var lx := x0 + side * (5.0 + k * 7.0)
-		b.box(Vector3(0.5, 0.2, wide - 6.0), Vector3(lx, tall - 0.4, zc), lamp)
-		b.box(Vector3(2.4, 1.2, 2.4), Vector3(lx, tall + 2.0, zc + (k - 1) * 6.0), YardKit.skin("gate_vent"))
-	b.box(Vector3(1.0, 1.1, wide - 1.4), Vector3(x0 + side * 9.0, tall - 1.6, zc), YardKit.hazard())      # the crane's beam
-	b.box(Vector3(1.6, 1.4, 1.6), Vector3(x0 + side * 9.0, tall - 3.0, zc + 4.0), dark)                   # and its block
-	for k in range(4):   # racks along the back
-		var rz := z0 + 3.0 + k * (wide - 6.0) / 3.0
-		b.box(Vector3(1.6, 5.0 + (k % 2) * 1.5, 3.2), Vector3(side * (FRONT + deep - 1.6), 2.5 + (k % 2) * 0.75, rz), YardKit.skin("badger_panel", Color(0.7, 0.72, 0.75)))
-	b.box(Vector3(0.3, 2.2, 6.0), Vector3(x0 - side * 0.2, tall - 1.4, zc), YardKit.skin("gate_livery"))  # the number's board
-	YardKit.words(ground, number, Vector3(x0 - side * 0.38, tall - 1.45, zc), 1.9, ground.painted(Color("f4f4ee")), Vector3(0.0, -side * PI * 0.5, 0.0))
-	b.box(Vector3(0.2, 0.3, wide * 0.8), Vector3(x0 - side * 0.3, tall - 0.2, zc), ground.lit(Color("ffe6b0"), 2.4))   # a strip under the eaves
-	# The shed's own light, out through its door onto the lay-by.
-	ground.glow_light(Vector3(x0 + side * 6.0, 8.0, zc), Color("ffdca0"), 9.0 * ground.light("indoors"), 26.0)
-	ground.blink(Vector3(xc, tall + 4.4, zc), Color("ff2a1a"), 2.4)
-
-
-## The depot at the yard's south-west: a low store, containers stacked before it.
+## The depot on the west, south of its row: a low store, containers stacked before it.
 func _depot(b: YardKit.Batch) -> void:
 	var shell := YardKit.skin("badger_panel", Color(0.72, 0.74, 0.76))
-	b.box(Vector3(20.0, 8.0, 22.0), Vector3(-FRONT - 12.0, 4.0, 8.0), shell)
-	b.box(Vector3(21.0, 0.5, 23.0), Vector3(-FRONT - 12.0, 8.25, 8.0), YardKit.skin("gate_plate"))
-	b.box(Vector3(0.3, 0.5, 14.0), Vector3(-FRONT - 1.9, 6.4, 8.0), ground.lit(Color("ffe6b0"), 2.0))
+	b.box(Vector3(20.0, 8.0, 22.0), Vector3(WEST - 14.0, 4.0, 14.0), shell)
+	b.box(Vector3(21.0, 0.5, 23.0), Vector3(WEST - 14.0, 8.25, 14.0), YardKit.skin("gate_plate"))
+	b.box(Vector3(0.3, 0.5, 14.0), Vector3(WEST - 3.9, 6.4, 14.0), ground.lit(Color("ffe6b0"), 2.0))
 	var tints := [Color(0.75, 0.3, 0.2), Color(0.22, 0.4, 0.62), Color(0.78, 0.66, 0.24), Color(0.3, 0.52, 0.4), Color(0.7, 0.7, 0.72)]
 	for k in range(7):
-		var cz := -1.0 + (k % 4) * 6.6
+		var cz := 5.0 + (k % 4) * 6.6
 		var cy := 1.3 + (2.6 if k >= 4 else 0.0)
-		b.box(Vector3(2.4, 2.6, 6.0), Vector3(-FRONT - 1.3 + (0.3 if k >= 4 else 0.0), cy, cz + (2.2 if k >= 4 else 0.0)),
+		b.box(Vector3(2.4, 2.6, 6.0), Vector3(WEST - 1.6 + (0.3 if k >= 4 else 0.0), cy, cz + (2.2 if k >= 4 else 0.0)),
 			YardKit.skin("clydesdale_panel", tints[k % tints.size()], 2.4))
 
 
@@ -152,13 +180,14 @@ func _depot(b: YardKit.Batch) -> void:
 func _operations(b: YardKit.Batch) -> void:
 	var shell := YardKit.skin("gate_panel", Color(1.5, 1.55, 1.7))
 	var glass := ground.inside(Color("9fe8ff"), 1.5)
-	b.box(Vector3(22.0, 9.0, 18.0), Vector3(FRONT + 11.0, 4.5, -53.0), shell)
-	b.box(Vector3(23.0, 0.5, 19.0), Vector3(FRONT + 11.0, 9.25, -53.0), YardKit.skin("gate_plate"))
+	var zc := -104.0
+	b.box(Vector3(22.0, 9.0, 18.0), Vector3(EAST + 11.0, 4.5, zc), shell)
+	b.box(Vector3(23.0, 0.5, 19.0), Vector3(EAST + 11.0, 9.25, zc), YardKit.skin("gate_plate"))
 	for row in range(2):
-		b.box(Vector3(0.2, 1.1, 15.0), Vector3(FRONT - 0.05, 3.0 + row * 3.4, -53.0), ground.inside(Color("ffe2a8"), 1.6))
+		b.box(Vector3(0.2, 1.1, 15.0), Vector3(EAST - 0.05, 3.0 + row * 3.4, zc), ground.inside(Color("ffe2a8"), 1.6))
 	# The tower: a shaft, its cab's glass all round, a mast and a beacon over it.
-	var tx := FRONT + 5.0
-	var tz := -70.0
+	var tx := EAST + 5.0
+	var tz := -86.0
 	b.box(Vector3(6.0, 25.0, 6.0), Vector3(tx, 12.5, tz), shell)
 	b.box(Vector3(9.4, 0.6, 9.4), Vector3(tx, 25.3, tz), YardKit.skin("gate_plate"))
 	b.box(Vector3(8.6, 2.6, 8.6), Vector3(tx, 26.9, tz), glass)
@@ -166,7 +195,7 @@ func _operations(b: YardKit.Batch) -> void:
 	b.box(Vector3(0.3, 7.0, 0.3), Vector3(tx + 2.0, 32.3, tz + 2.0), YardKit.skin("gate_dark"))
 	b.cyl(1.6, 1.6, 0.4, 10, Vector3(tx - 2.0, 29.6, tz - 1.5), YardKit.skin("kite_plate"), Vector3(0.5, 0.0, 0.0))
 	ground.blink(Vector3(tx + 2.0, 36.0, tz + 2.0), Color("ff2a1a"), 1.6)
-	YardKit.words(ground, "CARE", Vector3(FRONT - 0.12, 7.4, -53.0), 1.5, Color("60ffb0"), Vector3(0.0, -PI * 0.5, 0.0))
+	YardKit.words(ground, "CARE", Vector3(EAST - 0.12, 7.4, zc), 1.5, Color("60ffb0"), Vector3(0.0, -PI * 0.5, 0.0))
 
 
 ## The fuel farm at the yard's south-east: three tanks in a bund, piped together.
@@ -174,43 +203,50 @@ func _fuel_farm(b: YardKit.Batch) -> void:
 	var tank := YardKit.skin("kite_plate", Color(0.85, 0.86, 0.88))
 	var pipe := YardKit.skin("gate_plate")
 	for k in range(3):
-		var z := -1.0 + k * 8.0
-		b.cyl(3.3, 3.3, 7.0, 12, Vector3(FRONT + 6.0, 3.5, z), tank)
-		b.cyl(0.4, 3.3, 1.0, 12, Vector3(FRONT + 6.0, 7.5, z), tank)
-		b.box(Vector3(6.8, 0.5, 0.5), Vector3(FRONT + 6.0, 5.0, z), YardKit.hazard(1.0))
-		b.box(Vector3(0.3, 0.3, 8.0), Vector3(FRONT + 2.3, 1.0, z + 4.0), pipe)
-	b.box(Vector3(0.5, 1.2, 28.0), Vector3(FRONT + 1.2, 0.6, 7.0), YardKit.skin("concrete", Color(0.6, 0.6, 0.62)))
-	b.box(Vector3(4.0, 3.2, 5.0), Vector3(FRONT + 4.0, 1.6, 20.0), YardKit.skin("badger_panel"))
-	ground.blink(Vector3(FRONT + 6.0, 8.4, 7.0), Color("ff2a1a"), 2.0)
+		var z := 58.0 + k * 8.0
+		b.cyl(3.3, 3.3, 7.0, 12, Vector3(EAST + 8.0, 3.5, z), tank)
+		b.cyl(0.4, 3.3, 1.0, 12, Vector3(EAST + 8.0, 7.5, z), tank)
+		b.box(Vector3(6.8, 0.5, 0.5), Vector3(EAST + 8.0, 5.0, z), YardKit.hazard(1.0))
+		b.box(Vector3(0.3, 0.3, 8.0), Vector3(EAST + 4.3, 1.0, z + 4.0), pipe)
+	b.box(Vector3(0.5, 1.2, 28.0), Vector3(EAST + 3.2, 0.6, 66.0), YardKit.skin("concrete", Color(0.6, 0.6, 0.62)))
+	b.box(Vector3(4.0, 3.2, 5.0), Vector3(EAST + 6.0, 1.6, 84.0), YardKit.skin("badger_panel"))
+	ground.blink(Vector3(EAST + 8.0, 8.4, 66.0), Color("ff2a1a"), 2.0)
 
 
-## The capital's blocks behind the rows, as many of their windows lit as the hour has: what the
-## yard is inside of.
+## The capital's blocks round the yard on every side but the north, as many of their windows lit
+## as the hour has: what the yard is inside of.
 func _build_city() -> void:
 	var b := YardKit.Batch.new()
 	var rng := ground.rng
 	var walls := [Color("3a3f4c"), Color("4a4650"), Color("343c48"), Color("50484a")]
+	var roof := YardKit.flat(Color("23262c"))
 	var lit := ground.light("windows")
 	var energy := ground.light("window_energy")
-	for side in [-1.0, 1.0]:
-		var z := 34.0
-		while z > WALL_Z + 14.0:
-			var w := rng.randf_range(16.0, 26.0)
-			var d := rng.randf_range(16.0, 24.0)
-			var tall := rng.randf_range(26.0, 58.0)
-			var x: float = side * (FRONT + 22.0 + d * 0.5 + rng.randf_range(0.0, 5.0))
-			var skin := YardKit.facade(rng.randi_range(1, 6), walls[rng.randi_range(0, walls.size() - 1)], lit * rng.randf_range(0.67, 1.5), Color(1.0, 0.82, 0.5), 24.0, energy)
-			b.box(Vector3(d, tall, w), Vector3(x, tall * 0.5, z - w * 0.5), skin)
-			if rng.randf() < 0.6:
-				var back := rng.randf_range(50.0, 96.0)
-				b.box(Vector3(d, back, w * 0.8), Vector3(x + side * (d + 6.0), back * 0.5, z - w * 0.5),
-					YardKit.facade(rng.randi_range(1, 6), walls[rng.randi_range(0, walls.size() - 1)], lit, Color(1.0, 0.82, 0.5), 24.0, energy))
-			z -= w + rng.randf_range(3.0, 7.0)
+	for region in [Rect2(88.0, WALL_Z + 14.0, 190.0, 330.0), Rect2(-300.0, WALL_Z + 14.0, 190.0, 330.0), Rect2(-110.0, 112.0, 198.0, 160.0)]:
+		var r: Rect2 = region
+		var z := r.position.y
+		while z < r.end.y:
+			var deep := rng.randf_range(18.0, 28.0)
+			var x := r.position.x + rng.randf_range(0.0, 6.0)
+			while x < r.end.x:
+				var wide := rng.randf_range(16.0, 30.0)
+				var tall := rng.randf_range(24.0, 62.0) * (1.5 if rng.randf() < 0.16 else 1.0)
+				var skin := YardKit.facade(rng.randi_range(1, 6), walls[rng.randi_range(0, walls.size() - 1)], lit * [0.7, 1.0, 1.4][rng.randi_range(0, 2)], Color(1.0, 0.82, 0.5), 24.0, energy)
+				var at := Vector3(x + wide * 0.5, 0.0, z + deep * 0.5)
+				b.box(Vector3(wide, tall, deep), at + Vector3(0.0, tall * 0.5, 0.0), skin)
+				b.box(Vector3(wide + 0.6, 0.6, deep + 0.6), at + Vector3(0.0, tall + 0.3, 0.0), roof)
+				if rng.randf() < 0.5:   # what stands on a roof: a plant room, a tank
+					b.box(Vector3(wide * 0.3, 3.0, deep * 0.3), at + Vector3(wide * rng.randf_range(-0.2, 0.2), tall + 2.1, deep * rng.randf_range(-0.2, 0.2)), roof)
+				if tall > 70.0:
+					ground.blink(at + Vector3(0.0, tall + 1.2, 0.0), Color("ff2a1a"), rng.randf_range(1.8, 3.0), null, 0.6)
+				x += wide + rng.randf_range(4.0, 9.0)
+			z += deep + rng.randf_range(5.0, 10.0)
+	ground.hills(b, 400.0, 480.0)
 	b.build(ground)
 
 
 ## The wall across the yard's north end and the gate in it, the Arsenal's own models at a
-## building's size: the Frames sortie through it.
+## building's size, and the open ground past it.
 func _build_wall() -> void:
 	if MechView3D.has_model("gate"):
 		var g := ground.structure("gate")
@@ -220,45 +256,63 @@ func _build_wall() -> void:
 	if MechView3D.has_model("wall"):
 		var step := 62.0 * StagingGround.STRUCTURE_M
 		var first := 104.0 * StagingGround.STRUCTURE_M + step * 0.5
-		for k in range(9):
+		for k in range(15):
 			for side in [-1.0, 1.0]:
 				var w := ground.structure("wall")
 				w.position = Vector3(side * (first + k * step), 0.0, WALL_Z)
 				w.rotation.y = PI
 				ground.add_child(w)
+	var b := YardKit.Batch.new()
+	b.box(Vector3(1000.0, 0.04, 372.0), Vector3(0.0, 0.0, WALL_Z - 194.0), YardKit.skin("dirt", Color(0.7, 0.68, 0.64), 6.0))
+	b.box(Vector3(9.0, 0.04, 372.0), Vector3(0.0, 0.01, WALL_Z - 194.0), YardKit.skin("gravel", Color(0.3, 0.31, 0.34), 5.0))
+	b.build(ground, false)
 
 
-## The yard's lamps: masts along the fronts, each a pool of light on the ground and a beam
-## through the dusk.
+## The yard's lamps: a floodlight tower to each site and to the pad, a mast at the hold before
+## the gate and one over the vehicle park.
 func _build_lamps() -> void:
 	var b := YardKit.Batch.new()
-	for at in [Vector3(-FRONT + 1.0, 0.0, -36.0), Vector3(-FRONT + 1.0, 0.0, -5.0), Vector3(FRONT - 1.0, 0.0, -41.0), Vector3(FRONT - 1.0, 0.0, -9.0),
-			Vector3(-FRONT + 1.0, 0.0, 11.0), Vector3(FRONT - 1.0, 0.0, 13.5)]:
-		ground.lamp(b, at, -signf(at.x))
+	for s in SITES:
+		site_tower(b, s[0], float(s[1]), -float(s[2]))
+	site_tower(b, PAD, 0.0, 1.0)
+	ground.lamp(b, Vector3(-LINE - 5.0, 0.0, APRON.x - 6.0), 1.0)
+	ground.lamp(b, Vector3(EAST - 0.6, 0.0, 3.0), -1.0)
 	b.build(ground, false)
 
 
 func crew() -> void:
 	var hands := int(ground.pace("hands"))
-	# Two at an open door, talking: at every door unless it is quiet.
-	var doors := [Vector3(-FRONT - 2.0, 0.0, -45.0), Vector3(-FRONT - 3.0, 0.0, -15.0), Vector3(FRONT + 2.5, 0.0, -31.0)]
-	for k in range(doors.size() if hands > 0 else 1):
-		ground.pair(doors[k])
-	# One walking each front: the west's alone at a quiet hour, and at a busy one the west front is
-	# the porters', the depot's stores carried up to the second hangar.
-	for k in range(2 if hands > 0 else 1):
-		if k == 0 and hands >= 2:
-			continue
-		var x := (-1.0 if k == 0 else 1.0) * (FRONT - 1.6)
-		ground.walker("loader" if k == 0 else "officer", Vector3(x, 0.0, 12.0 - k * 30.0), [Vector3(x, 0.0, -62.0), Vector3(x, 0.0, 16.0)])
-	if hands >= 2:
-		for k in range(2):
-			var x := -FRONT + 1.4 + k * 0.4
-			ground.porter([Vector3(x, 0.0, -5.0 + k * 1.2), Vector3(x, 0.0, -14.5 - k * 1.4), Vector3(-FRONT - 3.0 - k * 0.8, 0.0, -19.0 - k * 1.6)])
-		ground.tech("officer", Vector3(FRONT - 0.6, 0.0, -64.0)).stand("slate", -PI * 0.5)   # and an officer with a slate at the tower's foot
-	var middle := [Vector3(0.9, 0.0, SOUTH - 9.0), Vector3(0.9, 0.0, NORTH + 13.0), Vector3(-0.9, 0.0, NORTH + 13.0), Vector3(-0.9, 0.0, SOUTH - 9.0)]
 	var wheels := int(ground.pace("wheels"))
+	var door := HALL_AT + Vector3(4.0, 0.0, HALL_DOOR.x * 0.5 + 2.0)
+	ground.pair(door)                                                              # at the great hall's door post
+	ground.tech("officer", Vector3(EAST + 1.4, 0.0, -82.0)).stand("slate", PI * 0.5)   # at the tower's foot
+	ground.walker("loader", Vector3(EAST - 1.6, 0.0, -20.0), [Vector3(EAST - 1.6, 0.0, -96.0), Vector3(EAST - 1.6, 0.0, 16.0)])   # along the east row
+	if hands >= 1:
+		ground.pair(Vector3(EAST - 2.4, 0.0, -53.0))                                # at an old hangar's door
+		ground.pair(Vector3(WEST + 3.0, 0.0, 4.0), ["loader", "officer"])           # at the depot
+		ground.walker("mechanic", Vector3(WEST + 2.0, 0.0, 20.0), [Vector3(WEST + 2.0, 0.0, -44.0), Vector3(WEST + 2.0, 0.0, 28.0)])   # along the west road
+		# One crossing the line from the great hall to the east row and back.
+		var across: Array = [Vector3(-9.5, 0.0, -46.4), Vector3(9.5, 0.0, -58.0), Vector3(EAST - 3.0, 0.0, -58.0), Vector3(9.5, 0.0, -58.0), Vector3(-9.5, 0.0, -46.4), Vector3(WEST + 8.0, 0.0, -46.4)]
+		ground.walker("mechanic", Vector3(WEST + 8.0, 0.0, -46.4), across)
+	if hands >= 2:
+		for k in range(2):   # stores carried from the depot's stacks up to the hangar on the west row
+			var x := WEST + 3.6 + k * 0.5
+			ground.porter([Vector3(x, 0.0, 2.0 + k * 1.2), Vector3(x, 0.0, -12.0 - k * 1.2), Vector3(WEST + 0.4, 0.0, -16.0 - k * 1.6)])
+		ground.pair(Vector3(EAST + 0.6, 0.0, 9.0), ["mechanic", "mechanic"])        # at the vehicle park
+		ground.pair(Vector3(-LINE - 4.0, 0.0, 36.0), ["officer", "mechanic"])       # by the pad
+		ground.walker("officer", Vector3(ROAD - 3.0, 0.0, 40.0), [Vector3(ROAD - 3.0, 0.0, -100.0), Vector3(ROAD - 3.0, 0.0, 46.0)])   # up the east road
+		ground.walker("loader", Vector3(12.0, 0.0, CROSS.y - 3.0), [Vector3(-LINE - 2.0, 0.0, CROSS.y - 3.0), Vector3(ROAD - 4.0, 0.0, CROSS.y - 3.0)])   # along the south crossing
+		ground.walker("mechanic", Vector3(HALL_AT.x + 5.0, 0.0, -92.0), [Vector3(HALL_AT.x + 5.0, 0.0, -56.0), Vector3(HALL_AT.x + 5.0, 0.0, -94.0)])   # across the great hall's mouth
+		ground.walker("loader", Vector3(-9.5, 0.0, 22.0), [Vector3(9.5, 0.0, 12.0), Vector3(EAST - 3.0, 0.0, 12.0), Vector3(9.5, 0.0, 12.0), Vector3(-9.5, 0.0, 22.0), Vector3(WEST + 8.0, 0.0, 26.0), Vector3(-9.5, 0.0, 22.0)])   # and one more across the line and back
+	# The loop the tugs run: up the east road, across before the operations block, down the line's
+	# east edge and back across at the south.
+	var loop := [Vector3(ROAD + 2.0, 0.0, CROSS.y), Vector3(ROAD + 2.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.y)]
 	if wheels >= 1:
-		ground.drive(ground.motor("tug"), middle, 3.2, Vector2(3.0, 9.0))
-	if wheels >= 2:   # a second, with a train of stores behind it
-		ground.drive(ground.motor("tug"), middle, 2.7, Vector2(4.0, 10.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_drums")], 2)
+		ground.drive(ground.motor("tug"), loop, 3.0, Vector2(3.0, 9.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_drums")])
+		var x := -ROAD + 1.0
+		ground.drive(ground.motor("forklift"), [Vector3(x, 0.0, 26.0), Vector3(x, 0.0, -42.0), Vector3(x - 3.0, 0.0, -42.0), Vector3(x - 3.0, 0.0, 26.0)], 2.4, Vector2(4.0, 9.0))
+	if wheels >= 2:
+		ground.drive(ground.motor("tug"), loop, 2.6, Vector2(4.0, 10.0), [YardWheels.make("trailer_drums")], 2)
+		# The bowser, between the fuel farm and the pad; and a lorry up the line to the gate and back.
+		ground.drive(ground.motor("lorry_tank"), [Vector3(ROAD - 2.0, 0.0, CROSS.y + 2.0), Vector3(-2.0, 0.0, CROSS.y + 2.0), Vector3(-2.0, 0.0, CROSS.y - 2.0), Vector3(ROAD - 2.0, 0.0, CROSS.y - 2.0)], 2.6, Vector2(8.0, 20.0))
+		ground.drive(YardWheels.make("lorry_tilt"), [Vector3(-LINE + 3.0, 0.0, APRON.y - 6.0), Vector3(-LINE + 3.0, 0.0, APRON.x - 26.0), Vector3(LINE - 5.5, 0.0, APRON.x - 26.0), Vector3(LINE - 5.5, 0.0, APRON.y - 6.0)], 3.4, Vector2(10.0, 30.0), [], 0)

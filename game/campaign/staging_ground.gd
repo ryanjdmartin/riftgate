@@ -5,37 +5,75 @@ extends SubViewport
 ## background, with Frames moving around or being guided by workers around a complex or mustering
 ## ground or staging area or something, between buildings and such. A real-life scene of the
 ## between-battles workings of CARE"; 13 December: "We should have a few different outdoor scenes,
-## varying in setting, time of day, and general business"). A scene is three parts: its setting
-## (a StagingSet: the yard inside the capital's wall, the rail head, a camp by a front), its hour
-## (dawn, day, dusk or night: the sky, the sun or the moon, what is lit) and its bustle (quiet,
-## steady or busy: how many Frames are under way at once, how long one stands, how many of the
-## crew are out and what drives about). Whatever the scene, the run's own Frames work round it one
-## way between stops: a marshal waves each one into its stop and crosses the wands as it halts, a
-## mechanic comes out to a Frame that stands, and a Frame in the shop keeps its stop, under the
-## mechanics' torch.
+## varying in setting, time of day, and general business", and of what goes on in one: "this is
+## supposed to \"downtime\" between operations, not pre-battle checks and whatnot. So maintenance
+## checks, repairs, adjustments, weapons checks, maybe some test flights"). A scene is four parts:
+## its setting (a StagingSet: the yard inside the capital's wall, the rail head, a camp by a
+## front), its hour (dawn, day, dusk or night: the sky, the sun or the moon, what is lit), its
+## bustle (quiet, steady or busy: how many of the Frames are being worked on, how many of the
+## crew are out on foot and what drives about) and its view (from a person's height among the
+## Frames, from a mast, from a roof, or from the air).
+##
+## The run's own Frames stand in it stood down, playing none of their own acts, each on a site of
+## its own with the crew's work about it built to it (StagingWorks), and at the sizes they are
+## told at, the classes further apart than the map has room to draw them (YardKit.YARD_BULK_M: "Scale
+## between frame sizes can be more exaggerated than in the actual game. Scale only upward"). A
+## Frame moves only to leave the scene or to come back into it ("They don't need to move much at
+## all, actually, unless they're going to taxi to exit the scene or enter it"): now and then one
+## comes up, its way is closed and cleared, a marshal waves it off its site, it taxis into the
+## setting's great bay, and later it comes out again, is halted on its site, turns to face the
+## way it stood and stands down; whatever drives or walks keeps off its way until it has passed. A hovercraft taxis so on its cushion and settles
+## where it stands down. A flyer hovers and has no gear to stand on: it rests on a cradle trailer
+## built to it, and the one on the setting's pad lifts off for a test flight, passes over, and
+## comes back down onto its trailer.
 ##
 ## It carries nothing the game reads: what it shows of the run is which Frames it holds, what they
 ## wear and which are in the shop. There is no loop to it: it is played, seeded by the run, for as
 ## long as it is looked at. Built by code (YardKit) and stepped by `tick`, so a tool can step it at
-## a clip's pace. RIFTGATE_YARD_DEBUG=1 keeps every Frame moving, to judge it running;
-## RIFTGATE_YARD_SCENE names a scene's parts, any of them in any order ("rail,night,busy"), to see
-## each.
+## a clip's pace. RIFTGATE_YARD_DEBUG=1 sends a Frame out or brings one in the moment the last has
+## stood down and keeps the pad's flyer flying, to judge it running; RIFTGATE_YARD_SCENE names a
+## scene's parts, any of them in any order ("rail,night,busy,foot"), to see each.
 
 const SETTINGS := ["yard", "rail", "camp"]
 const HOURS := ["dawn", "day", "dusk", "night"]
 const BUSTLES := ["quiet", "steady", "busy"]
+const VIEWS := ["foot", "mast", "roof", "air"]
 
 const STRUCTURE_M := 0.28    # metres a unit of the gate's and the wall's models
-const PULL := 14.0           # how far along its lane a lay-by's way in and out runs
-const LEAD := 8.0            # a route's corner is rounded within this of it
-const STAND := Vector2(9.0, 20.0)   # seconds a Frame stands at a stop before it looks to move on, at a steady bustle
-const MAX_FRAMES := 5        # of the seven stops, so two are always free to move into
+const LEAD := 9.0            # a route's corner is rounded within this of it
+const MAX_FRAMES := 5        # the Frames a place shows at the most
+const SITE := Vector2(22.0, 28.0)   # the room a site keeps for its Frame: across it and along it, the largest chassis and a walk round it
+const SPOT_PAST := 11.5      # a marshal stands this far past the line a Frame leaves its site onto, off to the side it turns from
+const AWAY := Vector2(35.0, 80.0)      # seconds a Frame gone into the great bay stays there
+const BETWEEN := Vector2(40.0, 90.0)   # seconds from one Frame's standing down to the next one's being called
+const GROUNDED := Vector2(30.0, 70.0)  # seconds the pad's flyer stands on its trailer between flights
+const GONE := Vector2(9.0, 24.0)       # seconds it is out of sight between its lifting off, a pass and its coming down
+const FLY_SPEED := 36.0      # metres a second it flies at
+const FLY_OUT := 540.0       # how far off it comes into sight and goes out of it
+const WAY_CLEAR := 3.0       # metres past a taxiing Frame's reach, either side of its way, that whatever drives or walks keeps out of
+const WAY_STEP := 2.5        # metres between the points a way is closed by
+const HOLD_MOST := 90.0      # seconds a Frame come up holds for its way to clear, at the most
+const TORCHES := 2           # the torches that throw light, of however many are struck (`flood`)
+const FAR_M := 900.0         # how far the lens draws: the stars and the far cloud from across the place
+const WORK_LIGHT := Vector2(3.5, 4.5)   # the work light by the first site's Frame stands this far off its flank and this far ahead of its nose
+
+## What a view asks: how near the lens draws, how far off the sun's shadows are still cast, and a
+## flyer's pass, how far beyond what the lens looks at it goes over and how far its way is turned
+## from straight across the picture (radians, least and most): from a person's height it comes
+## over the shoulder and away, or in from far off and overhead, since one that crossed would be
+## gone in a moment.
+const LENS := {
+	"foot": {"near": 0.3, "shadows": 170.0, "over": Vector2(70.0, 170.0), "turned": Vector2(0.95, 1.25)},
+	"mast": {"near": 0.5, "shadows": 240.0, "over": Vector2(10.0, 70.0), "turned": Vector2(0.0, 0.5)},
+	"roof": {"near": 1.0, "shadows": 300.0, "over": Vector2(10.0, 70.0), "turned": Vector2(0.0, 0.5)},
+	"air": {"near": 2.5, "shadows": 460.0, "over": Vector2(10.0, 70.0), "turned": Vector2(0.0, 0.5)},
+}
 
 ## An hour's light: the sky from its top to its horizon and the ground under it, the sun (or the
-## moon: its pitch down and its turn, a turn of 0 shining north from behind the lens), the light
-## in the shade, the haze, and how far what is lit is lit: the lamps, the share of a block's
-## windows and their light, a shed's or a tent's inside, the far rift, the stars; how much of its
-## own colour paint that no lamp is on still shows; and the colour of cloud along an open sky.
+## moon: its pitch down and its turn, a turn of 0 shining north), the light in the shade, the
+## haze, and how far what is lit is lit: the lamps, the share of a block's windows and their
+## light, a shed's or a tent's inside, the far rift, the stars; how much of its own colour paint
+## that no lamp is on still shows; and the colour of cloud along an open sky.
 const LIGHT := {
 	"dawn": {"top": "22345e", "horizon": "f4b690", "ground": "5c4e52", "sun": Vector2(-12.0, 40.0), "sun_colour": "ffc9a4", "sun_energy": 2.6,
 		"ambient": "8a96c6", "ambient_energy": 1.05, "haze": "caa9ae", "haze_density": 0.0017,
@@ -51,27 +89,21 @@ const LIGHT := {
 		"lamps": 1.3, "windows": 0.46, "window_energy": 2.2, "indoors": 1.25, "rift": 1.5, "stars": 1.0, "paint": 0.3, "cloud": "18223a"},
 }
 
-## What a bustle changes: how many Frames may be under way at once, how long one stands (a share
-## of STAND), and how much of the crew and how many wheels a setting puts out (0, 1 or 2: `hands`
-## and `wheels`, read by the setting).
+## What a bustle changes: how much of the crew and how many wheels a setting puts out (0, 1 or 2:
+## `hands` and `wheels`, read by the setting), and the share of the Frames out of the shop that
+## are being worked on (`worked`). It changes nothing of how often a Frame moves ("Busy scenes can
+## use more foot and vehicle traffic instead of more frame movement").
 const PACE := {
-	"quiet": {"movers": 1, "stand": 1.8, "hands": 0, "wheels": 0},
-	"steady": {"movers": 2, "stand": 1.0, "hands": 1, "wheels": 1},
-	"busy": {"movers": 3, "stand": 0.5, "hands": 2, "wheels": 2},
+	"quiet": {"hands": 0, "wheels": 0, "worked": 0.4},
+	"steady": {"hands": 1, "wheels": 1, "worked": 0.7},
+	"busy": {"hands": 2, "wheels": 2, "worked": 1.0},
 }
 
 var setting := "yard"
 var hour := "dusk"
 var bustle := "steady"
-var debug := false           # RIFTGATE_YARD_DEBUG: no standing about
-
-# The lanes' measures, its setting's to set: the Frames go north up the east lane and south down the west.
-var lane := 4.4              # a lane's middle, either side of the ground's
-var bay := 10.9              # a lay-by's middle
-var front := 16.5            # the fronts either side: where a lay-by's crew wait
-var south := 34.0            # where the lanes turn round, under the lens
-var north := -66.0           # and where they turn at the far end
-var turn := 8.0              # how far past its lanes' ends a turn's apex stands
+var view := "mast"
+var debug := false           # RIFTGATE_YARD_DEBUG: no waiting between one move and the next
 
 var db: ContentDB
 var rng := RandomNumberGenerator.new()
@@ -79,31 +111,42 @@ var place: StagingSet = null
 
 var _camera: Camera3D
 var _eye := Vector3.ZERO
+var _aim := Vector3.ZERO
+var _fixed := false          # the lens put where a caller asked (look): it keeps still
 var _clock := 0.0
-var _loop: Array = []        # the circuit's corners, [Vector2 (x, z), its distance round]
-var _loop_m := 0.0           # the circuit's length
-var _stations: Array = []    # each {"at", "in": [points], "out": [points], "in_s", "out_s", "from_s", "upto_s", "spot", "rest", "bench", "work", "marshal", "mechanic", "holder", "halt"}
-var _frames: Array = []      # each {"actor", "station", "wait", "to", "arc", "shop"}
+var _sites: Array = []       # each {"at", "yaw", "way": its way off the scene into the great bay, "kit": the flank its crew's kit stands on, "holder": its Frame's place in _frames or -1}
+var _pad: Dictionary = {}    # the flyer's: {"at", "yaw", "out": the bearing it flies off on, "kit", "holder"}; empty where the setting has none
+var _marshals: Array = []    # each {"tech", "home", "busy"}
+var _frames: Array = []      # each {"actor", "site", "shop", "job", "works", "trailer": a flyer's, "rest": its lowest point over the ground}
 var _techs: Array = []
-var _blinks: Array = []      # [a light's material, its period, its phase, its energy lit]
-var _rift_glow: Array = []   # the far rift's two lights' materials
+var _blinks: Array = []      # [a light's material, its period, its phase, its energy lit, its mesh]
+var _rift: Array = []        # the far rift's two lights, each its mesh
 var _wheels: Array = []      # what drives about: each {"node", "route", "leg", "wait", "speed", "stops", "tows", "hitch", "trail"}
 var _porters: Array = []     # who carry: each {"tech", "route", "wait", "out"}
-var _repairs: Array = []     # a wreck's stop: {"nodes": what stands about it, "welder", "torch", "spark", "shower", "phase"}
+var _torches: Array = []     # the torches' lights
+var _near: Array = []        # the two of the crew by the lens, at a person's height
+var _work_light: Node3D = null   # the work light on its stand by the first site's Frame
+var _spots := 0              # the lamps built that throw a beam,
+var _omnis := 0              # and the lights that throw none (`flood`)
+var _errand: Dictionary = {} # the Frame taxiing out or in now: {"frame", "phase", "t", "marshal", "spot", "away"}
+var _errand_wait := 0.0      # seconds until the next is called
+var _flight: Dictionary = {} # the pad's flyer: {"frame", "phase", "t", "wait", "passes", "marshal", "spot"}
+var _corridor := PackedVector2Array()   # the way the Frame called now has still to go, closed (`_tick_corridor`),
+var _corridor_r := 0.0                  # and how far off it everything keeps
 
 
-## The scene a run shows at a step of its campaign: the setting changes with every step and the
-## hour moves on a quarter of a day, each from where the run's seed starts it; the bustle is the
-## step's own draw.
+## The scene a run shows at a step of its campaign: the setting changes with every step, the hour
+## moves on a quarter of a day and the view changes, each from where the run's seed starts it, so
+## that a setting come round again is seen from another view; the bustle is the step's own draw.
 static func scene_of(seed_value: int, step: int) -> Dictionary:
 	var start := hash("%d|staging" % seed_value)
 	var draw := hash("%d|%d|bustle" % [seed_value, step])
 	return {"setting": SETTINGS[posmod(start + step, SETTINGS.size())], "hour": HOURS[posmod((start >> 4) + step, HOURS.size())],
-		"bustle": BUSTLES[posmod(draw, BUSTLES.size())]}
+		"bustle": BUSTLES[posmod(draw, BUSTLES.size())], "view": VIEWS[posmod((start >> 8) + step + 2 * int(step / float(SETTINGS.size())), VIEWS.size())]}
 
 
-## A scene from its parts named in a line, any of them in any order ("rail,night"): the ones it
-## names, over `base`.
+## A scene from its parts named in a line, any of them in any order ("rail,night,foot"): the ones
+## it names, over `base`.
 static func named(text: String, base: Dictionary = {}) -> Dictionary:
 	var out := base.duplicate()
 	for word in text.split(",", false):
@@ -114,10 +157,12 @@ static func named(text: String, base: Dictionary = {}) -> Dictionary:
 			out["hour"] = w
 		elif BUSTLES.has(w):
 			out["bustle"] = w
+		elif VIEWS.has(w):
+			out["view"] = w
 	return out
 
 
-## Build `scene` ({"setting", "hour", "bustle"}; a part it lacks is the first step's of
+## Build `scene` ({"setting", "hour", "bustle", "view"}; a part it lacks is the first step's of
 ## `seed_value`) for `frames`, each {"chassis", "plan" (MechView3D.plan_for), "paint", "uid" and
 ## "shop" (true for a wreck)}: the first MAX_FRAMES with a model stand in it.
 func setup(content: ContentDB, frames: Array, view_size: Vector2, density: float = 1.0, seed_value: int = 1, scene: Dictionary = {}) -> void:
@@ -130,19 +175,12 @@ func setup(content: ContentDB, frames: Array, view_size: Vector2, density: float
 	setting = str(parts["setting"]) if SETTINGS.has(str(parts["setting"])) else SETTINGS[0]
 	hour = str(parts["hour"]) if HOURS.has(str(parts["hour"])) else "dusk"
 	bustle = str(parts["bustle"]) if BUSTLES.has(str(parts["bustle"])) else "steady"
+	view = str(parts["view"]) if VIEWS.has(str(parts["view"])) else "mast"
 	YardKit.stage(self, view_size, density)
 	place = _set_of(setting)
-	var m := place.measures()
-	lane = float(m["lane"])
-	bay = float(m["bay"])
-	front = float(m["front"])
-	south = float(m["south"])
-	north = float(m["north"])
-	turn = float(m["turn"])
 	_build_air()
 	place.build()
-	_build_circuit()
-	_build_crew()
+	place.crew()
 	_build_frames(frames)
 	_build_camera()
 	for i in range(90):   # under way as the menu opens, never a place waking up
@@ -186,21 +224,21 @@ func _build_air() -> void:
 	sky_mat.sky_curve = 0.11
 	sky_mat.sky_energy_multiplier = 1.0
 	sky_mat.ground_horizon_color = Color(str(l["ground"]))
-	sky_mat.ground_bottom_color = Color("0b0d12")
+	sky_mat.ground_bottom_color = Color(str(l["ground"]))   # past the ground's own edge, seen from the air: more of it, in the hour's tone
 	sky_mat.sun_angle_max = 0.0
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	YardKit.air(self, Color(str(l["ambient"])), float(l["ambient_energy"]), sky, Color(str(l["haze"])), float(l["haze_density"]))
-	YardKit.sun(self, l["sun"], Color(str(l["sun_colour"])), float(l["sun_energy"]), 230.0)
+	YardKit.sun(self, l["sun"], Color(str(l["sun_colour"])), float(l["sun_energy"]), float(LENS[view]["shadows"]))
 	_build_rift_light()
 	if float(l["stars"]) > 0.0:
 		_build_stars(float(l["stars"]))
 
 
-## A rift's light low on the far sky: what the place is mustering against. A tall thin glow and a
-## wider one about it, added over the sky, that waver (tick); where it stands and how large are
-## the setting's.
+## A rift's light low on the far sky: what the place is kept against. A tall thin glow and a
+## wider one about it, added over the sky, that waver (tick) and stand square to the lens
+## wherever it looks from; where it stands and how large are the setting's.
 func _build_rift_light() -> void:
 	var where: Array = place.rift()
 	var at: Vector3 = where[0]
@@ -214,18 +252,17 @@ func _build_rift_light() -> void:
 		mat.disable_fog = true
 		var mi := YardKit.part(self, quad, mat, at - Vector3(0.0, 8.0 * size * float(k), 0.0), false)
 		mi.sorting_offset = -100.0
-		_rift_glow.append(mat)
+		_rift.append(mi)
 
 
-## The stars: points of light on the sky's far side, over the north where the lens looks, as
-## bright as the hour has them.
+## The stars: points of light all round the sky's far side, as bright as the hour has them.
 func _build_stars(strength: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stars := RandomNumberGenerator.new()
 	stars.seed = 4099
-	for i in range(420):
-		var turn_a := stars.randf_range(-1.25, 1.25)
+	for i in range(900):
+		var turn_a := stars.randf_range(-PI, PI)
 		var lift := stars.randf_range(0.06, 1.2)
 		var d := Vector3(sin(turn_a) * cos(lift), sin(lift), -cos(turn_a) * cos(lift))
 		var at := d * 540.0
@@ -278,6 +315,33 @@ func structure(id: String) -> Node3D:
 	return node
 
 
+## A site: where a Frame stands between operations, on the ground at `at` and facing `yaw`, with
+## SITE's room about it. `way` is its way off the scene: from the line it leaves its site onto,
+## into the setting's great bay; `kit` the flank its crew's kit stands on as it faces (-1 its
+## left, 1 its right); `spot` where a marshal stands to wave it off and on, for a site whose way
+## runs straight on from it (one that turns onto its line has its marshal past the line: _spot). A
+## setting gives its sites in the order the eye should find a Frame on them: the largest stands
+## on the first.
+func site(at: Vector3, yaw: float, way: Array, kit: float = 1.0, spot: Variant = null) -> void:
+	var s := {"at": at, "yaw": yaw, "way": way, "kit": kit, "holder": -1}
+	if spot != null:
+		s["spot"] = spot
+	_sites.append(s)
+
+
+## The pad: where a flyer lifts off and comes down, its trailer standing on it between. `out` is
+## the bearing it flies off on (radians, 0 north).
+func pad(at: Vector3, yaw: float, out: float, kit: float = 1.0) -> void:
+	_pad = {"at": at, "yaw": yaw, "out": out, "kit": kit, "holder": -1}
+
+
+## A marshal's post: where one stands until a Frame is to move.
+func post(at: Vector3, facing: Vector3) -> void:
+	var t := tech("marshal", at)
+	t.face(facing)
+	_marshals.append({"tech": t, "home": at, "busy": false})
+
+
 ## One of the crew, standing at `at`.
 func tech(role: String, at: Vector3) -> Tech:
 	var t := Tech.make(role, _techs.size() * 7 + 3)
@@ -285,6 +349,12 @@ func tech(role: String, at: Vector3) -> Tech:
 	add_child(t)
 	_techs.append(t)
 	return t
+
+
+## One of the crew leaves the place.
+func dismiss(t: Tech) -> void:
+	_techs.erase(t)
+	t.queue_free()
 
 
 ## One of the crew who rides: under `parent`, at `at` in its space.
@@ -330,93 +400,99 @@ func blink(at: Vector3, colour: Color, period: float, parent: Node = null, radiu
 	m.height = radius * 2.0
 	m.radial_segments = 6
 	m.rings = 3
-	YardKit.part(parent if parent != null else self, m, mat, at, false)
-	_blinks.append([mat, period, rng.randf() * period, 4.0])
+	var mi := YardKit.part(parent if parent != null else self, m, mat, at, false)
+	_blinks.append([mat, period, rng.randf() * period, 4.0, mi])
 
 
-## A lamp on a mast at `at`, its head held out toward `toward` (-1 or 1 across the ground) and its
-## light thrown on a pool `throw` further that way: lit, with its beam through the air, by the
-## hour; a dead glass by day. The phone's renderer lights a mesh by eight lamps of a kind at the
-## most, and a place's ground is one mesh: a setting stands eight of these or fewer, and six
-## lights with no beam (`glow_light`), the two left being a wreck's torch's.
-func lamp(b: YardKit.Batch, at: Vector3, toward: float, tall: float = 17.0, throw: float = 5.5) -> void:
+## What was built under `root` and is kept track of here is let go, `root` about to leave.
+func forget(root: Node) -> void:
+	_blinks = _blinks.filter(func(bl: Array) -> bool: return not root.is_ancestor_of(bl[4]))
+	_torches = _torches.filter(func(l: Node) -> bool: return not root.is_ancestor_of(l))
+
+
+## A lamp's beam from its `head` down to the `pool` it lights (`radius` across there), and the
+## light itself, where the hour has the lamps lit: one of the place's lamps that throw one. The phone's renderer lights a mesh by
+## eight lamps of a kind at the most, and a place's ground is one mesh: a setting stands eight of
+## these or fewer (a `lamp` and a `tower` are each one), and six lights with no beam
+## (`glow_light`), the two left being the torches'.
+func flood(head: Vector3, pool: Vector3, radius: float, energy: float, reach: float, angle: float, strength: float) -> void:
 	var k := light("lamps")
+	if k <= 0.0:   # by day it throws none
+		return
+	var down := head - pool
+	var cone := YardKit.beam(self, Vector3(0.0, down.length(), 0.0), radius, Color("ffe9c0"), strength * k)
+	var up := down.normalized()
+	var across := up.cross(Vector3.FORWARD).normalized()
+	cone.transform = Transform3D(Basis(across, up, across.cross(up)), (head + pool) * 0.5)
+	var spot := SpotLight3D.new()
+	spot.light_color = Color("ffe6bc")
+	spot.light_energy = energy * k
+	spot.spot_range = reach
+	spot.spot_angle = angle
+	spot.spot_attenuation = 0.5
+	spot.transform = Transform3D(Basis.looking_at(pool - head, Vector3.FORWARD), head)
+	add_child(spot)
+	_spots += 1
+
+
+## A lamp on a mast at `at`, its head held out `toward` (a way across the ground, or -1 or 1 for
+## west or east) and its light thrown on a pool `throw` further that way: lit, with its beam
+## through the air, by the hour; a dead glass by day.
+func lamp(b: YardKit.Batch, at: Vector3, toward: Variant, tall: float = 17.0, throw: float = 5.5) -> void:
+	var way: Vector3 = (toward as Vector3).normalized() if toward is Vector3 else Vector3(float(toward), 0.0, 0.0)
+	var turn := Vector3(0.0, atan2(-way.z, way.x), 0.0)
 	var pole := YardKit.skin("gate_dark")
 	b.box(Vector3(0.35, tall, 0.35), Vector3(at.x, tall * 0.5, at.z), pole)
-	b.box(Vector3(2.6, 0.3, 0.5), Vector3(at.x + toward * 1.0, tall, at.z), pole)
-	b.box(Vector3(1.5, 0.35, 1.1), Vector3(at.x + toward * 2.0, tall - 0.25, at.z), lit(Color("fff1d0"), 3.4))
-	if k <= 0.0:
-		return
-	var head := Vector3(at.x + toward * 2.0, tall - 0.5, at.z)
-	var pool := Vector3(head.x + toward * throw, 0.0, at.z)
-	var cone := YardKit.beam(self, Vector3(0.0, head.y, 0.0), 6.0 * tall / 17.0, Color("ffe9c0"), 0.02 * k)
-	cone.position = Vector3((head.x + pool.x) * 0.5, head.y * 0.5, at.z)
-	cone.rotation.z = toward * atan2(absf(pool.x - head.x), head.y)
-	var spot := SpotLight3D.new()
-	spot.position = head
-	spot.light_color = Color("ffe6bc")
-	spot.light_energy = 16.0 * k
-	spot.spot_range = 40.0
-	spot.spot_angle = 34.0
-	spot.spot_attenuation = 0.5
-	spot.transform = Transform3D(Basis.looking_at(pool - spot.position, Vector3.FORWARD), spot.position)
-	add_child(spot)
+	b.box(Vector3(2.6, 0.3, 0.5), Vector3(at.x, tall, at.z) + way * 1.0, pole, turn)
+	b.box(Vector3(1.5, 0.35, 1.1), Vector3(at.x, tall - 0.25, at.z) + way * 2.0, lit(Color("fff1d0"), 3.4), turn)
+	var head := Vector3(at.x, tall - 0.5, at.z) + way * 2.0
+	flood(head, Vector3(head.x, 0.0, head.z) + way * throw, 6.0 * tall / 17.0, 16.0, 40.0 * maxf(1.0, tall / 17.0), 34.0, 0.02)
 
 
-## A floodlight tower at `at`: a tapered mast with a rack of lamps at its head, turned toward
-## `toward` across the ground and lighting a wide pool `throw` that way. One of a setting's eight
-## lamps (`lamp`).
-func tower(b: YardKit.Batch, at: Vector3, toward: float, tall: float = 26.0, throw: float = 12.0) -> void:
-	var k := light("lamps")
+## A floodlight tower at `at`: a tapered mast with a rack of lamps at its head, turned `toward`
+## (as a lamp's) and lighting a wide pool `throw` that way. One of a setting's eight lamps (`flood`).
+func tower(b: YardKit.Batch, at: Vector3, toward: Variant, tall: float = 26.0, throw: float = 12.0) -> void:
+	var way: Vector3 = (toward as Vector3).normalized() if toward is Vector3 else Vector3(float(toward), 0.0, 0.0)
+	var turn := atan2(-way.z, way.x)
 	var dark := YardKit.skin("gate_dark")
-	var lean := Vector3(0.0, 0.0, -toward * 0.35)
-	var tilt := Basis.from_euler(lean)
-	var head := Vector3(at.x + toward * 0.5, tall - 0.6, at.z)
+	var lean := Basis.from_euler(Vector3(0.0, turn, 0.0)) * Basis.from_euler(Vector3(0.0, 0.0, -0.35))
+	var head := Vector3(at.x, tall - 0.6, at.z) + way * 0.5
 	b.cyl(0.3, 0.85, tall, 4, Vector3(at.x, tall * 0.5, at.z), dark, Vector3(0.0, PI * 0.25, 0.0))
 	b.box(Vector3(2.4, 0.14, 2.4), Vector3(at.x, tall - 2.4, at.z), dark)
-	b.box(Vector3(0.5, 2.0, 4.6), head, dark, lean)
+	var rack := BoxMesh.new()
+	rack.size = Vector3(0.5, 2.0, 4.6)
+	b.add(rack, Transform3D(lean, head), dark)
+	var glass := BoxMesh.new()
+	glass.size = Vector3(0.12, 0.7, 0.9)
 	for row in [-0.45, 0.45]:
 		for col in range(4):
-			b.box(Vector3(0.12, 0.7, 0.9), head + tilt * Vector3(toward * 0.27, row, -1.65 + col * 1.1), lit(Color("fff1d0"), 3.4), lean)
-	if k <= 0.0:
-		return
-	var from := head + Vector3(toward * 0.4, 0.0, 0.0)
-	var pool := Vector3(from.x + toward * throw, 0.0, at.z)
-	var cone := YardKit.beam(self, Vector3(0.0, from.y, 0.0), 10.0, Color("ffe9c0"), 0.016 * k)
-	cone.position = Vector3((from.x + pool.x) * 0.5, from.y * 0.5, at.z)
-	cone.rotation.z = toward * atan2(absf(pool.x - from.x), from.y)
-	var spot := SpotLight3D.new()
-	spot.position = from
-	spot.light_color = Color("ffe6bc")
-	spot.light_energy = 26.0 * k
-	spot.spot_range = tall * 2.6
-	spot.spot_angle = 36.0
-	spot.spot_attenuation = 0.5
-	spot.transform = Transform3D(Basis.looking_at(pool - spot.position, Vector3.FORWARD), spot.position)
-	add_child(spot)
+			b.add(glass, Transform3D(lean, head + lean * Vector3(0.27, row, -1.65 + col * 1.1)), lit(Color("fff1d0"), 3.4))
+	var from := head + way * 0.4
+	flood(from, Vector3(from.x, 0.0, from.z) + way * throw, 10.0, 26.0, tall * 2.6, 36.0, 0.016)
 
 
-## Hills along the far sky between `near` and `far` (z): ridges one behind another, each a plain
-## shape in a tone between the hour's ground and its horizon, paler the further off as haze has
-## it: a skyline, never a thing to look at.
+## Hills along the far sky all round, between `near` and `far` from the ground's middle: ridges
+## one behind another, each a plain shape in a tone between the hour's ground and its horizon,
+## paler the further off as haze has it: a skyline, never a thing to look at.
 func hills(b: YardKit.Batch, near: float, far: float) -> void:
 	var l: Dictionary = LIGHT[hour]
 	for row in range(3):
 		var tone := Color(str(l["ground"])).darkened(0.3).lerp(Color(str(l["horizon"])), 0.12 + 0.13 * row)
 		var mat := YardKit.own(YardKit.glow(tone, 0.0))
 		mat.disable_fog = true
-		var z := lerpf(near, far, row / 2.0)
-		var x := -470.0 - rng.randf_range(0.0, 60.0)
-		while x < 470.0:
+		var out := lerpf(near, far, row / 2.0)
+		var a := -PI
+		while a < PI:
 			var wide := rng.randf_range(70.0, 170.0)
 			var tall := rng.randf_range(11.0, 27.0) * (1.0 + 0.5 * row)
-			b.prism(Vector3(wide, tall, 50.0), Vector3(x + wide * 0.5, tall * 0.5, z + rng.randf_range(-10.0, 10.0)), mat, Vector3.ZERO, rng.randf_range(-0.6, 0.6))
-			x += wide * rng.randf_range(0.4, 0.75)
+			var r := out + rng.randf_range(-10.0, 10.0)
+			b.prism(Vector3(wide, tall, 50.0), Vector3(sin(a) * r, tall * 0.5, -cos(a) * r), mat, Vector3(0.0, -a, 0.0), rng.randf_range(-0.6, 0.6))
+			a += wide * rng.randf_range(0.4, 0.75) / out
 
 
-## Cloud along the far sky: long soft bars low over the north, in the hour's colour, for a
-## setting whose sky is open to its horizon.
-func clouds(count: int = 10) -> void:
+## Cloud along the far sky all round: long soft bars low over the horizon, in the hour's colour,
+## for a setting whose sky is open to it.
+func clouds(count: int = 26) -> void:
 	var tone := Color(str(LIGHT[hour]["cloud"]))
 	for k in range(count):
 		var quad := QuadMesh.new()
@@ -424,7 +500,10 @@ func clouds(count: int = 10) -> void:
 		var mat := YardKit.own(YardKit.glow(Color(tone, rng.randf_range(0.3, 0.6)), 0.0))
 		mat.albedo_texture = YardKit.falloff()
 		mat.disable_fog = true
-		var mi := YardKit.part(self, quad, mat, Vector3(rng.randf_range(-330.0, 330.0), rng.randf_range(34.0, 170.0), -505.0 - k), false)
+		var a := rng.randf_range(-PI, PI)
+		var r := 505.0 + k
+		var mi := YardKit.part(self, quad, mat, Vector3(sin(a) * r, rng.randf_range(34.0, 170.0), -cos(a) * r), false)
+		mi.rotation.y = -a
 		mi.sorting_offset = -150.0
 
 
@@ -440,6 +519,23 @@ func glow_light(at: Vector3, colour: Color, energy: float, reach: float) -> Omni
 	l.omni_range = reach
 	l.omni_attenuation = 0.6
 	add_child(l)
+	_omnis += 1
+	return l
+
+
+## A torch's light at `where` under `parent`: the first TORCHES struck throw one, the rest their
+## sparks alone (`flood`). Null for one that throws none.
+func torch(parent: Node3D, where: Vector3) -> OmniLight3D:
+	if _torches.size() >= TORCHES:
+		return null
+	var l := OmniLight3D.new()
+	l.position = where
+	l.light_color = Color("a8d0ff")
+	l.omni_range = StagingWorks.TORCH_REACH
+	l.omni_attenuation = 0.9
+	l.light_energy = 0.0
+	parent.add_child(l)
+	_torches.append(l)
 	return l
 
 
@@ -454,9 +550,12 @@ func flare(on: Node3D, at: Vector3, size: float) -> void:
 	YardKit.part(on, quad, mat, at, false)
 
 
-## A thing on wheels of `kind` (YardWheels), its beacon blinking and its driver in its seat.
-func motor(kind: String) -> Node3D:
+## A thing on wheels of `kind` (YardWheels), its beacon blinking and its driver in its seat; under
+## `parent` where it stands parked, or left for `drive` to put out.
+func motor(kind: String, parent: Node = null) -> Node3D:
 	var node := YardWheels.make(kind)
+	if parent != null:
+		parent.add_child(node)
 	if YardWheels.BEACON.has(kind):
 		blink(YardWheels.BEACON[kind], Color("ffb020"), 0.7, node, 0.11)
 	if YardWheels.SEAT.has(kind):
@@ -466,8 +565,8 @@ func motor(kind: String) -> Node3D:
 
 ## Something on wheels that drives `route` round and round at `speed` metres a second, from the
 ## route's point `start`, stopping at every second point for a time out of `stops` (seconds, least
-## and most) and holding behind whatever stands ahead on its own line; `tows` follow it in a
-## train, each `hitch` metres behind the one ahead.
+## and most), holding behind whatever stands ahead on its own line and out of a taxiing Frame's
+## way; `tows` follow it in a train, each `hitch` metres behind the one ahead.
 func drive(node: Node3D, route: Array, speed: float, stops: Vector2, tows: Array = [], start: int = 0, hitch: float = 3.3) -> void:
 	var at: Vector3 = route[start % route.size()]
 	var to: Vector3 = route[(start + 1) % route.size()]
@@ -486,77 +585,7 @@ func drive(node: Node3D, route: Array, speed: float, stops: Vector2, tows: Array
 	_tick_tows(w)
 
 
-## A lay-by on the `side` (-1 west, 1 east) of the lanes at `z`: a stop, with its marshal's and
-## its mechanic's places.
-func lay_by(side: float, z: float) -> void:
-	var ahead := -side   # the east lane runs north (-z), the west lane south
-	var s := _lane_s(side, z)
-	_stations.append({
-		"at": Vector3(side * bay, 0.0, z), "from_s": s - 3.0, "upto_s": s + 3.0, "in_s": s - PULL, "out_s": s + PULL,
-		"in": [Vector3(side * lane, 0.0, z - ahead * PULL), Vector3(side * bay, 0.0, z - ahead * 4.0), Vector3(side * bay, 0.0, z)],
-		"out": [Vector3(side * bay, 0.0, z + ahead * 4.0), Vector3(side * lane, 0.0, z + ahead * PULL)],
-		"spot": Vector3(side * (front - 2.4), 0.0, z + ahead * 9.5), "rest": Vector3(side * (front - 0.8), 0.0, z + ahead * 12.0),
-		"bench": Vector3(side * (front - 0.9), 0.0, z - ahead * 3.0), "work": Vector3(side * (bay + 4.6), 0.0, z - ahead * 1.2),
-		"marshal": null, "mechanic": null, "holder": -1, "halt": 0.0})
-
-
-## The hold past the lanes' north end: off the east lane's end, standing square to what lies
-## north; out of it a Frame turns about and takes the west lane.
-func hold() -> void:
-	_stations.append({
-		"at": Vector3(0.0, 0.0, north - 24.0), "from_s": _lane_s(1.0, north + 4.0), "upto_s": _lane_s(-1.0, north + 2.0),
-		"in_s": _lane_s(1.0, north + 4.0), "out_s": _lane_s(-1.0, north + 2.0),
-		"in": [Vector3(lane, 0.0, north + 4.0), Vector3(1.5, 0.0, north - 14.0), Vector3(0.0, 0.0, north - 24.0)],
-		"out": [Vector3(-1.5, 0.0, north - 14.0), Vector3(-lane, 0.0, north + 2.0)],
-		"spot": Vector3(6.5, 0.0, north - 32.0), "rest": Vector3(10.0, 0.0, north - 33.0),
-		"bench": Vector3.ZERO, "work": Vector3.ZERO,
-		"marshal": null, "mechanic": null, "holder": -1, "halt": 0.0})
-
-
-# ---------------------------------------------------------------- the circuit
-
-## The Frames' way round the ground and the stops along it: the circuit's corners with their
-## distance round; and for a stop where a Frame stands (`at`), its way in off its lane and out
-## onto it again (`in`, `out`, leaving the lane at `in_s` round the circuit and joining it at
-## `out_s`), the stretch a move out of it holds from (`from_s`) and a move into it holds up to
-## (`upto_s`), where its marshal waves from and waits (`spot`, `rest`), and where its mechanic
-## waits and works (`bench`, `work`).
-func _build_circuit() -> void:
-	var corners := [Vector2(lane, south), Vector2(lane, north), Vector2(0.0, north - turn), Vector2(-lane, north), Vector2(-lane, south), Vector2(0.0, south + turn)]
-	var s := 0.0
-	for i in range(corners.size()):
-		_loop.append([corners[i], s])
-		s += (corners[(i + 1) % corners.size()] as Vector2).distance_to(corners[i])
-	_loop_m = s
-	place.stops()
-
-
-## Where on the circuit a lane's point at `z` stands: the east lane (`side` 1) counts north from
-## its south end, the west lane south from its north end.
-func _lane_s(side: float, z: float) -> float:
-	return (south - z) if side > 0.0 else float(_loop[3][1]) + (z - north)
-
-
-## The way from stop `from` to stop `to`: out onto the lane, round the circuit's corners between
-## them, and in.
-func _route(from: int, to: int) -> Array:
-	var a: Dictionary = _stations[from]
-	var b: Dictionary = _stations[to]
-	var pts: Array = (a["out"] as Array).duplicate()
-	var s0 := float(a["out_s"])
-	var s1 := float(b["in_s"])
-	while s1 < s0:
-		s1 += _loop_m
-	for lap in range(2):
-		for c in _loop:
-			var s := float(c[1]) + lap * _loop_m
-			if s > s0 + 0.5 and s < s1 - 0.5:
-				pts.append(Vector3((c[0] as Vector2).x, 0.0, (c[0] as Vector2).y))
-	pts.append_array(b["in"])
-	return pts
-
-
-## A route with a point either side of each corner, so the corner is rounded within LEAD of it
+## A route with a point either side of each corner, so the corner is rounded within `lead` of it
 ## and a long straight stays straight (MovePath rounds a corner over a share of its legs).
 static func eased(from: Vector3, route: Array, lead: float = LEAD) -> Array:
 	var pts: Array = [from]
@@ -575,43 +604,7 @@ static func eased(from: Vector3, route: Array, lead: float = LEAD) -> Array:
 	return out
 
 
-## Whether two stretches of the circuit, each from a distance round it on to another, share any of it.
-func _clash(a: Vector2, b: Vector2) -> bool:
-	for lap in [-1.0, 0.0, 1.0]:
-		if a.x < b.y + lap * _loop_m and b.x + lap * _loop_m < a.y:
-			return true
-	return false
-
-
-# ---------------------------------------------------------------- the crew
-
-## Each stop's own: its marshal, and at a lay-by a mechanic at a bench (every lay-by's at a busy
-## bustle, two in three at a steady one, one in three at a quiet); then whoever else the setting
-## puts out.
-func _build_crew() -> void:
-	var benches := YardKit.Batch.new()
-	var hands := int(pace("hands"))
-	for i in range(_stations.size()):
-		var st: Dictionary = _stations[i]
-		var marshal := tech("marshal", st["rest"])
-		marshal.face(st["at"])
-		st["marshal"] = marshal
-		var manned := hands >= 2 or (i % 3 != 0 if hands == 1 else i % 3 == 1)
-		if (st["bench"] as Vector3) != Vector3.ZERO and manned:
-			_man(st, benches)
-	benches.build(self)
-	place.crew()
-
-
-## A stop's bench and the mechanic at it.
-func _man(st: Dictionary, benches: YardKit.Batch) -> void:
-	var bench: Vector3 = st["bench"]
-	var out := signf(bench.x)
-	benches.box(Vector3(0.7, 1.0, 1.6), Vector3(bench.x + out * 0.7, 0.5, bench.z), YardKit.skin("clydesdale_panel", Color(0.75, 0.3, 0.2), 1.6))
-	var mech := tech("mechanic", bench)
-	mech.stand("work", -out * PI * 0.5)
-	st["mechanic"] = mech
-
+# ---------------------------------------------------------------- the crew and the wheels
 
 func _tick_porters(delta: float) -> void:
 	for p in _porters:
@@ -636,10 +629,12 @@ func _tick_porters(delta: float) -> void:
 
 func _tick_wheels(delta: float) -> void:
 	for w in _wheels:
-		if float(w["wait"]) > 0.0:
-			w["wait"] = float(w["wait"]) - delta
-			continue
 		var node: Node3D = w["node"]
+		if float(w["wait"]) > 0.0:
+			if not _in_corridor(node.position):
+				w["wait"] = float(w["wait"]) - delta
+				continue
+			w["wait"] = 0.0   # stopped on a way now closed: it moves on, off it
 		var route: PackedVector3Array = w["route"]
 		var to := route[int(w["leg"])]
 		var d := to - node.position
@@ -652,7 +647,7 @@ func _tick_wheels(delta: float) -> void:
 				w["wait"] = 0.0 if debug else rng.randf_range(stops.x, stops.y)   # a stop at every second point
 			continue
 		var heading := d.normalized()
-		if _held(w, heading):
+		if _held(w, heading) or _gives_way(node.position, node.position + heading * 6.0):
 			continue
 		node.position += heading * go
 		node.rotation.y = lerp_angle(node.rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 4.0))
@@ -703,292 +698,639 @@ func _tick_tows(w: Dictionary) -> void:
 		from = p
 
 
+## The nearest marshal with nothing on, called out to `spot`; none where every one is out.
+func _call(spot: Vector3) -> Dictionary:
+	var best := {}
+	for m in _marshals:
+		if bool(m["busy"]):
+			continue
+		if best.is_empty() or (m["tech"] as Tech).position.distance_to(spot) < (best["tech"] as Tech).position.distance_to(spot):
+			best = m
+	if not best.is_empty():
+		best["busy"] = true
+		(best["tech"] as Tech).walk([spot], "stand", Tech.BRISK_SPEED)
+	return best
+
+
+## A marshal's work done: back to the post.
+func _release(m: Dictionary) -> void:
+	if m.is_empty() or not bool(m["busy"]):
+		return
+	m["busy"] = false
+	var t: Tech = m["tech"]
+	t.walk([m["home"]], "stand")
+
+
+## Whether a marshal called to `spot` has got there; true where there was none to call.
+func _on_spot(m: Dictionary, spot: Vector3) -> bool:
+	return m.is_empty() or (not (m["tech"] as Tech).moving and (m["tech"] as Tech).position.distance_to(spot) < 0.6)
+
+
+func _signal(m: Dictionary, job: String, at: Vector3) -> void:
+	if m.is_empty():
+		return
+	var t: Tech = m["tech"]
+	if not t.moving:
+		if t.job != job:
+			t.stand(job)
+		t.face(at)
+
+
 # ---------------------------------------------------------------- the Frames
 
 ## The Frames in the place are `frames` now (as `setup`'s): the ones that stood there leave it and
-## these stand at stops of their own, the place as it was.
+## these stand on sites of their own, the place as it was.
 func show_frames(frames: Array) -> void:
 	for f in _frames:
+		if f["works"] != null:
+			(f["works"] as StagingWorks).free_all()
+		if f["trailer"] != null:
+			(f["trailer"] as Node).queue_free()
 		(f["actor"] as Node).queue_free()
 	_frames = []
-	for r in _repairs:
-		for n in r["nodes"]:
-			(n as Node).queue_free()
-		_techs.erase(r["welder"])
-		(r["welder"] as Node).queue_free()
-	_repairs = []
-	for st in _stations:
-		st["holder"] = -1
-		st["halt"] = 0.0
+	for s in _sites:
+		s["holder"] = -1
+	if not _pad.is_empty():
+		_pad["holder"] = -1
+	for m in [_errand.get("marshal", {}), _flight.get("marshal", {})]:
+		_release(m)
+	_errand = {}
+	_flight = {}
+	_corridor = PackedVector2Array()
 	_build_frames(frames)
+	if _camera != null and not _fixed:
+		_frame_view()
 
 
 func _build_frames(frames: Array) -> void:
-	var free: Array = range(_stations.size())
 	for f in frames:
 		if _frames.size() >= MAX_FRAMES:
 			break
-		var shop := bool(f.get("shop", false))
-		var actor := FrameActor.make(db, str(f.get("chassis", "")), f.get("plan", []), f.get("paint", {}), int(f.get("uid", _frames.size())), "map", shop)
+		var actor := FrameActor.make(db, str(f.get("chassis", "")), f.get("plan", []), f.get("paint", {}), int(f.get("uid", _frames.size())), "map", YardKit.YARD_BULK_M)
 		if actor == null:
 			continue
-		var open: Array = free
-		if shop:   # a wreck stands where a mechanic can get at it: a lay-by, never the hold
-			open = free.filter(func(k: int) -> bool: return (_stations[k]["bench"] as Vector3) != Vector3.ZERO)
-			if open.is_empty():
-				open = free
-		var at: int = open[rng.randi_range(0, open.size() - 1)]
-		free.erase(at)
-		var st: Dictionary = _stations[at]
+		actor.rig.idles = false
 		add_child(actor)
-		actor.put(st["at"], _stop_yaw(st))
-		st["holder"] = _frames.size()
-		_frames.append({"actor": actor, "station": at, "wait": INF if shop else rng.randf_range(1.0, STAND.y), "to": -1, "arc": Vector2.ZERO, "shop": shop})
-		if shop and (st["bench"] as Vector3) != Vector3.ZERO:
-			_repair(st, actor)
+		_frames.append({"actor": actor, "site": {}, "shop": bool(f.get("shop", false)), "job": "rest", "works": null, "trailer": null, "rest": 0.0})
+	# The pad is the first flyer's that is out of the shop; the rest take the sites in their order, the largest first.
+	var order: Array = range(_frames.size())
+	if not _pad.is_empty():
+		for i in order:
+			if (_frames[i]["actor"] as FrameActor).flyer and not bool(_frames[i]["shop"]):
+				_stand(i, _pad, "flight")
+				order.erase(i)
+				break
+	order.sort_custom(func(a: int, b: int) -> bool: return _bulk(a) > _bulk(b) or (_bulk(a) == _bulk(b) and a < b))
+	var jobs: Array = ["check", "adjust", "arm", "fuel"]
+	var turn := rng.randi_range(0, jobs.size() - 1)
+	var fit := 0
+	for i in order:
+		if not bool(_frames[i]["shop"]):
+			fit += 1
+	var worked := int(ceil(pace("worked") * fit))
+	var k := 0
+	for i in order:
+		if k >= _sites.size():
+			break
+		var job := "rest"
+		if bool(_frames[i]["shop"]):
+			job = "repair"
+		elif worked > 0:
+			job = jobs[turn % jobs.size()]
+			turn += 1
+			worked -= 1
+		_stand(i, _sites[k], job)
+		k += 1
+	for i in range(_frames.size() - 1, -1, -1):   # one that found no site leaves
+		if (_frames[i]["site"] as Dictionary).is_empty():
+			(_frames[i]["actor"] as Node).queue_free()
+			_frames.remove_at(i)
+			for s in _sites + ([_pad] if not _pad.is_empty() else []):
+				if int(s["holder"]) > i:
+					s["holder"] = int(s["holder"]) - 1
+	_stand_work_light()
+	_open_scene()
 
 
-## A wreck's stop: coned off, a work stand against its flank with a mechanic on it at the torch,
-## and the stop's own mechanic at its bench if it had none. The torch is a light that spits, a
-## point of it and the sparks it throws, struck and rested as the work goes (tick). A flyer in
-## the shop is set down.
-func _repair(st: Dictionary, actor: FrameActor) -> void:
-	if st["mechanic"] == null:
-		var bench := YardKit.Batch.new()
-		_man(st, bench)
-		bench.build(self)
-	var at: Vector3 = st["at"]
-	var out := signf(at.x)
-	var ahead := -out
-	var half := actor.extent * 0.5
+## A work light on a stand by the first site's Frame, off the corner of its nose its kit is not
+## on, its head as high as the Frame's shoulder: the site's tower stands astern of the Frame, so
+## after dark this is what lights the side of it the views are taken of. Its light is one of the
+## place's six with no beam (`flood`); by day it stands there dark.
+func _stand_work_light() -> void:
+	if _work_light != null:
+		if _work_light.has_meta("lit"):
+			_omnis -= 1
+		_work_light.queue_free()
+		_work_light = null
+	if _sites.is_empty() or int(_sites[0]["holder"]) < 0:
+		return
+	var h := hero()
+	var size: Vector2 = h["size"]
+	var at: Vector3 = h["at"]
+	var foot := StagingSet.by(at, float(h["yaw"]), -float(h["kit"]) * minf(size.x * 0.5 + WORK_LIGHT.x, SITE.x * 0.5 - 0.6), minf(size.y * 0.5 + WORK_LIGHT.y, SITE.y * 0.5 - 1.0))
+	var head := clampf(float(h["top"]) * 0.6, 3.6, 8.0)
+	var to := at - foot
+	_work_light = Node3D.new()
+	_work_light.position = foot
+	_work_light.rotation.y = atan2(-to.x, -to.z)
+	add_child(_work_light)
 	var b := YardKit.Batch.new()
-	var cone := YardKit.flat(Color("ff6a14"))
-	for x in [-1.0, 1.0]:
-		for z in [-1.0, 1.0]:
-			var c := Vector3(at.x + x * (half.x + 1.0), 0.0, at.z + z * (half.z + 1.2))
-			b.cyl(0.04, 0.2, 0.62, 8, c + Vector3(0.0, 0.33, 0.0), cone)
-			b.box(Vector3(0.44, 0.04, 0.44), c + Vector3(0.0, 0.02, 0.0), cone)
-			b.cyl(0.1, 0.13, 0.12, 8, c + Vector3(0.0, 0.36, 0.0), YardKit.flat(Color("f4f4ee")))
-	# The work stand: a deck on four legs with a rail on its far side, its steps down ahead.
-	var deck := clampf(actor.extent.y * 0.38, 1.2, 2.6)
-	var sx := at.x + out * (half.x + 1.25)
-	var sz := at.z + ahead * 2.2
-	var steel := YardKit.skin("gate_plate", Color(1.5, 1.3, 0.5), 1.6)
-	b.box(Vector3(1.3, 0.1, 2.2), Vector3(sx, deck, sz), steel)
-	for x in [-0.58, 0.58]:
-		for z in [-1.02, 1.02]:
-			b.box(Vector3(0.09, deck, 0.09), Vector3(sx + x, deck * 0.5, sz + z), steel)
-	for z in [-1.02, 1.02]:
-		b.box(Vector3(0.06, 1.0, 0.06), Vector3(sx + out * 0.6, deck + 0.55, sz + z), steel)
-	b.box(Vector3(0.06, 0.06, 2.1), Vector3(sx + out * 0.6, deck + 1.05, sz), steel)
-	var steps := int(ceil(deck / 0.3))
-	for k in range(steps):
-		b.box(Vector3(0.8, 0.06, 0.32), Vector3(sx + out * 0.2, deck - (k + 1) * deck / float(steps + 1), sz + ahead * (1.25 + k * 0.3)), steel)
-	var nodes: Array = [b.build(self)]
-	var welder := tech("mechanic", Vector3(sx, deck + 0.05, sz))
-	welder.face(Vector3(at.x, 0.0, sz))
-	welder.stand("work")
-	var where := Vector3(sx - out * 0.5, deck + 1.25, sz)
-	var torch: OmniLight3D = null
-	if _repairs.size() < 2:   # two torches' light at the most (`lamp`), the rest their sparks alone
-		torch = OmniLight3D.new()
-		torch.position = where
-		torch.light_color = Color("a8d0ff")
-		torch.omni_range = 9.0
-		torch.omni_attenuation = 0.9
-		torch.light_energy = 0.0
-		add_child(torch)
-		nodes.append(torch)
-	var m := QuadMesh.new()
-	m.size = Vector2(0.9, 0.9)
-	var mat := YardKit.own(YardKit.glow(Color(0.8, 0.9, 1.0, 0.9), 5.0, true))
-	mat.albedo_texture = YardKit.falloff()
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	var spark := YardKit.part(self, m, mat, where, false)
-	nodes.append(spark)
-	var shower := CPUParticles3D.new()
-	var bit := QuadMesh.new()
-	bit.size = Vector2(0.07, 0.07)
-	var hot := YardKit.own(YardKit.glow(Color(1.0, 0.82, 0.5, 1.0), 4.0, true))
-	hot.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	bit.material = hot
-	shower.mesh = bit
-	shower.amount = 14
-	shower.lifetime = 0.7
-	shower.direction = Vector3(out, 0.6, 0.0)
-	shower.spread = 50.0
-	shower.initial_velocity_min = 1.2
-	shower.initial_velocity_max = 3.4
-	shower.gravity = Vector3(0.0, -7.0, 0.0)
-	shower.position = where
-	shower.emitting = false
-	add_child(shower)
-	nodes.append(shower)
-	_repairs.append({"nodes": nodes, "welder": welder, "torch": torch, "spark": spark, "shower": shower, "phase": rng.randf() * 10.0})
+	var dark := YardKit.skin("gate_dark")
+	b.box(Vector3(1.5, 0.5, 1.1), Vector3(0.0, 0.55, 0.0), YardKit.skin("badger_plate", Color(1.9, 1.45, 0.35), 1.6))   # its cart
+	for x in [-0.6, 0.6]:
+		b.cyl(0.3, 0.3, 0.22, 8, Vector3(x, 0.3, 0.0), dark, Vector3(0.0, 0.0, PI * 0.5))
+	for side in [-1.0, 1.0]:   # its outriggers
+		b.box(Vector3(0.1, 0.1, 1.9), Vector3(side * 0.8, 0.16, 0.0), dark, Vector3(0.0, side * 0.6, 0.0))
+	b.box(Vector3(0.16, head - 0.8, 0.16), Vector3(0.0, 0.8 + (head - 0.8) * 0.5, 0.0), dark)
+	b.box(Vector3(2.5, 0.12, 0.12), Vector3(0.0, head, 0.0), dark)
+	for x in [-0.85, 0.0, 0.85]:
+		b.box(Vector3(0.7, 0.5, 0.14), Vector3(x, head, -0.1), dark)
+		b.box(Vector3(0.6, 0.4, 0.06), Vector3(x, head, -0.19), lit(Color("fff1d0"), 3.4))
+	b.build(_work_light)
+	var k := light("lamps")
+	if k <= 0.0:
+		return
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(0.0, head, -1.2)
+	lamp.light_color = Color("ffe6bc")
+	lamp.light_energy = 4.0 * k
+	lamp.omni_range = maxf(26.0, 2.2 * maxf(maxf(size.x, size.y), float(h["top"])))
+	lamp.omni_attenuation = 0.6
+	_work_light.add_child(lamp)
+	_work_light.set_meta("lit", true)
+	_omnis += 1
 
 
-## The way a Frame faces at a stop: along the last stretch of the way in.
-func _stop_yaw(st: Dictionary) -> float:
-	var way: Array = st["in"]
-	var d: Vector3 = (way[way.size() - 1] as Vector3) - (way[way.size() - 2] as Vector3)
-	return atan2(-d.x, -d.z)
+func _bulk(i: int) -> float:
+	var e: Vector3 = (_frames[i]["actor"] as FrameActor).extent
+	return e.x * e.y * e.z
 
 
-func _tick_frames(delta: float) -> void:
-	var movers := 0
-	for f in _frames:
-		if int(f["to"]) >= 0:
-			movers += 1
+## Frame `i` stands on `where` (a site, or the pad) stood down, a flyer on a cradle trailer built
+## to it, with the crew's work of `job` about it.
+func _stand(i: int, where: Dictionary, job: String) -> void:
+	var f: Dictionary = _frames[i]
+	var actor: FrameActor = f["actor"]
+	var at: Vector3 = where["at"]
+	var rest := 0.0
+	var base := Vector2.ZERO
+	if actor.flyer:
+		var built := _cradle(actor)
+		var trailer: Node3D = built[0]
+		rest = float(built[1])
+		base = built[2]
+		trailer.position = at
+		trailer.rotation.y = float(where["yaw"])
+		add_child(trailer)
+		f["trailer"] = trailer
+	actor.put(at + Vector3(0.0, rest, 0.0), float(where["yaw"]))
+	actor.stand_down(true)
+	where["holder"] = i
+	f["site"] = where
+	f["job"] = job
+	f["rest"] = rest
+	f["works"] = StagingWorks.make(self, actor, where, job, rest, base)
+
+
+## A flyer's cradle trailer, built to its belly: [the trailer, the height its lowest point rests
+## at over the ground, half the trailer's own size across and along].
+func _cradle(actor: FrameActor) -> Array:
+	var long := clampf(actor.extent.z * 0.8, 5.0, 15.0)
+	var wide := clampf(actor.extent.x * 0.34, 2.6, 4.4)
+	var pad := wide * 0.8
+	var bellies: Array = []
+	var least := INF
+	for along in [long * 0.28, -long * 0.28]:
+		var belly := actor.belly(0.0, along, Vector2(pad * 0.5, 0.3))
+		if belly < INF:
+			bellies.append([along, belly])
+			least = minf(least, belly)
+	if bellies.is_empty():   # nothing of it over either saddle: one under its middle
+		bellies.append([0.0, 0.0])
+		least = 0.0
+	var rest := YardWheels.DECK + maxf(0.15, 0.5 - least)   # its lowest point clear of the deck, its lowest saddle half a metre off it
+	var saddles: Array = []
+	for bl in bellies:
+		saddles.append([bl[0], rest + float(bl[1]), pad])
+	return [YardWheels.cradle(long, wide, saddles), rest, Vector2(wide * 0.5, long * 0.5 + 1.2)]
+
+
+## How the scene opens: now and then with a Frame already gone into the great bay and soon to come
+## out, or with the pad's flyer already up.
+func _open_scene() -> void:
+	_errand_wait = 3.0 if debug else rng.randf_range(12.0, 45.0)
+	var going := _errand_frames()
+	if not going.is_empty() and (debug or rng.randf() < 0.35):
+		var i: int = going[rng.randi_range(0, going.size() - 1)]
+		var f: Dictionary = _frames[i]
+		var actor: FrameActor = f["actor"]
+		var way: Array = f["site"]["way"]
+		var into := (way[way.size() - 1] as Vector3) - (way[way.size() - 2] as Vector3)
+		actor.put(way[way.size() - 1], atan2(-into.x, -into.z))
+		(f["works"] as StagingWorks).stand_clear(true)
+		_errand = {"frame": i, "phase": "away", "t": 0.0, "away": 2.0 if debug else rng.randf_range(4.0, 20.0), "marshal": {}, "spot": _spot(f["site"])}
+	if not _pad.is_empty() and int(_pad["holder"]) >= 0:
+		var up := debug or rng.randf() < 0.35
+		_flight = {"frame": int(_pad["holder"]), "phase": "gone" if up else "down", "t": 0.0, "passes": rng.randi_range(1, 2), "marshal": {},
+			"wait": (2.0 if debug else rng.randf_range(3.0, 12.0)) if up else (4.0 if debug else rng.randf_range(10.0, 40.0)),
+			"spot": (_pad["at"] as Vector3) + _ahead(float(_pad["yaw"])) * (SITE.y * 0.5 + 6.0)}
+		if up:
+			(_frames[int(_pad["holder"])]["actor"] as FrameActor).visible = false
+			(_frames[int(_pad["holder"])]["actor"] as FrameActor).stand_up()
+			(_frames[int(_pad["holder"])]["works"] as StagingWorks).stand_clear(true)
+
+
+## The way a thing facing `yaw` looks, along the ground.
+static func _ahead(yaw: float) -> Vector3:
+	return Vector3(-sin(yaw), 0.0, -cos(yaw))
+
+
+## The Frames that may taxi out: on the ground, out of the shop, and never the one on the first
+## site, which every view of a setting is taken of.
+func _errand_frames() -> Array:
+	var out: Array = []
 	for i in range(_frames.size()):
 		var f: Dictionary = _frames[i]
 		var actor: FrameActor = f["actor"]
-		actor.tick(delta)
-		if int(f["to"]) >= 0 or bool(f["shop"]):
+		if actor.flyer or bool(f["shop"]) or (f["site"] as Dictionary).get("way", []).is_empty():
 			continue
-		f["wait"] = float(f["wait"]) - delta
-		if float(f["wait"]) > 0.0 or movers >= int(pace("movers")):
+		if is_same(f["site"], _sites[0]):
 			continue
-		if _depart(i):
-			movers += 1
-		else:
-			f["wait"] = 1.0
+		out.append(i)
+	return out
 
 
-## Send Frame `i` on to a free stop ahead of it, if the way there is clear of every Frame under
-## way: the nearest free one, or now and then the one past it.
-func _depart(i: int) -> bool:
-	var f: Dictionary = _frames[i]
-	var from := int(f["station"])
-	var open: Array = []
-	for k in range(1, _stations.size()):
-		var j := (from + k) % _stations.size()
-		if int(_stations[j]["holder"]) < 0:
-			open.append(j)
-	if open.is_empty():
-		return false
-	var to: int = open[1] if open.size() > 1 and rng.randf() < 0.3 else open[0]
-	var s0 := float(_stations[from]["from_s"])
-	var s1 := float(_stations[to]["upto_s"])
-	while s1 < s0:
-		s1 += _loop_m
-	var arc := Vector2(s0, s1)
-	for other in _frames:
-		if int(other["to"]) >= 0 and _clash(arc, other["arc"]):
-			return false
+## Where a marshal stands to wave a Frame off `where` and back onto it: past the line it leaves
+## its site onto, as far past it along the Frame's way out as stands SPOT_PAST clear of the line
+## however the way meets it, and off to the side the Frame turns from.
+func _spot(where: Dictionary) -> Vector3:
+	if where.has("spot"):
+		return where["spot"]
+	var way: Array = where["way"]
+	var entry: Vector3 = way[0]
+	var out := (entry - (where["at"] as Vector3)).normalized()
+	var turned := ((way[1] as Vector3) - entry).normalized() if way.size() > 1 else Vector3.ZERO
+	var square := maxf(0.5, absf(out.cross(turned).y))   # 1 where its way out meets the line square on
+	return entry + out * (SPOT_PAST / square) - turned * 2.5
+
+
+func _next(e: Dictionary, phase: String) -> void:
+	e["phase"] = phase
+	e["t"] = 0.0
+
+
+## The Frame taxiing out of the scene or back into it: one at a time, called when the wait is up.
+func _tick_errand(delta: float) -> void:
+	if _errand.is_empty():
+		_errand_wait -= delta
+		if _errand_wait > 0.0:
+			return
+		_errand_wait = 4.0   # no one to send: ask again soon
+		var going := _errand_frames()
+		if going.is_empty():
+			return
+		var pick: int = going[rng.randi_range(0, going.size() - 1)]
+		var where: Dictionary = _frames[pick]["site"]
+		(_frames[pick]["works"] as StagingWorks).stand_clear()
+		_errand = {"frame": pick, "phase": "call", "t": 0.0, "spot": _spot(where), "marshal": _call(_spot(where)), "away": 0.0}
+		return
+	var e := _errand
+	var f: Dictionary = _frames[int(e["frame"])]
 	var actor: FrameActor = f["actor"]
-	actor.walk(eased(actor.position, _route(from, to)))
-	if not actor.moving:
-		return false
-	_stations[from]["holder"] = -1
-	_stations[to]["holder"] = i
-	f["to"] = to
-	f["arc"] = arc
-	actor.arrived = _arrive.bind(i)
+	var site: Dictionary = f["site"]
+	var works: StagingWorks = f["works"]
+	var marshal: Dictionary = e["marshal"]
+	var spot: Vector3 = e["spot"]
+	e["t"] = float(e["t"]) + delta
+	var t := float(e["t"])
+	match str(e["phase"]):
+		"call":   # its crew stand clear and a marshal comes out to it
+			if (works.stood_clear() and _on_spot(marshal, spot)) or t > 45.0:
+				actor.stand_up()
+				_next(e, "up")
+		"up":     # it comes up and is held until its way is clear; then the marshal waves it off
+			_signal(marshal, "stand", actor.position)
+			if actor.settled() and t > FrameActor.POWER_S + 1.5 and (_way_clear() or t > HOLD_MOST):
+				_signal(marshal, "wave", actor.position)
+				actor.walk(eased(actor.position, site["way"]))
+				_next(e, "out")
+		"out":    # across its site, onto the line and away into the great bay
+			_signal(marshal, "wave" if actor.position.distance_to(site["at"]) < SITE.y else "stand", actor.position)
+			if not actor.moving:
+				actor.stand_down()
+				_release(marshal)
+				e["marshal"] = {}
+				e["away"] = 2.0 if debug else rng.randf_range(AWAY.x, AWAY.y)
+				_next(e, "away")
+		"away":   # gone; then it comes up again where it stands and a marshal goes out to its site
+			if t > float(e["away"]):
+				actor.stand_up()
+				e["marshal"] = _call(spot)
+				_next(e, "back")
+		"back":   # held in the bay until its way back is clear and its marshal is out
+			if actor.settled() and t > FrameActor.POWER_S + 1.0 and ((_on_spot(marshal, spot) and _way_clear()) or t > HOLD_MOST):
+				actor.walk(eased(actor.position, _way_back(site)))
+				_next(e, "in")
+		"in":     # out of the bay and back along the line, waved onto its site as it nears and halted on it
+			_signal(marshal, "wave" if actor.position.distance_to(site["at"]) < 46.0 else "stand", actor.position)
+			if not actor.moving:
+				_signal(marshal, "halt", actor.position)
+				actor.turn_to(float(site["yaw"]))
+				_next(e, "turn")
+		"turn":   # round to face the way it stood
+			if t > 2.6:
+				_release(marshal)
+			if t > 1.0 and absf(wrapf(actor.yaw() - float(site["yaw"]), -PI, PI)) < 0.01:
+				actor.stand_down()
+				_next(e, "down")
+		"down":   # stood down; its crew come back to it
+			if actor.settled():
+				_release(marshal)
+				works.resume()
+				_errand = {}
+				_errand_wait = 2.0 if debug else rng.randf_range(BETWEEN.x, BETWEEN.y)
+
+
+## The pad's flyer: on its trailer between flights; then up, off along the pad's bearing and out
+## of sight, back over the place in a pass or two, and in from astern to come down on its trailer.
+func _tick_flight(delta: float) -> void:
+	if _flight.is_empty():
+		return
+	var e := _flight
+	var f: Dictionary = _frames[int(e["frame"])]
+	var actor: FrameActor = f["actor"]
+	var works: StagingWorks = f["works"]
+	var marshal: Dictionary = e["marshal"]
+	var spot: Vector3 = e["spot"]
+	var rest: Vector3 = (_pad["at"] as Vector3) + Vector3(0.0, float(f["rest"]), 0.0)
+	var yaw := float(_pad["yaw"])
+	e["t"] = float(e["t"]) + delta
+	var t := float(e["t"])
+	match str(e["phase"]):
+		"down":
+			if t > float(e["wait"]):
+				works.stand_clear()
+				e["marshal"] = _call(spot)
+				_next(e, "call")
+		"call":
+			if (works.stood_clear() and _on_spot(marshal, spot)) or t > 45.0:
+				actor.stand_up()
+				_next(e, "up")
+		"up":
+			_signal(marshal, "wave", actor.position)
+			if actor.settled() and t > FrameActor.POWER_S + 2.0:
+				var out := _ahead(float(_pad["out"]))
+				var side := out.cross(Vector3.UP)
+				actor.fly([rest + Vector3(0.0, 15.0, 0.0), rest + Vector3(0.0, 24.0, 0.0) + out * 50.0, rest + Vector3(0.0, 55.0, 0.0) + out * 200.0 + side * 30.0,
+					rest + Vector3(0.0, 100.0, 0.0) + out * FLY_OUT], FLY_SPEED)
+				_next(e, "lift")
+		"lift":
+			_signal(marshal, "stand", actor.position)
+			if t > 14.0:
+				_release(marshal)
+				e["marshal"] = {}
+			if not actor.moving:
+				_gone(e, actor)
+		"gone":
+			if t > float(e["wait"]):
+				actor.visible = true
+				if int(e["passes"]) > 0:
+					e["passes"] = int(e["passes"]) - 1
+					_pass(actor)
+					_next(e, "pass")
+				else:
+					var back := _ahead(yaw)
+					actor.put(rest - back * FLY_OUT + Vector3(0.0, 80.0, 0.0), yaw)
+					actor.fly([rest - back * 220.0 + Vector3(0.0, 44.0, 0.0), rest - back * 70.0 + Vector3(0.0, 22.0, 0.0), rest + Vector3(0.0, 13.0, 0.0), rest], FLY_SPEED, true, FLY_SPEED, yaw)
+					e["marshal"] = _call(spot)
+					_next(e, "land")
+		"pass":
+			if not actor.moving:
+				_gone(e, actor)
+		"land":
+			_signal(marshal, "wave" if actor.position.distance_to(rest) > 3.0 else "halt", actor.position)
+			if not actor.moving:
+				actor.put(rest, yaw)
+				actor.stand_down()
+				_next(e, "settle")
+		"settle":
+			_signal(marshal, "halt", actor.position)
+			if actor.settled() and t > 2.5:
+				_release(marshal)
+				e["marshal"] = {}
+				works.resume()
+				e["wait"] = 4.0 if debug else rng.randf_range(GROUNDED.x, GROUNDED.y)
+				e["passes"] = rng.randi_range(1, 2)
+				_next(e, "down")
+
+
+func _gone(e: Dictionary, actor: FrameActor) -> void:
+	actor.visible = false
+	e["wait"] = 2.0 if debug else rng.randf_range(GONE.x, GONE.y)
+	_next(e, "gone")
+
+
+## A pass: in from far off one side of what the lens looks at, low over it on a shallow curve,
+## and off the other; how far beyond it and how its way lies across the picture are the view's
+## (LENS).
+func _pass(actor: FrameActor) -> void:
+	var look := _aim - _eye
+	var lens: Dictionary = LENS[view]
+	var beyond: Vector2 = lens["over"]
+	var turned: Vector2 = lens["turned"]
+	var across := Vector3(look.z, 0.0, -look.x).normalized() * (1.0 if rng.randf() < 0.5 else -1.0)
+	var way := across.rotated(Vector3.UP, rng.randf_range(turned.x, turned.y) * (1.0 if rng.randf() < 0.5 else -1.0))
+	var depth := Vector3(look.x, 0.0, look.z).normalized()
+	var over := Vector3(_aim.x, 0.0, _aim.z) + depth * rng.randf_range(beyond.x, beyond.y) + Vector3(0.0, rng.randf_range(30.0, 46.0), 0.0)
+	var bend := way.cross(Vector3.UP) * rng.randf_range(-40.0, 40.0)
+	actor.put(over - way * FLY_OUT + Vector3(0.0, 36.0, 0.0), atan2(-way.x, -way.z))
+	actor.fly([over - way * 190.0 + bend + Vector3(0.0, 8.0, 0.0), over, over + way * 190.0 - bend + Vector3(0.0, 10.0, 0.0), over + way * FLY_OUT + Vector3(0.0, 50.0, 0.0)], FLY_SPEED, false, FLY_SPEED)
+
+
+## A site's way back from the great bay: its way out the other way round, and onto the site.
+static func _way_back(site: Dictionary) -> Array:
+	var back: Array = (site["way"] as Array).duplicate()
+	back.reverse()
+	back.remove_at(0)
+	back.append(site["at"])
+	return back
+
+
+## The points of the way from `from` along `route`, WAY_STEP apart.
+static func _way_points(from: Vector3, route: Array) -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2(from.x, from.z)])
+	var last := from
+	for p in route:
+		var to: Vector3 = p
+		var steps := maxi(1, int(ceil(last.distance_to(to) / WAY_STEP)))
+		for k in range(1, steps + 1):
+			var at := last.lerp(to, float(k) / steps)
+			out.append(Vector2(at.x, at.z))
+		last = to
+	return out
+
+
+## The way the Frame called now has still to go, closed from its call until it is through: off its
+## site, along its line and into the great bay, or back out and onto its site; what it has passed
+## is open again behind it. Whatever drives or walks keeps off a closed way (`_gives_way`), what
+## was on it as it closed goes on and off it, and the Frame holds until it is clear (`_way_clear`):
+## nothing meets one head-on on its line.
+func _tick_corridor() -> void:
+	_corridor = PackedVector2Array()
+	if _errand.is_empty():
+		return
+	var f: Dictionary = _frames[int(_errand["frame"])]
+	var actor: FrameActor = f["actor"]
+	match str(_errand["phase"]):
+		"call", "up":
+			_corridor = _way_points(actor.position, f["site"]["way"])
+		"back":
+			_corridor = _way_points(actor.position, _way_back(f["site"]))
+		"out", "in":
+			_corridor = actor.way_ahead()
+	_corridor_r = actor.radius() + WAY_CLEAR
+
+
+func _in_corridor(p: Vector3) -> bool:
+	for c in _corridor:
+		if Vector2(p.x, p.z).distance_to(c) < _corridor_r:
+			return true
+	return false
+
+
+## Whether going on from `from` to `to` would put a thing onto a closed way: it is off it now and
+## would be on it. One already on it goes on and off.
+func _gives_way(from: Vector3, to: Vector3) -> bool:
+	return not _corridor.is_empty() and _in_corridor(to) and not _in_corridor(from)
+
+
+## Whether nothing that drives or walks is on the closed way: what a Frame come up is held for.
+## Its own marshal, walking out to wave it, is no one in its way.
+func _way_clear() -> bool:
+	var waved: Tech = (_errand.get("marshal", {}) as Dictionary).get("tech")
+	for w in _wheels:
+		if _in_corridor((w["node"] as Node3D).position):
+			return false
+		for tow in w["tows"]:
+			if _in_corridor((tow as Node3D).position):
+				return false
+	for t in _techs:
+		var one: Tech = t
+		if one.moving and one != waved and one.get_parent() == self and _in_corridor(one.position):
+			return false
 	return true
 
 
-func _arrive(i: int) -> void:
-	var f: Dictionary = _frames[i]
-	var to := int(f["to"])
-	f["station"] = to
-	f["to"] = -1
-	f["wait"] = 0.5 if debug else rng.randf_range(STAND.x, STAND.y) * pace("stand")
-	_stations[to]["halt"] = 2.6
+# ---------------------------------------------------------------- the lens
 
-
-## Each stop's marshal and mechanic, by what its Frame is doing: a Frame bound for it brings the
-## marshal out to the stop's far end, waving once it is near and holding it as it halts; a Frame
-## standing brings the mechanic out to its flank until it is about to go.
-func _tick_crew(delta: float) -> void:
-	for i in range(_stations.size()):
-		var st: Dictionary = _stations[i]
-		var marshal: Tech = st["marshal"]
-		var holder := int(st["holder"])
-		var inbound := holder >= 0 and int(_frames[holder]["to"]) == i
-		var actor: FrameActor = _frames[holder]["actor"] if holder >= 0 else null
-		st["halt"] = maxf(0.0, float(st["halt"]) - delta)
-		if inbound:
-			var near := actor.position.distance_to(st["at"]) < 34.0
-			if marshal.position.distance_to(st["spot"]) > 0.3:
-				if not marshal.moving:
-					marshal.walk([st["spot"]], "wave" if near else "stand", Tech.JOG_SPEED)
-			else:
-				marshal.stand("wave" if near else "stand")
-				marshal.face(actor.position)
-		elif float(st["halt"]) > 0.0:
-			marshal.stand("halt")
-			marshal.face(st["at"])
-		elif marshal.position.distance_to(st["rest"]) > 0.3:
-			if not marshal.moving:
-				marshal.walk([st["rest"]], "stand")
-		elif marshal.job != "stand":
-			marshal.stand("stand")
-			marshal.face(st["at"])
-		var mech: Tech = st["mechanic"]
-		if mech == null:
-			continue
-		var standing := holder >= 0 and not inbound and float(_frames[holder]["wait"]) > 4.0 and float(st["halt"]) <= 0.0
-		var work: Vector3 = st["work"]
-		if standing:
-			work.x = signf(work.x) * (bay + actor.extent.x * 0.5 + 0.9)
-			if mech.position.distance_to(work) > 0.3:
-				if not mech.moving:
-					mech.walk([work], "crouch" if i % 2 == 0 else "work")
-			else:
-				mech.face(st["at"])
-		elif mech.position.distance_to(st["bench"]) > 0.3:
-			if not mech.moving:
-				mech.walk([st["bench"]], "work", Tech.JOG_SPEED if holder >= 0 else Tech.WALK_SPEED)
-		elif not mech.moving:
-			mech.stand("work", -signf((st["bench"] as Vector3).x) * PI * 0.5)
+## The Frame the view from a person's height is taken of: {"at", "yaw", "kit": its site's, "top":
+## its height over the ground, "size": how far it stands across and along}; the first site's, or
+## failing one there the first Frame's, or the first site empty.
+func hero() -> Dictionary:
+	var pick := -1
+	if not _sites.is_empty() and int(_sites[0]["holder"]) >= 0:
+		pick = int(_sites[0]["holder"])
+	elif not _frames.is_empty():
+		pick = 0
+	if pick < 0:
+		var bare: Dictionary = _sites[0] if not _sites.is_empty() else {"at": Vector3.ZERO, "yaw": 0.0, "kit": 1.0}
+		return {"at": bare["at"], "yaw": bare["yaw"], "kit": bare["kit"], "top": 8.0, "size": Vector2(8.0, 8.0)}
+	var f: Dictionary = _frames[pick]
+	var actor: FrameActor = f["actor"]
+	var where: Dictionary = f["site"]
+	return {"at": where["at"], "yaw": where["yaw"], "kit": where["kit"], "top": float(f["rest"]) + actor.extent.y, "size": Vector2(actor.extent.x, actor.extent.z)}
 
 
 func _build_camera() -> void:
-	var lens: Array = place.eye()
 	_camera = Camera3D.new()
-	_camera.fov = float(lens[2])
-	_camera.near = 0.5
-	_camera.far = 600.0
-	_eye = lens[0]
-	_camera.transform = Transform3D(Basis.looking_at((lens[1] as Vector3) - _eye, Vector3.UP), _eye)
+	_camera.near = float(LENS[view]["near"])
+	_camera.far = FAR_M
 	add_child(_camera)
 	_camera.add_child(MechView3D.sheen_light())
 	_camera.current = true
+	_frame_view()
 
 
-## Look from `eye` at `target` through a lens of `fov` degrees, top to bottom.
+## The lens where the setting has this view of it; where the view has two of the crew by the lens
+## (a person's height: StagingSet.foot_view), they stand there talking, so near that the picture's
+## edge cuts them.
+func _frame_view() -> void:
+	var lens: Array = place.eye(view)
+	_eye = lens[0]
+	_aim = lens[1]
+	_camera.fov = float(lens[2])
+	for t in _near:
+		dismiss(t)
+	_near = []
+	if lens.size() > 3:
+		var at: Vector3 = lens[3]
+		var look := Vector3(_aim.x - _eye.x, 0.0, _aim.z - _eye.z).normalized()
+		var inward := (Vector3(_eye.x, 0.0, _eye.z) + look * (at - Vector3(_eye.x, 0.0, _eye.z)).dot(look) - at).normalized()   # toward the picture's middle
+		_near = [tech("officer", at), tech("mechanic", at + look * 1.3 + inward * 0.45)]
+		(_near[0] as Tech).stand("slate")
+		(_near[1] as Tech).stand("talk")
+		(_near[0] as Tech).face((_near[1] as Tech).position)
+		(_near[1] as Tech).face((_near[0] as Tech).position)
+	_place_lens()
+
+
+## Look from `eye` at `target` through a lens of `fov` degrees, top to bottom, and keep still.
 func look(eye: Vector3, target: Vector3, fov: float) -> void:
 	_eye = eye
+	_aim = target
+	_fixed = true
 	_camera.fov = fov
-	_camera.transform = Transform3D(Basis.looking_at(target - eye, Vector3.UP), eye)
+	_place_lens()
+
+
+## The lens as it is this moment: each view keeps a little life of its own, a person's breathing
+## and slow look along, a mast's sway, a roof's slow look across, and from the air a slow turn
+## about what it looks at. The far rift's light stands square to it.
+func _place_lens() -> void:
+	var eye := _eye
+	var aim := _aim
+	if not _fixed:
+		var look_way := aim - eye
+		var across := Vector3(look_way.z, 0.0, -look_way.x).normalized()
+		match view:
+			"air":
+				eye = aim + (eye - aim).rotated(Vector3.UP, sin(_clock * 0.045) * 0.16) + Vector3(0.0, sin(_clock * 0.07) * 3.0, 0.0)
+			"roof":
+				aim += across * sin(_clock * 0.11) * 3.0
+			"mast":
+				eye += Vector3(sin(_clock * 0.21) * 0.25, sin(_clock * 0.33) * 0.12, 0.0)
+			_:
+				eye += Vector3(sin(_clock * 0.5) * 0.04, sin(_clock * 0.83) * 0.025, 0.0)
+				aim += across * sin(_clock * 0.09) * 1.2 + Vector3(0.0, sin(_clock * 0.13) * 0.3, 0.0)
+	_camera.transform = Transform3D(Basis.looking_at(aim - eye, Vector3.UP), eye)
+	for mi in _rift:
+		var at: Vector3 = (mi as Node3D).position
+		(mi as Node3D).rotation.y = atan2(eye.x - at.x, eye.z - at.z)
 
 
 ## A frame of the place.
 func tick(delta: float) -> void:
 	_clock += delta
-	_tick_frames(delta)
-	_tick_crew(delta)
+	_tick_errand(delta)
+	_tick_flight(delta)
+	_tick_corridor()
+	for f in _frames:
+		(f["actor"] as FrameActor).tick(delta)
+		if f["works"] != null:
+			(f["works"] as StagingWorks).tick(delta)
 	_tick_wheels(delta)
 	_tick_porters(delta)
 	place.tick(delta)
+	var waved: Tech = (_errand.get("marshal", {}) as Dictionary).get("tech")
 	for t in _techs:
-		(t as Tech).tick(delta)
+		var one: Tech = t
+		one.held = one.moving and one != waved and _gives_way(one.position, one.position + one.heading() * 2.5)
+		one.tick(delta)
 	for bl in _blinks:
 		var on := fmod(_clock + float(bl[2]), float(bl[1])) < float(bl[1]) * 0.35
 		(bl[0] as StandardMaterial3D).emission_energy_multiplier = float(bl[3]) if on else 0.15
 	var rift := light("rift")
-	for k in range(_rift_glow.size()):
-		(_rift_glow[k] as StandardMaterial3D).emission_energy_multiplier = rift * (1.5 + 0.5 * sin(_clock * (1.3 + k * 0.9)) + 0.25 * sin(_clock * 7.1 + k))
-	for r in _repairs:
-		# The torch: struck for a few seconds and rested for a few, spitting while it is struck.
-		var struck := fmod(_clock * 0.21 + float(r["phase"]), 1.0) < 0.62
-		var spit := 0.55 + 0.45 * sin(_clock * 47.0 + float(r["phase"])) * sin(_clock * 31.0)
-		if r["torch"] != null:
-			(r["torch"] as OmniLight3D).light_energy = 7.0 * spit if struck else 0.0
-		(r["spark"] as MeshInstance3D).visible = struck
-		(r["spark"] as MeshInstance3D).scale = Vector3.ONE * (0.6 + 0.8 * spit)
-		var shower: CPUParticles3D = r["shower"]
-		if shower.is_inside_tree() and shower.emitting != struck:   # a ground built out of the tree throws no sparks
-			shower.emitting = struck
-	if _camera != null:   # the mast sways a hand's breadth
-		_camera.position = _eye + Vector3(sin(_clock * 0.21) * 0.25, sin(_clock * 0.33) * 0.12, 0.0)
+	for k in range(_rift.size()):
+		((_rift[k] as MeshInstance3D).material_override as StandardMaterial3D).emission_energy_multiplier = rift * (1.5 + 0.5 * sin(_clock * (1.3 + k * 0.9)) + 0.25 * sin(_clock * 7.1 + k))
+	if _camera != null:
+		_place_lens()

@@ -14,8 +14,10 @@ extends Node3D
 ## so its colours are chosen to be seen and are on no tuner.
 
 const WALK_SPEED := 1.4      # metres a second
+const BRISK_SPEED := 1.9     # with somewhere to be
 const JOG_SPEED := 3.0
-const STRIDE := 1.5          # metres its two steps cover, walking
+const STRIDE := 1.5          # metres its two steps cover, walking,
+const JOG_STRIDE := 2.3      # and at a jog: its legs reach further, they do not only go quicker
 const TURN_RATE := 7.0       # per second: how briskly it turns to where it is going
 const EASE := 9.0            # per second: how briskly its joints take a new pose
 
@@ -46,6 +48,7 @@ var moving := false           # walking a route now
 var speed := WALK_SPEED
 var loop := false             # a route walked round and round
 var carrying := false         # a loader with a crate in its arms, standing or walking
+var held := false             # waiting where it stands for something to pass, its route kept
 var arrived: Callable = Callable()   # called once as a route ends
 
 var _hips: Node3D
@@ -540,6 +543,11 @@ func face(at: Vector3) -> void:
 		_face = atan2(-d.x, -d.z)
 
 
+## The way it is turned to go, along the ground.
+func heading() -> Vector3:
+	return Vector3(-sin(_face), 0.0, -cos(_face))
+
+
 ## Take a crate up in both arms, or put it down: a loader's, and no other role has one.
 func carry(on: bool) -> void:
 	carrying = on and _crate != null
@@ -547,7 +555,7 @@ func carry(on: bool) -> void:
 
 func tick(delta: float) -> void:
 	_clock += delta
-	if moving:
+	if moving and not held:
 		_step(delta)
 	rotation.y = lerp_angle(rotation.y, _face, 1.0 - exp(-delta * TURN_RATE))
 	_set_pose()
@@ -589,7 +597,7 @@ func _step(delta: float) -> void:
 		return
 	position += d.normalized() * go
 	_face = atan2(-d.x, -d.z)
-	_phase += go / STRIDE * TAU
+	_phase += go / lerpf(STRIDE, JOG_STRIDE, clampf(inverse_lerp(WALK_SPEED, JOG_SPEED, speed), 0.0, 1.0)) * TAU
 
 
 ## The pose its job asks for now, joint by joint: "hips" (its height, its lean ahead, its roll),
@@ -602,14 +610,14 @@ func _set_pose() -> void:
 	var p := {"hips": Vector3(HIP, 0.0, 0.0), "torso": Vector3.ZERO, "head": Vector3.ZERO,
 		"upper0": Vector3(0.0, 0.0, -0.08), "upper1": Vector3(0.0, 0.0, 0.08), "fore0": Vector3(0.15, 0.0, 0.0), "fore1": Vector3(0.15, 0.0, 0.0),
 		"thigh0": Vector3.ZERO, "thigh1": Vector3.ZERO, "shin0": Vector3.ZERO, "shin1": Vector3.ZERO}
-	match job:
+	match "stand" if held and job == "walk" else job:
 		"walk":
 			var s := sin(_phase)
 			var c := cos(_phase)
-			var brisk := speed > WALK_SPEED * 1.2
-			var reach := 0.85 if brisk else 0.5
-			p["hips"] = Vector3(HIP + absf(c) * 0.03 - 0.02, 0.07 if brisk else 0.015, s * 0.03)
-			p["torso"] = Vector3(0.03, s * (0.16 if brisk else 0.1), 0.0)
+			var brisk := clampf(inverse_lerp(WALK_SPEED, JOG_SPEED, speed), 0.0, 1.0)   # 0 a walk, 1 a jog
+			var reach := lerpf(0.5, 0.85, brisk)
+			p["hips"] = Vector3(HIP + absf(c) * 0.03 - 0.02, lerpf(0.015, 0.07, brisk), s * 0.03)
+			p["torso"] = Vector3(0.03, s * lerpf(0.1, 0.16, brisk), 0.0)
 			p["head"] = Vector3(0.0, -s * 0.06, 0.0)
 			p["thigh0"] = Vector3(s * reach, 0.0, 0.0)
 			p["thigh1"] = Vector3(-s * reach, 0.0, 0.0)
@@ -617,8 +625,8 @@ func _set_pose() -> void:
 			p["shin1"] = Vector3(-maxf(0.0, -c) * reach * 1.7, 0.0, 0.0)
 			p["upper0"] = Vector3(-s * reach * 0.8, 0.0, -0.08)
 			p["upper1"] = Vector3(s * reach * 0.8, 0.0, 0.08)
-			p["fore0"] = Vector3((0.9 if brisk else 0.3) + maxf(0.0, -s) * 0.4, 0.0, 0.0)
-			p["fore1"] = Vector3((0.9 if brisk else 0.3) + maxf(0.0, s) * 0.4, 0.0, 0.0)
+			p["fore0"] = Vector3(lerpf(0.3, 0.9, brisk) + maxf(0.0, -s) * 0.4, 0.0, 0.0)
+			p["fore1"] = Vector3(lerpf(0.3, 0.9, brisk) + maxf(0.0, s) * 0.4, 0.0, 0.0)
 		"wave":
 			# Come ahead: both arms out, the wands swept up from the elbow and back, again and again.
 			var up := 0.95 + 0.75 * sin(t * 5.2)

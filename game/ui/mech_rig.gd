@@ -361,6 +361,8 @@ var _standing: Dictionary = {}     # a lit material -> the multiple of its rest 
 var _halo_grow := 0.0              # how far a halo stands out on this model (_setup_halos), for hot parts hung later (wear_hot)
 var _flashes: Array = []           # [{mats, base, t, peak}] a weapon's fire flaring (flash), a bead as its needle leaves (emit)
 var dead := false                  # the machine is lost: no acts, its lit parts dark (kill)
+var idles := true                  # whether it plays its own acts as it stands: a machine stood down between operations plays none (a campaign's place)
+var running := true                # whether its fans and rotors turn: stood down they run down over SPIN_STOP, and run up again as fast
 var halo_skip: Array = []          # lit parts that wear no halo, set before setup: a booster burning as a plume (MechView3D)
 var _gutter := -1.0                # seconds into its lit parts guttering out (kill); negative when not
 var _gutter_mats: Array = []       # [material, its light as its gutter starts, its paint at rest, when its gutter starts, whether it has] for every lit part, as the kill found them
@@ -1505,6 +1507,8 @@ func tick(delta: float) -> void:
 		var u := _heat_debug_t / HEAT_GLOW_DEBUG_PERIOD
 		_heat_want = HEAT_GLOW_DEBUG_TOP * (1.0 - absf(2.0 * u - 1.0))   # up, then down again
 	_heat_glow_step(delta)
+	if not dead:
+		_spin_k = move_toward(_spin_k, 1.0 if running else 0.0, delta / SPIN_STOP)
 	# What turns without end turns whatever else is happening, faster as the move blends in,
 	# unless the act playing locks it: then it eases onto its step and holds there.
 	for name in spinners.keys():
@@ -1533,7 +1537,7 @@ func _step(dt: float) -> bool:
 		moved = true
 		if _t >= (_until if _until >= 0.0 else float(_current.get("duration", 0.0))):
 			_end_act()
-	elif not dead and not act_set().is_empty() and not moving and _square.is_empty():   # a pilot on the move, or squaring up, has no hands free for an act, a lost one none at all
+	elif idles and not dead and not act_set().is_empty() and not moving and _square.is_empty():   # a pilot on the move, or squaring up, has no hands free for an act, a lost one none at all
 		var spent := minf(dt, _wait_budget)
 		_wait_budget -= spent
 		_wait -= spent

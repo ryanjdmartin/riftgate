@@ -11,7 +11,8 @@ extends RefCounted
 
 const TILE_M := 3.2           # metres one 64 pixel tile covers on a place's walls and ground
 const TECH_M := 1.8           # a tech, helmet and all
-const BULK_M := {"light": 4.2, "medium": 5.2, "heavy": 6.2, "assault": 7.2}   # a Frame's bulk by its class by mass: the cube root of its bounds' volume, in metres
+const BULK_M := {"light": 4.2, "medium": 5.2, "heavy": 6.2, "assault": 7.2}   # a Frame's bulk by its class by mass, under a roof made for one Frame: the cube root of its bounds' volume, in metres
+const YARD_BULK_M := {"light": 4.2, "medium": 5.6, "heavy": 8.4, "assault": 12.0}   # and out of doors, where the classes stand apart as they are told: a light Frame the same, the heaviest near three times it
 
 static var _skins: Dictionary = {}
 static var _flats: Dictionary = {}
@@ -533,7 +534,8 @@ static func sun(vp: Node, degrees: Vector2, colour: Color, energy: float, reach:
 
 
 ## How many metres a model unit of a chassis is in a place: its bounds' bulk set to its class's
-## (BULK_M), so a tall narrow Frame and a long low one of one class weigh the same to the eye.
-static func frame_metres(size_class: String, bounds: AABB) -> float:
+## in `table` (BULK_M, YARD_BULK_M), so a tall narrow Frame and a long low one of one class weigh
+## the same to the eye.
+static func frame_metres(size_class: String, bounds: AABB, table: Dictionary = BULK_M) -> float:
 	var bulk := pow(maxf(1.0, bounds.size.x * bounds.size.y * bounds.size.z), 1.0 / 3.0)
-	return float(BULK_M.get(size_class, BULK_M["heavy"])) / bulk
+	return float(table.get(size_class, table["heavy"])) / bulk
