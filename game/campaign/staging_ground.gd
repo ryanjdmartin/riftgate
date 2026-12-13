@@ -22,10 +22,11 @@ extends SubViewport
 ## all, actually, unless they're going to taxi to exit the scene or enter it"): now and then one
 ## comes up, its way is closed and cleared, a marshal waves it off its site, it taxis into the
 ## setting's great bay, and later it comes out again, is halted on its site, turns to face the
-## way it stood and stands down; whatever drives or walks keeps off its way until it has passed. A hovercraft taxis so on its cushion and settles
-## where it stands down. A flyer hovers and has no gear to stand on: it rests on a cradle trailer
-## built to it, and the one on the setting's pad lifts off for a test flight, passes over, and
-## comes back down onto its trailer.
+## way it stood and stands down; whatever drives or walks keeps off its way until it has passed.
+## The Frame on the first site, the largest, never leaves: every view of a setting is taken of
+## it. A hovercraft taxis so on its cushion and settles where it stands down. A flyer hovers and
+## has no gear to stand on: it rests on a cradle trailer built to it, and the one on the
+## setting's pad lifts off for a test flight, passes over, and comes back down onto its trailer.
 ##
 ## It carries nothing the game reads: what it shows of the run is which Frames it holds, what they
 ## wear and which are in the shop. There is no loop to it: it is played, seeded by the run, for as

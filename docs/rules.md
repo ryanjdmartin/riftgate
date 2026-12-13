@@ -2680,17 +2680,34 @@ Campaign), in the places CARE works in: Its screens, below.
 - **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
   HUD's own panels:
   - **The staging ground**, behind the menu between battles: one of three settings (a yard
-    inside the capital's wall, hangars either side and the Arsenal's gate at its far end; a
-    rail head, its platform, gantry crane and goods shed, trains through on the far line; a
-    camp by a front, revetments, tents and the wire, the rift large over it), at dawn, by
-    day, at dusk or at night, and quiet, steady or busy. The setting and the hour change with
-    every step of the Convergence, so a run sees no setting twice at one hour until it has
-    seen every pair, and the bustle is the step's own draw (`StagingGround.scene_of`).
-    Whatever the scene, the run's own Frames, as they are fitted, work round the lanes between
-    lay-bys, a marshal in a helmet waving each into its stop and a mechanic coming out to one
-    that stands; a Frame in the shop keeps its stop, coned off under a mechanic's torch. It is
-    played for as long as it is looked at, never looped (`StagingGround`, `StagingSet`,
-    `FrameActor`, `Tech`). It carries nothing the game reads. Over it the
+    inside the capital's wall, a taxi line up its middle to the Arsenal's gate and a great
+    hall on its west; a rail head, its platform, great crane and loading hall, trains through
+    on the far line; a camp by a front, revetments either side of a track, a field hangar,
+    tents and the wire, the rift large over it), at dawn, by day, at dusk or at night, quiet,
+    steady or busy, and seen from one of four views: a person's height among the Frames, a
+    mast, a roof or the air. The setting, the hour and the view change with every step of the
+    Convergence, so a run sees no setting twice at one hour until it has seen every pair, nor
+    a setting twice from one view until it has seen it from each, and the bustle is the
+    step's own draw (`StagingGround.scene_of`).
+    Whatever the scene, it is the time between operations. The run's own Frames, as they are
+    fitted, stand in it stood down, playing none of their own acts, each on a site of its own
+    with the crew's work built about it (`StagingWorks`): a repair under a torch for one in
+    the shop, a check, an adjustment from a tower or a lift, a weapons check, fuelling, or
+    its cones alone. They stand at sizes of the ground's own, the heavier classes scaled up
+    past what the map has room to draw (`YardKit.YARD_BULK_M`), and a site, a tower and a
+    great bay's door are sized on the largest chassis content has. A Frame moves only to
+    leave the scene and to come back: one at a time a marshal calls one, it comes up, its way
+    off its site and along the line into the setting's great bay is closed to whatever
+    drives or walks and cleared, and it taxis out; later it comes back, is halted on its
+    site, turns to face the way it stood and stands down. The Frame on the first site, the
+    largest, never leaves: every view is taken of it, and a work light stands by it after
+    dark. A flyer has no gear to stand on, so it rests on a cradle trailer, and the one on
+    the pad lifts off for a test flight, passes over and comes back down. A hovercraft taxis
+    on its cushion and settles onto the ground where it stands down. A busier scene has more
+    of the crew on foot, more wheels about and more of the Frames worked on, never more
+    Frames moving. It is played for as long as it is looked at, never looped
+    (`StagingGround`, `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries
+    nothing the game reads. Over it the
     Convergence's band, the purse (salvage and Favour), how many fronts stand open, the Frames
     in the shop, and MISSION SELECT and HANGAR. A battle's report and the run's end are pages
     over the staging ground: the battle's result, what it paid, and what the Convergence's fall did to
@@ -2725,9 +2742,10 @@ Campaign), in the places CARE works in: Its screens, below.
     glass at once, a Frame put up standing on the pad and the one chosen showing its passive
     and its die under the rows.
   The run saves after every change and resumes where it stood, a battle under way included.
-  `RIFTGATE_YARD_DEBUG=1` keeps everything on the staging ground moving, `RIFTGATE_YARD_SCENE`
-  stands a scene by its parts (`rail,night,busy`) and `RIFTGATE_TABLE_DEBUG=1` shows every
-  state of the table at once, to judge each running. The screens' words are
+  `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
+  keeps the pad's flyer flying, `RIFTGATE_YARD_SCENE` stands a scene by its parts, any of
+  them in any order (`rail,night,busy,foot`), and `RIFTGATE_TABLE_DEBUG=1` shows every state
+  of the table at once, to judge each running. The screens' words are
   furniture, drafts until the flow settles.
 - Not built: procurement (the shelf, bought with Favour), a domain's theme for its token, the
   commander's unlocks, Sponsorship's offer at a run's end, livery.
