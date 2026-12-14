@@ -14669,3 +14669,21 @@ on a cooldown of 1 reads a point past the 7 for 5 in each column, and on eight s
 the 7 for 5 reads level with the Carbine in plain play (87 against 86), its hit wasted on 4s.
 Cited by the basics proposal's read of the twelfth basic and of Ryan's 5-3-1 (14 December),
 which withdraws the draft the two entries above stood under.
+
+## 14 December: the twelfth basic as a 5, on a cooldown of 1 to 3
+
+`python3 tools/cooldown_model.py --fights 2000` at this entry's commit, as the entry above, its
+rows for a Direct 5 (Ryan's calls of the day: the basics' level, no 7); the commit prints the
+change to a tenth and deals a die of more entries than the model's lists hold by going round
+them again (until then its dice of six held five; no run cited before used them). Each line's
+mean change in blows against the vanilla in its place, in plain play / fishing / two copies, on
+dice of five: the Carbine −1.9 / −4.3 / −4.2 per cent; the ladder's 5 for 7 −3.8 / −7.5 / −6.8;
+5 for 5 on a cooldown of 1 −4.0 / −7.5 / −8.4, on 2 −3.8 / −7.1 / −8.1; 5 for 4 with no
+cooldown −6.5 / −14.0 / −12.0, on 1 −5.6 / −10.3 / −10.9, on 2 −5.0 / −8.2 / −10.0, on 3
+−4.6 / −7.3 / −9.4; 5 for 3 on 2 −6.6 / −9.6 / −11.9, on 3 −6.2 / −9.0 / −11.2; 4 for 3 on 1
+−4.4 / −6.7 / −7.9. On eight plated 4s, a line of 4s under a point of Armoured, every 5 reads 78
+to 82 blows in plain play, the Carbine 88 and the vanilla 89. The die lands on a dark copy 0.3
+times a fight in plain play and 0.6 fishing for 5 for 4 on 2, 0.1 and 0.3 for 5 for 5 on 1. Dice
+of four (to whole points: 5 for 4 on 2 −6 / −9 / −12, 5 for 5 on 1 −5 / −8 / −10, the Carbine
+−3 / −5 / −5) and of six (−4 / −7 / −9, −3 / −6 / −7, −1 / −3 / −3) keep the order. Cited by
+the basics proposal's read of 5-5-1 and 5-4-2 (Ryan, 14 December).

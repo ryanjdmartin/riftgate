@@ -21,7 +21,8 @@ nothing on its die it could spend reboots at once. A reboot is the machine's tur
 nothing from the next round. Steering, where a table asks for it, is the carrier spending the
 squad's rerolls to fish for the gun while a copy is lit and within its heat, from any other entry.
 
-The dice. The carrier's die holds the gun and four other entries, the other two machines' five.
+The dice. The carrier's die holds the gun and four other entries, the other two machines' five
+(--entries sets the count; a die of more entries than its list holds goes round it again).
 With --die mixed, the default, they are tier-one basics from the list of 14 December
 (docs/basics_proposal.md), guns of 3, 4 and 5 heat. With --die vanilla they are all the vanilla,
 as in the first runs of 14 December: beside vanillas of 4 heat a gun's heat counts in steps of a
@@ -95,8 +96,13 @@ GUNS = [
     big(5, 3, 0),
     big(5, 3, 1),
     big(5, 3, 2),
+    big(5, 3, 3),
+    big(5, 4, 0),
     big(5, 4, 1),
+    big(5, 4, 2),
+    big(5, 4, 3),
     big(5, 5, 1),
+    big(5, 5, 2),
     big(5, 6, 1),
     big(6, 3, 1),
     big(6, 4, 1),
@@ -217,7 +223,7 @@ def table(title, carrier, die, entries, cap, fights, steer=False):
     print("| The gun | " + " | ".join(names)
           + " | change against the vanilla | fired a fight | dark landings a fight |")
     print("|" + "---|" * (len(names) + 4))
-    others = [DICE[die][1][:entries], DICE[die][2][:entries]]
+    others = [deal(DICE[die][1], entries), deal(DICE[die][2], entries)]
     base = None
     for g in GUNS:
         dice = [carrier(g, DICE[die][0], entries)] + others
@@ -232,17 +238,22 @@ def table(title, carrier, die, entries, cap, fights, steer=False):
         if g is VANILLA:
             base = means
         shifts = [(m - b) / b for m, b in zip(means, base) if m is not None and b]
-        change = "%+.0f%%" % (100 * sum(shifts) / len(shifts)) if g is not VANILLA else "-"
+        change = "%+.1f%%" % (100 * sum(shifts) / len(shifts)) if g is not VANILLA else "-"
         per = lambda x: "%.1f" % (x / count) if count else "-"
         print("| %s | %s | %s | %s | %s |" % (g[0], " | ".join(row), change, per(fired), per(dark)))
 
 
+def deal(entries, n):
+    """A die's n other entries from the list, going round it again where it runs out."""
+    return [entries[k % len(entries)] for k in range(n)]
+
+
 def one_copy(g, others, entries):
-    return [g] + others[:entries - 1]
+    return [g] + deal(others, entries - 1)
 
 
 def two_copies(g, others, entries):
-    return [g, g] + others[:entries - 2]
+    return [g, g] + deal(others, entries - 2)
 
 
 def main():

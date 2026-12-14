@@ -12,7 +12,7 @@ The kit row of the bible and the basics' paragraph of `docs/rules.md` change whe
 |---|---|---|---|---|---|
 | Rivet Gun | Minerva | Direct | 3 | 4 | as built: the vanilla |
 | Tomography Laser, the Lure piece, in the Shoring Jack's place | Minerva | Direct, one Sprite | Lure, 1 Armoured on its machine | 1 | new; no cooldown ("Yup lock it") |
-| The twelfth, its line and name open | Minerva | | | | his shape, 14 December: "The one shape we don't have is a big hitter gated by cooldown instead of heat"; his candidate, Direct 5 for 3 heat on a cooldown of 1, and the lines' read under Open |
+| The twelfth, its line and name open | Minerva | | | | his shape, 14 December: "The one shape we don't have is a big hitter gated by cooldown instead of heat"; a Direct 5 at the basics' level, his calls of the same day, 5-5-1 or 5-4-2 under Open |
 | Laser Carbine | Kestrel | Direct | 4 | 5 | as built |
 | Airburst Rocket | Kestrel | Indirect | 2, Spread 1 | 5 | W&S's Airburst Shell, a tier-one find until now (2 for 4 with Brittle); "Airburst at 5" |
 | Vulcan Beam | Kestrel | Direct | 2, Penetrate 2 | 4 | W&S's Enfilade Beam, a tier-one find until now (4 for 5, Penetrate 3), renamed for Kestrel (14 December: "enfilade being a W&S term"); "Enfilade at 4" |
@@ -116,34 +116,50 @@ the third entry.)
 
    What the model above reads, each line's change in blows against the vanilla in its place in
    plain play, fishing and two copies: the Carbine −2, −4 and −4 per cent; the ladder's rungs −2
-   to −4, −6 to −8 and −5 to −7. On a cooldown of 1 a point of heat and a point of damage trade about
-   evenly up to 5 heat (5 for 3, 6 for 4 and 7 for 5 read −7 or −8 in plain play), and past it
-   the gun's worth is its hit: a 7 reads −6 or more at every heat to 8 and comes to the ladder's
-   level at 9 (−3, −9, −7), a 6 holds at −6 from 5 heat to 7, and a 5 comes to it at 5 (−4, −8,
-   −8, as the ladder's 5 for 7). So a big hit, the cooldown as its main price and the basics'
-   level: a line holds two of the three. Claude's draft of 14 December, Direct 7 for 5 heat on a
-   cooldown of 1, is withdrawn as it was drawn: it stood on the first runs' reading of it as level
-   with the Carbine, and it reads −7, −15, −15. The 6 for 4 on a cooldown of 2 offered beside it
-   reads −7, −12, −14, as he said of the two: "7 damage for 1 cooldown at any heat, been able to
-   one shot any T1 foe every other round, sounds way better than 6 for one less heat."
+   to −4, −6 to −8 and −5 to −7. On a cooldown of 1 a point of heat and a point of damage trade
+   about evenly up to 5 heat (5 for 3, 6 for 4 and 7 for 5 read −7 or −8 in plain play), and past
+   it the gun's worth is its hit: a 7 reads −6 or more at every heat to 8 and comes to the
+   ladder's level at 9 (−3, −9, −7), a 6 holds at −6 from 5 heat to 7, and a 5 comes to it at 5
+   (−4, −8, −8, as the ladder's 5 for 7). So a big hit, the cooldown as its main price and the
+   basics' level: a line holds two of the three. Claude's draft of 14 December, Direct 7 for 5
+   heat on a cooldown of 1, is withdrawn: it stood on the first runs' reading of it as level with
+   the Carbine, and it reads −7, −15, −15. The 6 for 4 on a cooldown of 2 offered beside it reads
+   −7, −12, −14, as he said of the two: "7 damage for 1 cooldown at any heat, been able to one
+   shot any T1 foe every other round, sounds way better than 6 for one less heat."
 
-   His candidate (14 December): "What about 5-3-1?" Direct 5, 3 heat, cooldown 1 reads −7, −12,
-   −13: as the 7 for 5 in plain play and behind it fished (fishing, the Nob falls in 9.2 rounds
-   beside it, 8.8 beside the 7 and 10.2 beside the vanilla). Its strength is in its heat where
-   the 7's is in its hit, so it gives up the big hit without coming to the basics' level. It is
-   the Laser Carbine's better whenever it shows, a point more for two heat less, and a 5 kills no
-   tier-one body a 4 does not (121 of 176 both), so on a die holding both the Carbine is the
-   worse entry of one shape. The model has no shields, so a reboot costs its turn alone; in the
-   game the machine stands bare through the foes' turn too, so a heat this cheap reads stronger
-   there than here.
+   His calls (14 December): the basics' level, and no 7. "We're not looking for cut above. Cut
+   above is tier 2. And anything that one shots the roster unconditionally is certainly in find
+   territory, not a basic. It cannot be 7." Claude's lean of that day, the 7 for 5 a cut above
+   knowingly, is passed over. The 5 holds its place by what it kills: "5 kills an armoured goblin,
+   that gives it a role." A goblin's Shield Wall gives it and the Sprites beside it 1 Armoured, and
+   the goblin shaman's Lightning Shield every Sprite, so a body of 4 under a point of Armoured
+   falls to a 5 and stands to the Carbine's 4. The model's eight plated 4s stand for that line:
+   every 5 on the bench reads 78 to 82 blows there in plain play, the Carbine 88 and the vanilla
+   89.
 
-   Claude's lean, for his turn: the big hit and the cooldown, a cut above the basics knowingly,
-   at Direct 7 for 5 heat on a cooldown of 1. It is the shape he named, its cooldown holds
-   fishing for it to every other round, and it leaves the Carbine its ground: on fodder it kills
-   what the Carbine kills at the Carbine's heat, where 5-3-1 does it for two heat less. If that is
-   too hot, the heat is the lever and not the hit: a 7 for 8 reads as 5-3-1 does fished (−6, −12,
-   −10), and two copies cannot both fire between reboots. On the basics' level it is a 5 for 5
-   heat on a cooldown of 1, its heat the main price.
+   His first candidate, "What about 5-3-1?": Direct 5, 3 heat, cooldown 1 reads −7, −12, −13, as
+   the 7 for 5 in plain play and behind it fished (fishing, the Nob falls in 9.2 rounds beside it,
+   8.8 beside the 7 and 10.2 beside the vanilla). Its strength is its heat, a point more than the
+   Carbine for two heat less, which puts it well past the basics' level. The model has no shields,
+   so a reboot costs its turn alone; in the game the machine stands bare through the foes' turn
+   too, so a cheap heat reads stronger there than here.
+
+   The two he weighs now: "I don't hate 5-5-1. What does 5-4-2 look like?" Direct 5 for 5 heat on
+   a cooldown of 1 reads −4.0, −7.5 and −8.4, the ladder's own 5 for 7 (−3.8, −7.5, −6.8) save
+   with two copies: the cooldown is worth the ladder's two heat. Direct 5 for 4 heat on a
+   cooldown of 2 reads −5.0, −8.2 and −10.0, a point past it in plain play, under a point past
+   fished and nearly two with two copies. It keeps the vanilla's heat and pays for its two more
+   in the cooldown, so it is the nearer to his shape of 14 December; fishing brings it back every
+   third round where 5-5-1 comes every other; and its die lands on it dark twice as often (0.3
+   times a fight in plain play and 0.6 fished, against 0.1 and 0.3). Beside them, 5 for 4 on a
+   cooldown of 3 reads −4.6, −7.3, −9.4 and 5 for 5 on 2 −3.8, −7.1, −8.1. Dice of four and of six
+   keep the order. Both are the Carbine's better whenever they show, a 5 at its heat or less, and
+   the Carbine keeps the chain.
+
+   Claude's lean, for his turn: 5-4-2. It is the shape he named at the basics' level, a cooldown
+   paying for the hit at the vanilla's heat, a point past the ladder's 5 and far from the cut
+   above he places at tier two (the 7s read −6 to −9). 5-5-1 is the line if the twelfth should sit
+   on the ladder exactly.
 2. The names, settled: his of 12 December ("Tomography Laser, Airburst Rocket, Scattershot
    Coilgun") and of 14 December, the Vulcan Beam, the Positron Refractor and the Microbot Swarm.
    The twelfth's is open.
