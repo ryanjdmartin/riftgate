@@ -12,7 +12,7 @@ The kit row of the bible and the basics' paragraph of `docs/rules.md` change whe
 |---|---|---|---|---|---|
 | Rivet Gun | Minerva | Direct | 3 | 4 | as built: the vanilla |
 | Tomography Laser, the Lure piece, in the Shoring Jack's place | Minerva | Direct, one Sprite | Lure, 1 Armoured on its machine | 1 | new; no cooldown ("Yup lock it") |
-| The twelfth, its line and name open | Minerva | | | | his shape, 14 December: "The one shape we don't have is a big hitter gated by cooldown instead of heat"; Claude's draft under Open |
+| The twelfth, its line and name open | Minerva | | | | his shape, 14 December: "The one shape we don't have is a big hitter gated by cooldown instead of heat"; his candidate, Direct 5 for 3 heat on a cooldown of 1, and the lines' read under Open |
 | Laser Carbine | Kestrel | Direct | 4 | 5 | as built |
 | Airburst Rocket | Kestrel | Indirect | 2, Spread 1 | 5 | W&S's Airburst Shell, a tier-one find until now (2 for 4 with Brittle); "Airburst at 5" |
 | Vulcan Beam | Kestrel | Direct | 2, Penetrate 2 | 4 | W&S's Enfilade Beam, a tier-one find until now (4 for 5, Penetrate 3), renamed for Kestrel (14 December: "enfilade being a W&S term"); "Enfilade at 4" |
@@ -57,15 +57,22 @@ piece for the machines that count, and a weaker Mortar on the rest. A Direct 5 f
 best of the plain guns against plate and behind the Carbine everywhere else; an Indirect 4 for 6
 reads as the Carbine, the model having no back rank worth reaching.
 
-A cooldown is only a rate in that model, so `tools/cooldown_model.py` puts its formations, aim
-and damage on a die (five entries, the gun once among vanillas, two rerolls a round). An entry
-shows about once a fight there, and a cooldown of 1 to 3 seldom bites: a 6 for 4 heat reads the
-same with a cooldown of 2 and with none. The cooldown bites only where the player spends rerolls
-fishing for the gun, or a die holds two copies. What moves a big gun's read is its heat. With
-none, a 6 reads past every gun on the list at any cooldown from 1 to 3, since it costs the gauge
-nothing and is the one shot a machine at its maximum can still take; the ladder's own 6 for 9
-reads behind the Carbine, a 9-heat shot all but forcing the reboot. (Its numbers are
-`docs/measurements.md`, 14 December.)
+A cooldown is only a rate in that model, so `tools/cooldown_model.py` puts its aim and damage
+on a die: three dice of five entries holding tier-one basics of 3, 4 and 5 heat, the gun once on
+the first, two rerolls a round, against ten formations, three of the shapes model's and seven of
+tier one's big bodies and elites as content has them (the treant grove, the wild hunt, the
+shaman's warband, the old man, the cinder tortoise, the Nob, the reaper). Its first runs had
+every other entry a vanilla, so a gun's heat counted in steps of 4 (one of 4 heat packed three
+shots to a reboot, one of 5 two), and were read off eight standard 4s alone, where a big hit is
+wasted (Ryan, 14 December: "Your comparison doesn't make sense. It's also not just about meeting
+kill thresholds on fodder, bosses and elites and massive foes exist too"). What it says now: an
+entry shows about one round in five and seldom two running, so a cooldown gates the fishing,
+never the showing. In plain play a cooldown of 1 or 2 takes about an eighth off a gun's gain over
+the vanilla in its place; where the player spends the rerolls fishing for it, one of 1 takes a
+fifth to a quarter and one of 2 up to three eighths; two copies on one die take turns and all
+but dodge it. The ladder's rungs (5 for 7, 6 for 9, 7 for 11) read within two points of the
+Carbine in plain play and past it fished. (Its numbers are `docs/measurements.md`, 14 December,
+the third entry.)
 
 ## Set aside, each with what it failed
 
@@ -106,18 +113,36 @@ reads behind the Carbine, a 9-heat shot all but forcing the reboot. (Its numbers
    Door (a Barrier each), the Phase Inducer, the White Rhino's Polarity Inversion Field and the
    Prairie Dog's Flakshot Spreader. The commander's powers are the one thing a cooldown alone
    prices.
-   What a cooldown of 1 does (the model above): the entry is dark the round after it is spent and
-   no longer. The die shows it about once a fight, so in plain play the cooldown costs it about a
-   blow; it costs three to six where rerolls fish for it, never landing it two rounds running,
-   and two copies take turns. So the cooldown is the gun's price against the Carbine's chain,
-   and heat still prices the rest.
-   Claude's draft: Direct 7, 5 heat, cooldown 1. At the Carbine's heat it reads level with the
-   Carbine in plain play and behind it where rerolls fish (the Carbine, with no cooldown, can
-   land two rounds running), and it kills where the Carbine cannot: every tier-one body up to the wolves at 7 (138 of tier one's
-   176, against the Carbine's 121; a 6 is 132, the wolves standing), 5 through a point or two of
-   plate, and 7 a shot into the big bodies where the Carbine puts 4. Without the cooldown it
-   would be the Carbine's better at its own heat; on the heat ladder alone a 7 would cost 11. A 6
-   for 4 heat on a cooldown of 1 or 2, the other way, reads a shade past the Carbine.
+
+   What the model above reads, each line's change in blows against the vanilla in its place in
+   plain play, fishing and two copies: the Carbine −2, −4 and −4 per cent; the ladder's rungs −2
+   to −4, −6 to −8 and −5 to −7. On a cooldown of 1 a point of heat and a point of damage trade about
+   evenly up to 5 heat (5 for 3, 6 for 4 and 7 for 5 read −7 or −8 in plain play), and past it
+   the gun's worth is its hit: a 7 reads −6 or more at every heat to 8 and comes to the ladder's
+   level at 9 (−3, −9, −7), a 6 holds at −6 from 5 heat to 7, and a 5 comes to it at 5 (−4, −8,
+   −8, as the ladder's 5 for 7). So a big hit, the cooldown as its main price and the basics'
+   level: a line holds two of the three. Claude's draft of 14 December, Direct 7 for 5 heat on a
+   cooldown of 1, is withdrawn as it was drawn: it stood on the first runs' reading of it as level
+   with the Carbine, and it reads −7, −15, −15. The 6 for 4 on a cooldown of 2 offered beside it
+   reads −7, −12, −14, as he said of the two: "7 damage for 1 cooldown at any heat, been able to
+   one shot any T1 foe every other round, sounds way better than 6 for one less heat."
+
+   His candidate (14 December): "What about 5-3-1?" Direct 5, 3 heat, cooldown 1 reads −7, −12,
+   −13: as the 7 for 5 in plain play and behind it fished (fishing, the Nob falls in 9.2 rounds
+   beside it, 8.8 beside the 7 and 10.2 beside the vanilla). Its strength is in its heat where
+   the 7's is in its hit, so it gives up the big hit without coming to the basics' level. It is
+   the Laser Carbine's better whenever it shows, a point more for two heat less, and a 5 kills no
+   tier-one body a 4 does not (121 of 176 both), so on a die holding both the Carbine is the
+   worse entry of one shape. The model has no shields, so a reboot costs its turn alone; in the
+   game the machine stands bare through the foes' turn too, so a heat this cheap reads stronger
+   there than here.
+
+   Claude's lean, for his turn: the big hit and the cooldown, a cut above the basics knowingly,
+   at Direct 7 for 5 heat on a cooldown of 1. It is the shape he named, its cooldown holds
+   fishing for it to every other round, and it leaves the Carbine its job. If that is too hot, the
+   heat is the lever and not the hit: a 7 for 8 reads as 5-3-1 does fished (−6, −12, −10), and two
+   copies cannot both fire between reboots. On the basics' level it is a 5 for 5 heat on a
+   cooldown of 1, its heat the main price.
 2. The names, settled: his of 12 December ("Tomography Laser, Airburst Rocket, Scattershot
    Coilgun") and of 14 December, the Vulcan Beam, the Positron Refractor and the Microbot Swarm.
    The twelfth's is open.

@@ -14634,3 +14634,38 @@ against 46; on the big one 63 against 61 for the 7. Dice of four and of six move
 or two and keep the order. Tier one's bodies in content (51 compositions, 176 bodies): a 4 or a
 5 kills 121 in one shot, a 6 132, a 7 138, an 8 138, a 9 141. Cited by the proposal's draft for
 the twelfth basic.
+
+## 14 December: a big gun on a cooldown, on dice of tier-one basics and against tier one's elites
+
+`python3 tools/cooldown_model.py --fights 2000` at this entry's commit, which gave the model dice
+of tier-one basics and tier one's own formations; the two entries above ran it on dice all
+vanilla and read it off eight standard 4s. The dice (`--die mixed`, the default), at the lines of
+the list of 14 December: the carrier's Rivet Gun, Laser Carbine, Scattershot Coilgun and Vulcan
+Beam beside the gun; the others' Rivet Gun, Laser Carbine, Twin Autoguns, Ankle Mortar and
+Airburst Rocket, and Rivet Gun, Scattershot Coilgun, Vulcan Beam, Positron Refractor and Twin
+Autoguns. A die showing a gun that can hurt nothing standing rerolls as one it cannot spend. The
+formations: eight standard 4s, six thick 6s and eight plated 4s of the shapes model, and seven of
+tier one's as content has them (hit points, armour as plate, attack as the blow, no moves): the
+treant grove, the wild hunt, the shaman's warband, the old man's rising, the cinder tortoise's
+brood, the Nob, the reaper. `--die vanilla` reproduces the entries above on eight standard 4s
+(the Carbine 86 / 77 / 81).
+
+Each line's mean change in blows offered against the vanilla in its place, over the ten
+formations weighed alike, in plain play / fishing / two copies, on dice of five: the Carbine
+−2 / −4 / −4 per cent; the ladder's 5 for 7 −4 / −8 / −7, 6 for 9 −2 / −6 / −5, 7 for 11
+−3 / −8 / −6. On a cooldown of 1: 4 for 3 −4 / −7 / −8; 5 for 3 −7 / −12 / −13 (with no
+cooldown −8 / −16 / −14, on a cooldown of 2 −7 / −10 / −12); 5 for 4 −6 / −10 / −11; 5 for 5
+−4 / −8 / −8; 5 for 6 −4 / −7 / −8; 6 for 3 −10 / −16 / −17; 6 for 4 −8 / −15 / −15 (on a
+cooldown of 2 −7 / −12 / −14); 6 for 5 and for 6 −6 / −12 / −12, for 7 −6 / −12 / −10; 7 for 4
+−9 / −18 / −17; 7 for 5 −7 / −15 / −15 (with no cooldown −8 / −19 / −16, on a cooldown of 2
+−7 / −14 / −14); 7 for 6 −7 / −15 / −14; 7 for 7 −7 / −15 / −13; 7 for 8 −6 / −12 / −10; 7 for
+9 −3 / −9 / −7. Fishing, the Nob (60) falls in 10.2 rounds beside the vanilla, 9.7 beside the
+Carbine, 9.2 beside 5 for 3 on a cooldown of 1 and 8.8 beside 7 for 5. The carrier fires the
+gun 0.7 to 1.7 times a fight in plain play and 2.1 to 3.9 fishing. Dice of four keep the order,
+each gain a point to three larger (the Carbine −3 / −5 / −5, 5 for 3 on a cooldown of 1
+−9 / −13 / −15, 7 for 5 −9 / −16 / −18). On the vanilla dice heat counts in steps of 4 (5 for 3
+and for 4 read alike, 6 for 3 and for 4, and 7 for 5 to 8 in plain play and fished), the 6 for 4
+on a cooldown of 1 reads a point past the 7 for 5 in each column, and on eight standard 4s alone
+the 7 for 5 reads level with the Carbine in plain play (87 against 86), its hit wasted on 4s.
+Cited by the basics proposal's read of the twelfth basic and of Ryan's 5-3-1 (14 December),
+which withdraws the draft the two entries above stood under.
