@@ -2841,7 +2841,7 @@ echidna.maker = "minerva"
 # are that module's, ported here as _rhino_*; the look module keeps its own, so every round it
 # records still rebuilds as Ryan saw it.
 
-RHINO_FIELD = "amber.tesla"   # the Polarity Inversion Field's lit cores, strips and focus slot (the look's FIELD)
+RHINO_FIELD = "amber.tesla"   # the Magnetic Inversion Field's lit cores, strips and focus slot (the look's FIELD)
 RHINO_LENS = "amber.lit"      # the Enforcer's lens
 RHINO_PORT_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.7), "twin_barrel": ("twin_barrel_round", 0.7), "dish": ("dish_port", 0.7)}
 RHINO_HOOD_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.6), "twin_barrel": ("twin_barrel_round", 0.6), "dish": ("dish_port", 0.6, -2.0)}   # the Kite's nose mount's
@@ -3168,7 +3168,7 @@ def _rhino_bay(b, turret):
 
 
 def _rhino_prongs(b):
-    """The Polarity Inversion Field's emitter, the turret's gun, as round sixteen drew it (Q's prongs set in
+    """The Magnetic Inversion Field's emitter, the turret's gun, as round sixteen drew it (Q's prongs set in
     toward the turret's middle and eight and a half into it, the barrel two longer than round eight's):
     two square prongs, each buried at its root under the roof and rising to meet it at its front edge,
     wound with two coils, drawn down over its last length to a dark shoe with a lit core in a plate ring,
@@ -3220,7 +3220,7 @@ def _rhino_prongs(b):
     b.box(-fw / 2.0 + 1.5, fw / 2.0 - 1.5, yf, yf + 0.3, zc - 0.5, zc + 0.5, RHINO_FIELD, "focus_slot")
     # The field's business end, between the two cores ahead of the focus, riding the turret: the game
     # flares the field there in its beam's look and kicks the turret as it fires (it plays no act).
-    b.fx("polarity_inversion_field", (0.0, yp + 3.0, (zs0 + zs1) / 2.0), (0.0, 1.0, 0.0), size=12.0)
+    b.fx("magnetic_inversion_field", (0.0, yp + 3.0, (zs0 + zs1) / 2.0), (0.0, 1.0, 0.0), size=12.0)
     return lit + ["focus_slot"]
 
 
@@ -3237,7 +3237,7 @@ def white_rhino(b):
     it; the head carried low between the shoulders, its slit under a heavy brow, the snout's two
     Minervan vents sunk flush and K's lip across its tip the vehicle's whole width; two Minervan vents
     across the rear wall. The heavy turret on its barbette (turret, a yaw joint at its ring), level over its bustle, has
-    for its gun the Polarity Inversion Field's emitter (_rhino_prongs), which it aims (aims); the Enforcer
+    for its gun the Magnetic Inversion Field's emitter (_rhino_prongs), which it aims (aims); the Enforcer
     docks in a bay in its bustle under two pocket doors and rises on a lift to launch (_rhino_bay, the form
     "drone_out"); two Minervan vents in the bustle's rear face, a hatch, comms at its left rear corner and
     a searchlight at its right front on a mount that pans (spot).
@@ -3296,7 +3296,7 @@ def white_rhino(b):
                 b.prism("y", sx, sy + 2.8, sz + 3.4, 1.5, 0.4, "amber.light", 8, "spot_face", phase=ph)
             field = _rhino_prongs(b)
         vents += nostrils
-    b.aims = {"polarity_inversion_field": "turret"}   # the Integrated emitter turns with the turret onto its mark
+    b.aims = {"magnetic_inversion_field": "turret"}   # the Integrated emitter turns with the turret onto its mark
     run = lambda t, d, s=1.0: (round(t, 3), 0.0, 0.0, 0.0, round(s * d, 3), 0.0, 0.0)   # a door run back d along its line (s its side)
     rise = lambda t, d: (round(t, 3), 0.0, 0.0, 0.0, 0.0, 0.0, round(d, 3))             # a slide d up
 

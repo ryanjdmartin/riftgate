@@ -53,7 +53,7 @@ enum Reach { NONE, DIRECT, INDIRECT, EVERY_FOE }   # Every Foe (4 November), bel
 ## team, its own machine among them, or every machine but its own, the Mooring Screens'; Ryan:
 ## "the difference is whether the center one is lit or not, its two modes"). `reaches_all` reads
 ## any of them.
-enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP, VOLATILE_GAS, INVERT, AFTERSHOCK }
+enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP, VOLATILE_GAS, AFTERSHOCK }
 ## Whom a component may be spent on (Ryan, 26 September): an attack (a weapon or a debuff)
 ## targets foes; a buff (a shield and a vent alike, the Integrated kinds) targets self and allies by default, and content may
 ## narrow one to self only or allies only, so the design space stays open; Every Ally and Every
@@ -76,7 +76,6 @@ const KEYWORD_NAMES := {
 	Keyword.EXPOSE: "expose",
 	Keyword.DISPEL: "dispel", Keyword.INSTANT: "instant", Keyword.SAP: "sap",
 	Keyword.VOLATILE_GAS: "volatile_gas",
-	Keyword.INVERT: "invert",
 	Keyword.AFTERSHOCK: "aftershock",
 }
 ## What the player reads where it differs from the content id (the vocabulary's name).
@@ -87,7 +86,6 @@ const KEYWORD_STATUS := {
 	Keyword.ABLATE: "ablating", Keyword.CRYO: "cryoed", Keyword.BRITTLE: "brittled", Keyword.SHOCK: "shocked",
 	Keyword.SUPPRESS: "suppressed", Keyword.EXPOSE: "exposure", Keyword.SAP: "sapped",
 	Keyword.VOLATILE_GAS: "gassed",
-	Keyword.INVERT: "inverted_polarity",
 	Keyword.AFTERSHOCK: "aftershocked",
 }
 ## The keywords that carry a number, each in the field of its name on the entry: the stacks a
@@ -99,7 +97,6 @@ const NUMBER_FIELDS := {
 	Keyword.CLEAVE: "cleave", Keyword.PENETRATE: "penetrate",
 	Keyword.CHAIN: "chain", Keyword.DISPEL: "dispel", Keyword.SAP: "sap",
 	Keyword.VOLATILE_GAS: "volatile_gas",
-	Keyword.INVERT: "invert",
 	Keyword.AFTERSHOCK: "aftershock",
 }
 ## The area keywords (Ryan, 11 and 12 October; numbered 28 October; two since Splash's cut).
@@ -144,9 +141,8 @@ var ablate: int = 0             # an attack with Ablate: the stacks of Ablating 
 var cryo: int = 0             # an attack with Cryo: the stacks of Cryo each foe it reaches gains (the Cryo Flinger, 20 October; a numbered keyword like Ablate)
 var sap: int = 0              # an attack with Sap: the stacks of Sapped each foe hit gains (the Baboon's Redshift Emitter, 11 November; numbered like Brittle)
 var volatile_gas: int = 0     # an attack with Volatile Gas: the stacks of it each Sprite hit gains, each turning into a random debuff as the round ends (the Cottonmouth's Volatile Gas Canister, Ryan, 27 November; numbered like Sap)
-var invert: int = 0           # an attack with Invert: the stacks of Inverted Polarity its target gains, laid by its machine (the White Rhino's Polarity Inversion Field, 27 November)
 var aftershock: int = 0       # an attack with Aftershock: the stacks of it each Sprite hit gains a hit (the Giant Sloth's lights, Ryan, 30 November: "its a normal rider"; numbered like Sap)
-var drone_suppress: bool = false   # an attack that Suppresses the Sprite its machine's Enforcer is on as it resolves (the Polarity Inversion Field's, Ryan, 27 November: "suppress the drone's target")
+var suppress_enforced: bool = false   # an attack whose target gains Suppressed as it resolves where it carries Enforced (the White Rhino's Magnetic Inversion Field, Ryan, 14 December: "If the target has Enforced, it gains Suppressed")
 var reboots: bool = false     # spent, its machine reboots at once, its use done (the Heliographic Death Ray's, Ryan, 23 November: "The death ray does it's thing when used, then the Scorpion reboots"; the piece's own rule since 7 December, where the passive granted it)
 var disrupts_attackers: bool = false   # a buff: every foe aiming at the machine it lands on is Disrupted (the Baboon's Retrocausal Shroud, 11 November)
 var brittle: int = 0             # an attack with Brittle: the stacks of Brittle each foe hit gains (the Flakshot Repeater, 21 October; numbered like Ablate)
@@ -418,9 +414,8 @@ static func from_dict(d: Dictionary) -> Face:
 		f.brittle = maxi(0, int(d.get("brittle", 0)))
 		f.sap = maxi(0, int(d.get("sap", 0)))
 		f.volatile_gas = maxi(0, int(d.get("volatile_gas", 0)))
-		f.invert = maxi(0, int(d.get("invert", 0)))
 		f.aftershock = maxi(0, int(d.get("aftershock", 0)))
-		f.drone_suppress = d.get("drone_suppress", false) is bool and d.get("drone_suppress", false)
+		f.suppress_enforced = d.get("suppress_enforced", false) is bool and d.get("suppress_enforced", false)
 		f.cleave = maxi(0, int(d.get("cleave", 0)))   # add_keyword gives an area keyword a number of one when it says none
 		f.penetrate = maxi(0, int(d.get("penetrate", 0)))
 		f.chain = maxi(0, int(d.get("chain", 0)))   # add_keyword gives Chain a number of one when it says none
@@ -532,12 +527,10 @@ func to_dict() -> Dictionary:
 		d["sap"] = sap
 	if volatile_gas > 0 and has(Keyword.VOLATILE_GAS):
 		d["volatile_gas"] = volatile_gas
-	if invert > 0 and has(Keyword.INVERT):
-		d["invert"] = invert
 	if aftershock > 0 and has(Keyword.AFTERSHOCK):
 		d["aftershock"] = aftershock
-	if drone_suppress:
-		d["drone_suppress"] = true
+	if suppress_enforced:
+		d["suppress_enforced"] = true
 	if disrupts_attackers:
 		d["disrupts_attackers"] = true
 	if not is_debuff():
@@ -641,8 +634,6 @@ func add_keyword(kw: int) -> void:
 		sap = 1
 	if kw == Keyword.VOLATILE_GAS and volatile_gas <= 0:
 		volatile_gas = 1
-	if kw == Keyword.INVERT and invert <= 0:
-		invert = 1
 	if kw == Keyword.AFTERSHOCK and aftershock <= 0:
 		aftershock = 1
 	if kw == Keyword.DISPEL and dispel <= 0:
@@ -663,7 +654,7 @@ const RULE_FIELDS := ["vents_all", "spends_shield", "power_per_missing", "finish
 	"ignores_barrier", "swaps", "webs", "lights", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
 	"gathers_mines", "detonates", "fills_shield", "cools_all", "act_again", "ammo_per_foe_hit", "spends_magazine",
 	"self_statuses", "action_price", "rolls_target", "kill_rerolls", "spends", "holds_all", "passes_heat",
-	"drone_suppress", "reboots"]
+	"suppress_enforced", "reboots"]
 ## A rule read with more than its own field: its count, what a match adds, and its terms, what two
 ## lines of it must share to be one. Any other rule is a flag, a count or a named status alone.
 const RULE_PARTS := {
@@ -977,9 +968,8 @@ func duplicate_face() -> Face:
 	f.brittle = brittle
 	f.sap = sap
 	f.volatile_gas = volatile_gas
-	f.invert = invert
 	f.aftershock = aftershock
-	f.drone_suppress = drone_suppress
+	f.suppress_enforced = suppress_enforced
 	f.disrupts_attackers = disrupts_attackers
 	f.cleave = cleave
 	f.penetrate = penetrate
@@ -1158,8 +1148,8 @@ func rule_lines() -> Array:
 		if lights:
 			out.append(["lights", Templates.say("rule.lights")])   # where its lights stand, then what each does as the round ends (the Giant Sloth's gun at two Charges)
 			out.append(["lights", Templates.say("rule.lights_burst")])
-		if drone_suppress:
-			out.append(["drone_suppress", Templates.say("rule.drone_suppress")])
+		if suppress_enforced:
+			out.append(["suppress_enforced", Templates.say("rule.suppress_enforced", {"status": status_name("enforced"), "stun": status_name("suppressed")})])
 		if self_ablate > 0:
 			out.append(["self_ablate", Templates.say("rule.self_ablate", {"status": status_name("ablating_mech"), "n": self_ablate})])
 		if self_vent > 0:
@@ -1418,12 +1408,12 @@ func describe() -> String:
 				s += " " + Templates.say("count.strikes", {"n": strikes})
 			for line in keyword_lines():
 				# A numbered keyword with its number: the stacks each hit leaves (Ablate, Cryo, Brittle,
-				# Sap, Volatile Gas, Invert, Aftershock), Purge N's stacks off each buff (the audit's thirteenth bug, 8
+				# Sap, Volatile Gas, Aftershock), Purge N's stacks off each buff (the audit's thirteenth bug, 8
 				# November), what each Sprite past the target or each conductor takes (area by shape and
 				# Chain; a debuff's deals nothing). Each line of it, under its own condition.
 				var k := int(line["keyword"])
 				var n := -1
-				if k in [Keyword.ABLATE, Keyword.CRYO, Keyword.BRITTLE, Keyword.SAP, Keyword.VOLATILE_GAS, Keyword.INVERT, Keyword.AFTERSHOCK]:
+				if k in [Keyword.ABLATE, Keyword.CRYO, Keyword.BRITTLE, Keyword.SAP, Keyword.VOLATILE_GAS, Keyword.AFTERSHOCK]:
 					n = int(line["number"])
 				elif k == Keyword.DISPEL:
 					n = maxi(1, int(line["number"]))

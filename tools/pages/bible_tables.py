@@ -32,16 +32,17 @@ END = "<!-- bible-tables:end -->"
 COMPONENT_KEYWORDS = {"ablate": [("ablating", "foe")], "shock": [("shocked", "foe")],
                       "suppress": [("suppressed", "foe"), ("numbed", "foe")],
                       "cryo": [("cryoed", "foe")], "brittle": [("brittled", "foe")], "expose": [("exposure", "foe")],
-                      "sap": [("sapped", "foe")], "invert": [("inverted_polarity", "foe")], "volatile_gas": [("gassed", "foe")],
+                      "sap": [("sapped", "foe")], "volatile_gas": [("gassed", "foe")],
                       "aftershock": [("aftershocked", "foe")]}   # the Giant Sloth's lights' rider (30 November)
 FACE_FIELDS = {"braces": "braced", "turns_die": "changed_over",   # the Changeover's turn to the other battery
                "holds_all": "essence_flare"}   # the Quintessence Tap's hold on Empowered, a buff on its machine (Essence Flare, 15 November)
-FACE_FIELDS_ON_FOES = {"webs": ["webbed", "suppressed", "numbed"]}   # the Web Bomb's own rule; the Syrinx Drone's status went with the slot mines (9 November), the Contractor's Expose is its keyword
+FACE_FIELDS_ON_FOES = {"webs": ["webbed", "suppressed", "numbed"],
+                       "suppress_enforced": ["suppressed", "numbed"]}   # the Web Bomb's own rule; the Magnetic Inversion Field's Suppress on a Sprite carrying Enforced (14 December); the Syrinx Drone's status went with the slot mines (9 November), the Contractor's Expose is its keyword
 PASSIVE_EFFECTS = {"seal_form": ("sealed", "machine"),
                    "paradox": ("paradox", "foe"), "muster": ("muster", "machine"),
                    "fill_hopper": ("hopper", "machine"), "hopper_plate": ("ore_plate", "machine"),
-                   "mine_on_spend": ("mine", "foe"), "move_drone": ("rhino_drone", "foe"),
-                   "rage_form": ("rage", "machine"), "fold_die": ("changed_over", "machine"), "juggernaut_form": ("juggernaut", "machine")}   # stack_status names its own, on the machine; the Reverberant Payload's Mine (9 November); the White Rhino's Enforcer; the Clydesdale's battery up, laid as a fight opens (2 December) (the Macaque's held form is no term since 2 December: its riders count below)
+                   "mine_on_spend": ("mine", "foe"), "drone_attach": ("enforced", "foe"),
+                   "rage_form": ("rage", "machine"), "fold_die": ("changed_over", "machine"), "juggernaut_form": ("juggernaut", "machine")}   # stack_status names its own, on the machine; the Reverberant Payload's Mine (9 November); the White Rhino's Drone, its Enforced an Ability on the Sprite (14 December); the Clydesdale's battery up, laid as a fight opens (2 December) (the Macaque's held form is no term since 2 December: its riders count below)
 # The Mole's burrow (its passive): Burrowed and Drill Out on the Mole, its Momentum store, and the
 # Applied Momentum its drill leaves on a Sprite.
 BURROW = [("burrowed", "machine"), ("drill_out", "machine"), ("momentum", "machine"), ("applied_momentum", "foe")]

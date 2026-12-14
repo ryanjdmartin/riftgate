@@ -686,29 +686,30 @@
    ]
   },
   {
-   "id": "polarity_inversion_field",
-   "name": "Polarity Inversion Field",
+   "id": "magnetic_inversion_field",
+   "name": "Magnetic Inversion Field",
    "maker": "minerva",
    "shape": "dish",
    "codex": "",
    "flavour": "",
    "design": {
     "stage": "draft",
-    "fantasy": "A field thrown from the White Rhino's projector, its horn such as it is, that isolates it and one Sprite while they are joined, magnetism or resonance, never a line and never quantum (Ryan, 27 November: \"The lock is referencing quantum entanglement not physical. Shouldn't be a winch, this isn't W&S. More, I dunno, tractor beam. And it can be the 'horn' such as it is on the model.\" Then: \"Entanglement itself is a little too high tech for Minerva, they sit more at the Kestrel range of pseudo-science. Something like Polarity Enforcer, magnetism related, harmonics or resonance related. Anything that would cause the field to isolate the two while they're connected. Whether that's physically or through some shared attribute that would make them, I guess, unaffected by others.\"). The field inverts the pair's polarity against the world, so nothing else reaches either while they are joined.",
-    "niche": "The White Rhino's lock, its Integrated equipment (Ryan's split of 27 November: \"split the entanglement onto a component, but put the drone onto the passive\"): Indirect, so it reaches a backliner, Invert 2, laying Inverted Polarity, and as it resolves the Sprite the Drone is on is Suppressed (his pick of 27 November, \"suppress the drone's target\"). Cooldown 1, so it is dark while its lock runs (his \"Presumably that means the lock goes on cooldown then, too\"). Not Rapid (his: \"I would rather it not have rapid\"); its own safety is Inverted Polarity's half damage.",
-    "notes": "Its name and its status's are his (27 November: \"Let's go with Polarity Inversion Field, applies Inverted Polarity.\"); a component audit follows the chassis texts' first pick (his: \"We'll audit the components after, since the chassis texts should get first pick\"). Heat 1, the Echidna's Tether's, a placeholder. The Suppress is a new face field the engine lacks (drone_suppress), so the piece is planned. Its shape (dish, an emitter) and its tag (Beam) are the session's."
+    "fantasy": "A field thrown from the White Rhino's projector, its horn such as it is, magnetism or resonance, never a line and never quantum (Ryan, 27 November: \"The lock is referencing quantum entanglement not physical. Shouldn't be a winch, this isn't W&S. More, I dunno, tractor beam. And it can be the 'horn' such as it is on the model.\" Then: \"Entanglement itself is a little too high tech for Minerva, they sit more at the Kestrel range of pseudo-science. Something like Polarity Enforcer, magnetism related, harmonics or resonance related.\"). Its name is his of 14 December, the field's second form: it no longer isolates a pair, it drags a Sprite's aim onto the Rhino and pins down the one its Enforcer marks.",
+    "niche": "The White Rhino's Integrated equipment in Ryan's new direction of 14 December (\"The rhino is the premier control tank in the game ... the player wants it when they really need reliable target redirection or suppression\"): \"Debuff, Indirect, Cooldown 1, Heat 3. Lure. Sapped 2. If the target has Enforced, it gains Suppressed.\" Indirect, so it reaches a backliner. On the Sprite its Enforcer is on it is the stun, and the Sapped goes with the stun as the stunned turn ends (his \"Your read is correct with my intent\"; \"I considered writing it as an 'else,' and maybe we still can if the sapped+enforced ends up being too much mitigation\"); anywhere else, or on a Numbed Sprite, it is a Lure and a Sap. Numbed is its real clock (the duel model, docs/measurements.md, 14 December).",
+    "notes": "His numbers, placeholders (\"Numbers need a look, obviously they're a guess\"). The Polarity Inversion Field it replaces held one Sprite to the Rhino for two rounds, sealed both ways at half damage; its play test (11 December: \"It creates awkward scenarios where I'm just rebooting my other units to waste time\") retired it, git keeps it. Its shape (dish, an emitter) and its tag (Beam) are the session's, kept from the field before."
    },
    "face": {
     "kind": "attack",
     "reach": "indirect",
     "power": 0,
     "keywords": [
-     "invert"
+     "lure",
+     "sap"
     ],
+    "sap": 2,
     "cooldown": 1,
-    "heat": 1,
-    "drone_suppress": true,
-    "invert": 2
+    "heat": 3,
+    "suppress_enforced": true
    },
    "passive": null,
    "tags": [

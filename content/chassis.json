@@ -854,8 +854,8 @@
    "tier": 1,
    "design": {
     "fantasy": "The vengeful version of its species (Ryan, 27 November: \"I like White Rhino as the dichotomy, like we're making the vengeful version of its species (which presumably is wiped out in our future timeline, having been endangered and all)\"), his rhino with its little bird friend: the oxpeckers that ride the African rhinos and raise the alarm, the Drone its bird. A machine nicknamed for how it acts, never drawn as the animal (his of 27 November: \"Make sure that the model isn't too on the nose for rhino ... It's tempting to slap a huge horn on there as a defining feature, when the kit doesn't actually use one. We'll want a drone model, too.\"). Its lock is a field that isolates the two while they are joined, magnetism or resonance as Minerva's pseudo-science goes (his of 27 November: \"Entanglement itself is a little too high tech for Minerva\"), and the lock's projector is its horn, such as it is (his of 27 November: \"The lock is referencing quantum entanglement not physical. Shouldn't be a winch, this isn't W&S. More, I dunno, tractor beam. And it can be the \"horn\" such as it is on the model.\"). Its roots are a tactical unit's (Ryan, 28 November: \"I'm imagining, lore -wise, that this unit has something like SWAT roots (or the future-tech equivalent), a versatile vehicle designed for isolating and neutralizing a severe threat with its kit working in tandem, or tactical support through being able to hold a line and handle distant threats with the drone simultaneously, or even riot control and the like.\"), so its emitter and its Drone's dock are the two features its silhouette is built from (his, of the first looks: \"The Polarity field emitter...thing should be a defining feature ... it needs to make an impact on the silhouette\"; \"the drone needs a real dock, it's an extension of the chassis\"), and the Drone is built to take a fight (\"rugged and durable enough to endure in a combat situation\"). The machine is a brute and its Drone the finer of the two (28 November: \"This thing needs to look like a real solid, sturdy brute of a vehicle. Not graceful, strong. Weapons that don't look like they'll get blown off\"; \"Maybe a LITTLE more evocative of a rhino\"; \"Where the main unit is brute force, the drone has a little more finesse\"), and no dump truck (29 November, of two great plates down its back: \"the good is that it looks like a beast now. The bad is it also looks like a dump truck\"; \"All three current ones have good elements on the front end, wheels, and guns\"). The designation is a session's draft from those roots. A half-track, his of 27 November (\"I think we should try a half-track for this one\"), tracked for the rules.",
-    "niche": "THE tier-one tank (Ryan, 25 November: \"THE tier-1 tank option, with Storm Petrel a close second. It can be simpler than Petrel, but hopefully no less interesting.\"): every weapon it uses moves its Drone to that use's target; its Polarity Inversion Field holds one Sprite to it for two rounds, sealed both ways at half damage, and Suppresses the Sprite its Drone is on, so a Drone set a round ahead makes a hook safe, and on two Sprites it splits its focus.",
-    "notes": "His kit of 25 to 27 November (the bible's White Rhino row; its brief retired, git show c607809a:docs/briefs/minerva_lure_tank.md), built 30 November on his \"Let's build it, animate it, and ship it\". Its numbers are his shape and the session's placeholders: tier-one tank stats (his \"Tier 1 tank stats\"), hull 36 and shield 8 the Wild Boar's, armour 1 as his tier-one Boar's (20 November: \"the Boar at tier 1 needs base armour 1, not 2\"; 27 November: \"Is 2 armour too strong for t1?\"), three hardpoints so the lock comes up (his \"it might want only 3 hardpoints, certainly not more than 4\"), move 3. Its stock is basics, as every tier-one die's is: the Rivet Gun, the Ankle Mortar (Indirect, so the Drone reaches a backliner) and the Shoring Jack. Tracked for the rules. His pick of a look is the turret (29 November, of round four's L: \"I like L the most. I want the full-width bumper from K. Sink the hood vents in so they're more flush\"), its emitter the turret's gun and the Drone's bay in the turret's bustle; the third mount comes out of the hood (\"Hood mount yes\"), the emitter is two prongs, the bigger pair, set in toward the turret's centre and pulled into it (\"Prongs, probably, but can we make them bigger? Extending over the cab a bit, but not just longer, also thicker too\"; then \"I like Q, set in, pulled in, but let's pull in 9 instead\"), the rear is as wide as the front or a little more (\"Make sure the rear section is either the same width as the front, or slightly more\"), the turret's sides stay square with the treads (\"keep the sides of the turret square with the treads and not grow it horizontally to fit the expanded prongs, instead pushing them towards the center\"), and its top is level with the prongs' tops (\"Top level for sure\"). The Drone's bay opens by two sliding halves and launches it from a platform on a lift (29 November: \"Instead of bay doors for the drone, it looks like we should have room to do sliding halves instead, which is more Minerva. Even cooler would be if the eventual launch animation would have the launch platform rise up from within the bay for the drone to take off from, and sink back in once it docks\"). The passive's name is his: the Askari Enforcement Drone (30 November: \"\"Askari Enforcement Drone\" is fine\", of the session's suggestions after his of 28 November: \"I don't love \"class\" since that sounds like a vehicle and not a drone, so I'll take suggestions\"; first, 27 November: \"I think just \"Askari-class Enforcement Drone,\" or something similar, shortened to \"Enforcer\" for gameplay text.\"), the oxpecker's Swahili name (askari wa kifaru, the rhino's guard) in it; its rules text calls it the Enforcer. Its look is open too: he liked the tandem for being different (27 November), then found it \"very crude and flimsy looking\" (28 November: \"maybe even the tandem rotor isn't really cutting it for what the silhouette needs to be\"), of the second round's bodies asked for it twinned (\"We should try a twinned version of the drone. The \"brick\" version you have is ok, but it needs to strike a balance between sturdy and graceful\"), and of the three twinned picked the twin-boom (29 November: \"I liked the twin-boom drone the best\"): two fans hard against a narrow pod behind an armoured chevron, a boom back from each to a tailplane."
+    "niche": "The premier control tank (Ryan, 14 December: \"The rhino is the premier control tank in the game. That's its role. It's not out to do damage (without upgrades, anyway), the player wants it when they really need reliable target redirection or suppression. The polar bear might be tankier, conditionally, and might carry higher highs with a multi lure that hits 4+ armour. The baboon might get more suppresses out overall, but it needs support, and timing is tricky, so it exists for value. The rhino sits in a middle ground between the two, more reliable but less explosive.\"). Its Drone goes to the biggest threat each round on its own and blunts it with Enforced; a weapon or a debuff that hits that Sprite Lures it, and the Magnetic Inversion Field Lures and Saps anything and stuns the Enforced one. Once THE tier-one tank (25 November), its first kit (the Polarity Inversion Field's two-round hold, sealed both ways at half damage) failed his play test of 11 December: \"It creates awkward scenarios where I'm just rebooting my other units to waste time, and as a tier 1 there's lots of elites and bosses that you fight without an escort, so it's awkward from turn 1.\"",
+    "notes": "His kit of 25 to 27 November (the bible's White Rhino row; its brief retired, git show c607809a:docs/briefs/minerva_lure_tank.md), built 30 November, and reworked to his direction of 14 December (the bible's row). Its numbers are his shape and the session's placeholders: tier-one tank stats (his \"Tier 1 tank stats\"), hull 36 and shield 8 the Wild Boar's, armour 1 as his tier-one Boar's (20 November: \"the Boar at tier 1 needs base armour 1, not 2\"; 14 December: \"Rhino keeps its base armour 1, and is one of the few that should gain armour as its tier is upgraded\", and of armour 2: \"going to 2 base armour at T1 is a whole lot of passive safety for the rhino, from other random hits\"), so its own tier_lift adds 1 armour a tier on top of the standard lift, the session's placeholder number. Three hardpoints (his \"it might want only 3 hardpoints, certainly not more than 4\"), move 3. Its stock is basics, as every tier-one die's is: the Rivet Gun, the Ankle Mortar (Indirect, so its Resolve Lure reaches a backliner) and the Shoring Jack. Tracked for the rules. His pick of a look is the turret (29 November, of round four's L: \"I like L the most. I want the full-width bumper from K. Sink the hood vents in so they're more flush\"), its emitter the turret's gun and the Drone's bay in the turret's bustle; the third mount comes out of the hood (\"Hood mount yes\"), the emitter is two prongs, the bigger pair, set in toward the turret's centre and pulled into it (\"Prongs, probably, but can we make them bigger? Extending over the cab a bit, but not just longer, also thicker too\"; then \"I like Q, set in, pulled in, but let's pull in 9 instead\"), the rear is as wide as the front or a little more (\"Make sure the rear section is either the same width as the front, or slightly more\"), the turret's sides stay square with the treads (\"keep the sides of the turret square with the treads and not grow it horizontally to fit the expanded prongs, instead pushing them towards the center\"), and its top is level with the prongs' tops (\"Top level for sure\"). The Drone's bay opens by two sliding halves and launches it from a platform on a lift (29 November: \"Instead of bay doors for the drone, it looks like we should have room to do sliding halves instead, which is more Minerva. Even cooler would be if the eventual launch animation would have the launch platform rise up from within the bay for the drone to take off from, and sink back in once it docks\"). The passive's name is his: the Askari Enforcement Drone (30 November: \"\\\"Askari Enforcement Drone\\\" is fine\"; 14 December: \"Askari Enforcement yes\"), the oxpecker's Swahili name (askari wa kifaru, the rhino's guard) in it; its rules text calls it the Enforcer (27 November: \"shortened to \\\"Enforcer\\\" for gameplay text\"). Its look is open too: he liked the tandem for being different (27 November), then found it \"very crude and flimsy looking\" (28 November), of the second round's bodies asked for it twinned, and of the three twinned picked the twin-boom (29 November: \"I liked the twin-boom drone the best\"): two fans hard against a narrow pod behind an armoured chevron, a boom back from each to a tailplane. Its visuals carry over to the new kit (14 December: \"We can adapt the existing visuals to the new kit, no need to throw them out completely. Not the turret aim hold, obviously.\"): the Drone flies to its Sprite and rings it, and the field's two beams fire as the field is used."
    },
    "codex": "",
    "hull": 36,
@@ -865,12 +865,17 @@
    "hardpoints": 3,
    "module_slots": 2,
    "armour": 1,
+   "tier_lift": {
+    "stats": {
+     "armour": 1
+    }
+   },
    "traits": [
     "tracked"
    ],
    "size": "heavy",
    "fixed": [
-    "polarity_inversion_field"
+    "magnetic_inversion_field"
    ],
    "loadout": [
     "rivet_gun",
@@ -880,11 +885,15 @@
    "passive": {
     "id": "rhino_drone",
     "name": "Askari Enforcement Drone",
-    "description": "Weapons Gain:\n  Resolve: Move the Enforcer to the target.",
+    "description": "Round Start: The Enforcer attaches to the Sprite with the highest total damage intent this round, skipping any carrying Ward.\nIt stays where it is if its Sprite ties for the highest, or if no Sprite intends damage.\nThat Sprite carries Enforced while the Enforcer is attached.\nWeapons and Debuffs Gain:\n  Resolve: If any Sprite hit carries Enforced, Lure it.",
     "effects": [
      {
+      "trigger": "static",
+      "effect": "drone_attach"
+     },
+     {
       "trigger": "on_attack",
-      "effect": "move_drone"
+      "effect": "lure_enforced"
      }
     ]
    },
@@ -893,36 +902,17 @@
     {
      "id": "warden",
      "name": "Warden",
+     "status": "planned",
      "design": {
-      "notes": "Ryan, 1 December, on the session's split of 30 November (Warden and Overwatch): \"Warden 1: When an Inverted Sprite attacks, it loses 2 HP. Warden 2: All Frames can target and damage Inverted Sprites.\" Then, of the two holes: \"Warden 1 -> Damage it after.\" (the toll after the attack has landed and resolved, never before it); \"Warden 2 -> Yes, its changing the Inverted status to 'Cannot be targeted, damaged, or affected in any way by other Sprites.'\" (every Frame's riders and marks land on it too, its own side still shut out). Then, of its line: \"The warden II upgrade line can just say something like 'no longer unaffected by Frames' and the change to the debuff text carries the rest\": the step's line is the session's draft from his words, and the field's tip on its Sprite reads his line (templates.json, term.inverted_polarity_open). Each step rides the field its machine lays (Skirmish._dress_field). The direction's name is the session's of 30 November, his to keep."
+      "notes": "Back in design with the kit's new direction (14 December). Its two steps were Ryan's of 1 December, each riding the Polarity Inversion Field's hold (Warden I: \"When an Inverted Sprite attacks, it loses 2 HP\"; Warden II: \"All Frames can target and damage Inverted Sprites\"), and left the game with it; git keeps them (git show f9036a4d:content/chassis.json). A planned direction is kept and never offered, so a machine's upgrades take Peacekeeper's steps until a second direction is his. The direction's name is the session's of 30 November."
      },
-     "steps": [
-      {
-       "description": "When a Sprite carrying Inverted Polarity attacks: The Sprite loses 2 HP.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "field_toll",
-         "value": 2
-        }
-       ]
-      },
-      {
-       "description": "Sprites carrying Inverted Polarity can be targeted, damaged and affected by every Frame, instead of only the Frame that applied it.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "open_field"
-        }
-       ]
-      }
-     ]
+     "steps": []
     },
     {
      "id": "peacekeeper",
      "name": "Peacekeeper",
      "design": {
-      "notes": "Ryan, 1 December, for the session's Overwatch: \"Peacekeeper 1: Reboot: The Enforcer Suppresses its target. Peacekeeper 2: Round End: The Enforcer hits its target for 2 and applies 1 Exposed.\" Its name is his. The reboot's Suppress is the lock's Resolve Suppress (Skirmish._drone_suppress); the round end's hit is a hit no use makes and its Exposed lands at exactly 1, so it holds through the next player turn."
+      "notes": "Ryan, 1 December, for the session's Overwatch: \"Peacekeeper 1: Reboot: The Enforcer Suppresses its target. Peacekeeper 2: Round End: The Enforcer hits its target for 2 and applies 1 Exposed.\" Its name is his. Both read the Sprite its Enforcer is on, which the round start now picks (the kit of 14 December): the reboot's Suppress is Skirmish._enforcer_suppress, the round end's hit a hit no use makes and its Exposed laid at exactly 1, so it holds through the next player turn."
      },
      "steps": [
       {

@@ -2,7 +2,7 @@
 
 Generated from `content/vocabulary.json` by `tools/export_vocabulary.gd`. Do not edit by hand; edit the JSON and re-run the tool.
 
-Status: 204 implemented, 8 planned, 0 idea.
+Status: 202 implemented, 8 planned, 0 idea.
 
 ## Damage
 
@@ -180,7 +180,6 @@ The die may land on the Instant component again. | implemented |
 | **Corrupted** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented, listed with Corrupted |
 | **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
-| **Invert** | Resolve: The target gains {N} Inverted Polarity. | implemented, out of the keywords list |
 
 ## Status
 
@@ -366,13 +365,9 @@ Resolve: If hit, the Mole gains 1 Momentum. | implemented, out of the keywords l
 Burrowed: Remove Drill Out. | implemented, out of the keywords list |
 | **Sonic Needle** | Conducts Chain.
 At 3 or more stacks: The Echidna fires Chain 2, then remove all Sonic Needle. | implemented, out of the keywords list |
-| **Inverted Polarity** | Targets only the Frame that applied it.
-Affects only that Frame and itself.
-Cannot be targeted, damaged, or affected in any way by units other than that Frame.
-Deals half damage, rounded down.
-Turn End: Reduce stacks by 1.
-Removed if that Frame is wrecked or Swallowed, or if only one of the two is Phased. | implemented, out of the keywords list |
-| **Enforcer** | A Frame's Enforcer is on it. | implemented, out of the keywords list |
+| **Enforced** | Attacks Gain:
+  Hit: -2 damage dealt.
+Removed when the Enforcer leaves. | implemented, out of the keywords list |
 
 ## Formation
 
@@ -839,6 +834,4 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Frozen** (implemented): Ryan, 24 November, the Glacial Mole's: "Frozen: Debuff. When any amount of Cryo would be consumed, consume 1 Numbed instead, if any, then remove Frozen"; "It gets the cooling. It is preserved regardless of numbed existing." His words, not yet signed on the Text tab.
 - **Drill Out** (implemented): Ryan, 16 November: "It returns to the Mole when it burrows, taking the debuff with it"; 18 November, "Build the toggle". The text is a session's draft.
 - **Sonic Needle** (implemented): Ryan, 20 November: "Sonic Needle - Conducts Chain. On 3 stacks, the Echidna fires Chain 2, then consume all stacks on this foe"; his answers that day: the bolt is "targeted at nothing. So the foe that hit 3 stacks and procced it would take 2 by definition", and a stack a strike. Its branches tweak it: the Spiker's sap (1 less on the foe's attacks a stack) and Chaos's bolt leaving its foe one stack in place of none (Ryan, 21 November: "reduce stacks to 1"). The text is a session's draft.
-- **Invert** (implemented): The White Rhino's Polarity Inversion Field (Ryan, 27 November: "Let's go with Polarity Inversion Field, applies Inverted Polarity."): two stacks, so its target is held the round it is set and the next; the piece goes dark for the same span (Cooldown 1), one at a time. The keyword's name, Invert, is the session's draft beside his status's; its text the session's.
-- **Inverted Polarity** (implemented): Ryan, 27 November: "Let's go with Polarity Inversion Field, applies Inverted Polarity." A field Minerva would build ("Entanglement itself is a little too high tech for Minerva ... Anything that would cause the field to isolate the two while they're connected"). Ryan, 25 November: "Only the lure tank can target the entangled target, and the entangled target can only target the lure tank." 27 November: "the entanglement shouldn't let anything out, just like it doesn't let anything in" (sealed both ways, so a hit on every Frame lands on its Frame alone, and the squad's area, Chain's ping and a Mine's blast pass it by), "two stacks that decay at the end of the sprites turn", and "the 50% damage reduction from the entangled target". Statuses already on it keep counting down and ticking. Ryan, 30 November, of the text: "its a complete isolation": no other Sprite's Cleanse or team-wide buff reaches it ("It cannot be externally Cleansed"; "It is not affected by externally applied team-wide buffs"), its own reach itself alone ("It can cleanse itself"; "Team-wide buffs it uses only affect itself"); the field breaks when its Frame leaves the fight or their Phased parts ("If the Rhino leaves the field for any reason like wreck or swallow, or flips Phased such that it no longer matches its target's state, the tether should break"); its swallow takes the Rhino while another Frame stands; its last act halves ("Last act can halve, that makes sense"). Draft text, the session's, worded after Phased's, its last line of 30 November for the breaks.
-- **Enforcer** (implemented): The White Rhino's Drone, its passive's mark (the Askari Enforcement Drone, his name of 30 November, "shortened to 'Enforcer' for gameplay text", his of 27 November) on a Sprite (Ryan, 27 November: "split the entanglement onto a component, but put the drone onto the passive. Hitting with a weapon moves the drone"): the Sprite its lock Suppresses. One of the team's marks, as the Mole's drill is (the build's reading of 30 November, put to him): a Ward keeps it off and a Sprite's Cleanse knocks it off. Draft text, the session's.
+- **Enforced** (implemented): The White Rhino's Drone on a Sprite (Ryan, 14 December: "Round start: The drone attaches to the Sprite with the highest damage intent this round. While the drone remains attached, that Sprite gains Enforced"; "Enforced: Attacks Gain: Hit: -1 damage dealt", at 2 on his "I'm ok with Enforced going to 2, but Enforce offers a lot of team safety as well, so increasing that also increases the overall team effect"). An Ability, the Drone's aura and no debuff, on his lean ("I might consider making Enforced not even a debuff, as it's an aura being applied by the drone... It could be tagged as ability?"): no Ward turns it, no cleanse lifts it and no Paradox counts it; the Drone skips a Warded Sprite as it picks (his "Skip"). Its name is his; the Drone is the Enforcer in gameplay text (his of 27 November). Draft text, the session's.

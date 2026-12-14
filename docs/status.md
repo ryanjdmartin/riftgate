@@ -98,9 +98,11 @@ play line in the to-do's Ryan list.
   placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the quick campaign,
   and no screen buys one yet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
   standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
-  play of every one built passed on 2 December. Newest: Minerva's White Rhino (tier one) and Giant
-  Sloth (tier three), the Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and
-  the Puffin's rework with its Heatsink and Afterburner (7 December).
+  play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
+  on his direction that day after his play of 11 December: its Drone attaching as each round starts
+  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; Warden
+  back in design), the Giant Sloth (tier three), the Clydesdale's redesign (2 December), the Wild
+  Boar's kit (3 December) and the Puffin's rework with its Heatsink and Afterburner (7 December).
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the Wild Boar and the Clydesdale at their tier two's numbers. The designs still to come
@@ -186,8 +188,8 @@ play line in the to-do's Ryan list.
   with the round's change (a pulsing overlay, the change bracketed after its numbers), armour
   only above nothing and there its total with the codex's number and the fight's sources by
   mark (`EntryReadout.chain_parts`), no attack on a Sprite and no copy of its intent chip, and
-  no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone a
-  chip by its passive's name, docked (an Ability) or deployed, and a chassis's passive no chip.
+  no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone docked a
+  chip by its passive's name (an Ability), out its Sprite's Enforced, and a chassis's passive no chip.
   His answers of 9 and 10 December are built: a Sprite's plate reads one strike's blow as it leaves
   it, its hits past one a strikes mark after it, and what its blows take off a Frame's shield and
   hull stands on a plate over that Frame's gauges all the player's turn, at its line's end, line

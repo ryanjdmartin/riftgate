@@ -216,7 +216,7 @@ func damage_of(a: Dictionary, extra: int = 0) -> int:
 	var swarm := int(a.get("swarm", 0)) * kin
 	var grudged := int(a.get("per_kill", 0)) * grudge
 	var blow := base_damage_of(a) + Effects.foe_attack_bonus(self) + extra + swarm + grudged
-	return maxi(0, floori(blow * Effects.foe_attack_scale(self)))   # never below nothing (a Sapped foe's); a multiply (Inverted Polarity's half) after the adds, rounded down
+	return maxi(0, floori(blow * Effects.foe_attack_scale(self)))   # never below nothing (a Sapped or an Enforced foe's); a multiply after the adds, rounded down
 
 
 ## The number a move's blow starts from: the foe's attack, or for a move whose `power` names a
