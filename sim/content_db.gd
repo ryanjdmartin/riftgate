@@ -670,12 +670,13 @@ func make_foe(foe_id: String) -> Foe:
 
 ## Codex text for a foe: its codex entry, its numbers at its own (each in a bracket where this
 ## foe's differ from its kind's), its implemented moves and its last act (the screen lays each
-## out as the die's codex rows, EntryReadout.codex_move_lines), and its quote. Nothing from
-## `design` is ever read here.
+## out as the die's codex rows, EntryReadout.codex_move_lines), and its quote. No attack among the
+## numbers (Ryan, 9 December: "the sprite attack stat is useless and should be removed from displays
+## everywhere"): each move's blow says what it hits for. Nothing from `design` is ever read here.
 func codex_for_foe(f: Foe) -> Dictionary:
 	var d: Dictionary = foes.get(f.content_id, {})
 	var fac: Dictionary = factions.get(str(d.get("faction", "")), {})
-	var stats := "HP %d // ATK %d // %s RANK" % [f.hp_max, f.attack, "BACK" if f.prefers_back else "FRONT"]
+	var stats := "HP %d // %s RANK" % [f.hp_max, "BACK" if f.prefers_back else "FRONT"]
 	if f.armour > 0:
 		stats += " // ARM %d" % f.armour
 	if f.is_massive():
@@ -690,8 +691,8 @@ func codex_for_foe(f: Foe) -> Dictionary:
 		faction_name = str(d.get("faction", "")).capitalize()
 	if bool(d.get("wanders", false)):
 		faction_name = "Any domain"   # a wanderer walks out of any rift (31 October)
-	var items: Array = [["hp", stat_parts(int(d.get("hp", f.hp_max)), f.hp_max)], ["attack", stat_parts(int(d.get("attack", f.attack)), f.attack)]]
-	if f.armour > 0 or int(d.get("armour", 0)) > 0:
+	var items: Array = [["hp", stat_parts(int(d.get("hp", f.hp_max)), f.hp_max)]]
+	if f.armour > 0:   # only where it stands above nothing (Ryan, 9 December)
 		var arm := stat_parts(int(d.get("armour", 0)), f.armour)
 		if f.armour_step > 0:
 			arm.append({"text": "+%d A TIER" % f.armour_step, "trend": 0, "gain": false})
@@ -780,8 +781,12 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	var items: Array = [["shield max", stat_parts(int(u.base["shield"]), now["shield"])]]
 	if int(now["shield_regen"]) != 0:
 		items.append(["shield regen", stat_parts(0, now["shield_regen"], "+")])
-	items.append_array([["hull max", stat_parts(int(u.base["hull"]), now["hull"])], ["armour", stat_parts(int(u.base["armour"]), now["armour"])],
-		["heat max", stat_parts(int(u.base["heat"]), now["heat"])]])
+	items.append(["hull max", stat_parts(int(u.base["hull"]), now["hull"])])
+	if int(now["armour"]) > 0:
+		# Armour only where it stands above nothing (Ryan, 9 December: "Armour on any unit popup or codex
+		# only needs to show if it's greater than zero").
+		items.append(["armour", stat_parts(int(u.base["armour"]), now["armour"])])
+	items.append(["heat max", stat_parts(int(u.base["heat"]), now["heat"])])
 	if int(now["cooling"]) != 0:
 		items.append(["cooling", stat_parts(0, now["cooling"])])
 	items.append(["move", stat_parts(int(u.base["move"]), now["move"])])
@@ -2120,6 +2125,9 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	for rule in ["swaps", "webs", "drone_suppress"]:   # drone_suppress: the Polarity Inversion Field's (27 November), the Sprite its machine's Enforcer is on Suppressed as it resolves
 		if fd.has(rule) and (not (fd[rule] is bool) or kind != "attack"):
 			errs.append("%s: %s is true or false, on an attack" % [where, rule])
+	# A reboot as the use ends (the Heliographic Death Ray's own since 7 December), on any kind.
+	if fd.has("reboots") and not (fd["reboots"] is bool):
+		errs.append("%s: reboots is true or false" % where)
 	if fd.has("empties_hopper") and (not (fd["empties_hopper"] is bool) or kind != "attack" or int(fd.get("power", 0)) <= 0):
 		errs.append("%s: empties_hopper is true or false, on a weapon (a strike for every Ore it empties)" % where)
 	# The brace (12 October): spending the entry Armours its owner until its side's next turn begins.
@@ -2169,9 +2177,10 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# Spinner to the chamber before it, a reroll, the Spinner again, and fire). The exit: a
 	# stepping-die piece that ever chains onto itself for free gets a limiter of its own. A piece that
 	# only swaps its folded die's Carriages (the Clydesdale's Changeover, Ryan, 2 December: "Instant.
-	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, so a chain onto itself
-	# swaps back and rolls again, and the chain ends on one use of the Carriage it lands on. The exit:
-	# a swap that pays every time it chains (Workhorse I's buff a swap) reading as a free chain in play.
+	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, and its roll never
+	# lands back on it (9 December: "Clydesdale switchover shouldn't be able to roll switchover"), so
+	# only another roll brings it round to be used again, as the Spinner's. The exit: a turner that
+	# grants beside its swap, which takes a limiter like any Instant piece (the check below).
 	var turner := bool(fd.get("turns_die", false)) and int(fd.get("power", 0)) <= 0 and not fd.has("status")
 	if instant and not planned and not stepped and not turner and int(fd.get("cooldown", 0)) <= 0 \
 			and int(fd.get("heat", 0)) <= 0 and int(fd.get("volatile", 0)) <= 0 and int(fd.get("shield_cost", 0)) <= 0:

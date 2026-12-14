@@ -450,7 +450,10 @@ python3 tools/chain_probe_read.py "starter trios" build/chain_0.json build/chain
 # fight's event count the same means nothing the engine or the bot plays moved; records that part
 # at their first event mean the saved state's shape changed (a key cut, a status's tag added), so
 # read one fight whole on both trees (--fight) and strip the keys you cut or added; a log that differs names
-# the fights where the play moved, to be read and named in docs/measurements.md.
+# the fights where the play moved, to be read and named in docs/measurements.md. Trace the two
+# trees one after the other: on 7 December a --fight run on each tree, started together, stalled
+# twice in three tries (one process spinning, its memory climbing; the cause unread), where each
+# alone, or two on one tree, ran in seconds.
 for i in 0 1 2 3; do perl -e 'alarm 3000; exec @ARGV' godot --headless --path . -s tools/behaviour_trace.gd -- --out build/trace_$i --part $i/4 & done; wait
 cat build/trace_{0,1,2,3}.hash > build/trace.hash; cat build/trace_{0,1,2,3}.log > build/trace.log
 python3 tools/trace_compare.py build/trace_before build/trace           # logs, event counts, records by policy
@@ -467,10 +470,12 @@ godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/battle/
 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/quick/quick_run_screen.tscn shot.png hangar
 RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/battle/battle_screen.tscn phone.png
 # Skirmish poses: codex, mechcodex, dieview, termtip, hold (the second die's readout), mechhold, foehold,
+# mechtap, foetap (a machine's and a foe's readout, as a tap opens them),
 # confirm, lock, touch, pair, pair_spread (RIFTGATE_FOES=gel:2,goblin:3), swaphome, acquire,
 # strike, enemyturn, plaque, lure_all, rage, repick (RIFTGATE_FOES=wolf:3), columns
 # (RIFTGATE_FOES=goblin:4,mandragora:4), chips, essence (RIFTGATE_TEAM=ammit,badger), stores
-# (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger), swallowed, undo, reboot,
+# (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger; RIFTGATE_RHINO_TAP=mech or foe opens the Rhino's
+# readout or its Sprite's), swallowed, undo, reboot,
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
 # colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
 # feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal; the commander's powers: powers
@@ -562,7 +567,12 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_MINE_DEBUG       a Mine of 3 on every foe as the fight opens (skirmish)
 #   RIFTGATE_ESSENCE_DEBUG=12 that much Essence on every machine that banks it (skirmish)
 #   RIFTGATE_PEAK_DEBUG       Rift Pressure peaking every enemy turn (battle)
-#   RIFTGATE_ROUND_DEBUG      the round's view over and over while the map rests: the glide out to the whole field, ROUND N, the seam growing a round's worth, the glide home (battle)
+#   RIFTGATE_ROUND_DEBUG      the round's view over and over while the map rests: the glide out to the whole field, ROUND N with the rift's gauge a tick from where it stands, the seam growing a round's worth, the glide home (battle)
+#   RIFTGATE_OVERHEAT_DEBUG   every machine whose shield stands wears the pulsing Broken an overheat would bring, its shield shattering every 2.5 s (skirmish)
+#   RIFTGATE_ROUND_CUE_DEBUG  the round's turn on the fight's header every three seconds: the tag swelling white, its rings, the sweep along the bar's foot (skirmish)
+#   RIFTGATE_STALL_DEBUG      one foe after another losing its action to a stun every two seconds: the lurch caught short, its Suppressed chip flaring, the name rising, the refusal (skirmish)
+#   RIFTGATE_GAUGE_DEBUG      the top bar's gauges moved in turn every 2.2 s, each flashing as a change does, the gate's as a loss (battle)
+#   RIFTGATE_SUMMARY_DEBUG    a fight's summary over its outcome played again every four seconds, a formation's fall standing in where the fight paid nothing (battle)
 #   RIFTGATE_CACHE_DEBUG      a cache of every kind beside the team and by the rift (a new battle)
 #   RIFTGATE_WRECK_DEBUG      a wreck of each of the team's chassis beside it, let go every four seconds (a new battle)
 #   RIFTGATE_SHELL_DEBUG      the rift's shell cracking a stretch every 1.2 s through all seven, then bursting (battle)
@@ -580,7 +590,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_OUTLINE=<n>      the battle map's machine outline width in design pixels
 #   RIFTGATE_INK=dark|light|pulse   the map's trace lines' mode (the map tuner switches it live)
 #   RIFTGATE_INTENT_EDGE=1    a pack's intent line with its edge put back
-#   RIFTGATE_MECH3D=pixel|off the machines in the pixel look, or as 2D sprites
+#   RIFTGATE_MECH3D=off|clean the machines as 2D sprites; clean draws the models even headless
 #   RIFTGATE_MECH3D_MODEL=<id>      another exported model in every slot, to preview it
 #   RIFTGATE_MECH3D_FLAT=1, RIFTGATE_MECH3D_WIRE=1   no outline pass; wireframe
 # Measured

@@ -1865,3 +1865,134 @@ func test_execute_lets_the_machine_go_and_its_action_is_over() -> void:
 	assert_eq(s._map.shown[a.id][0], a0, "UNDO takes the execute back, the machine where it stood")
 	assert_eq(b.actions_left(a), 1, "and gives the action back")
 	s.free()
+
+
+## Every move of a gauge flashes it, the gate's loss loudest (Ryan, 9 December: "The fracture,
+## spawn, and rift meters don't draw enough attention when they change. Might need a colour
+## highlight or flash or something, especially the gate health"): a box of the rift filling, the
+## meter rising, the gate struck (its plate flooding in the loss colour and shaking, the hit falling
+## from it as a number); the first sight is no move.
+func test_every_move_of_a_gauge_flashes_it_and_the_gate_s_loss_loudest() -> void:
+	var s := _screen()
+	var b := s.battle
+	var top: TopBar = s._top
+	top._process(0.0)
+	top._process(0.0)
+	assert_true(top._flash.is_empty(), "first sight: nothing flashes")
+	b.field.rift_pressure += 1
+	top._process(0.05)
+	assert_true(top._flash.has("rift"), "a box of the rift filling flashes its gauge")
+	b.field.gate_hp -= 4
+	top._process(0.05)
+	assert_true(top._flash.has("gate"), "the gate struck flashes")
+	assert_eq(top._flash_col.get("gate", Color.BLACK), Palette.LOSS, "in the loss colour")
+	assert_true(top._shake >= 0.0, "its plate shakes")
+	assert_eq(top._hits.map(func(h: Array) -> int: return int(h[0])), [4], "and the hit falls from it as its number")
+	b.field.gate_hp += 4
+	top._process(0.05)
+	assert_false(top._flash_col.has("gate"), "mended, it flashes in its own colour")
+	for i in range(40):
+		top._process(0.1)
+	assert_true(top._flash.is_empty() and top._hits.is_empty() and top._shake < 0.0, "and all of it settles")
+	s.free()
+
+
+## The fight's outcome over a battle carries its summary above BACK TO THE FIELD (Ryan, 9 December:
+## "Fracture should be shown as a growing meter in the 'return to the field' popup after a skirmish
+## (along with salvage and anathema) as a post skirmish summary"): the meter stands where it stood,
+## then grows to what the fight pays, its numbers counting up to the salvage and the Anathema; BACK
+## then leaves the battle's meter where the summary's stands.
+func test_the_fights_outcome_shows_its_summary_the_meter_growing_to_what_it_pays() -> void:
+	var s := _screen()
+	var b := s.battle
+	var m: Unit = b.mechs()[0]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m)
+	s._refresh()
+	s._on_hex_tapped(m.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_hex_tapped(sq.pos)
+	s._on_main_button()
+	var screen: SkirmishScreen = s._skirmish
+	assert_true(screen._outcome_extra is FightSummary, "the outcome carries the fight's summary")
+	var summary: FightSummary = screen._outcome_extra
+	var bar: TopBar = summary._meter
+	assert_true(bar != null and bar.fractures_only, "with the meter's gauge alone")
+	var before := b.meter()
+	for f in screen.sk.field_foes():
+		f.hp = 0
+	screen._end_turn_now()
+	assert_true(screen._overlay.visible, "the outcome shows")
+	var worth := ContentDB.worth_of(sq.squad)
+	assert_eq(summary.earned(), {"menace": worth, "salvage": Campaign.salvage_for(b.menace_killed + worth) - Campaign.salvage_for(b.menace_killed), "meter": worth + Battle.pack_bonus()}, "it reads what the fight pays")
+	assert_eq(summary._salvage.text, Templates.say("hud.gain", {"n": 0}), "its numbers count up from nothing")
+	bar._process(0.0)
+	summary._process(0.1)
+	bar._process(0.1)
+	assert_eq(bar.shown("meter"), float(before), "the meter stands a moment where it stood")
+	for i in range(8):
+		summary._process(0.1)
+		bar._process(0.1)
+	assert_eq(bar.preview_meter, float(before + worth + Battle.pack_bonus()), "then grows toward what the fight leaves it")
+	assert_true(bar.shown("meter") > float(before), "rising")
+	assert_true(bar._flash.has("fractures"), "flashing as it grows")
+	for i in range(40):
+		summary._process(0.1)
+		bar._process(0.1)
+	assert_eq(summary._salvage.text, Templates.say("hud.gain", {"n": int(summary.earned()["salvage"])}), "the salvage counted up")
+	assert_eq(summary._anathema.text, Templates.say("hud.gain", {"n": FightSummary.pips(worth)}), "and the Anathema, in pips")
+	assert_eq(bar.shown("meter"), float(before + worth + Battle.pack_bonus()), "the meter arrived")
+	s._on_skirmish_back()
+	assert_eq(b.meter(), before + worth + Battle.pack_bonus(), "and BACK leaves the battle's meter where the summary's stood")
+	assert_eq([FightSummary.pips(300), FightSummary.pips(150), FightSummary.pips(25)], ["3", "1.5", "0.25"], "pips whole or to the hundredth")
+	s.free()
+
+
+## The round's overlay carries the rift's gauge, centred under ROUND N (Ryan, 9 December: "Rift
+## should appear as a centered meter on the map round overlay, growing as the ring grows"): the
+## turn's box filling on the seam's clock, from where the turn began to where its tick took the
+## pressure; a tick that fills the beat fills every box, the rift sending. END TURN hands it the
+## turn's tick, the beat's boxes past a peak.
+func test_the_rounds_overlay_carries_the_rifts_gauge_growing_as_the_seam_grows() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	s._round_rift = {"from": 2, "to": 3, "boxes": 6}
+	s._show_round(3.0, 1.2)
+	var plate: Control = s._round_plate
+	var rift: RoundRift = null
+	for c in plate.get_children():
+		if c is RoundRift:
+			rift = c
+	assert_true(rift != null, "the overlay carries the rift's gauge")
+	assert_eq([rift.from, rift.to, rift.boxes, rift.grow], [2.0, 3.0, 6, 1.2], "the turn's tick, on the seam's clock")
+	assert_true(absf(rift.position.x + rift.size.x * 0.5 - plate.size.x * 0.5) < 1.0, "centred on the plate")
+	assert_true(s._round_rift.is_empty(), "the tick is read once")
+	assert_eq(rift.shown(), 2.0, "it stands where the turn began")
+	rift._process(0.6)
+	assert_true(absf(rift.shown() - 2.5) < 0.01, "half way through the seam's growth, the box half full (%.3f)" % rift.shown())
+	rift._process(0.7)
+	assert_eq(rift.shown(), 3.0, "and full as the seam stops")
+	assert_false(rift.peaked(), "short of the beat, no peak")
+	s._round_rift = {"from": 5, "to": 6, "boxes": 6}
+	s._show_round(3.0, 1.2)
+	var peak: RoundRift = null
+	for c in s._round_plate.get_children():
+		if c is RoundRift:
+			peak = c
+	peak._process(2.0)
+	assert_true(peak.peaked() and peak.shown() == 6.0, "a tick that fills the beat fills every box")
+	# END TURN hands the overlay the turn's tick.
+	var before := f.rift_pressure
+	var beat := f.rift_pressure_max
+	s._on_end_turn()
+	assert_eq(s._round_rift, {"from": before, "to": before + 1, "boxes": beat}, "a turn's tick, from where the pressure stood")
+	var s2 := _screen()
+	var f2 := s2.battle.field
+	f2.rift_pressure = f2.rift_pressure_max - 1
+	var beat2 := f2.rift_pressure_max
+	s2._on_end_turn()
+	assert_true(s2.battle.last_spawned, "the tick peaked")
+	assert_eq(s2._round_rift, {"from": beat2 - 1, "to": beat2, "boxes": beat2}, "past a peak, the beat's boxes filled")
+	s.free()
+	s2.free()

@@ -70,7 +70,7 @@ static func glyph_for(fx: String) -> String:
 	return str({"hold": "lock", "retask": "retask", "call": "call", "rerolls": "reroll",
 		"shield_fill": "shield", "heat_dump": "vent", "team_cleanse": "cleanse", "barrier_ward": "barrier",
 		"primers": "primed", "expose": "exposed", "lure": "lure", "team_regen": "regenerating",
-		"team_cooling": "vent", "phase": "phased", "pin_sear": "pin_brittle", "rank_flip": "ranks"}.get(fx, "star"))
+		"team_cooling": "vent", "phase": "phased", "pin_sear": "pin_brittle", "rank_flip": "ranks"}.get(fx, ""))   # a planned power's ("" draws none)
 
 
 ## The slot drawn from a fight's power record (Skirmish.powers) as the fight stands.

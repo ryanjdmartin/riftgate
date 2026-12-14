@@ -29,6 +29,11 @@ signal back_requested
 signal quit_requested   # the menu's QUIT: the host leaves for the harness
 
 var back_label := "BACK"   # the outcome's button: the battle screen says where back leads
+## What the host lays under the outcome's words, above its button: a maker of the control, called
+## each time the screen is built, so a rebuild keeps it (the battle's fight summary, FightSummary).
+## A control it makes with a play() is played as the outcome shows.
+var outcome_extra := Callable()
+var _outcome_extra: Control = null
 var music_set := "skirmish"   # what this fight plays: the battle's pair on its battle half, or a family's boss theme the battle screen already started at contact
 var autosave: Callable = Callable()   # the battle screen's save, called after every change to the fight, so a phone put down mid-fight resumes here
 
@@ -45,7 +50,6 @@ const RANK_TOP := 4.0     # the back rank's stacks under the ground's top
 const RANK_GAP := 8.0     # the back rank's plates over the front rank's chips
 var slot_size := Vector2(SLOT_W, 250.0)   # a slot's view, its stack whole, so a die drops anywhere on it (_lay_rows)
 var foe_rows := 2         # the rows of chips each foe's stack keeps room for (UnitView.stack_rows)
-var foe_plate := 1.2      # its intent's plate's scale (UnitView.intent_scale)
 var _laid_scale := 1.0    # the device pixels a design pixel the rows were laid for (_device_scale)
 ## The powers' row's top (the commander's powers on the row the log strip stood on, Ryan, 3
 ## December).
@@ -54,21 +58,28 @@ var ROW_Y := 532.0
 ## and its foot under the dice (_lay_rows).
 var GLASS_TOP := 524.0
 var GLASS_END := 762.0
-## The side of the eye's square button, and the height of the powers' row: the powers' slots and
-## Reroll on it as tall (Ryan, 4 December: "They and the log/view/target buttons should be the same
-## height ... I'd like to keep them square if possible").
-const EYE := 60.0
+## The powers' row's height: the powers' slots and Reroll on it as tall (Ryan, 4 December: "They and
+## the log/view/target buttons should be the same height ... I'd like to keep them square if
+## possible"), as the bottom row's buttons are.
+const POWERS_H := 60.0
 ## Each end of the powers' row, where the slots stand, Reroll taking the row between (Ryan, 4
 ## December: "I think reroll should go between the two powers, first of all, so it's fairly centered
 ## for both right and left thumbs"): the row in thirds, a power's name taking its own steps
 ## (PowerSlotView.name_fit).
 const POWER_W := 219.0
 const POWER_GAP := 20.0   # from a slot to Reroll, and between two slots sharing an end
-const EYE_OVER_MECHS := 10.0   # from the floating intent eye down to the tallest machine's gauges
-## The band at the top of the machines' row that no machine's gauges reach: the Nemesis's stop 12 px
-## under the row's top and the Ammit's 14 since it was brought down (Ryan, 6 December), so the eye may
-## float this far into the row.
+## The band at the top of the machines' row that no machine's gauges reach: the Nemesis's, the tallest,
+## stop 12 px under the row's top on one side of the middle and the Ammit's 12 to 13 since it was
+## brought down (Ryan, 6 December), so the Frames' numbers may stand this far into the row
+## (NUMBERS_ROOM). Every runnable chassis is held under it, drawn on the floor with its own kit either
+## side of the middle (Ryan, 11 December: "make sure you're using the tallest possible frame when
+## sizing").
 const MECH_TOP_CLEAR := 10.0
+## The room the Frames' result numbers take over the machines' row: two rows of plates (Ryan, 10
+## December: "the worst case scenario is 8 numbers of 2 digits. I think it's reasonable to do two rows
+## of 4, if we have the height") over the tallest gauges, the bottom row's lift under them
+## (ArrowLayer.plate_y). A Frame's numbers stand over its own gauges, so a shorter one's stand lower.
+const NUMBERS_ROOM := ArrowLayer.LABEL_LIFT + 2.0 * ArrowLayer.LABEL_H + ArrowLayer.PLATE_GAP - MECH_TOP_CLEAR
 ## From the powers' row to the die faces under it, the same on any glass (Ryan, 4 December: "I would
 ## maybe use some of the space to create a bit of a gap between the new buttons and the die faces";
 ## 6 December, "We could also remove space between the dice and the commander buttons"), the
@@ -80,19 +91,18 @@ const POWERS_DICE_GAP := 24.0
 ## space between the bar and the frames is able to shrink if it has to"; the pads: "a tiny bit more
 ## padding to the top and bottom of the black bar ... Not at the expense of the below items"):
 ## the field from the front rank's foot to the glass, the glass's pad over the powers' row and under
-## the dice, and the floor from the glass to the machines' row, which keeps the floating eye's room
-## (EYE_UNDER_CONSOLE, the eye, EYE_OVER_MECHS, less MECH_TOP_CLEAR). The pads give way first, then the
-## floor, then the field (Claude's lean). A taller glass adds its share to the field and the floor
-## (ROOM_OVER_CONSOLE).
+## the dice, and the floor from the glass to the machines' row, which keeps the room of the Frames'
+## numbers (NUMBERS_ROOM) a plate's gap under the glass (NUMBERS_UNDER_CONSOLE). The pads give way
+## first, then the floor, then the field (Claude's lean). A taller glass adds its share to the field
+## and the floor (ROOM_OVER_CONSOLE).
 const FIELD_OVER_CONSOLE := [20.0, 12.0]
 const CONSOLE_PAD_TOP := [16.0, 8.0]
 const CONSOLE_PAD_FOOT := [18.0, 12.0]
-const EYE_UNDER_CONSOLE := 6.0
-const MECH_UNDER_CONSOLE := [84.0, EYE_UNDER_CONSOLE + EYE + EYE_OVER_MECHS - MECH_TOP_CLEAR]
-## With the controls at the bottom, the eye floats in the gap over the machines' row, this far under
-## the foes' intent plates (Ryan, 6 December: "The eye button and the intent chips will clash, eye needs
-## to move down").
-const EYE_UNDER_PLATES := 12.0
+const NUMBERS_UNDER_CONSOLE := ArrowLayer.PLATE_GAP
+const MECH_UNDER_CONSOLE := [84.0, NUMBERS_UNDER_CONSOLE + NUMBERS_ROOM]
+## With the controls at the bottom, the Frames' numbers stand in the gap over the machines' row, their
+## top row this far under the foes' intent plates, so the two kinds of plate read apart.
+const NUMBERS_UNDER_PLATES := 10.0
 var DIE_Y := 630.0
 const DIE_SIZE := 120.0
 const UNDO_AFTER := 0.8   # the undo opens this long after a spend's blow has landed: its views have settled
@@ -133,13 +143,17 @@ const ALOFT_LIFT := 34.0    # and how much higher a foe that has climbed out of 
 static var ALOFT_DEBUG := OS.get_environment("RIFTGATE_ALOFT_DEBUG") == "1"
 const FIELD_TURN := 15.0    # degrees a machine turns toward the middle, those left of it to the right and those right of it to the left
 var _cam := {}              # _field_camera
-const BOTTOM_BTN := Vector2(210, 60)
+const BOTTOM_BTN := Vector2(210, 60)   # END TURN, and the bottom row's height
+const BOTTOM_GAP := 12.0   # between the bottom row's buttons: END TURN, REBOOT, UNDO and the intent eye (Ryan, 12 December: "I think you can afford to go to 12px instead of 14 on the bottom")
+const UNDO_W := 136.0      # UNDO, narrowed for the intent eye past it (11 December)
+const EYE_W := 66.0        # the intent eye, given what the row's gaps gave up ("Give the extra 6px to the eye")
 const MECH_POWERS_GAP := 20.0  # with the controls at the bottom, from the machines' row to the powers' row
 const MECH_POWERS_GAP_MIN := 10.0   # what it keeps on a glass short of room
 const PITCH := 172.0
 const ENEMY_BEAT := 0.45   # seconds between the enemy's blows at ENEMY PACE 1; the setting divides it
 const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands
 const PLAQUE_HOLD := 1.0   # seconds the replay holds on a named move's plaque (decided 9 October; a placeholder, judged running); the pace setting does not shorten a read
+const SKIP_HOLD := 1.0     # seconds the replay holds on a foe whose action a stun took (_land_skip), a read as the plaque's is
 const PLAQUE_Y := -10.0    # the plaque's top, from 14 under the foes' ground's top: over the foes, where the other world is
 ## RIFTGATE_PLAQUE_DEBUG=1: the plaque fires one of the field's move names after another.
 static var PLAQUE_DEBUG := OS.get_environment("RIFTGATE_PLAQUE_DEBUG") == "1"
@@ -168,9 +182,27 @@ static var PREY_DEBUG := OS.get_environment("RIFTGATE_PREY_DEBUG") == "1"
 ## RIFTGATE_PREVIEW_DEBUG=1: every foe showing a blow wears the pulsing preview chip of a rally on
 ## its way (+1 where none is coming, its number unchanged), to judge the pulse running.
 static var PREVIEW_DEBUG := OS.get_environment("RIFTGATE_PREVIEW_DEBUG") == "1"
-## RIFTGATE_ABILITY_DEBUG=1: every foe and machine wears an ability's chip (its glyph on a solid
-## tile, 8 November), to judge the look on the phone beside the buffs and debuffs.
+## RIFTGATE_ABILITY_DEBUG=1: every foe and machine wears an ability's chip (its glyph in an edged
+## hexagon), to judge the look on the phone beside the buffs and debuffs.
 static var ABILITY_DEBUG := OS.get_environment("RIFTGATE_ABILITY_DEBUG") == "1"
+## RIFTGATE_OVERHEAT_DEBUG=1: every machine whose shield stands wears the pulsing Broken an overheat
+## on its way would bring, all fight, and each one's shield shatters every OVERHEAT_DEBUG_EVERY
+## seconds as an overheat's does on the spend, to judge both running. Nothing in the fight changes.
+static var OVERHEAT_DEBUG := OS.get_environment("RIFTGATE_OVERHEAT_DEBUG") == "1"
+const OVERHEAT_DEBUG_EVERY := 2.5
+var _overheat_debug_at := 0.0
+## RIFTGATE_ROUND_CUE_DEBUG=1: the top bar plays the round's turn (RoundCue) every ROUND_CUE_DEBUG_EVERY
+## seconds, to judge it running. Nothing in the fight changes.
+static var ROUND_CUE_DEBUG := OS.get_environment("RIFTGATE_ROUND_CUE_DEBUG") == "1"
+const ROUND_CUE_DEBUG_EVERY := 3.0
+var _round_debug_at := 0.0
+## RIFTGATE_STALL_DEBUG=1: every STALL_DEBUG_EVERY seconds the next foe plays a lost action (_land_skip),
+## its Suppressed chip worn for the moment where it has none, to judge it running. Nothing in the
+## fight changes.
+static var STALL_DEBUG := OS.get_environment("RIFTGATE_STALL_DEBUG") == "1"
+const STALL_DEBUG_EVERY := 2.0
+var _stall_debug_at := 0.0
+var _stall_debug_n := 0
 ## RIFTGATE_MINE_DEBUG=1: every foe opens the fight carrying a Mine of 3 with Ablate 1 and Shock (the
 ## Lammergeier's, 9 November), so any kill shows its blast land round the slot and the chips, to
 ## judge them running.
@@ -199,6 +231,8 @@ var locked: Array[bool] = []
 var show_all_arrows: bool = false
 
 var _header: HudButton
+var _round_cue: RoundCue = null   # the round's turn on the top bar
+var _shown_round := 0             # the round the header shows: a change plays the cue
 var _clock_label: Label
 var _eye: HudButton
 var _log_btn: HudButton              # LOG, left of MENU: the fight's whole log full screen (Ryan, 3 December: "log can move to a button popup")
@@ -263,6 +297,7 @@ var _details_label: Label
 var _details_entry: EntryReadout     # the die's hold: the entry showing, its effects listed (Ryan, 25 October)
 var _codex: CodexBox                 # the spec plate, shared with the battle screen
 var _mech_3d: Array[MechView3D] = [] # parallel to _mech_views; null where the mech is a sprite
+var _laid := false   # _refresh has laid the screen _build made: a machine framed after that re-lays what stands on it
 var _bg: HudBackdrop = null
 var _plaque: Plaque = null           # the other world's window: a foe's named move, announced
 var _plaque_debug_at := 0.0
@@ -320,6 +355,17 @@ func _process(delta: float) -> void:
 	if NEEDLE_DEBUG and not _replay_shade.visible and _fight_t - _needle_debug_at > NEEDLE_DEBUG_EVERY:
 		_needle_debug_at = _fight_t
 		_needle_debug()
+	if ROUND_CUE_DEBUG and _round_cue != null and _fight_t - _round_debug_at > ROUND_CUE_DEBUG_EVERY:
+		_round_debug_at = _fight_t
+		_round_cue.fire()
+	if STALL_DEBUG and not _replay_shade.visible and _fight_t - _stall_debug_at > STALL_DEBUG_EVERY:
+		_stall_debug_at = _fight_t
+		_stall_debug()
+	if OVERHEAT_DEBUG and not _replay_shade.visible and _fight_t - _overheat_debug_at > OVERHEAT_DEBUG_EVERY:
+		_overheat_debug_at = _fight_t
+		for k in range(mini(sk.mechs.size(), _mech_views.size())):
+			if sk.mechs[k].alive() and sk.mechs[k].unit.shield > 0:
+				_overheat_shatter_at(0.0, k, false)
 	if _undo_waiting and Time.get_ticks_msec() >= _undo_from:
 		_undo_waiting = false
 		_refresh_undo()   # the spend's blow has played: the undo opens
@@ -406,6 +452,8 @@ const POP_ALPHA := 0.85   # a unit's readout lets the arrows under it show throu
 const POP_GAP := 4.0      # a machine's readout over its gauges
 var _drag_over = null                 # what the dragged die is over and may be spent on: a Foe, a MechState or an empty slot
 var _round: Dictionary = {}           # the rest of the round as it stands (Skirmish.preview_round): every machine's gauges and warnings, every foe's HP after it
+var _round_base: Dictionary = {}      # the same with no die in hand: what each plate shows, and what a die in hand's changes are read against (_update_round)
+var _round_base_stamp := ""           # the fight as that baseline read it (_fight_stamp)
 var _turns: Array[Foe] = []           # the foes a Lure in hand would turn, their arrows drawn dashed to the die's machine
 
 
@@ -517,6 +565,7 @@ static func _default_skirmish() -> Skirmish:
 # ---------------------------------------------------------------- build
 
 func _build() -> void:
+	_laid = false
 	for c in get_children():
 		if c != _menu:   # the menu outlives a rebuild it asked for (a colour change)
 			c.queue_free()
@@ -560,6 +609,7 @@ func _build() -> void:
 	var tag_w := Hud.mono().get_string_size(Templates.say("hud.round", {"n": 88}), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 32.0
 	_header = _tag("", 13, true)
 	_place(_header, Vector2(12, 14), Vector2(tag_w, 28))
+	_shown_round = 0   # laid out afresh: the round shows without its cue
 	_clock_label = Hud.label(_clock_text(), 12, Color(Palette.HUD, 0.7), Hud.mono())
 	var clock_x := 12.0 + tag_w + 14.0
 	_place(_clock_label, Vector2(clock_x, 20), Vector2(48, 20))
@@ -578,14 +628,20 @@ func _build() -> void:
 	# The music ticker fills the rest of the bar up to LOG (Ryan, 25 September).
 	var ticker_x := clock_x + 48.0 + 14.0
 	_place(MusicTicker.new(), Vector2(ticker_x, 20), Vector2(log_x - 12.0 - ticker_x, 20))
+	# The round's turn plays over the bar (Ryan, 9 December: "maybe something in the top bar?").
+	_round_cue = RoundCue.new()
+	_round_cue.tag = _header
+	_round_cue.foot = 54.0
+	_place(_round_cue, Vector2.ZERO, Vector2(W, 60))
 
 	# The far side of an Enforcer's ring round its Sprite (EnforcerLayer), under the foes' views.
 	_drone_back = Control.new()
 	_drone_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drone_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_drone_back)
-	# Formation: six slot views, three massive views (hidden until needed). Ranks need no
-	# label; the back rank is the one behind.
+	# Formation: a slot view a rank a column with a twin slot's right half beside it, and a
+	# massive view a column (the twins and the massive hidden until needed). Ranks need no label;
+	# the back rank is the one behind.
 	for col in range(sk.columns):
 		for rank in range(2):
 			var v := UnitView.new()
@@ -723,8 +779,7 @@ func _build() -> void:
 	_reboot_btn.center_text = true
 	_reboot_btn.state_marked = true
 	_reboot_btn.socket = true
-	var left := 16.0 + BOTTOM_BTN.x + REBOOT_GAP
-	_place(_reboot_btn, Vector2(left, BOTTOM_Y), Vector2(W - left * 2.0, BOTTOM_BTN.y))
+	_place(_reboot_btn, reboot_rect().position, reboot_rect().size)
 
 	# Mechs: each on its hex of the floor, drawn by the floor's camera, gauges above, chips under.
 	for i in range(n):
@@ -773,10 +828,14 @@ func _build() -> void:
 			view.sway_phase = i * 2.1
 			# Hug the model by its framed bounds, never the render read back. The view frames
 			# its camera on ready, so the bounds are taken then: connected before add_child,
-			# because when the screen is already in the tree ready fires inside it.
+			# because when the screen is already in the tree ready fires inside it. A screen set
+			# up out of the tree has laid its numbers before then, so they are laid again over
+			# the model.
 			view.ready.connect(func() -> void:
 				v.used_override = view.model_rect()
-				v.queue_redraw())
+				v.queue_redraw()
+				if _laid:
+					_refresh_arrows())
 			add_child(view)
 			_mech_3d[i] = view
 			v.sprite = view.texture
@@ -808,11 +867,12 @@ func _build() -> void:
 		_enforcers.queue_free()
 		_enforcers = null
 
-	# Bottom row: End turn bottom-left, Undo bottom-right, as the map's two are. There is no
-	# withdrawal (the long wall brief 3.5 and 7.5): a fight ends in the pack's fall or the
-	# machines' wreck, so no button pulls out of one, and Undo has its corner (Ryan, 9 November:
-	# "with withdraw gone from skirmish, there's a lot of free real estate down there. Undo at least
-	# should move there"), far from Reroll, whose draw it can never take back.
+	# Bottom row: End turn bottom-left, Undo bottom-right, as the map's two are, the intent eye past
+	# it at the row's end (eye_rect). There is no withdrawal (the long wall brief 3.5 and 7.5): a
+	# fight ends in the pack's fall or the machines' wreck, so no button pulls out of one, and Undo
+	# has its corner (Ryan, 9 November: "with withdraw gone from skirmish, there's a lot of free real
+	# estate down there. Undo at least should move there"), far from Reroll, whose draw it can never
+	# take back.
 	_end_btn = HudButton.new("END TURN", _on_end_turn)
 	_end_btn.sound = ""   # the lever is the sound
 	_end_btn.filled = true
@@ -825,7 +885,16 @@ func _build() -> void:
 	_undo_btn.font_size = 20
 	_undo_btn.badge_size = 20
 	_undo_btn.tooltip_text = "Take back the last spend, back to the last roll."
-	_place(_undo_btn, Vector2(W - 16.0 - BOTTOM_BTN.x, BOTTOM_Y), BOTTOM_BTN)
+	_place(_undo_btn, undo_rect().position, undo_rect().size)
+	# The intent eye (Ryan, 23 September: off the ground band): every foe's line drawn or not, the
+	# numbers standing on the machines either way.
+	_eye = HudButton.new("")
+	_eye.glyph = "eye"
+	_eye.toggle_mode = true
+	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
+	_eye.tooltip_text = "Show every intent arrow"
+	_eye.toggled.connect(_toggle_all_arrows)
+	_place(_eye, eye_rect().position, eye_rect().size)
 
 	# While the enemy's turn replays, nothing on the screen takes a tap.
 	_replay_shade = Control.new()
@@ -858,18 +927,6 @@ func _build() -> void:
 	_chips.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_chips.source = func() -> Array: return _view_foe.keys()
 	add_child(_chips)
-	# The intent eye (Ryan, 23 September: off the ground band), toggled often, so it stays within a
-	# thumb's reach of the foes it concerns, floating between the fields (eye_rect): over the intent
-	# lines that cross there and the foes' chips, and so over the aim the chips draw over, under the
-	# panels.
-	_eye = HudButton.new("")
-	_eye.glyph = "eye"
-	_eye.slant_px = 0.0
-	_eye.toggle_mode = true
-	_eye.set_pressed_no_signal(show_all_arrows)   # a screen laid again (the controls moved) keeps it as it was
-	_eye.tooltip_text = "Show every intent arrow"
-	_eye.toggled.connect(_toggle_all_arrows)
-	_place(_eye, eye_rect().position, eye_rect().size)
 
 	_details = HudPanel.new(14.0)
 	_details.fill_alpha = 1.0   # the powers' slots sit behind it; a readout of text reads over nothing
@@ -912,12 +969,12 @@ func _build() -> void:
 ## doesn't need to be there"). A glass short of room takes it first from the gaps that give way (a
 ## row's fourth entry, its floor, and its fifth, the order it gives in: the console's pads, its floor
 ## and its field, FIELD_OVER_CONSOLE and the rest, and in Bottom the gaps round the powers' row;
-## Claude's lean, as the log strip once gave way first), then from what a foe keeps: two rows of chips where the glass has room for them, one where it does not, and on the
-## shortest glass its plate at its own size, the roomiest of FOE_FORMS that fits. Where
-## none fits (a dense 16:9 glass, its foes drawn at three device pixels a sprite pixel), the drawing
-## steps down a device pixel a sprite pixel and the forms are tried again, so the rows always fit the
-## glass. `d` lays them for that density in place of the glass's (a test's).
-const FOE_FORMS := [[2, 1.2], [1, 1.2], [1, 1.0]]   # [rows of chips kept, the plate's scale], roomiest first
+## Claude's lean, as the log strip once gave way first), then from what a foe keeps: two rows of
+## chips where the glass has room for them, one where it does not (FOE_ROWS). Where neither fits (a
+## dense 16:9 glass, its foes drawn at three device pixels a sprite pixel), the drawing steps down a
+## device pixel a sprite pixel and the rows are tried again, so the rows always fit the glass. `d`
+## lays them for that density in place of the glass's (a test's).
+const FOE_ROWS := [2, 1]   # the rows of chips a foe keeps room for, roomiest first
 
 func _lay_rows(d: float = 0.0) -> void:
 	FOES_TOP = 58.0 * H / BASE_H
@@ -936,10 +993,9 @@ func _lay_rows(d: float = 0.0) -> void:
 	while true:
 		var draw_h := UnitView.snap_scale(FOE_FRAME, Vector2(SLOT_W, room), _laid_scale) * FOE_FRAME.y
 		var fits := false
-		for form in FOE_FORMS:
-			foe_rows = int(form[0])
-			foe_plate = float(form[1])
-			slot_size = Vector2(SLOT_W, UnitView.stack_above(foe_rows, draw_h) + UnitView.stack_below(foe_plate))
+		for rows in FOE_ROWS:
+			foe_rows = int(rows)
+			slot_size = Vector2(SLOT_W, UnitView.stack_above(foe_rows, draw_h) + UnitView.stack_below())
 			spare = H - (FOES_TOP + RANK_TOP + slot_size.y * 2.0 + RANK_GAP) - fixed
 			fits = spare >= -give
 			if fits:
@@ -977,13 +1033,13 @@ func _lay_rows(d: float = 0.0) -> void:
 ## room for three rows of chips under them (CHIP_ROOM) and the bottom row; with the controls at the bottom
 ## (Ryan, 29 October: "Skirmish Controls", "bottom" or "middle", Settings;
 ## RIFTGATE_SKIRMISH_CONTROLS=bottom|middle forces it) the machines right under the foes in one
-## scene, the floating intent eye in the gap over them (EYE_UNDER_PLATES), then the powers' row and the
-## dice, the dice's foot 16 over the bottom row at the least.
+## scene, their numbers in the gap over them (NUMBERS_UNDER_PLATES, NUMBERS_ROOM), then the powers' row
+## and the dice, the dice's foot 16 over the bottom row at the least.
 func _below() -> Array:
 	var mechs := MECH_SIZE.y + CHIP_ROOM
 	if controls() == "bottom":
-		return [["MECH_Y", mechs, EYE_UNDER_PLATES + EYE + EYE_OVER_MECHS - MECH_TOP_CLEAR], ["ROW_Y", EYE, MECH_POWERS_GAP, MECH_POWERS_GAP_MIN, 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0, 6.0, 1]]
-	return [["GLASS_TOP", 0.0, FIELD_OVER_CONSOLE[0], FIELD_OVER_CONSOLE[1], 3], ["ROW_Y", EYE, CONSOLE_PAD_TOP[0], CONSOLE_PAD_TOP[1], 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP],
+		return [["MECH_Y", mechs, NUMBERS_UNDER_PLATES + NUMBERS_ROOM], ["ROW_Y", POWERS_H, MECH_POWERS_GAP, MECH_POWERS_GAP_MIN, 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP], ["BOTTOM_Y", BOTTOM_BTN.y, 16.0, 6.0, 1]]
+	return [["GLASS_TOP", 0.0, FIELD_OVER_CONSOLE[0], FIELD_OVER_CONSOLE[1], 3], ["ROW_Y", POWERS_H, CONSOLE_PAD_TOP[0], CONSOLE_PAD_TOP[1], 0], ["DIE_Y", DIE_SIZE, POWERS_DICE_GAP],
 		["GLASS_END", 0.0, CONSOLE_PAD_FOOT[0], CONSOLE_PAD_FOOT[1], 1], ["MECH_Y", mechs, MECH_UNDER_CONSOLE[0], MECH_UNDER_CONSOLE[1], 2], ["BOTTOM_Y", BOTTOM_BTN.y, 6.0]]
 
 
@@ -996,18 +1052,70 @@ func _device_scale() -> float:
 
 
 ## A foe's view stacked (UnitView.stacked; Ryan, 2 December): its chips over its full-width gauge,
-## its plate under its feet, at the rows and the plate the glass gives it (_lay_rows).
+## its plate under its feet, keeping the rows of chips the glass gives it room for (_lay_rows).
 func _stack(v: UnitView) -> void:
 	v.stacked = true
 	v.bars_above = true
 	v.stack_rows = foe_rows
-	v.intent_scale = foe_plate
+
+
+## The least share of its padding a plate narrows to where it would touch its neighbour's (Claude's
+## lean, from 11 December's renders: past it the marks crowd their dividers), and the step it narrows by.
+const PLATE_PAD_MIN := 0.4
+const PLATE_PAD_STEP := 0.01
+
+
+## The Sprites' plates, a rank's row at a time (a massive foe's stands in the front rank's): every plate
+## that would come within a chip's gap of a neighbour's narrows its padding a step, all of them alike,
+## while it does and has padding to give (PLATE_PAD_MIN), and a plate clear of its neighbours keeps all
+## of its own (Ryan, 12 December: "Go with normal size and squeeze padding evenly as needed"). Fitted
+## where each view rests, at every refresh, so a plate the die in hand changes, or a neighbour that
+## falls, fits anew.
+func _fit_plates() -> void:
+	for rank in range(2):
+		var row: Array = []   # [view, its left on the screen, its marks' width, its padding's width at all of it, its drawing's centre, its screen span]
+		for col in range(sk.columns):
+			var views: Array = [_slot_views[rank][col], _twin_views[rank][col]]
+			if rank == 0:
+				views.append(_massive_views[col])
+			for v: UnitView in views:
+				v.intent_pad = 1.0
+				if not v.visible or v.dead:
+					continue
+				var widths := v.plate_widths()
+				if widths != Vector2.ZERO:
+					var at: float = _home.get(v, v.position).x
+					row.append([v, at, widths.x, widths.y, v.drawing_rect().get_center().x, v.screen_span(at)])
+		row.sort_custom(func(a: Array, b: Array) -> bool: return _plate_left(a) < _plate_left(b))
+		var narrowing := true
+		while narrowing:
+			narrowing = false
+			var touching := {}
+			for k in range(row.size() - 1):
+				if _plate_left(row[k]) + _plate_w(row[k]) + UnitView.CHIP_GAP > _plate_left(row[k + 1]):
+					touching[row[k][0]] = true
+					touching[row[k + 1][0]] = true
+			for v: UnitView in touching:
+				if v.intent_pad > PLATE_PAD_MIN:
+					v.intent_pad = maxf(PLATE_PAD_MIN, v.intent_pad - PLATE_PAD_STEP)
+					narrowing = true
+		for p: Array in row:
+			(p[0] as UnitView).queue_redraw()
+
+
+## A plate in _fit_plates' row: its width at its view's padding, and its left edge on the screen.
+static func _plate_w(p: Array) -> float:
+	return float(p[2]) + float(p[3]) * (p[0] as UnitView).intent_pad
+
+
+static func _plate_left(p: Array) -> float:
+	return float(p[1]) + UnitView.plate_left(float(p[4]), p[5], _plate_w(p))
 
 
 ## Reroll on the powers' row: in its middle, between its two ends, POWER_GAP from each.
 func reroll_rect() -> Rect2:
 	var left := 12.0 + POWER_W + POWER_GAP
-	return Rect2(left, ROW_Y, W - left * 2.0, EYE)
+	return Rect2(left, ROW_Y, W - left * 2.0, POWERS_H)
 
 
 ## Where power slot `k` stands: the fight's powers fill the row's two ends either side of Reroll,
@@ -1022,18 +1130,26 @@ func power_slot_rect(k: int) -> Rect2:
 	var to := (r.position.x - POWER_GAP) if left else W - 12.0
 	var count := maxi(1, on_left if left else n - on_left)
 	var w := (to - from - POWER_GAP * (count - 1)) / count
-	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, EYE))
+	return Rect2(Vector2(from + (k if left else k - on_left) * (w + POWER_GAP), ROW_Y), Vector2(w, POWERS_H))
 
 
-## Where the intent eye floats: at the right between the fields, just over the tallest machine's gauges at the row's end
-## wherever the controls sit, so it keeps clear of the chips under the machines, and with the
-## controls at the bottom of two rows of the foes' chips under their front rank (Ryan, 4 December:
-## "we want the hover version for sure, not the inline eye", then "the only question is if the bottom
-## eye hover is going to get in the way of the chips - I think we can be safe either way by floating
-## it in the same-ish spot regardless of the rest of the controls. So in between the fields, I
-## guess").
+## REBOOT between END TURN and UNDO, the row's gap either side.
+func reboot_rect() -> Rect2:
+	var left := 16.0 + BOTTOM_BTN.x + BOTTOM_GAP
+	return Rect2(left, BOTTOM_Y, undo_rect().position.x - BOTTOM_GAP - left, BOTTOM_BTN.y)
+
+
+## UNDO the row's gap short of the intent eye (eye_rect).
+func undo_rect() -> Rect2:
+	return Rect2(eye_rect().position.x - BOTTOM_GAP - UNDO_W, BOTTOM_Y, UNDO_W, BOTTOM_BTN.y)
+
+
+## The intent eye ends the bottom row at its margin, as tall as the row and EYE_W wide, wherever the
+## controls sit (Ryan, 11 December: "Ok, I cave, we'll put it in the bottom row like you said"),
+## slanted as the row's buttons are ("Slant the eye too. Same shape as the others"): the Frames'
+## numbers, shown all turn since 10 December, took the gap it floated in between the fields.
 func eye_rect() -> Rect2:
-	return Rect2(W - 12.0 - EYE, MECH_Y + MECH_TOP_CLEAR - EYE_OVER_MECHS - EYE, EYE, EYE)
+	return Rect2(W - 16.0 - EYE_W, BOTTOM_Y, EYE_W, BOTTOM_BTN.y)
 
 
 ## The console's one pane of dark glass with the controls in the middle: from its pad over the powers'
@@ -1065,7 +1181,7 @@ func _foes_ground() -> Rect2:
 ## row of hex centres runs through the machines' feet: the half-offset row (centres at x = n +
 ## 1/2) for an even number of spots, the other for an odd one.
 func _field_camera() -> Dictionary:
-	var horizon := BACK_Y + slot_size.y - UnitView.stack_below(foe_plate) - HORIZON_OVER_FEET
+	var horizon := BACK_Y + slot_size.y - UnitView.stack_below() - HORIZON_OVER_FEET
 	var row := MECH_Y + MECH_FOOT
 	var d := row - horizon
 	var focal := d / tan(deg_to_rad(FIELD_THETA))
@@ -1111,7 +1227,7 @@ func _slot_x(i: int) -> float:
 ## room under it, its shadow flattened as the floor is there.
 func _stand(v: UnitView, top: float, tall: float) -> void:
 	v.ground_shadow = true
-	v.feet_y = tall - UnitView.stack_below(foe_plate)
+	v.feet_y = tall - UnitView.stack_below()
 	v.shadow_ratio = clampf((top + v.feet_y - _cam.horizon) / _cam.focal, 0.14, 0.6)
 
 
@@ -1130,7 +1246,7 @@ func _half_wrap() -> float:
 ## The field (the const block above): the other world's backdrop over the whole of it, our floor
 ## laid over that below its seam (under the console's glass in the middle, at the machines'
 ## backs at the bottom), the rules at its edges and the squad's hexes marked, an empty spot's
-## dashed. A floating eye has a pane of the glass of its own, so it reads over the floor.
+## dashed.
 func _lay_ground(bg: HudBackdrop) -> void:
 	var bottom := controls() == "bottom"
 	var foes := _foes_ground()
@@ -1150,7 +1266,6 @@ func _lay_ground(bg: HudBackdrop) -> void:
 		# (Ryan, 4 December: "keep the mask in the gap between", then "that faint divider line between
 		# dice and buttons can go").
 		bg.glass.append(_console_glass())
-	bg.glass.append(eye_rect())   # the eye floats on a pane of its own
 	var r := 1.0 / sqrt(3.0)
 	var corners := [Vector2(0.0, r), Vector2(0.5, r * 0.5), Vector2(0.5, -r * 0.5), Vector2(0.0, -r), Vector2(-0.5, -r * 0.5), Vector2(-0.5, r * 0.5)]
 	bg.marks = []
@@ -1301,6 +1416,11 @@ func _build_outcome() -> void:
 	_overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_overlay_text.custom_minimum_size = Vector2(420, 0)
 	ov.add_child(_overlay_text)
+	_outcome_extra = null
+	if outcome_extra.is_valid():
+		_outcome_extra = outcome_extra.call()
+		if _outcome_extra != null:
+			ov.add_child(_outcome_extra)
 	var back := HudButton.new(back_label, func() -> void: back_requested.emit())
 	back.sound = "ui_back"
 	back.custom_minimum_size = Vector2(0, 54)
@@ -1372,6 +1492,10 @@ func _refresh(save: bool = true) -> void:
 	_update_round()
 	_header.text = Templates.say("hud.round", {"n": sk.round})
 	_header.queue_redraw()
+	if sk.round != _shown_round:
+		if _shown_round > 0 and _round_cue != null:
+			_round_cue.fire()   # the number turns: the bar says so (the fight's first round and a resume show without it)
+		_shown_round = sk.round
 	_view_foe.clear()
 
 	var targets: Array[Foe] = []
@@ -1498,6 +1622,7 @@ func _refresh(save: bool = true) -> void:
 			marks.append(Rect2(_home.get(lv, lv.position) + a.position, a.size).merge(Rect2(_home.get(rv, rv.position) + b.position, b.size)).grow(6.0))
 	if _pair_marks != null:
 		_pair_marks.set_rects(marks)
+	_fit_plates()
 
 	var power_aims := _power_targets()   # the machines a power in hand may land on
 	for i in range(sk.mechs.size()):
@@ -1576,14 +1701,14 @@ func _refresh(save: bool = true) -> void:
 		if _drag_from == i and _drag_over is Skirmish.MechState and sf != null and sf.kind == Face.Kind.SHIELD:
 			d.set_face(sf, str(sk.shield_amount(ms, sf, _drag_over)))
 		else:
-			d.set_face(sf, sk.shown_number_text(ms, sf, over_foe))   # and the number the blow will deal
+			var number := _die_number(ms, sf, over_foe)
+			d.set_face(sf, str(number[0]), bool(number[1]))   # and the number the blow will deal, a strike's, or its total on the Sprite in hand
 		var gates: Array[int] = []
 		if _drag_from == i:
 			gates.assign(sk.shut_gates(ms, sf, over_foe))
 		d.shut = gates
 		d.ricochet = _ricochets(ms, sf) if not ms.assigned and ms.alive() else 0   # the strikes of 1 its Ricochet adds after each shot
-		var held := _offhand_of(ms, sf) if not ms.assigned and ms.alive() else []
-		d.offhand = str(held[0]) if not held.is_empty() else ""   # its offhand's armament riding it (the Macaque's)
+		d.offhand = _offhand_box(ms, sf, over_foe) if not ms.assigned and ms.alive() else []   # its offhand's armament riding it, its mark and what it gives (the Macaque's)
 		d.parry = _parry_of(ms, sf) if not ms.assigned and ms.alive() else 0   # its Parry's return on the next strike
 		d.upgrades = Effects.steps_on(ms.unit, ms.die.faces[ms.face_index]) if ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else 0   # a chevron each step taken on the piece showing
 		d.zap_cost = _zap_cost(ms, sf) if not ms.assigned and ms.alive() else 0   # the shield its zap will pay (the Buzzard's)
@@ -1644,6 +1769,7 @@ func _refresh(save: bool = true) -> void:
 	_end_btn.set_pulse(assigning and not left)
 	_show_pop()
 	_refresh_arrows()
+	_laid = true
 	_refresh_prey()
 	if save and autosave.is_valid():
 		autosave.call()
@@ -1687,6 +1813,8 @@ func _update_preview() -> void:
 func _update_round() -> void:
 	_round = {}
 	if sk.state != Skirmish.State.ASSIGN:
+		_round_base = {}   # out of the player's turn every plate reads its move as it stands (_intent_read)
+		_round_base_stamp = ""
 		return
 	var hm := -1
 	var ht = null
@@ -1697,6 +1825,26 @@ func _update_round() -> void:
 		hm = _drag_from if _drag_from >= 0 else _read_die()
 		ht = _turns[0]
 	_round = sk.preview_round(hm, ht)
+	# The round with no die in hand, what each plate shows and the die in hand's preview is read
+	# against (_fill_foe_view): kept while the fight stands as it was, read again once it moves.
+	var stamp := _fight_stamp()
+	if hm < 0:
+		_round_base = _round
+		_round_base_stamp = stamp
+	elif stamp != _round_base_stamp:
+		_round_base = sk.preview_round()
+		_round_base_stamp = stamp
+
+
+## The fight as the no-die round preview reads it, in a few numbers: any spend, reroll, reboot,
+## power or blow moves one of them (_update_round's baseline).
+func _fight_stamp() -> String:
+	var bits: Array = [sk.round, sk.rerolls_left, sk.log.size(), sk.field_foes().size()]
+	for ms in sk.mechs:
+		bits.append_array([ms.face_index, ms.assigned, ms.spends, ms.rebooting, ms.heat, ms.unit.shield, ms.unit.hull])
+	for f in sk.field_foes():
+		bits.append_array([f.hp, Skirmish._move_key(f.action), f.target])
+	return str(bits)
 
 
 ## The full log, while it is open, follows the fight: what just happened is its last line.
@@ -1813,18 +1961,32 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	# strike; a suppressed foe shows no intent, only the status; a dead one
 	# threatens nothing.
 	v.intent_kind = "" if not foe.shows_intent() else ("climb" if foe.climbing() else Foe.kind_of(foe.action))
-	var read := _intent_read(foe)   # the readout's chip is _intent_chip's, the same read
+	# Its plate as the round stands with no die in hand (_round_base), and what the die in hand would
+	# make of it (Ryan, 2 December: "A sapped drag over a target doesn't change its intent number like
+	# it should"; 9 December: "I would like all changes to show when hovering"): a change to its
+	# number, its hits, its marks or the move it makes pulses on the plate, showing what the plate
+	# would become, as every coming change does; a turn the die's stun takes strikes the plate
+	# through. Where its blows land and what they take there are its lines' (_refresh_arrows). A foe
+	# the round fells keeps the intent it shows, its skull chip saying it falls (_foe_rows).
+	var base_round := _round_base if not _round_base.is_empty() else _round
+	var was := _intent_read(foe, base_round)
+	var now := _intent_read(foe, _round)
+	var p_was: Dictionary = base_round.get("foes", {}).get(foe, {})
+	var p_now: Dictionary = _round.get("foes", {}).get(foe, {})
+	var falls := not bool(p_now.get("alive", true))
+	var lost := bool(p_now.get("skips", false)) and not bool(p_was.get("skips", false))
+	var changed := int(now[0]) != int(was[0]) or int(now[1]) != int(was[1]) or str(now[2]) != str(was[2]) \
+		or Skirmish._move_key(now[3]) != Skirmish._move_key(was[3]) or lost
+	v.intent_pending = foe.alive() and not falls and changed
+	var read: Array = now if v.intent_pending and not lost else was   # a lost turn strikes through the blow it would have dealt
+	if v.intent_pending and not lost and not v.intent_kind.is_empty() and Skirmish._move_key(read[3]) != Skirmish._move_key(foe.action):
+		v.intent_kind = Foe.kind_of(read[3])   # the move the die would make it make (a Disrupt's switch)
 	v.intent_value = read[0]
-	# The number as the round preview has it when the foe's turn comes (Ryan, 2 December: "A sapped
-	# drag over a target doesn't change its intent number like it should"): a change the die in hand
-	# makes, pulsing as every coming change does.
-	var previewed := int(_round.get("foes", {}).get(foe, {}).get("intent", read[0]))
-	v.intent_pending = foe.alive() and previewed != int(read[0])
-	if v.intent_pending:
-		v.intent_value = previewed
-	v.intent_note = read[1]
+	v.intent_strikes = read[1] if Foe.is_attack_action(read[3]) else 1
 	v.intent_riders = read[2]
+	v.intent_lost = v.intent_pending and lost
 	v.statuses = _status_chips(foe)
+	v.reading = _read_chips(foe)
 	v.queue_redraw()
 
 
@@ -1834,6 +1996,43 @@ func _status_chips(foe: Foe) -> Array:
 	for r in _foe_rows(foe):
 		out.append([r[0], r[1], r[3], r[4] if r.size() > 4 else "status", r[5] if r.size() > 5 else ""])
 	return out
+
+
+## The chips on a Sprite the die in hand's blow reads as it lands there, by glyph, while the die is
+## held over it (Effects.taken_reads; Ryan, 9 December: "when hovering a Sprite with buffs or debuffs
+## that affect incoming damage, like armour, brittle, shock, etc, those should pulse"): its Brittle,
+## a Shocked its strike doubles on, what gives it armour unless the piece ignores armour, its Barrier
+## unless the piece passes it, and what the piece consumes. None for equipment, or with no die over it.
+func _read_chips(foe: Foe) -> Array:
+	if _drag_from < 0 or not (_drag_over is Foe) or _drag_over != foe:
+		return []
+	var ms: Skirmish.MechState = sk.mechs[_drag_from]
+	var sf := sk.shown_face(ms, sk.spend_face(ms), foe)
+	if sf == null or not sf.is_weapon():
+		return []
+	var ids: Array = Effects.taken_reads(foe, true, sf.reach != Face.Reach.EVERY_FOE, sf.ignores_armour, sf.ignores_barrier)
+	if not sf.consumes.is_empty() and Effects.has(foe, sf.consumes) and not ids.has(sf.consumes):
+		ids.append(sf.consumes)
+	var out: Array = []
+	for r in _foe_rows(foe):
+		if ids.has(row_key(r)) and not out.has(str(r[0])):
+			out.append(str(r[0]))
+	return out
+
+
+## The number a weapon's die prints, [text, whether it is the total on the Sprite in hand] (Ryan, 10
+## December: "It shows the attacker output when not held. When hovered over a target, the die should
+## drop the hits marker and show the total damage on the die. We can't put it on the tether because
+## the thumb will cover it"): one strike's blow as its machine fires it, its strikes by the strikes
+## mark beside it (Skirmish.shown_number_text); held over a Sprite, what the round preview's spend of
+## it takes off that Sprite across its strikes (9 December: "dragging over a sprite should 100% show
+## barrier and shocked"), its Shocked double, a Barrier's whole blow and a kill's overkill in it.
+func _die_number(ms: Skirmish.MechState, sf: Face, over_foe: Foe) -> Array:
+	if over_foe != null and sf != null and sf.is_weapon():
+		var hit: Dictionary = _round.get("spend", {}).get(over_foe, {})
+		if not hit.is_empty():
+			return [str(int(hit["taken"])), true]
+	return [sk.shown_number_text(ms, sf), false]
 
 
 ## A Sprite's chips drawn again on its view alone, as a spend's blow changes what one shows (a Sonic
@@ -1893,6 +2092,63 @@ static func _offhand_of(ms: Skirmish.MechState, f: Face) -> Array:
 	return Effects.held_form_line(ms.unit) if ms != null and f != null and f.is_weapon() else []
 
 
+## An offhand slot's mark (art/glyphs/offhand_<slot>.svg: the rifle's, the sword's, the shield's), the
+## slot the content names (a test ties each to its mark, so a renamed slot fails the build); the star
+## for a slot with none.
+const OFFHAND_MARK := "offhand_"
+
+
+## The offhand's box on a weapon it rides (the Macaque's; Ryan, 9 December: "Macaques sword needd to
+## display the damage they will deal, somehow. I think macaque offhand should go in the lower box
+## like Ricochet, so it can show the current offhand icon and the number or effect there"): [its
+## slot's mark, what its riders give, the Ability's colour], the die's passive box and the head of
+## the readout's line alike. The sword's hit again and the rifle's blow on the foe to the right by
+## their numbers, over the foe in hand what it takes (Skirmish.rider_numbers); a status the form lays
+## on its machine by its mark and its stacks, a set for every Sprite the spend reaches counted over
+## the foe in hand and for one without (the Pavise's); a keyword it adds by its mark and its number.
+## In the Ability's colour, the form being its passive's (Ryan, 9 December, of the die's chips: "beam
+## sword should be ability coloured, since it's granted by the ability"). Empty where none rides.
+func _offhand_box(ms: Skirmish.MechState, f: Face, target: Foe = null) -> Array:
+	if _offhand_of(ms, f).is_empty():
+		return []
+	var col := Terms.group_colour("ability")
+	var numbers := sk.rider_numbers(ms, f, target)
+	var runs: Array = []
+	for r in Effects.held_riders(ms.unit):
+		if not (r is Dictionary):
+			continue
+		var bit: Array = []
+		match str(r.get("effect", "")):
+			"strike_again":
+				if int(numbers["again"]) >= 0:
+					bit = [[str(numbers["again"]), col]]
+			"side_strike":
+				if int(numbers["side"]) >= 0:
+					bit = [[str(numbers["side"]), col]]
+			"self_status":
+				var id := str(r.get("status", ""))
+				var term := Terms.of_status(id)
+				var n := maxi(1, int(r.get("value", 1)))
+				if bool(r.get("per_foe", false)):
+					n = n * (sk.ridden_by(f, target, ms).size() if target != null else 1) + maxi(0, int(r.get("plus", 0)))
+				var c := stack_count(id, n)
+				bit = [["", col, Terms.glyph(term)]]   # its term's mark ("" draws none: a count no term names)
+				if not c.is_empty():
+					bit.append([c, col])
+			"grant_keyword":
+				var kw := str(r.get("value", ""))
+				bit = [["", col, Terms.glyph(kw)]]
+				if r.has("number"):
+					bit.append([str(r["number"]), col])
+		if bit.is_empty():
+			continue
+		if not runs.is_empty() and (runs.back() as Array).size() < 3:
+			runs.append([" ", col])   # a number ends the rider before: a space before the next
+		runs.append_array(bit)
+	var mark := OFFHAND_MARK + Effects.held_slot(ms.unit)
+	return [mark if Glyphs.has_mark(mark) else "", runs, col]
+
+
 ## The shield a machine's zap will pay for the weapon it shows (the Buzzard's, 18 November): its cost
 ## when the shield holds it, none when it would fire plain. The die's passive box reads it beside
 ## the number, which carries the zap's damage already (Skirmish.shown_number).
@@ -1920,27 +2176,33 @@ static func form_mark(ms: Skirmish.MechState, f: Face) -> String:
 ## move carries by its term's mark in its term's colour (Terms), a numbered one with its stacks
 ## (Scorch 2: two), so a scorch or a blow at every machine is read off the chip itself.
 ## `inert` names the riders, and `idle` the steps by their effect, that lay nothing this round:
-## neither wears a mark, so the chip never promises what will not land.
-static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Array:
+## neither wears a mark, so the chip never promises what will not land. `a` is the move read, its
+## own by default (a round preview's switch where a Disrupt makes another).
+static func intent_riders(foe: Foe, inert: Array = [], idle: Array = [], a = null) -> Array:
 	var out: Array = []
 	if foe == null:
 		return out
-	if not Foe.is_attack_action(foe.action):
+	var move: Dictionary = foe.action if a == null else a
+	if not Foe.is_attack_action(move):
 		# A move of its own that lays Exposed wears the mark all the same (16 November): the
 		# intent is the first of its two warnings, and a bare debuff mark would not say which.
-		if Foe.exposes(foe.action) and Terms.has("expose"):
+		if Foe.exposes(move) and Terms.has("expose"):
 			out.append([Terms.glyph("expose"), "", Terms.colour("expose")])
-		out.append_array(_step_marks(foe.action, out, idle))
+		# Its own effect wears its term's mark as a step's does, first (Ryan, 9 December: "Half
+		# slimes engulf doesn't show the ablate chip"): a move is a short list of steps, and a
+		# debuff mark alone would not say which debuff lands.
+		out.append_array(_step_marks({"also": [move]}, out, idle))
+		out.append_array(_step_marks(move, out, idle))
 		return out
 	# What the blow does before it lands (18 November: the Pilgrim's knife purges first) wears
 	# its mark ahead of the blow's riders, in the order it happens.
-	out.append_array(_step_marks(foe.action, out, idle, "before"))
-	for k in foe.action.get("keywords", []):
+	out.append_array(_step_marks(move, out, idle, "before"))
+	for k in move.get("keywords", []):
 		var id := str(k)
 		if not Terms.has(id) or Terms.glyph(id).is_empty() or inert.has(id):
 			continue   # a rider that will lay nothing this round wears no mark (`inert`: a blow's Expose while a machine stands Exposed)
-		out.append([Terms.glyph(id), str(foe.rider(foe.action, id)) if Foe.NUMBERED_RIDERS.has(id) else "", Terms.colour(id)])
-	out.append_array(_step_marks(foe.action, out, idle))
+		out.append([Terms.glyph(id), str(foe.rider(move, id)) if Foe.NUMBERED_RIDERS.has(id) else "", Terms.colour(id)])
+	out.append_array(_step_marks(move, out, idle))
 	return out
 
 
@@ -1951,6 +2213,8 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = []) -> Arra
 ## `idle` shows none either (it lays nothing this round: a fade on a foe Phased already).
 const STEP_TERMS := {"ablate": "ablate", "jam": "jam", "expose": "expose", "dispel": "dispel", "swallow": "swallow",
 	"brittle": "brittle", "brittle_all": "brittle", "sap_all": "sap", "scorch_all": "scorch", "corrupt_all": "corrupt", "appropriate": "appropriated", "phase": "phased"}
+## The steps whose mark carries their number, the stacks they lay (Dispel's, the stacks it takes off).
+const NUMBERED_STEPS := ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"]
 static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list: String = "also") -> Array:
 	var out: Array = []
 	var seen: Array = shown.map(func(row) -> String: return str(row[0]))
@@ -1960,14 +2224,26 @@ static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list
 			continue
 		seen.append(Terms.glyph(term))
 		var n := int(st.get("value", 0))
-		out.append([Terms.glyph(term), str(n) if n > 0 and ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"].has(str(st.get("effect", ""))) else "", Terms.colour(term)])
+		out.append([Terms.glyph(term), str(n) if n > 0 and NUMBERED_STEPS.has(str(st.get("effect", ""))) else "", Terms.colour(term)])
 	return out
+
+
+## Whether a move's number is its own mark's: a move with no blow whose effect wears its term's mark
+## with its stacks (the Half-Gel's Engulf, Ablate 1), so its chip shows that number once, on the
+## mark, and none beside its kind's.
+static func number_on_mark(a: Dictionary) -> bool:
+	if Foe.is_attack_action(a) or int(a.get("value", 0)) <= 0:
+		return false
+	var effect := str(a.get("effect", ""))
+	var term := str(STEP_TERMS.get(effect, ""))
+	return NUMBERED_STEPS.has(effect) and not term.is_empty() and Terms.has(term) and not Terms.glyph(term).is_empty()
 
 
 ## A foe's abilities (Ryan, 8 November: "Nob, and any other enemies with a passive ability, should
 ## have an unpurgable passive chip that points out what's going on ... It's not a Buff, it's not
-## a Debuff, it's labelled as an Ability"), each its glyph in an edged hexagon, its readout naming it
-## an Ability and saying what goes on, since the chip is the rule it plays by: the Nob's rage, a
+## a Debuff, it's labelled as an Ability"), each its glyph in an edged hexagon, the readout drawing
+## the same (Ryan, 9 December: no prefix, "the colours say that") and saying what goes on, since
+## the chip is the rule it plays by: the Nob's rage, a
 ## core's guard while its parts stand, a split, a last act and a golden rage while it lasts. No
 ## Purge reaches any of them.
 func _foe_abilities(foe: Foe) -> Array:
@@ -1984,13 +2260,13 @@ func _foe_abilities(foe: Foe) -> Array:
 		# The goblins' (Ryan, 20 November: "goblins only attack when they have any buff, or are
 		# predicted to get one"): the rule its every round's move is chosen by, said on its chip.
 		rows.append([Terms.glyph("timid"), "", Templates.say("ability.timid"), Terms.colour("timid"), "ability"])
-	if foe.takes() or Effects.has(foe, "appropriated"):
+	var taken := Effects.stacks_of(foe, "appropriated")
+	if taken > 0:
 		# Gilgamesh's (Ryan, 16 November: "make it his ability, a number that fluctuates depending
-		# on what he's currently holding"): the rule he plays by from the fight's start, its
-		# number the piece he holds and nothing while he holds none. No Purge reaches it.
-		var taken := Effects.stacks_of(foe, "appropriated")
-		var word := str(Effects.status_name("appropriated"))
-		rows.append([_foe_glyph("appropriated"), str(taken) if taken > 0 else "", Templates.say("ability.named", {"name": Templates.say("term.count", {"term": word, "n": taken}) if taken > 0 else word}),
+		# on what he's currently holding"): his Ability, its number the piece he holds, worn only
+		# while he holds one (9 December: "Appropriated only needs to show when something is
+		# appropriated"). No Purge reaches it.
+		rows.append([_foe_glyph("appropriated"), str(taken), Templates.say("term.count", {"term": str(Effects.status_name("appropriated")), "n": taken}),
 			_foe_chip_colour("appropriated"), "ability"])
 	for what in Foe.IMMUNITIES:
 		# An immunity (17 November): what of the team's never lands on it, always or while the
@@ -2030,7 +2306,7 @@ func _foe_abilities(foe: Foe) -> Array:
 		var rounds_left := sk.golden_rounds_left(foe)
 		rows.append(["overcharge", str(rounds_left), Templates.say("ability.golden", {"n": rounds_left, "left": Skirmish.golden_left(foe)}), _foe_chip_colour("golden"), "ability"])
 	if ABILITY_DEBUG and rows.is_empty():
-		rows.append(["overcharge", "", "Ability, Enrage (RIFTGATE_ABILITY_DEBUG)", _foe_chip_colour("enraged"), "ability"])
+		rows.append(["overcharge", "", "Enrage (RIFTGATE_ABILITY_DEBUG)", _foe_chip_colour("enraged"), "ability"])
 	return rows
 
 
@@ -2159,10 +2435,14 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# Inverted Polarity (the White Rhino's field, 27 November): the turns it still holds, on the
 		# magnet's chip.
 		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.status_name("inverted_polarity")), inverted], _foe_chip_colour("inverted_polarity")))
-	if sk.drone_owner(foe) != null:
-		# The Enforcer (the White Rhino's Drone, 27 November): its drone is on this Sprite, the one the
-		# Polarity Inversion Field Suppresses.
-		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", str(Effects.status_name("rhino_drone")), _foe_chip_colour("rhino_drone")))
+	var enforcer := sk.drone_owner(foe)
+	if enforcer != null:
+		# The drone out on this Sprite (the White Rhino's Enforcer, 27 November), the one the Polarity
+		# Inversion Field Suppresses (Ryan, 9 December: "When on an enemy, it should say the same thing
+		# but 'deployed'"): the mark a Cleanse knocks off, so a debuff's chip, as its status is.
+		var rule := Effects.drone_rule(enforcer.unit)
+		var named := rule.name if rule != null else str(Effects.status_name("rhino_drone"))
+		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", Templates.say("chip.drone_deployed", {"name": named}), _foe_chip_colour("rhino_drone")))
 	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
 	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
@@ -2179,7 +2459,7 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# its ability (_foe_abilities).
 		rows.append(status_row("enraged", "overcharge", "+%d" % raged, "Enraged +%d" % raged, _foe_chip_colour("enraged")))
 	if Effects.has(foe, "risen"):
-		rows.append(status_row("risen", "star", "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
+		rows.append(status_row("risen", _foe_glyph("risen"), "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
 	# flame, the shield with its wall or its struck ring, the heart regrowing.
 	var primed := Effects.stacks_of(foe, "primed")
@@ -2262,21 +2542,14 @@ static func stack_named(name: String, id: String, n: int) -> String:
 
 
 ## A status's row, as the chips and the hold read it: [glyph, chip text, readout text, colour, kind,
-## what it is to its unit, the status it stands for]. The readout says what it is ahead of its name
-## (Ryan, 9 November: "Buffs and debuffs ... need to be clearly labeled as such, so that it's clear
-## what gets purged"), "Buff, Empowered +2" or "Debuff, Ablating 2" as an ability's says "Ability,
-## ...", and the chip wears its mark by the same word (UnitView.draw_chip); one that is neither keeps
-## its words and wears none (Effects.status_kind). The status (chip_key) is what the round preview's
-## grants are joined by (join_coming).
+## what it is to its unit, the status it stands for]. The readout says its name alone, the chip its
+## role by its colour and frame, in the readout as on the field (Ryan, 9 December: "We don't need the
+## buff/debuff/ability prefixes on unit taps, the colours say that"): what it is to its unit (a buff,
+## a debuff, Effects.status_kind) is the colour it wears (UnitView.chip_role); one that is neither
+## wears its own. The status (chip_key) is what the round preview's grants are joined by (join_coming).
 static func status_row(status_id: String, glyph: String, chip_text: String, text: String, colour: Color, kind: String = "status") -> Array:
 	var what := Effects.status_kind(status_id)
-	var said := text
-	match what:
-		"buff":
-			said = Templates.say("chip.buff", {"name": text})
-		"debuff":
-			said = Templates.say("chip.debuff", {"name": text})
-	return [glyph, chip_text, said, colour, kind, what if what == "buff" or what == "debuff" else "", chip_key(status_id)]
+	return [glyph, chip_text, text, colour, kind, what if what == "buff" or what == "debuff" else "", chip_key(status_id)]
 
 
 ## The status a chip stands for, as the round preview's grants are joined to it: a corrupted entry's
@@ -2435,8 +2708,6 @@ static func _foe_glyph(id: String) -> String:
 			return "armoured"
 		"overcharged":
 			return "overcharge"
-		"risen":
-			return "star"
 		"exposure":
 			return "exposed"
 		"appropriated":
@@ -2507,10 +2778,9 @@ static func status_glyph(id: String) -> String:
 			return "cryo"
 	# Any other status wears its term's mark (Terms, the one table the die, the chips and the text
 	# read), so a status no line above names never wears a mark its tip does not (22 November: the
-	# Echidna's needles on their way, the Mole's Burrowed and Drill Out, each a star); the star is
-	# for one whose term names none.
-	var termed := Terms.glyph(Terms.of_status(id))
-	return termed if not termed.is_empty() else "star"
+	# Echidna's needles on their way, the Mole's Burrowed and Drill Out, each a star once); a status
+	# whose term names none wears none (a test holds every status a chip shows to a mark).
+	return Terms.glyph(Terms.of_status(id))
 
 
 ## Statuses and warnings on a mech as [glyph, chip text, readout text, colour], the readout text
@@ -2537,6 +2807,12 @@ static func _store_bar(ms: Skirmish.MechState, id: String) -> bool:
 ## on its die faces"); a capped store shows as its bar, and the muster's gate by the Rapid it grants.
 static func _chipless(ms: Skirmish.MechState, id: String, source: String, scope: int) -> bool:
 	if scope < Effects.SKIRMISH and not Effects.is_status(id):
+		return true
+	# A chassis's passive is its codex's whatever its id names: the White Rhino's Askari Enforcement
+	# Drone is the passive "rhino_drone" beside the status its drone lays, and so wore the Enforcer's
+	# debuff chip at home (Ryan, 9 December: "The drone on the rhino shouldn't be a debuff when it's
+	# docked"); its own chip says where the drone is (_mech_status_rows).
+	if source == "chassis" and scope == Effects.LOADOUT:
 		return true
 	return source == "cooldown" or id == "muster" or id == "offhand" or _store_bar(ms, id)
 
@@ -2596,7 +2872,7 @@ func _mech_status_rows(i: int) -> Array:
 		total[id] = int(total[id]) + int(d[4])
 	# An ability (Ryan, 8 November: "It's not a Buff, it's not a Debuff, it's labelled as an
 	# Ability, so it doesn't get purged"): the machine's own mechanic, the Polar Bear's seal,
-	# in an edged hexagon and named so in its readout, ahead of the buffs.
+	# in an edged hexagon on the field and in its readout alike, ahead of the buffs.
 	var abilities: Array = []
 	for id in order:
 		var d: Array = first[id]
@@ -2610,7 +2886,7 @@ func _mech_status_rows(i: int) -> Array:
 		var count := stack_count(id, stacks)
 		var named := stack_named(str(d[0]), id, stacks)
 		if Effects.is_ability(id):
-			abilities.append([glyph, count, Templates.say("ability.named", {"name": named}), colour, "ability"])
+			abilities.append([glyph, count, named, colour, "ability"])
 		elif id == "phasing":
 			# Phased on its way (15 November: granted as the round ends): a status to come, so a
 			# preview chip, as a rally's Empowered is on a foe. The wait is its own term, its tip
@@ -2624,9 +2900,15 @@ func _mech_status_rows(i: int) -> Array:
 	# Juggernaut (the Wild Boar's, Ryan, 3 December: "While the Boar has Barrier or Armoured, it has
 	# Juggernaut"), held while either stands and never laid, so read live (Effects.juggernaut).
 	if Effects.juggernaut(ms.unit):
-		abilities.append([status_glyph("juggernaut"), "", Templates.say("ability.named", {"name": str(Effects.status_name("juggernaut"))}), _chip_colour("juggernaut"), "ability"])
+		abilities.append([status_glyph("juggernaut"), "", str(Effects.status_name("juggernaut")), _chip_colour("juggernaut"), "ability"])
+	# The drone at home (the White Rhino's Askari Enforcement Drone; Ryan, 9 December: "It should be
+	# ability coloured, and say 'Askari Enforcement Drone: Docked.'"): the machine's own mechanic while
+	# its drone is on no Sprite; deployed, its chip is on the Sprite it marks (_foe_status_rows).
+	var drone := Effects.drone_rule(ms.unit)
+	if drone != null and sk.drone_of(ms) == null:
+		abilities.append([status_glyph("rhino_drone"), "", Templates.say("chip.drone_docked", {"name": drone.name}), _chip_colour("rhino_drone"), "ability"])
 	if ABILITY_DEBUG and abilities.is_empty():
-		abilities.append([status_glyph("sealed"), "", "Ability, Sealed (RIFTGATE_ABILITY_DEBUG)", _chip_colour("sealed"), "ability"])
+		abilities.append([status_glyph("sealed"), "", "Sealed (RIFTGATE_ABILITY_DEBUG)", _chip_colour("sealed"), "ability"])
 	# The reboot's three states (Ryan, 13 November: heat past the maximum
 	# "in an uncleanseable debuff on the unit, a stack for every point of heat", a broken shield
 	# "another uncleanseable debuff"), no status of the engine's table: the gauges are what they
@@ -2641,12 +2923,20 @@ func _mech_status_rows(i: int) -> Array:
 	var stacks := ms.overheat_stacks()
 	var ends := maxi(stacks, int(fc.get("overheat", 0)))
 	if ends > 0:
-		var overheated := ["heat", stack_count("overheated", ends), Templates.say("chip.debuff", {"name": stack_named(str(ContentDB.load_default().vocabulary.get("overheated", {}).get("name", "")), "overheated", ends)}), Palette.HEAT, "status", "debuff"]
+		var overheated := ["heat", stack_count("overheated", ends), stack_named(str(ContentDB.load_default().vocabulary.get("overheated", {}).get("name", "")), "overheated", ends), Palette.HEAT, "status", "debuff"]
 		rows.append(overheated if ends == stacks else _incoming_row(overheated, ends - stacks if stacks > 0 else 0, ""))
+	var broken := ["shieldbreak", "", Templates.say("chip.broken"), Palette.SHIELD, "status", "debuff"]
 	if ms.rebooting:
 		rows.append(["shield_vent", "", Templates.say("chip.rebooting"), Palette.HUD])
 	elif ms.shield_broken:
-		rows.append(["shieldbreak", "", Templates.say("chip.broken"), Palette.SHIELD, "status", "debuff"])
+		rows.append(broken)
+	elif (bool(fc.get("overheat_break", false)) or OVERHEAT_DEBUG) and ms.unit.shield > 0:
+		# An overheat the round brings breaks the shield as the gauge passes its maximum (Ryan, 9
+		# December: "We need to make it clear that overheating is going to kill the shield. Pulse the
+		# shield break icon, and change overheat to blow the shield immediately on gain"): Broken
+		# coming, pulsing as every coming chip does. A foe's blow that will break it shows on the
+		# gauge alone, the shield-break chip's place since 26 October (below).
+		rows.append(_incoming_row(broken, 0, ""))
 	if not fc.is_empty():
 		# Every warning is a prediction, so each pulses as the incoming chips do (Ryan, 26 October:
 		# the skull "is just another predicted chip, like any other. It just symbolizes death").
@@ -2686,6 +2976,9 @@ func _refresh_arrows() -> void:
 	# During a lure preview every blow its machine would take shows: the foes on it already
 	# solid, the ones the lure would turn dashed (below).
 	var lurer := (_drag_from if _drag_from >= 0 else _read_die()) if not _turns.is_empty() else -1
+	# Every line the round holds onto a machine, drawn or not: {"from", "mech", "rank", "dashed",
+	# "label", "pulse", "wanted"}, laid out on its machine below.
+	var landing: Array = []
 	for foe in sk.field_foes():
 		if not foe.shows_intent():
 			continue   # a stun takes its action, and no cleanse lifts it first
@@ -2731,13 +3024,20 @@ func _refresh_arrows() -> void:
 		for i in _round.get("foes", {}).get(foe, {}).get("struck", []):
 			if not targets.has(int(i)) and int(i) >= 0 and int(i) < _mech_views.size():
 				spill.append(int(i))
+		# A foe the die in hand sends to other Frames shows where its blows land now, unasked, as its
+		# plate pulses the change (Ryan, 9 December: "I would like all changes to show when hovering").
+		var p_now: Dictionary = _round.get("foes", {}).get(foe, {})
+		var p_was: Dictionary = _round_base.get("foes", {}).get(foe, {}) if not _round_base.is_empty() else p_now
+		var shifted := bool(p_now.get("alive", true)) and not bool(p_now.get("skips", false)) \
+			and str(p_now.get("struck", [])) != str(p_was.get("struck", []))
 		for target_index in targets + spill:
-			var wanted: bool = show_all_arrows or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer
-			if not wanted:
-				continue
-			var from: Vector2 = inv * fv.intent_anchor_global()
-			var to: Vector2 = inv * _mech_views[target_index].bar_anchor_global()
-			list.append([from, to, line, true] if spill.has(target_index) else [from, to, line])
+			# What its blows take there (Ryan, 10 December: "on the intent LINE show the resulting total
+			# on the target"), and a line whose number the die in hand changes, shown unasked, its number
+			# pulsing.
+			var label := _line_result(foe, p_now, target_index)
+			var changes := label != _line_result(foe, p_was, target_index)
+			var wanted: bool = show_all_arrows or shifted or changes or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer
+			landing.append({"from": inv * fv.intent_anchor_global(), "mech": target_index, "rank": foe.rank, "dashed": spill.has(target_index), "label": label, "pulse": changes, "wanted": wanted})
 	# The lure preview: every foe the die in hand would turn, dashed to its machine, shown unasked;
 	# one whose blow lands elsewhere as the round stands (the lurer falls before it acts, and it
 	# picks again) dashes to that machine too, so the lure reads as worked and the blow as landing.
@@ -2746,11 +3046,88 @@ func _refresh_arrows() -> void:
 			var fv := _foe_view_for(foe)
 			if fv == null:
 				continue
-			list.append([inv * fv.intent_anchor_global(), inv * _mech_views[lurer].bar_anchor_global(), line, true])
-			for i in _round.get("foes", {}).get(foe, {}).get("struck", []):
+			var p_now: Dictionary = _round.get("foes", {}).get(foe, {})
+			var at: Array[int] = [lurer]
+			for i in p_now.get("struck", []):
 				if int(i) != lurer and int(i) >= 0 and int(i) < _mech_views.size():
-					list.append([inv * fv.intent_anchor_global(), inv * _mech_views[int(i)].bar_anchor_global(), line, true])
-	_arrows.set_arrows(list)
+					at.append(int(i))
+			for i in at:
+				var label := _line_result(foe, p_now, i)
+				landing.append({"from": inv * fv.intent_anchor_global(), "mech": i, "rank": foe.rank, "dashed": true, "label": label, "pulse": not label.is_empty(), "wanted": true})
+	# Every number shows through the player's turn, its line only when asked for or changed (Ryan, 10
+	# December: "Is there a case to be made for always displaying them even if no lines?"), what shows
+	# on one machine laid out together (_lay_plates). A line with no number takes a place only while it
+	# is drawn, so no row holds a gap (Claude's call): a number keeps its place as lines come and go,
+	# but for a numberless line drawn onto its machine.
+	var on: Dictionary = {}   # machine index -> what shows on it
+	for l in landing:
+		if str(l["label"]).is_empty() and not l["wanted"]:
+			continue
+		if not on.has(l["mech"]):
+			on[l["mech"]] = []
+		(on[l["mech"]] as Array).append(l)
+	var numbers: Array = []
+	for m in on.keys():
+		var lines: Array = on[m]
+		_lay_plates(lines, _mech_views[int(m)], inv)
+		for l in lines:
+			if l["wanted"]:
+				list.append([l["from"], l["to"], line, l["dashed"]])
+			if not str(l["label"]).is_empty():
+				numbers.append([l["at"], l["label"], line, l["dashed"], l["pulse"], l["from"]])
+	_arrows.set_arrows(list, numbers)
+
+
+## Where each of the lines onto machine view `mv` ends and its number stands (ArrowLayer's plates), in
+## `inv`'s space: over the top of its gauges, a row of up to four, each left to right as its Sprite
+## stands, so a number's place says whose it is with no line drawn; a row spreads across the gauges,
+## and numbers too wide to spread stand side by side, centred on them. Past four, a row a rank, the back
+## rank's over the front's as the ranks stand, a rank past four (a twin slot's pair counts two) running
+## on in a row over it (Ryan, 10 December: "the worst case scenario is 8 numbers of 2 digits. I think
+## it's reasonable to do two rows of 4, if we have the height"). A line in the bottom row ends on the
+## gauges' top under its number, a line higher up in its own. Sets each line's "at" and "to".
+func _lay_plates(lines: Array, mv: UnitView, inv: Transform2D) -> void:
+	var left: Vector2 = inv * mv.bar_anchor_at(0.0)
+	var right: Vector2 = inv * mv.bar_anchor_at(1.0)
+	var ranked := lines.size() > ArrowLayer.PLATE_ROW
+	var order := lines.duplicate()
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if ranked and int(a["rank"]) != int(b["rank"]):
+			return int(a["rank"]) < int(b["rank"])
+		return (a["from"] as Vector2).x < (b["from"] as Vector2).x)
+	var rows: Array = []
+	for l in order:
+		var row: Array = rows.back() if not rows.is_empty() else []
+		if rows.is_empty() or row.size() == ArrowLayer.PLATE_ROW or (ranked and int(row[0]["rank"]) != int(l["rank"])):
+			rows.append([l])
+		else:
+			row.append(l)
+	var widest := 0.0
+	var most := 1
+	for row in rows:
+		most = maxi(most, row.size())
+		for l in row:
+			widest = maxf(widest, ArrowLayer.plate_width(str(l["label"])))
+	var pitch := maxf((right.x - left.x) / most, widest + ArrowLayer.PLATE_GAP)
+	var middle := (left.x + right.x) * 0.5
+	for r in range(rows.size()):
+		var row: Array = rows[r]
+		for k in range(row.size()):
+			var l: Dictionary = row[k]
+			var x := middle + (k - (row.size() - 1) * 0.5) * pitch
+			l["at"] = Vector2(x, ArrowLayer.plate_y(left.y, r))
+			l["to"] = Vector2(x, left.y) if r == 0 else l["at"]
+
+
+## What a foe's blows take off machine `mech`'s shield and hull as a round preview's entry `p` for
+## the foe plays them (Skirmish.preview_round's "dealt"), its intent line's number there (Ryan, 10
+## December: "on the intent LINE show the resulting total on the target"): "" where its blows land
+## nothing there (a move that strikes nobody, a climb's blow to come, a stun that takes its turn, a
+## foe felled first, the pick a fallen machine leaves for the next).
+func _line_result(foe: Foe, p: Dictionary, mech: int) -> String:
+	if p.is_empty() or not Foe.is_attack_action(p.get("move", foe.action)) or not (p.get("struck", []) as Array).has(mech):
+		return ""
+	return str(int((p.get("dealt", {}) as Dictionary).get(mech, 0)))
 
 
 ## Readout over a control: a text block (a mined slot's), or lines (EntryReadout): a die's
@@ -2937,10 +3314,10 @@ func _show_die(i: int) -> bool:
 		if bounced > 0:
 			extra.append(EntryReadout.ricochet_line(bounced))
 		# The armament its offhand holds, riding a weapon (the Macaque's): its name and its line, by
-		# the star the die shows for it, the name a tap opening its tip.
+		# the box the die shows it in, the name a tap opening its tip.
 		var rides := _offhand_of(ms, sf) if not ms.assigned else []
 		if not rides.is_empty():
-			extra.append(EntryReadout.offhand_line(str(rides[0]), str(rides[1])))
+			extra.append(EntryReadout.offhand_line(str(rides[0]), str(rides[1]), _offhand_box(ms, sf)))
 		var returned := _parry_of(ms, sf) if not ms.assigned else 0
 		if returned > 0:
 			extra.append(EntryReadout.parry_line(returned))
@@ -3097,7 +3474,7 @@ func _gui_input(event: InputEvent) -> void:
 ## similar format as the hold press on the die, showing resource bars with numbers and
 ## modification up/downs if they exist, a list of all chips on the unit"): its name; its
 ## gauges with their numbers, a maximum anything moved off the chassis's coloured with its
-## arrow; its armour, and its cooling where it is granted any, as the codex's stats, the base with the change beside it
+## arrow, the round's change after them; its armour, and its cooling where it is granted any, as the codex's stats, the base with the change beside it
 ## ("Armour 2 (+1▲)"); then every chip on it and the round's warnings, each by its name and count,
 ## its term opening what it does on a tap (Ryan, 2 November).
 func _mech_hold_lines(i: int) -> Array:
@@ -3107,26 +3484,38 @@ func _mech_hold_lines(i: int) -> Array:
 	if not ms.alive():
 		out.append({"style": "state", "text": "Wrecked: out for the rest of the battle", "parts": [], "place": ""})
 		return out
-	out.append(EntryReadout.bar_line("Shield", u.shield, u.shield_max, int(u.base["shield"]), Palette.SHIELD))
-	out.append(EntryReadout.bar_line("Hull", u.hull, u.hull_max, int(u.base["hull"]), Palette.HULL))
-	out.append(EntryReadout.bar_line("Heat", ms.heat, ms.heat_max, int(u.base["heat"]), Palette.HEAT))
+	# Each gauge with what the round leaves it at, as the field's gauge pulses it (Ryan, 9 December: "On
+	# unit tap, incoming health/shield/heat changes should appear in the popup"); held where the field
+	# holds it, a last act still to land.
+	var fc: Dictionary = _forecast_for(i) if sk.state == Skirmish.State.ASSIGN else {}
+	var shield := u.shield
+	var hull := u.hull
+	if _shown_gauges.has(i):
+		shield = int(_shown_gauges[i][0])
+		hull = int(_shown_gauges[i][1])
+		fc = {}
+	out.append(EntryReadout.coming(EntryReadout.bar_line("Shield", shield, u.shield_max, int(u.base["shield"]), Palette.SHIELD), int(fc.get("shield_after", shield))))
+	out.append(EntryReadout.coming(EntryReadout.bar_line("Hull", hull, u.hull_max, int(u.base["hull"]), Palette.HULL), int(fc.get("hull_after", hull))))
+	out.append(EntryReadout.coming(EntryReadout.bar_line("Heat", ms.heat, ms.heat_max, int(u.base["heat"]), Palette.HEAT), int(fc.get("heat_after", ms.heat)), true))
 	if ms.ammo_max > 0:
 		out.append(EntryReadout.bar_line("Ammo", ms.ammo, ms.ammo_max, ms.ammo_max, Palette.SELECT))
-	var stats: Array = _stat("Armour", int(u.base["armour"]), u.armour)
+	var stats: Array = [_armour_parts(Effects.stat(u, "armour", Effects.BATTLE), u.armour, Effects.stat_sources(u, "armour", Effects.BATTLE))]
 	var cools := Skirmish.cooling_of(ms)
 	if cools > 0:
-		stats = stats + [EntryReadout.word("·")] + _stat("Cooling", 0, cools)   # granted alone: a chassis has none of its own (the reboot)
-	out.append(EntryReadout.parts_line("effect", stats))
+		stats.append(_stat("Cooling", 0, cools))   # granted alone: a chassis has none of its own (the reboot)
+	var line := _stats_line(stats)
+	if not line.is_empty():
+		out.append(line)
 	for r in _mech_rows(i):
-		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2])))
+		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2]), UnitView.row_frame(r)))
 	return out
 
 
-## A foe's hold, the same way: its name, its HP, its armour and its attack against its own, the
-## colour the foe's (Ryan, 26 October: "Positive and negative are always relative to the unit,
-## not the player": a foe hitting harder is green and up), every chip on it, then its intent as
-## the die's hold lists an entry (Ryan: "for enemies their current intent in the same format as
-## the die hold press for a component"), the machine it is aimed at named.
+## A foe's hold, the same way: its name, its HP with the round's change to it, its armour against its
+## own, the colour the foe's (Ryan, 26 October: "Positive and negative are always relative to the
+## unit, not the player"), every chip on it, then its intent as the die's hold lists an entry (Ryan:
+## "for enemies their current intent in the same format as the die hold press for a component"), the
+## machine it is aimed at named.
 func _foe_hold_lines(foe: Foe) -> Array:
 	var db := ContentDB.load_default()
 	var own: Dictionary = db.foes.get(foe.content_id, {})
@@ -3134,13 +3523,21 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	if not foe.alive():
 		out.append({"style": "state", "text": "Destroyed: cleared at the end of the round", "parts": [], "place": ""})
 		return out
-	out.append(EntryReadout.bar_line("HP", foe.hp, foe.hp_max, int(own.get("hp", foe.hp_max)), Palette.HULL))
-	var stats: Array = _stat("Armour", foe.armour, foe.armour_total()) + [EntryReadout.word("·")] + _stat("Attack", foe.attack, foe.attack + Effects.foe_attack_bonus(foe))
+	# Its HP with what the round leaves it at, as its gauge pulses it; held where a spend's blows are
+	# still landing (_shown_hp).
+	var hp := int(_shown_hp.get(foe, foe.hp))
+	var hp_after := hp if _shown_hp.has(foe) else int(_round.get("foes", {}).get(foe, {}).get("hp", foe.hp))
+	out.append(EntryReadout.coming(EntryReadout.bar_line("HP", hp, foe.hp_max, int(own.get("hp", foe.hp_max)), Palette.HULL), hp_after))
+	# Its armour; no attack stat (Ryan, 9 December: "the sprite attack stat is useless and should be
+	# removed from displays everywhere"): its moves' numbers say what it hits for.
+	var stats: Array = [_armour_parts(foe.armour, foe.armour_total(), Effects.stat_sources(foe, "armour"))]
 	if foe.is_massive():
-		stats.append_array([EntryReadout.word("·"), EntryReadout.word("Massive: fills the column")])
-	out.append(EntryReadout.parts_line("effect", stats))
+		stats.append([EntryReadout.word("Massive: fills the column")])
+	var line := _stats_line(stats)
+	if not line.is_empty():
+		out.append(line)
 	for r in _foe_rows(foe):
-		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2])))
+		out.append(EntryReadout.chip_line(str(r[0]), UnitView.row_colour(r), str(r[2]), UnitView.row_frame(r)))
 	# A suppressed foe's intent clears here too (Ryan, 14 October): its Suppressed chip says what
 	# it does this round, as the chip does under its sprite; one a cleanse frees first shows it.
 	if foe.stays_stunned() or foe.action.is_empty():
@@ -3152,48 +3549,82 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	if target.is_empty() and pick != null:
 		target = Templates.say("foe_target.self") if pick == foe else pick.display_name   # its pick among its own (26 November)
 	out.append({"style": "caption", "text": "INTENT", "parts": [], "place": ""})
-	var move := EntryReadout.move_lines(foe, foe.action, db, true, target)
+	# Its blow as its plate reads it (_intent_read): one strike's, as it leaves the foe in the round
+	# with no die in hand.
+	var base_round := _round_base if not _round_base.is_empty() else _round
+	var read := _intent_read(foe, base_round)
+	var move := EntryReadout.move_lines(foe, read[3], db, true, target, int(read[0]) if Foe.is_attack_action(read[3]) else -1)
 	move[0]["style"] = "name"
 	move[0]["tags"] = ""
-	# Its intent chip heads the move, as it stands under the foe, riders and all (Ryan, 2 November,
-	# of the Cinder Tortoise's Withdraw: "a chip I don't recognize ... and more importantly it doesn't
-	# show in the popup").
-	var chip := _intent_chip(foe)
-	if not chip.is_empty():
-		EntryReadout.marked(move[0], [EntryReadout.chip_mark(chip)])
+	# The move's lines alone, no copy of its intent chip at their head (Ryan, 9 December: "the intent
+	# preview in the popup can be removed"): the plate under the foe is the chip.
 	out.append_array(move)
 	return out
 
 
-## A foe's intent chip as the field draws it ([glyph, text, Color, kind, riders], UnitView.draw_chip),
-## or empty when it shows none: its move's kind, its blow (or a special's value) with its strikes,
-## its riders.
-func _intent_chip(foe: Foe) -> Array:
-	if not foe.shows_intent():
-		return []
-	var read := _intent_read(foe)
-	var value: int = read[0]
-	return [Glyphs.intent_for("climb" if foe.climbing() else Foe.kind_of(foe.action)), (str(value) + str(read[1])) if value > 0 else "", Palette.ROLE_INTENT, "intent", read[2]]
-
-
-## What a foe's intent says, read once for the field's chip and the readout's: [its number (the
-## engine's, Skirmish.intent_value), the mark for more strikes than one, its riders]. A move that
-## strikes carries the mark and the riders; any other shows its number alone.
-func _intent_read(foe: Foe) -> Array:
-	var blow := foe.attacks()
+## What a foe's intent says, read off a round preview (`round`, Skirmish.preview_round) for its
+## plate and its hold: [its number, the hits its blow lands (its strikes: past one, the strikes mark
+## and the count after the number), its riders, the move that round makes (a Disrupt's switch in
+## place of the one it shows)]. A blow's number is what one strike deals as it leaves the foe, a
+## climb's to come included (Skirmish.intent_value: its own statuses, its kin, the rallies on their
+## way, a Sap the die in hand lays), whatever it meets (Ryan, 10 December: "show the output from the
+## attacker on the intent chip, going back to {modified base} x hits instead of total, but still
+## using your new hits icon since the X was ambiguous before"); what its strikes take off a Frame is
+## its line's (_refresh_arrows). Any other move shows its own number at its turn and the marks of
+## what it lays, its number on its mark where the mark carries it (number_on_mark).
+func _intent_read(foe: Foe, round: Dictionary) -> Array:
+	var p: Dictionary = round.get("foes", {}).get(foe, {})
+	var a: Dictionary = p.get("move", foe.action)
+	var climbs := Foe.climbs(a) and not Effects.has(foe, "aloft")
+	var blow := Foe.is_attack_action(a) and not climbs
 	# A blow's Expose lays nothing while a machine stands Exposed or another's is out ahead of it
 	# (Skirmish.expose_rider_lands): its mark is off the chip for that round.
-	var inert: Array = ["expose"] if Foe.is_attack_action(foe.action) and foe.has_keyword(foe.action, "expose") and not sk.expose_rider_lands(foe) else []
+	var inert: Array = ["expose"] if Foe.is_attack_action(a) and foe.has_keyword(a, "expose") and not sk.expose_rider_lands(foe) else []
 	# And a step that fades a foe lays nothing on one Phased already (Skirmish.fade_lands): a
 	# ghost is out one round in two, and the round it is out its bolt wears no Phased mark.
 	var idle: Array = [] if Skirmish.fade_lands(foe) else ["phase"]
-	return [sk.intent_value(foe), ("×%d" % foe.strikes()) if blow and foe.strikes() > 1 else "", intent_riders(foe, inert, idle) if blow or Foe.exposes(foe.action) or foe.action.has("also") else []]
+	var marked := blow or not Foe.is_attack_action(a) or Foe.exposes(a) or a.has("also")   # a climb's blow wears its riders the turn it lands
+	var strikes := maxi(1, int(a.get("strikes", 1))) if Foe.is_attack_action(a) else 1
+	var number := 0
+	if not number_on_mark(a):
+		number = int(p["intent"]) if p.has("intent") else (foe.damage_of(a, sk.incoming_rally(foe)) if Foe.is_attack_action(a) else int(a.get("value", 0)))   # no round to read: a screen outside the player's turn
+	return [number, strikes, intent_riders(foe, inert, idle, a) if marked else [], a]
 
 
 ## A stat in a hold, as the codex has it: its label, its base in ink and the change in a
 ## bracket beside it, coloured for the unit with its arrow (ContentDB.stat_parts).
 static func _stat(label: String, base: int, now: int) -> Array:
 	return [EntryReadout.word(label)] + ContentDB.stat_parts(base, now)
+
+
+## A unit's armour in its hold (Ryan, 9 December: "Armour on any unit popup or codex only needs to
+## show if it's greater than zero. If the unit has an Armoured buff, then the line should show on the
+## tap (not codex) with the total number, with the same kind of readout"): nothing at none; else the
+## total, and where anything moves it off the unit's own `base`, coloured with its arrow and the
+## base and each source after it in a bracket, a status by its mark in its term's colour, a tap on the
+## mark its tip (EntryReadout.chain_parts): "Armour 3 (1 +2 [Armoured])".
+static func _armour_parts(base: int, total: int, sources: Array) -> Array:
+	if total <= 0:
+		return []
+	var marked: Array = []
+	for src in sources:
+		var id := str(src["id"])
+		var term := Terms.of_status(id)
+		var said := str(Effects.status_name(id)) if Effects.is_status(id) else str(src.get("name", ""))
+		marked.append({"add": int(src["add"]), "mult": float(src["mult"]), "glyph": Terms.glyph(term) if not term.is_empty() else "", "ink": Terms.status_colour(id), "term": term, "name": said})
+	return EntryReadout.chain_parts("Armour", total, base, marked)
+
+
+## A hold's stats on one line, each group of parts apart by a dot; none, no line.
+static func _stats_line(groups: Array) -> Dictionary:
+	var parts: Array = []
+	for g in groups:
+		if (g as Array).is_empty():
+			continue
+		if not parts.is_empty():
+			parts.append(EntryReadout.word("·"))
+		parts.append_array(g)
+	return {} if parts.is_empty() else EntryReadout.parts_line("effect", parts)
 
 
 ## A unit hold's first line: its name, as the die's hold heads an entry.
@@ -4142,6 +4573,8 @@ func _use_die(i: int, target, second = null) -> bool:
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
 	var heat_before := _heats()
 	var booting_before: Array = sk.mechs.map(func(m: Skirmish.MechState) -> bool: return m.rebooting)
+	var shields_before: Array = sk.mechs.map(func(m: Skirmish.MechState) -> int: return m.unit.shield)
+	var breaks_from := sk.overheat_log.size()
 	var ok := sk.assign(i, target, second)
 	if ok:
 		locked[i] = false
@@ -4171,6 +4604,17 @@ func _use_die(i: int, target, second = null) -> bool:
 			for k in range(mini(g.size(), (act["mechs"] as Array).size())):
 				if not _shown_gauges.has(int(act["mechs"][k])):
 					_shown_gauges[int(act["mechs"][k])] = g[k]
+	# The shields the spend's heat broke (Skirmish._overheat): each gauge holds what it showed until
+	# the spend fires, then shatters (below).
+	var heat_broke: Array[int] = []
+	if ok:
+		for e in sk.overheat_log.slice(breaks_from):
+			if bool(e["broke"]) and not heat_broke.has(int(e["mech"])):
+				heat_broke.append(int(e["mech"]))
+		if is_inside_tree():
+			for k in heat_broke:
+				if k < shields_before.size() and not _shown_gauges.has(k):
+					_shown_gauges[k] = [int(shields_before[k]), sk.mechs[k].unit.hull]
 	_refresh()
 	if ok:
 		Sound.play("die_spend")   # the console letting the die go; the component's own sound lands after
@@ -4195,6 +4639,8 @@ func _use_die(i: int, target, second = null) -> bool:
 	# cannon charging up its spine) plays it from the turn's end, the blow and its sound waiting on it.
 	var wind := _fire_wind(i, spent) if ok and target is Foe else 0.0
 	fire_at += wind
+	for k in heat_broke:
+		_overheat_shatter_at(fire_at, k)   # the heat comes as it fires, and the shield goes with it
 	var landed := fire_at + Sound.lands(blow)   # where the first strike lands, from the die let go
 	var strikes := _strikes_of(blows)
 	var beats := _beats(blows)   # when each strike lands after the first: a Ricochet follows its shot fast
@@ -4332,6 +4778,26 @@ var _shown_needles: Dictionary = {}  # Foe -> the Sonic Needles its chip shows w
 var _shown_gauges: Dictionary = {}   # machine index -> [shield, hull] its gauges show until a last act lands on it
 var _stand_ins: Dictionary = {}      # Foe -> the view standing in for it, killed by a spend, until its death plays
 var _blows_tw: Tween = null          # the spend's blows as they land
+
+
+## Machine `i`'s shield, broken by an overheat, shatters `t` seconds from now (Ryan, 9 December:
+## "change overheat to blow the shield immediately on gain"): its gauge, held until then, drops to
+## what the fight says, and the break is heard and seen as a blow's is. `held` false where no gauge
+## was held (a round's start, its gauges already the fight's; the debug switch, which changes
+## nothing).
+func _overheat_shatter_at(t: float, i: int, held: bool = true) -> void:
+	if not is_inside_tree() or i < 0 or i >= _mech_views.size():
+		_shown_gauges.erase(i)
+		return
+	var tw := create_tween()
+	tw.tween_interval(maxf(0.0, t))
+	tw.tween_callback(func() -> void:
+		if held:
+			_shown_gauges.erase(i)
+		Sound.play("shield_break")
+		_mech_views[i].shatter_shield()
+		if held:
+			_refresh(false))
 
 
 ## Machine `i`'s form shifts `t` seconds from now: its view's burst, sealing or opening.
@@ -5078,6 +5544,10 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 		if int(st.get("drain", 0)) > 0:
 			tw.tween_callback(_land_drain.bind(int(st["drain"])))
 			tw.tween_interval(beat * 0.5)
+		if bool(st.get("skip", false)):
+			# Held for a read, as a plaque is, whatever the pace: the next foe's lead comes out of it.
+			tw.tween_callback(_land_skip.bind(actor))
+			tw.tween_interval(maxf(0.1, SKIP_HOLD - lead) if switching else SKIP_HOLD)
 		if switching:
 			# The next foe lights while this one's move settles, its lead out of the beat.
 			tw.tween_callback(_spotlight.bind(before["views"].get(steps[k + 1]["foe"])))
@@ -5281,12 +5751,15 @@ func _replay_steps(before: Dictionary) -> Array:
 	for dr in sk.turn_drains:
 		# A drain landing, its own beat after its move is named: the REROLL button is struck.
 		steps.append({"seq": int(dr.get("seq", 0)), "foe": dr["foe"], "name": "", "named": false, "announce": "", "blow": [], "drain": int(dr.get("value", 0))})
+	for lost in sk.turn_skips:
+		# A foe whose action a stun took, lit at its place in the order and shown held (_land_skip).
+		steps.append({"seq": int(lost.get("seq", 0)), "foe": lost["foe"], "name": "", "named": false, "announce": "", "blow": [], "skip": true})
 	steps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["seq"]) < int(b["seq"]))
 	var last_foe = null
 	var last_name := ""
 	for st in steps:
-		if st.has("drain"):
-			continue   # a landing, no move of its own: the names either side of it read as one
+		if st.has("drain") or st.has("skip"):
+			continue   # a landing or a lost action, no move of its own: the names either side of it read as one
 		if bool(st["named"]) and not (st["foe"] == last_foe and str(st["name"]) == last_name):
 			st["announce"] = str(st["name"])
 		last_foe = st["foe"]
@@ -5382,6 +5855,49 @@ func _spotlight(v) -> void:
 		_lit.acting = true
 		_lit.set_process(true)
 		_lit.queue_redraw()
+
+
+## A foe whose action a stun took, at its place in the foes' turn (Ryan, 9 December: "There needs to
+## be a suppressed animation or something to indicate it's skipping its action"): lit as any foe
+## acting, it lurches toward the machines and is caught short, shuddering in place, while its
+## Suppressed chip flares as the stun is spent and the stun's name rises off it (UnitView.stall),
+## to the console's refusal.
+func _land_skip(v) -> void:
+	if not (v is UnitView) or not is_instance_valid(v) or v.dead or not v.visible:
+		return
+	_animate_stall(v)
+	(v as UnitView).stall(status_glyph("suppressed"), str(Effects.status_name("suppressed")).to_upper())
+	Sound.play("refuse", -2.0)
+
+
+## The lurch caught short (_land_skip): a jolt toward the machines, a shudder held there, and back to
+## its place, as every animation on a view returns it (_settle).
+func _animate_stall(v: UnitView) -> void:
+	if not is_inside_tree():
+		return
+	_settle(v)
+	var origin: Vector2 = _home.get(v, v.position)
+	var lurch := origin + Vector2(0.0, 12.0)
+	var tw := _track(v, create_tween())
+	tw.tween_property(v, "position", lurch, 0.08).set_ease(Tween.EASE_OUT)
+	for k in range(8):
+		tw.tween_property(v, "position", lurch + Vector2(7.0 if k % 2 == 0 else -7.0, 0.0), 0.04)
+	tw.tween_property(v, "position", origin, 0.22).set_ease(Tween.EASE_IN_OUT)
+
+
+## The stall's debug beat (STALL_DEBUG): the next foe on the field plays a lost action, wearing a
+## Suppressed chip for the moment if it has none, so the flare has a chip to burst from.
+func _stall_debug() -> void:
+	var views := _live_foe_views()
+	if views.is_empty():
+		return
+	_stall_debug_n += 1
+	var v: UnitView = views[_stall_debug_n % views.size()]
+	var glyph := status_glyph("suppressed")
+	if not v.statuses.any(func(c) -> bool: return str(c[0]) == glyph):
+		v.statuses = v.statuses + [[glyph, "", _foe_chip_colour("suppressed"), "status", "debuff"]]
+		v.queue_redraw()
+	_land_skip(v)
 
 
 ## The plaque: the move's name in the other world's window, centred over the foes' rows,
@@ -5483,6 +5999,7 @@ func _land_ablations() -> void:
 ## down. Heard once, however many burn.
 func _land_overheats() -> void:
 	Sound.play("overheat")
+	var broke := false
 	for ov in sk.overheats:
 		var i: int = ov["mech"]
 		if i < 0 or i >= _mech_views.size():
@@ -5491,7 +6008,14 @@ func _land_overheats() -> void:
 		_animate_hit(mv)
 		if mv.bars.size() >= 2:
 			mv.bars[1][0] = int(ov["hull"])
+			if bool(ov.get("broke", false)):
+				mv.bars[0][0] = 0   # an overheat the turn's end brought (a seal's heat, a tick's) broke it
+		if bool(ov.get("broke", false)):
+			mv.shatter_shield()
+			broke = true
 		mv.queue_redraw()   # one the burn fells dies at the end of the turn (`_land_death`)
+	if broke:
+		Sound.play("shield_break")
 
 
 ## Every animation on a control returns it to where it was placed. Whatever is still
@@ -5653,8 +6177,7 @@ func _any_may_reboot() -> bool:
 ## the sides as far as its gap to End turn and Undo, upward toward the row above (the machines
 ## in the middle layout, Reroll in the bottom one, both clear of it), and down to the glass's
 ## edge.
-const REBOOT_DROP := [12.0, 24.0, 12.0, 10.0]
-const REBOOT_GAP := 14.0   # between REBOOT and the bottom row's two buttons
+const REBOOT_DROP := [BOTTOM_GAP, 24.0, BOTTOM_GAP, 10.0]
 
 
 ## Where a die dropped reboots its machine: REBOOT's drawing and REBOOT_DROP round it.
@@ -5775,6 +6298,7 @@ func _end_turn_now() -> void:
 	var returns_before := sk.returned.size()
 	var outcome := sk.end_round()
 	var rose_in_turn := _risen_since(returns_before)   # read before the next round's start clears the returns
+	var opened_from := sk.overheat_log.size()   # an overheat the next round's start brings (a turn start's heat) shatters once the turn has played
 	if outcome == Skirmish.Outcome.NONE:
 		_rage_debug()
 		var kept := _held_entries()
@@ -5788,6 +6312,9 @@ func _end_turn_now() -> void:
 			_show_outcome(outcome)
 			return
 		_refresh()
+		for e in sk.overheat_log.slice(opened_from):
+			if bool(e["broke"]):
+				_overheat_shatter_at(0.05, int(e["mech"]), false)
 		_acquire_intents()
 		# Peacekeeper II: each Enforcer that struck as the round ended sparks across to its Sprite.
 		if _enforcers != null:
@@ -5825,4 +6352,6 @@ func _show_outcome(outcome: int) -> void:
 			_overlay_title.text = "WRECKED"
 			_overlay_text.text = "Every machine is down. Survivors of the pack march on."
 	_overlay.visible = true
+	if _outcome_extra != null and _outcome_extra.has_method("play"):
+		_outcome_extra.call("play")
 	finished.emit(outcome)

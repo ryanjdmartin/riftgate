@@ -41,7 +41,7 @@ const TABLE := {
 	"expose": ["exposed", "debuff"],
 	"jam": ["blank", "debuff"], "corrupt": ["corrupt", "debuff"],
 	# Rules on a component.
-	"targets": ["", "plain"], "strikes": ["", "plain"],
+	"targets": ["", "plain"], "strikes": ["strikes", "plain"],   # its mark after a total, the hits it is over (Ryan, 9 December: "have hits be an icon")
 	"gated": ["", "plain"], "fixed": ["", "plain"],
 	"cooldown": ["cooldown", "plain"],
 	"volatile": ["hull", "hull"], "shield_cost": ["shield", "shield"],
@@ -88,7 +88,7 @@ const TABLE := {
 	"self_destruct": ["blast", "intent"], "all": ["all", "intent"], "every_sprite": ["aim_every_foe", "intent"], "countdown": ["warning", "intent"],
 	"last_act": ["last_gasp", "ability"], "parts": ["parts", "ability"],
 	"drain": ["drain", "ability"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
-	"timid": ["shield", "ability"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
+	"timid": ["timid", "ability"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
 }
 
 ## The keywords that shape a hit rather than do something to a foe (an area, Rapid, Instant): the

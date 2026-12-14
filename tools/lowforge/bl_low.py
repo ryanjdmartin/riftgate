@@ -1143,7 +1143,7 @@ class Build:
         return rows
 
     def gait(self, stride=40.0, tracks=None, body=None, body_hold=None, wheels=None, steer=None, aim=None,
-             treads=None, hold=None, glow=None, rock=0.0, ease="smooth", start=None, takeoff=None, landing=None, turn=None):
+             treads=None, hold=None, glow=None, rock=0.0, ease="smooth", start=None, takeoff=None, landing=None, turn=None, pivot=None):
         """How the machine moves while the map moves it (the joints row, 2 October; MechRig.drive).
         `stride` is the model units one cycle covers. `tracks` maps a joint to cyclic keys
         over a phase of 0 to 1 (the same shapes as an act's keys), or to (keys, phase) with
@@ -1176,7 +1176,11 @@ class Build:
         takes the place of everything the gait does while it plays (MechRig.TAKEOFF_FADE).
         `turn` names a gait option (built first) the machine steps round in on the spot, so the
         gait comes up only as it travels (the twentieth notes: a walker turning on the spot steps
-        round)."""
+        round). `pivot` maps a joint to (pitch, yaw, roll) held while it turns on the spot, its pivot
+        stance: the limbs it holds stand on nothing meanwhile, and it steps round on the rest (Ryan,
+        10 December, of the Baboon: "It can pick its hands up when it pivots and go full biped for
+        that"); its "body", (dx, dy, dz, yaw, pitch, roll) as an act's body key, carries the body
+        there too, the legs it stands on reaching to where their feet stand."""
         out = {"stride": float(stride), "ease": ease, "tracks": {}, "body": [], "wheels": {}, "steer": {}, "aim": {},
                "hold": {}, "treads": {}, "glow": {}, "rock": float(rock)}
         for name, spec, rest in (("takeoff", takeoff, 0.0), ("landing", landing, 1.0)):
@@ -1217,6 +1221,15 @@ class Build:
                 vals = row
             self._keys("the gait's hold", [[0.0] + vals], jn)   # the limits check
             out["hold"][jn] = vals
+        if pivot:
+            out["pivot"] = {}
+            if "body" in pivot:
+                out["pivot_body"] = [float(x) for x in pivot["body"]]
+            for jn, v in pivot.items():
+                if jn == "body":
+                    continue
+                self._keys("the gait's pivot stance", [[0.0] + [float(x) for x in v]], jn)   # the limits check
+                out["pivot"][jn] = [float(x) for x in v]
         if treads:
             parts = treads.get("parts", ["tread"])
             out["treads"] = {"parts": [parts] if isinstance(parts, str) else list(parts), "scroll": float(treads.get("scroll", 1.0))}
@@ -1309,7 +1322,7 @@ class Build:
             entry["ahead"] = int(ahead)
         self.counts.append(entry)
 
-    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, plan=False):
+    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, plan=False, turn=None):
         """The cornering module's numbers for this machine (the joints row, 2 October):
         `slide`, how far the body drifts from its path on a turn and how slowly its heading
         catches up, 0 for a machine that corners on rails; `bank`, how far a flyer or
@@ -1325,7 +1338,9 @@ class Build:
         full speed to rest, the accel's where not given (the Macaque's, so its landing, played by its
         last stretch of travel, takes its time: Ryan, 5 December, "it wasn't the deceleration for the
         macaque so much as the speed of the landing"); it holds full speed through corners
-        (the third pass). `heft` is the machine's weight in its acts
+        (the third pass), and `turn`, given, is the fastest a sharp corner turns it in radians a
+        second, where its speed would turn it faster (the Clydesdale's; Ryan, 14 December: "Still hot
+        steps really fast through the corner"). `heft` is the machine's weight in its acts
         (Ryan, 4 October, the third pass: heavy, with inertia): the seconds a joint or the body
         takes to catch up with what an act asks, the servos' time constant (MechRig._follow);
         a light craft 0.08, a heavy walker 0.25. `oversteer` (Ryan, 5 October: the Dingo lagged
@@ -1347,6 +1362,8 @@ class Build:
             self.tuning["heft"] = float(heft)
         if plan:
             self.tuning["plan"] = True
+        if turn is not None:
+            self.tuning["turn"] = float(turn)
 
     def rig(self):
         """The rig sidecar: every joint's axis, limits and parent, the acts and the

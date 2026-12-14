@@ -314,13 +314,15 @@ func _best_score(sk: Skirmish, i: int) -> float:
 	return best
 
 
-## Whether this machine's next spend comes before a reboot it owes (_owed), or is its reboot
-## piece's (the Whip Scorpion's Death Ray, up): its heat is vented with the rest, so it costs nothing.
+## Whether this machine's next spend comes before a reboot it owes (_owed), or is an entry whose own
+## rule reboots it as its use ends (the Whip Scorpion's Death Ray, up): its heat is vented with the
+## rest, so it costs nothing.
 func _vents_after(sk: Skirmish, ms: Skirmish.MechState) -> bool:
 	if ms.rebooting:
 		return false
-	if ms.ray_from >= 0:
-		return true   # its reboot piece up (the Whip Scorpion's Death Ray): the reboot after the spend vents its heat
+	var shown := ms.face()
+	if shown != null and shown.reboots:
+		return true   # the rule as the piece prints it, and as a form of it prints its own (Effects.piece_form): the reboot after the spend vents its heat
 	if _owed.is_empty():
 		return false
 	var i := sk.mechs.find(ms)
@@ -353,8 +355,9 @@ func _wants_reboot(sk: Skirmish, ms: Skirmish.MechState) -> bool:
 	if drill_working(sk, ms):
 		return ms.overheat_stacks() > 0
 	if ms.overheat_stacks() > 0:
-		# A vent showing that takes it back under its maximum is the cheaper way down: it keeps
-		# the shield a reboot would drop (the kits that still roll a vent).
+		# A vent showing that takes it back under its maximum saves the burn (the kits that still
+		# roll a vent); the shield broke as the gauge passed the maximum, so only the reboot brings
+		# that back.
 		var shown := ms.face()
 		var vents := shown.power if shown != null and shown.kind == Face.Kind.VENT else 0
 		return blind or vents < ms.overheat_stacks()
@@ -459,7 +462,7 @@ func piece_worth(sk: Skirmish, i: int) -> float:
 		return -INF
 	var was := ms.face_index
 	ms.face_index = at
-	ms.ray_from = was   # read as up: its heat goes with the reboot after it (_vents_after)
+	ms.ray_from = was   # read as up, as REBOOT leaves it: the piece's own rule takes its heat with the reboot after it (_vents_after)
 	var best := -INF
 	for o in options_for(sk, i):
 		best = maxf(best, float(o["score"]))
@@ -1856,12 +1859,13 @@ func heat_cost_of(sk: Skirmish, ms: Skirmish.MechState, added: int) -> float:
 	# scale): heat that stays banks its next shot, read at a share (shot_worth); past the maximum the
 	# burn above prices it.
 	cost -= shot_worth(sk, ms, int(fc["heat_after"]) + added) - shot_worth(sk, ms, int(fc["heat_after"]))
-	# The first turn past the maximum breaks the shield, and what stands there burns again
-	# every turn: the shield it would lose, and the burn once more.
+	# Passing the maximum breaks the shield at once (Skirmish._overheat), whatever cools the gauge
+	# before the turn ends, and what stands past it as the turn ends burns again every turn: the
+	# shield it would lose, and the burn once more.
 	if over > 0:
 		cost += float(burn) * HULL_WEIGHT
-		if int(fc["overheat"]) <= 0 and not ms.overheated:
-			cost += float(ms.unit.shield) * HULL_WEIGHT
+	if (over > 0 or ms.heat + added > ms.heat_max) and int(fc["overheat"]) <= 0 and not ms.overheated:
+		cost += float(ms.unit.shield) * HULL_WEIGHT
 	# The cautious persona: the heat this spend leaves above its line (under the maximum, past
 	# which the overheat above prices it), as an overheat's hull.
 	var line := caution_line(ms)
@@ -2576,7 +2580,7 @@ static func rapid_worth(ms: Skirmish.MechState, f: Face, quick: bool) -> float:
 	if f == null or quick or not f.acts_again() or Effects.steps_die(ms.unit):
 		return 0.0
 	if f.turns_die and Effects.folds_die(ms.unit) > 0:
-		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to
+		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to, never on itself
 	return ROLL_AGAIN_WEIGHT * _raw_attack_mean(ms)
 
 

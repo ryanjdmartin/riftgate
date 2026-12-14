@@ -2041,7 +2041,7 @@
    "id": "static",
    "category": "trigger",
    "name": "Always on",
-   "codex": "Passive trigger.\nIts effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.\nadd_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or Shield regen.\nadd_damage_taken and multiply_damage_taken: on every incoming hit.\nset_reach: on a component, Direct or Indirect while a condition holds.\nsuppress: turns off another effect by id or tag.\nThe rules a passive writes on its Frame's components, the star on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite).",
+   "codex": "Passive trigger.\nIts effects change a Frame's numbers or a component's properties while a condition holds, rather than firing on an event.\nadd_stat and multiply_stat: on Hull, Shield, Max Heat, Armour, Move, cooling or Shield regen.\nadd_damage_taken and multiply_damage_taken: on every incoming hit.\nset_reach: on a component, Direct or Indirect while a condition holds.\nsuppress: turns off another effect by id or tag.\nThe rules a passive writes on its Frame's components, each its own mark on the die: ignore_armour, and spillover (the Overrun Gearing's: damage past a kill in the front rank carries into the Sprite behind it in the same column, none behind a Massive Sprite).",
    "status": "implemented",
    "design": {
     "holes": "Every read asks the pipeline; nothing is written to a stat or a component, so an effect that is gone stops answering. A static reach rule cannot be conditioned on reach."
@@ -2129,7 +2129,7 @@
    "id": "overheated",
    "category": "status",
    "name": "Overheated",
-   "codex": "Stacks equal Heat above Max Heat.\nTurn End: Lose 1 Hull per stack ({N}).\nTurn End: The first time since the last Reboot, reduce Shield to 0.\nReboot: Remove all Overheated.\nCannot be cleansed.",
+   "codex": "Stacks equal Heat above Max Heat.\nWhen gained: The first time since the last Reboot, reduce Shield to 0.\nTurn End: Lose 1 Hull per stack ({N}).\nReboot: Remove all Overheated.\nCannot be cleansed.",
    "status": "implemented",
    "design": {
     "holes": "The reboot's (Ryan, 13 November: \"an uncleanseable debuff on the unit, a stack for every point of heat\"), read off the gauge and no status of the engine's table. A session's draft, his to write. The hull a stack burns is the trial's OVERHEAT dial, one the game's.",

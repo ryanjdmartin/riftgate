@@ -245,8 +245,94 @@ of a stride going straight, and each foot lands for the turn to come as it does 
 (`Map3D._turn_ahead`, and `_way_ahead` now follows the facing through the set-off's turn, not the path's
 heading), which ends where the machine comes to rest, so the last feet down land square. Its pace is
 still held to three quarters of its full speed (`PIVOT_CAP`), which for the bear is a turn of 1.1 radians
-a second: the set-off's turn peaks there; the turn to a facing at rest (`REST_TURN_RATE`) peaks at 3 to
-5, and its feet are stepped out of turn through that as before (section 8).
+a second: the set-off's turn peaks there, a half turn's at 1.8.
+
+A standing machine turns at one pace however far it has to turn, walker or not, to its facing at rest
+and onto its way as it sets off (Ryan, 9 December: "the rest turn shouldn't change speed, it should be
+consistent regardless of distance it has to travel. the quick turn will look weird regardless of unit";
+of the set-off: "the complete stationary 180 even at slow speed jitters the legs a ton";
+`Map3D.turn_steady` and `setoff_turn`), a pace set by how quick it moves (10 December: "Could we
+consider scaling the pivot speed based on either archetype or movespeed?"; `Map3D.turn_pace`: half a
+radian a second and 0.38 more for each hex a second of its full speed, a session's numbers for his eye,
+which is 0.8 at move 3, 1.2 at move 4 and 1.6 at move 6). The
+turn at rest was a chase that turned faster the further it had to go, 3 to 5 radians a second; the
+set-off's took the root of its size longer and longer for a heavy machine (the twentieth notes'
+`accel` term, which went with it), and a half turn's aim, a hair either side of straight behind as the move rolled off,
+sent the machine back round the other way at 5 radians a second (`setoff_aim` keeps the way round it
+set off). Two feet stepping round land turned no further than the turn still to come
+(`_heading_lead`, by the way ahead every walker on turning ankles is now given: `MechRig.reads_ahead`):
+the Nemesis put a foot down turned for a turn that was ending ("after the 180 turn, it points its toe
+in before even taking off").
+
+A planned walker stepping round counts its furthest foot's way half again (`PLAN_ROUND`), three steps
+where two would reach (10 December, of the bear's ankles in its pivot: "would slowing it more help? Or
+letting it take more steps?"). Measured on the Route, neither does alone and the two together do: at
+1.2 radians a second its stride already steps as fast as it may (`PIVOT_CAP`), so more steps asked for
+none came; slower alone left each foot standing through as much of the turn. At its move's 0.8 with the
+steps, none of its 48 lifts on the spot is forced (5 of 39), no foot slips more than 0.2 units a frame
+(1.1), and its ankles pass 25° of turn for a fiftieth of the time they stand (a sixth).
+
+Slowed through a sharp corner a planned walker's stride goes at the rate its turn steps it round, never
+slower (`_pivot_rate`: what the turn asks over its travel; 10 December, of the bear: "Its ankles still
+break in the sharp corner"). At a fifth of its speed its gait had crawled while its body turned at 1.9
+radians a second, and for a tenth of a second all four feet stepped to catch up at once; now it trots
+through, and travelling its stride may go as fast as at its full speed (held to the standing turn's
+cap, its outer hind foot stood until its leg came up short: "the most minor jitter in the bear turn,
+rear-outer leg"). Across the Route's corners 4 of its lifts are forced (14), none of them in a sharp
+corner, and its fore and hind soles cross by 4 units (26).
+
+Two feet on turning ankles stepping round step in turn, evenly, each landing turned into the turn and
+standing as the body turns onto it (`_round_span`: three quarters of the ankle's limit; a foot steps once
+it has stood through its own landing turn, `ROUND_DONE`, and the other through most of its, `ROUND_WAIT`).
+Two forms failed his eye first, both 10 December. Stepping as soon as the other foot was down used 22° of
+the Nemesis's 55° and took a dozen steps to a half turn ("A few too many steps in the pivot"). Both feet
+standing until the body had turned as far past them halved the steps and read wrong: "it's leading with
+its torso, so the legs cross before it steps quick to correct it. It's not technically incorrect, it just
+reads too graceful, not a machine". A third of a turn is five even steps now. A wider ankle buys little:
+at ±70° the Route's standing turns take one step fewer in ten, since a step's own time is a third of
+the turn between steps. The Cassowary's pivot follows the same rule. Landing with the whole of the
+turn its ankle allows, the Nemesis's feet came down toes to toes ("Steps on its own toes a bit. Can we go
+between"): a foot stepping round lands with six tenths of it (`ROUND_SHARE`).
+
+The Baboon plans its footfalls as the bear does (`plan=True` in its `b.move`; 10 December: "It pivots by
+holding one foot up and hopping the other"). Without a plan a walker on four walks its gait in place,
+its stride going round slowly, so the limbs its gait had up hung there a second while the two down
+took catch-up steps. Planned, 9 of its 50 lifts on the spot are forced (23 of 35).
+
+The Baboon turns on the spot on its two feet (10 December: "It can pick its hands up when it pivots and
+go full biped for that"). A gait may carry a pivot stance (lowforge's `gait(pivot=)`, a joint to the turn
+it holds): turning on the spot the machine eases into it over `PIVOT_RISE`, the limbs it holds stand on
+nothing, and it steps round on the rest as any two feet on turning ankles do (`MechRig._square_plan`
+answers with the limbs left down). The Baboon rears ten degrees back on its waist with its fists held out
+at its knees' height; every standing turn takes the stance, the sixth of a turn it sets off through
+included. Walking, and through a corner, it is on all fours, its footfalls planned. The Ammit takes the
+same treatment ("they're fundamentally the same"), and a stance may carry the body too (`pivot`'s
+`body`): it rises as its rear does, up and back over its feet, its middle arms wide and low ("something
+closer to its idle rear pose ... there's no way it would balance like that"). The Baboon bends its
+shoulders and elbows just far enough to lift its fists ("Just bend the shoulders and elbows slightly").
+A stance comes in over `PIVOT_RISE`, through its first steps ("doesn't have to be instant, it can rise
+and fall as it steps"). A stance that carries the body lifts it over its feet, never its feet with it (14
+December, of the Ammit: "some really weird slides and jitters"): they stand, step and land where its gait
+has them under its body as it would stand but for the stance, and lie flat as they would, where they had
+stood through its turn as high as the stance lifts it (11 units), tipped back with it. A foot put down off
+the floor (a step squaring up, cut short by the turn) comes down onto it over `PLANT_DROP`, where it had
+stood half a second in the air, and the squaring holds the feet until the stance has eased out: let go
+sooner, both rose with the body, 4 units in a frame.
+
+The Macaque's own gait, the dash, steps no foot, and it turned on the spot by its walk played where it
+stood. Its ankles now turn, and a turn option that stands a machine on two turning ankles gives its
+plan to the same stepping round the Nemesis does ("I assume the pivot will share the nemesis code?";
+`_spot_key`): planted feet, a foot at a time, squared up after. As its move rolls its feet ease from
+where they stand into its step into the dash.
+
+A machine comes to face its way before its move rolls ("I think the chassis need to come to their full
+facing before taking off", 11 December; the move had rolled off over the turn's last quarter). While it
+rolled as it turned, what leaned into that turn
+leaned the wrong way when its first corner went the other ("a counter clockwise turn into a right
+corner, the toe goes the wrong way ... It's not just walkers, I have the same thing on fliers and
+hovers"). A foot's lead is held to the turn its driver says it will stand through (`_heading_lead`), and
+a bank is earned by the share of the turn the path makes (`PATH_SHARE`), so a turn made over a straight
+path banks nothing.
 
 A planted upright leg's roll is read twice (`_planting`): the leg's fold turns its hip about an axle the
 roll has not tipped, so folded to its mark the foot swung back out of the plane the roll had brought the
@@ -261,9 +347,100 @@ The clipping is geometry, not a landing: in the Route's corner at full speed the
 44 to 56 units from its middle, less than its own length, so its outer feet cover 1.75 to 1.95 strides'
 ground a cycle and stand through about 40 units each, where the fore and hind feet stand 60 apart; the
 hind foot lands as the fore foot ahead of it lifts (its gait, a trot), 18 to 23 units into where that
-foot still is, for about a tenth of a second. A landing held clear of the foot ahead (tried, taken out)
-moved nothing: the hind foot's stance is already 6 units past its reach there, and every unit further
-back is one more it falls short by before it lifts. What would clear it is in section 8.
+foot still is, for about a tenth of a second. Weighed against its reach, a landing clear of the foot
+ahead moved nothing: the hind foot's stance is already 6 units past its reach there, and every unit
+further back is one more it falls short by before it lifts. Slowing through the corner changes nothing
+(a stride counts ground, whatever the pace); corners wide enough would turn about a point 150 units out,
+a hex and a half; paws half as long would still cross by about 7.
+
+On Ryan's "We can try 2 and see how it looks" (9 December) a planned footfall lands clear of a foot
+standing on its side whatever of its reach that costs (`_plan_land`'s `keep`: the two soles' lengths end
+to end between their middles, `PLAN_CLEAR`, back along the body; a foot its gait lifts within a tenth of
+a cycle of the landing still counts, `PLAN_CLEAR_LEAD`), and steps again where its leg then leaves it
+short. On the Route's corners the soles cross by 3 units at the most against 23, and 6 of 30 lifts are
+forced against 4 of 34. A foot that has lifted counts by where it stood until that tenth is past (14
+December): let go as it lifted, a few frames before the landing, the landing it had held back was thrown
+forward, the Ammit's hind foot 5.7 units in a frame on the Route, where none is thrown now and one more
+of its 24 lifts there is forced.
+
+The Route (9 December: "Something that shows sharper turns and shallower turns") runs corners of a sixth
+of a turn and of a third, each both ways, and turns the machine a third of a turn at rest after each
+move, which makes its set-offs a sixth of a turn and a half.
+
+A move slows through a corner sharper than a sixth of a turn, for every machine (9 December: "the quick
+turn to make the sharp corner looks super awkward regardless of machine - walkers do a little spin, jets
+and hovercraft do super weird slides, and the cars straight up slide sideways. I think we might need to
+think about slowing in corners"; `MovePath.smooth`, `CORNER_FULL`): to the pace that turns it no faster
+than a sixth does at full speed, 1.9 radians a second where it was 4.3. A third of a turn is rounded
+out (12 December, of Version 439: "everyone right now is slowing into the sharp corner, and then turning
+really fast through it. The Clydesdale look ridiculous with it"): drawn as a shallow corner is, its bend
+bunched at the corner, five times as tight, and a machine crawled there at a fifth of its speed while it
+spun. Its curve's inner control points are held back from the corner (`CORNER_IN_SHARP`, 0.3 and 0.55 of
+the way where a shallow corner's are 0.4 and 0.8, Claude's numbers), so it holds 45 per cent of its speed
+through an arc that passes 0.2 of a hex inside the corner hex's centre (0.14 before), its turn easing in
+over a third of a second as a shallow corner's does. The bear's outer soles still cross there, by 12 units:
+a stride counts ground, whatever the pace. A nose that leads its path (`oversteer`) leads it less the
+slower it goes, by the root of its share of full speed (10 December: "we need to reel in the nose-in for
+the flyers and hovers a bit"): it held its whole lead through a corner taken at a fifth of its speed.
+
+A machine may hold a sharp corner to a turn rate of its own (its sidecar's `move.turn`, radians a
+second; 14 December, of the Clydesdale in Version 440: "Still hot steps really fast through the
+corner"). A sixth of a turn swings a machine round as fast as its speed takes it, so the third slowed
+to match swings a quick one as fast: at move 4 the Clydesdale swung about a hundred degrees in under
+four tenths of a second, 4.25 radians a second where the move-3 walkers turn at 1.9. Its `turn` of 1.9
+(Claude's number for his eye, the move-3 walkers' rate) slows that corner to a fifth of its speed, over
+1.27 seconds where it took 0.55; a sixth is taken at full speed still. Slowed there it shows its trot,
+the gait it starts and stops in, and its turn stepped the trot round by the trot's own stride, 55 units
+to the gallop's 88: 2.6 steps a second (of the trot at 1.2, 6 October: "a little too quick"). Under way
+a gait a machine starts in steps round a turn as often as its own gait would (`drive`'s share of the
+pivot's stride), 1.2 steps a second there; on the spot it steps as before. Past the stride it changes
+gait in, its trot under way is planned (`_start_settled`): unplanned, its feet were carried out of their
+legs' reach and lifted early, all four in the air for 6 to 15 of the corner's 33 frames; planned, for 7
+to 10 of its 76, about the trot's own flight. The other quick walkers (the Funnel-web at move 4, the
+Macaque and the Cassowary at 5) still swing round a sharp corner at 4 to 5.6 radians a second and can
+take a `turn` of their own where he sees the same.
+
+A planned foot that cannot stay lifts early (11 December, of the Nemesis, the Baboon and the Polar Bear:
+"the skipping is most obvious on Nemesis but does affect baboon and bear too, so it's another common
+issue"). An outer foot goes about a third further through a full-speed corner than going straight, and a
+foot standing as its machine gathers speed further than its landing counted, so its leg ran out (a hip or
+a knee at its limit, the foot short of where it stood) a tenth to a third of a cycle before its gait
+lifted it: it took the forced step, landed and lifted again at once, which is the skip. With its gait's
+lift no more than `PLAN_EARLY` of a cycle off (0.45, Claude's number, the furthest the Route's corners
+asked for), it lifts into that swing there and then, the one swing so much the longer, rising as its
+gait lifts it and held at its height until its gait is past that; further off than that it steps as
+before. Such a foot lifts once its leg leaves it `PLAN_EARLY_MISS` of the machine's size short (0.002,
+Claude's; `PLANT_MISS`, 0.01, for any other), since at the whole of that the bear's outer hind foot slid
+five frames before it lifted and three more along the floor in a swing stretched to the longer time (of
+Version 437: "Bear has the slightest amount of slide in its outer rear leg on normal turns"). It lands
+short of the fore foot's heel there (section 5a's clearance), so it stands a quarter of a cycle of the
+corner, not a half. On the Route the forced steps in its corners fall
+from 7 to 1 for the Baboon and from 4 to none for the bear, with the cadence as it was. The Nemesis plans
+its footfalls too (`move.plan`): unplanned, its stride kept a slow corner's turn out of its rate, so
+through the sharp corner it crawled at the fifth of its pace the move slows to, one foot hanging while
+the other stood its ankle from 6 degrees to its limit at 55 and was stepped out from under it, both feet
+off the floor. Planned, its stride goes at the turn's rate there as the Baboon's does, and the foot lands
+turned 41 degrees against the corner and lifts at 54 the other way, a turn of 95 degrees stood through in
+one slow step. The Ammit plans its footfalls too (of Version 437: "Ammit needs the same treatment
+though"): on the Route its forced steps in corners fall from 22 to none and its feet's slip there from
+8.5 units to 1.5. Its feet step twice a cycle and its hands three times, and a planned landing counted all
+a foot's time on the floor as one stance, two and three times too long ("The Ammit straight up looks
+really bad in all respects ... I'm assuming it's because of the desynced gait not actually working with
+the baboon's code"): a stance is now a foot's time down over the times it lifts (`_stance_share`), and
+the early lift's and the late excuse's windows are shares of its own step's cycle. A planned landing is
+eased over `PLAN_LAND_EASE` and keeps its own side of a foot standing in its way by the two feet's order
+along the body, never by where that foot stands ("The baboon is kicking it's foot out in the first sharp
+corner"): a hand landed in the way of a hind foot aloft and threw its landing 28 units back in a frame,
+then 40 the other way as it came down. So does the Clydesdale ("Then yes we can go to the other walkers"): forced steps in
+its corners from 20 to none and turning on the spot from 14 to 1. Under way a landing is planned in its
+gait's own stride alone: planned over the stride that sets the Clydesdale off and changes its gait,
+which is worked out foot by foot already, it flicked a hind leg 70 degrees in a frame. Measured and left:
+the Cassowary (planned, its 6 forced steps in corners go and its slip there rises from 1.5 units to 2.6;
+it runs, and "Cassowary looks good still"), and the spiders, which planning does not help as built (the
+Funnel-web's forced steps in corners 18 to 19, the Whip Scorpion's 26 to 44, its lifts doubled): a planned
+landing counts an upright leg's reach (`_leg_reach`), and a splayed leg needs its own. Still open: that one step where two would look surer (a floor under a slow corner's
+cadence, which the standing ruling on cadence in a turn leaves his call), and a foot's early swing
+passing lower over the hand ahead of it than its step did in the Baboon's second sharp corner.
 
 ## 6. Order of work
 
@@ -292,12 +469,17 @@ back is one more it falls short by before it lifts. What would clear it is in se
 
 ## 8. Open, Ryan's
 
-- The Polar Bear's outer feet clipping in a tight corner (section 5b): leave it; or land the hind foot
-  short of the fore foot's heel, which steps it once more before its gait lifts it in the tightest
-  corners; or take a heavy walker's corners wider on the map, which changes how it moves there.
-- The turn to a facing at rest against a walker's feet (section 5b): the map turns a standing machine at
-  up to 5 radians a second, and the bear's feet step round at 1.1; whether a walker turns to its facing
-  at the pace its feet go.
+- The Polar Bear's hind foot landing short of the fore foot's heel in a tight corner (section 5b), a
+  trial for his read running: whether the extra step it costs reads better than the clip did.
+- The pace a standing machine turns at, by its move (section 5b): 0.8 radians a second at move 3 to 1.6
+  at move 6, a session's numbers for his eye.
+- Whether the nose-in wants reeling in at full speed too (section 5b): only a slowed machine's is.
+- How far a sharp corner slows a move (section 5b): to a fifth of its speed through a third of a turn,
+  what turns it no faster than a shallow corner does; for his eye.
+- The Route's weave (the hangar): each leg two hexes, a session's reading of "there isn't enough travel
+  in the slolom section"; the other reading is that the craft swing too little across it.
+- The Baboon's pivot stance (section 5b): the pose, a session's, for his eye; and whether a small turn
+  should stay on all fours.
 - The ankle limits, per walker (section 3).
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the
