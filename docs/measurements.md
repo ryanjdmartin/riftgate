@@ -14711,3 +14711,40 @@ battle's whole map does, without the map's own 2D pass, and every other view hal
 less. Not measured: the phone. If the air's view reads under 60 there, the crew are where the
 calls are: a figure drawn in fewer parts from far off, or its finishes folded into one
 material (a third of its calls).
+
+## 14 December: the staging ground's activity against its least, and the range drawn, in a cloud session
+
+**How much goes on in a scene, as the eye sees it**, read against Ryan's least (14 December:
+"Rail roof busy night is by far the best. That's the minimum level of activity I want in all
+scenes"). A scratch probe plays a busy scene headless for four minutes after one of preroll and,
+each half second, projects through the lens whatever drawn has moved since the last look: the
+share of the picture those things cover, how many move in it at once (a thing is one node of
+the ground's: a tracer or a puff of smoke counts as one) and the share of the time a Frame moves
+in it. Five Frames (the Giant Sloth, the Stingray, the Cassowary, the Lammergeier, the Macaque).
+A direction for the eye to judge, never a target: the measure counts a tracer as it counts a tug.
+
+| Scene | Picture moving | Things moving | A Frame moving |
+|---|---|---|---|
+| The rail head's roof, busy (the least) | 3.56% | 9.7 | 36% |
+| The range's person's view, day / night | 6.63% / 10.89% | 21.6 / 24.1 | 80% / 85% |
+| The range's mast, day / night | 4.92% / 5.18% | 12.7 / 10.8 | 95% / 90% |
+| The range's roof, day / night | 3.05% / 3.93% | 17.6 / 20.2 | 78% / 82% |
+| The range's air, day / night | 2.75% / 9.22% | 35.9 / 34.5 | 97% / 89% |
+| The yard's person's view, from the ground / from the work stand | 2.87% / 4.15% | 4.9 / 9.5 | 22% / 17% |
+| The rail head's person's view, from the ground / from the work stand | 4.75% / 4.91% | 5.8 / 6.4 | 8% / 11% |
+
+The range's mast, roof and air were read before its person's view moved onto the work stand
+(the lens moved, the place did not); its person's view is read from the stand. The yard's and
+the rail head's readings from the ground were taken before the day's additions to both, so the
+step between their two columns is the stand and those additions together. A Frame at the range
+moves most of the time, since it turns its guns and fires.
+
+**What the range and the raised lens cost to draw**, as on 13 December: a busy scene, five
+Frames (the Macaque, the Badger, the Kite, the White Rhino, the Clydesdale), a still after three
+seconds' play at 540 by 960 on the Compatibility renderer under llvmpipe. Draw calls /
+triangles: the range at night 972 / 77 k from a person's height, 1,310 / 74 k from the mast,
+1,419 / 96 k from the roof, 1,588 / 108 k from the air (46 to 50 of the crew, five vehicles);
+from the work stand the yard at dusk 1,052 / 43 k and the rail head by day 611 / 33 k (734 and
+486 from the ground on 13 December: the deck sees more of the ground's work). Every view stays
+at or under the battle's whole map on the same container (1,578), and under the 2,294 the Pixel
+held at 60 fps; the phone itself is not measured.

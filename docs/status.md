@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1879 tests, 442,078 checks, green on 4.8-beta4 (14 December, the staging ground's
-  traffic giving way). Read the
+- Tests: 1879 tests, 442,085 checks, green on 4.8-beta4 (14 December, the range in the camp's
+  place and the person's lens on a work stand). Read the
   checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
@@ -133,8 +133,11 @@ play line in the to-do's Ryan list.
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly
   what I envisioned. The UI flow needs work but the direction is solid"; the bible's section 1,
   the places row): the staging ground behind the menu, the time between operations in one of
-  three settings (the capital's yard, a rail head, a camp by a front), its hour, bustle and
-  view changing with each step of the Convergence: the run's own Frames stood down on sites of
+  three settings (the capital's yard, a rail head, a firing range by a front where the Frames
+  fire down their lanes), its hour, bustle and view changing with each step of the
+  Convergence, busy at the least (his 14 December: the rail head's roof busy at night "is the
+  minimum level of activity I want in all scenes") and the person's lens on a work stand's deck
+  to see the work spread out: the run's own Frames stood down on sites of
   their own at sizes scaled up by class, the crew's work built about each, one Frame at a time
   taxiing out and back with its way closed, the next one called another than the last, the
   traffic giving way by footprint (wheels to each other, wheels and the crew where they cross),
@@ -153,7 +156,7 @@ play line in the to-do's Ryan list.
   a front's sheet names the ground, the boss, the domain's road to its final and what a win
   brings; every win brings the boss's token (blueprints of the rift's tier or under) and the
   maker's offer; a blueprint builds for salvage, modules fit, and the commander's two powers
-  are chosen in the hangar from every power the engine runs. The staging ground is a fourth cut
+  are chosen in the hangar from every power the engine runs. The staging ground is a fifth cut
   and the table and the bay a second, each to be judged running (`RIFTGATE_YARD_DEBUG=1`,
   `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`; `tools/yard_clip.gd` makes a clip of the
   ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
@@ -376,8 +379,9 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    feel.
 8. **The screens**: the campaign's stand in their places (the staging ground's three settings,
    the briefing room's table, the bay) and a run plays end to end, the art direction his since
-   13 December; next his read of the staging ground's fourth cut running (the pace, the four
-   views, the sizes, the work about a Frame) and the rounds of tweaks that follow, what of the
+   13 December; next his read of the staging ground's fifth cut running (the range in the
+   camp's place, the person's view from a work stand, busy as the least, and the airfield he
+   offered, unbuilt) and the rounds of tweaks that follow, what of the
    flow needs work, in his words, then procurement after the economy pass.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the

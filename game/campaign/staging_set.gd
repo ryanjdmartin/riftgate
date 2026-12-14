@@ -13,13 +13,13 @@ extends RefCounted
 ## quarter turn (PI / 2) west.
 ##
 ## A setting has four views of itself (StagingGround.VIEWS: from a person's height among the
-## Frames, from a mast, from a roof and from the air), no two alike in where they stand and what
-## they look across, and none straight down the line its Frames taxi on.
+## Frames, up on the deck of a work stand, from a mast, from a roof and from the air), no two alike
+## in where they stand and what they look across, and none straight down the line its Frames taxi on.
 
-const EYE_M := 1.7           # a person's eye over the ground
+const EYE_M := 1.7           # a person's eye over what they stand on
+const STEP_M := 4.0          # the deck of the work stand that the lens at a person's height stands on (`work_stand`): up off the ground, so that the work before it spreads out down the picture instead of piling on the skyline, and still among the Frames
 const FOOT_FOV := Vector2(26.0, 68.0)   # degrees, top to bottom: how far the lens at a person's height is drawn in, and let out
 const FOOT_FILL := Vector2(0.88, 0.62)   # the share of the picture a Frame's box seen from there takes at the most: across it, and up it between the screen's own bands
-const NEAR_M := 5.5          # the two of the crew by that lens stand this far ahead of it at its widest, and further as it is drawn in
 const KIT_ROOM := 5.5        # metres out from a Frame's flank that the crew's kit stands within (StagingWorks),
 const KIT_TOP := 2.6         # and how high: a cart, a trailer, whoever works at them
 const HOLD := 0.88           # the share of the way to the picture's side edge a Frame may reach before a view that stands still turns to bring it in
@@ -28,6 +28,7 @@ const LOOK_OVER := Vector2(4.5, 3.5)   # one of the crew who comes out from the 
 const SET_DOWN := Vector2(6.0, 2.4)    # and a loader sets down the cases carried out to it this far out and past
 
 var ground: StagingGround
+var stand_ground := PackedVector2Array()   # the corners on the ground of what the work stand covers (`work_stand`), once it is built
 
 
 ## The ground and all that stands on it, its sites, its pad and its marshals' posts among them.
@@ -113,6 +114,31 @@ func _half_width(fov: float) -> float:
 ## Where the rift's light stands on the sky, and how large (1 as the capital sees it).
 func rift() -> Array:
 	return [Vector3(-46.0, 52.0, -442.0), 1.0]
+
+
+## The work its Frames are at on their sites (StagingWorks' jobs), taken in turn from a place in
+## the list the scene's seed picks, as many of them as its bustle works.
+func jobs() -> Array:
+	return ["check", "adjust", "arm", "fuel"]
+
+
+## What a Frame on `site` fires at, where the setting has a range for it to fire down: {"at": the
+## point it aims at, and what else the setting keeps of what it set up there}; none elsewhere.
+func target(_site: Dictionary) -> Dictionary:
+	return {}
+
+
+## Where a flyer passing over at `at`, going at `velocity`, fires: a point of the setting's range
+## that its guns bear on from there, as `target` gives one; none where it is not over a range.
+func strafe(_at: Vector3, _velocity: Vector3) -> Dictionary:
+	return {}
+
+
+## A round fired from `from` at what `aim` is (`target`'s), its shot of `kind` (ShotTrail's) in its
+## flare's `colour`, leaving `lead` seconds from now: drawn across the ground and landed where the
+## setting has a range, nothing elsewhere.
+func shot(_from: Vector3, _aim: Dictionary, _kind: int, _colour: Color, _lead: float) -> void:
+	pass
 
 
 ## A frame of what is the setting's own to move.
@@ -204,11 +230,15 @@ func site_tower(b: YardKit.Batch, at: Vector3, yaw: float, flank: float, tall: f
 ## place. The kit's flank is taken in `kit_room` metres out, or as much of that as the lens let
 ## out to its limit still holds with the whole Frame; from nearer than its widest holds, the Frame
 ## runs out of the picture. Returns `eye`'s three and three more: where the two of the crew by the
-## lens stand, at the picture's edge on the side the Frame's kit is not, no further ahead of the
-## lens than `near_most` (how far the ground before it is theirs to stand on); where one of the crew
+## lens stand, at the picture's edge on the side the Frame's kit is not, between `near`'s two
+## distances ahead of the lens (the ground before it that is theirs to stand on); where one of the crew
 ## who comes out from them stands to look the Frame over (LOOK_OVER); and where a loader sets down
-## what is carried out to it (SET_DOWN), both inside the site's room.
-func foot_view(spot: Vector3, near_most: float = 10.0, fill: float = FOOT_FILL.x, kit_room: float = KIT_ROOM) -> Array:
+## what is carried out to it (SET_DOWN), both inside the site's room, past its nose or, where `past`
+## is -1, as far behind its middle. The person stands on the
+## deck of a work stand at `spot` (STEP_M up: the setting builds it, `work_stand`), and the two by
+## the lens stand on the ground before it, where the picture's foot edge cuts them at the waist if
+## that ground is theirs.
+func foot_view(spot: Vector3, near: Vector2 = Vector2(0.0, 10.0), fill: float = FOOT_FILL.x, kit_room: float = KIT_ROOM, past: float = 1.0) -> Array:
 	var h := ground.hero()
 	var at: Vector3 = h["at"]
 	var top := float(h["top"])
@@ -216,7 +246,7 @@ func foot_view(spot: Vector3, near_most: float = 10.0, fill: float = FOOT_FILL.x
 	var yaw := float(h["yaw"])
 	var kit := float(h["kit"])
 	var stood := Vector3(spot.x, 0.0, spot.z)
-	var eye_at := stood + Vector3(0.0, EYE_M, 0.0)
+	var eye_at := stood + Vector3(0.0, STEP_M + EYE_M, 0.0)
 	var to := Vector3(at.x, 0.0, at.z) - stood
 	var dist := maxf(1.0, to.length())
 	var aspect := float(ground.size.x) / float(maxi(1, ground.size.y))
@@ -255,14 +285,63 @@ func foot_view(spot: Vector3, near_most: float = 10.0, fill: float = FOOT_FILL.x
 			break
 	var fov := clampf(rad_to_deg(2.0 * atan(half)), FOOT_FOV.x, FOOT_FOV.y)
 	half = tan(deg_to_rad(fov * 0.5))
-	var before := minf(near_most, NEAR_M * tan(deg_to_rad(FOOT_FOV.y * 0.5)) / half)
+	var low := atan(half) - atan2(aim.y - eye_at.y, dist)   # how far under the level the picture's foot edge looks
+	var before := clampf((eye_at.y - 0.9) / tan(maxf(0.1, low)), near.x, near.y)
 	var kit_way := Vector3(cos(yaw), 0.0, -sin(yaw)) * kit
 	var side := -1.0 if kit_way.dot(right) > 0.0 else 1.0
-	var near := stood + look * before + right * side * before * half * aspect * 0.84
+	var pair := stood + look * before + right * side * before * half * aspect * 0.84
 	var room := StagingGround.SITE
-	var far := by(at, yaw, kit * (size.x * 0.5 + LOOK_OVER.x), minf(size.y * 0.5 + LOOK_OVER.y, room.y * 0.5 - 0.6))
-	var drop := by(at, yaw, kit * (size.x * 0.5 + SET_DOWN.x), minf(size.y * 0.5 + SET_DOWN.y, room.y * 0.5 - 1.6))
-	return [eye_at, aim, fov, near, far, drop]
+	var far := by(at, yaw, kit * (size.x * 0.5 + LOOK_OVER.x), past * minf(size.y * 0.5 + LOOK_OVER.y, room.y * 0.5 - 0.6))
+	var drop := by(at, yaw, kit * (size.x * 0.5 + SET_DOWN.x), past * minf(size.y * 0.5 + SET_DOWN.y, room.y * 0.5 - 1.6))
+	return [eye_at, aim, fov, pair, far, drop]
+
+
+## The work stand that the lens at a person's height stands on (`foot_view`): a steel deck STEP_M
+## up on four legs braced across, a base on casters under them, a rail round the deck's front and
+## sides, and its stair down from the deck's back. `at` is where the person stands at the deck's
+## front rail, on the ground under it, and `toward` what the stand faces.
+func work_stand(b: YardKit.Batch, at: Vector3, toward: Vector3) -> void:
+	var way := Vector3(toward.x - at.x, 0.0, toward.z - at.z).normalized()
+	var yaw := atan2(-way.x, -way.z)
+	var turn := Basis(Vector3.UP, yaw)
+	var yellow := YardKit.flat(Color("e8b820"), 0.6, 0.2)
+	var deck := YardKit.skin("gate_dark")
+	var tyre := YardKit.flat(Color("121316"))
+	var put := func(local: Vector3) -> Vector3: return at + turn * local
+	var up := STEP_M
+	stand_ground = PackedVector2Array()
+	for corner in [Vector3(-1.15, 0.0, -0.55), Vector3(1.15, 0.0, -0.55), Vector3(1.15, 0.0, 1.8 + up * 0.7), Vector3(-1.15, 0.0, 1.8 + up * 0.7)]:
+		var on: Vector3 = put.call(corner)
+		stand_ground.append(Vector2(on.x, on.z))
+	b.box(Vector3(2.2, 0.12, 2.2), put.call(Vector3(0.0, up - 0.06, 0.6)), deck, Vector3(0.0, yaw, 0.0))
+	b.box(Vector3(2.2, 0.15, 0.04), put.call(Vector3(0.0, up + 0.07, -0.48)), yellow, Vector3(0.0, yaw, 0.0))   # the toe board
+	for x in [-1.0, 1.0]:
+		b.box(Vector3(0.12, 0.12, 2.3), put.call(Vector3(x, 0.3, 0.6)), yellow, Vector3(0.0, yaw, 0.0))   # the base
+		for z in [-0.4, 1.6]:
+			b.box(Vector3(0.12, up - 0.3, 0.12), put.call(Vector3(x, 0.3 + (up - 0.3) * 0.5 - 0.06, z)), yellow, Vector3(0.0, yaw, 0.0))
+			b.cyl(0.14, 0.14, 0.1, 8, put.call(Vector3(x, 0.14, z)), tyre, Vector3(0.0, yaw, PI * 0.5))
+		var lean := atan2(2.0, up - 0.9)
+		for s in [-1.0, 1.0]:   # the braces across each side
+			b.box(Vector3(0.07, sqrt(4.0 + pow(up - 0.9, 2.0)), 0.07), put.call(Vector3(x * 1.02, up * 0.5, 0.6)), yellow, Vector3(s * lean, yaw, 0.0))
+		b.box(Vector3(0.06, 0.06, 2.2), put.call(Vector3(x * 1.07, up + 1.05, 0.6)), yellow, Vector3(0.0, yaw, 0.0))   # the rails
+		b.box(Vector3(0.05, 0.05, 2.2), put.call(Vector3(x * 1.07, up + 0.55, 0.6)), yellow, Vector3(0.0, yaw, 0.0))
+		for z in [-0.45, 0.6, 1.65]:
+			b.box(Vector3(0.06, 1.05, 0.06), put.call(Vector3(x * 1.07, up + 0.52, z)), yellow, Vector3(0.0, yaw, 0.0))
+	for z in [-0.4, 1.6]:
+		b.box(Vector3(2.1, 0.12, 0.12), put.call(Vector3(0.0, 0.3, z)), yellow, Vector3(0.0, yaw, 0.0))
+	b.box(Vector3(2.2, 0.06, 0.06), put.call(Vector3(0.0, up + 1.05, -0.45)), yellow, Vector3(0.0, yaw, 0.0))
+	b.box(Vector3(2.2, 0.05, 0.05), put.call(Vector3(0.0, up + 0.55, -0.45)), yellow, Vector3(0.0, yaw, 0.0))
+	var run := up * 0.7   # the stair, down from the deck's back at its pitch
+	var pitch := atan2(up, run)
+	var length := sqrt(up * up + run * run)
+	for x in [-0.5, 0.5]:
+		b.box(Vector3(0.08, 0.24, length), put.call(Vector3(x, up * 0.5, 1.7 + run * 0.5)), yellow, Vector3(pitch, yaw, 0.0))
+		b.box(Vector3(0.05, 0.05, length), put.call(Vector3(x * 1.1, up * 0.5 + 0.9, 1.7 + run * 0.5)), yellow, Vector3(pitch, yaw, 0.0))
+		b.box(Vector3(0.05, 0.9, 0.05), put.call(Vector3(x * 1.1, 0.45, 1.7 + run - 0.1)), yellow, Vector3(0.0, yaw, 0.0))
+	var treads := int(up / 0.25)
+	for i in range(1, treads):
+		var y := up - i * 0.25
+		b.box(Vector3(1.0, 0.04, 0.24), put.call(Vector3(0.0, y, 1.7 + (up - y) * 0.7)), deck, Vector3(0.0, yaw, 0.0))
 
 
 ## A hall: a shed of panels on a dark footing under a ridge roof, its door open on a lit floor

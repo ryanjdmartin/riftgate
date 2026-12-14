@@ -2682,10 +2682,12 @@ Campaign), in the places CARE works in: Its screens, below.
   - **The staging ground**, behind the menu between battles: one of three settings (a yard
     inside the capital's wall, a taxi line up its middle to the Arsenal's gate and a great
     hall on its west; a rail head, its platform, great crane and loading hall, trains through
-    on the far line; a camp by a front, revetments either side of a track, a field hangar,
-    tents and the wire, the rift large over it), at dawn, by day, at dusk or at night, quiet,
-    steady or busy, and seen from one of four views: a person's height among the Frames, a
-    mast, a roof or the air. The setting, the hour and the view change with every step of the
+    on the far line; a firing range by a front, its firing line facing up the lanes to the
+    berm, range control's stand and the control tower off the line's east end, the road
+    behind it into a field hangar, tents, the wire and the rift large over it), at dawn, by
+    day, at dusk or at night, busy or at a rush, and seen from one of four views: a person's
+    height among the Frames, standing on the deck of a work stand so that the work before it
+    spreads out down the picture, a mast, a roof or the air. The setting, the hour and the view change with every step of the
     Convergence, so a run sees no setting twice at one hour until it has seen every pair, nor
     a setting twice from one view until it has seen it from each, and the bustle is the
     step's own draw (`StagingGround.scene_of`).
@@ -2693,7 +2695,9 @@ Campaign), in the places CARE works in: Its screens, below.
     fitted, stand in it stood down, playing none of their own acts, each on a site of its own
     with the crew's work built about it (`StagingWorks`): a repair under a torch for one in
     the shop, a check, an adjustment from a tower or a lift, a weapons check, fuelling, or
-    its cones alone. They stand at sizes of the ground's own, the heavier classes scaled up
+    its cones alone; at the range every Frame's work is its weapons check, firing strings
+    down its own lane at what stands up it, a loader carrying cases out to it between them
+    and an officer behind it, and nobody goes past the line. They stand at sizes of the ground's own, the heavier classes scaled up
     past what the map has room to draw (`YardKit.YARD_BULK_M`), and a site, a tower and a
     great bay's door are sized on the largest chassis content has. A Frame moves only to
     leave the scene and to come back: one at a time a marshal calls one, it comes up, its way
@@ -2711,8 +2715,9 @@ Campaign), in the places CARE works in: Its screens, below.
     cushion and settles onto the ground where it stands down. A busier scene has more of the
     crew on foot, more wheels about and more of the Frames worked on, never more Frames
     moving: from a person's height, with hands to spare, one of the crew goes out from the two
-    by the lens to the first site's Frame, looks it over and comes back, and in a busy scene a
-    loader carries cases out to it from a stack beside them. What goes along a Frame's closed
+    by the lens to the first site's Frame, looks it over and comes back, and a loader carries
+    cases out to it from a stack beside them (at the range to its flank behind the line, not
+    past its nose). Nothing that walks, drives or taxis comes into the work stand. What goes along a Frame's closed
     way keeps off all of it, and what crosses it waits only while the Frame is near. Nothing
     goes through anything else: a thing on wheels keeps the ground before its nose clear of
     anything else on wheels or what that tows (where two face each other, the first goes), and

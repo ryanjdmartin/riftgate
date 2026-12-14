@@ -148,7 +148,7 @@ func test_a_run_shows_another_setting_hour_and_view_at_every_step() -> void:
 func test_a_scene_is_named_by_its_parts_in_any_order() -> void:
 	var base := {"setting": "yard", "hour": "day", "bustle": "rush", "view": "mast"}
 	assert_eq(StagingGround.named("night, RAIL ,foot,busy", base), {"setting": "rail", "hour": "night", "bustle": "busy", "view": "foot"}, "each part by its word")
-	assert_eq(StagingGround.named("camp", base), {"setting": "camp", "hour": "day", "bustle": "rush", "view": "mast"}, "a part unnamed stays")
+	assert_eq(StagingGround.named("range", base), {"setting": "range", "hour": "day", "bustle": "rush", "view": "mast"}, "a part unnamed stays")
 	assert_eq(StagingGround.named("", base), base, "no word, no change")
 	assert_eq(StagingGround.named("moon,dusk", base), {"setting": "yard", "hour": "dusk", "bustle": "rush", "view": "mast"}, "a word that is no part is passed over")
 
@@ -362,6 +362,8 @@ func test_nothing_that_walks_or_drives_goes_through_another() -> void:
 		var wheels := INF
 		var wheels_at := ""
 		var reach := INF
+		var stand := INF   # how near anything that walks, drives or taxis comes to the work stand a person's lens stands on
+		var stand_at := ""
 		var still := {}
 		var last_at := {}
 		var longest := 0.0
@@ -401,15 +403,29 @@ func test_nothing_that_walks_or_drives_goes_through_another() -> void:
 					if gap < crew:
 						crew = gap
 						crew_at = "a %s %s at %.0f s at (%.0f, %.0f)" % ["walking" if one.moving else "standing", one.role, g._clock, one.position.x, one.position.z]
+				var by_stand := _apart(g.place.stand_ground, PackedVector2Array([Vector2(one.position.x, one.position.z)])) - PERSON
+				if by_stand < stand:
+					stand = by_stand
+					stand_at = "a %s %s at %.0f s at (%.0f, %.0f)" % ["walking" if one.moving else "standing", one.role, g._clock, one.position.x, one.position.z]
 				if going != null and going.moving and one.moving and one != waved:
 					reach = minf(reach, Vector2(one.position.x - going.position.x, one.position.z - going.position.z).length() - going.radius())
 			if going != null and going.moving:
 				for body in bodies:
 					reach = minf(reach, Vector2((body[1] as Node3D).position.x - going.position.x, (body[1] as Node3D).position.z - going.position.z).length() - going.radius())
+				var taxi := _apart(g.place.stand_ground, PackedVector2Array([Vector2(going.position.x, going.position.z)])) - going.radius()
+				if taxi < stand:
+					stand = taxi
+					stand_at = "%s taxiing at %.0f s" % [going.chassis_id, g._clock]
+			for body in bodies:
+				var gap := _apart(g.place.stand_ground, body[2])
+				if gap < stand:
+					stand = gap
+					stand_at = "something on wheels at %.0f s by (%.0f, %.0f)" % [g._clock, (body[1] as Node3D).position.x, (body[1] as Node3D).position.z]
 		assert_true(crew > PERSON, "%s: no one of the crew comes within its body of what drives (%.2f m, %s)" % [setting, crew, crew_at])
 		assert_true(wheels > 0.0, "%s: nothing that drives runs into another (%.2f m apart at the nearest, %s)" % [setting, wheels, wheels_at])
 		assert_true(reach > 0.0 and reach < INF, "%s: a Frame taxis, and nothing that drives or walks comes within its reach (the nearest came to %.1f m of it)" % [setting, reach])
 		assert_true(longest < STILL_MOST, "%s: and nothing on wheels stands off its stops for long with every way open (%.0f s at the longest)" % [setting, longest])
+		assert_true(g.place.stand_ground.size() == 4 and stand > 0.0, "%s: nothing that walks, drives or taxis comes into the work stand (%.2f m at the nearest, %s)" % [setting, stand, stand_at])
 		g.free()
 
 
@@ -674,7 +690,7 @@ func test_every_view_holds_the_first_sites_frame() -> void:
 				if view != "foot":
 					continue
 				assert_eq(g._near.size(), 2, "%s: two of the crew by the lens at a person's height" % setting)
-				assert_true(is_equal_approx(eye.y, StagingSet.EYE_M), "%s: the lens at a person's height" % setting)
+				assert_true(is_equal_approx(eye.y, StagingSet.STEP_M + StagingSet.EYE_M), "%s: the lens at a person's height on the work stand's deck" % setting)
 				assert_true(fov >= StagingSet.FOOT_FOV.x - 0.01 and fov <= StagingSet.FOOT_FOV.y + 0.01, "%s: drawn in and let out within its limits (%.0f)" % [setting, fov])
 				assert_true(highest <= 0.7, "%s: and its top is under the screen's own band (%.2f)" % [setting, highest])
 				assert_true((lens[3] as Vector3).y == 0.0 and (lens[3] as Vector3).distance_to(Vector3(eye.x, 0.0, eye.z)) < 16.0, "%s: the two by the lens stand on the ground near it" % setting)

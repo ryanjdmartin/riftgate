@@ -13,6 +13,10 @@ extends RefCounted
 ##   "arm"     a weapons check: an ammunition trailer, a loader carrying from it and back, an
 ##             officer ahead of it and its weapons traversing;
 ##   "fuel"    a bowser alongside with its hose across, its driver at the valve;
+##   "fire"    a weapons check on a range: up where it stands, its weapons fired down its lane
+##             in strings at what the range sets up there (StagingSet.target), an officer astern
+##             of it, and a loader carrying from its ammunition trailer between strings (one with
+##             nothing that fires is checked as "arm" is);
 ##   "flight"  a flyer on the pad between flights: a power cart, a mechanic and an officer;
 ##   "rest"    its cones alone.
 ## A mechanic gets up to a tall Frame by a tower of decks against its flank with a gangway in to
@@ -25,6 +29,13 @@ const CLEAR := 1.4           # what stands about a Frame stands this far off its
 const TALL := 6.0            # a Frame this high and higher is worked on from a tower or a lift
 const SWEEP := 34.0          # degrees a weapon traverses either way in a weapons check
 const TORCH_REACH := 9.0
+const STRING := Vector2i(3, 6)      # bursts a string fires at one target, at the least and the most
+const BURST := Vector2(0.6, 1.4)    # seconds between a string's bursts,
+const LOBBED := Vector2(1.8, 3.0)   # and between an indirect weapon's, each shell seen down first
+const ROUNDS := Vector2i(2, 4)      # rounds a gun's burst sends: a beam's and a launcher's send one
+const ROUND_GAP := 0.09             # seconds between a burst's rounds
+const LAY := 1.4                    # seconds a weapon takes to come onto a target before it fires
+const AGAIN := 0.45                 # the chance a string goes on at another target rather than stopping for a case
 
 var ground: StagingGround
 var actor: FrameActor
@@ -44,6 +55,8 @@ var _phase := 0.0
 var _rounds: Dictionary = {}  # the inspector's: {"tech", "corners", "next", "wait"}
 var _porter: Dictionary = {}  # the loader's: {"tech", "from", "to", "wait", "out"}
 var _aims: Array = []         # the joints a weapons check traverses
+var _site: Dictionary = {}    # where it stands (StagingGround.site's)
+var _range: Dictionary = {}   # a Frame firing on a range: {"state", "wait", "gun", "aim": the target (StagingSet.target), "left": bursts of the string to go}
 var _clock := 0.0
 
 
@@ -55,6 +68,9 @@ static func make(on: StagingGround, frame: FrameActor, site: Dictionary, job_arg
 	w.actor = frame
 	w.job = job_arg
 	w._kit = float(site.get("kit", 1.0))
+	w._site = site
+	if w.job == "fire" and frame.guns.is_empty():
+		w.job = "arm"   # nothing of it fires: its weapons check is a traverse
 	w._rest = rest
 	w._half = Vector2(maxf(frame.extent.x * 0.5, base.x), maxf(frame.extent.z * 0.5, base.y))
 	w._top = rest + frame.extent.y
@@ -85,6 +101,8 @@ func _build() -> void:
 			_adjust(b)
 		"arm":
 			_arm(b)
+		"fire":
+			_fire(b)
 		"fuel":
 			_fuel(b)
 		"flight":
@@ -318,6 +336,23 @@ func _face_each(one: Tech, two: Tech) -> void:
 ## A weapons check: the ammunition trailer and cases by it, a loader carrying to the Frame and
 ## back, an officer with a slate ahead of it, and its weapons traversing slowly from side to side.
 func _arm(b: YardKit.Batch) -> void:
+	_ammunition(b)
+	_hand("officer", -_kit * (_half.x * 0.4 + 1.5), _half.y + 5.5, "slate", 0.0, at(0.0, 0.0, _top * 0.6))
+	_aims = actor.aim_joints()
+
+
+## A weapons check on a range: the ammunition trailer and the loader as `_arm` has them, an
+## officer astern of the Frame on its other flank looking down its lane, and its firing (tick)
+## from a moment after the scene opens, each Frame on its own beat.
+func _fire(b: YardKit.Batch) -> void:
+	_ammunition(b)
+	_hand("officer", -_kit * (_half.x + 2.8), -(_half.y * 0.5 + 2.5), "point", 0.0, at(-_kit * 2.0, 60.0, 2.0))
+	_range = {"state": "load", "wait": ground.rng.randf_range(0.5, 5.0)}
+
+
+## The ammunition trailer on the kit's flank and the cases by it, and the loader who carries
+## from it to the Frame and back (`_porter`).
+func _ammunition(b: YardKit.Batch) -> void:
 	var across := _kit * (_half.x + 3.4)
 	var ahead := _half.y * 0.4
 	var trailer := YardWheels.make("trailer_crates")
@@ -332,8 +367,6 @@ func _arm(b: YardKit.Batch) -> void:
 	var low := maxf(0.6, actor.reach(_kit, 0.2, 1.6, ahead, 1.4))
 	var loader := ground.tech("loader", at(across - _kit * 1.1, ahead))
 	_porter = {"tech": loader, "from": at(across - _kit * 1.1, ahead), "to": at(_kit * (low + 0.7), ahead - 0.6), "wait": ground.rng.randf_range(0.0, 4.0), "out": true}
-	_hand("officer", -_kit * (_half.x * 0.4 + 1.5), _half.y + 5.5, "slate", 0.0, at(0.0, 0.0, _top * 0.6))
-	_aims = actor.aim_joints()
 
 
 ## Fuelling: a bowser alongside, its valve to the Frame and its hose across the ground to it, its
@@ -385,8 +418,17 @@ func stand_clear(at_once: bool = false) -> void:
 			t.face(_root.position)
 		else:
 			_send(t, g[1], "stand", _root.position)
-	for joint in _aims:
+	for joint in _aims + _gun_joints():
 		actor.rig.release_aim(joint)
+
+
+## The joints that turn its weapons onto a target as it fires (FrameActor.guns).
+func _gun_joints() -> Array:
+	var out: Array = []
+	for g in actor.guns:
+		if not str(g["aim"]).is_empty() and not out.has(str(g["aim"])):
+			out.append(str(g["aim"]))
+	return out
 
 
 ## Whether every one of them on the ground has got clear.
@@ -417,6 +459,8 @@ func resume() -> void:
 		_send(_porter["tech"], _porter["from"], "stand", _porter["to"])
 		_porter["out"] = true
 		_porter["wait"] = 2.0
+	if not _range.is_empty():
+		_range = {"state": "load", "wait": 2.0}
 
 
 func _send(t: Tech, to: Vector3, then: String, look: Vector3) -> void:
@@ -432,7 +476,7 @@ func free_all() -> void:
 		ground.dismiss(_rounds["tech"])
 	if not _porter.is_empty():
 		ground.dismiss(_porter["tech"])
-	for joint in _aims:
+	for joint in _aims + _gun_joints():
 		actor.rig.release_aim(joint)
 	ground.forget(_root)
 	_root.queue_free()
@@ -461,7 +505,9 @@ func tick(delta: float) -> void:
 				_send(inspector, corners[int(_rounds["next"])], "slate", _root.position)
 				_rounds["next"] = (int(_rounds["next"]) + 1) % corners.size()
 				_rounds["wait"] = ground.rng.randf_range(5.0, 11.0)
-	if not _porter.is_empty():
+	if not _range.is_empty():
+		_tick_fire(delta)
+	elif not _porter.is_empty():
 		var loader: Tech = _porter["tech"]
 		if not loader.moving:
 			_porter["wait"] = float(_porter["wait"]) - delta
@@ -479,3 +525,77 @@ func tick(delta: float) -> void:
 	for i in range(_aims.size()):
 		var turn := _clock * 0.11 + _phase + i * 0.23
 		actor.rig.hold_aim(str(_aims[i]), SWEEP * clampf(1.7 * sin(turn * TAU), -1.0, 1.0))
+
+
+## A frame of a weapons check on a range. Between strings the Frame's loader takes a case out to
+## it and comes back; then it comes up where it stands, a weapon of its own comes onto what the
+## range sets up down its lane (StagingSet.target), and it fires a string of bursts at it, each
+## round's shot drawn across the ground by the range (StagingSet.shot); it goes on at another
+## target, or stops for the next case.
+func _tick_fire(delta: float) -> void:
+	var r := _range
+	r["wait"] = float(r["wait"]) - delta
+	if float(r["wait"]) > 0.0:
+		return
+	var rng := ground.rng
+	var loader: Tech = _porter["tech"]
+	match str(r["state"]):
+		"load":
+			if loader.moving:
+				return
+			var look := _root.position
+			if bool(_porter["out"]):
+				loader.carry(true)
+				loader.walk([_porter["to"]], "work")
+				loader.arrived = func() -> void:
+					loader.carry(false)   # a case handed up at the Frame
+					loader.face(look)
+				_porter["out"] = false
+				r["wait"] = 1.5
+			elif loader.position.distance_to(_porter["from"]) > 0.3:
+				loader.walk([_porter["from"]], "stand")
+				loader.arrived = func() -> void: loader.face(look)
+			else:
+				_porter["out"] = true
+				r["state"] = "up"
+		"up":
+			if not actor.up:
+				actor.stand_up()
+			if actor.settled():
+				_lay()
+		"lay":
+			r["state"] = "fire"
+		"fire":
+			var gun: Dictionary = r["gun"]
+			var kind := int(gun["kind"])
+			var rounds := rng.randi_range(ROUNDS.x, ROUNDS.y) if kind == ShotTrail.TRACER else 1
+			for k in range(rounds):
+				actor.fire(gun, k * ROUND_GAP)
+				ground.place.shot(actor.muzzle(gun), r["aim"], kind, gun["colour"], k * ROUND_GAP)
+			r["left"] = int(r["left"]) - 1
+			var gap := LOBBED if kind == ShotTrail.ARC else BURST
+			r["wait"] = rng.randf_range(gap.x, gap.y)
+			if int(r["left"]) <= 0:
+				if rng.randf() < AGAIN:
+					r["state"] = "next"
+				else:
+					r["state"] = "load"
+					r["wait"] = float(r["wait"]) + rng.randf_range(1.0, 3.0)
+		"next":
+			_lay()
+
+
+## One of its weapons comes onto what the range sets up down its lane, for a string at it.
+func _lay() -> void:
+	var r := _range
+	var rng := ground.rng
+	var gun: Dictionary = actor.guns[rng.randi_range(0, actor.guns.size() - 1)]
+	var aim: Dictionary = ground.place.target(_site)
+	r["gun"] = gun
+	r["aim"] = aim
+	r["left"] = rng.randi_range(STRING.x, STRING.y)
+	r["state"] = "lay"
+	r["wait"] = LAY
+	if not str(gun["aim"]).is_empty() and aim.has("at"):
+		var to: Vector3 = (aim["at"] as Vector3) - actor.position
+		actor.rig.hold_aim(str(gun["aim"]), rad_to_deg(wrapf(atan2(-to.x, -to.z) - actor.yaw(), -PI, PI)))

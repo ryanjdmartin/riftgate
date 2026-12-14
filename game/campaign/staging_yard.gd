@@ -52,7 +52,7 @@ func rift() -> Array:
 func eye(view: String) -> Array:
 	match view:
 		"foot":   # from beside the great hall, across the line at the first site's Frame head on, the old hangars behind it
-			return foot_view(FOOT, 9.5)
+			return foot_view(FOOT, Vector2(0.0, 9.5))
 		"roof":   # from the great hall's roof, over the line at the east row: the old hangars' lit doors, the tower, the city's line on its viaduct behind them and the city close behind that
 			return [Vector3(-40.0, 32.0, -50.0), Vector3(25.0, 6.0, -47.0), 58.0]
 		"air":    # from high over the city's south-east, across the whole yard to the wall
@@ -74,6 +74,9 @@ func build() -> void:
 	_build_wall()
 	_build_viaduct()
 	_build_lamps()
+	var stand := YardKit.Batch.new()
+	work_stand(stand, FOOT, SITES[0][0])
+	stand.build(ground)
 	ground.clouds(18)
 
 

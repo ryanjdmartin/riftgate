@@ -8,7 +8,7 @@ extends SubViewport
 ## varying in setting, time of day, and general business", and of what goes on in one: "this is
 ## supposed to \"downtime\" between operations, not pre-battle checks and whatnot. So maintenance
 ## checks, repairs, adjustments, weapons checks, maybe some test flights"). A scene is four parts:
-## its setting (a StagingSet: the yard inside the capital's wall, the rail head, a camp by a
+## its setting (a StagingSet: the yard inside the capital's wall, the rail head, a range by a
 ## front), its hour (dawn, day, dusk or night: the sky, the sun or the moon, what is lit), its
 ## bustle (busy or at a rush: how many of the crew are out on foot and what drives about) and its
 ## view (from a person's height among the Frames, from a mast, from a roof, or from the air).
@@ -34,7 +34,7 @@ extends SubViewport
 ## stood down and keeps the pad's flyer flying, to judge it running; RIFTGATE_YARD_SCENE names a
 ## scene's parts, any of them in any order ("rail,night,busy,foot"), to see each.
 
-const SETTINGS := ["yard", "rail", "camp"]
+const SETTINGS := ["yard", "rail", "range"]
 const HOURS := ["dawn", "day", "dusk", "night"]
 const BUSTLES := ["busy", "rush"]
 const VIEWS := ["foot", "mast", "roof", "air"]
@@ -216,8 +216,8 @@ func _set_of(name: String) -> StagingSet:
 	match name:
 		"rail":
 			s = StagingRail.new()
-		"camp":
-			s = StagingCamp.new()
+		"range":
+			s = StagingRange.new()
 		_:
 			s = StagingYard.new()
 	s.ground = self
@@ -1121,7 +1121,7 @@ func _build_frames(frames: Array) -> void:
 				order.erase(i)
 				break
 	order.sort_custom(func(a: int, b: int) -> bool: return _bulk(a) > _bulk(b) or (_bulk(a) == _bulk(b) and a < b))
-	var jobs: Array = ["check", "adjust", "arm", "fuel"]
+	var jobs: Array = place.jobs()
 	var turn := rng.randi_range(0, jobs.size() - 1)
 	var fit := 0
 	for i in order:
@@ -1442,6 +1442,7 @@ func _tick_flight(delta: float) -> void:
 				if int(e["passes"]) > 0:
 					e["passes"] = int(e["passes"]) - 1
 					_pass(actor)
+					e.erase("was")
 					_next(e, "pass")
 				else:
 					var back := _ahead(yaw)
@@ -1450,6 +1451,7 @@ func _tick_flight(delta: float) -> void:
 					e["marshal"] = _call(spot)
 					_next(e, "land")
 		"pass":
+			_strafe(e, actor, delta)
 			if not actor.moving:
 				_gone(e, actor)
 		"land":
@@ -1490,6 +1492,29 @@ func _pass(actor: FrameActor) -> void:
 	var bend := way.cross(Vector3.UP) * rng.randf_range(-40.0, 40.0)
 	actor.put(over - way * FLY_OUT + Vector3(0.0, 36.0, 0.0), atan2(-way.x, -way.z))
 	actor.fly([over - way * 190.0 + bend + Vector3(0.0, 8.0, 0.0), over, over + way * 190.0 - bend + Vector3(0.0, 10.0, 0.0), over + way * FLY_OUT + Vector3(0.0, 50.0, 0.0)], FLY_SPEED, false, FLY_SPEED)
+
+
+## The pad's flyer on a pass, where the setting has a range under it to fire into
+## (StagingSet.strafe): bursts from one of its guns that shoots straight at what it flies over, a
+## breath apart.
+func _strafe(e: Dictionary, actor: FrameActor, delta: float) -> void:
+	var was: Vector3 = e.get("was", actor.position)
+	e["was"] = actor.position
+	e["burst"] = float(e.get("burst", 0.0)) - delta
+	if float(e["burst"]) > 0.0 or delta <= 0.0:
+		return
+	var guns := actor.guns.filter(func(g: Dictionary) -> bool: return int(g["kind"]) != ShotTrail.ARC)
+	if guns.is_empty():
+		return
+	var aim := place.strafe(actor.position, (actor.position - was) / delta)
+	if aim.is_empty():
+		return
+	var gun: Dictionary = guns[rng.randi_range(0, guns.size() - 1)]
+	var rounds := rng.randi_range(StagingWorks.ROUNDS.x, StagingWorks.ROUNDS.y) if int(gun["kind"]) == ShotTrail.TRACER else 1
+	for k in range(rounds):
+		actor.fire(gun, k * StagingWorks.ROUND_GAP)
+		place.shot(actor.muzzle(gun), aim, int(gun["kind"]), gun["colour"], k * StagingWorks.ROUND_GAP)
+	e["burst"] = rng.randf_range(0.3, 0.6)
 
 
 ## A site's way back from the great bay: its way out the other way round, and onto the site.

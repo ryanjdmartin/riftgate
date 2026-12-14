@@ -92,7 +92,7 @@ func rift() -> Array:
 func eye(view: String) -> Array:
 	match view:
 		"foot":   # from the gap in the west row, across the line at the Frame under the crane, between its legs, the rake behind it: let out for the crane, which takes the kit in with it
-			return foot_view(FOOT, 9.5, 0.64, 0.0)
+			return foot_view(FOOT, Vector2(0.0, 11.0), 0.64, 0.0)
 		"roof":   # from the water tower's gallery, over the pad and the west sites to the crane and the hall
 			return [TANK + Vector3(2.0, 25.0, 0.0), Vector3(19.0, 4.0, -40.0), 60.0]
 		"air":    # from high over the south, up the whole of it: the lines, the crane, the sites, the shed and the hall
@@ -125,6 +125,9 @@ func build() -> void:
 	_build_goods()
 	_build_lamps()
 	_build_train()
+	var stand := YardKit.Batch.new()
+	work_stand(stand, FOOT, SITES[0][0])
+	stand.build(ground)
 	ground.clouds()
 
 

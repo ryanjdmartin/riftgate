@@ -43,6 +43,7 @@ var moving := false           # on a route now, on the ground or through the air
 var airborne := false         # flying a route now
 var arrived: Callable = Callable()   # called once as a move ends
 var pins: Dictionary = {}     # its pins by number (MechView3D.pins_of)
+var guns: Array = []          # its weapons as it fires them on a range (`fire`): {"cid", "kind": its shot's (ShotTrail), "colour": its flare's, "flares": [[node, look, delay], ...], "aim": the joint that turns it}
 
 var _pivot: Node3D
 var _node: Node3D
@@ -118,7 +119,68 @@ static func make(db: ContentDB, chassis: String, plan: Array = [], paint: Dictio
 		a._plumes = MechView3D.setup_plumes(node, side, a.rig, 0.9)
 	a.cruise = clampf(a.rig.top_speed * a.metres * TAXI_PACE, TAXI_MIN, TAXI_MAX)
 	a._turn_pace = Map3D.turn_pace(float(move)) * (TURN_PACE if place == "map" else 1.0)
+	a._fit_guns(db, model_id, node, side, plan if own else [], own)
 	return a
+
+
+## Its weapons as it fires them (`fire`): the muzzle flares each wears on its class, or at a fixed
+## weapon's business end where its model is its own, hidden until it fires (as MechView3D hangs
+## them, after its size is taken from its body); the shot that crosses the ground from it, as the
+## skirmish draws one (ShotTrail.kind_for: a tracer, an arc or a beam), so a weapon that lunges
+## fires nothing here; and the joint that turns it onto a target (MechRig.aim_joint_over).
+func _fit_guns(db: ContentDB, model_id: String, node: Node3D, side: Dictionary, plan: Array, own: bool) -> void:
+	var rows := MechView3D.wear_flares(pins, MechView3D.flare_rows(model_id, plan, db, own), db)
+	if own:
+		rows += MechView3D.wear_fx_flares(MechView3D.fx_of(node, side), side.get("fx", {}), db)
+	var by := {}
+	for row in rows:
+		var cid := str(row[1])
+		if not by.has(cid):
+			var kind := ShotTrail.kind_for(db.components.get(cid, {}))
+			if kind < 0:
+				continue
+			by[cid] = {"cid": cid, "kind": kind, "colour": MuzzleFlare.colour(str(row[2])), "flares": [], "aim": rig.aim_joint_over(row[0])}
+			guns.append(by[cid])
+		(by[cid]["flares"] as Array).append([row[0], str(row[2]), float(row[3])])
+
+
+## Fire `gun` (one of `guns`) once, `lead` seconds from now: its muzzles flare on their looks'
+## beats, and the joints carrying it kick back, or the whole Frame back along its line where it
+## sits on the body (MechRig.strike).
+func fire(gun: Dictionary, lead: float = 0.0) -> void:
+	var only: Array = []
+	var recoil := Vector3.ZERO
+	for fl in gun["flares"]:
+		var flare: MeshInstance3D = fl[0]
+		rig.fire_flare(flare, str(fl[1]), lead + float(fl[2]))
+		var owner := rig.joint_of(flare)
+		if not owner.is_empty():
+			if not only.has(owner):
+				only.append(owner)
+		elif rig.body != null and recoil == Vector3.ZERO:
+			var mount := flare.get_parent() as Node3D
+			var forward := (_frame_of(rig.body).basis.inverse() * _frame_of(mount).basis * Vector3(0.0, 0.0, -1.0)).normalized()
+			recoil = rig.body.transform.basis * (-forward * MechRig.RECOIL_BODY)
+	rig.strike(true, only, recoil, lead)
+
+
+## Where `gun`'s shot leaves it now, in its place's space: the middle of its muzzle flares.
+func muzzle(gun: Dictionary) -> Vector3:
+	var sum := Vector3.ZERO
+	for fl in gun["flares"]:
+		sum += _frame_of(fl[0]).origin
+	return sum / maxf(1.0, float((gun["flares"] as Array).size()))
+
+
+## A node of it in its place's space (the space this seat stands in), in the tree or out of it.
+func _frame_of(n: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var at: Node = n
+	while at != null and at != get_parent():
+		if at is Node3D:
+			xf = (at as Node3D).transform * xf
+		at = at.get_parent()
+	return xf
 
 
 ## Stand at `at` facing `yaw` (radians; 0 faces -z), at once: on the ground there, or a flyer's
