@@ -14712,7 +14712,7 @@ less. Not measured: the phone. If the air's view reads under 60 there, the crew 
 calls are: a figure drawn in fewer parts from far off, or its finishes folded into one
 material (a third of its calls).
 
-## 14 December: the staging ground's activity against its least, and the range drawn, in a cloud session
+## 14 December: the staging ground's activity against its least, the range and the airfield drawn, in a cloud session
 
 **How much goes on in a scene, as the eye sees it**, read against Ryan's least (14 December:
 "Rail roof busy night is by far the best. That's the minimum level of activity I want in all
@@ -14732,12 +14732,28 @@ A direction for the eye to judge, never a target: the measure counts a tracer as
 | The range's air, day / night | 2.75% / 9.22% | 35.9 / 34.5 | 97% / 89% |
 | The yard's person's view, from the ground / from the work stand | 2.87% / 4.15% | 4.9 / 9.5 | 22% / 17% |
 | The rail head's person's view, from the ground / from the work stand | 4.75% / 4.91% | 5.8 / 6.4 | 8% / 11% |
+| The airfield's person's view, from the work stand | 2.95% | 9.6 | 58% |
+| The airfield's mast | 2.69% | 8.8 | 30% |
+| The airfield's roof (the control tower's balcony) | 1.44% | 9.9 | 52% |
+| The airfield's air | 1.66% | 21.7 | 56% |
 
 The range's mast, roof and air were read before its person's view moved onto the work stand
 (the lens moved, the place did not); its person's view is read from the stand. The yard's and
 the rail head's readings from the ground were taken before the day's additions to both, so the
 step between their two columns is the stand and those additions together. A Frame at the range
 moves most of the time, since it turns its guns and fires.
+
+The airfield was read by day on its built layout, the control tower's beacon left out of the
+count (it turns in every look after dark); by night each view read as by day to the hundredth
+on the layout before the tugs' last route. It is an open field with its work far apart, so in
+every view less of the picture moves than in the least, while about as many things move as in
+it, or more, in every view but the mast's. The transports pass the mast one at a time: its picture
+fills as one taxis under it and stands bare between them. The person's view rose from 1.99% to
+2.95% (9.4 to 9.6 things) when the tugs' loop came up the first site's west flank, between the
+work stand and the Frame. The placings tried for the mast, the roof and the air read 0.3% to
+3.9% of the picture moving and 2 to 22 things. One mast tried lower and wider read more (3.89%,
+9.3 things); the one kept stands higher and is drawn in, the first site's Frame larger in its
+picture.
 
 **What the range and the raised lens cost to draw**, as on 13 December: a busy scene, five
 Frames (the Macaque, the Badger, the Kite, the White Rhino, the Clydesdale), a still after three

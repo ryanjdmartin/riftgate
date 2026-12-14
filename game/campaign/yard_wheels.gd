@@ -2,11 +2,12 @@ class_name YardWheels
 extends RefCounted
 
 ## What drives about a place and what stands parked in it: a tug and its trailers, a lorry under a
-## tilt or a tank, a forklift, a power cart, and the rail head's wagons and its locomotive. Each is
-## one mesh of flat painted faces (YardKit.Cast), sculpted once and shared by every one of its
-## kind; its nose is toward -z and it stands on the ground at its own origin, a wagon and a
-## locomotive on rails whose heads are RAIL_TOP over it. Two are built to what they serve, one a
-## time: a flyer's cradle trailer (`cradle`) and a boom lift reaching up to a Frame (`lift`).
+## tilt or a tank, a forklift, a power cart, the rail head's wagons and its locomotive, and the
+## airfield's transport. Each is one mesh of flat painted faces (YardKit.Cast), sculpted once and
+## shared by every one of its kind; its nose is toward -z and it stands on the ground at its own
+## origin, a wagon and a locomotive on rails whose heads are RAIL_TOP over it. Two are built to what
+## they serve, one a time: a flyer's cradle trailer (`cradle`) and a boom lift reaching up to a
+## Frame (`lift`).
 
 const RAIL_TOP := 0.2        # a rail's head over the ground
 const GAUGE := 0.72          # a rail from its track's middle
@@ -34,14 +35,19 @@ const SLATE := Color("39424c")
 const MINT := Color("49c890")
 const CARS := {"grey": Color("6a7078"), "blue": Color("2e4a6e"), "red": Color("8a2e26"), "white": Color("d8dade")}   # a city car's paint, by its kind
 const METRO_PITCH := 18.6    # a car of the city's line over its couplings
+const WINGTIP := Vector3(32.1, 8.8, -0.2)      # a transport's right wingtip (its left the other side), where its strobe flashes
+const TOP_BEACON := Vector3(0.0, 10.9, 4.0)    # its beacon, on its back behind the wing
+const LANDING_LAMP := Vector3(0.0, 2.6, -24.8) # its landing lamps, on its nose gear
+const AFT_AXLE := 4.2        # its aftmost main wheels behind its origin: what it rocks back on, nose up on the ground
 
 static var _meshes: Dictionary = {}
 
 
 ## One of `kind`: "tug", "trailer_crates", "trailer_drums", "lorry_tilt", "lorry_tank", "forklift",
 ## "cart_power", "wagon_flat", "wagon_crates", "wagon_boxes", "wagon_tarp", "wagon_tank", "loco",
-## a car of the city's ("car_grey", "car_blue", "car_red", "car_white"), a van ("van") or a car of
-## the city's line ("metro").
+## a car of the city's ("car_grey", "car_blue", "car_red", "car_white"), a van ("van"), a car of
+## the city's line ("metro"), or a transport ("transport", "transport_open" with its ramp down and
+## "transport_gear", its gear, a mesh of its own to put away in the air).
 static func make(kind: String) -> MeshInstance3D:
 	if not _meshes.has(kind):
 		_meshes[kind] = _sculpt(kind)
@@ -69,6 +75,10 @@ static func _sculpt(kind: String) -> ArrayMesh:
 			_car(c, Color("d8dce0"), true)
 		"metro":
 			_metro(c)
+		"transport", "transport_open":
+			_transport(c, kind == "transport_open")
+		"transport_gear":
+			_transport_gear(c)
 		_:
 			if kind.begins_with("car_"):
 				_car(c, CARS.get(kind.trim_prefix("car_"), STEEL), false)
@@ -477,3 +487,59 @@ static func _metro(c: YardKit.Cast) -> void:
 	c.finish = YardKit.Cast.MATTE
 	_lights(c, Vector3(0.95, 1.3, -long * 0.5 - 0.03), Vector3(0.34, 0.2, 0.05), LAMP)
 	_lights(c, Vector3(0.95, 1.3, long * 0.5 + 0.03), Vector3(0.3, 0.18, 0.05), TAIL)
+
+
+## A transport, high-winged on four engines under a T-tail, 62 metres long and 64 across: its
+## hull on the sponsons its gear folds into, its tail swept up over its ramp, and its lamps of
+## passage (red on its left tip, green on its right, white at its tail). `open` has its ramp down
+## onto the ground behind it under the hold. Its gear is a mesh of its own ("transport_gear").
+static func _transport(c: YardKit.Cast, open: bool) -> void:
+	var skin := Color("8b9199")
+	var under := Color("70767e")
+	var nose := Color("2f3338")
+	var band := Color("2e4a6e")
+	var rot := Vector3(-PI * 0.5, 0.0, 0.0)   # a lathe's rings run from its nose (+) to its tail (-)
+	c.lathe([[31.0, 0.35, 0.35, 0.0, 5.0], [30.2, 1.7, 1.8, 0.0, 5.0], [28.4, 3.0, 3.2, 0.0, 5.2], [25.0, 3.85, 3.95, 0.0, 5.5],
+		[20.0, 4.05, 4.15, 0.0, 5.6], [-8.0, 4.05, 4.15, 0.0, 5.6], [-16.0, 3.6, 3.4, 0.0, 6.4], [-24.0, 2.4, 2.2, 0.0, 7.6],
+		[-30.0, 0.95, 0.9, 0.0, 8.4], [-31.2, 0.3, 0.3, 0.0, 8.6]], 14, Vector3.ZERO, [nose, skin, skin, skin, skin, skin, skin, skin, skin], rot, 0.18)
+	for side in [-1.0, 1.0]:
+		c.box(Vector3(0.06, 0.45, 32.0), Vector3(side * 4.06, 6.4, -8.0), band)                        # its cheat line
+		c.box(Vector3(2.0, 2.6, 13.0), Vector3(side * 4.0, 2.4, 0.5), under, Vector3.ZERO, Vector2(1.4, 11.0))   # a sponson
+		c.box(Vector3(0.95, 31.0, 7.2), Vector3(side * 16.5, 9.9, -2.5), skin, Vector3(0.0, 0.0, -side * PI * 0.5), Vector2(0.36, 3.0), Vector2(1.1 * side, 3.46))   # a wing
+		c.box(Vector3(0.45, 9.6, 4.6), Vector3(side * 5.2, 20.25, 27.6), skin, Vector3(0.0, 0.0, -side * PI * 0.5), Vector2(0.25, 2.2), Vector2(-0.2 * side, 1.4))   # a tailplane
+		for out in [10.5, 19.5]:   # its engines, each under the wing on its pylon
+			var u: float = (out - 1.0) / 31.0
+			var under_wing := 9.9 - 1.1 * u - lerpf(0.95, 0.36, u) * 0.5
+			var lead := -6.1 + 5.56 * u
+			var pod := Vector3(side * out, under_wing - 1.9, lead - 0.8)
+			c.lathe([[3.1, 1.05, 1.05], [2.9, 1.3, 1.3], [1.6, 1.38, 1.38], [-1.6, 1.25, 1.25], [-3.1, 0.8, 0.8]], 12, pod, [nose, skin, skin, nose], rot)
+			c.box(Vector3(0.4, under_wing - pod.y - 1.0, 4.2), Vector3(pod.x, (pod.y + 1.1 + under_wing) * 0.5, pod.z + 0.9), under)
+	c.box(Vector3(3.6, 1.4, 9.0), Vector3(0.0, 10.1, -2.2), skin, Vector3.ZERO, Vector2(2.4, 7.2))          # the wing's fairing on its back
+	c.box(Vector3(0.7, 10.8, 11.0), Vector3(0.0, 14.6, 23.5), skin, Vector3.ZERO, Vector2(0.38, 5.6), Vector2(0.0, 4.2))   # the fin
+	c.box(Vector3(0.74, 1.6, 5.8), Vector3(0.0, 19.3, 27.3), band)                                           # its band, under the tailplane
+	c.finish = YardKit.Cast.GLOSS
+	c.box(Vector3(2.9, 0.1, 2.2), Vector3(0.0, 7.75, -29.0), GLASS, Vector3(-0.72, 0.0, 0.0))                # the windscreen
+	for side in [-1.0, 1.0]:
+		c.box(Vector3(0.08, 0.6, 1.5), Vector3(side * 2.62, 7.45, -27.6), GLASS, Vector3(0.0, side * 0.25, 0.0))
+	c.finish = YardKit.Cast.BRIGHT
+	c.box(Vector3(0.3, 0.3, 0.5), Vector3(-WINGTIP.x, WINGTIP.y, WINGTIP.z), Color("ff2a1a"))
+	c.box(Vector3(0.3, 0.3, 0.5), WINGTIP, Color("30ff70"))
+	c.box(Vector3(0.3, 0.3, 0.3), Vector3(0.0, 8.6, 31.3), LAMP)
+	c.finish = YardKit.Cast.MATTE
+	if open:
+		c.box(Vector3(4.2, 0.3, 10.0), Vector3(0.0, 0.95, 14.9), under, Vector3(0.19, 0.0, 0.0))                # the ramp, down
+		for side in [-1.0, 1.0]:
+			c.box(Vector3(0.12, 0.25, 10.0), Vector3(side * 2.0, 1.2, 14.9), PAINT, Vector3(0.19, 0.0, 0.0))     # its edges
+		c.box(Vector3(4.4, 0.12, 14.6), Vector3(0.0, 3.15, 17.0), Color("2a2620"), Vector3(-0.245, 0.0, 0.0))   # the hold open over it
+
+
+## A transport's gear: three pairs of main wheels a side under its sponsons, and its nose wheels.
+static func _transport_gear(c: YardKit.Cast) -> void:
+	for side in [-1.0, 1.0]:
+		for z in [-AFT_AXLE, 0.0, AFT_AXLE]:
+			c.box(Vector3(0.3, 0.9, 0.3), Vector3(side * 3.9, 1.05, z), DARK)
+			for x in [3.35, 4.45]:
+				_wheel(c, Vector3(side * x, 0.65, z), 0.65, 0.5)
+	c.box(Vector3(0.28, 1.1, 0.28), Vector3(0.0, 1.06, -24.0), STEEL)
+	for x in [-0.42, 0.42]:
+		_wheel(c, Vector3(x, 0.52, -24.0), 0.52, 0.36)

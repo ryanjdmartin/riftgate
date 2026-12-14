@@ -9,7 +9,7 @@ extends SubViewport
 ## supposed to \"downtime\" between operations, not pre-battle checks and whatnot. So maintenance
 ## checks, repairs, adjustments, weapons checks, maybe some test flights"). A scene is four parts:
 ## its setting (a StagingSet: the yard inside the capital's wall, the rail head, a range by a
-## front), its hour (dawn, day, dusk or night: the sky, the sun or the moon, what is lit), its
+## front, an airfield behind one), its hour (dawn, day, dusk or night: the sky, the sun or the moon, what is lit), its
 ## bustle (busy or at a rush: how many of the crew are out on foot and what drives about) and its
 ## view (from a person's height among the Frames, from a mast, from a roof, or from the air).
 ##
@@ -34,7 +34,7 @@ extends SubViewport
 ## stood down and keeps the pad's flyer flying, to judge it running; RIFTGATE_YARD_SCENE names a
 ## scene's parts, any of them in any order ("rail,night,busy,foot"), to see each.
 
-const SETTINGS := ["yard", "rail", "range"]
+const SETTINGS := ["yard", "rail", "range", "airfield"]
 const HOURS := ["dawn", "day", "dusk", "night"]
 const BUSTLES := ["busy", "rush"]
 const VIEWS := ["foot", "mast", "roof", "air"]
@@ -65,7 +65,7 @@ const CROSS_SPARE := 10.0    # metres of that way, past what one walking across 
 const WAY_STEP := 2.5        # metres between the points a way is closed by
 const HOLD_MOST := 90.0      # seconds a Frame come up holds for its way to clear, at the most
 const TORCHES := 2           # the torches that throw light, of however many are struck (`flood`)
-const FAR_M := 900.0         # how far the lens draws: the stars and the far cloud from across the place
+const FAR_M := 900.0         # how far the lens draws, where a setting has it draw no further (StagingSet.far): the stars and the far cloud stand out near the end of it
 const WORK_LIGHT := Vector2(3.5, 4.5)   # the work light by the first site's Frame stands this far off its flank and this far ahead of its nose
 
 ## What a view asks: how near the lens draws, how far off the sun's shadows are still cast, and a
@@ -156,13 +156,16 @@ var _yielding := {}                     # those of the crew stopped short of it:
 
 
 ## The scene a run shows at a step of its campaign: the setting changes with every step, the hour
-## moves on a quarter of a day and the view changes, each from where the run's seed starts it, so
-## that a setting come round again is seen from another view; the bustle is the step's own draw.
+## moves on a quarter of a day and the view changes, each from where the run's seed starts it, and
+## each round of the settings turns the hour on once more and the view back once more where their
+## count is even, so that a setting come round again is seen at another hour and from another view
+## until it has been seen at every one and from every one; the bustle is the step's own draw.
 static func scene_of(seed_value: int, step: int) -> Dictionary:
 	var start := hash("%d|staging" % seed_value)
 	var draw := hash("%d|%d|bustle" % [seed_value, step])
-	return {"setting": SETTINGS[posmod(start + step, SETTINGS.size())], "hour": HOURS[posmod((start >> 4) + step, HOURS.size())],
-		"bustle": BUSTLES[posmod(draw, BUSTLES.size())], "view": VIEWS[posmod((start >> 8) + step + 2 * int(step / float(SETTINGS.size())), VIEWS.size())]}
+	var turn := (1 - SETTINGS.size() % 2) * int(step / float(SETTINGS.size()))
+	return {"setting": SETTINGS[posmod(start + step, SETTINGS.size())], "hour": HOURS[posmod((start >> 4) + step + turn, HOURS.size())],
+		"bustle": BUSTLES[posmod(draw, BUSTLES.size())], "view": VIEWS[posmod((start >> 8) - step - turn, VIEWS.size())]}
 
 
 ## A scene from its parts named in a line, any of them in any order ("rail,night,foot"): the ones
@@ -218,6 +221,8 @@ func _set_of(name: String) -> StagingSet:
 			s = StagingRail.new()
 		"range":
 			s = StagingRange.new()
+		"airfield":
+			s = StagingAirfield.new()
 		_:
 			s = StagingYard.new()
 	s.ground = self
@@ -281,14 +286,15 @@ func _build_stars(strength: float) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stars := RandomNumberGenerator.new()
 	stars.seed = 4099
+	var reach := place.far() / FAR_M   # out where the setting's lens draws to
 	for i in range(900):
 		var turn_a := stars.randf_range(-PI, PI)
 		var lift := stars.randf_range(0.06, 1.2)
 		var d := Vector3(sin(turn_a) * cos(lift), sin(lift), -cos(turn_a) * cos(lift))
-		var at := d * 540.0
+		var at := d * 540.0 * reach
 		var across := d.cross(Vector3.UP).normalized()
 		var up := across.cross(d).normalized()
-		var half := stars.randf_range(0.35, 1.0) * (1.6 if stars.randf() < 0.06 else 1.0)
+		var half := stars.randf_range(0.35, 1.0) * (1.6 if stars.randf() < 0.06 else 1.0) * reach
 		var tint := Color(1.0, 1.0, 1.0).lerp(Color(0.7, 0.8, 1.0) if stars.randf() < 0.5 else Color(1.0, 0.86, 0.7), stars.randf() * 0.6)
 		tint.a = stars.randf_range(0.35, 1.0)
 		var quad := [at - across * half - up * half, at + across * half - up * half, at + across * half + up * half, at - across * half + up * half]
@@ -530,15 +536,16 @@ func hills(b: YardKit.Batch, near: float, far: float) -> void:
 ## for a setting whose sky is open to it.
 func clouds(count: int = 26) -> void:
 	var tone := Color(str(LIGHT[hour]["cloud"]))
+	var reach := place.far() / FAR_M   # out where the setting's lens draws to
 	for k in range(count):
 		var quad := QuadMesh.new()
-		quad.size = Vector2(rng.randf_range(160.0, 420.0), rng.randf_range(9.0, 26.0))
+		quad.size = Vector2(rng.randf_range(160.0, 420.0), rng.randf_range(9.0, 26.0)) * reach
 		var mat := YardKit.own(YardKit.glow(Color(tone, rng.randf_range(0.3, 0.6)), 0.0))
 		mat.albedo_texture = YardKit.falloff()
 		mat.disable_fog = true
 		var a := rng.randf_range(-PI, PI)
-		var r := 505.0 + k
-		var mi := YardKit.part(self, quad, mat, Vector3(sin(a) * r, rng.randf_range(34.0, 170.0), -cos(a) * r), false)
+		var r := (505.0 + k) * reach
+		var mi := YardKit.part(self, quad, mat, Vector3(sin(a) * r, rng.randf_range(34.0, 170.0) * reach, -cos(a) * r), false)
 		mi.rotation.y = -a
 		mi.sorting_offset = -150.0
 
@@ -1652,7 +1659,7 @@ func hero() -> Dictionary:
 func _build_camera() -> void:
 	_camera = Camera3D.new()
 	_camera.near = float(LENS[view]["near"])
-	_camera.far = FAR_M
+	_camera.far = place.far()
 	add_child(_camera)
 	_camera.add_child(MechView3D.sheen_light())
 	_camera.current = true

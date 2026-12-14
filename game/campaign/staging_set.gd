@@ -116,6 +116,17 @@ func rift() -> Array:
 	return [Vector3(-46.0, 52.0, -442.0), 1.0]
 
 
+## How far the lens draws: the stars and the far cloud stand out near the end of it.
+func far() -> float:
+	return StagingGround.FAR_M
+
+
+## What the setting moves over the ground itself that the crew and the wheels keep off, each by the
+## corners of what it covers there: none, but for a setting with something of its own that drives.
+func footprints() -> Array:
+	return []
+
+
 ## The work its Frames are at on their sites (StagingWorks' jobs), taken in turn from a place in
 ## the list the scene's seed picks, as many of them as its bustle works.
 func jobs() -> Array:

@@ -83,7 +83,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     code: the staging ground behind the menu (`staging_ground.gd` conducts a scene of a
     setting, an hour, a bustle and a view: the setting is a `staging_set.gd`, the capital's
     yard in `staging_yard.gd`, the rail head in `staging_rail.gd`, the firing range in
-    `staging_range.gd`; the run's Frames stand in it stood down, each a `frame_actor.gd` on a
+    `staging_range.gd`, the airfield in `staging_airfield.gd`; the run's Frames stand in it stood down, each a `frame_actor.gd` on a
     site of its own with the crew's work about it built by `staging_works.gd` from
     `tech.gd`'s helmeted techs, and `yard_wheels.gd` is what drives and rolls through it),
     mission select on the briefing room's projection table (`holo_table.gd` and its light,

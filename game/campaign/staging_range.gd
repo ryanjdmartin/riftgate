@@ -543,7 +543,8 @@ func _build_post() -> void:
 		for y in [tall - 0.6, tall - 2.6]:
 			b.box(Vector3(2.2, 0.08, 0.08), at + Vector3(0.0, y, 0.0), dark)
 		ground.blink(at + Vector3(0.0, tall + 0.3, 0.0), Color("ff2a1a"), 1.6 + k * 0.5, null, 0.22)
-	# The windsock by the pad: its pole here, the sock its own to swing (tick).
+	# The windsock by the pad: its pole here, the sock its own to swing (tick), streaming east-south-east
+	# on the wind from the west that the smoke drifts on.
 	var pole := PAD + Vector3(-17.0, 0.0, -12.0)
 	b.box(Vector3(0.14, 7.0, 0.14), pole + Vector3(0.0, 3.5, 0.0), dark)
 	b.build(ground)
@@ -1030,7 +1031,7 @@ func tick(delta: float) -> void:
 	if _search != null:
 		_search.rotation.y = 0.35 + 0.75 * sin(_clock * 0.22)
 	if _sock != null:
-		_sock.rotation = Vector3(0.2 + 0.07 * sin(_clock * 1.7), -2.3 + 0.3 * sin(_clock * 0.5) + 0.08 * sin(_clock * 2.9), 0.0)
+		_sock.rotation = Vector3(0.2 + 0.07 * sin(_clock * 1.7), 1.16 + 0.3 * sin(_clock * 0.5) + 0.08 * sin(_clock * 2.9), 0.0)
 	_tick_runner(delta)
 	_tick_targets(delta)
 	_tick_shots(delta)

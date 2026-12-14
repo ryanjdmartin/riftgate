@@ -2679,18 +2679,23 @@ Campaign), in the places CARE works in: Its screens, below.
   far).
 - **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
   HUD's own panels:
-  - **The staging ground**, behind the menu between battles: one of three settings (a yard
+  - **The staging ground**, behind the menu between battles: one of four settings (a yard
     inside the capital's wall, a taxi line up its middle to the Arsenal's gate and a great
     hall on its west; a rail head, its platform, great crane and loading hall, trains through
     on the far line; a firing range by a front, its firing line facing up the lanes to the
     berm, range control's stand and the control tower off the line's east end, the road
-    behind it into a field hangar, tents, the wire and the rift large over it), at dawn, by
-    day, at dusk or at night, busy or at a rush, and seen from one of four views: a person's
-    height among the Frames, standing on the deck of a work stand so that the work before it
-    spreads out down the picture, a mast, a roof or the air. The setting, the hour and the view change with every step of the
-    Convergence, so a run sees no setting twice at one hour until it has seen every pair, nor
-    a setting twice from one view until it has seen it from each, and the bustle is the
-    step's own draw (`StagingGround.scene_of`).
+    behind it into a field hangar, tents, the wire and the rift large over it; an airfield
+    behind a front, its flight line facing north over the taxiway and the runway past it,
+    where a transport lands and taxis into the transports' own hangar while another comes
+    out of it and takes off, one on the runway at a time, the Frames' hangar at the line's
+    east end, a transport unloading on the cargo apron past it, the control tower, the fire
+    station and the fuel farm off the line's west end), at dawn, by day, at dusk or at
+    night, busy or at a rush, and seen from one of four views: a person's height among the
+    Frames, standing on the deck of a work stand so that the work before it spreads out down
+    the picture, a mast, a roof or the air. The setting, the hour and the view change with
+    every step of the Convergence, so a run sees no setting twice at one hour until it has
+    seen it at every hour, nor twice from one view until it has seen it from each, and the
+    bustle is the step's own draw (`StagingGround.scene_of`).
     Whatever the scene, it is the time between operations. The run's own Frames, as they are
     fitted, stand in it stood down, playing none of their own acts, each on a site of its own
     with the crew's work built about it (`StagingWorks`): a repair under a torch for one in

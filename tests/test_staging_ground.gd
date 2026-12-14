@@ -82,16 +82,6 @@ func _count(node: Node, kind: String) -> int:
 	return n
 
 
-func _lcm(a: int, b: int) -> int:
-	var x := a
-	var y := b
-	while y != 0:
-		var t := x % y
-		x = y
-		y = t
-	return a * b / x
-
-
 ## A Frame's lowest point over the ground as it is posed now.
 func _lowest(a: FrameActor) -> float:
 	var sized := a._node.get_parent() as Node3D
@@ -117,11 +107,11 @@ func _in_picture(point: Vector3, eye: Vector3, aim: Vector3, fov: float, aspect:
 
 
 func test_a_run_shows_another_setting_hour_and_view_at_every_step() -> void:
-	var round_of := _lcm(StagingGround.SETTINGS.size(), StagingGround.HOURS.size())
 	for seed_value in [1, 7, 20261213]:
 		var seen := {}
 		var last := {}
 		var bustles := {}
+		var hours := {}
 		var views := {}
 		for step in range(Campaign.FINALE_AT):
 			var scene := StagingGround.scene_of(seed_value, step)
@@ -133,6 +123,11 @@ func test_a_run_shows_another_setting_hour_and_view_at_every_step() -> void:
 				assert_ne(scene["view"], last["view"], "and the view changes")
 			seen["%s,%s" % [scene["setting"], scene["hour"]]] = true
 			bustles[scene["bustle"]] = true
+			var at_hours: Dictionary = hours.get(scene["setting"], {})
+			if at_hours.size() < StagingGround.HOURS.size():
+				assert_false(at_hours.has(scene["hour"]), "a setting come round again is seen at an hour it has not been seen at")
+			at_hours[scene["hour"]] = true
+			hours[scene["setting"]] = at_hours
 			var of_setting: Dictionary = views.get(scene["setting"], {})
 			if of_setting.size() < StagingGround.VIEWS.size():
 				assert_false(of_setting.has(scene["view"]), "a setting come round again is seen from a view it has not been seen from")
@@ -140,7 +135,7 @@ func test_a_run_shows_another_setting_hour_and_view_at_every_step() -> void:
 			views[scene["setting"]] = of_setting
 			last = scene
 			assert_eq(StagingGround.scene_of(seed_value, step), scene, "the same step of the same run is the same scene")
-		assert_eq(seen.size(), mini(Campaign.FINALE_AT, round_of), "no setting is seen twice at one hour until every pair has been")
+		assert_eq(seen.size(), mini(Campaign.FINALE_AT, StagingGround.SETTINGS.size() * StagingGround.HOURS.size()), "no setting is seen twice at one hour until it has been at every hour")
 		assert_true(bustles.size() > 1, "and the bustle is not one thing all run")
 	assert_ne(StagingGround.scene_of(1, 0), StagingGround.scene_of(2, 0), "another run starts elsewhere")
 
@@ -392,14 +387,21 @@ func test_nothing_that_walks_or_drives_goes_through_another() -> void:
 					if gap < wheels:
 						wheels = gap
 						wheels_at = "at %.0f s by (%.0f, %.0f)" % [g._clock, (bodies[a][1] as Node3D).position.x, (bodies[a][1] as Node3D).position.z]
+			var prints: Array = g.place.footprints()   # what the setting drives itself
+			for p in prints:
+				for body in bodies:
+					var gap := _apart(p, body[2])
+					if gap < wheels:
+						wheels = gap
+						wheels_at = "by what %s drives itself at %.0f s" % [setting, g._clock]
 			var waved: Tech = (g._errand.get("marshal", {}) as Dictionary).get("tech")
 			var going: FrameActor = g._frames[int(g._errand["frame"])]["actor"] if not g._errand.is_empty() else null
 			for t in g._techs:
 				var one: Tech = t
 				if one.get_parent() != g:
 					continue
-				for body in bodies:
-					var gap := _apart(body[2], PackedVector2Array([Vector2(one.position.x, one.position.z)]))
+				for shape in bodies.map(func(body: Array) -> PackedVector2Array: return body[2]) + prints:
+					var gap := _apart(shape, PackedVector2Array([Vector2(one.position.x, one.position.z)]))
 					if gap < crew:
 						crew = gap
 						crew_at = "a %s %s at %.0f s at (%.0f, %.0f)" % ["walking" if one.moving else "standing", one.role, g._clock, one.position.x, one.position.z]
@@ -695,6 +697,59 @@ func test_every_view_holds_the_first_sites_frame() -> void:
 				assert_true(highest <= 0.7, "%s: and its top is under the screen's own band (%.2f)" % [setting, highest])
 				assert_true((lens[3] as Vector3).y == 0.0 and (lens[3] as Vector3).distance_to(Vector3(eye.x, 0.0, eye.z)) < 16.0, "%s: the two by the lens stand on the ground near it" % setting)
 		g.free()
+
+
+## Ryan, 14 December: "Airfield fourth." Its transports take turns: watched long enough, one lands
+## and one takes off, each again and again, never two on the runway at once, never the two within
+## a span of each other, nor either of them of the one parked on the cargo apron.
+func test_the_airfields_transports_take_turns_on_the_runway() -> void:
+	var db := ContentDB.load_default()
+	var g := _ground(db, _frames(db, 2), {"setting": "airfield", "hour": "night", "bustle": "busy", "view": "mast"})
+	var field := g.place as StagingAirfield
+	var span := 2.0 * YardWheels.WINGTIP.x
+	var high := [false, false]       # each transport seen well up since it was last down on the runway,
+	var down := [false, false]       # and down on it since it was last well up
+	var landings := 0
+	var take_offs := 0
+	var together := 0
+	var nearest := INF
+	var nearest_at := ""
+	for tick in range(int(1200.0 / STEP)):   # twenty minutes of their rounds alone
+		field.tick(STEP)
+		var on := 0
+		for i in range(field._movers.size()):
+			var node: Node3D = field._movers[i]["node"]
+			if not node.visible:
+				continue
+			var p := node.position
+			var runway := absf(p.z - StagingAirfield.RWY_Z) < StagingAirfield.RWY_W * 0.5 and p.x > StagingAirfield.RWY_X.x and p.x < StagingAirfield.RWY_X.y
+			if runway and p.y < 60.0:
+				on += 1
+			if runway and p.y < 0.5:
+				if high[i]:
+					landings += 1
+				high[i] = false
+				down[i] = true
+			elif p.y > 40.0:
+				if down[i]:
+					take_offs += 1
+				down[i] = false
+				high[i] = true
+			if p.y < 1.0:
+				var parked := Vector2(p.x - StagingAirfield.PARKED.x, p.z - StagingAirfield.PARKED.z).length()
+				if parked < nearest:
+					nearest = parked
+					nearest_at = "%d from the parked one at %.0f s" % [i, field._clock]
+			for j in range(i + 1, field._movers.size()):
+				var other: Node3D = field._movers[j]["node"]
+				if other.visible and p.distance_to(other.position) < nearest:
+					nearest = p.distance_to(other.position)
+					nearest_at = "the two at %.0f s by (%.0f, %.0f)" % [field._clock, p.x, p.z]
+		together = maxi(together, on)
+	assert_true(landings >= 2 and take_offs >= 2, "one lands and one takes off, and each again (%d landings, %d take-offs)" % [landings, take_offs])
+	assert_eq(together, 1, "never two on the runway at once")
+	assert_true(nearest > span, "never within a span (%.0f m) of another (%.0f m at the nearest, %s)" % [span, nearest, nearest_at])
+	g.free()
 
 
 ## The phone's renderer lights a mesh by so many lamps of a kind, and a setting's ground is one
