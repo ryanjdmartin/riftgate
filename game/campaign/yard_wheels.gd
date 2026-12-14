@@ -32,12 +32,16 @@ const RED := Color("b0382a")
 const BLUE := Color("2a4e7a")
 const SLATE := Color("39424c")
 const MINT := Color("49c890")
+const CARS := {"grey": Color("6a7078"), "blue": Color("2e4a6e"), "red": Color("8a2e26"), "white": Color("d8dade")}   # a city car's paint, by its kind
+const METRO_PITCH := 18.6    # a car of the city's line over its couplings
 
 static var _meshes: Dictionary = {}
 
 
 ## One of `kind`: "tug", "trailer_crates", "trailer_drums", "lorry_tilt", "lorry_tank", "forklift",
-## "cart_power", "wagon_flat", "wagon_crates", "wagon_boxes", "wagon_tarp", "wagon_tank" or "loco".
+## "cart_power", "wagon_flat", "wagon_crates", "wagon_boxes", "wagon_tarp", "wagon_tank", "loco",
+## a car of the city's ("car_grey", "car_blue", "car_red", "car_white"), a van ("van") or a car of
+## the city's line ("metro").
 static func make(kind: String) -> MeshInstance3D:
 	if not _meshes.has(kind):
 		_meshes[kind] = _sculpt(kind)
@@ -61,8 +65,15 @@ static func _sculpt(kind: String) -> ArrayMesh:
 			_power_cart(c)
 		"loco":
 			_loco(c)
+		"van":
+			_car(c, Color("d8dce0"), true)
+		"metro":
+			_metro(c)
 		_:
-			_wagon(c, kind.trim_prefix("wagon_"))
+			if kind.begins_with("car_"):
+				_car(c, CARS.get(kind.trim_prefix("car_"), STEEL), false)
+			else:
+				_wagon(c, kind.trim_prefix("wagon_"))
 	return c.mesh()
 
 
@@ -415,3 +426,54 @@ static func _loco(c: YardKit.Cast) -> void:
 	c.box(Vector3(0.44, 0.2, 0.06), Vector3(0.0, 4.2, -6.22), LAMP)
 	c.finish = YardKit.Cast.MATTE
 	_lights(c, Vector3(0.9, 1.8, 8.22), Vector3(0.24, 0.16, 0.06), TAIL)
+
+
+## A car of the city's, in `paint`: a saloon with its glass all round, or a van, taller and longer
+## with a blind side.
+static func _car(c: YardKit.Cast, paint: Color, van: bool) -> void:
+	var long := 5.0 if van else 4.4
+	var high := 2.05 if van else 1.42
+	c.box(Vector3(1.8, 0.55, long), Vector3(0.0, 0.62, 0.0), paint)                 # the body below the glass
+	c.box(Vector3(1.84, 0.2, long + 0.06), Vector3(0.0, 0.42, 0.0), DARK)            # the sills and the bumpers
+	if van:
+		c.box(Vector3(1.78, high - 0.9, long - 1.1), Vector3(0.0, 0.9 + (high - 0.9) * 0.5, 0.45), paint)
+		c.box(Vector3(1.76, 0.7, 1.0), Vector3(0.0, 1.25, -long * 0.5 + 0.62), paint, Vector3.ZERO, Vector2(1.6, 0.5), Vector2(0.0, 0.2))
+	else:
+		c.box(Vector3(1.6, 0.52, 2.3), Vector3(0.0, 1.16, 0.2), paint, Vector3.ZERO, Vector2(1.4, 1.6))   # the cabin
+	c.finish = YardKit.Cast.GLOSS
+	if van:
+		c.box(Vector3(1.6, 0.5, 0.05), Vector3(0.0, 1.32, -long * 0.5 + 0.15), GLASS, Vector3(-0.45, 0.0, 0.0))
+		for x in [-0.9, 0.9]:
+			c.box(Vector3(0.04, 0.46, 0.8), Vector3(x, 1.3, -long * 0.5 + 0.9), GLASS)
+	else:
+		c.box(Vector3(1.4, 0.42, 0.05), Vector3(0.0, 1.14, -0.98), GLASS, Vector3(-0.6, 0.0, 0.0))
+		c.box(Vector3(1.4, 0.4, 0.05), Vector3(0.0, 1.14, 1.36), GLASS, Vector3(0.55, 0.0, 0.0))
+		for x in [-0.81, 0.81]:
+			c.box(Vector3(0.04, 0.38, 1.9), Vector3(x, 1.14, 0.2), GLASS)
+	c.finish = YardKit.Cast.MATTE
+	for x in [-0.82, 0.82]:
+		for z in [-long * 0.32, long * 0.32]:
+			_wheel(c, Vector3(x, 0.33, z), 0.33, 0.22)
+	_lights(c, Vector3(0.62, 0.72, -long * 0.5 - 0.01), Vector3(0.3, 0.14, 0.05), LAMP)
+	_lights(c, Vector3(0.66, 0.78, long * 0.5 + 0.01), Vector3(0.24, 0.14, 0.05), TAIL)
+
+
+## A car of the city's line: a long body on two bogies, glass down its sides, its roof's gear, a cab
+## at its nose and its band in the city's colour.
+static func _metro(c: YardKit.Cast) -> void:
+	var long := METRO_PITCH - 1.2
+	var body := Color("c8ccd2")
+	c.box(Vector3(2.8, 2.9, long), Vector3(0.0, 2.25, 0.0), body)
+	c.box(Vector3(2.84, 0.36, long), Vector3(0.0, 1.0, 0.0), DARK)
+	c.box(Vector3(2.86, 0.3, long), Vector3(0.0, 1.55, 0.0), BLUE)
+	c.box(Vector3(2.6, 0.3, long - 1.0), Vector3(0.0, 3.85, 0.0), Color("8a9098"), Vector3.ZERO, Vector2(2.0, long - 1.4))
+	for z in [-long * 0.3, long * 0.3]:
+		c.box(Vector3(1.6, 0.5, 2.4), Vector3(0.0, 4.15, z), DARK)                    # its roof's gear
+		_bogie(c, z * 1.2, [-1.0, 1.0], 0.42)
+	c.finish = YardKit.Cast.GLOSS
+	for x in [-1.42, 1.42]:
+		c.box(Vector3(0.05, 1.05, long - 2.6), Vector3(x, 2.55, 0.0), GLASS)
+	c.box(Vector3(2.3, 1.1, 0.05), Vector3(0.0, 2.6, -long * 0.5 - 0.02), GLASS)
+	c.finish = YardKit.Cast.MATTE
+	_lights(c, Vector3(0.95, 1.3, -long * 0.5 - 0.03), Vector3(0.34, 0.2, 0.05), LAMP)
+	_lights(c, Vector3(0.95, 1.3, long * 0.5 + 0.03), Vector3(0.3, 0.18, 0.05), TAIL)

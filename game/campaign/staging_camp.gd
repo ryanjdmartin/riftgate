@@ -541,7 +541,7 @@ func crew() -> void:
 	var column: Array = [YardWheels.make("lorry_tilt"), YardWheels.make("lorry_tank"), YardWheels.make("lorry_tilt")]
 	for v in [lead] + column:
 		ground.flare(v, Vector3(0.0, 1.45, -3.75), 3.0)
-	var gap: Vector2 = [Vector2(40.0, 90.0), Vector2(14.0, 36.0), Vector2(4.0, 14.0)][wheels]
+	var gap := Vector2(4.0, 14.0) if wheels > 2 else Vector2(14.0, 36.0)
 	ground.drive(lead, [Vector3(-520.0, 0.0, ROAD_Z + 1.9), Vector3(520.0, 0.0, ROAD_Z + 1.9), Vector3(520.0, 0.0, ROAD_Z - 1.9), Vector3(-520.0, 0.0, ROAD_Z - 1.9)],
 		CONVOY_SPEED, gap, column, 0, 13.0)
 

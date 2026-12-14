@@ -10,9 +10,8 @@ extends SubViewport
 ## checks, repairs, adjustments, weapons checks, maybe some test flights"). A scene is four parts:
 ## its setting (a StagingSet: the yard inside the capital's wall, the rail head, a camp by a
 ## front), its hour (dawn, day, dusk or night: the sky, the sun or the moon, what is lit), its
-## bustle (quiet, steady or busy: how many of the Frames are being worked on, how many of the
-## crew are out on foot and what drives about) and its view (from a person's height among the
-## Frames, from a mast, from a roof, or from the air).
+## bustle (busy or at a rush: how many of the crew are out on foot and what drives about) and its
+## view (from a person's height among the Frames, from a mast, from a roof, or from the air).
 ##
 ## The run's own Frames stand in it stood down, playing none of their own acts, each on a site of
 ## its own with the crew's work about it built to it (StagingWorks), and at the sizes they are
@@ -37,11 +36,12 @@ extends SubViewport
 
 const SETTINGS := ["yard", "rail", "camp"]
 const HOURS := ["dawn", "day", "dusk", "night"]
-const BUSTLES := ["quiet", "steady", "busy"]
+const BUSTLES := ["busy", "rush"]
 const VIEWS := ["foot", "mast", "roof", "air"]
 
 const STRUCTURE_M := 0.28    # metres a unit of the gate's and the wall's models
 const LEAD := 9.0            # a route's corner is rounded within this of it
+const ROAD_CLEAR := 16.0     # metres what runs on a road keeps behind the tail of what went before it on its lane, its own length within it
 const MAX_FRAMES := 5        # the Frames a place shows at the most
 const SITE := Vector2(22.0, 28.0)   # the room a site keeps for its Frame: across it and along it, the largest chassis and a walk round it
 const SPOT_PAST := 11.5      # a marshal stands this far past the line a Frame leaves its site onto, off to the side it turns from
@@ -100,19 +100,21 @@ const LIGHT := {
 		"lamps": 1.3, "windows": 0.46, "window_energy": 2.2, "indoors": 1.25, "rift": 1.5, "stars": 1.0, "paint": 0.3, "cloud": "18223a"},
 }
 
-## What a bustle changes: how much of the crew and how many wheels a setting puts out (0, 1 or 2:
+## What a bustle changes: how much of the crew and how many wheels a setting puts out (2 or 3:
 ## `hands` and `wheels`, read by the setting), and the share of the Frames out of the shop that
-## are being worked on (`worked`). It changes nothing of how often a Frame moves ("Busy scenes can
-## use more foot and vehicle traffic instead of more frame movement").
+## are being worked on (`worked`). The least of them is as busy as the rail head at night from the
+## water tower (Ryan, 14 December: "Rail roof busy night is by far the best. That's the minimum
+## level of activity I want in all scenes"), and a rush is busier still. It changes nothing of
+## how often a Frame moves ("Busy scenes can use more foot and vehicle traffic instead of more
+## frame movement").
 const PACE := {
-	"quiet": {"hands": 0, "wheels": 0, "worked": 0.4},
-	"steady": {"hands": 1, "wheels": 1, "worked": 0.7},
 	"busy": {"hands": 2, "wheels": 2, "worked": 1.0},
+	"rush": {"hands": 3, "wheels": 3, "worked": 1.0},
 }
 
 var setting := "yard"
 var hour := "dusk"
-var bustle := "steady"
+var bustle := "busy"
 var view := "mast"
 var debug := false           # RIFTGATE_YARD_DEBUG: no waiting between one move and the next
 
@@ -134,6 +136,7 @@ var _techs: Array = []
 var _blinks: Array = []      # [a light's material, its period, its phase, its energy lit, its mesh]
 var _rift: Array = []        # the far rift's two lights, each its mesh
 var _wheels: Array = []      # what drives about: each {"node", "route", "leg", "wait", "speed", "stops", "tows", "hitch", "trail", "heading": the way it last drove, "prints": its footprint and each tow's (`_footprint`)}
+var _traffic: Array = []     # what runs past the place out of everything's way (`traffic`): each {"nodes", "curve", "long", "speed", "gap", "behind": each node's metres behind the first, "both", "hides", "lane": the route's, for those that share it, "way", "run", "wait"}
 var _porters: Array = []     # who go out along a route and back by it: each {"tech", "route", "wait", "out", "carries": a case on the way out, "job" and "toward": what it does at the route's end and what it looks at there, "idle": what it does back at its start, "stays" and "rests": seconds at the end and at the start, least and most}
 var _torches: Array = []     # the torches' lights
 var _near: Array = []        # the two of the crew by the lens, at a person's height,
@@ -191,7 +194,7 @@ func setup(content: ContentDB, frames: Array, view_size: Vector2, density: float
 	parts = named(OS.get_environment("RIFTGATE_YARD_SCENE"), parts)
 	setting = str(parts["setting"]) if SETTINGS.has(str(parts["setting"])) else SETTINGS[0]
 	hour = str(parts["hour"]) if HOURS.has(str(parts["hour"])) else "dusk"
-	bustle = str(parts["bustle"]) if BUSTLES.has(str(parts["bustle"])) else "steady"
+	bustle = str(parts["bustle"]) if BUSTLES.has(str(parts["bustle"])) else BUSTLES[0]
 	view = str(parts["view"]) if VIEWS.has(str(parts["view"])) else "mast"
 	YardKit.stage(self, view_size, density)
 	place = _set_of(setting)
@@ -556,6 +559,47 @@ func glow_light(at: Vector3, colour: Color, energy: float, reach: float) -> Omni
 	return l
 
 
+## A plume from `at` (a chimney's mouth, an exhaust): soft puffs that rise, spread and drift off
+## downwind, lit as the hour lights everything else; `size` how wide a puff grows, `colour` the
+## smoke's own (a works' grey, a fire's dark).
+func smoke(at: Vector3, size: float = 7.0, colour: Color = Color(0.7, 0.7, 0.72), rise: float = 2.6) -> CPUParticles3D:
+	var puff := QuadMesh.new()
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = YardKit.falloff()
+	mat.albedo_color = colour
+	mat.vertex_color_use_as_albedo = true
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	puff.material = mat
+	var p := CPUParticles3D.new()
+	p.mesh = puff
+	p.amount = 16
+	p.lifetime = 16.0
+	p.preprocess = 16.0
+	p.direction = Vector3.UP
+	p.spread = 10.0
+	p.initial_velocity_min = rise * 0.8
+	p.initial_velocity_max = rise * 1.2
+	p.damping_min = 0.08
+	p.damping_max = 0.14
+	p.gravity = Vector3(1.6, 0.1, 0.7)   # the wind, from the west and a little north
+	p.scale_amount_min = size * 0.35
+	p.scale_amount_max = size * 0.5
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.35))
+	grow.add_point(Vector2(1.0, 1.0))
+	p.scale_amount_curve = grow
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.08, 1.0])
+	fade.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 0.0), Color(1.0, 1.0, 1.0, 0.75), Color(1.0, 1.0, 1.0, 0.0)])
+	p.color_ramp = fade
+	p.position = at
+	add_child(p)
+	return p
+
+
 ## A torch's light at `where` under `parent`: the first TORCHES struck throw one, the rest their
 ## sparks alone (`flood`). Null for one that throws none.
 func torch(parent: Node3D, where: Vector3) -> OmniLight3D:
@@ -619,6 +663,117 @@ func drive(node: Node3D, route: Array, speed: float, stops: Vector2, tows: Array
 		"speed": speed, "stops": stops, "tows": tows, "hitch": hitch, "trail": trail, "heading": -back, "prints": prints}
 	_wheels.append(w)
 	_tick_tows(w)
+
+
+## What runs along `route` past the place, out of the way of everything in it and of nothing
+## else's way: a convoy on a road outside, a train on a viaduct or a far line, a shunter on its
+## siding. `nodes` run nose to tail along a smooth way through the route's points, `spacing` metres
+## apart (or each the metres in `spacing` behind the first), at `speed` metres a second; at the
+## way's end they wait a time out of `gap` (seconds,
+## least and most). Where `hides` they are out of sight while they wait, and come again from the
+## start, or from the end the other way round where `both`; otherwise they wait where they
+## stopped, and where `both` go back the way they came (a shunter's push and pull). Under way, or
+## part of the way through their wait, as the scene opens. Those that come and go one way along the
+## same route keep to it as a lane at the one speed: none sets out, or is under way as the scene
+## opens, within ROAD_CLEAR of another's tail, so none ever runs through another.
+func traffic(nodes: Array, route: Array, speed: float, gap: Vector2, spacing: Variant = 0.0, both: bool = false, hides: bool = true) -> void:
+	var pts: Array = [route[0]]
+	pts.append_array(eased(route[0], route.slice(1)))
+	var curve := Curve3D.new()
+	curve.bake_interval = 0.5
+	for i in range(pts.size()):
+		var lean := ((pts[mini(pts.size() - 1, i + 1)] as Vector3) - (pts[maxi(0, i - 1)] as Vector3)) / 6.0   # through each point along the line of its neighbours
+		curve.add_point(pts[i], -lean, lean)
+	for n in nodes:
+		if (n as Node).get_parent() == null:
+			add_child(n)
+	var behind: Array = []
+	for k in range(nodes.size()):
+		behind.append(float((spacing as Array)[k]) if spacing is Array else float(spacing) * k)
+	var t := {"nodes": nodes, "curve": curve, "long": curve.get_baked_length(), "speed": speed, "gap": gap, "behind": behind, "both": both, "hides": hides,
+		"lane": route.hash() if hides and not both else 0, "way": 1.0, "run": 0.0, "wait": rng.randf_range(0.0, gap.x)}
+	if rng.randf() < 0.6:
+		for _try in range(6):
+			var run := rng.randf() * _traffic_end(t)
+			if _lane_clear(t, run):
+				t["run"] = run
+				t["wait"] = 0.0
+				break
+	_traffic.append(t)
+	_place_traffic(t)
+	if float(t["wait"]) > 0.0 and bool(t["hides"]):
+		for n in nodes:
+			(n as Node3D).visible = false
+
+
+## Whether `t` (one of `_traffic`) may have its lead `run` metres along its way, clear of every
+## other under way on its lane by ROAD_CLEAR, ahead of it and behind.
+func _lane_clear(t: Dictionary, run: float) -> bool:
+	if int(t["lane"]) == 0:
+		return true
+	var tail := float((t["behind"] as Array).back())
+	for o in _traffic:
+		if o == t or int(o["lane"]) != int(t["lane"]) or float(o["wait"]) > 0.0:
+			continue
+		var at := float(o["run"])
+		if run + ROAD_CLEAR > at - float((o["behind"] as Array).back()) and at + ROAD_CLEAR > run - tail:
+			return false
+	return true
+
+
+## How far the lead of `t` (one of `_traffic`) goes in a run: until the last of them is past the
+## way's end where they go out of sight, or until they stand at the other end of it.
+func _traffic_end(t: Dictionary) -> float:
+	var train := float((t["behind"] as Array).back())
+	return float(t["long"]) + train if bool(t["hides"]) else maxf(0.0, float(t["long"]) - train)
+
+
+func _tick_traffic(delta: float) -> void:
+	for t in _traffic:
+		if float(t["wait"]) > 0.0:
+			t["wait"] = float(t["wait"]) - delta
+			if float(t["wait"]) <= 0.0 and float(t["run"]) == 0.0 and not _lane_clear(t, 0.0):
+				t["wait"] = 0.5   # the one ahead is not yet clear of the lane's start
+			continue
+		var end := _traffic_end(t)
+		t["run"] = minf(float(t["run"]) + float(t["speed"]) * delta, end)
+		_place_traffic(t)
+		if float(t["run"]) >= end:
+			var gap: Vector2 = t["gap"]
+			t["wait"] = 2.0 if debug else rng.randf_range(gap.x, gap.y)
+			t["run"] = 0.0
+			if bool(t["both"]):
+				t["way"] = -float(t["way"])
+			if bool(t["hides"]):
+				for n in t["nodes"]:
+					(n as Node3D).visible = false
+
+
+## `t`'s nodes where its run has them: each along the way, facing along it (the way it goes, for
+## those that come and go out of sight; the way it was laid, for a shunter's rake).
+func _place_traffic(t: Dictionary) -> void:
+	var nodes: Array = t["nodes"]
+	var curve: Curve3D = t["curve"]
+	var long := float(t["long"])
+	var behind: Array = t["behind"]
+	var back := float(t["way"]) < 0.0
+	var run := float(t["run"])
+	for k in range(nodes.size()):
+		var node: Node3D = nodes[k]
+		var off: float
+		if bool(t["hides"]):
+			off = run - float(behind[k])
+			node.visible = off >= 0.0 and off <= long
+			if back:
+				off = long - off
+		else:
+			off = (long - run if back else float(behind.back()) + run) - float(behind[k])
+		off = clampf(off, 0.0, long)
+		var ahead := curve.sample_baked(minf(long, off + 1.0), true) - curve.sample_baked(maxf(0.0, off - 1.0), true)
+		if back and bool(t["hides"]):
+			ahead = -ahead
+		node.position = curve.sample_baked(off, true)
+		node.rotation.y = atan2(-ahead.x, -ahead.z)
 
 
 ## A route with a point either side of each corner, so the corner is rounded within `lead` of it
@@ -1402,7 +1557,9 @@ func _in_corridor(p: Vector3, near: bool = false) -> bool:
 	return false
 
 
-## Whether going along `heading` at `p` goes along the closed way where it is nearest, not across it.
+## Whether going along `heading` at `p` goes along the closed way, not across it: along it where it
+## is nearest, or still on it straight on for further than any crossing of it runs (by a bend in
+## it, where the stretch nearest turns away across one's way and the rest runs on along it).
 func _along(p: Vector3, heading: Vector3) -> bool:
 	var at := Vector2(p.x, p.z)
 	var best := 0
@@ -1411,7 +1568,11 @@ func _along(p: Vector3, heading: Vector3) -> bool:
 			best = k
 	var way := _corridor[mini(best + 1, _corridor.size() - 1)] - _corridor[maxi(best - 1, 0)]
 	var going := Vector2(heading.x, heading.z)
-	return way.length() < 0.01 or going.length() < 0.01 or absf(way.normalized().dot(going.normalized())) > CROSSING
+	if way.length() < 0.01 or going.length() < 0.01 or absf(way.normalized().dot(going.normalized())) > CROSSING:
+		return true
+	var across := 2.0 * _corridor_r / sqrt(1.0 - CROSSING * CROSSING)   # the furthest a crossing runs on the way
+	going = going.normalized() * across
+	return _in_corridor(p + Vector3(going.x, 0.0, going.y))
 
 
 ## Whether a thing at `at` going along `heading` is in the way of the closed way's Frame: on the
@@ -1475,9 +1636,9 @@ func _build_camera() -> void:
 
 ## The lens where the setting has this view of it; where the view has two of the crew by the lens
 ## (a person's height: StagingSet.foot_view), they stand there talking, so near that the picture's
-## edge cuts them, and with hands to spare the place is at work before them: one of the crew goes
-## out from them to the first site's Frame, looks it over from off its nose and comes back, and in
-## a busy scene a loader carries cases out to it from a stack beside them.
+## edge cuts them, and the place is at work before them: one of the crew goes out from them to the
+## first site's Frame, looks it over from off its nose and comes back, and a loader carries cases
+## out to it from a stack beside them, two side by side at a rush.
 func _frame_view() -> void:
 	var lens: Array = place.lens(view)
 	_eye = lens[0]
@@ -1516,6 +1677,9 @@ func _frame_view() -> void:
 			_near_kit.add_child(YardKit.cases(stack, atan2(-look.x, -look.z)))
 			_near_kit.add_child(YardKit.cases(drop + on * 0.95, atan2(-on.x, -on.z)))
 			_runs.append(porter([from, drop]))
+			if hands >= 3:   # at a rush a second loader carries beside the first, a step to its side
+				var aside := Vector3(-on.z, 0.0, on.x) * 0.9
+				_runs.append(porter([from + aside, drop + aside]))
 	_place_lens()
 
 
@@ -1565,6 +1729,7 @@ func tick(delta: float) -> void:
 		if f["works"] != null:
 			(f["works"] as StagingWorks).tick(delta)
 	_tick_wheels(delta)
+	_tick_traffic(delta)
 	_tick_porters(delta)
 	place.tick(delta)
 	var waved: Tech = (_errand.get("marshal", {}) as Dictionary).get("tech")

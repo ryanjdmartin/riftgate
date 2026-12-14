@@ -146,11 +146,11 @@ func test_a_run_shows_another_setting_hour_and_view_at_every_step() -> void:
 
 
 func test_a_scene_is_named_by_its_parts_in_any_order() -> void:
-	var base := {"setting": "yard", "hour": "day", "bustle": "quiet", "view": "mast"}
+	var base := {"setting": "yard", "hour": "day", "bustle": "rush", "view": "mast"}
 	assert_eq(StagingGround.named("night, RAIL ,foot,busy", base), {"setting": "rail", "hour": "night", "bustle": "busy", "view": "foot"}, "each part by its word")
-	assert_eq(StagingGround.named("camp", base), {"setting": "camp", "hour": "day", "bustle": "quiet", "view": "mast"}, "a part unnamed stays")
+	assert_eq(StagingGround.named("camp", base), {"setting": "camp", "hour": "day", "bustle": "rush", "view": "mast"}, "a part unnamed stays")
 	assert_eq(StagingGround.named("", base), base, "no word, no change")
-	assert_eq(StagingGround.named("moon,dusk", base), {"setting": "yard", "hour": "dusk", "bustle": "quiet", "view": "mast"}, "a word that is no part is passed over")
+	assert_eq(StagingGround.named("moon,dusk", base), {"setting": "yard", "hour": "dusk", "bustle": "rush", "view": "mast"}, "a word that is no part is passed over")
 
 
 ## A site's room and a great bay's door are sized on the largest chassis there is, found, never
@@ -180,7 +180,7 @@ func test_every_setting_stands_the_frames_stood_down_on_sites_of_their_own() -> 
 	var frames := _frames(db, StagingGround.MAX_FRAMES)
 	assert_eq(frames.size(), StagingGround.MAX_FRAMES, "content has the Frames to fill a ground")
 	for setting in StagingGround.SETTINGS:
-		for scene in [{"setting": setting, "hour": "day", "bustle": "quiet", "view": "foot"}, {"setting": setting, "hour": "night", "bustle": "busy", "view": "air"}]:
+		for scene in [{"setting": setting, "hour": "day", "bustle": "busy", "view": "foot"}, {"setting": setting, "hour": "night", "bustle": "rush", "view": "air"}]:
 			var g := _ground(db, frames, scene)
 			assert_eq([g.setting, g.view], [setting, scene["view"]], "the setting and the view asked for")
 			assert_true(g._sites.size() >= StagingGround.MAX_FRAMES, "%s: a site for every Frame it shows" % setting)
@@ -270,11 +270,11 @@ func test_a_frame_moves_only_to_leave_the_scene_and_come_back() -> void:
 	g.free()
 
 
-## From a person's height the place is at work before the lens as it is busy: in a quiet scene the
-## two by the lens stand alone; in a steady one one of the crew goes out from them to the first
-## site's Frame, looks it over from off its nose and comes back; in a busy one a loader carries
-## cases out to it from a stack beside them too. Each gets there and back, in the picture most of
-## the way, and none of them, nor their cases, is left behind as the view changes.
+## From a person's height the place is at work before the lens: one of the crew goes out from the
+## two by it to the first site's Frame, looks it over from off its nose and comes back, and a loader
+## carries cases out to it from a stack beside them, two loaders at a rush. Each gets there and
+## back, in the picture most of the way, and none of them, nor their cases, is left behind as the
+## view changes.
 func test_the_crew_before_the_lens_come_and_go_as_the_place_is_busy() -> void:
 	var db := ContentDB.load_default()
 	var frames: Array = []
@@ -453,7 +453,7 @@ func test_the_frame_called_is_another_than_the_last_where_another_may_go() -> vo
 	for id in walkers.slice(0, StagingGround.MAX_FRAMES):
 		frames.append(_frame(db, id, frames.size() + 1))
 	for setting in StagingGround.SETTINGS:
-		var g := _ground(db, frames, {"setting": setting, "hour": "day", "bustle": "quiet", "view": "mast"})
+		var g := _ground(db, frames, {"setting": setting, "hour": "day", "bustle": "busy", "view": "mast"})
 		var may := g._errand_frames()
 		assert_true(may.size() >= 2, "%s: more than one Frame may be called" % setting)
 		_call_off(g)
@@ -542,7 +542,7 @@ func test_the_pads_flyer_flies_and_comes_down_where_it_stood() -> void:
 	var walkers := _by_bulk(db, false)
 	assert_true(flyers.size() >= 2 and walkers.size() >= 2, "content has flyers and Frames that go on the ground")
 	var frames := [_frame(db, walkers[0], 1), _frame(db, flyers[0], 2), _frame(db, flyers[flyers.size() - 1], 3), _frame(db, walkers[walkers.size() - 1], 4)]
-	var g := _ground(db, frames, {"setting": "rail", "hour": "day", "bustle": "quiet", "view": "air"})
+	var g := _ground(db, frames, {"setting": "rail", "hour": "day", "bustle": "busy", "view": "air"})
 	g.debug = true
 	var on_pad := int(g._pad["holder"])
 	assert_true(on_pad >= 0 and (g._frames[on_pad]["actor"] as FrameActor).flyer, "the pad is a flyer's")
@@ -580,7 +580,7 @@ func test_a_flyer_alone_stands_on_the_first_site() -> void:
 	var flyers := _by_bulk(db, true)
 	assert_true(not flyers.is_empty(), "content has a Frame that flies")
 	for setting in StagingGround.SETTINGS:
-		var g := _ground(db, [_frame(db, flyers[0], 1)], {"setting": setting, "hour": "day", "bustle": "quiet", "view": "mast"})
+		var g := _ground(db, [_frame(db, flyers[0], 1)], {"setting": setting, "hour": "day", "bustle": "busy", "view": "mast"})
 		assert_eq(int(g._sites[0]["holder"]), 0, "%s: a flyer alone stands on the first site, which every view is taken of" % setting)
 		assert_true(g._frames[0]["trailer"] != null and (g._frames[0]["actor"] as FrameActor).position.is_equal_approx(_rest_of(g._frames[0])), "%s: on a trailer of its own" % setting)
 		assert_true(g._pad.is_empty() or int(g._pad["holder"]) < 0, "%s: and the pad stands empty" % setting)
@@ -627,7 +627,7 @@ func test_every_view_holds_the_first_sites_frame() -> void:
 	assert_true(ids.size() >= 2, "content has Frames to stand")
 	var aspect := 360.0 / 640.0
 	for setting in StagingGround.SETTINGS:
-		var g := _ground(db, [_frame(db, ids[0], 1)], {"setting": setting, "hour": "day", "bustle": "quiet", "view": "foot"})
+		var g := _ground(db, [_frame(db, ids[0], 1)], {"setting": setting, "hour": "day", "bustle": "busy", "view": "foot"})
 		for id in ids:
 			g.show_frames([_frame(db, id, 1)])
 			var h := g.hero()

@@ -7,9 +7,13 @@ extends StagingSet
 ## worked on under it. One more stands north of the crane and the rest down the west of the taxi
 ## line, before the goods shed and its stacks. The line ends at the loading hall across the north
 ## end, which takes any of them through its door: where a Frame goes when it leaves the scene.
-## The pad and the water tower are at the south-west, the silos past the lines, and trains run
-## through on the far line at a yard's pace. The crew carry along the platform, talk at the doors,
-## cross the line, and run a tug's train, a forklift and a lorry.
+## The pad and the water tower are at the south-west, the silos past the lines, the goods yard at
+## the south-east, the motor pool inside the perimeter's north-west behind its own gate, and trains
+## run through on the far line at a yard's pace. Past the perimeter to the north the marshalling
+## yard's tracks leave the through line, a shunter working a rake up and down them, and the depot
+## town stands west of them, its chimney smoking; quarters of the town stand to the south too, and
+## lorries and cars run on the roads round it all. The crew carry along the platform, talk at the
+## doors, cross the line, and run a tug's train, forklifts and lorries.
 
 const LINE := 8.0            # half the taxi line's width
 const STAND := 22.0          # a west site's middle from the line's,
@@ -38,6 +42,23 @@ const TANK := Vector3(-56.0, 0.0, 30.0)   # the water tower's foot
 const TRAIN_SPEED := 7.0     # metres a second a train runs through at
 const TRAIN_FROM := -600.0   # where one comes out of the haze, and where it is gone past the place
 const TRAIN_PAST := 190.0
+const ROAD_EAST := 84.0      # the road along the lines, past the silos
+const OUTSIDE := -204.0      # the road along the perimeter's outside, from the west to the town's road north
+const TOWN_ROAD := -8.0      # and that road, north between the town and the marshalling yard
+const YARD_TRACKS := [40.0, 34.0, 28.0, 22.0, 16.0, 10.0]   # the marshalling yard's tracks, east to west
+const YARD_END := -470.0     # where they end at their buffers
+const LADDER := [Vector2(MAIN, -194.0), Vector2(2.0, -258.0)]   # the track they leave the through line by: where it leaves it, and its far end
+const GOODS := Vector3(25.0, 0.0, 53.0)   # the goods yard's middle, south of the line's east side
+const TOWN := Rect2(-330.0, -540.0, 306.0, 326.0)   # the depot town, west of its road
+const TOWN_PACE := 8.5       # metres a second what runs on the roads outside goes at
+const POOL := Rect2(-152.0, -178.0, 86.0, 58.0)     # the motor pool's hardstand, inside the perimeter's north-west
+const GATE_X := -95.0        # its gate in the perimeter,
+const SERVICE := -193.0      # and the service road outside that the gate opens on, along the perimeter
+const POOL_LOOP := [Vector2(-92.0, -128.0), Vector2(-144.0, -172.0)]   # the way round it from the gate and back: its south-east corner and its north-west
+const SOUTH_ST := 92.0       # the street along the south of the place,
+const STATION_RD := 36.0     # and the road south from it beside the lines
+const SOUTH_TOWN := Rect2(-200.0, 100.0, 222.0, 230.0)   # the south quarter, west of that road,
+const EAST_TOWN := Rect2(98.0, 100.0, 200.0, 230.0)      # and east of the road by the lines
 
 const FOOT := Vector3(-20.0, 0.0, -21.0)   # where a person stands for the view from that height: in the gap in the west row, across the line from the crane
 
@@ -97,6 +118,11 @@ func build() -> void:
 	_build_silos()
 	_build_north()
 	_build_far()
+	_build_marshalling()
+	_build_town()
+	_build_south()
+	_build_pool()
+	_build_goods()
 	_build_lamps()
 	_build_train()
 	ground.clouds()
@@ -404,9 +430,16 @@ func _build_north() -> void:
 	var panel := YardKit.skin("gate_plate", Color(0.8, 0.8, 0.84))
 	var dark := YardKit.skin("gate_dark")
 	var shell := YardKit.skin("badger_panel", Color(0.86, 0.76, 0.66))
-	for span in [Vector2(-420.0, SIDING - 2.4), Vector2(MAIN + 2.4, 420.0)]:
+	for span in [Vector2(-420.0, GATE_X - 6.0), Vector2(GATE_X + 6.0, SIDING - 2.4), Vector2(MAIN + 2.4, 420.0)]:
 		b.box(Vector3(span.y - span.x, 2.8, 0.4), Vector3((span.x + span.y) * 0.5, 1.4, FENCE_Z), panel)
 		b.box(Vector3(span.y - span.x, 0.2, 0.6), Vector3((span.x + span.y) * 0.5, 2.9, FENCE_Z), dark)
+	# The motor pool's gate: its posts, its barrier raised, and the guard's hut inside it.
+	for x in [GATE_X - 6.2, GATE_X + 6.2]:
+		b.box(Vector3(0.9, 4.2, 0.9), Vector3(x, 2.1, FENCE_Z), YardKit.hazard(1.0))
+	b.box(Vector3(0.24, 7.0, 0.24), Vector3(GATE_X + 5.4, 4.6, FENCE_Z + 0.8), YardKit.hazard(0.8), Vector3(0.0, 0.0, 0.28))
+	b.box(Vector3(3.2, 2.8, 3.2), Vector3(GATE_X + 9.4, 1.4, FENCE_Z + 4.0), shell)
+	b.box(Vector3(3.3, 1.0, 3.3), Vector3(GATE_X + 9.4, 2.0, FENCE_Z + 4.0), ground.inside(Color("ffe2a8"), 1.3))
+	b.box(Vector3(3.8, 0.3, 3.8), Vector3(GATE_X + 9.4, 2.95, FENCE_Z + 4.0), dark)
 	# The signals: a gantry over the two lines, a head to each.
 	var gz := -106.0
 	for x in [SIDING - 2.2, MAIN + 2.2]:
@@ -449,17 +482,330 @@ func _build_far() -> void:
 	# wherever nothing is worked.
 	var road := YardKit.skin("gravel", Color(0.4, 0.39, 0.38), 5.0)
 	b.box(Vector3(470.0, 0.04, 8.0), Vector3(SHED_X - 235.0, 0.0, SOUTH - 12.0), road)
-	b.box(Vector3(7.0, 0.04, 1000.0), Vector3(MAIN + 9.0, 0.0, -80.0), road)
+	b.box(Vector3(7.0, 0.04, 1000.0), Vector3(ROAD_EAST, 0.0, -80.0), road)
 	var scrub := YardKit.skin("scrub", Color(0.84, 0.86, 0.78), 6.0)
 	var worn := YardKit.skin("dirt", Color(0.62, 0.58, 0.54), 6.0)
 	var rng := ground.rng
+	var worked := [Rect2(SHED_X - 34.0, FENCE_Z - 8.0, SILO_X - SHED_X + 60.0, SOUTH - FENCE_Z + 30.0), TOWN.grow(30.0), SOUTH_TOWN.grow(20.0), EAST_TOWN.grow(20.0),
+		POOL.grow_individual(40.0, 20.0, 20.0, 10.0), Rect2(TOWN_ROAD - 26.0, -700.0, MAIN - TOWN_ROAD + 26.0, FENCE_Z + 710.0)]   # the rail head, the towns, the motor pool and the marshalling yard
 	for k in range(170):
 		var at := Vector3(rng.randf_range(-500.0, 500.0), 0.02, rng.randf_range(-580.0, 400.0))
-		if (at.x > SHED_X - 34.0 and at.x < SILO_X + 26.0 and at.z > FENCE_Z - 8.0 and at.z < SOUTH + 22.0) or absf(at.x - MAIN) < 26.0 or absf(at.z - SOUTH + 12.0) < 22.0:   # none in the rail head, by the lines or on the road
+		var bare := absf(at.x - MAIN) >= 26.0 and absf(at.z - SOUTH + 12.0) >= 22.0 and absf(at.x - ROAD_EAST) >= 24.0 and absf(at.z - OUTSIDE) >= 24.0 \
+				and absf(at.z - SOUTH_ST) >= 20.0 and absf(at.z - SERVICE) >= 12.0 and not (absf(at.x - STATION_RD) < 20.0 and at.z > SOUTH_ST)   # off the lines and the roads
+		for r in worked:
+			bare = bare and not (r as Rect2).has_point(Vector2(at.x, at.z))
+		if not bare:
 			continue
 		b.box(Vector3(rng.randf_range(18.0, 52.0), 0.04, rng.randf_range(14.0, 38.0)), at, scrub if k % 3 > 0 else worn, Vector3(0.0, rng.randf() * PI, 0.0))
 	b.build(ground, false)
 	ground.blink(Vector3(-158.0, 62.6, -268.0), Color("ff2a1a"), 2.8, null, 0.8)
+
+
+## The marshalling yard past the perimeter: its tracks off the through line by a ladder on the
+## slant, each to its buffers at the north end, masts down the middle with their heads lit as the
+## hour has them, rakes standing on all but the one the shunter works, and the shunter pushing its
+## rake up that one and drawing it back.
+func _build_marshalling() -> void:
+	var b := YardKit.Batch.new()
+	var ballast := YardKit.skin("gravel", Color(0.42, 0.4, 0.38), 3.0)
+	var steel := YardKit.flat(Color("a8aeb6"), 0.3, 0.85)
+	var dark := YardKit.skin("gate_dark")
+	var from: Vector2 = LADDER[0]
+	var to: Vector2 = LADDER[1]
+	_track(b, Vector3(from.x, 0.0, from.y), Vector3(to.x, 0.0, to.y), ballast, steel)
+	for x in YARD_TRACKS:
+		var start := _off_ladder(float(x))
+		_track(b, Vector3(x, 0.0, start), Vector3(x, 0.0, YARD_END), ballast, steel)
+		b.box(Vector3(2.6, 1.2, 0.8), Vector3(x, 0.6, YARD_END - 0.4), YardKit.hazard(1.0))   # its buffers
+	var z := -270.0
+	while z > YARD_END + 20.0:   # the masts
+		b.box(Vector3(0.3, 16.0, 0.3), Vector3(25.0, 8.0, z), dark)
+		b.box(Vector3(3.2, 0.4, 0.6), Vector3(25.0, 16.0, z), ground.lit(Color("fff1d0"), 3.0))
+		z -= 64.0
+	b.build(ground, false)
+	var rng := ground.rng
+	var kinds := ["wagon_boxes", "wagon_tank", "wagon_crates", "wagon_tarp", "wagon_flat"]
+	for x in YARD_TRACKS:
+		if is_equal_approx(float(x), 22.0):
+			continue
+		var at := _off_ladder(float(x)) - rng.randf_range(16.0, 60.0)
+		for rake in range(2):
+			for k in range(rng.randi_range(3, 7)):
+				if at - YardWheels.WAGON_PITCH < YARD_END + 4.0:
+					break
+				var w := YardWheels.make(kinds[rng.randi_range(0, kinds.size() - 1)])
+				w.position = Vector3(x, 0.0, at - YardWheels.WAGON_PITCH * 0.5)
+				ground.add_child(w)
+				at -= YardWheels.WAGON_PITCH
+			at -= rng.randf_range(20.0, 70.0)
+	_shunt(22.0)
+
+
+## Where the marshalling yard's track at `x` leaves the ladder.
+static func _off_ladder(x: float) -> float:
+	var from: Vector2 = LADDER[0]
+	var to: Vector2 = LADDER[1]
+	return from.y + (x - from.x) * (to.y - from.y) / (to.x - from.x)
+
+
+## A shunter and its rake on the marshalling yard's track at `x`, pushed up it and drawn back.
+func _shunt(x: float) -> void:
+	var loco := YardWheels.make("loco")
+	var rake: Array = [loco]
+	var behind: Array = [0.0]
+	var back := (YardWheels.LOCO_PITCH + YardWheels.WAGON_PITCH) * 0.5
+	for kind in ["wagon_crates", "wagon_boxes", "wagon_tarp"]:
+		rake.append(YardWheels.make(kind))
+		behind.append(back)
+		back += YardWheels.WAGON_PITCH
+	ground.flare(loco, Vector3(0.0, 2.1, -8.7), 4.0)
+	ground.traffic(rake, [Vector3(x, 0.0, _off_ladder(x) - 8.0), Vector3(x, 0.0, YARD_END + 8.0)], 3.2, Vector2(6.0, 16.0), behind, true, false)
+
+
+## A length of track from `a` to `b` on the ground: its ballast and its two rails.
+func _track(batch: YardKit.Batch, a: Vector3, b: Vector3, ballast: Material, steel: Material) -> void:
+	var d := b - a
+	var long := d.length()
+	var mid := (a + b) * 0.5
+	var rot := Vector3(0.0, atan2(d.x, d.z), 0.0)
+	var across := Vector3(d.z, 0.0, -d.x).normalized()
+	batch.box(Vector3(3.6, 0.1, long), mid + Vector3(0.0, 0.03, 0.0), ballast, rot)
+	if absf(d.x) < 0.01:
+		batch.box(Vector3(2.6, 0.06, long), mid + Vector3(0.0, 0.09, 0.0), YardKit.sleepers())
+	for side in [-1.0, 1.0]:
+		batch.box(Vector3(0.08, 0.1, long), mid + across * side * YardWheels.GAUGE + Vector3(0.0, YardWheels.RAIL_TOP - 0.05, 0.0), steel, rot)
+
+
+## The depot town past the perimeter to the north-west, west of its road: sheds along the roads,
+## blocks of flats behind them with their windows lit as the hour has them, lorries at the sheds'
+## doors, a street across it, and the works' chimney among the far silos smoking. Lorries and cars
+## run along the perimeter's outside and up the town's road, and along the road by the lines.
+func _build_town() -> void:
+	var b := YardKit.Batch.new()
+	var tar := YardKit.skin("gravel", Color(0.34, 0.35, 0.38), 5.0)
+	var street := -380.0
+	b.box(Vector3(520.0 + TOWN_ROAD + 3.5, 0.04, 7.0), Vector3((TOWN_ROAD + 3.5 - 520.0) * 0.5, 0.012, OUTSIDE), tar)
+	b.box(Vector3(7.0, 0.04, 660.0 + OUTSIDE), Vector3(TOWN_ROAD, 0.012, (OUTSIDE - 660.0) * 0.5), tar)
+	b.box(Vector3(TOWN.size.x + 8.0, 0.04, 6.0), Vector3(TOWN.get_center().x - 4.0, 0.012, street), tar)
+	_district(b, TOWN, Vector2(-1.0, -1.0), [Rect2(-172.0, -282.0, 80.0, 50.0)], [street])   # clear of the far silos and the chimney
+	b.build(ground)
+	ground.smoke(Vector3(-158.0, 63.0, -268.0), 11.0, Color(0.66, 0.64, 0.62))
+	# What runs on the roads: lorries and cars along the perimeter's outside and up the town's road, each
+	# way on its own side, and along the road by the lines.
+	var west := -520.0
+	var north := -660.0
+	var inward := [Vector3(west, 0.0, OUTSIDE + 1.8), Vector3(TOWN_ROAD + 1.8, 0.0, OUTSIDE + 1.8), Vector3(TOWN_ROAD + 1.8, 0.0, north)]
+	var outward := [Vector3(TOWN_ROAD - 1.8, 0.0, north), Vector3(TOWN_ROAD - 1.8, 0.0, OUTSIDE - 1.8), Vector3(west, 0.0, OUTSIDE - 1.8)]
+	var up_lines := [Vector3(ROAD_EAST + 1.8, 0.0, 440.0), Vector3(ROAD_EAST + 1.8, 0.0, north)]
+	var down_lines := [Vector3(ROAD_EAST - 1.8, 0.0, north), Vector3(ROAD_EAST - 1.8, 0.0, 440.0)]
+	_convoy(inward, Vector2(14.0, 34.0))
+	_convoy(up_lines, Vector2(22.0, 50.0))
+	for k in range(3):
+		for route in [inward, outward, up_lines, down_lines]:
+			_car(route, k)
+
+
+## A convoy of lorries along `route`, out of sight between its passes for a time out of `gap`.
+func _convoy(route: Array, gap: Vector2) -> void:
+	var column: Array = []
+	for kind in ["lorry_tilt", "lorry_tank", "lorry_tilt"]:
+		var v := YardWheels.make(kind)
+		ground.flare(v, Vector3(0.0, 1.45, -3.75), 3.0)
+		column.append(v)
+	ground.traffic(column, route, TOWN_PACE, gap, 11.5)
+
+
+## One of the cars along `route`: a city car or a van, as `k` and the seed have it.
+func _car(route: Array, k: int) -> void:
+	var kinds := ["car_grey", "car_blue", "van", "car_red", "car_white"]
+	var v := YardWheels.make(kinds[(k + ground.rng.randi_range(0, kinds.size() - 1)) % kinds.size()])
+	ground.flare(v, Vector3(0.0, 0.72, -2.3), 1.6)
+	ground.traffic([v], route, TOWN_PACE, Vector2(6.0, 26.0))
+
+
+## Sheds and flats on the plots of `area`, row on row from the corner its roads meet at (`from`: -1
+## or 1 across and along, toward that corner's side of the area): the plots along those two edges
+## are sheds under ridge roofs, a lorry at the door of most, nose out to the road, and the rest are
+## flats, their windows lit as the hour has them. No plot stands on one of `keep_off` or across one
+## of `streets` (each a line along the area at that z).
+func _district(b: YardKit.Batch, area: Rect2, from: Vector2, keep_off: Array, streets: Array) -> void:
+	var rng := ground.rng
+	var lit := ground.light("windows")
+	var energy := ground.light("window_energy")
+	var walls := [Color("6a625a"), Color("5a5e66"), Color("72665a"), Color("4e5560")]
+	var top := YardKit.flat(Color("2a2c30"))
+	var panel := YardKit.skin("badger_panel", Color(0.74, 0.72, 0.68))
+	var plate := YardKit.skin("badger_plate", Color(0.5, 0.52, 0.56))
+	var west := from.x > 0.0     # the columns run east from its west edge, or west from its east one
+	var north := from.y > 0.0    # and the rows south from its north edge, or north from its south one
+	var z := area.position.y + 4.0 if north else area.end.y - 4.0
+	var row := 0
+	while (z < area.end.y - 20.0) if north else (z > area.position.y + 20.0):
+		var deep := rng.randf_range(18.0, 26.0) if row > 0 else 22.0
+		var x := area.position.x + 6.0 if west else area.end.x - 6.0
+		var col := 0
+		while (x < area.end.x - 16.0) if west else (x > area.position.x + 16.0):
+			var shed := row == 0 or col == 0
+			var wide := rng.randf_range(34.0, 52.0) if shed else rng.randf_range(14.0, 24.0)
+			var plot := Rect2(x if west else x - wide, z if north else z - deep, wide, deep)
+			var clear := true
+			for r in keep_off:
+				clear = clear and not plot.intersects(r)
+			for s in streets:
+				clear = clear and absf(plot.get_center().y - float(s)) > deep * 0.5 + 4.0
+			if clear:
+				var at := Vector3(plot.get_center().x, 0.0, plot.get_center().y)
+				if shed:
+					var tall := rng.randf_range(8.0, 12.0)
+					b.box(Vector3(wide, tall, deep), at + Vector3(0.0, tall * 0.5, 0.0), panel)
+					b.prism(Vector3(wide + 0.8, 2.6, deep + 0.8), at + Vector3(0.0, tall + 1.3, 0.0), plate, Vector3(0.0, PI * 0.5, 0.0))
+					if rng.randf() < 0.6:   # a lorry at its door, nose out to the road
+						var v := YardWheels.make("lorry_tilt" if rng.randf() < 0.7 else "lorry_tank")
+						if col == 0:
+							v.position = Vector3(plot.position.x - 5.0 if west else plot.end.x + 5.0, 0.0, at.z + rng.randf_range(-deep * 0.3, deep * 0.3))
+							v.rotation.y = PI * 0.5 if west else -PI * 0.5
+						else:
+							v.position = Vector3(at.x + rng.randf_range(-wide * 0.3, wide * 0.3), 0.0, plot.position.y - 5.0 if north else plot.end.y + 5.0)
+							v.rotation.y = 0.0 if north else PI
+						ground.add_child(v)
+				else:
+					var tall := rng.randf_range(14.0, 34.0)
+					var skin := YardKit.facade(rng.randi_range(1, 6), walls[rng.randi_range(0, walls.size() - 1)], lit * [0.8, 1.0, 1.3][rng.randi_range(0, 2)], Color(1.0, 0.82, 0.5), 18.0, energy)
+					b.box(Vector3(wide, tall, deep), at + Vector3(0.0, tall * 0.5, 0.0), skin)
+					b.box(Vector3(wide + 0.5, 0.5, deep + 0.5), at + Vector3(0.0, tall + 0.25, 0.0), top)
+			x += (wide + rng.randf_range(7.0, 11.0)) * (1.0 if west else -1.0)
+			col += 1
+		z += (deep + rng.randf_range(9.0, 14.0)) * (1.0 if north else -1.0)
+		row += 1
+
+
+## The quarters south of the place, the far skyline from the mast: one west of the road beside the
+## lines and one east of the road along them, a street along the south of the place to them and a
+## street across each; cars, vans and a convoy along the street and down the road beside the lines.
+func _build_south() -> void:
+	var b := YardKit.Batch.new()
+	var tar := YardKit.skin("gravel", Color(0.34, 0.35, 0.38), 5.0)
+	var across := 215.0
+	b.box(Vector3(STATION_RD + 3.5 + 520.0, 0.04, 7.0), Vector3((STATION_RD + 3.5 - 520.0) * 0.5, 0.012, SOUTH_ST), tar)
+	b.box(Vector3(7.0, 0.04, 440.0 - SOUTH_ST), Vector3(STATION_RD, 0.012, (440.0 + SOUTH_ST) * 0.5), tar)
+	b.box(Vector3(520.0 - ROAD_EAST, 0.04, 7.0), Vector3((520.0 + ROAD_EAST) * 0.5, 0.012, SOUTH_ST), tar)
+	for area in [SOUTH_TOWN, EAST_TOWN]:
+		b.box(Vector3(area.size.x + 8.0, 0.04, 6.0), Vector3(area.get_center().x, 0.012, across), tar)
+	_district(b, SOUTH_TOWN, Vector2(-1.0, 1.0), [], [across])
+	_district(b, EAST_TOWN, Vector2(1.0, 1.0), [], [across])
+	b.build(ground)
+	var west := -520.0
+	var south := 440.0
+	var east_in := [Vector3(west, 0.0, SOUTH_ST + 1.8), Vector3(STATION_RD - 1.8, 0.0, SOUTH_ST + 1.8), Vector3(STATION_RD - 1.8, 0.0, south)]
+	var west_out := [Vector3(STATION_RD + 1.8, 0.0, south), Vector3(STATION_RD + 1.8, 0.0, SOUTH_ST - 1.8), Vector3(west, 0.0, SOUTH_ST - 1.8)]
+	_convoy(west_out, Vector2(26.0, 60.0))
+	for k in range(3):
+		_car(east_in, k)
+		_car(west_out, k + 1)
+
+
+## The motor pool inside the perimeter's north-west: a hardstand behind its own gate, lorries parked
+## in two rows, the fuel point's canopy over the way round them, and the workshop on its west side
+## with its door open on its lit floor. A convoy comes in at the gate off the service road, round
+## past the pumps and out again; a forklift works before the workshop.
+func _build_pool() -> void:
+	var b := YardKit.Batch.new()
+	var rng := ground.rng
+	var slab := YardKit.skin("concrete", Color(0.6, 0.6, 0.62), 6.0)
+	var tar := YardKit.skin("gravel", Color(0.34, 0.35, 0.38), 5.0)
+	var dark := YardKit.skin("gate_dark")
+	var roof := YardKit.skin("badger_plate", Color(0.52, 0.54, 0.58))
+	var shell := YardKit.skin("badger_panel", Color(0.8, 0.74, 0.66))
+	var yellow := YardKit.flat(Color("e8b820"))
+	var se: Vector2 = POOL_LOOP[0]
+	var nw: Vector2 = POOL_LOOP[1]
+	b.box(Vector3(POOL.size.x, 0.04, POOL.size.y), Vector3(POOL.get_center().x, 0.018, POOL.get_center().y), slab)
+	b.box(Vector3(12.0, 0.04, POOL.position.y - SERVICE + 4.0), Vector3(GATE_X, 0.014, (POOL.position.y + SERVICE - 4.0) * 0.5), tar)   # through the gate
+	b.box(Vector3(GATE_X + 6.0 + 260.0, 0.04, 7.0), Vector3((GATE_X + 6.0 - 260.0) * 0.5, 0.012, SERVICE), tar)   # the service road, from the west
+	for line in [[Vector3(se.x - nw.x + 4.0, 0.02, 0.2), Vector3((se.x + nw.x) * 0.5, 0.05, se.y + 2.0)], [Vector3(se.x - nw.x + 4.0, 0.02, 0.2), Vector3((se.x + nw.x) * 0.5, 0.05, nw.y - 2.0)]]:
+		b.box(line[0], line[1], yellow)   # the way round's outer lines
+	# The rows parked inside the way round, nose to the south.
+	var kinds := ["lorry_tilt", "lorry_tilt", "lorry_tank"]
+	for z in [nw.y + 12.0, se.y - 13.0]:
+		var x := nw.x + 7.0
+		while x < se.x - 6.0:
+			if rng.randf() < 0.85:
+				var v := YardWheels.make(kinds[rng.randi_range(0, kinds.size() - 1)])
+				v.position = Vector3(x, 0.0, z)
+				v.rotation.y = PI
+				ground.add_child(v)
+			b.box(Vector3(0.14, 0.02, 8.0), Vector3(x + 2.25, 0.05, z), YardKit.flat(Color("d8d8d0")))
+			x += 4.5
+	# The fuel point: a canopy on four posts over the way's south side, its pumps on an island.
+	var fx := (se.x + nw.x) * 0.5 + 8.0
+	for x in [fx - 6.5, fx + 6.5]:
+		for z in [se.y - 3.6, se.y + 4.2]:
+			b.box(Vector3(0.4, 6.0, 0.4), Vector3(x, 3.0, z), dark)
+	b.box(Vector3(15.0, 0.6, 9.4), Vector3(fx, 6.3, se.y + 0.3), roof)
+	b.box(Vector3(15.2, 0.4, 9.6), Vector3(fx, 5.9, se.y + 0.3), YardKit.hazard(1.4))
+	b.box(Vector3(13.0, 0.12, 7.0), Vector3(fx, 5.68, se.y + 0.3), ground.lit(Color("fff1d0"), 2.6))
+	b.box(Vector3(11.0, 0.24, 1.6), Vector3(fx, 0.12, se.y + 4.2), YardKit.skin("concrete", Color(0.74, 0.74, 0.76), 4.0))
+	for x in [fx - 3.5, fx, fx + 3.5]:
+		b.box(Vector3(0.9, 1.7, 0.7), Vector3(x, 1.05, se.y + 4.2), YardKit.skin("badger_plate", Color(0.82, 0.34, 0.24)))
+	# The workshop on the west side, its door to the pool.
+	var wx := POOL.position.x - 13.0
+	var wz := POOL.get_center().y
+	var deep := 22.0
+	var long := 44.0
+	var tall := 10.0
+	b.box(Vector3(deep, tall, 0.6), Vector3(wx, tall * 0.5, wz - long * 0.5), shell)
+	b.box(Vector3(deep, tall, 0.6), Vector3(wx, tall * 0.5, wz + long * 0.5), shell)
+	b.box(Vector3(0.6, tall, long), Vector3(wx - deep * 0.5, tall * 0.5, wz), shell)
+	for side in [-1.0, 1.0]:
+		b.box(Vector3(0.6, tall, long * 0.5 - 6.0), Vector3(wx + deep * 0.5, tall * 0.5, wz + side * (long * 0.25 + 3.0)), shell)
+		b.box(Vector3(0.8, 6.4, 0.5), Vector3(wx + deep * 0.5 + 0.1, 3.2, wz + side * 6.2), YardKit.hazard())
+	b.box(Vector3(0.6, tall - 6.4, 12.0), Vector3(wx + deep * 0.5, (tall + 6.4) * 0.5, wz), shell)
+	b.box(Vector3(deep + 1.0, 0.4, long + 1.0), Vector3(wx, tall + 0.2, wz), roof)
+	b.prism(Vector3(deep + 1.0, 3.0, long + 1.0), Vector3(wx, tall + 1.9, wz), roof)
+	b.box(Vector3(deep - 1.0, 0.06, long - 1.0), Vector3(wx, 0.03, wz), YardKit.skin("concrete", Color(0.42, 0.43, 0.46), 4.0))
+	b.box(Vector3(0.5, 0.2, long - 6.0), Vector3(wx, tall - 0.4, wz), ground.inside(Color("ffe6b0"), 2.6))
+	b.box(Vector3(0.2, 0.9, 11.0), Vector3(wx - deep * 0.5 + 0.4, 3.0, wz), ground.inside(Color("ffe6b0"), 1.6))   # the back wall's bench lamps, seen through the door
+	var cab := YardWheels.make("lorry_tilt")   # one in for work, its cab inside the door
+	cab.position = Vector3(wx + 1.0, 0.0, wz)
+	cab.rotation.y = -PI * 0.5
+	ground.add_child(cab)
+	b.build(ground)
+	ground.blink(Vector3(fx, 6.8, se.y + 0.3), Color("ff2a1a"), 2.2)
+	# The convoy in off the service road and round past the pumps, and the forklift before the workshop.
+	var route := [Vector3(-260.0, 0.0, SERVICE + 1.6), Vector3(GATE_X + 3.0, 0.0, SERVICE + 1.6), Vector3(se.x, 0.0, se.y), Vector3(nw.x, 0.0, se.y),
+		Vector3(nw.x, 0.0, nw.y), Vector3(GATE_X - 3.0, 0.0, nw.y), Vector3(GATE_X - 3.0, 0.0, SERVICE - 1.6), Vector3(-260.0, 0.0, SERVICE - 1.6)]
+	var column: Array = []
+	for kind in ["lorry_tilt", "lorry_tank", "lorry_tilt", "lorry_tilt"]:
+		var v := YardWheels.make(kind)
+		ground.flare(v, Vector3(0.0, 1.45, -3.75), 3.0)
+		column.append(v)
+	ground.traffic(column, route, 6.0, Vector2(8.0, 22.0), 11.0)
+	var lx := POOL.position.x + 2.6
+	ground.drive(ground.motor("forklift"), [Vector3(lx, 0.0, wz - 16.0), Vector3(lx, 0.0, wz + 16.0)], 2.2, Vector2(4.0, 10.0))
+
+
+## The goods yard at the south-east, between the line's south end and the platform's: containers
+## stacked two high on its east side, lorries parked nose to the line on its west, and cases on
+## pallets between them.
+func _build_goods() -> void:
+	var b := YardKit.Batch.new()
+	var rng := ground.rng
+	var tints := [Color(0.75, 0.3, 0.2), Color(0.22, 0.4, 0.62), Color(0.78, 0.66, 0.24), Color(0.3, 0.52, 0.4), Color(0.7, 0.7, 0.72)]
+	b.box(Vector3(30.0, 0.03, 34.0), GOODS + Vector3(0.0, 0.016, 0.0), YardKit.skin("concrete", Color(0.58, 0.58, 0.6), 6.0))
+	for row in range(2):
+		for k in range(4):
+			for up in range(1 + (k + row) % 2):
+				b.box(Vector3(2.44, 2.6, 6.06), GOODS + Vector3(6.8 + row * 2.6, 1.3 + up * 2.6, -11.0 + k * 7.0), YardKit.skin("clydesdale_panel", tints[rng.randi_range(0, tints.size() - 1)], 2.4))
+	var olive := YardKit.skin("clydesdale_panel", Color(0.42, 0.46, 0.34), 1.6)
+	for k in range(6):
+		var at := GOODS + Vector3(1.6 + (k % 2) * 1.4, 0.5 + int(k / 4.0) * 1.0, -6.0 + (k % 3) * 5.5)
+		b.box(Vector3(1.2, 1.0, 1.2), at, olive)
+	b.build(ground)
+	for k in range(3):
+		var v := YardWheels.make(["lorry_tilt", "lorry_tank", "lorry_tilt"][k])
+		v.position = GOODS + Vector3(-9.0, 0.0, -9.0 + k * 6.5)
+		v.rotation.y = PI * 0.5   # nose to the line
+		ground.add_child(v)
 
 
 ## The lamps: the crane's own floods on the site under it, a floodlight tower to each other site
@@ -492,43 +838,59 @@ func _build_train() -> void:
 	_train_long = z
 	_train.visible = false
 	ground.add_child(_train)
-	_train_wait = rng.randf_range(0.0, 10.0) * (1.0 if ground.pace("wheels") > 0.0 else 5.0)
+	_train_wait = rng.randf_range(0.0, 10.0)
 
 
 func crew() -> void:
-	var hands := int(ground.pace("hands"))
-	var wheels := int(ground.pace("wheels"))
 	var deck := PLAT + 2.2
 	ground.pair(Vector3(deck, PLAT_H, -70.0), ["officer", "loader"])                        # on the platform, by the shelter
 	ground.tech("officer", Vector3(deck + 0.6, PLAT_H, CRANE_Z + 34.0)).stand("slate", -PI * 0.5)   # at the locomotive's cab
 	var front := SHED_X + 3.0
 	ground.walker("officer", Vector3(front, 0.0, SHED_Z.y - 4.0), [Vector3(front, 0.0, SHED_Z.x + 26.0), Vector3(front, 0.0, SHED_Z.y - 2.0)])   # under the shed's canopy, south of the forklift's door
-	if hands >= 1:
-		ground.pair(Vector3(SHED_X - 2.0, 0.0, SHED_Z.x - 2.5))                              # between the shed's north end and the stacks
-		ground.pair(Vector3(-HALL_DOOR.x * 0.5 - 3.0, 0.0, HALL_AT.z + 3.0), ["mechanic", "officer"])   # at the hall's door post
-		ground.walker("mechanic", Vector3(deck, PLAT_H, 24.0), [Vector3(deck, PLAT_H, -90.0), Vector3(deck, PLAT_H, 28.0)])   # along the platform
-		# One crossing the line from the shed's road's edge to the foot of the platform and back.
-		var across: Array = [Vector3(-9.5, 0.0, 14.0), Vector3(9.5, 0.0, 18.0), Vector3(PLAT - 3.0, 0.0, 20.0), Vector3(9.5, 0.0, 18.0), Vector3(-9.5, 0.0, 14.0), Vector3(ROAD + 6.0, 0.0, 12.0)]
-		ground.walker("loader", Vector3(ROAD + 6.0, 0.0, 12.0), across)
-	if hands >= 2:
-		for k in range(2):   # cases carried up the platform to where the crane sets down
-			var x := PLAT + 0.8 + k * 0.65
-			ground.porter([Vector3(x, PLAT_H, 19.6 - k), Vector3(x, PLAT_H, CRANE_Z - 3.0 - k * 1.3)])
-		ground.pair(Vector3(SHED_X + 1.4, 0.0, SHED_Z.x + 33.0), ["loader", "loader"])
-		ground.pair(Vector3(-LINE - 4.0, 0.0, 26.0), ["officer", "mechanic"])                # by the pad
-		ground.walker("mechanic", Vector3(ROAD + 4.4, 0.0, -80.0), [Vector3(ROAD + 4.4, 0.0, 16.0), Vector3(ROAD + 4.4, 0.0, -96.0)])   # down the shed's road, clear of the lorry
-		ground.walker("loader", Vector3(HALL_DOOR.x * 0.5 + 3.0, 0.0, HALL_AT.z + 5.0), [Vector3(-HALL_DOOR.x * 0.5 - 6.0, 0.0, HALL_AT.z + 5.0), Vector3(HALL_DOOR.x * 0.5 + 6.0, 0.0, HALL_AT.z + 5.0)])   # across the hall's mouth
-		ground.walker("officer", Vector3(9.5, 0.0, -44.0), [Vector3(-9.5, 0.0, -56.0), Vector3(ROAD + 6.0, 0.0, -56.0), Vector3(-9.5, 0.0, -56.0), Vector3(9.5, 0.0, -44.0), Vector3(PLAT - 1.6, 0.0, -40.0), Vector3(9.5, 0.0, -44.0)])   # and one more across the line, between the east sites and back
-	if wheels >= 1:   # the tug's train, up one edge of the line and down the other
-		var edges := [Vector3(LINE - 3.0, 0.0, SOUTH - 14.0), Vector3(LINE - 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 3.0, 0.0, SOUTH - 14.0)]
-		ground.drive(ground.motor("tug"), edges, 3.0, Vector2(3.0, 9.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_drums")])
-		# The forklift, between the stacks and the shed's open door, along their faces and off the road.
-		var fx := SHED_X + 1.8
-		ground.drive(ground.motor("forklift"), [Vector3(fx, 0.0, SHED_Z.x - 30.0), Vector3(fx, 0.0, SHED_Z.x + 14.0), Vector3(SHED_X - 5.0, 0.0, SHED_Z.x + 17.0), Vector3(fx, 0.0, SHED_Z.x + 20.0)], 2.4, Vector2(4.0, 9.0))
-	if wheels >= 2:   # a lorry down the shed's road, short of the pad's crew, and back; and a second forklift at the hall
-		ground.drive(YardWheels.make("lorry_tilt"), [Vector3(ROAD - 0.2, 0.0, SHED_Z.x - 36.0), Vector3(ROAD - 0.2, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, SHED_Z.x - 36.0)], 3.2, Vector2(8.0, 24.0), [], 2)
-		var hx := HALL_DOOR.x * 0.5 + 5.0
-		ground.drive(ground.motor("forklift"), [Vector3(hx, 0.0, HALL_AT.z + 8.0), Vector3(PLAT - 3.0, 0.0, PLAT_Z.x - 6.0), Vector3(PLAT - 3.0, 0.0, -90.0), Vector3(hx, 0.0, HALL_AT.z + 11.0)], 2.2, Vector2(5.0, 12.0))
+	ground.pair(Vector3(SHED_X - 2.0, 0.0, SHED_Z.x - 2.5))                              # between the shed's north end and the stacks
+	ground.pair(Vector3(-HALL_DOOR.x * 0.5 - 3.0, 0.0, HALL_AT.z + 3.0), ["mechanic", "officer"])   # at the hall's door post
+	ground.walker("mechanic", Vector3(deck, PLAT_H, 24.0), [Vector3(deck, PLAT_H, -90.0), Vector3(deck, PLAT_H, 28.0)])   # along the platform
+	# One crossing the line from the shed's road's edge to the foot of the platform and back.
+	var across: Array = [Vector3(-9.5, 0.0, 14.0), Vector3(9.5, 0.0, 18.0), Vector3(PLAT - 3.0, 0.0, 20.0), Vector3(9.5, 0.0, 18.0), Vector3(-9.5, 0.0, 14.0), Vector3(ROAD + 6.0, 0.0, 12.0)]
+	ground.walker("loader", Vector3(ROAD + 6.0, 0.0, 12.0), across)
+	for k in range(2):   # cases carried up the platform to where the crane sets down
+		var x := PLAT + 0.8 + k * 0.65
+		ground.porter([Vector3(x, PLAT_H, 19.6 - k), Vector3(x, PLAT_H, CRANE_Z - 3.0 - k * 1.3)])
+	ground.pair(Vector3(SHED_X + 1.4, 0.0, SHED_Z.x + 33.0), ["loader", "loader"])
+	ground.pair(Vector3(-LINE - 4.0, 0.0, 26.0), ["officer", "mechanic"])                # by the pad
+	ground.walker("mechanic", Vector3(ROAD + 4.4, 0.0, -80.0), [Vector3(ROAD + 4.4, 0.0, 16.0), Vector3(ROAD + 4.4, 0.0, -96.0)])   # down the shed's road, clear of the lorry
+	ground.walker("loader", Vector3(HALL_DOOR.x * 0.5 + 3.0, 0.0, HALL_AT.z + 5.0), [Vector3(-HALL_DOOR.x * 0.5 - 6.0, 0.0, HALL_AT.z + 5.0), Vector3(HALL_DOOR.x * 0.5 + 6.0, 0.0, HALL_AT.z + 5.0)])   # across the hall's mouth
+	ground.walker("officer", Vector3(9.5, 0.0, -44.0), [Vector3(-9.5, 0.0, -56.0), Vector3(ROAD + 6.0, 0.0, -56.0), Vector3(-9.5, 0.0, -56.0), Vector3(9.5, 0.0, -44.0), Vector3(PLAT - 1.6, 0.0, -40.0), Vector3(9.5, 0.0, -44.0)])   # and one more across the line, between the east sites and back
+	# The motor pool: a pair at the pumps, one down between the parked rows, and the guard at the gate.
+	var se: Vector2 = POOL_LOOP[0]
+	var nw: Vector2 = POOL_LOOP[1]
+	var fx := (se.x + nw.x) * 0.5 + 8.0
+	ground.pair(Vector3(fx + 6.0, 0.0, se.y + 6.6), ["loader", "mechanic"])
+	var rows := (nw.y + se.y) * 0.5 - 0.5
+	ground.walker("mechanic", Vector3(nw.x + 8.0, 0.0, rows), [Vector3(se.x - 10.0, 0.0, rows), Vector3(nw.x + 8.0, 0.0, rows)])
+	ground.tech("officer", Vector3(GATE_X + 7.0, 0.0, FENCE_Z + 5.2)).stand("slate", PI * 0.5)
+	# The tug's train, up one edge of the line and down the other.
+	var edges := [Vector3(LINE - 3.0, 0.0, SOUTH - 14.0), Vector3(LINE - 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 3.0, 0.0, SOUTH - 14.0)]
+	ground.drive(ground.motor("tug"), edges, 3.0, Vector2(3.0, 9.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_drums")])
+	# The forklift, between the stacks and the shed's open door, along their faces and off the road.
+	var fl := SHED_X + 1.8
+	ground.drive(ground.motor("forklift"), [Vector3(fl, 0.0, SHED_Z.x - 30.0), Vector3(fl, 0.0, SHED_Z.x + 14.0), Vector3(SHED_X - 5.0, 0.0, SHED_Z.x + 17.0), Vector3(fl, 0.0, SHED_Z.x + 20.0)], 2.4, Vector2(4.0, 9.0))
+	# A lorry down the shed's road, short of the pad's crew, and back; a second forklift at the hall, and one in the goods yard.
+	ground.drive(YardWheels.make("lorry_tilt"), [Vector3(ROAD - 0.2, 0.0, SHED_Z.x - 36.0), Vector3(ROAD - 0.2, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, SHED_Z.x - 36.0)], 3.2, Vector2(8.0, 24.0), [], 2)
+	var hx := HALL_DOOR.x * 0.5 + 5.0
+	ground.drive(ground.motor("forklift"), [Vector3(hx, 0.0, HALL_AT.z + 8.0), Vector3(PLAT - 3.0, 0.0, PLAT_Z.x - 6.0), Vector3(PLAT - 3.0, 0.0, -90.0), Vector3(hx, 0.0, HALL_AT.z + 11.0)], 2.2, Vector2(5.0, 12.0))
+	var gx := GOODS.x + 4.4   # between the containers and the cases, up and down
+	ground.drive(ground.motor("forklift"), [Vector3(gx, 0.0, GOODS.z - 14.0), Vector3(gx, 0.0, GOODS.z + 13.0), Vector3(gx - 2.6, 0.0, GOODS.z + 13.0), Vector3(gx - 2.6, 0.0, GOODS.z - 14.0)], 2.2, Vector2(4.0, 10.0))
+	if ground.pace("hands") > 2.0:   # at a rush: cases carried from the goods yard's lorries to its stacks, and more of the crew about
+		for k in range(2):
+			var z := GOODS.z - 6.0 + k * 6.5
+			ground.porter([Vector3(GOODS.x - 4.6, 0.0, z + 0.6), Vector3(GOODS.x - 1.6, 0.0, z - 1.0), Vector3(GOODS.x + 0.4, 0.0, z - 3.5 + k)])
+		ground.pair(Vector3(GOODS.x - 12.0, 0.0, GOODS.z + 15.0), ["officer", "loader"])
+		ground.pair(Vector3(SHED_X + 2.4, 0.0, SHED_Z.y + 4.0), ["mechanic", "mechanic"])
+		ground.walker("officer", Vector3(deck + 0.9, PLAT_H, -10.0), [Vector3(deck + 0.9, PLAT_H, 30.0), Vector3(deck + 0.9, PLAT_H, -94.0)])   # along the platform's far side
+	if ground.pace("wheels") > 2.0:   # and a second tug's train on the line's edges, and a second shunter in the marshalling yard
+		ground.drive(ground.motor("tug"), edges, 2.6, Vector2(4.0, 10.0), [YardWheels.make("trailer_drums")], 2)
+		_shunt(34.0)
 
 
 func tick(delta: float) -> void:
@@ -537,11 +899,9 @@ func tick(delta: float) -> void:
 
 
 ## The crane's turn of work: down to the rake for a case, up with it, across and down to the
-## platform, and back without it. It stands idle over the rake when the place is quiet.
+## platform, and back without it; quicker at a rush.
 func _tick_crane(delta: float) -> void:
-	var work := int(ground.pace("wheels"))
-	if work > 0:
-		_crane_t = fmod(_crane_t + delta / (22.0 if work > 1 or ground.debug else 34.0), 1.0)
+	_crane_t = fmod(_crane_t + delta / (18.0 if ground.pace("wheels") > 2.0 or ground.debug else 22.0), 1.0)
 	var t := _crane_t
 	var across := smoothstep(0.42, 0.6, t) - smoothstep(0.9, 1.0, t)
 	var down_rake := smoothstep(0.02, 0.16, t) - smoothstep(0.24, 0.4, t)
@@ -559,7 +919,7 @@ func _tick_crane(delta: float) -> void:
 
 
 ## The through line's traffic: a train out of the haze from the north and on past the place, or
-## back up the line, and a wait before the next by how busy the place is.
+## back up the line, and a wait before the next, shorter at a rush.
 func _tick_train(delta: float) -> void:
 	if not _train.visible:
 		_train_wait -= delta
@@ -574,5 +934,5 @@ func _tick_train(delta: float) -> void:
 	var z := _train.position.z
 	if (_train_way > 0.0 and z > TRAIN_PAST + _train_long) or (_train_way < 0.0 and z < TRAIN_FROM - _train_long):
 		_train.visible = false
-		var gap := [Vector2(60.0, 110.0), Vector2(22.0, 45.0), Vector2(8.0, 20.0)][int(ground.pace("wheels"))] as Vector2
+		var gap := Vector2(5.0, 14.0) if ground.pace("wheels") > 2.0 else Vector2(8.0, 20.0)
 		_train_wait = 3.0 if ground.debug else ground.rng.randf_range(gap.x, gap.y)
