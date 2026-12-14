@@ -14659,3 +14659,39 @@ damage rather than move it; a reboot that breaks the field costs the tank about 
 and nearly nothing once the Drone's Suppress rides the reboot; the flip reads as the free lure of
 26 November when every weapon holds (the strongest row, no choice of whom to hold left) and as
 the tank's ruin when the Drone's hold lasts to the reboot with no stun.
+
+## 14 December: the White Rhino's new direction in the duel model, its numbers, a direction
+
+`python3 tools/lure_duel_model.py --enforcer --trials 4000` (seed 11): Ryan's kit of 14 December
+(`fight_enforcer`: the Drone to the highest damage intent as the round opens, Enforced 1 a hit,
+the passive's Lure on an Enforced Sprite hit, the field Lure, Sapped 2 and a Suppress on an
+Enforced target, Cooldown 1, Heat 3, Armour 1), one number moved a row, beside the built field
+and the last round's lean. The tank fields the Enforced Sprite when its stun lands and otherwise
+lures it with a gun; the last rows field it whenever the field is up. Each cell: the tank's hull
+lost, the others', and the tank wrecked.
+
+| | The Nob alone | The Fell Rider alone | The Old Man, two Needlers | The Treant's grove |
+|---|---|---|---|---|
+| As built (the barred field) | 17.6, 11.7, 4% | 11.6, 12.1, 1% | 16.9, 21.2, 2% | 3.6, 6.0, 0% |
+| His kit as written | 23.9, 8.9, 11% | 13.8, 9.8, 2% | 18.0, 23.3, 1% | 2.9, 3.2, 0% |
+| Enforced 2 | 19.2, 7.3, 4% | 11.4, 7.6, 1% | 12.3, 18.0, 0% | 2.2, 2.9, 0% |
+| Sapped 1 or 3, Heat 1 (each) | as written | as written | as written | as written |
+| Cooldown 2 | 23.7, 9.0, 11% | 14.0, 9.5, 2% | 17.8, 23.0, 1% | 2.9, 3.2, 0% |
+| No Suppress on the field | 27.7, 10.8, 22% | 19.3, 12.8, 7% | 23.4, 28.6, 10% | 4.1, 2.7, 0% |
+| No lure from the passive | 11.0, 23.3, 1% | 7.6, 17.3, 0% | 14.1, 32.0, 1% | 1.6, 4.6, 0% |
+| Armour 2 | 20.5, 8.5, 4% | 11.6, 9.8, 1% | 13.2, 23.2, 0% | 1.8, 3.2, 0% |
+| Armour 3 | 16.8, 8.3, 1% | 9.6, 9.7, 0% | 10.4, 23.2, 0% | 1.0, 3.2, 0% |
+| The same tank, no kit | 16.5, 32.0, 9% | 15.5, 29.2, 6% | 27.4, 42.5, 43% | 2.5, 7.2, 0% |
+| The field whenever it is up | 23.3, 9.2, 10% | 15.2, 11.8, 2% | 17.6, 22.3, 1% | 2.8, 3.4, 0% |
+| The same, Sapped 1 | 24.1, 9.3, 13% | 15.5, 12.2, 3% | 18.0, 23.1, 1% | 2.8, 3.4, 0% |
+| The same, Sapped 3 | 22.3, 9.0, 7% | 15.0, 11.2, 2% | 17.6, 21.6, 1% | 2.8, 3.4, 0% |
+| The same, Enforced 2 | 18.2, 7.4, 2% | 12.5, 9.0, 1% | 12.9, 16.6, 0% | 2.1, 2.9, 0% |
+
+Read against each other: as written the kit keeps more off the others than the built field did
+and the Rhino pays for it, the lure moving the biggest hit onto it nearly every round with only
+Enforced's 1 and its Armour 1 taking any off; Enforced is the strongest dial (2 a hit brings the
+wrecks to the built field's), Armour next, Sapped a small one, and Heat and the Cooldown do not
+bind, the shield bringing the reboot first and Numbed being the field's real clock. A stun that
+lands spends the field's Sap with it (the engine clears Sapped as a stunned Sprite's lost turn
+ends), so the Sap counts only where Numbed takes the stun. The model has no ranks, so it cannot
+see a direct gun that cannot reach a back-rank Sprite.

@@ -1169,6 +1169,213 @@ REWORK_ROWS = [
 ]
 
 
+def fight_enforcer(kind, o, rng, cap=40):
+    """Ryan's new direction (14 December: "The rhino is the premier control tank in the game ... the
+    player wants it when they really need reliable target redirection or suppression"). As the
+    round opens, the Drone goes to the Sprite with the highest damage intent, which is Enforced
+    while it stays (its hits deal o["enforced"] less). Every weapon or debuff the tank lands on an
+    Enforced Sprite Lures it (o["passive_lure"]). The field, the Integrated debuff on its Cooldown
+    (o["cooldown"]) and Heat (o["heat"]): Lure, Sapped o["sap"], and Suppressed where its target is
+    Enforced (o["field_stun"]). Sapped goes at the end of the Sprite's next turn, a stunned one's
+    included (Effects.foe_turn_end), so a stun that lands spends the Sap with it.
+
+    o["read"]: how the Drone reads intent, "total" (a hit at every Frame counts on every Frame) or
+    "hit" (one hit's number). The tank fields the Enforced Sprite when its stun would land; when it
+    would not, its gun lures that Sprite, and the field goes to the worst hit aimed elsewhere when
+    the Enforced one cannot be turned (a hit at every Frame, or already on the tank).
+    """
+    squad = [Frame(tank=(i == 0)) for i in range(3)]
+    tank = squad[0]
+    for k, v in (o.get("squad") or {}).items():
+        setattr(tank, k, v)
+    foes = pack(kind)
+    drone = None
+    sapped = {}
+    lit_at = 0
+    rounds = stuns = lures = fields = idle = 0
+    enforced = o.get("enforced", 1)
+
+    def stun(f):
+        nonlocal stuns
+        if f.numbed > 0:
+            f.numbed -= 1
+            return False
+        f.stunned = True
+        stuns += 1
+        return True
+
+    def intent(f):
+        k, n = f.move
+        if k == "hit":
+            return n
+        if k == "all":
+            return n * (len([m for m in squad if m.hull > 0]) if o.get("read", "total") == "total" else 1)
+        return 0
+
+    def lure(f):
+        nonlocal lures
+        if f.move[0] == "hit" and not f.stunned and f.target is not tank:
+            f.target = tank
+            lures += 1
+
+    while rounds < cap:
+        live = [f for f in foes if f.hp > 0]
+        up = [m for m in squad if m.hull > 0]
+        if not live or not up:
+            break
+        rounds += 1
+        for m in up:
+            if m.rebooting:
+                m.rebooting = False
+                m.shield = m.shield_max
+        doomed = {}
+        for f in live:
+            total = sum(w for w, _, _ in f.moves)
+            r = rng.random() * total
+            for w, k, n in f.moves:
+                r -= w
+                if r < 0:
+                    f.move = (k, n)
+                    break
+            f.target = None
+            if f.move[0] == "hit":
+                open_to = [m for m in up if doomed.get(m, 0) < m.shield + m.hull] or up
+                f.target = rng.choice(open_to)
+                doomed[f.target] = doomed.get(f.target, 0) + f.move[1]
+        # Round Start: the Drone to the highest damage intent, staying on its Sprite on a tie.
+        if tank.hull > 0 and o.get("drone", True):
+            best = max([intent(f) for f in live] or [0])
+            if best > 0 and not (drone is not None and drone.hp > 0 and intent(drone) == best):
+                drone = next(f for f in live if intent(f) == best)
+        else:
+            drone = None
+        if drone is not None and drone.hp <= 0:
+            drone = None
+        acting = []
+        for m in up:
+            aimed = any(f.target is m for f in live)
+            if m.tank:
+                must = m.shield == 0 or m.heat + GUN_HEAT > GAUGE
+            else:
+                must = m.heat + GUN_HEAT > GAUGE or (m.shield == 0 and aimed and m.heat >= GUN_HEAT)
+            if must:
+                m.rebooting = True
+                m.shield = 0
+                m.heat = 0
+            else:
+                acting.append(m)
+        for m in acting:
+            if m.tank:
+                continue
+            pool = [f for f in foes if f.hp > 0]
+            if pool:
+                kills = [f for f in pool if f.hp <= GUN - f.plate]
+                t = min(kills or pool, key=lambda f: f.hp)
+                t.hp -= max(0, GUN - t.plate)
+                m.heat += GUN_HEAT
+            else:
+                idle += 1
+        if tank in acting:
+            pool = [f for f in foes if f.hp > 0]
+            if pool:
+                used = False
+                if o.get("field", True) and rounds >= lit_at and rng.random() < o.get("shows", SHOWS):
+                    pick = None
+                    d = drone if drone is not None and drone.hp > 0 else None
+                    if d is not None and d.move[0] != "idle" and (d.numbed == 0 or o.get("field_always")) and o.get("field_stun", True):
+                        pick = d   # its stun lands (field_always: or Numbed takes a stack and the Lure and Sap land)
+                    elif d is None or d.move[0] != "hit" or d.target is tank or d.stunned:
+                        astray = [f for f in pool if f.move[0] == "hit" and f.target is not tank and not f.stunned and f.move[1] >= 6]
+                        pick = max(astray, key=lambda f: f.move[1]) if astray else None
+                    if pick is not None:
+                        used = True
+                        fields += 1
+                        tank.heat += o.get("heat", 3)
+                        lit_at = rounds + o.get("cooldown", 1) + 1
+                        lure(pick)
+                        if o.get("sap", 2):
+                            sapped[pick] = o.get("sap", 2)
+                        if pick is d and o.get("field_stun", True):
+                            stun(pick)
+                if not used:
+                    d = drone if drone is not None and drone.hp > 0 else None
+                    if d is not None and o.get("passive_lure", True) and d.move[0] == "hit" and d.target is not tank and not d.stunned:
+                        t = d
+                    else:
+                        kills = [f for f in pool if f.hp <= GUN - f.plate]
+                        t = min(kills or pool, key=lambda f: f.hp)
+                    t.hp -= max(0, GUN - t.plate)
+                    tank.heat += GUN_HEAT
+                    if t.hp > 0 and t is d and o.get("passive_lure", True):
+                        lure(t)
+        for m in [m for m in squad if m.hull > 0]:
+            if m.heat > GAUGE:
+                m.hull -= m.heat - GAUGE
+                m.shield = 0
+        for f in foes:
+            if f.hp <= 0:
+                continue
+            if f.stunned:
+                f.stunned = False
+                f.numbed = f.resist
+                sapped.pop(f, None)
+                continue
+            k, n = f.move
+            if k == "hit":
+                t = f.target if f.target is not None and f.target.hull > 0 else next((m for m in squad if m.hull > 0), None)
+                hits = [t] if t is not None else []
+            elif k == "all":
+                hits = [m for m in squad if m.hull > 0]
+            else:
+                hits = []
+            for m in hits:
+                dmg = max(0, n - (enforced if f is drone else 0) - sapped.get(f, 0))
+                took = min(m.shield, dmg)
+                m.shield -= took
+                m.hull -= max(0, dmg - took - m.armour)
+            sapped.pop(f, None)
+            if f.numbed > 0:
+                f.numbed -= 1
+    won = not [f for f in foes if f.hp > 0]
+    a_lost = sum(m.hull_max - max(0, m.hull) for m in squad if m is not tank)
+    return won, rounds, tank.hull_max - max(0, tank.hull), a_lost, (1 if tank.hull <= 0 else 0), stuns, lures, fields, idle
+
+
+def enforcer_cell(kind, o, trials, seed):
+    rng = random.Random(seed)
+    tot = [0.0] * 9
+    for _ in range(trials):
+        for i, v in enumerate(fight_enforcer(kind, o, rng)):
+            tot[i] += v
+    return [v / trials for v in tot]
+
+
+# His kit of 14 December as he wrote it, then one number moved a row.
+HIS = {"enforced": 1, "sap": 2, "cooldown": 1, "heat": 3, "squad": {"armour": 1}}
+ENFORCER_ROWS = [
+    ("His kit as written", HIS),
+    ("The Drone reading one hit, not every Frame's", dict(HIS, read="hit")),
+    ("Enforced 2", dict(HIS, enforced=2)),
+    ("Sapped 1", dict(HIS, sap=1)),
+    ("Sapped 3", dict(HIS, sap=3)),
+    ("The field Heat 1", dict(HIS, heat=1)),
+    ("The field Cooldown 2", dict(HIS, cooldown=2)),
+    ("No Suppress on the field", dict(HIS, field_stun=False)),
+    ("No lure from the passive", dict(HIS, passive_lure=False)),
+    ("Armour 2 (a tier's lift)", dict(HIS, squad={"armour": 2})),
+    ("Armour 3 (two tiers')", dict(HIS, squad={"armour": 3})),
+    ("No Drone (no Enforced, no passive lure, no stun)", dict(HIS, drone=False)),
+    ("The same tank, no kit", dict(HIS, drone=False, field=False)),
+    # The field cast on the Enforced Sprite whenever it is up, Numbed or not: a stack stripped,
+    # the Lure and the Sap landing, where the rows above save it for the stun.
+    ("His kit, the field whenever it is up", dict(HIS, field_always=True)),
+    ("The same, Sapped 1", dict(HIS, field_always=True, sap=1)),
+    ("The same, Sapped 3", dict(HIS, field_always=True, sap=3)),
+    ("The same, Enforced 2", dict(HIS, field_always=True, enforced=2)),
+    ("The same, Enforced 2 and Armour 2", dict(HIS, field_always=True, enforced=2, squad={"armour": 2})),
+]
+
+
 def combo_odds(trials=200000, seed=5):
     """A weapon, then the Tether, in one round: the odds on the die (Ryan, 27 November, of the
     Tether's Suppress with no round's wait: "a combo of rapid weapon into lure+suppress"). The
@@ -1285,9 +1492,22 @@ def main():
     ap.add_argument("--split", action="store_true", help="his split: the lock a component, the Drone the passive, by what the Drone does")
     ap.add_argument("--combo", action="store_true", help="the odds of a weapon, then the Tether, in one round on the die")
     ap.add_argument("--rework", action="store_true", help="Ryan's two ideas of 11 December beside the built field, with and without a reboot that breaks it")
+    ap.add_argument("--enforcer", action="store_true", help="his new direction of 14 December: the Drone on the biggest intent, Enforced, the passive's lure and the field")
     a = ap.parse_args()
     if a.combo:
         combo_odds()
+        return
+    if a.enforcer:
+        for kind, title in PACKS:
+            print("\n### %s\n" % title)
+            print("| The kit | Won | Rounds | Hull lost, the tank | Hull lost, the others | The squad's whole | The tank wrecked | Stuns | Lures | Fields |")
+            print("|---|---|---|---|---|---|---|---|---|---|")
+            for label, o in [("As built (the barred field)", BUILT), ("Last round's lean (open, the reboot's stun)", dict(IDEA_2, reboot_breaks=True, drone="reboot_stun"))]:
+                c = split_cell(kind, o, a.trials, 11)
+                print("| %s | %.0f%% | %.1f | %.1f | %.1f | %.1f | %.0f%% | %.1f | | |" % (label, 100 * c[0], c[1], c[2], c[3], c[2] + c[3], 100 * c[5], c[7]))
+            for label, o in ENFORCER_ROWS:
+                c = enforcer_cell(kind, o, a.trials, 11)
+                print("| %s | %.0f%% | %.1f | %.1f | %.1f | %.1f | %.0f%% | %.1f | %.1f | %.1f |" % (label, 100 * c[0], c[1], c[2], c[3], c[2] + c[3], 100 * c[4], c[5], c[6], c[7]))
         return
     if a.rework:
         for kind, title in PACKS:
