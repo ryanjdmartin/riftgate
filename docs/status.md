@@ -361,9 +361,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
   near its end leaves the publish to a fresh one.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 440 (12
-  December, from main at `b30514f`: a sharp corner rounded out, a planned landing counting each of
-  a foot's stances and eased) is the last publish. Outside viewers do not
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 441 (14
+  December, from main at `aac3852`: the Clydesdale's sharp corner held to a turn rate of its own,
+  the Ammit's feet flat through its turn on the spot, the spiders' footfalls planned with a
+  splayed leg's own reach, the foes' blows in place of their attack stat, the Changeover's roll
+  and the overheat's codex) is the last publish.
+  Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page
