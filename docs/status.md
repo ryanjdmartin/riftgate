@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1839 tests, 439,248 checks, green on 4.8-beta4 (14 December, the spiders' footfalls planned
-  with a splayed leg's own reach: the spot turn's per-step checks fall as they step out of turn no more). Read the checks' count, never
+- Tests: 1832 tests, 439,066 checks, green on 4.8-beta4 (14 December, the White Rhino's control kit
+  over the spiders' footfalls: the old field's seal and hold left with their tests). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
