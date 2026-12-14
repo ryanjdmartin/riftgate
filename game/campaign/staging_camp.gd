@@ -56,8 +56,8 @@ func rift() -> Array:
 
 func eye(view: String) -> Array:
 	match view:
-		"foot":   # from before the first revetment's mouth, off its Frame's nose toward its kit and as far back as holds the widest chassis, the rift over it
-			return foot_view(by(SITES[0][0], float(SITES[0][1]), float(SITES[0][2]) * 9.0, 28.5), 9.0)
+		"foot":   # from before the first revetment's mouth, off its Frame's nose toward its kit and as far back as holds the widest chassis, the rift over it: on its lead, clear of the lead's edge
+			return foot_view(by(SITES[0][0], float(SITES[0][1]), float(SITES[0][2]) * 7.5, 28.5), 9.0)
 		"roof":   # from a roof's height at the south-west, up the west revetments on their open flanks: the fourth near, the first past it, and across the track to the wire and its tower
 			return [Vector3(-62.0, 24.0, 58.0), Vector3(-10.0, 5.0, -24.0), 60.0]
 		"air":    # from high over the rear, up the whole camp to the wire and the front
