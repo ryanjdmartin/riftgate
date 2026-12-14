@@ -139,10 +139,11 @@ the third entry.)
 
    Claude's lean, for his turn: the big hit and the cooldown, a cut above the basics knowingly,
    at Direct 7 for 5 heat on a cooldown of 1. It is the shape he named, its cooldown holds
-   fishing for it to every other round, and it leaves the Carbine its job. If that is too hot, the
-   heat is the lever and not the hit: a 7 for 8 reads as 5-3-1 does fished (−6, −12, −10), and two
-   copies cannot both fire between reboots. On the basics' level it is a 5 for 5 heat on a
-   cooldown of 1, its heat the main price.
+   fishing for it to every other round, and it leaves the Carbine its ground: on fodder it kills
+   what the Carbine kills at the Carbine's heat, where 5-3-1 does it for two heat less. If that is
+   too hot, the heat is the lever and not the hit: a 7 for 8 reads as 5-3-1 does fished (−6, −12,
+   −10), and two copies cannot both fire between reboots. On the basics' level it is a 5 for 5
+   heat on a cooldown of 1, its heat the main price.
 2. The names, settled: his of 12 December ("Tomography Laser, Airburst Rocket, Scattershot
    Coilgun") and of 14 December, the Vulcan Beam, the Positron Refractor and the Microbot Swarm.
    The twelfth's is open.
