@@ -14687,3 +14687,32 @@ times a fight in plain play and 0.6 fishing for 5 for 4 on 2, 0.1 and 0.3 for 5 
 of four (to whole points: 5 for 4 on 2 −6 / −9 / −12, 5 for 5 on 1 −5 / −8 / −10, the Carbine
 −3 / −5 / −5) and of six (−4 / −7 / −9, −3 / −6 / −7, −1 / −3 / −3) keep the order. Cited by
 the basics proposal's read of 5-5-1 and 5-4-2 (Ryan, 14 December).
+
+## 14 December: what a point of heat costs on a die, and the basics in the gun's place
+
+`python3 tools/cooldown_model.py --bench heat --fights 2000` and `--bench basics --fights 2000` at
+this entry's commit, with `--fights 2000` for the five rows it adds to the default bench and
+`--seed 2000` and `--seed 4000` for two more samples of that bench; the dice, the formations and the
+reading as the two entries above. Those entries call two heat a point past the Carbine the ladder:
+it is the initial pass's price, the Transonic Rifle's 5 for 7 and the Thermal Ray's 6 for 9 (Ryan,
+14 December: "That's not my ladder. That's the initial pass as set."), and the commit names its rows
+for the rule. Each line's mean change in blows against the vanilla in its place, in plain play /
+fishing / two copies, on dice of five. With no cooldown: 4 for 4 heat −3.5 / −7.3 / −6.8, for 5 (the
+Carbine) −1.9 / −4.3 / −4.2, for 6 −1.7 / −4.1 / −3.9; 5 for 5 −4.5 / −10.7 / −9.1, for 6 −4.3 /
+−10.6 / −8.8, for 7 −3.8 / −7.5 / −6.8, for 8 −2.6 / −5.0 / −4.2, for 9 −0.6 / −2.1 / −2.0, for 10
+−0.4 / −1.8 / −1.7; 6 for 7 −5.8 / −11.7 / −10.2, for 8 −4.4 / −9.2 / −7.4, for 9 −2.0 / −5.9 /
+−5.0, for 10 and 11 −1.7 / −5.5 / −4.4; 7 for 9 −3.1 / −8.6 / −7.1, for 10, 11 and 12 −2.7 / −8.1 /
+−6.4. The 6s for 10 and 11 read alike in every cell, as do the 7s for 10 to 12: beside entries of 3
+to 5 heat nothing goes before or after a shot of 10 or more. On a cooldown, the rows added: 5 for 6
+on 2 −3.5 / −6.9 / −7.8; 5 for 7 on 1 −3.8 / −7.5 / −6.8, as with none, on 2 −3.5 / −6.9 / −6.6; 5
+for 8 on 1 −2.6 / −5.0 / −4.2, as with none, on 2 −2.3 / −4.7 / −4.0. The bench's 7 for 9 on a
+cooldown of 1 reads as with none too. On eight plated 4s the 5s at 8 heat read 83 and 84 blows in
+plain play. In the gun's place: the Scattershot Coilgun +2.8 / +6.4 / +5.7, the Vulcan Beam +2.0 /
++7.0 / +4.1, the Twin Autoguns −0.7 / −1.2 / −1.7, the Ankle Mortar +1.4 / +4.2 / +2.2, the Airburst
+Rocket +3.1 / +9.2 / +6.1, the Positron Refractor +1.5 / +2.0 / +2.7. On seeds from 2,000 and from
+4,000 a line's change moves by 0.3 at most in plain play and 0.5 in any column (in plain play the
+Carbine −2.0 and −2.0, 5 for 7 −3.7 and −3.8, 6 for 9 −2.2 and −2.2, 7 for 11 −3.0 and −2.9, 5 for 5
+on a cooldown of 1 −4.0 and −4.0, 5 for 4 on 2 −5.1 and −5.0). Cited by the basics proposal's read
+of heat's price on a die, of the initial pass's two heat a point and of the twelfth's line (Ryan's
+5-5-1 and 5-4-2, and Claude's lean of 5-5-1, 14 December), and by the status's note on the tier-one
+bench's par.

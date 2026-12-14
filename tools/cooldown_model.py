@@ -39,7 +39,19 @@ only its turn here; in the game it also leaves the machine bare through the foes
 no equipment (a die's Barrier, Lure or Cleanse is a gun here or nothing), no content read: the
 tables say what a price does on a die, never what a fight costs.
 
+The benches (--bench). cooldown, the default: a Direct gun of one strike at a spread of damage, heat
+and cooldown, with the initial pass's prices past the Carbine, two heat a point (5 for 7 the
+Transonic Rifle's, 6 for 9 the Thermal Ray's, 7 for 11 a step on; Ryan, 14 December: "That's not my
+ladder. That's the initial pass as set."). heat: a 4, 5, 6 and 7 at a run of heats and no cooldown,
+for what a point of heat costs on a die. It costs the room in the gauge that nothing else on the die
+can use beside the shot: beside entries of 3 to 5 heat a shot of 5 to 7 leaves room for any of them,
+one of 8 not for a 5, one of 9 for a 3 alone and one of 10 or more for nothing, so at a maximum of
+12 heat past 9 prices nothing here. basics: each gun of the list of 14 December in the gun's place,
+to show where the basics stand beside the Carbine (the Tomography Laser, the Halo Projector and the
+Microbot Swarm are no guns, and no rider is held).
+
     python3 tools/cooldown_model.py
+    python3 tools/cooldown_model.py --bench heat --fights 2000
     python3 tools/cooldown_model.py --die vanilla --fights 2000
 
 What it prints, per formation, the mean blows the squad is offered before the formation is dead
@@ -89,9 +101,9 @@ def big(number, heat, cooldown, note=""):
 GUNS = [
     VANILLA,
     CARBINE,
-    big(5, 7, 0, " (the ladder)"),
-    big(6, 9, 0, " (the ladder)"),
-    big(7, 11, 0, " (the ladder)"),
+    big(5, 7, 0, " (two heat a point)"),
+    big(6, 9, 0, " (two heat a point)"),
+    big(7, 11, 0, " (two heat a point)"),
     big(4, 3, 1),
     big(5, 3, 0),
     big(5, 3, 1),
@@ -104,6 +116,11 @@ GUNS = [
     big(5, 5, 1),
     big(5, 5, 2),
     big(5, 6, 1),
+    big(5, 6, 2),
+    big(5, 7, 1),
+    big(5, 7, 2),
+    big(5, 8, 1),
+    big(5, 8, 2),
     big(6, 3, 1),
     big(6, 4, 1),
     big(6, 4, 2),
@@ -119,6 +136,21 @@ GUNS = [
     big(7, 8, 1),
     big(7, 9, 1),
 ]
+
+HEAT = ([VANILLA, CARBINE, big(4, 4, 0), big(4, 6, 0)]
+        + [big(5, h, 0) for h in range(5, 11)]
+        + [big(6, h, 0) for h in range(7, 12)]
+        + [big(7, h, 0) for h in range(9, 13)])
+
+
+def slot(g):
+    """A basic in the gun's place, a tuple of its own, so the slot counts its own shots."""
+    return (g[0] + " in the gun's place",) + tuple(g[1:])
+
+
+BASICS = [VANILLA, CARBINE] + [slot(g) for g in
+                              (SCATTERSHOT, VULCAN, TWIN, MORTAR, AIRBURST, POSITRON)]
+BENCHES = {"cooldown": GUNS, "heat": HEAT, "basics": BASICS}
 
 # Tier one's big bodies and elites as content has them: (hit points, armour, attack).
 GOBLIN = NEEDLER = (4, 0, 4)
@@ -217,7 +249,7 @@ def cell(results):
     return "%d in %.1f" % (round(sum(r[0] for r in done) / m), sum(r[1] for r in done) / m)
 
 
-def table(title, carrier, die, entries, cap, fights, steer=False):
+def table(title, guns, carrier, die, entries, cap, fights, steer=False, first=0):
     print("\n**%s**\n" % title)
     names = [f[0] for f in SHOWN]
     print("| The gun | " + " | ".join(names)
@@ -225,11 +257,12 @@ def table(title, carrier, die, entries, cap, fights, steer=False):
     print("|" + "---|" * (len(names) + 4))
     others = [deal(DICE[die][1], entries), deal(DICE[die][2], entries)]
     base = None
-    for g in GUNS:
+    for g in guns:
         dice = [carrier(g, DICE[die][0], entries)] + others
         row, means, fired, dark, count = [], [], 0, 0, 0
         for _, front, back in SHOWN:
-            res = [fight(front, back, dice, g, cap, random.Random(seed), steer) for seed in range(fights)]
+            res = [fight(front, back, dice, g, cap, random.Random(seed), steer)
+                   for seed in range(first, first + fights)]
             row.append(cell(res))
             means.append(mean_blows(res))
             for r in res:
@@ -258,20 +291,25 @@ def two_copies(g, others, entries):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--bench", choices=sorted(BENCHES), default="cooldown")
     ap.add_argument("--die", choices=sorted(DICE), default="mixed")
     ap.add_argument("--entries", type=int, default=5)
     ap.add_argument("--cap", type=int, default=12)
     ap.add_argument("--fights", type=int, default=1000)
+    ap.add_argument("--seed", type=int, default=0, help="the first fight's seed, for a second sample")
     a = ap.parse_args()
     print("Mean blows offered before the formation is dead, and the mean rounds; %d fights a cell, "
+          "seeds from %d, "
           "dice of %d entries (%s), a heat maximum of %d, two rerolls a round. The vanilla's row is "
           "the carrier's die with the vanilla in the gun's place."
-          % (a.fights, a.entries, a.die, a.cap))
-    table("1. One copy on the carrier's die, plain play", one_copy, a.die, a.entries, a.cap, a.fights)
-    table("2. One copy, the carrier steering toward it", one_copy, a.die, a.entries, a.cap, a.fights,
-          True)
-    table("3. Two copies on the carrier's die, plain play", two_copies, a.die, a.entries, a.cap,
-          a.fights)
+          % (a.fights, a.seed, a.entries, a.die, a.cap))
+    guns = BENCHES[a.bench]
+    table("1. One copy on the carrier's die, plain play", guns, one_copy, a.die, a.entries, a.cap,
+          a.fights, first=a.seed)
+    table("2. One copy, the carrier steering toward it", guns, one_copy, a.die, a.entries, a.cap,
+          a.fights, True, a.seed)
+    table("3. Two copies on the carrier's die, plain play", guns, two_copies, a.die, a.entries,
+          a.cap, a.fights, first=a.seed)
 
 
 if __name__ == "__main__":

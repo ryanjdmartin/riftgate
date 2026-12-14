@@ -279,7 +279,10 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      Meadow's table, the other domains a table at a time, then the leaders' and the bosses' blocks.
    - His play of a second battle, which says whether the budget's shares stand (section 11).
    - The tier-one bench (section 6): his marks on its grid, its survivors to the hangar as
-     placeholders, then content, bringing tier one's slottable numbers down to the basics'.
+     placeholders, then content, bringing tier one's slottable numbers down to the basics'. Its
+     par, two heat a point past the Carbine, is the initial pass's price, not his ("That's not my
+     ladder. That's the initial pass as set", 14 December), and reads uneven on a die
+     (`docs/measurements.md`, 14 December, the fifth entry).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
