@@ -92,7 +92,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
 - `tools/`: each script carries its own usage notes at its head; the commands are below.
   - Generated documents: `export_vocabulary.gd`, `pages/bible_tables.py`,
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
-    `pages/tide_bench_marks_page.py`, `synergy_map.py`
+    `pages/tide_bench_marks_page.py`, `pages/tier_one_bench_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
     `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
@@ -266,6 +266,9 @@ python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
 # from docs/briefs/foes_line.md's sections 2, 3, 6 and 8 and content; publish
 # with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
+# the tier-one bench as the page Ryan marks on (status has the link), from docs/tier_one_bench_proposal.md alone, failing
+# when its tables and its counts part; publish, then declare capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
+python3 tools/pages/tier_one_bench_page.py > build/tier_one_bench.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
 
 # the hangar page (https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH)
