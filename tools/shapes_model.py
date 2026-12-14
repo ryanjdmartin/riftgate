@@ -12,9 +12,10 @@ points, plate and a blow, and a foe dead before the foes' turn strikes nobody. D
 the front rank and a back-rank foe whose front slot is empty; Indirect reaches any. Spread N
 gives N to the target's neighbours in its rank, Penetrate N gives N to the other rank of its
 column, plate off each. Heat runs under the reboot (docs/rules.md, The reboot): nothing cools,
-and a machine whose shot would pass its maximum gives the turn to a reboot. Each shot is aimed
-for the most kills, then the most damage that lands. No dice, no shields, no riders, no content:
-the tables say what a shape does to a formation at a heat, never what a fight costs.
+and a machine whose shot would pass its maximum gives that turn to a reboot and fires again the
+round after, its heat nothing. Each shot is aimed for the most kills, then the most damage that
+lands. No dice, no shields, no riders, no content: the tables say what a shape does to a
+formation at a heat, never what a fight costs.
 
     python3 tools/shapes_model.py
     python3 tools/shapes_model.py --machines 4 --cap 14
@@ -133,7 +134,7 @@ def fight(front, back, guns, heats, cap, cap_rounds=40):
         for i in range(n):
             if booting[i]:
                 booting[i], heat[i] = False, 0
-            elif heat[i] + heats[i] > cap:
+            if heat[i] + heats[i] > cap:
                 booting[i] = True
             elif alive() and fire(grid, guns[i]):
                 heat[i] += heats[i]

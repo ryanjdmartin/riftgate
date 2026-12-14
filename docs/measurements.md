@@ -14596,3 +14596,28 @@ the readout's frame and one frame drawn, the best of three, gl_compatibility at 
 
 The battle builds each machine's portrait as it opens, so the first read lands there, not on a tap.
 Not yet read on the Pixel.
+
+## 14 December: a gun's shape and a big gun's cooldown, in two models apart from content
+
+`python3 tools/shapes_model.py` (three machines, one gun each a round, a formation of two ranks
+and four columns, heat under the reboot, no dice; the model's head says what it plays), at this
+entry's commit, which fixed its reboot: until then a reboot cost a machine two rounds where the
+rules give it one, so every fight read a round or two long and heat read dearer than it is. Run
+again, every cell moved and no comparison the basics proposal draws from it did. At a gauge of
+12, one machine carrying the gun beside two vanillas, the blows offered on eight standard 4s (the
+earlier read in brackets): the vanilla 92 (108), the Carbine 60 (72), a 2 with Spread 1 at 4 heat
+56 (64), a 1 with Spread 1 at 3 heat 56 (64), an Indirect 2 with Spread 1 at 5 heat 76 (92), an
+Indirect 1 three times at 5 heat 92 (108), as the Mortar. On eight plated 4s a Direct 5 at 7 heat
+54 (69), the best of the plain guns. Cited by `docs/basics_proposal.md` (Ryan's calls of 10 to 12
+December).
+
+`python3 tools/cooldown_model.py --fights 2000` (the shapes model's formations, aim and damage on
+a die: three dice of five entries, the gun once among vanillas on the carrier's, two rerolls a
+round, each landing off the entry showing). The blows offered on eight standard 4s, in plain play
+/ with the carrier spending the rerolls to fish for the gun / with two copies on its die: the
+all-vanilla die 92; the Carbine 86 / 77 / 81; 6 for 9 heat 90 / 84 / 87; 6 with no heat at a
+cooldown of 1, 2 and 3: 81, 82, 82 / 72, 75, 77 / 73, 74, 75; 6 for 4 heat at a cooldown of 2
+84 / 77 / 78, and with none 84 / 73 / 77; 6 for 5 heat at a cooldown of 1 87 / 80 / 82. In plain
+play the carrier fired the gun 0.4 to 1.1 times a fight, and its die landed on it dark 0.1 to 0.2
+times (to 0.6 with two copies). Dice of four and of six move each row a blow or two and keep the
+plain play's order. Cited by the proposal's draft for the twelfth basic.
