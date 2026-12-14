@@ -207,6 +207,33 @@ func test_a_sharp_corner_is_taken_no_faster_than_it_turns_through_a_shallow_one(
 	assert_true(float(rates[1]) < float(rates[0]) * 1.1, "so it turns no faster than through the sixth (%f against %f radians a second)" % [rates[1], rates[0]])
 
 
+func test_a_machine_with_a_turn_of_its_own_takes_a_sharp_corner_no_faster_than_that() -> void:
+	# Ryan, 14 December, of the Clydesdale: "Still hot steps really fast through the corner". A sixth of a
+	# turn swings a quick machine round as fast as its speed takes it, so a third slowed to match swung it as
+	# fast. A machine's own `turn` holds a sharp corner to that, slowing it further, and leaves a sixth at full
+	# speed.
+	var dt := 1.0 / 120.0
+	var runs: Array = []   # [the fastest it turns, its slowest in the corner]
+	for case in [[[90, 90, -30, -30], 0.0], [[90, 90, -30, -30], 1.9], [[90, 90, 30, 30], 1.9]]:
+		var mp := MovePath.build(_route(case[0]), 160.0, 0.6, true, -1.0, float(case[1]))
+		var rate := 0.0
+		var slow := INF
+		var was: Vector2 = mp.at(0.0)[1]
+		var t := 0.0
+		while t < mp.duration:
+			t += dt
+			var now: Array = mp.at(t)
+			rate = maxf(rate, absf(was.angle_to(now[1])) / dt)
+			was = now[1]
+			if t > 0.8 and t < mp.duration - 0.8:
+				slow = minf(slow, float(now[2]))
+		runs.append([rate, slow])
+	assert_true(float(runs[0][0]) > 1.9 * 1.5, "without one a quick machine swings round a third fast (%f radians a second)" % runs[0][0])
+	assert_true(float(runs[1][0]) < 1.9 * 1.1, "with one it turns no faster than that, to the curve's samples (%f)" % runs[1][0])
+	assert_true(float(runs[1][1]) < float(runs[0][1]) * 0.8, "slowing further for it (%f against %f)" % [runs[1][1], runs[0][1]])
+	assert_true(is_equal_approx(float(runs[2][1]), 160.0), "and takes a sixth at full speed (%f)" % runs[2][1])
+
+
 func test_a_standing_machine_turns_at_one_pace_however_far_it_has_to_turn() -> void:
 	# Ryan, 9 December: "the rest turn shouldn't change speed, it should be consistent regardless of
 	# distance it has to travel". A sixth of a turn and a half both run at its pace, the half

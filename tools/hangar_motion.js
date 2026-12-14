@@ -1736,12 +1736,15 @@ class Rig {
     // MechRig.drive: a planned walker's stride counts the way its feet go round (planRound), so a foot stands through no more of the turn
     // than it does of a stride (Ryan, 8 December, of the Polar Bear's: "Pivot still needs fixing")
     const round = this.move.plan && !byTurn ? PLAN.round * this.planRound() : PIVOT_STEP * Math.max(1, step);
-    const pivot = this.pivotRate(turn, this.speed, round);
+    // MechRig.drive: travelling in the gait it starts and stops in, its turn steps that gait round as often as it would its own (the
+    // Clydesdale's trot round a sharp corner at two and a half steps a second; Ryan, 14 December: "Still hot steps really fast through the corner")
+    const gaitShare = this.startGait && !byTurn ? 1 - this.startWeight() * (1 - Math.max(1, this.startGait.gait.stride || 40) / Math.max(1, this.gait.stride || 40)) : 1;
+    const pivot = this.pivotRate(turn, this.speed, round, gaitShare);
     // the way ahead, with the stride each moment of it comes after: its travel and its stepping round, as here (MechRig._ahead)
     this.ahead = []; let gone = [0, 0, 0, 0];
     for (const to of ahead) {
       const pace = Math.hypot(to[0] - gone[0], to[1] - gone[1]) / AHEAD_STEP;
-      gone = [to[0], to[1], to[2], gone[3] + pace * AHEAD_STEP + this.pivotRate((to[2] - gone[2]) / AHEAD_STEP, pace, round) * AHEAD_STEP];
+      gone = [to[0], to[1], to[2], gone[3] + pace * AHEAD_STEP + this.pivotRate((to[2] - gone[2]) / AHEAD_STEP, pace, round, gaitShare) * AHEAD_STEP];
       this.ahead.push(gone);
     }
     this.moving = speed > 0.5 || pivot > 0;
@@ -1839,11 +1842,11 @@ class Rig {
   // MechRig._pivot_rate: the rate a turn on the spot steps its stride round at: each foot going round a circle `round` units in radius,
   // never faster than PIVOT_CAP of its full speed, fading out as it gathers PIVOT_FADE of its own; a turn under PIVOT_MIN is a settle
   // and not a step; a planned walker's is what the turn asks over its travel, so its stride never goes slower than its turn steps it round,
-  // and travelling it may go as fast as at its full speed
-  pivotRate(turn, speed, round) {
+  // and travelling it may go as fast as at its full speed, by `share` the stride showing over its own gait's where another shows (drive)
+  pivotRate(turn, speed, round, share = 1) {
     if (Math.abs(turn) <= PIVOT_MIN) return 0;
     const top = this.topSpeed || MOVE_REF_SPEED;
-    if (this.move.plan) return Math.max(0, Math.min(Math.abs(turn) * round, (speed > 0.5 ? 1 : PIVOT_CAP) * top) - speed);
+    if (this.move.plan) return Math.max(0, Math.min(Math.abs(turn) * round, (speed > 0.5 ? 1 : PIVOT_CAP) * top) * (speed > 0.5 ? share : 1) - speed);
     return Math.min(Math.abs(turn) * round, PIVOT_CAP * top) * (1 - clamp(speed / PIVOT_FADE, 0, 1));
   }
   // MechRig._plan_round: how far from the machine's middle the furthest of a planned walker's feet stands: the circle its stride steps round
@@ -2489,7 +2492,7 @@ class Rig {
         if (st.fromAt) want = new T.Vector3(lerp(here.x, st.fromAt.x, across), here.y + st.lift * up, lerp(here.z, st.fromAt.z, across));
         else want = here.clone().add(new T.Vector3(st.off.x * across, st.off.y * up, st.off.z * across).applyMatrix3(basis));
         // it comes down where the stance to come wants it (planLand), the gap to there opening across its swing: travelling, and stepping round on the spot
-        if (this.move.plan && (key === "main" || speed <= 0.5)) {   // under way, in its gait's own stride alone: one that sets it off or changes its gait is worked out foot by foot already
+        if (this.move.plan && (key === "main" || speed <= 0.5 || (key === "start" && this.startSettled()))) {   // under way, in a gait's own stride alone: one that sets it off or changes its gait is worked out foot by foot already
           const lands = (1 - u) * (st.to - st.from), keep = [];   // the share of a cycle until it lands; the feet standing on its side as it does, and how near it may land to each
           plan.forEach((o, j) => { const by = this.plants.limbs[j]; if (j !== i && by.lock && !by.step && o.mid.x * p.mid.x > 0 && this.downAt(o, phase + lands - PLAN.clearLead)) { const at = by.lock.clone().applyMatrix4(inv); keep.push([at.x, at.z, PLAN.clear * (p.mid.z > o.mid.z ? p.long[0] + o.long[1] : -(p.long[1] + o.long[0]))]); } });
           // eased, so a foot that lands in its way mid-swing swings its landing over, never throws it (MechRig._planting: the Baboon's kick)
@@ -2714,6 +2717,8 @@ class Rig {
     if (st.handoff && (!this.handing || this.dist < this.handoffAt)) return 1;
     return 1 - smoothstep(st.below, st.full, this.speed / Math.max(1, this.topSpeed || MOVE_REF_SPEED));
   }
+  // MechRig._start_settled: the gait it starts and stops in showing past its setting off (its trot slowed into a sharp corner, planned)
+  startSettled() { const st = this.startGait; return !!st && (!st.handoff || (this.handing && this.dist - this.handoffAt >= st.handoff.stride)); }
   // MechRig.changing: the stride it changes gait in is playing
   changing() {
     const st = this.startGait;
@@ -2809,7 +2814,8 @@ class Rig {
 // corners): the hex centres become one smooth curve, each interior corner cut by a quintic
 // whose curvature eases in from the straight and out again (the seventh notes); along it the speed starts at rest, accelerates at the machine's rate, holds full speed
 // through a corner of a sixth of a turn or less (the third pass: no braking for them), slows through a sharper one so it turns no faster
-// there than through a sixth (9 December) and comes to rest at the end.
+// there than through a sixth (9 December), or than its own `turn` (14 December, of the Clydesdale's: "Still hot steps really fast through
+// the corner"), and comes to rest at the end.
 // Points are {x, z} on the ground plane, in model units.
 const MP_CUT = 0.42, MP_ARC_STEPS = 24, MP_FINE = 24, MP_ACCEL = 0.6, MP_CORNER_FULL = Math.PI / 3, MP_CORNER_IN = [0.4, 0.8], MP_CORNER_IN_SHARP = [0.3, 0.55];
 const pAdd = (a, b, k = 1) => ({x: a.x + b.x * k, z: a.z + b.z * k});
@@ -2843,7 +2849,7 @@ function cornerBends(ctrl) {
   });
 }
 class MovePath {
-  static build(centres, top, accelS = MP_ACCEL, decelS = accelS) {
+  static build(centres, top, accelS = MP_ACCEL, decelS = accelS, turnMost = 0) {
     const mp = new MovePath();
     // The curve: corners cut by arcs, each sample carrying its corner's turn and the share of full speed held there (MovePath.smooth).
     const coarse = [centres[0]], cturn = [0], cpace = [1];
@@ -2857,6 +2863,7 @@ class MovePath {
       if (turn > MP_CORNER_FULL + 0.01) {
         const r = Math.sign(signed) * MP_CORNER_FULL, c = Math.cos(r), n = Math.sin(r);
         for (const bend of cornerBends(cornerCtrl(a, p, pAdd(p, {x: din.x * c - din.z * n, z: din.x * n + din.z * c}, leg)))) full = Math.max(full, bend[1]);
+        if (turnMost > 0 && top > 0) full = Math.min(full, turnMost / top);   // MovePath.smooth's most_bend: no faster than its own turn either
       }
       for (const bend of cornerBends(cornerCtrl(a, p, pAdd(p, dout, leg)))) { coarse.push(bend[0]); cturn.push(turn); cpace.push(full > 0 && bend[1] > full ? Math.min(1, full / bend[1]) : 1); }
     }
@@ -2982,7 +2989,7 @@ class Route {
       if (this.pause <= 0) {
         const centres = [this.pos]; let p = this.pos;
         for (const d of mv) { p = pAdd(p, dirVec(DIRS[d]), this.STEP); centres.push(p); }
-        this.curve = MovePath.build(centres, top, move.accel ?? MP_ACCEL, move.decel ?? move.accel ?? MP_ACCEL);
+        this.curve = MovePath.build(centres, top, move.accel ?? MP_ACCEL, move.decel ?? move.accel ?? MP_ACCEL, move.turn || 0);
         this.t = 0; this.base = null; this.ahead = null; this.from = this.facing; this.first = null;
         // Map3D.setoff_seconds: it turns onto its way first, the move holding at its start until it has
         this.setoffTurn = (move.strafe || 0) > 0 ? SETOFF_S : Math.max(SETOFF_S, setoffTurn(wrapPi(yawOf(pSub(centres[1], centres[0])) - this.facing), pace));

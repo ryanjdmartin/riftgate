@@ -876,7 +876,11 @@ def clydesdale(b):
                        {"limbs": gallop, "duty": 0.34, "stride": stride, "tracks": tracks, "body": body}, steps=1)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear", start=("trot", 0.5, 0.95, hand))
     b.gait_option("trot", stride=tstride, tracks=ttracks, body=tbody, ease="linear")
-    b.move(accel=1.4, heft=0.24, plan=True)   # its footfalls planned, as the Polar Bear's (Ryan, 11 December: "Then yes we can go to the other walkers")
+    # Its footfalls planned, as the Polar Bear's (Ryan, 11 December: "Then yes we can go to the other walkers"),
+    # and a sharp corner turning it no faster than the walkers at move 3 turn through theirs: at its move 4 a
+    # third of a turn swung it round at 4 radians a second, trotting at two and a half steps (14 December:
+    # "Still hot steps really fast through the corner"; 1.9 a session's number for his eye).
+    b.move(accel=1.4, heft=0.24, plan=True, turn=1.9)
     # The changeover (the form changed_over, held while the second battery is up): the first
     # battery pivots upright and sinks as the second's trapdoors drop open, the second rises as the
     # first is down, the first's trapdoors swing up shut and the second pivots down to rest;

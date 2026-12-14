@@ -3659,3 +3659,61 @@ func test_a_planned_walker_steps_round_on_the_spot_with_its_feet_where_they_stan
 		assert_true(slid < 0.01 * rig._size, "%s: a foot down stays where it stands (%.2f units in a frame)" % [id, slid])
 		model.free()
 	assert_true(planned > 0, "a machine plans its footfalls")
+
+
+func test_a_gait_it_starts_in_steps_round_a_turn_as_often_as_its_own_and_plans_its_footfalls() -> void:
+	# Ryan, 14 December, of the Clydesdale: "Still hot steps really fast through the corner". Slowed into a sharp
+	# corner, a walker shows the gait it starts and stops in, and its turn stepped that gait round by its own
+	# stride: the trot's 55 units to the gallop's 88 went round at two and a half steps a second. Under way it
+	# steps round a turn as often in that gait as in its own. Past the stride it changes gait in, a foot it
+	# swings there lands for the stance to come, as its own gait's do: unplanned, its feet were carried out of
+	# reach and lifted early, all four at once. Setting off, its change of gait is worked out foot by foot.
+	var starts := 0
+	for id in MACHINES:
+		var rates: Array = []
+		for own in [true, false]:
+			var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
+			var rig := MechRig.new()
+			rig.setup(model, id, model, 2)
+			if rig._start_gait.is_empty() or not bool(rig.move.get("plan", false)):
+				model.free()
+				break
+			if not own:
+				var g: Dictionary = rig.gait.duplicate()
+				g.erase("start")
+				rig.use_gait(g)
+			rig.top_speed = 80.0
+			_drive(rig, 0.0, 0.5)
+			var set_off := 0
+			var planned_off := 0
+			for f in range(180):
+				rig.drive(80.0, 0.0, 0.0, 1.0 / 60.0)
+				if own and rig.changing():
+					for st in rig._plants.get("limbs", []):
+						if not (st as Dictionary).has("lock"):
+							set_off += 1
+							planned_off += 1 if (st as Dictionary).has("land") else 0
+			for f in range(30):
+				var k := float(f + 1) / 30.0
+				rig.drive(lerpf(80.0, 16.0, k), 0.0, 1.9 * k, 1.0 / 60.0)
+			var was := rig._dist
+			var swung := 0
+			var planned := 0
+			for f in range(60):
+				rig.drive(16.0, 0.0, 1.9, 1.0 / 60.0)
+				if own and str(rig._plants.get("key", "")) == "start":
+					for st in rig._plants.get("limbs", []):
+						if not (st as Dictionary).has("lock"):
+							swung += 1
+							planned += 1 if (st as Dictionary).has("land") else 0
+			var stride := float((rig._start_gait["gait"] as Dictionary)["stride"]) if own else float(rig.gait["stride"])
+			rates.append((rig._dist - was) / stride)
+			if own:
+				assert_true(set_off > 0 and planned_off == 0, "%s: setting off, its change of gait lands its feet as it is worked out (%d of %d planned)" % [id, planned_off, set_off])
+				assert_true(swung > 0 and planned == swung, "%s: slowed into a turn past it, its feet land for the stance to come (%d of %d)" % [id, planned, swung])
+			model.free()
+		if rates.size() < 2:
+			continue
+		starts += 1
+		assert_true(float(rates[0]) <= float(rates[1]) * 1.05, "%s: it steps round a turn no more often in the gait it starts in than in its own (%.2f against %.2f steps a second)" % [id, rates[0], rates[1]])
+	assert_true(starts > 0, "a walker that plans its footfalls starts in a gait of its own")

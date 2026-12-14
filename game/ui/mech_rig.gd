@@ -3163,14 +3163,21 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	# the turn than it does of a stride (Ryan, 8 December, of the Polar Bear's: "Pivot still needs fixing"): at
 	# PIVOT_STEP of its stride its body turned a quarter turn and more while a foot stood, which no leg reaches.
 	var round := PLAN_ROUND * _plan_round() if bool(move.get("plan", false)) and not by_turn else PIVOT_STEP * maxf(1.0, step)
-	var pivot := _pivot_rate(turn, _speed, round)
+	# Travelling in the gait it starts and stops in, its turn steps that gait round as often as it would its own,
+	# a shorter stride counting as much of a step as a longer: the Clydesdale's trot, 55 units to its gallop's 88,
+	# went round a sharp corner at two and a half steps a second (Ryan, 14 December: "Still hot steps really fast
+	# through the corner"; of the trot at one and a fifth, 6 October: "a little too quick").
+	var gait_share := 1.0
+	if not _start_gait.is_empty() and not by_turn:
+		gait_share = 1.0 - start_weight() * (1.0 - maxf(1.0, float((_start_gait["gait"] as Dictionary).get("stride", 40.0))) / maxf(1.0, float(gait.get("stride", 40.0))))
+	var pivot := _pivot_rate(turn, _speed, round, gait_share)
 	# The way ahead, with the stride each moment of it comes after: its travel and its stepping round, as here.
 	_ahead = []
 	var gone := Vector4.ZERO
 	for a in ahead:
 		var to: Vector3 = a
 		var pace := Vector2(to.x - gone.x, to.y - gone.y).length() / AHEAD_STEP
-		gone = Vector4(to.x, to.y, to.z, gone.w + pace * AHEAD_STEP + _pivot_rate((to.z - gone.z) / AHEAD_STEP, pace, round) * AHEAD_STEP)
+		gone = Vector4(to.x, to.y, to.z, gone.w + pace * AHEAD_STEP + _pivot_rate((to.z - gone.z) / AHEAD_STEP, pace, round, gait_share) * AHEAD_STEP)
 		_ahead.append(gone)
 	moving = speed > 0.5 or pivot > 0.0
 	var turning := by_turn and pivot > 0.0
@@ -3318,12 +3325,13 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 ## stepped to catch up at once (Ryan, 10 December, of the Polar Bear: "Its ankles still break in the sharp
 ## corner"). Travelling, its stride may go as fast as at its full speed: held to PIVOT_CAP its outer hind
 ## foot stood until its leg came up short, and stepped ("the most minor jitter in the bear turn, rear-outer
-## leg").
-func _pivot_rate(turn: float, speed: float, round: float) -> float:
+## leg"); `share` the stride showing over its own gait's where another shows (drive), so a shorter one steps
+## as often.
+func _pivot_rate(turn: float, speed: float, round: float, share: float = 1.0) -> float:
 	if absf(turn) <= PIVOT_MIN:
 		return 0.0
 	if bool(move.get("plan", false)):
-		return maxf(0.0, minf(absf(turn) * round, (1.0 if speed > 0.5 else PIVOT_CAP) * top_speed) - speed)
+		return maxf(0.0, minf(absf(turn) * round, (1.0 if speed > 0.5 else PIVOT_CAP) * top_speed) * (share if speed > 0.5 else 1.0) - speed)
 	return minf(absf(turn) * round, PIVOT_CAP * top_speed) * (1.0 - clampf(speed / PIVOT_FADE, 0.0, 1.0))
 
 
@@ -4317,11 +4325,13 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			else:
 				var off: Vector3 = st["off"]
 				want = here + body.transform.basis * Vector3(off.x * across, off.y * up, off.z * across)
-			if bool(move.get("plan", false)) and (key == "main" or speed <= 0.5):
+			if bool(move.get("plan", false)) and (key == "main" or speed <= 0.5 or (key == "start" and _start_settled())):
 				# It comes down where the stance to come wants it (_plan_land), the gap to there opening across its
-				# swing: travelling, and stepping round on the spot. Under way, in its gait's own stride alone: a
+				# swing: travelling, and stepping round on the spot. Under way, in a gait's own stride alone: a
 				# stride that sets it off or changes its gait is worked out foot by foot already, and a landing
-				# planned over it flicked the Clydesdale's hind leg 70 degrees in a frame.
+				# planned over it flicked the Clydesdale's hind leg 70 degrees in a frame. Its trot slowed into a
+				# sharp corner is planned (_start_settled): unplanned, its feet were carried out of reach and lifted
+				# early, all four at once.
 				var lands := (1.0 - u) * (float(st["to"]) - float(st["from"]))   # the share of a cycle until it lands
 				var keep: Array = []   # the feet standing on its side as it lands, and how near it may land to each
 				for j in range(plan.size()):
@@ -4747,6 +4757,12 @@ func start_weight() -> float:
 	if _start_gait.has("handoff") and (not _handing or _dist < _handoff_at):
 		return 1.0
 	return 1.0 - smoothstep(float(_start_gait["below"]), float(_start_gait["full"]), _speed / maxf(1.0, top_speed))
+
+
+## Whether the gait a machine starts and stops in shows past its setting off: the stride it changes gait in
+## played out (or none to play), as it slows again under way.
+func _start_settled() -> bool:
+	return not _start_gait.is_empty() and (not _start_gait.has("handoff") or (_handing and _dist - _handoff_at >= float(_start_gait["handoff"]["stride"])))
 
 
 ## Whether the stride a machine changes gait in is playing (the twenty-second notes): from

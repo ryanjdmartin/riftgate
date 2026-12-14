@@ -374,6 +374,23 @@ a stride counts ground, whatever the pace. A nose that leads its path (`overstee
 slower it goes, by the root of its share of full speed (10 December: "we need to reel in the nose-in for
 the flyers and hovers a bit"): it held its whole lead through a corner taken at a fifth of its speed.
 
+A machine may hold a sharp corner to a turn rate of its own (its sidecar's `move.turn`, radians a
+second; 14 December, of the Clydesdale in Version 440: "Still hot steps really fast through the
+corner"). A sixth of a turn swings a machine round as fast as its speed takes it, so the third slowed
+to match swings a quick one as fast: at move 4 the Clydesdale swung about a hundred degrees in under
+four tenths of a second, 4.25 radians a second where the move-3 walkers turn at 1.9. Its `turn` of 1.9
+(Claude's number for his eye, the move-3 walkers' rate) slows that corner to a fifth of its speed, over
+1.27 seconds where it took 0.55; a sixth is taken at full speed still. Slowed there it shows its trot,
+the gait it starts and stops in, and its turn stepped the trot round by the trot's own stride, 55 units
+to the gallop's 88: 2.6 steps a second (of the trot at 1.2, 6 October: "a little too quick"). Under way
+a gait a machine starts in steps round a turn as often as its own gait would (`drive`'s share of the
+pivot's stride), 1.2 steps a second there; on the spot it steps as before. Past the stride it changes
+gait in, its trot under way is planned (`_start_settled`): unplanned, its feet were carried out of their
+legs' reach and lifted early, all four in the air for 6 to 15 of the corner's 33 frames; planned, for 7
+to 10 of its 76, about the trot's own flight. The other quick walkers (the Funnel-web at move 4, the
+Macaque and the Cassowary at 5) still swing round a sharp corner at 4 to 5.6 radians a second and can
+take a `turn` of their own where he sees the same.
+
 A planned foot that cannot stay lifts early (11 December, of the Nemesis, the Baboon and the Polar Bear:
 "the skipping is most obvious on Nemesis but does affect baboon and bear too, so it's another common
 issue"). An outer foot goes about a third further through a full-speed corner than going straight, and a

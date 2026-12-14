@@ -45,9 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1834 tests, 439,355 checks, green on 4.8-beta4 (12 December, the foes' plates at their own size, their
-  padding narrowed where two would touch, the bottom row's gaps given to the eye, and main's planned
-  footfalls merged in). Read the checks' count, never
+- Tests: 1836 tests, 439,363 checks, green on 4.8-beta4 (14 December, the Clydesdale's sharp corner:
+  a turn rate of its own, its trot stepping round as often as its gallop and planned). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
