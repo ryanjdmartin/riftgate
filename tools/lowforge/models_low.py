@@ -876,7 +876,11 @@ def clydesdale(b):
                        {"limbs": gallop, "duty": 0.34, "stride": stride, "tracks": tracks, "body": body}, steps=1)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear", start=("trot", 0.5, 0.95, hand))
     b.gait_option("trot", stride=tstride, tracks=ttracks, body=tbody, ease="linear")
-    b.move(accel=1.4, heft=0.24)
+    # Its footfalls planned, as the Polar Bear's (Ryan, 11 December: "Then yes we can go to the other walkers"),
+    # and a sharp corner turning it no faster than the walkers at move 3 turn through theirs: at its move 4 a
+    # third of a turn swung it round at 4 radians a second, trotting at two and a half steps (14 December:
+    # "Still hot steps really fast through the corner"; 1.9 a session's number for his eye).
+    b.move(accel=1.4, heft=0.24, plan=True, turn=1.9)
     # The changeover (the form changed_over, held while the second battery is up): the first
     # battery pivots upright and sinks as the second's trapdoors drop open, the second rises as the
     # first is down, the first's trapdoors swing up shut and the second pivots down to rest;
@@ -1155,12 +1159,19 @@ def baboon(b):
         limbs.append({"hip": "shoulder_" + side, "knee": "elbow_" + side, "ankle": "wrist_" + side, "at": arms[side],
                       "phase": 0.0 if side == "r" else 0.5})
     tracks, body, stride = _plant(limbs, sweep=26.0, lift=6.0, crouch=0.5, dip=1.2, nod=1.0)
-    b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
+    # Turning on the spot it leans back a little on its waist, its shoulders and elbows bent just far enough to
+    # lift its fists off the floor, level, and steps round on its two feet (Ryan, 10 December: "It can pick
+    # its hands up when it pivots and go full biped for that"; of a stance that swung them back behind it,
+    # "Just bend the shoulders and elbows slightly so that it lifts them off the ground").
+    pivot = {"waist": (-6.0, 0.0, 0.0)}
+    for side in ("l", "r"):
+        pivot.update({"shoulder_" + side: (10.0, 0.0, 0.0), "elbow_" + side: (22.0, 0.0, 0.0), "wrist_" + side: (-22.0, 0.0, 0.0)})
+    b.gait(stride=stride, tracks=tracks, body=body, ease="linear", pivot=pivot)
     # Its locked pieces play a slice of its act as they are used: the projectors' charge and blaze
     # (Ryan, 31 October: "go for ones that are cheapest to do first"; the Solar Flare Array's until
     # 11 November).
     b.fires = {"retrocausal_shroud": ("charge_projectors", 1.8, 3.4), "redshift_emitter": ("charge_projectors", 1.8, 3.4)}
-    b.move(accel=1.1, heft=0.2)
+    b.move(accel=1.1, heft=0.2, plan=True)   # its footfalls planned, as the Polar Bear's (Ryan, 10 December: "It pivots by holding one foot up and hopping the other")
     # Its death: it sits down hard on its rump, its pelvis rolled back, its knees up and its feet flat
     # on the floor out before it, slumped forward over its knees, its long arms fallen forward and limp
     # from the elbow to the floor (Ryan, 16 November, the fourth notes: "sitting down with torso slumped
@@ -2830,7 +2841,7 @@ echidna.maker = "minerva"
 # are that module's, ported here as _rhino_*; the look module keeps its own, so every round it
 # records still rebuilds as Ryan saw it.
 
-RHINO_FIELD = "amber.tesla"   # the Polarity Inversion Field's lit cores, strips and focus slot (the look's FIELD)
+RHINO_FIELD = "amber.tesla"   # the Magnetic Inversion Field's lit cores, strips and focus slot (the look's FIELD)
 RHINO_LENS = "amber.lit"      # the Enforcer's lens
 RHINO_PORT_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.7), "twin_barrel": ("twin_barrel_round", 0.7), "dish": ("dish_port", 0.7)}
 RHINO_HOOD_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.6), "twin_barrel": ("twin_barrel_round", 0.6), "dish": ("dish_port", 0.6, -2.0)}   # the Kite's nose mount's
@@ -3157,7 +3168,7 @@ def _rhino_bay(b, turret):
 
 
 def _rhino_prongs(b):
-    """The Polarity Inversion Field's emitter, the turret's gun, as round sixteen drew it (Q's prongs set in
+    """The Magnetic Inversion Field's emitter, the turret's gun, as round sixteen drew it (Q's prongs set in
     toward the turret's middle and eight and a half into it, the barrel two longer than round eight's):
     two square prongs, each buried at its root under the roof and rising to meet it at its front edge,
     wound with two coils, drawn down over its last length to a dark shoe with a lit core in a plate ring,
@@ -3209,7 +3220,7 @@ def _rhino_prongs(b):
     b.box(-fw / 2.0 + 1.5, fw / 2.0 - 1.5, yf, yf + 0.3, zc - 0.5, zc + 0.5, RHINO_FIELD, "focus_slot")
     # The field's business end, between the two cores ahead of the focus, riding the turret: the game
     # flares the field there in its beam's look and kicks the turret as it fires (it plays no act).
-    b.fx("polarity_inversion_field", (0.0, yp + 3.0, (zs0 + zs1) / 2.0), (0.0, 1.0, 0.0), size=12.0)
+    b.fx("magnetic_inversion_field", (0.0, yp + 3.0, (zs0 + zs1) / 2.0), (0.0, 1.0, 0.0), size=12.0)
     return lit + ["focus_slot"]
 
 
@@ -3226,7 +3237,7 @@ def white_rhino(b):
     it; the head carried low between the shoulders, its slit under a heavy brow, the snout's two
     Minervan vents sunk flush and K's lip across its tip the vehicle's whole width; two Minervan vents
     across the rear wall. The heavy turret on its barbette (turret, a yaw joint at its ring), level over its bustle, has
-    for its gun the Polarity Inversion Field's emitter (_rhino_prongs), which it aims (aims); the Enforcer
+    for its gun the Magnetic Inversion Field's emitter (_rhino_prongs), which it aims (aims); the Enforcer
     docks in a bay in its bustle under two pocket doors and rises on a lift to launch (_rhino_bay, the form
     "drone_out"); two Minervan vents in the bustle's rear face, a hatch, comms at its left rear corner and
     a searchlight at its right front on a mount that pans (spot).
@@ -3285,7 +3296,7 @@ def white_rhino(b):
                 b.prism("y", sx, sy + 2.8, sz + 3.4, 1.5, 0.4, "amber.light", 8, "spot_face", phase=ph)
             field = _rhino_prongs(b)
         vents += nostrils
-    b.aims = {"polarity_inversion_field": "turret"}   # the Integrated emitter turns with the turret onto its mark
+    b.aims = {"magnetic_inversion_field": "turret"}   # the Integrated emitter turns with the turret onto its mark
     run = lambda t, d, s=1.0: (round(t, 3), 0.0, 0.0, 0.0, round(s * d, 3), 0.0, 0.0)   # a door run back d along its line (s its side)
     rise = lambda t, d: (round(t, 3), 0.0, 0.0, 0.0, 0.0, 0.0, round(d, 3))             # a slide d up
 
@@ -5154,7 +5165,7 @@ def funnel_web(b):
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.fires = {"web_bomb": ("sight_in", 2.0, 3.8)}   # its fixed weapon fires with a slice of its act: the web tube lit (Ryan, 31 October: "go for ones that are cheapest to do first")
     b.aims = {"web_bomb": "head"}   # the Web Bomb rides the head with the rest of its guns, so the head turns to aim it
-    b.move(accel=0.9, heft=0.16)
+    b.move(accel=0.9, heft=0.16, plan=True)   # its footfalls planned, its splayed legs held to their own bearings round their hips (MechRig._leg_reach; Ryan, 14 December: "Funnel pivot has some really strange leg extensions")
     # Its death: its legs buckle and splay as it drops, its body coming down onto its four low hip
     # hinges, nose a touch down, every foot left on the floor, the hind ones too (Ryan, 17 November: "its
     # back legs come off the ground at the end" with its nose further down) (Ryan, 16 November, the fourth notes:
@@ -5690,7 +5701,7 @@ def whip_scorpion(b):
     tracks, body, stride = _plant(walk, sweep=34.0, duty=DUTY, lift=4.5, crouch=0.3, dip=1.0, nod=0.5, reach=0.96, airborne=0.97, smooth=0.02, n=120)
     tracks["abdomen"] = ([(i / 40.0, round(0.8 * math.sin(4.0 * math.pi * i / 40.0), 3), round(2.5 * math.sin(2.0 * math.pi * i / 40.0), 3), 0.0) for i in range(41)], 0.0)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
-    b.move(accel=1.4, heft=0.22)
+    b.move(accel=1.4, heft=0.22, plan=True)   # its footfalls planned, as the Funnel-web's (Ryan, 14 December: "The Scorpion does it too")
     # Its Heliographic Death Ray fires with a slice of its ray: the collector's last flash, the
     # light down the relays, the blow as the lens fires, the gun kicked back and running out. The
     # broadside act fired its reboot's blast on every foe until the blast was cut (23 November).
@@ -6731,7 +6742,7 @@ def nemesis(b):
     # brighter tile (_flare_scale).
     _flare_scale(b, "core_fire", CHEST_FLARE)
     _flare_scale(b, "condenser_slot", VENT_FLARE)
-    b.move(accel=1.2, heft=0.24)
+    b.move(accel=1.2, heft=0.24, plan=True)   # its footfalls planned, as the Baboon's: its stride kept a slow corner's turn out of its rate, and a foot stood its ankle to its limit while the other hung (Ryan, 11 December: "the nemesis corner issue")
     # Its death: the brawler takes a knee (Ryan, 16 November: "Nemesis should fall to one knee";
     # the fourth notes: "don't list it to the side, just take a knee, arms slumped down by the
     # elbows"), level, the left knee and its toes down, the right foot planted under the raised knee,
@@ -7674,7 +7685,17 @@ def ammit(b):
     tracks, body, stride = _plant(limbs, sweep=75.0, duty=0.5, lift=9.0, crouch=0.5, dip=1.5, nod=0.9, n=120)
     b.halo = ["tail_slot"]   # the vent at its tail (the condenser's twin), hot (Ryan, 31 October); the Blazethrower's fire is its class's
     b.standing = {"tail_slot": 5.0}   # the rear vent always lit, the Arsenal's creepy glowing exhaust, hot under its flares (Ryan, 31 October), brighter at rest on its own sickly amber (3 November, the second notes); the throat under the jaw is never seen
-    b.gait(stride=stride, tracks=tracks, hold={"shoulder_l": 12.0, "shoulder_r": 12.0}, body=body, ease="linear")
+    # Turning on the spot it rises onto its two feet as its rear does, its body up and back over them, its
+    # middle arms out wide and low and its upper pair raised, and steps round on them, as the Baboon does
+    # (Ryan, 10 December: "Might as well give the Ammit the same pivot treatment as the baboon, they're
+    # fundamentally the same"; of a stance that only raised its lower arms before it, it "should assume
+    # something closer to its idle rear pose, not just flip it's arms up, as there's no way it would balance
+    # like that").
+    pivot = {"body": (0.0, rise[0], rise[1], 0.0, rise[2], 0.0)}
+    for side, y in (("l", 1.0), ("r", -1.0)):
+        pivot.update({"shoulder_low_" + side: (6.0, 0.0, 44.0 * y), "elbow_low_" + side: (18.0, 0.0, 0.0), "hand_low_" + side: (24.0, 0.0, 0.0),
+                      "shoulder_" + side: (45.0 - 12.0, 26.0 * y, 0.0), "elbow_" + side: (18.0, 0.0, 0.0), "hand_" + side: (-20.0, 0.0, 0.0)})   # the shoulders less the twelve the walk holds them at
+    b.gait(stride=stride, tracks=tracks, hold={"shoulder_l": 12.0, "shoulder_r": 12.0}, body=body, ease="linear", pivot=pivot)
     # Its talons fire with the threat's bite and the rear's rake in turn (Ryan, 3 November: it "can
     # also afford two different Claw animations since it's got 4 and will use them often"), each
     # holding its blow till the claw lands: the bite's first thrust, the rake's first cut.
@@ -7684,7 +7705,7 @@ def ammit(b):
     b.fires = {"soulcutter_talons": [("threat", 1.1, 2.6, 1.55), ("rear", 1.75, 3.3, W1)],
                "quintessence_tap": ("threat", 0.4, 1.5)}
     _flare_scale(b, "tail_slot", VENT_FLARE)   # its rear vent's flares kept gold on its sickly amber (Ryan, 3 November, the second notes)
-    b.move(accel=1.0, heft=0.2)
+    b.move(accel=1.0, heft=0.2, plan=True)   # its footfalls planned, as the Nemesis's (Ryan, 11 December: "Ammit needs the same treatment though")
     # Its death: it curls up where it stands (Ryan, 17 November, the eighth notes, of a slow surrender
     # that laid its arms out on the floor and lay down: "The ammit does a weird kind of hop. I more
     # envisioned it curling forward, folding all its arms in, assuming a kind of fetal position but still
@@ -8305,7 +8326,7 @@ def _mq_leg(b, side):
             r0, r1 = p0 + d * -0.6, p0 + d * 3.6
             rings = [arch(r0, 3.5) + list(reversed(arch(r0, 2.8))), arch(r1, 3.2) + list(reversed(arch(r1, 2.7)))]
             _rings(b, rings, "steel.plate", "calf_cowl")
-            with b.joint("ankle_" + side, ankle, limits=(-55.0, 70.0)):
+            with b.joint("ankle_" + side, ankle, limits={"pitch": (-55.0, 70.0), "yaw": (-45.0, 45.0), "roll": (-20.0, 20.0)}):   # turn and tilt, so its feet step round on the spot as the Nemesis's do (Ryan, 10 December: "Go ahead on the macaque")
                 k = len(b.objects)
                 b.loft([(ay - 7.0, rect(cx, 7.0, 0.0, 4.2)), (ay - 2.0, rect(cx, 8.4, 0.0, 6.6)), (ay + 6.5, rect(cx, 8.4, 0.0, 5.4)), (ay + 14.5, rect(cx, 6.4, 0.0, 2.6))],
                        "steel.plate", "foot")

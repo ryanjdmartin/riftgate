@@ -6,7 +6,8 @@ extends SceneTree
 ## Poses put the skirmish screen into a state before the capture: codex (a foe's entry), pair
 ## and pair_spread (a Gel's halves in its slot, and a Spread held over them; RIFTGATE_FOES=gel:2,goblin:3),
 ## mechcodex, hold (the second die's readout; RIFTGATE_HOLD_ENTRY=<place> picks the entry
-## showing), mechhold and foehold (the first machine's and the first foe's readout, as a tap opens it), confirm (the
+## showing), mechhold and foehold (the first machine's and the first foe's codex, as a hold opens it), mechtap and
+## foetap (their readouts, as a tap opens them; RIFTGATE_RHINO_TAP=mech|foe does the same in the rhino pose), confirm (the
 ## end-turn question), lock, rage (the Nemesis raging, its die all Knuckles of Fury), heat (Ablating and
 ## Scorched on the first machine), foeheat (heat's red-orange beside the enemy's violet on three foes' chips), repick (a foe whose machine falls before it acts, a second
 ## arrow dashed to the machine it will strike), columns (every foe aimed at the machine nearest its column, every arrow on).
@@ -121,6 +122,12 @@ func _apply_pose() -> void:
 			s._on_mech_held(0)
 		"foehold":
 			s._on_foe_held(s._foe_view_for(s.sk.front[0]))
+		"mechtap":
+			# The first machine's readout, a tap (its gauges with the round's change, its chips).
+			s._open_pop({"mech": 0})
+		"foetap":
+			# The first front foe's readout, a tap (its HP with the round's change, its chips, its intent).
+			s._open_pop({"foe": s.sk.front[0]})
 		"confirm":
 			s._on_end_turn()
 		"lock":
@@ -336,7 +343,7 @@ func _apply_pose() -> void:
 			for ms in s.sk.mechs:
 				var u: Unit = ms.unit
 				for st in ["ablating_mech", "scorched", "primed", "overcharged", "braced", "phased", "cryoed"]:
-					if Effects.STATUS.has(st[0]):
+					if Effects.STATUS.has(st):
 						Effects.stack(u, Effects.STATUS[st], Effects.SKIRMISH, "shot", 2)
 			for foe in s.sk.field_foes():
 				for id in ["ablating", "brittled", "shocked", "cryoed", "vitriol"]:
@@ -377,18 +384,26 @@ func _apply_pose() -> void:
 					ms.ammo = maxi(0, ms.ammo_max - 2)
 			s._refresh()
 		"rhino":
-			# The White Rhino's kit on the field (RIFTGATE_TEAM=white_rhino,...): its Enforcer on the
-			# second front foe and its field on the first, the first's pick turned to it, so both
-			# chips show; a later RIFTGATE_SHOT_FRAME catches the Enforcer out and round its Sprite.
+			# The White Rhino's kit on the field (RIFTGATE_TEAM=white_rhino,...): its Enforcer moved onto
+			# the second front foe, which carries Enforced, and the first's pick turned to the Rhino as
+			# its field's Lure turns it, so both chips show; a later RIFTGATE_SHOT_FRAME catches the
+			# Enforcer out and round its Sprite.
 			var rms: Skirmish.MechState = s.sk.mechs[0]
 			var held: Foe = s.sk.front[0]
 			var marked: Foe = s.sk.front[1]
-			var dm := Effects.make(Effects.STATUS["rhino_drone"], Effects.SKIRMISH, Skirmish.drone_source(rms))
+			s.sk._recall_drone(rms)
+			var dm := Effects.make(Effects.STATUS["enforced"], Effects.SKIRMISH, Skirmish.drone_source(rms))
+			dm.stacks = 1
 			dm.decay = Effects.DECAY_NONE
 			Effects.grant(marked, dm)
-			Effects.lay_timer(held, Effects.STATUS["inverted_polarity"], Skirmish.invert_source(rms), 2)
 			held.target = rms
 			s._refresh()
+			# RIFTGATE_RHINO_TAP=mech opens the Rhino's readout, =foe the marked Sprite's.
+			match OS.get_environment("RIFTGATE_RHINO_TAP"):
+				"mech":
+					s._open_pop({"mech": 0})
+				"foe":
+					s._open_pop({"foe": marked})
 		"heat":
 			# A foe's fire on the first machine: Ablating ×2 and Scorched ×1 on its chip row, with
 			# Primed beside them, the one other flame a machine wears.
@@ -448,7 +463,7 @@ func _apply_pose() -> void:
 ## (two machines ordered onto two packs: the numbered fights and ENGAGE 1 OF 2), draft (a
 ## route drawn by hand, about halfway through the move), carry (a
 ## carrier's route drawn to a stop where its rider cannot land: NO ROOM), hold (a
-## pack's readout; boss and ground the others'), bossformation (the boss's formation, its hold), fracture (a Fracture announced), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
+## pack's readout; boss and ground the others'), bossformation (the boss's formation, its hold), fracture (a Fracture announced), summary (a fight won: the outcome's popup with the fight's summary), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
 ## ended), attack (a fight set up beside a pack), caught (a hunter's forced fight), engage
 ## (the handover into a fight), bosscontact (the boss's reveal).
 func _apply_battle_pose() -> void:
@@ -494,6 +509,24 @@ func _apply_battle_pose() -> void:
 		"endask":
 			# END TURN pressed with every machine still able to act: the question.
 			s._on_main_button()
+		"summary":
+			# A fight won over the battle (Ryan, 9 December): the outcome's popup with its summary,
+			# the meter standing, then growing to what the fight pays, the salvage and the
+			# Anathema counting up (RIFTGATE_SHOT_FRAME catches it mid-flight).
+			var m: Unit = b.mechs()[0]
+			var sq: Unit = b.field.packs()[0]
+			for n in Hex.neighbors(m.pos):
+				if b.field.can_stand(sq, n):
+					sq.pos = n
+					break
+			sq.movespeed = 0
+			sq.behaviour = "push"
+			var sk := b.attack(sq, [m])
+			if sk != null:
+				s._enter_skirmish(sk, [m], false)
+				for f in s._skirmish.sk.field_foes():
+					f.hp = 0
+				s._skirmish._end_turn_now()
 		"inspect":
 			# A pack tapped with nothing in hand: its ring lit, every other pack's at rest.
 			var sq: Unit = b.field.packs()[0]

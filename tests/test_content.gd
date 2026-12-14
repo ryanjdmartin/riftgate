@@ -1927,7 +1927,11 @@ func test_the_foe_actions_run_and_the_validator_knows_their_shape() -> void:
 		if str(a.get("effect", "")) == "recover":
 			mend = a
 	assert_false(mend.is_empty(), "the foe read here carries a defend that recovers")
-	assert_true(said.contains("%s\nBuff · Target: Self" % str(mend.get("name", "")).to_upper()), "the codex lists the defend as a Buff, as a Frame's equipment is, aimed at itself: %s" % said)
+	# Whom it lands on closes its row (Ryan, 9 December: "target closes the popup yes").
+	var rows := said.split("\n")
+	var at := rows.find(str(mend.get("name", "")).to_upper())
+	var row := rows[at + 1] if at >= 0 and at + 1 < rows.size() else ""
+	assert_true(row.begins_with("Buff · ") and row.ends_with("Target: Self"), "the codex lists the defend as a Buff, as a Frame's equipment is, aimed at itself, its target last: %s" % said)
 	assert_true(said.contains(str(mend.get("text", "")).replace("{value}", str(int(mend.get("value", 0))))), "with its number filled in")
 
 
@@ -2976,9 +2980,9 @@ func test_a_cooldown_is_whole_rounds_and_every_instant_entry_carries_a_limiter()
 
 
 ## A piece that only swaps its folded die's Carriages prints no limiter (the Clydesdale's Changeover,
-## Ryan, 2 December: "Changeover: Instant. Resolve: Swap Carriages."): its chain onto itself swaps
-## back and rolls again. One that grants beside the swap needs a limiter like any Instant piece, and
-## a turner gives the turn back, Rapid or Instant.
+## Ryan, 2 December: "Changeover: Instant. Resolve: Swap Carriages."): its roll never lands back on it
+## (9 December), so only another roll brings it round. One that grants beside the swap needs a limiter
+## like any Instant piece, and a turner gives the turn back, Rapid or Instant.
 func test_a_turner_alone_needs_no_printed_limiter() -> void:
 	var db := _fresh()
 	var cases := {

@@ -10,8 +10,9 @@ extends TestCase
 ## with option 1 and max heat 12"), on synthetic passives and pieces: its damage by
 ## its heat, the die's number and the bot reading it; a hit on a hot gauge doubled, its burn, a
 ## tick, a bite and a price in hull as printed; the reboot piece off the die,
-## brought up and stood down, fired and the reboot after, saved and undone; with nothing to fire at,
-## the bot stands it down; the validator holds the keys to their shapes.
+## brought up and stood down, fired and the reboot after, saved and undone; the reboot the piece's
+## own rule (7 December), wherever it is spent; with nothing to fire at, the bot stands it down; the
+## validator holds the keys to their shapes.
 
 const L := Face.Reach.DIRECT
 
@@ -49,9 +50,10 @@ func _fight(units: Array, foes: Array) -> Skirmish:
 	return sk
 
 
-## The ray: a low base and a point for every 2 heat it fires, the gauge emptied.
+## The ray: a low base and a point for every 2 heat it fires, the gauge emptied, then its own rule
+## reboots its machine.
 func _ray() -> Face:
-	var f := Face.from_dict({"kind": "attack", "reach": "direct", "power": 2, "heat": 3, "vents_all": true, "power_per_heat": 1, "per_heat": 2})
+	var f := Face.from_dict({"kind": "attack", "reach": "direct", "power": 2, "heat": 3, "vents_all": true, "power_per_heat": 1, "per_heat": 2, "reboots": true})
 	f.component = "test_ray"
 	return f
 
@@ -245,7 +247,7 @@ func test_a_step_s_form_of_the_reboot_piece_comes_up_with_its_word_and_fires_wid
 	u.grant_passive({"id": "doom", "name": "Doom", "description": "", "effects": [
 		{"trigger": "on_turn_start", "effect": "gain_heat", "value": 1},
 		{"trigger": "static", "effect": "piece_form", "entry": "test_ray", "name": "Test Doom Ray", "face": {"kind": "attack", "reach": "direct", "power": 2,
-			"keywords": ["cleave", "penetrate"], "cleave": 2, "penetrate": 2, "heat": 3, "vents_all": true, "power_per_heat": 1, "per_heat": 2, "volatile": 1, "ignores_armour": true}},
+			"keywords": ["cleave", "penetrate"], "cleave": 2, "penetrate": 2, "heat": 3, "vents_all": true, "power_per_heat": 1, "per_heat": 2, "volatile": 1, "ignores_armour": true, "reboots": true}},
 		{"trigger": "static", "effect": "reboot_piece", "piece": "test_ray", "label": "Doom Ray", "slot": "ray"}]}, "branch")
 	var left := Foe.make("dummy", 900, 0)
 	var mid := Foe.make("dummy", 900, 0)
@@ -277,6 +279,48 @@ func test_a_step_s_form_of_the_reboot_piece_comes_up_with_its_word_and_fires_wid
 	assert_eq([900 - left.hp, 900 - mid.hp, 900 - behind.hp, 900 - right.hp], [shot, shot, shot, 0], "the whole shot on the target, the one beside and the one behind, past the armour; none past them")
 	assert_eq(hull - u.hull, 1, "its hull cost")
 	assert_true(ms.rebooting, "and it reboots")
+
+
+## The reboot is the piece's own rule (Ryan, 7 December: "Move whip scorpion line of "death ray gains
+## resolve: reboot" to the death ray itself"): its readout's last line, and a rule the die stars;
+## spent off the die like any entry, with no REBOOT drop and no passive, its machine reboots; a form
+## of the piece reboots only where its own face prints the rule, so one that prints none fires and
+## leaves its machine standing.
+func test_the_reboot_is_the_piece_s_own_rule_wherever_it_is_spent() -> void:
+	var rule := Templates.say("rule.reboots")
+	var ray := _ray()
+	assert_eq(ray.rule_phrases()[-1], rule, "the readout's last line")
+	assert_true(ray.describe().ends_with(rule), "and the compact line's")
+	var gun := Face.attack(3, L, [], 2)
+	gun.component = "test_gun"
+	assert_false(gun.has_unique_rule(), "a plain gun shows no star")
+	gun.reboots = true
+	assert_true(gun.has_unique_rule(), "with the rule, the die stars it")
+	assert_eq(Face.from_dict(gun.to_dict()).reboots, true, "and it is saved with the entry")
+	var u := _mech("W", Die.single(gun))
+	var foe := Foe.make("dummy", 900, 0)
+	var sk := _fight([u], [foe])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.heat = 5
+	assert_true(sk.assign(0, foe), "spent off the die")
+	assert_eq(foe.hp, 897, "it does its thing")
+	assert_true(ms.rebooting, "then its machine reboots")
+	assert_eq([ms.heat, u.shield], [0, 0], "cold and bare")
+	assert_true(sk.log.any(func(l: String) -> bool: return l.begins_with("W Reboots: its test gun has fired")), "the log says why")
+	var w := _mech("Q", Die.of([Face.attack(3, L, [], 2), _ray()]))
+	w.grant_passive(RAYED)
+	w.grant_passive({"id": "quiet", "name": "Quiet", "description": "", "effects": [
+		{"trigger": "static", "effect": "piece_form", "entry": "test_ray", "name": "Test Quiet Ray", "face": {"kind": "attack", "reach": "direct", "power": 2,
+			"heat": 0, "vents_all": true, "power_per_heat": 1, "per_heat": 2}}]}, "branch")
+	var other := Foe.make("dummy", 900, 0)
+	var sk2 := _fight([w], [other])
+	var ms2: Skirmish.MechState = sk2.mechs[0]
+	ms2.heat = 6
+	assert_true(sk2.reboot_mech(0), "the form up")
+	assert_true(sk2.assign(0, other), "it fires")
+	assert_true(other.hp < 900, "the shot landed")
+	assert_false(ms2.rebooting, "a form that prints no reboot leaves its machine standing")
+	assert_eq(ms2.ray_from, -1, "the piece spent all the same")
 
 
 ## The Incinerator's rule on synthetic pieces: each hit gives its machine a heat as its riders land,

@@ -8,10 +8,10 @@ extends TestCase
 
 const CLOCKS := ["tick", "none", "round", "turn", "turn_all", "half", "after_turn", "turn_start", "break", "round_end"]
 ## The team's marks on a Sprite as they stood when the lists became tags, the stun among them (Ryan,
-## 26 November, of a Sprite's cleanse: "Change the cleanse to remove suppress"), the White Rhino's
-## field and Enforcer with them.
+## 26 November, of a Sprite's cleanse: "Change the cleanse to remove suppress"). The White Rhino's
+## Enforced is no mark: its Drone's ability (Ryan, 14 December: "It could be tagged as ability?").
 const MARKS := ["ablating", "suppressed", "paradox", "vitriol", "webbed", "shocked", "pinned", "seared", "exposure", "mine",
-	"inverted_polarity", "rhino_drone", "sonic_needle", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen",
+	"sonic_needle", "applied_momentum", "frozen_momentum", "heated_momentum", "frozen",
 	"cryoed", "gassed", "sapped", "brittled", "aftershocked"]
 ## What a buff component may grant: the eleven of the list it replaced, and the two primers the
 ## engine ran while the validator refused a buff that granted them (a leftover of 7 November).

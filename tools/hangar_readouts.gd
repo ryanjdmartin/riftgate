@@ -168,14 +168,14 @@ static func _note(used: Dictionary, piece: String, side: String) -> void:
 		used[id] = u
 
 
-## A readout line's plain words: its text, or its parts' words joined as the screen sets them.
+## A readout line's plain words: its text, or its parts' words joined as the screen sets them, a mark by its name.
 static func words(l: Dictionary) -> String:
 	var parts: Array = l.get("parts", [])
 	if parts.is_empty():
 		return str(l.get("text", "")).strip_edges()
 	var said: Array[String] = []
 	for p in parts:
-		var t := str((p as Dictionary).get("text", "")).strip_edges()
+		var t := str((p as Dictionary).get("label", (p as Dictionary).get("text", ""))).strip_edges()
 		if not t.is_empty():
 			said.append(t)
 	return " ".join(said)

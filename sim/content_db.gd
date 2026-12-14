@@ -361,19 +361,27 @@ func machine_tier(chassis_id: String, picks: Array = [], tier: int = 0) -> int:
 
 
 ## The lift an upgrade buys, a tier at a time, as the passive the engine runs (the bible's tiers row:
-## it "lifts the whole machine at once"). Every chassis takes content's one standard lift for now
-## (`tier_lift` in chassis.json; Ryan, 20 November: "the placeholders can be standard lifts for
-## every chassis for now. After we have scaling in place, we can adjust individual lifts to add
-## character"): its stat lines added a step. No locked piece's number rises with it ("My hope is
-## that they scale with either the upgrades, or with the kit"). Empty for a tier no upgrade reaches.
+## it "lifts the whole machine at once"). Every chassis takes content's one standard lift (`tier_lift`
+## in chassis.json; Ryan, 20 November: "the placeholders can be standard lifts for every chassis for
+## now. After we have scaling in place, we can adjust individual lifts to add character"), and a
+## chassis's own `tier_lift` adds its stat lines to it (the White Rhino's armour, Ryan, 14 December:
+## "one of the few that should gain armour as its tier is upgraded"): each stat line added a step. No
+## locked piece's number rises with it ("My hope is that they scale with either the upgrades, or with
+## the kit"). Empty for a tier no upgrade reaches.
 func tier_step(chassis_id: String, to_tier: int) -> Dictionary:
 	var c: Dictionary = chassis.get(chassis_id, {})
 	if c.is_empty() or to_tier <= chassis_tier(chassis_id) or to_tier > 3:
 		return {}
+	var lines := {}
+	for lift in [tier_lift, c.get("tier_lift", {})]:
+		var stats = lift.get("stats", {}) if lift is Dictionary else {}
+		if not (stats is Dictionary):
+			continue
+		for k in stats.keys():
+			lines[str(k)] = int(lines.get(str(k), 0)) + int(stats[k])
 	var effects: Array = []
-	var stats: Dictionary = tier_lift.get("stats", {}) if tier_lift.get("stats", {}) is Dictionary else {}
-	for k in stats.keys():
-		effects.append({"trigger": "static", "effect": "add_stat", "stat": str(k), "value": int(stats[k])})
+	for k in lines.keys():
+		effects.append({"trigger": "static", "effect": "add_stat", "stat": str(k), "value": int(lines[k])})
 	return {"id": "tier:%s:%d" % [chassis_id, to_tier], "name": "Tier %d" % to_tier, "description": "", "effects": effects}
 
 
@@ -670,12 +678,13 @@ func make_foe(foe_id: String) -> Foe:
 
 ## Codex text for a foe: its codex entry, its numbers at its own (each in a bracket where this
 ## foe's differ from its kind's), its implemented moves and its last act (the screen lays each
-## out as the die's codex rows, EntryReadout.codex_move_lines), and its quote. Nothing from
-## `design` is ever read here.
+## out as the die's codex rows, EntryReadout.codex_move_lines), and its quote. No attack among the
+## numbers (Ryan, 9 December: "the sprite attack stat is useless and should be removed from displays
+## everywhere"): each move's blow says what it hits for. Nothing from `design` is ever read here.
 func codex_for_foe(f: Foe) -> Dictionary:
 	var d: Dictionary = foes.get(f.content_id, {})
 	var fac: Dictionary = factions.get(str(d.get("faction", "")), {})
-	var stats := "HP %d // ATK %d // %s RANK" % [f.hp_max, f.attack, "BACK" if f.prefers_back else "FRONT"]
+	var stats := "HP %d // %s RANK" % [f.hp_max, "BACK" if f.prefers_back else "FRONT"]
 	if f.armour > 0:
 		stats += " // ARM %d" % f.armour
 	if f.is_massive():
@@ -690,8 +699,8 @@ func codex_for_foe(f: Foe) -> Dictionary:
 		faction_name = str(d.get("faction", "")).capitalize()
 	if bool(d.get("wanders", false)):
 		faction_name = "Any domain"   # a wanderer walks out of any rift (31 October)
-	var items: Array = [["hp", stat_parts(int(d.get("hp", f.hp_max)), f.hp_max)], ["attack", stat_parts(int(d.get("attack", f.attack)), f.attack)]]
-	if f.armour > 0 or int(d.get("armour", 0)) > 0:
+	var items: Array = [["hp", stat_parts(int(d.get("hp", f.hp_max)), f.hp_max)]]
+	if f.armour > 0:   # only where it stands above nothing (Ryan, 9 December)
 		var arm := stat_parts(int(d.get("armour", 0)), f.armour)
 		if f.armour_step > 0:
 			arm.append({"text": "+%d A TIER" % f.armour_step, "trend": 0, "gain": false})
@@ -780,8 +789,12 @@ func codex_for_unit(u: Unit) -> Dictionary:
 	var items: Array = [["shield max", stat_parts(int(u.base["shield"]), now["shield"])]]
 	if int(now["shield_regen"]) != 0:
 		items.append(["shield regen", stat_parts(0, now["shield_regen"], "+")])
-	items.append_array([["hull max", stat_parts(int(u.base["hull"]), now["hull"])], ["armour", stat_parts(int(u.base["armour"]), now["armour"])],
-		["heat max", stat_parts(int(u.base["heat"]), now["heat"])]])
+	items.append(["hull max", stat_parts(int(u.base["hull"]), now["hull"])])
+	if int(now["armour"]) > 0:
+		# Armour only where it stands above nothing (Ryan, 9 December: "Armour on any unit popup or codex
+		# only needs to show if it's greater than zero").
+		items.append(["armour", stat_parts(int(u.base["armour"]), now["armour"])])
+	items.append(["heat max", stat_parts(int(u.base["heat"]), now["heat"])])
 	if int(now["cooling"]) != 0:
 		items.append(["cooling", stat_parts(0, now["cooling"])])
 	items.append(["move", stat_parts(int(u.base["move"]), now["move"])])
@@ -2009,12 +2022,6 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: Volatile Gas needs its number: the stacks of it each Sprite hit gains" % where)
 	if fd.has("volatile_gas") and not Array(fd.get("keywords", [])).has("volatile_gas"):
 		errs.append("%s: volatile_gas is the Volatile Gas keyword's number: the entry needs the keyword" % where)
-	# Invert (the White Rhino's Polarity Inversion Field, 27 November): the stacks of Inverted
-	# Polarity its target gains, on an attack.
-	if Array(fd.get("keywords", [])).has("invert") and int(fd.get("invert", 0)) <= 0:
-		errs.append("%s: Invert needs its number: the stacks of Inverted Polarity its target gains" % where)
-	if fd.has("invert") and not Array(fd.get("keywords", [])).has("invert"):
-		errs.append("%s: invert is the Invert keyword's number: the entry needs the keyword" % where)
 	# Aftershock (the Giant Sloth's lights, Ryan, 30 November: "its a normal rider"): the stacks of it
 	# each Sprite hit gains a hit, numbered like Sap.
 	if Array(fd.get("keywords", [])).has("aftershock") and int(fd.get("aftershock", 0)) <= 0:
@@ -2117,9 +2124,12 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 			errs.append("%s: %s is true or false, on an attack" % [where, flag])
 	# The two rules that were keywords until 15 November, each its one piece's own (the Combat
 	# Translocator's swap, the Web Bomb's web): true or false, on an attack.
-	for rule in ["swaps", "webs", "drone_suppress"]:   # drone_suppress: the Polarity Inversion Field's (27 November), the Sprite its machine's Enforcer is on Suppressed as it resolves
+	for rule in ["swaps", "webs", "suppress_enforced"]:   # suppress_enforced: the White Rhino's Magnetic Inversion Field's (14 December), its target Suppressed as it resolves where it carries Enforced
 		if fd.has(rule) and (not (fd[rule] is bool) or kind != "attack"):
 			errs.append("%s: %s is true or false, on an attack" % [where, rule])
+	# A reboot as the use ends (the Heliographic Death Ray's own since 7 December), on any kind.
+	if fd.has("reboots") and not (fd["reboots"] is bool):
+		errs.append("%s: reboots is true or false" % where)
 	if fd.has("empties_hopper") and (not (fd["empties_hopper"] is bool) or kind != "attack" or int(fd.get("power", 0)) <= 0):
 		errs.append("%s: empties_hopper is true or false, on a weapon (a strike for every Ore it empties)" % where)
 	# The brace (12 October): spending the entry Armours its owner until its side's next turn begins.
@@ -2169,9 +2179,10 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# Spinner to the chamber before it, a reroll, the Spinner again, and fire). The exit: a
 	# stepping-die piece that ever chains onto itself for free gets a limiter of its own. A piece that
 	# only swaps its folded die's Carriages (the Clydesdale's Changeover, Ryan, 2 December: "Instant.
-	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, so a chain onto itself
-	# swaps back and rolls again, and the chain ends on one use of the Carriage it lands on. The exit:
-	# a swap that pays every time it chains (Workhorse I's buff a swap) reading as a free chain in play.
+	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, and its roll never
+	# lands back on it (9 December: "Clydesdale switchover shouldn't be able to roll switchover"), so
+	# only another roll brings it round to be used again, as the Spinner's. The exit: a turner that
+	# grants beside its swap, which takes a limiter like any Instant piece (the check below).
 	var turner := bool(fd.get("turns_die", false)) and int(fd.get("power", 0)) <= 0 and not fd.has("status")
 	if instant and not planned and not stepped and not turner and int(fd.get("cooldown", 0)) <= 0 \
 			and int(fd.get("heat", 0)) <= 0 and int(fd.get("volatile", 0)) <= 0 and int(fd.get("shield_cost", 0)) <= 0:
@@ -3069,6 +3080,17 @@ func _validate_chassis(errs: Array[String]) -> void:
 			errs.append("%s: module_slots must be 0 to %d" % [where, MAX_MODULE_SLOTS])
 		if c.has("designation") and str(c["designation"]).strip_edges().is_empty():
 			errs.append("%s: designation is empty" % where)
+		# A chassis's own lift a tier, on top of the standard one (tier_step; the White Rhino's armour,
+		# 14 December): stat lines the engine knows, whole numbers.
+		if c.has("tier_lift"):
+			var own = c["tier_lift"]
+			var own_stats = own.get("stats", null) if own is Dictionary else null
+			if not (own_stats is Dictionary) or (own as Dictionary).keys().any(func(k) -> bool: return not ["stats", "design"].has(str(k))):
+				errs.append("%s: tier_lift is {stats: a stat -> number map}, what the chassis gains a tier on top of the standard lift" % where)
+			else:
+				for k in own_stats.keys():
+					if not Effects.STATS.has(str(k)) or not (own_stats[k] is float or own_stats[k] is int) or float(own_stats[k]) != floorf(float(own_stats[k])):
+						errs.append("%s: tier_lift stats %s must be one of %s, a whole number" % [where, str(k), ", ".join(Effects.STATS)])
 		_validate_name_clash(where, str(id), c, errs)
 		if c.has("recharge_combat"):
 			errs.append("%s: recharge_combat is gone; in a fight shield comes only from components (a passive may say otherwise)" % where)

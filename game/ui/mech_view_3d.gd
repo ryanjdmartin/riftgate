@@ -263,11 +263,12 @@ static func parse_tag(node_name: String) -> Array:
 	return MechRig.parse_tag(node_name)
 
 
-## Which look the screens use: "clean" by default, RIFTGATE_MECH3D=pixel for the pixel look,
-## RIFTGATE_MECH3D=off for the 2D sprites.
+## Which look the screens use: "clean" by default, RIFTGATE_MECH3D=off for the 2D sprites. A
+## headless run (the tests) draws the placeholders unless RIFTGATE_MECH3D=clean asks for the models,
+## so a test can measure a machine as the floor draws it (test_skirmish_field's band over the row).
 static func look_setting() -> String:
 	var env := OS.get_environment("RIFTGATE_MECH3D")
-	if env == "off" or DisplayServer.get_name() == "headless":   # tests: no renderer, placeholders
+	if env == "off" or (env != "clean" and DisplayServer.get_name() == "headless"):
 		return ""
 	return "clean"
 
@@ -1574,24 +1575,6 @@ func aim_at(cid: String, deg: float, hold: float) -> bool:
 	rig.aim(joint, deg, hold)
 	set_process(true)
 	return true
-
-
-## Hold the joint that aims a component on a bearing, `deg` to the machine's left as aim_at takes it,
-## for as long as it is asked (MechRig.hold_aim: the body turning under it), or let it go. True where
-## the component has a joint to hold.
-func hold_aim(cid: String, deg: float) -> bool:
-	var joint := aim_joint_for(cid)
-	if joint.is_empty() or joint == MechRig.BODY or not is_inside_tree():
-		return false
-	rig.hold_aim(joint, deg)
-	set_process(true)
-	return true
-
-
-func release_aim(cid: String) -> void:
-	var joint := aim_joint_for(cid)
-	if not joint.is_empty() and joint != MechRig.BODY:
-		rig.release_aim(joint)
 
 
 ## The joint that turns to aim a component (aim_at), or "" when it fires where it points.

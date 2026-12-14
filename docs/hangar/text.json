@@ -24,30 +24,6 @@
    "text": "Askari Enforcement Drone",
    "mech": "",
    "on": "30 November"
-  },
-  "templates.entries/rule.drone_suppress/text": {
-   "by": "ok",
-   "text": "Resolve: Apply Suppressed to the Sprite with {self}'s Enforcer",
-   "mech": "[\"self\"]",
-   "on": "30 November"
-  },
-  "vocabulary.entries/invert/codex": {
-   "by": "ok",
-   "text": "Resolve: Apply {N} Inverted Polarity to the target.",
-   "mech": "",
-   "on": "30 November"
-  },
-  "vocabulary.entries/inverted_polarity/codex": {
-   "by": "ok",
-   "text": "Targets only the Frame that applied it.\nAffects only that Frame and itself.\nCannot be targeted, damaged, or affected in any way by units other than that Frame.\nDeals half damage, rounded down.\nTurn End: Reduce stacks by 1.\nRemoved if that Frame is wrecked or Swallowed, or if only one of the two is Phased.",
-   "mech": "",
-   "on": "30 November"
-  },
-  "vocabulary.entries/rhino_drone/codex": {
-   "by": "ok",
-   "text": "A Frame's Enforcer is on it.",
-   "mech": "",
-   "on": "30 November"
   }
  }
 }

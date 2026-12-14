@@ -16,7 +16,7 @@ const MENDER := {"id": "mender", "name": "Mender", "description": "", "effects":
 ## A hull hit that stands a shield up, a gain by another road than the regen.
 const LINER := {"id": "liner", "name": "Liner", "description": "", "effects": [
 	{"trigger": "on_hull_damage", "effect": "add_shield", "value": 10}]}
-## A reboot that fires a piece first, the piece's id "ray".
+## A REBOOT that brings a piece up in its place, the piece's id "ray".
 const RAYED := {"id": "rayed", "name": "Rayed", "description": "", "effects": [
 	{"trigger": "static", "effect": "reboot_piece", "piece": "ray", "label": "Ray"}]}
 
@@ -167,34 +167,121 @@ func test_the_overheat_s_dial_prices_a_stack() -> void:
 	assert_eq(m.hull, 180, "two hull a stack")
 
 
-func test_the_first_overheat_breaks_the_shield_once_between_reboots() -> void:
+## The overheat (Ryan, 9 December: "We need to make it clear that overheating is going to kill the
+## shield. Pulse the shield break icon, and change overheat to blow the shield immediately on
+## gain"): the first time since its last reboot that a machine's heat passes its maximum, its
+## shield breaks at once, on the spend that took it there, so cooling back under before the turn
+## ends saves the burn and never the shield; once between reboots.
+func test_the_first_overheat_breaks_the_shield_at_once_and_once_between_reboots() -> void:
 	var m := _mech(1, "A", _gun(40), 40, 900, 30)
 	m.grant_passive(RADIATOR)
 	var sk := _fight([m], [Foe.make("dummy", 9000, 0)])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	sk.start_round()
 	sk.assign(0, sk.front[0])
-	sk.end_round()
-	assert_true(ms.overheated, "it has overheated")
-	assert_eq(m.shield, 0, "and the overheat broke its shield")
+	assert_true(ms.overheated, "the spend took it past its maximum: it has overheated")
+	assert_eq(m.shield, 0, "and its shield broke at once, the turn not yet ended")
 	assert_true(ms.shield_broken, "which is broken")
-	assert_true(bool(sk.overheats[0]["first"]), "the first since its last reboot")
-	sk.start_round()
-	assert_eq(ms.heat, 25, "a granted cooling brings it back under its maximum")
-	assert_eq(ms.overheat_stacks(), 0, "the stacks gone first")
-	sk.assign(0, sk.front[0])
+	assert_eq(sk.overheat_log, [{"mech": 0, "broke": true}], "the fight's log has it: a standing shield, broken")
+	ms.heat = 25   # cooled back under before the turn ends, as an ally's pull might
 	sk.end_round()
-	assert_eq(ms.overheat_stacks(), 35, "past it again")
-	assert_false(bool(sk.overheats[0]["first"]), "it burns, and overheats no second time")
+	assert_eq(m.hull, 900, "under its maximum as the turn ends, it burns nothing")
+	assert_true(sk.overheats.is_empty(), "and no burn is on record")
+	sk.start_round()
+	assert_eq(m.shield, 0, "but the cooling saved no shield: it is broken until the reboot")
+	assert_eq(ms.heat, 10, "a granted cooling brings the gauge down")
+	sk.assign(0, sk.front[0])
+	assert_eq(ms.overheat_stacks(), 20, "past it again")
+	assert_eq(sk.overheat_log.size(), 1, "and it overheats no second time")
+	sk.end_round()
+	assert_eq(m.hull, 880, "it burns what stands past")
 	assert_eq("\n".join(sk.log).count("overheats: its Shield gains Broken"), 1, "one break between reboots")
 	sk.start_round()
 	assert_true(sk.reboot_mech(0), "it reboots")
 	sk.end_round()
 	sk.start_round()
+	assert_eq(m.shield, 40, "whole again")
 	sk.assign(0, sk.front[0])
+	assert_eq(sk.overheat_log.size(), 2, "and after the reboot an overheat is a first again")
+	assert_true(bool(sk.overheat_log[1]["broke"]) and m.shield == 0, "breaking the shield it got back, at the spend")
+	assert_eq("\n".join(sk.log).count("overheats: its Shield gains Broken"), 2, "the log tells both")
+
+
+## Whatever heats a machine past its maximum breaks its shield as the heat lands: a hit's heat in
+## the enemy's turn (a When Hit's, the Nemesis's Crucible Capacitor) breaks it before the foe's next
+## hit, which meets none, and the blow that heated it carries the break, so the replay shatters the
+## shield on that blow's beat. Synthetic passive and foe.
+func test_a_hit_s_heat_breaks_the_shield_in_the_enemy_s_turn_and_the_next_hit_meets_none() -> void:
+	var m := _mech(1, "A", _gun(0), 40, 200, 30)
+	m.grant_passive({"id": "heat_a_hit", "name": "Heat a Hit", "description": "", "effects": [
+		{"trigger": "on_struck", "effect": "gain_heat", "value": 10}]})
+	var brute := Foe.make("brute", 900, 10)
+	brute.actions = [{"id": "maul", "name": "Maul", "kind": "attack", "factor": 1.0, "strikes": 2, "weight": 1, "keywords": [], "text": ""}]
+	brute.action = brute.actions[0]
+	var sk := _fight([m], [brute])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	sk.start_round()
+	ms.heat = 25
+	var hit := brute.damage()
 	sk.end_round()
-	assert_true(bool(sk.overheats[0]["first"]), "and after the reboot an overheat is a first again")
-	assert_eq("\n".join(sk.log).count("overheats: its Shield gains Broken"), 2, "breaking the shield it got back")
+	assert_true(ms.overheated and ms.shield_broken, "the first hit's heat took it past its maximum: its shield broke")
+	assert_eq(m.hull, 200 - hit, "so the second hit met no shield, and the hull took it whole")
+	assert_true(bool(sk.turn_events[0]["broke_shield"]) and int(sk.turn_events[0]["shield"]) == 0, "the first blow carries the break: %s" % str(sk.turn_events[0]))
+	assert_eq(sk.overheat_log, [{"mech": 0, "broke": true}], "one overheat, a standing shield broken")
+
+
+## The round preview says which shields an overheat the round brings will break: the die in hand's
+## heat, over its target, and nothing for a shield already broken.
+func test_the_round_preview_says_which_shields_an_overheat_will_break() -> void:
+	var m := _mech(1, "A", _gun(40), 40, 200, 30)
+	var n := _mech(2, "B", _gun(0), 40, 200, 30)
+	var sk := _fight([m, n], [Foe.make("dummy", 9000, 0)])
+	sk.start_round()
+	assert_false(bool(sk.preview_round()["mechs"][0]["overheat_break"]), "the round as it stands breaks nothing")
+	var held: Array = sk.preview_round(0, sk.front[0])["mechs"]
+	assert_true(bool(held[0]["overheat_break"]), "the die in hand over its Sprite takes it past its maximum: its shield would break")
+	assert_false(bool(held[1]["overheat_break"]), "and no other's")
+	assert_eq(m.shield, 40, "the fight itself untouched")
+	sk.assign(0, sk.front[0])
+	assert_false(bool(sk.preview_round()["mechs"][0]["overheat_break"]), "broken already, no break is coming")
+
+
+## The overheat's warning (Ryan, 9 December: "We need to make it clear that overheating is going to
+## kill the shield. Pulse the shield break icon"): a die in hand whose heat would take its machine
+## past its maximum shows Broken coming on that machine, pulsing as every coming chip does; put
+## down, it goes; spent, Broken stands plain.
+func test_an_overheat_on_its_way_shows_broken_coming() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech(_a_chassis(db))
+	m.die = Die.single(Face.attack(1, L, [], 2))
+	sk.add_mech(m)
+	var dummy := Foe.make("dummy", 900, 0)
+	sk.add_foes([dummy])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_true(m.shield > 0, "a machine whose shield stands")
+	ms.heat = ms.heat_max - 1
+	var broken_rows := func() -> Array:
+		return s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "shieldbreak")
+	s._refresh()
+	assert_true((broken_rows.call() as Array).is_empty(), "the round as it stands breaks nothing")
+	s._drag_from = 0
+	s._drag_over = dummy
+	s._refresh()
+	var rows: Array = broken_rows.call()
+	assert_eq(rows.size(), 1, "the die in hand over its Sprite would overheat it: %s" % str(rows))
+	assert_eq(str(rows[0][4]), "preview", "Broken coming, pulsing")
+	assert_eq(str(rows[0][2]), Templates.say("chip.incoming", {"status": Templates.say("chip.broken")}), "its readout says it is coming")
+	s._drag_from = -1
+	s._drag_over = null
+	s._refresh()
+	assert_true((broken_rows.call() as Array).is_empty(), "put down, it goes")
+	assert_true(s._use_die(0, dummy), "spent")
+	rows = broken_rows.call()
+	assert_true(rows.size() == 1 and str(rows[0][4]) == "status", "and Broken stands, plain: %s" % str(rows))
+	s.free()
 
 
 ## A reboot vents what stands past the maximum as its shield drops (Ryan, 17 November, of the
@@ -323,7 +410,7 @@ func test_a_swallowed_machine_does_not_burn_and_a_phased_one_burns_and_may_reboo
 	s2.end_round()
 	assert_eq([n.hull, n.shield], [200 - 10 * Skirmish.overheat_scale, 0], "a Phased machine overheats: the hull burns and the shield breaks")
 	assert_true(s2.mechs[0].overheated and s2.mechs[0].shield_broken, "its one overheat between reboots, taken")
-	assert_true(bool(s2.overheats[0]["first"]), "and the record says it was the first")
+	assert_eq(s2.overheat_log, [{"mech": 0, "broke": true}], "and the fight's log has it")
 
 
 func test_a_blow_that_takes_a_shield_to_nothing_breaks_it_and_a_lesser_one_does_not() -> void:
@@ -396,12 +483,13 @@ func test_a_barrier_lands_on_a_broken_shield_and_covers_a_reboot() -> void:
 
 ## A machine whose reboot fires a piece first (the Whip Scorpion's Death Ray, Ryan, 23 November:
 ## "The death ray does it's thing when used, then the Scorpion reboots"): dropped on REBOOT its die
-## brings the piece up and nothing vents yet; spent, the piece fires and the reboot follows, its
-## shield down and its heat gone, bare through the enemy's turn and whole as the next opens; a turn
-## it ends with its die unspent keeps its heat, as any machine's.
+## brings the piece up and nothing vents yet; spent, the piece fires and its own rule reboots the
+## machine, its shield down and its heat gone, bare through the enemy's turn and whole as the next
+## opens; a turn it ends with its die unspent keeps its heat, as any machine's.
 func test_a_reboot_piece_fires_and_then_the_machine_reboots() -> void:
 	var ray := Face.attack(7, L, [], 3)
 	ray.component = "ray"
+	ray.reboots = true
 	var gun := Face.attack(1, L, [], 10)
 	var m := _mech(1, "A", Die.of([gun, ray]), 40, 200)
 	m.grant_passive(RAYED)
@@ -534,7 +622,7 @@ func _a_chassis(db: ContentDB) -> String:
 ## The screen under the trial (a debug build's): a REBOOT control on the dice's row, a drop's
 ## target and no button, live while any machine may reboot; a die dropped there gives its
 ## machine's turn (the gesture is the live test's, below); the three states as chips, the two
-## debuffs said so; the hold's cooling reading what the rule leaves of it; UNDO taking it back.
+## debuffs in a debuff's colour; the hold's cooling reading what the rule leaves of it; UNDO taking it back.
 func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_states() -> void:
 	var db := ContentDB.load_default()
 	var sk := Skirmish.new(1)
@@ -550,7 +638,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	assert_false(s._reboot_btn.disabled, "live while a machine has spent nothing")
 	assert_eq(s._reboot_btn.mouse_filter, Control.MOUSE_FILTER_IGNORE, "and no button: a touch passes through it")
 	assert_true(s._reboot_btn.socket and not s._reboot_btn.pressed.has_connections(), "a drop's target, nothing wired to a press")
-	assert_true(absf(s._reroll_btn.get_rect().get_center().x - s.W * 0.5) <= SkirmishScreen.EYE, "REROLL about the middle, between the powers (Ryan, 4 December)")
+	assert_true(absf(s._reroll_btn.get_rect().get_center().x - s.W * 0.5) <= SkirmishScreen.POWERS_H, "REROLL about the middle, between the powers (Ryan, 4 December)")
 	assert_true(s._end_btn.position.x + s._end_btn.size.x < s._reboot_btn.position.x and s._reboot_btn.position.x + s._reboot_btn.size.x < s._undo_btn.position.x, "the control between END TURN and UNDO")
 	assert_eq(s._reboot_btn.position.y, s._end_btn.position.y, "on the bottom row")
 	ms.heat = ms.heat_max + 3
@@ -558,7 +646,7 @@ func test_the_screen_s_reboot_control_is_a_drop_s_target_and_shows_the_three_sta
 	var chips: Array[String] = []
 	for r in s._mech_rows(0):
 		chips.append(str(r[2]))
-	assert_true(chips.has("Debuff, Overheated 3"), "heat past the maximum is a debuff, a stack a point, its count a plain number (rule 17): %s" % str(chips))
+	assert_true(chips.has("Overheated 3"), "heat past the maximum is a debuff, a stack a point, its count a plain number (rule 17): %s" % str(chips))
 	var heat := s._mech_rows(0).filter(func(r: Array) -> bool: return str(r[0]) == "heat")
 	assert_eq(heat.size(), 1, "one chip says it, the burn it will take its count (test_overheated_is_one_chip_with_the_burn_it_forecasts): %s" % str(heat))
 	assert_true(s._do_reboot(0), "its die dropped on REBOOT, the machine reboots")
@@ -614,7 +702,7 @@ func test_overheated_is_one_chip_with_the_burn_it_forecasts() -> void:
 	var heat: Array = heat_rows.call()
 	assert_eq(heat.size(), 1, "one chip says the overheat: %s" % str(heat))
 	assert_eq(str(heat[0][4]), "status", "worn plain, the round leaving it as it stands")
-	assert_eq(str(heat[0][2]), Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 1)}), "a debuff, its name")
+	assert_eq(str(heat[0][2]), SkirmishScreen.stack_named(named, "overheated", 1), "a debuff, its name")
 	assert_true(heat[0].size() > 5 and str(heat[0][5]) == "debuff" and UnitView.chip_role(["heat", "", Palette.HEAT, "status", [], "debuff"]) == "heat", "heat's chip by what it is for, in every look")
 	s._drag_from = 0
 	s._drag_over = dummy
@@ -623,7 +711,7 @@ func test_overheated_is_one_chip_with_the_burn_it_forecasts() -> void:
 	assert_eq(heat.size(), 1, "still one chip with a die in hand that heats it past: %s" % str(heat))
 	assert_eq(str(heat[0][4]), "preview", "the raised count coming, pulsing")
 	assert_eq(str(heat[0][1]), "3", "at the count the turn ends on, the hull it burns")
-	var landed := Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 3)})
+	var landed := SkirmishScreen.stack_named(named, "overheated", 3)
 	assert_eq(str(heat[0][2]), Templates.say("chip.incoming_more", {"status": landed, "n": 2}), "its readout the landed count with what is coming")
 	ms.heat = ms.heat_max - 1
 	m.die = Die.single(Face.attack(1, L, [], 3))
@@ -634,7 +722,7 @@ func test_overheated_is_one_chip_with_the_burn_it_forecasts() -> void:
 	assert_eq(heat.size(), 1, "a machine not yet past its maximum: %s" % str(heat))
 	assert_eq(str(heat[0][4]), "preview", "shows the whole of it coming")
 	assert_eq(str(heat[0][1]), "2", "the count the turn ends on")
-	assert_eq(str(heat[0][2]), Templates.say("chip.incoming", {"status": Templates.say("chip.debuff", {"name": SkirmishScreen.stack_named(named, "overheated", 2)})}), "as a status it lacks comes")
+	assert_eq(str(heat[0][2]), Templates.say("chip.incoming", {"status": SkirmishScreen.stack_named(named, "overheated", 2)}), "as a status it lacks comes")
 	s._drag_from = -1
 	s._drag_over = null
 	s._refresh()
@@ -944,7 +1032,7 @@ func test_a_cooldown_is_no_chip_and_a_jam_is_a_debuff() -> void:
 	var rows := s._mech_rows(0)
 	assert_false(rows.any(func(r: Array) -> bool: return str(r[2]).contains("Cooldown")), "no chip for the cooldown")
 	var jam := rows.filter(func(r: Array) -> bool: return str(r[2]).contains("Jammed"))
-	assert_true(jam.size() == 1 and str(jam[0][2]).begins_with("Debuff"), "the jam a debuff")
+	assert_true(jam.size() == 1 and str(jam[0][5]) == "debuff", "the jam a debuff")
 	assert_false(rows.any(func(r: Array) -> bool: return str(r[2]) == "Die locked"), "and no chip for a lock")
 	s.free()
 

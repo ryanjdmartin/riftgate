@@ -14597,6 +14597,125 @@ the readout's frame and one frame drawn, the best of three, gl_compatibility at 
 The battle builds each machine's portrait as it opens, so the first read lands there, not on a tap.
 Not yet read on the Pixel.
 
+## 7 December: the Death Ray's reboot its own rule, by the trace
+
+Ryan, 7 December: "Move whip scorpion line of "death ray gains resolve: reboot" to the death ray
+itself". The reboot after the Ray's fire moves from the Thermal Ejection Manifold to the Ray's own
+entry (`reboots`, read off the entry as spent; `e6430b4`). Before is `79669d5`.
+
+**The behaviour trace** (3276 seeded fights, each tree traced whole): 3223 fights' logs the same
+byte for byte and 53 differing, every one a kit team with the Heliographic Death Ray fitted to
+another machine's hardpoint (the Prairie Dog's or the Clydesdale's, 120 fights in all), where its
+fire now reboots that machine; 18 fights' event counts differ, all among those 53 (203,118 events
+before, 203,407 after). The other 204 records that part, at the first event, are fights with a
+Whip Scorpion, their logs and event counts the same. One of them read whole on both trees
+(`--fight`, 23 events over 226 lines): the 226 lines agree once the Ray's `reboots` and the
+passive's `description` are stripped.
+
+Read: nothing the game deals plays differently, since an Integrated piece is no hardpoint's
+(`ContentDB.is_fixed`). Where a built-in Ray is fitted to another machine (the trace's kits, which
+cycle through every component, and the harness's Team page, which lists it as built-in), its fire
+now reboots that machine, as the rule on the piece says.
+
+## 9 December: the White Rhino in two squads beside the tier's other tanks, a direction
+
+`tools/balance.gd -- --seeds 30 --policies greedy --team <tank>,cassowary,prairie_dog --team
+<tank>,macaque,cottonmouth --rows team:<tank>+cassowary+prairie_dog,team:<tank>+macaque+cottonmouth`
+at `8198f4b7`, for the White Rhino, the Storm Petrel and the Wild Boar: each tank in the same two
+squads against the 101 packs, its kit as tier one with no branch. The White Rhino's ran in four
+parts and merged (`--part`, `--merge`): its fights run about a fifth slower than the others', past
+two hours on one core.
+
+Row means, a direction at 30 seeds a cell (about 2 points of band on a row's mean), the Cassowary's
+squad first. Win rate: the White Rhino's squads 82.2 and 82.9, the Storm Petrel's 79.1 and 80.7, the
+Wild Boar's 78.9 and 79.2. Hull lost a fight: 22.7 and 23.5 against 25.5 to 27.3. Over the 21
+bosses: 76.7 and 70.5 against 66.4 and 62.4 (the Storm Petrel) and 60.2 and 59.4 (the Wild Boar).
+Over the 34 lone packs (x1): all three at 94 to 95. Packs under half: 18 and 17 against 21 to 23.
+The White Rhino's squads run 20 points or more over both others' on the Fiend of Fire, the Matador
+and Mandrake x4, and in one squad or both on the Vampire Lord, the Marsh Serpent and the Obsidian
+Tyrant. They trail by 20 or more on the Grave Giant x1 (0 of 30 in both squads; the others' 7 to
+37) and in one squad each on Dread Knight x2 (60 against the Storm Petrel's 90) and the Marsh
+formation with Revenants (13 against the Wild Boar's 33). The Polarity Inversion Field is 12 and
+13 per cent of each squad's spends, about a third of the White Rhino's own.
+
+The Grave Giant's thirty are stalls, not wipes (its trace, seed 1, the Cassowary's squad: 60
+rounds, the squad ending at 32/36, 15/24 and 20/20 hull). The field holds the lone Sprite two
+rounds and no other Frame may target it, so both allies give those rounds to a reboot; the bot
+lays it twelve times in the sixty, and the Giant knits and rises faster than the White Rhino alone
+wears it down. `Policy.invert_score` prices what the field keeps off the team and never the damage
+it keeps the team from dealing, so against a lone Sprite the bot spends it where a player would
+weigh the allies' two lost turns: a blind spot in the bot, not the kit's number. Both Giants stall
+for every tank's squads (the Charnel Giant x1 at 0 to 7 for all three), which is the foes' line's
+question, not the tank's.
+
+## 11 December: the White Rhino's rework in the duel model, his two ideas and his flip, a direction
+
+`python3 tools/lure_duel_model.py --rework --trials 4000` (seed 11) at the branch's `0abc0862`
+plus the model's rework rows: every row the built field's numbers (two rounds, sealed, half,
+Armour 1, the hook firing the Drone's Suppress, hooked whenever the lock shows) unless it says
+otherwise, against tier one's model packs. The model has no riders, so his idea 1 (damage in,
+nothing else) and his idea 2 (everything in) part here only on two at once. Each cell: the
+squad's whole hull lost a fight, the tank wrecked, and the allies' turns a fight with nothing to
+aim at.
+
+| | The Nob alone | The Fell Rider alone | The Old Man, two Needlers |
+|---|---|---|---|
+| As built: the squad barred | 29.3, 4%, 5.4 | 23.7, 1%, 2.8 | 38.0, 2%, 3.8 |
+| His idea 1: the squad's damage gets in | 26.2, 2%, 0.3 | 23.1, 1%, 0.2 | 39.9, 2%, 0.3 |
+| Idea 1, the reboot breaking it | 28.4, 4%, 0.3 | 27.0, 3%, 0.2 | 43.5, 4%, 0.2 |
+| His idea 2: open, no cooldown, two at once | 26.2, 2%, 0.3 | 22.9, 1%, 0.2 | 40.3, 2%, 0.2 |
+| Idea 2 without the half | 44.6, 30%, 0.2 | 31.0, 10%, 0.2 | 48.8, 15%, 0.3 |
+| Idea 2 as Invert 3 on Cooldown 1 | 22.5, 1%, 0.4 | 17.9, 0%, 0.2 | 30.4, 1%, 0.3 |
+| Idea 2, the Drone's stun on the reboot | 19.4, 0%, 0.3 | 22.6, 0%, 0.3 | 41.1, 2%, 0.3 |
+| The same, the reboot breaking the field | 19.4, 0%, 0.3 | 25.6, 1%, 0.3 | 41.7, 3%, 0.3 |
+| The flip: the Drone's lure, held until the reboot | 38.4, 21%, 0.2 | 39.5, 9%, 0.3 | 62.8, 33%, 0.2 |
+| The flip: every weapon's target held its round | 17.5, 0%, 0.0 | 16.0, 0%, 0.3 | 18.6, 0%, 0.0 |
+| The same tank, no field and no Drone | 48.5, 9%, 0.0 | 44.7, 6%, 0.3 | 70.5, 44%, 0.0 |
+
+Read against each other: opening the field to the squad takes the dead turns from five a fight to
+none against a lone elite and keeps what the field keeps off the squad; two at once changes
+nothing in tier one's packs, which hold one big hitter; the half is what makes the field remove
+damage rather than move it; a reboot that breaks the field costs the tank about 2 hull a fight,
+and nearly nothing once the Drone's Suppress rides the reboot; the flip reads as the free lure of
+26 November when every weapon holds (the strongest row, no choice of whom to hold left) and as
+the tank's ruin when the Drone's hold lasts to the reboot with no stun.
+
+## 14 December: the White Rhino's new direction in the duel model, its numbers, a direction
+
+`python3 tools/lure_duel_model.py --enforcer --trials 4000` (seed 11): Ryan's kit of 14 December
+(`fight_enforcer`: the Drone to the highest damage intent as the round opens, Enforced 1 a hit,
+the passive's Lure on an Enforced Sprite hit, the field Lure, Sapped 2 and a Suppress on an
+Enforced target, Cooldown 1, Heat 3, Armour 1), one number moved a row, beside the built field
+and the last round's lean. The tank fields the Enforced Sprite when its stun lands and otherwise
+lures it with a gun; the last rows field it whenever the field is up. Each cell: the tank's hull
+lost, the others', and the tank wrecked.
+
+| | The Nob alone | The Fell Rider alone | The Old Man, two Needlers | The Treant's grove |
+|---|---|---|---|---|
+| As built (the barred field) | 17.6, 11.7, 4% | 11.6, 12.1, 1% | 16.9, 21.2, 2% | 3.6, 6.0, 0% |
+| His kit as written | 23.9, 8.9, 11% | 13.8, 9.8, 2% | 18.0, 23.3, 1% | 2.9, 3.2, 0% |
+| Enforced 2 | 19.2, 7.3, 4% | 11.4, 7.6, 1% | 12.3, 18.0, 0% | 2.2, 2.9, 0% |
+| Sapped 1 or 3, Heat 1 (each) | as written | as written | as written | as written |
+| Cooldown 2 | 23.7, 9.0, 11% | 14.0, 9.5, 2% | 17.8, 23.0, 1% | 2.9, 3.2, 0% |
+| No Suppress on the field | 27.7, 10.8, 22% | 19.3, 12.8, 7% | 23.4, 28.6, 10% | 4.1, 2.7, 0% |
+| No lure from the passive | 11.0, 23.3, 1% | 7.6, 17.3, 0% | 14.1, 32.0, 1% | 1.6, 4.6, 0% |
+| Armour 2 | 20.5, 8.5, 4% | 11.6, 9.8, 1% | 13.2, 23.2, 0% | 1.8, 3.2, 0% |
+| Armour 3 | 16.8, 8.3, 1% | 9.6, 9.7, 0% | 10.4, 23.2, 0% | 1.0, 3.2, 0% |
+| The same tank, no kit | 16.5, 32.0, 9% | 15.5, 29.2, 6% | 27.4, 42.5, 43% | 2.5, 7.2, 0% |
+| The field whenever it is up | 23.3, 9.2, 10% | 15.2, 11.8, 2% | 17.6, 22.3, 1% | 2.8, 3.4, 0% |
+| The same, Sapped 1 | 24.1, 9.3, 13% | 15.5, 12.2, 3% | 18.0, 23.1, 1% | 2.8, 3.4, 0% |
+| The same, Sapped 3 | 22.3, 9.0, 7% | 15.0, 11.2, 2% | 17.6, 21.6, 1% | 2.8, 3.4, 0% |
+| The same, Enforced 2 | 18.2, 7.4, 2% | 12.5, 9.0, 1% | 12.9, 16.6, 0% | 2.1, 2.9, 0% |
+
+Read against each other: as written the kit keeps more off the others than the built field did
+and the Rhino pays for it, the lure moving the biggest hit onto it nearly every round with only
+Enforced's 1 and its Armour 1 taking any off; Enforced is the strongest dial (2 a hit brings the
+wrecks to the built field's), Armour next, Sapped a small one, and Heat and the Cooldown do not
+bind, the shield bringing the reboot first and Numbed being the field's real clock. A stun that
+lands spends the field's Sap with it (the engine clears Sapped as a stunned Sprite's lost turn
+ends), so the Sap counts only where Numbed takes the stun. The model has no ranks, so it cannot
+see a direct gun that cannot reach a back-rank Sprite.
+
 ## 14 December: a gun's shape and a big gun's cooldown, in two models apart from content
 
 `python3 tools/shapes_model.py` (three machines, one gun each a round, a formation of two ranks

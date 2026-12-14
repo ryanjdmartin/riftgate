@@ -36,12 +36,11 @@ const TABLE := {
 	"volatile_gas": ["gas", "debuff"],   # the Cottonmouth's Canister's (27 November): its own cloud
 	"cryo": ["cryo", "debuff"], "lure": ["lure", "intent"], "disrupt": ["disrupt", "intent"],
 	"suppress": ["suppress", "debuff"],
-	"invert": ["invert", "debuff"],   # the White Rhino's (27 November): its field, a magnet's mark: where the blows go
 	"dispel": ["dispel", "plain"], "cleanse": ["cleanse", "plain"],
 	"expose": ["exposed", "debuff"],
 	"jam": ["blank", "debuff"], "corrupt": ["corrupt", "debuff"],
 	# Rules on a component.
-	"targets": ["", "plain"], "strikes": ["", "plain"],
+	"targets": ["", "plain"], "strikes": ["strikes", "plain"],   # its mark after a total, the hits it is over (Ryan, 9 December: "have hits be an icon")
 	"gated": ["", "plain"], "fixed": ["", "plain"],
 	"cooldown": ["cooldown", "plain"],
 	"volatile": ["hull", "hull"], "shield_cost": ["shield", "shield"],
@@ -61,8 +60,7 @@ const TABLE := {
 	"approach": ["lock", "ability"],   # the Pilgrim's walk, its knife locked behind it (29 November)
 	"aile_boost": ["rapid", "buff"], "aile_blitz": ["rapid", "buff"], "aile_assault": ["rapid", "buff"],   # the Aile Booster's dash, the Rapid piece's own mark
 	"burrowed": ["seal", "ability"], "drill_out": ["spin", "ability"],   # the Mole's (16 November): its armoured form under, the shell's mark; its drill out of its bore
-	"inverted_polarity": ["invert", "debuff"],   # the White Rhino's field (27 November): the magnet, since it turns where the blows go
-	"rhino_drone": ["drone", "debuff"],   # the White Rhino's Enforcer (27 November): its drone from above, with the Suppress it brings
+	"enforced": ["drone", "ability"],   # the White Rhino's Drone on a Sprite (14 December): its drone from above, the Drone's aura an Ability
 	"sonic_needle": ["needle", "debuff"],   # the Echidna's (20 November): a spike ringing in its foe, a conductor of Chain that hits harder later; its own mark, so it never reads as Shocked
 	"applied_momentum": ["spin", "debuff"],   # the Mole's momentum laid in a foe: the drill's turn (its Conserved Momentum a store, a bar under the heat as every store is)
 	"frozen_momentum": ["hardened", "debuff"],   # the Glacial Mole's drill (24 November): its own mark, never Applied Momentum's
@@ -88,7 +86,7 @@ const TABLE := {
 	"self_destruct": ["blast", "intent"], "all": ["all", "intent"], "every_sprite": ["aim_every_foe", "intent"], "countdown": ["warning", "intent"],
 	"last_act": ["last_gasp", "ability"], "parts": ["parts", "ability"],
 	"drain": ["drain", "ability"],   # the Vampire Lord's (31 October): a blow that regrows what it took from the hull
-	"timid": ["shield", "ability"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
+	"timid": ["timid", "ability"],   # the goblins' (20 November): a foe that strikes only with a buff on it or coming
 }
 
 ## The keywords that shape a hit rather than do something to a foe (an area, Rapid, Instant): the

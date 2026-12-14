@@ -2,7 +2,9 @@ class_name FaceListView
 extends Control
 
 ## Every face of a die in a column: a small face on the left, its description to the right.
-## The current face is bracketed and drawn bright; the rest are dimmed. Each row opens on the
+## The current face is bracketed, and no other is dimmed for not being it (Ryan, 9 December: "Don't
+## dim the unselected faces in the die hold press, the brackets display it enough"); a dark entry
+## is dimmed for its clock. Each row opens on the
 ## entry's place on its die, a grey Roman numeral as on the die itself. The codex draws one
 ## entry's tile at a time (`tiles_only`), its lines beside it an EntryReadout (26 October); the
 ## die's hold shows the entry showing alone (EntryReadout, 25 October).
@@ -62,14 +64,14 @@ func _draw() -> void:
 		var y := float(i % rows) * ROW
 		if numerals:
 			draw_string(Hud.quote(), Vector2(x0, y + 5.0 + MINI * 0.5 + 6.0), Hud.roman(i + first_place), HORIZONTAL_ALIGNMENT_RIGHT, GUTTER - 3.0, 17,
-					Color(Palette.MUTED, 1.0 if i == current else 0.75))
+					Palette.MUTED)
 			var steps := int(upgrades[i]) if i < upgrades.size() else 0
 			if steps > 0:
 				DieFaceView.draw_chevrons(self, Vector2(x0 + GUTTER - 3.0 - DieFaceView.CHEVRON_W * 0.8, y + 5.0 + MINI * 0.5 + 12.0), steps, Palette.INK, 0.8)
 		x0 += GUTTER
 		var rect := Rect2(Vector2(x0 + 6.0, y + 5.0), Vector2(MINI, MINI))
 		var cur := i == current
-		var col := Palette.HUD if cur else Color(Palette.HUD, 0.5)
+		var col := Palette.HUD
 		var dark := int(darks[i]) if i < darks.size() else 0
 		if dark > 0:
 			col = Color(col, col.a * 0.45)   # dark: there, and no spend until its clock runs out
@@ -78,7 +80,7 @@ func _draw() -> void:
 		# machine itself.
 		if not f.fixed:
 			var socket := rect.grow(3.0)
-			var dash := Color(Palette.HUD, 0.35 if not cur else 0.6)
+			var dash := Color(Palette.HUD, 0.6)
 			var seg := 6.0
 			for edge in [[socket.position, Vector2(socket.end.x, socket.position.y)], [Vector2(socket.end.x, socket.position.y), socket.end],
 					[socket.end, Vector2(socket.position.x, socket.end.y)], [Vector2(socket.position.x, socket.end.y), socket.position]]:
@@ -109,9 +111,9 @@ func _draw() -> void:
 			_corner_mark(rect.end.x - 2.0, rect.end.y - 2.0, "shield_vent" if reboot else "cooldown", Palette.INK, "" if reboot else str(dark))
 		if tiles_only:
 			continue
-		var ink := Palette.INK if cur else Palette.MUTED
+		var ink := Palette.INK
 		if i < labels.size() and not str(labels[i]).is_empty():
-			draw_string(mono, Vector2(x0 + MINI + 22.0, y + 21.0), str(labels[i]), HORIZONTAL_ALIGNMENT_LEFT, col_w - GUTTER - MINI - 26.0, 11, Color(Palette.HUD, 0.8 if cur else 0.5))
+			draw_string(mono, Vector2(x0 + MINI + 22.0, y + 21.0), str(labels[i]), HORIZONTAL_ALIGNMENT_LEFT, col_w - GUTTER - MINI - 26.0, 11, Color(Palette.HUD, 0.8))
 			draw_string(disp, Vector2(x0 + MINI + 22.0, y + 42.0), f.describe(), HORIZONTAL_ALIGNMENT_LEFT, col_w - GUTTER - MINI - 26.0, 17, ink)
 		else:
 			# The codex's two columns are narrow: a long description takes a second line rather

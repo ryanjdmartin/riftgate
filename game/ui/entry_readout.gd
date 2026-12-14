@@ -6,8 +6,8 @@ extends Control
 ## what holds on it now (a cooldown with its turns left, a foe's switch-off, corruption), its
 ## codex, then a line for each mark the die carries: its number as the die prints it, its heat
 ## and its costs, its target, then its keywords (how it lands, what it leaves on each foe hit,
-## Rapid's or Instant's turn after), then its own rules and a written-out grant's (the star; "unique effects
-## last"), then its tags. A number the live sources have moved off the component's own is
+## Rapid's or Instant's turn after), then its own rules and a written-out grant's (each by its own
+## mark; "unique effects last"), then its tags. A number the live sources have moved off the component's own is
 ## coloured rather than its sources listed (Ryan, 26 October: listing them "reads to me like
 ## we're expecting the player to do math"; "just change the font colour and add the arrow"):
 ## green where the change is good for its unit, the red-red (LOSS) where it is bad (more heat, a
@@ -51,8 +51,9 @@ const BLOCK_BAR_W := 3.0
 
 var lines: Array = []   # the readout as built, each {style, text, parts, place}: what tests read
 var _words: Array = []  # the words as laid out, each {text, font, px, ink, at, arrow, w, icon, glyph, terms}
-var _bars: Array = []   # the gauges as laid out, each {rect, frac, colour}
-var _chips: Array = []  # the chips' boxes as laid out, each {rect, glyph, colour}
+var _bars: Array = []   # the gauges as laid out, each {rect, frac, colour, now, top, after}
+var _chips: Array = []  # the chips' boxes as laid out, each {rect, glyph, colour, frame}
+var _pulsing := false   # a coming chip or a gauge's coming change on show: drawn again every frame, so it breathes
 var _hits: Array = []   # the terms as laid out, each {rect, terms}: where a tap opens one
 var _blocks: Array = [] # a grant's block bars as laid out, each a Rect2
 var _press_at := Vector2.ZERO
@@ -64,14 +65,19 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
+func _process(_delta: float) -> void:
+	if _pulsing and is_visible_in_tree():
+		queue_redraw()   # on the field's one clock (UnitView.PENDING_RATE), so the readout breathes with the board
+
+
 ## The quieter face's ink: halfway from the ink to the muted grey (the tags row).
 static func hint_ink() -> Color:
 	return Palette.INK.lerp(Palette.MUTED, 0.5)
 
 
 ## The readout's lines for `f`, the entry as its machine shows it now (Skirmish.shown_face), at
-## `place` on its die (from one). `shown` is its blow as the die prints it (Skirmish.shown_number:
-## every modifier in; -1, the entry's own), `base` the component as
+## `place` on its die (from one). `shown` is its blow as the die prints it, one strike's
+## (Skirmish.shown_number: every modifier in; -1, the entry's own), `base` the component as
 ## built, whose numbers a highlight is read against, `states` what holds on it now, `grants`
 ## the written-out grants' lines (Effects.printed_grants), `types` what kind of piece it is on
 ## its machine (face_types), beside its name; its tags are the shown entry's, a passive's
@@ -97,7 +103,9 @@ static func lines_for(f: Face, place: int, shown: int, base: Face, states: Array
 	out.append_array(effects_of(f, shown, base, cooldown))
 	out.append_array(extra)
 	for g in grants:
-		out.append(marked(text_line("rule", str(g), "rule"), [mark("star", Glyphs.colour_for("star"))]))
+		# A rule its machine writes on the entry (the Gearing's spill, Effects.written_rules), by its
+		# mark in the Ability's hexagon, as the die's rail draws it.
+		out.append(marked(text_line("rule", str(g), "rule"), [source_mark(DieFaceView.rule_mark(f, "spills"), "ability", DieFaceView.rule_ink())]))
 	if not f.tags.is_empty():
 		var names: Array[String] = []
 		for t in f.tags:
@@ -121,10 +129,10 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		base = f
 	# Each line carries the die's mark it says in words (Ryan, 2 November: every icon on a die face
 	# represented in the popup): the big glyph on what the piece is, a keyword's chip on its line,
-	# the star on every unique rule, the marks beside the heat on theirs, the three hexes on whom
-	# it is spent on.
+	# each rule's own mark on its lines (DieFaceView.rule_mark), the marks beside the heat on theirs,
+	# the three hexes on whom it is spent on; a chip in the colour and the frame of whence it came,
+	# as the rail draws it (DieFaceView.source_look).
 	var main := mark(Glyphs.primary_for(f), Palette.HUD, false)
-	var star := mark("star", Glyphs.colour_for("star"))
 	var does: Dictionary = {}   # what a buff does, a line of its own under its target (rule 18)
 	if f.kind == Face.Kind.BLANK:
 		# The title names what was there; the line says what the blank does.
@@ -133,28 +141,29 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		else:
 			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
 		return out
-	# The strikes, read against the component's own: a split weapon's extra strike is a gain
-	# beside its smaller blow (Ryan, 26 October).
+	# Its number one strike's blow, its hits by the strikes mark after it, each read against the
+	# component's own (Ryan, 10 December: "going back to {modified base} x hits instead of total, but
+	# still using your new hits icon"; a split weapon's extra strike is a gain beside its smaller blow,
+	# 26 October), and what the fight moved off the component's own blow in a bracket after them (9
+	# December: "{total} ({base} + {total modifiers})").
 	match f.kind:
 		Face.Kind.ATTACK:
-			var strikes: Array = Templates.parts("count.strikes", {"n": num(str(f.strikes), f.strikes, base.strikes)}) if f.strikes > 1 or base.strikes > 1 else []
+			var hits := strikes_parts(f.strikes, base.strikes)
 			if f.is_debuff():
-				out.append(marked(parts_line("effect", Templates.parts("kind.debuff") + strikes, "attr"), [main]))
+				out.append(marked(parts_line("effect", Templates.parts("kind.debuff") + hits, "attr"), [main]))
 			else:
-				var n: int = shown if shown >= 0 else f.power
-				# A strike's blow against the component's own: more is the gain.
-				var blow := word(str(n))
-				_trend(blow, n, base.power)
-				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": blow}) + strikes, "attr"), [main]))
+				var own := printed_blow(base)
+				var n: int = shown if shown >= 0 else printed_blow(f)
+				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": num(str(n), n, own)}) + hits + moved_by(n, own), "attr"), [main]))
 		Face.Kind.BUFF:
 			# Its kind by its name, the word a Sprite's buff move says (Ryan's mark of 28 November, the
 			# text standard's rule 18: "Attack N, Buff or Debuff, the same three words on both sides");
 			# what it does is a line of its own under its target (does).
 			out.append(marked(parts_line("effect", Templates.parts("kind.buff"), "attr"), [main]))
 			if f.act_again:
-				does = marked(text_line("effect", capital(Templates.say("rule.act_again")), "kw"), [star])
+				does = marked(text_line("effect", capital(Templates.say("rule.act_again")), "kw"), [_rule_mark(f, "act_again")])
 			elif f.turns_die:
-				does = marked(text_line("effect", capital(Templates.say("rule.turns_die")), "kw"), [star])
+				does = marked(text_line("effect", capital(Templates.say("rule.turns_die")), "kw"), [_rule_mark(f, "turns_die")])
 			elif not f.buff_status.is_empty():
 				# A buff that grants no status (the Retrocausal Shroud, the Immelmann Booster) is its kind
 				# alone, as a debuff's line is, its keywords and its rules saying what it does.
@@ -185,7 +194,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 				does = marked(parts_line("effect", line, "kw"), [mark(Terms.glyph(granted), Terms.colour(granted))] if not granted.is_empty() else [])
 		Face.Kind.SHIELD:
 			if f.fills_shield:
-				out.append(marked(text_line("effect", capital(Templates.say("entry.fills_shield")), "attr"), [main, star]))
+				out.append(marked(text_line("effect", capital(Templates.say("entry.fills_shield")), "attr"), [main, _rule_mark(f, "fills_shield")]))
 			else:
 				out.append(marked(parts_line("effect", _capital_first(Templates.parts("entry.shield", {"n": num(str(f.power), f.power, base.power)})), "attr"), [main]))
 			if f.vents > 0:
@@ -221,7 +230,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		# now, by the count's own mark, as the die prints it along its foot.
 		var spent_term := Terms.of_status(f.spends)
 		var spent := Templates.parts("readout.consumes_short" if f.short else "readout.consumes", {"n": f.buff_stacks, "status": Face.status_name(f.spends)})
-		out.append(marked(parts_line("effect", spent, "attr"), [mark(Terms.glyph(spent_term) if not spent_term.is_empty() else "star", Palette.LOSS if f.short else Terms.status_colour(f.spends), false)]))
+		out.append(marked(parts_line("effect", spent, "attr"), [mark(Terms.glyph(spent_term), Palette.LOSS if f.short else Terms.status_colour(f.spends), false)]))
 	# The rounds it goes dark once spent, a cost by its clock along the die's foot (Ryan, 2
 	# November: "Cooldown should be a cost in the bottom section as well").
 	var cd := cooldown if cooldown >= 0 else f.cooldown_rounds()
@@ -255,12 +264,15 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		# Its name as the list writes it (Every Foe), so the word is the term's and taps open it.
 		var label := Face.keyword_label(k).capitalize()
 		var gate := Effects.gate_text(kl["gate"]) if not (kl["gate"] as Dictionary).is_empty() else ""
-		# The keyword's chip, as the die boxes it, the star beside it when a gate is the entry's own
-		# rule; the chip is the term's icon, so the word itself wears none.
-		var chip := [mark(Face.KEYWORD_NAMES[k], Glyphs.colour_for(Face.KEYWORD_NAMES[k]))] + ([star] if not gate.is_empty() else [])
+		# The keyword's chip, as the die boxes it, the gate's mark beside it when a gate is the entry's
+		# own rule; the chip is the term's icon, so the word itself wears none.
+		var kw_name: String = Face.KEYWORD_NAMES[k]
+		var chip := [source_mark(DieFaceView.chip_glyph(kw_name), str(f.keyword_from.get(k, "")), Glyphs.colour_for(kw_name))]
+		if not gate.is_empty():
+			chip.append(_rule_mark(f, "gates"))
 		var line: Dictionary
 		if Face.KEYWORD_STATUS.has(k):
-			var numbered := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS, Face.Keyword.INVERT, Face.Keyword.AFTERSHOCK].has(k) and n > 0
+			var numbered := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS, Face.Keyword.AFTERSHOCK].has(k) and n > 0
 			var count: Dictionary = num(str(n), n, own) if numbered else {}
 			# The line is its chip on the die (Ryan's mark of 28 November, the text standard's rule 19:
 			# "Apply Ablate 2 on hit" became "Ablate 2"); a gate, the line's own condition, says where it lands.
@@ -289,13 +301,28 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	out.append_array(land)
 	out.append_array(lays)
 	out.append_array(after)
-	for r in f.rule_phrases():
-		out.append(marked(text_line("rule", capital(r), "rule"), [star]))
-	# A rule the die stars with no line of its own (a reload that is its vent's number, the Musk
-	# Ox's): the star on what the piece does, so the die's star always heads a line.
-	if f.has_unique_rule() and not out.any(func(l: Dictionary) -> bool: return (l.get("marks", []) as Array).any(func(m: Dictionary) -> bool: return str(m.get("glyph", "")) == "star")):
-		marked(out[0], [star])
+	var said := {}   # the rules' kinds with a line of their own
+	for l in f.rule_lines():
+		var kind := str(l[0])
+		said[kind] = true
+		out.append(marked(text_line("rule", capital(str(l[1])), "rule"), [_rule_mark(f, kind)]))
+	# A rule the die marks with no line of its own (a charged form's act again or full shield): its
+	# mark on what the piece does, so every mark the die shows heads a line.
+	for kind in f.rule_kinds():
+		if said.has(kind) or DieFaceView.rule_mark(f, kind).is_empty():
+			continue
+		var m := _rule_mark(f, kind)
+		var on_a_line := out.any(func(l: Dictionary) -> bool: return (l.get("marks", []) as Array).any(func(x: Dictionary) -> bool: return str(x.get("glyph", "")) == str(m["glyph"])))
+		if not on_a_line:
+			marked(out[0], [m])
 	return out
+
+
+## A rule's mark at its line's head, as the die's rail draws it: its own mark (DieFaceView.rule_mark)
+## in the rules' ink in a box, or in the colour and the frame of whence it came where its machine
+## wrote it on the entry (Face.rule_from).
+static func _rule_mark(f: Face, kind: String) -> Dictionary:
+	return source_mark(DieFaceView.chip_glyph(DieFaceView.rule_mark(f, kind)), str(f.rule_from.get(kind, "")), DieFaceView.rule_ink())
 
 
 ## A reload's line: the ammo it adds, by the shells' mark.
@@ -389,13 +416,18 @@ static func joined(marks: Array) -> Array:
 
 
 ## A foe's move, a line a mark in the die's order (Ryan, 26 October: a foe's intent "in the same
-## format as the die hold press for a component"): its name, its blow and strikes (or what kind
-## of move it is), whom it is aimed at, when it lands and on what condition, its riders, then its
-## text. `live` reads the blow as it will land now (its kin, a rally), coloured against its own
-## relative to the foe (Ryan: "Positive and negative are always relative to the unit, not the
-## player": a harder blow is green), with `target` the machine it is aimed at; the codex reads
-## it at its own numbers. Groups as effects_of's.
-static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false, target: String = "") -> Array:
+## format as the die hold press for a component"): its name, its blow and strikes (or what kind of
+## move it is), when it lands and on what condition, its riders, its text, then whom it is aimed at
+## last (Ryan, 9 December: "target closes the popup yes"). Its blow is one strike's, its hits by the
+## strikes mark (Ryan, 10 December: "going back to {modified base} x hits instead of total, but still
+## using your new hits icon"). `live` reads it in a fight: `blow` one strike's as its plate reads it
+## (SkirmishScreen._intent_read: its kin and the rallies on their way in it; -1, the blow as it would
+## leave the foe now), and what moved it off the move's own number in a bracket after it (9 December:
+## "{total} ({base} + {total modifiers})"), coloured relative to the foe (Ryan: "Positive and negative
+## are always relative to the unit, not the player": a harder blow is green), `target` the machine it
+## is aimed at; the codex reads it at its own numbers. What its strikes take off a Frame is its intent
+## line's on the field. Groups as effects_of's.
+static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false, target: String = "", blow: int = -1) -> Array:
 	var out: Array = []
 	var name := str(a.get("name", "")).to_upper()
 	out.append({"style": "title", "text": name, "parts": [word(name)], "place": ""})
@@ -408,28 +440,31 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 	var at_target := "" if target.is_empty() else (Templates.say("move.target_aimed", {"target": target, "aim": word_for}) if not word_for.is_empty() else target)
 	var everyone := str(db.vocabulary.get("all", {}).get("name", "all"))   # the term, so it reads as one (Terms)
 	var falls := str(a.get("id", "")) == "last_act"   # its Last Gasp, used when it is defeated
+	var whom := ""   # its target's line, the readout's last
 	if Foe.is_attack_action(a):
-		var line := Templates.parts("kind.attack", {"n": num(str(dmg), dmg, own) if live else str(dmg)})
+		var n := maxi(1, int(a.get("strikes", 1)))
+		var hit := blow if live and blow >= 0 else dmg
+		var line := Templates.parts("kind.attack", {"n": num(str(hit), hit, own) if live else str(hit)})
 		if not Foe.power_status(a).is_empty() and (not live or not Effects.has(f, Foe.power_status(a))):
 			line = [word(Templates.say("move.attack_borrowed"))]   # a borrowed swing (30 October): its number is the piece it took
-		var n := maxi(1, int(a.get("strikes", 1)))
-		if n > 1:
-			line.append(word(Templates.say("count.strikes", {"n": n})))
+		else:
+			line.append_array(strikes_parts(n, n))
+			if live:
+				line.append_array(moved_by(hit, own))
 		if int(a.get("swarm", 0)) > 0 and not live:
 			line.append(word(Templates.say("move.swarm", {"n": int(a["swarm"])})))
 		if int(a.get("per_kill", 0)) > 0 and not live:
 			line.append(word(Templates.say("move.per_kill", {"n": int(a["per_kill"])})))   # a grudge (30 October)
 		out.append(parts_line("effect", line, "attr"))
 		if Array(a.get("keywords", [])).has("all"):
-			out.append(text_line("effect", Templates.say("move.target", {"whom": everyone}), "attr"))
+			whom = everyone
 		elif falls:
-			out.append(text_line("effect", Templates.say("move.target", {"whom": Templates.say("foe_target.killer")}), "attr"))   # a Last Gasp at one Frame lands on its killer
+			whom = Templates.say("foe_target.killer")   # a Last Gasp at one Frame lands on its killer
 		else:
-			out.append(text_line("effect", Templates.say("move.target", {"whom": at_target if live and not target.is_empty() else _anyone(word_for)}), "attr"))
+			whom = at_target if live and not target.is_empty() else _anyone(word_for)
 	else:
 		var kind := Templates.say("kind." + Foe.kind_of(a)) if Templates.has("kind." + Foe.kind_of(a)) else capital(Foe.kind_of(a))
 		var key := str(MOVE_TARGETS.get(str(a.get("effect", "")), "any_machine"))
-		var whom := ""
 		if key == "every_machine":
 			whom = everyone   # the term, as a blow at every machine says it
 		elif key == "any_machine" and falls:
@@ -441,7 +476,6 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		else:
 			whom = Templates.say("foe_target." + key)
 		out.append(text_line("effect", kind, "attr"))
-		out.append(text_line("effect", Templates.say("move.target", {"whom": whom}), "attr"))
 	if str(a.get("id", "")) == "last_act":
 		out.append(text_line("effect", Templates.say("move.last_act"), "attr"))   # its last act (15 October)
 	if bool(a.get("once", false)):
@@ -475,6 +509,7 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 	var text := f.text_of(a, dmg)
 	for line in text.split("\n", false):
 		out.append(text_line("rule", line, "rule"))
+	out.append(text_line("effect", Templates.say("move.target", {"whom": whom}), "attr"))
 	return out
 
 
@@ -536,8 +571,15 @@ static func capital(s: String) -> String:
 ## the popup, star icon before the unique effect for instance"): the mark on the die, or on a
 ## unit's chip, that the line says in words, boxed as the die boxes its chips or bare as it draws
 ## its main glyph and the marks beside its heat.
-static func mark(glyph: String, ink: Color, boxed: bool = true) -> Dictionary:
-	return {"glyph": glyph, "ink": ink, "box": boxed}
+static func mark(glyph: String, ink: Color, boxed: bool = true, frame: String = "") -> Dictionary:
+	return {"glyph": glyph, "ink": ink, "box": boxed, "frame": frame}
+
+
+## A die chip's mark as the rail draws it (DieFaceView.source_look): its glyph in the colour and the
+## frame of whence it came, an Ability's hexagon or a box.
+static func source_mark(glyph: String, source: String, own: Color) -> Dictionary:
+	var look := DieFaceView.source_look(source, own)
+	return mark(glyph, look[0], true, str(look[1]))
 
 
 ## The die's passive box as a mark (DieFaceView.passive_marks: [glyph, text, Color]): what the
@@ -582,12 +624,74 @@ static func text_line(style: String, text: String, group: String = "") -> Dictio
 static func parts_line(style: String, parts: Array, group: String = "") -> Dictionary:
 	var t := ""
 	for p in parts:
-		t += ("" if t.is_empty() or bool(p.get("glue", false)) else " ") + str(p["text"])
+		t += ("" if t.is_empty() or bool(p.get("glue", false)) else " ") + str(p.get("label", p["text"]))   # a mark alone by its name
 	return {"style": style, "text": t, "parts": parts, "place": "", "group": group}
 
 
 static func word(text: String) -> Dictionary:
 	return {"text": text, "trend": 0, "gain": false}
+
+
+## A number with what moves it, as a readout writes a total (Ryan, 9 December: "{Attack icon} Attack
+## {net total, coloured if over or under base} ({base} + {modifiers with icons...})", "to avoid doing
+## math"): `label`, the total coloured with its arrow where it is off `base`, then in a bracket the
+## base and each source's change, its sign first and its mark after it, an increase in the gain's
+## green and a reduction in the loss's red (the sign its structure), a multiply by its "×". `sources`
+## are [{"add", "mult", "glyph", "ink", "term", "name"}]: a source with no mark of its own says its
+## name. None, the total alone.
+static func chain_parts(label: String, total: int, base: int, sources: Array) -> Array:
+	var out: Array = [word(label), num(str(total), total, base)]
+	var shown := sources.filter(func(s: Dictionary) -> bool: return int(s.get("add", 0)) != 0 or float(s.get("mult", 1.0)) != 1.0)
+	if shown.is_empty():
+		return out
+	out.append(word("("))
+	var b := word(str(base))
+	b["glue"] = true
+	out.append(b)
+	for s in shown:
+		var add := int(s.get("add", 0))
+		var mult := float(s.get("mult", 1.0))
+		var up := add > 0 if add != 0 else mult > 1.0
+		var said := ("%+d" % add) if add != 0 else ("×%s" % (str(int(mult)) if is_equal_approx(mult, roundf(mult)) else str(mult)))
+		out.append({"text": said, "trend": 0, "gain": false, "bold": true, "ink": Palette.GAIN if up else Palette.LOSS, "icon": false})
+		var glyph := str(s.get("glyph", ""))
+		var term := str(s.get("term", ""))
+		if glyph.is_empty():
+			out.append(_bare(word(str(s.get("name", "")))))
+		else:
+			out.append({"text": "", "label": str(s.get("name", "")), "trend": 0, "gain": false, "glyph": glyph, "glyph_ink": s.get("ink", Palette.INK), "terms": [term] if not term.is_empty() else []})
+	out.append({"text": ")", "trend": 0, "gain": false, "glue": true})
+	return out
+
+
+## The hits a blow lands (Ryan, 9 December: "have hits be an icon"; 10 December: "still using your
+## new hits icon since the X was ambiguous before"): the Strikes term's mark, its tip on a tap, then
+## how many, read against the piece's own `own`; nothing for a single hit.
+static func strikes_parts(n: int, own: int) -> Array:
+	if n <= 1 and own <= 1:
+		return []
+	return [{"text": "", "label": str(Terms.entry("strikes").get("name", "")), "trend": 0, "gain": false, "glyph": Terms.glyph("strikes"),
+		"glyph_ink": Terms.colour("strikes"), "terms": ["strikes"]}, num(str(n), n, own)]
+
+
+## What moved a number off its base, in a bracket after it (Ryan, 9 December: "Maybe I'm overthinking
+## it and it should just be {total} ({base} + {total modifiers})"): the base, then the sum of every
+## change, its sign first, in the gain's green or the loss's red for the unit whose number it is
+## (more is the gain unless `less_is_gain`); nothing where nothing moved it.
+static func moved_by(total: int, base: int, less_is_gain: bool = false) -> Array:
+	if total == base:
+		return []
+	var b := word(str(base))
+	b["glue"] = true
+	var up := (total > base) != less_is_gain
+	return [word("("), b, {"text": "%+d" % (total - base), "trend": 0, "gain": false, "bold": true, "ink": Palette.GAIN if up else Palette.LOSS, "icon": false},
+		{"text": ")", "trend": 0, "gain": false, "glue": true}]
+
+
+## A weapon's printed blow, one strike's: its share of its number (a split's, Skirmish.split_share),
+## what its die prints outside a fight.
+static func printed_blow(f: Face) -> int:
+	return Skirmish.split_share(f.power, f.split)
 
 
 ## A number `now` read against its unit's own `own`: moved, it carries the way it moved and
@@ -680,6 +784,7 @@ static func picture_size(l: Dictionary) -> Vector2:
 ## a picture: laid out here, now, so the panel opens at its size the first time.
 func set_lines(list: Array, width: float = WIDTH) -> void:
 	lines = list
+	_pulsing = false
 	_words.clear()
 	_bars.clear()
 	_chips.clear()
@@ -719,8 +824,12 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 			"bar":
 				y = _bar(l, y)
 			"chip":
-				# The chip's box at the line's head, its text wrapping beside it.
-				_chips.append({"rect": Rect2(Vector2(0.0, y), Vector2(CHIP, CHIP)), "glyph": str(l.get("glyph", "")), "colour": l.get("colour", Palette.HUD), "box": true})
+				# The chip at the line's head in the frame the field draws it in (_draw_frame), its
+				# text wrapping beside it.
+				var frame := str(l.get("frame", ""))
+				_chips.append({"rect": Rect2(Vector2(0.0, y), Vector2(CHIP, CHIP)), "glyph": str(l.get("glyph", "")), "colour": l.get("colour", Palette.HUD), "box": true, "frame": frame})
+				if frame in ["preview", "death"]:
+					_pulsing = true
 				y = maxf(_flow(_spans(l), room, y + 1.0, CHIP_INDENT), y + CHIP)
 			_:
 				var marks: Array = l.get("marks", [])
@@ -744,7 +853,7 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 						if m.has("passive"):
 							sz = Vector2(passive_width(m), CHIP)
 						_chips.append({"rect": Rect2(Vector2(x, y), sz), "glyph": str(m.get("glyph", "")),
-							"colour": m.get("ink", Palette.INK), "box": bool(m.get("box", true)), "chip": chip, "passive": m.get("passive", [])})
+							"colour": m.get("ink", Palette.INK), "box": bool(m.get("box", true)), "frame": str(m.get("frame", "")), "chip": chip, "passive": m.get("passive", [])})
 						x += sz.x + MARK_GAP
 						tall = maxf(tall, sz.y)
 					var own := x - MARK_GAP + (CHIP_INDENT - CHIP)   # past a wider mark (a passive box holding a number)
@@ -851,7 +960,14 @@ static func _spans(l: Dictionary) -> Array:
 		var sp := _span(str(p["text"]), Hud.display_bold() if bold else Hud.display(), px, trend_ink(p, p.get("ink", plain)))
 		sp["arrow"] = trend
 		sp["glue"] = bool(p.get("glue", false))
-		if trend == 0:
+		if p.has("glyph"):
+			# A mark of its own (a chain's source: chain_parts), drawn as a term's icon is, a tap on it
+			# opening its term where it names one.
+			sp["glyph"] = str(p["glyph"])
+			sp["glyph_ink"] = p.get("glyph_ink", sp["ink"])
+			sp["terms"] = p.get("terms", [])
+			out.append(sp)
+		elif trend == 0:
 			out.append_array(_marked([sp], bool(p.get("icon", true))))
 		else:
 			out.append(sp)   # a moved number is its trend's, never a term
@@ -923,8 +1039,12 @@ func _bar(l: Dictionary, y: float) -> float:
 	_words.append({"text": label, "font": font, "px": px, "ink": Palette.INK, "at": Vector2(0.0, y + ascent), "top": y, "height": height, "w": label_w, "arrow": 0})
 	var bar_x := maxf(BAR_X, label_w + 12.0)
 	var top := maxi(1, int(l.get("max", 1)))
-	_bars.append({"rect": Rect2(Vector2(bar_x, y + (height - BAR_H) * 0.5), Vector2(BAR_W, BAR_H)), "frac": float(l.get("now", 0)) / float(top), "colour": l.get("colour", Palette.HUD),
-		"now": int(l.get("now", 0)), "top": top})
+	var now := int(l.get("now", 0))
+	var after := int(l.get("after", now))
+	_bars.append({"rect": Rect2(Vector2(bar_x, y + (height - BAR_H) * 0.5), Vector2(BAR_W, BAR_H)), "frac": float(now) / float(top), "colour": l.get("colour", Palette.HUD),
+		"now": now, "top": top, "after": after})
+	if after != now:
+		_pulsing = true
 	var numbers := _spans({"style": "effect", "parts": l.get("parts", [])})
 	return maxf(_flow(numbers, WIDTH * 4.0, y, bar_x + BAR_W + 12.0), y + height)
 
@@ -945,15 +1065,41 @@ static func bar_line(label: String, now: int, top: int, own_top: int, colour: Co
 	return l
 
 
-## A chip's line for the unit holds: its glyph boxed in its colour, then what it says, the name
-## before the first colon in bold (no icon of its own beside it: the chip's box is its icon).
-static func chip_line(glyph: String, colour: Color, text: String) -> Dictionary:
+## `l`, a gauge's line, with what the round will leave it at (the forecast the field's gauge pulses
+## with: Ryan, 9 December, "On unit tap, incoming health/shield/heat changes should appear in the
+## popup, both as pulsing overlays, and as a parentheses number to the right of the actual bar
+## numbers, coloured appropriately"): its bar pulsing over the part about to change as the field's
+## does (_draw), and the change after its numbers as the codex brackets a stat's ("7/10 (-3▼)"),
+## green where it is good for the unit and red where it is bad, `less_is_gain` for heat. Unchanged,
+## `l` as it was. Returns it.
+static func coming(l: Dictionary, after: int, less_is_gain: bool = false) -> Dictionary:
+	var now := int(l.get("now", 0))
+	if after == now:
+		return l
+	l["after"] = after
+	var parts: Array = l.get("parts", [])
+	parts.append(word("("))
+	var change := num("%+d" % (after - now), after, now, less_is_gain)
+	change["glue"] = true
+	parts.append(change)
+	parts.append({"text": ")", "trend": 0, "gain": false, "glue": true})
+	l["parts"] = parts
+	l["text"] = "%s (%+d)" % [str(l.get("text", "")), after - now]
+	return l
+
+
+## A chip's line for the unit holds: its glyph in its colour, framed as the field frames it (`frame`:
+## "" a status's box, "ability" the hexagon, "preview" a coming chip's dashed pulse, "death" the solid
+## tile; UnitView.row_frame), then what it says, the name before the first colon in bold (no icon of
+## its own beside it: the chip is its icon).
+static func chip_line(glyph: String, colour: Color, text: String, frame: String = "") -> Dictionary:
 	var cut := text.find(": ")
 	var parts: Array = [_bare(word(text))] if cut < 0 else [{"text": text.substr(0, cut + 1), "trend": 0, "gain": false, "bold": true, "icon": false}, word(text.substr(cut + 2))]
 	var l := parts_line("chip", parts)
 	l["glyph"] = glyph
 	l["colour"] = colour
 	l["text"] = text
+	l["frame"] = frame
 	return l
 
 
@@ -1022,8 +1168,9 @@ func _flow(spans: Array, width: float, y: float, indent: float = 0.0) -> float:
 				"icon": 0.0, "glyph": "", "glyph_ink": sp["ink"], "terms": [], "pips": int(sp["pips"]), "elite": bool(sp.get("elite", false)), "rise": marks.size.y})
 			x += gap + pw
 			continue
-		var words: PackedStringArray = [str(sp["text"])] if int(sp["arrow"]) != 0 else str(sp["text"]).split(" ", false)
 		var glyph := str(sp.get("glyph", ""))
+		var alone := str(sp["text"]).is_empty() and not glyph.is_empty()   # a mark with no word (a chain's source)
+		var words: PackedStringArray = [str(sp["text"])] if int(sp["arrow"]) != 0 or alone else str(sp["text"]).split(" ", false)
 		var terms: Array = sp.get("terms", [])
 		var first := true
 		for w in words:
@@ -1085,7 +1232,9 @@ func _draw() -> void:
 		draw_rect(r, Color(Palette.BG, 0.9), true)
 		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(float(b["frac"]), 0.0, 1.0), r.size.y)), b["colour"], true)
 		draw_rect(r, Color(Palette.HUD, 0.45), false, 1.0)
-		Hud.ticks(self, r, int(b["now"]), int(b["top"]), b["colour"])   # the gauge's scale, as the field's bars wear it
+		if int(b.get("after", b["now"])) != int(b["now"]):
+			_draw_coming(r, b)
+		Hud.ticks(self, r, int(b["now"]), int(b["top"]), b["colour"])   # the gauge's scale, as the field's bars wear it, over its change so it holds
 	for c in _chips:
 		var r: Rect2 = c["rect"]
 		if not (c.get("chip", []) as Array).is_empty():
@@ -1093,8 +1242,7 @@ func _draw() -> void:
 		elif not (c.get("passive", []) as Array).is_empty():
 			_draw_passive(r, c["passive"], c["colour"])   # the die's passive box, dashed
 		elif bool(c.get("box", true)):
-			Hud.box(self, r, 3.0, Color(Palette.BG, 0.92), c["colour"], 1.2)
-			Glyphs.draw(self, str(c["glyph"]), r.get_center(), 13, c["colour"], 1.7)
+			_draw_frame(r, str(c.get("frame", "")), c["colour"], str(c["glyph"]))
 		else:
 			# Bare, as the die draws its big glyph; the three hexes of whom it reaches across the box.
 			var aimed := str(c["glyph"]).begins_with("aim_")
@@ -1142,6 +1290,60 @@ static func draw_hex(ci: CanvasItem, r: Rect2, hx: Dictionary) -> void:
 	elif pic != null:
 		var sz := fit(pic.get_size(), r.size.x - 16.0)
 		ci.draw_texture_rect(pic, Rect2((c - sz * 0.5).floor(), sz), false, Color(1, 1, 1, 0.45 if bool(hx.get("dim", false)) else 1.0))
+
+
+## A gauge's coming change on its bar in `r` (`b`'s now and after), as the field's gauge draws it
+## (UnitView._gauge): a loss, the part about to go breathing between dimmed and lit in ink; a gain,
+## hatched in the bar's own colour past the fill, "coming" and not "there". Ink and hatching, never
+## a hue, so it reads on any bar's colour and for any kind of colour vision.
+func _draw_coming(r: Rect2, b: Dictionary) -> void:
+	var top := float(maxi(1, int(b["top"])))
+	var frac := clampf(float(b["now"]) / top, 0.0, 1.0)
+	var pending := clampf(float(b["after"]) / top, 0.0, 1.0)
+	var lo := minf(frac, pending)
+	var hi := maxf(frac, pending)
+	var inner := r.grow(-1.0)
+	var seg := Rect2(inner.position + Vector2(inner.size.x * lo, 0.0), Vector2(maxf(3.0, inner.size.x * (hi - lo)), inner.size.y))
+	var clock := Time.get_ticks_msec() / 1000.0
+	var beat := 0.5 + 0.5 * sin(clock * UnitView.PENDING_RATE)
+	var col: Color = b["colour"]
+	if pending < frac:
+		draw_rect(seg, Color(Palette.BG, 0.65 * (1.0 - beat)), true)
+		draw_rect(seg, Color(Palette.INK, 0.55 * beat), true)
+		draw_rect(seg, Color(Palette.INK, 0.6 + 0.4 * beat), false, 1.0)
+	else:
+		var pulse := 0.72 + 0.22 * sin(clock * UnitView.PENDING_RATE)
+		draw_rect(seg, Color(col, pulse), false, 1.0)
+		var x := seg.position.x + 3.0
+		while x < seg.end.x:
+			draw_line(Vector2(x, seg.end.y), Vector2(minf(x + seg.size.y, seg.end.x), seg.position.y), Color(col, pulse * 0.8), 1.0)
+			x += 4.0
+
+
+## A chip at a readout line's head in `r`, framed as the field frames it (UnitView._draw_tile) at the
+## readout's size: a status's box, an Ability's edged hexagon, a coming chip's dashed box breathing on
+## the field's clock, or Death's solid darker red inside its black border with the glyph cut out of it
+## (Ryan, 9 December: no Buff, Debuff or Ability word before the name, "the colours say that", so the
+## readout's chip carries the field's role by its colour and its frame alike).
+const READOUT_HEX_EDGE := 2.0   # the hexagon's edge at the readout's size: the field's 2.5 over its box's 1.5, against the readout box's 1.2
+
+func _draw_frame(r: Rect2, frame: String, col: Color, glyph: String) -> void:
+	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * UnitView.PENDING_RATE)
+	var ink := col
+	match frame:
+		"ability":
+			UnitView._draw_hex(self, UnitView.ability_outline(r), col, READOUT_HEX_EDGE)
+		"preview":
+			Hud.fill_poly(self, Hud.cut(r, 3.0), Color(Palette.BG, 0.92))
+			ink = Color(col, 0.3 + 0.7 * beat)
+			UnitView.dashed_rect(self, r, ink, 1.6)
+		"death":
+			Hud.fill_poly(self, Hud.cut(r, 3.0), Palette.BG)
+			Hud.fill_poly(self, Hud.cut(r.grow(-2.0), 2.0), Color(Palette.ROLE_DEATH_SOLID, 0.6 + 0.4 * beat))
+			ink = Palette.BG
+		_:
+			Hud.box(self, r, 3.0, Color(Palette.BG, 0.92), col, 1.2)
+	Glyphs.draw(self, glyph, r.get_center(), 13, ink, 1.7)
 
 
 ## A hex's still from the map (BattleMapView.tile_still) inside the picture's circle of radius `rad`
@@ -1292,10 +1494,12 @@ static func drill_line(status_id: String, momentum: int, turns: int) -> Dictiona
 
 
 ## The armament its machine's offhand holds, riding the weapon showing (the Macaque's, Ryan, 19
-## November and 2 December): its name and its line, headed by the star the die shows on the
-## entry; the name is the form's term, a tap on it its tip (Terms).
-static func offhand_line(name: String, line: String) -> Dictionary:
-	return marked(text_line("effect", Templates.say("hold.offhand", {"name": name, "line": line}), "rule"), [passive_mark("star", "", Palette.INK)])
+## November and 2 December): its name and its line, headed by the box the die shows it in (`box`,
+## SkirmishScreen._offhand_box: its slot's mark and what it gives; 9 December), an empty box where
+## none is given; the name is the form's term, a tap on it its tip (Terms).
+static func offhand_line(name: String, line: String, box: Array = []) -> Dictionary:
+	var head := passive_mark(str(box[0]), box[1], box[2] as Color) if box.size() >= 3 else passive_mark("", "", Palette.ROLE_ABILITY)
+	return marked(text_line("effect", Templates.say("hold.offhand", {"name": name, "line": line}), "rule"), [head])
 
 
 ## The strikes a machine's Ricochet adds to the weapon showing (the Skua's, 12 November), as a
@@ -1408,7 +1612,7 @@ static func line_text(l: Dictionary) -> String:
 		return str(l.get("text", ""))
 	var out := str(l.get("label", ""))   # a gauge's label before its numbers
 	for p in parts:
-		var t := str(p["text"])
+		var t := str(p.get("label", p["text"]))   # a mark by its name, as parts_line writes it
 		if int(p.get("trend", 0)) != 0:
 			t += "▲" if int(p["trend"]) > 0 else "▼"
 		out += ("" if out.is_empty() or bool(p.get("glue", false)) else " ") + t
