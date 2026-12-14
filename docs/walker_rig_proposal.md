@@ -311,7 +311,13 @@ same treatment ("they're fundamentally the same"), and a stance may carry the bo
 closer to its idle rear pose ... there's no way it would balance like that"). The Baboon bends its
 shoulders and elbows just far enough to lift its fists ("Just bend the shoulders and elbows slightly").
 A stance comes in over `PIVOT_RISE`, through its first steps ("doesn't have to be instant, it can rise
-and fall as it steps").
+and fall as it steps"). A stance that carries the body lifts it over its feet, never its feet with it (14
+December, of the Ammit: "some really weird slides and jitters"): they stand, step and land where its gait
+has them under its body as it would stand but for the stance, and lie flat as they would, where they had
+stood through its turn as high as the stance lifts it (11 units), tipped back with it. A foot put down off
+the floor (a step squaring up, cut short by the turn) comes down onto it over `PLANT_DROP`, where it had
+stood half a second in the air, and the squaring holds the feet until the stance has eased out: let go
+sooner, both rose with the body, 4 units in a frame.
 
 The Macaque's own gait, the dash, steps no foot, and it turned on the spot by its walk played where it
 stood. Its ankles now turn, and a turn option that stands a machine on two turning ankles gives its
@@ -352,7 +358,10 @@ standing on its side whatever of its reach that costs (`_plan_land`'s `keep`: th
 to end between their middles, `PLAN_CLEAR`, back along the body; a foot its gait lifts within a tenth of
 a cycle of the landing still counts, `PLAN_CLEAR_LEAD`), and steps again where its leg then leaves it
 short. On the Route's corners the soles cross by 3 units at the most against 23, and 6 of 30 lifts are
-forced against 4 of 34.
+forced against 4 of 34. A foot that has lifted counts by where it stood until that tenth is past (14
+December): let go as it lifted, a few frames before the landing, the landing it had held back was thrown
+forward, the Ammit's hind foot 5.7 units in a frame on the Route, where none is thrown now and one more
+of its 24 lifts there is forced.
 
 The Route (9 December: "Something that shows sharper turns and shallower turns") runs corners of a sixth
 of a turn and of a third, each both ways, and turns the machine a third of a turn at rest after each
