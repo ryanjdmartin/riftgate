@@ -436,9 +436,27 @@ its corners from 20 to none and turning on the spot from 14 to 1. Under way a la
 gait's own stride alone: planned over the stride that sets the Clydesdale off and changes its gait,
 which is worked out foot by foot already, it flicked a hind leg 70 degrees in a frame. Measured and left:
 the Cassowary (planned, its 6 forced steps in corners go and its slip there rises from 1.5 units to 2.6;
-it runs, and "Cassowary looks good still"), and the spiders, which planning does not help as built (the
-Funnel-web's forced steps in corners 18 to 19, the Whip Scorpion's 26 to 44, its lifts doubled): a planned
-landing counts an upright leg's reach (`_leg_reach`), and a splayed leg needs its own. Still open: that one step where two would look surer (a floor under a slow corner's
+it runs, and "Cassowary looks good still"). The spiders plan their footfalls too (of Version 440: "Funnel
+pivot has some really strange leg extensions - is that correct? The Scorpion does it too"). A splayed leg
+rows its foot round its hip as it walks (the Funnel-web's through about 50 degrees of bearing, the Whip
+Scorpion's middle through 44), and a foot down was stepped once its root's yaw, read against the pose its
+gait had it in that frame, would pass `SQUARE_YAW`: on the spot the turn's sweep came on top of the gait's,
+so the inside feet were forced up mid-stance, and unplanned the stride stepped round 164 degrees a cycle,
+which threw the legs out to reach (the Whip Scorpion's fore foot to 0.84 of its leg's length, 0.71
+walking). A splayed leg's reach is now its own (`_leg_reach`, `_reach_over`): the bearings round its hip
+and the distances from it that its gait sets its sole at, which a planned landing keeps within
+`SQUARE_YAW` times `PLAN_SHARE` either way. A foot down steps once its bearing would pass those bearings by
+`SQUARE_YAW` by the next frame, at the rate it turns now; its root's yaw may come to twice `SQUARE_YAW`
+past them; and it swings as far again in a frame as its gait swung its sole round its hip, since the eye
+sees the leg swing, not a turn that only takes back its gait's own (on the spot an inside foot's walking
+swing and its landing go opposite ways, and at `SQUARE_SWAY` alone the Whip Scorpion's middle foot came
+down 13 units short). Each of those numbers is Claude's. On the Route the forced steps on the spot fall
+from 18 of 32 lifts to none for the Funnel-web and from 27 of 36 to none for the Whip Scorpion, and in its
+corners from 22 and 30 to none; turning half round on the spot at the map's pace, no leg reaches further
+than it does walking straight (the Funnel-web's 0.52 to 0.54 of its length, 0.74 to 0.75 walking). Their
+feet's slip in corners is about as it was in all (44 units against 48, 36 against 43) and far less in a
+frame (0.34 against 3.65, 0.07 against 2.35); on the spot it rises from 5.7 and 5.3 units to 8.2 each,
+its worst frame as it was. Still open: that one step where two would look surer (a floor under a slow corner's
 cadence, which the standing ruling on cadence in a turn leaves his call), and a foot's early swing
 passing lower over the hand ahead of it than its step did in the Baboon's second sharp corner.
 
@@ -452,10 +470,10 @@ passing lower over the hand ahead of it than its step did in the Baboon's second
 4. Ryan judges the two in the hangar.
 5. The roster moves over, then the retired code goes in one pass with nothing left behind (done 7
    December, on Ryan's "Yeah that's fine. Go ahead": section 4).
-6. Planned footfalls (section 5a) and the planned pivot (section 5b): the Polar Bear first, to the
-   hangar for Ryan's read (the corners read 8 December; the pivot is with him); then the other
-   quadrupeds and the spiders, each with what its legs need (the model's table); then the Macaque's
-   pivot on turning ankles.
+6. Planned footfalls (section 5a) and the planned pivot (section 5b): the Polar Bear first (its
+   corners and its pivot passed), then the Nemesis, the Baboon, the Ammit, the Clydesdale and the
+   spiders, each with what its legs need (the spiders a splayed leg's own reach, 14 December), and
+   the Macaque's pivot on turning ankles: all built, the walkers with Ryan to judge on the hangar.
 
 ## 7. The bench (ideas the direction kills, one line each)
 

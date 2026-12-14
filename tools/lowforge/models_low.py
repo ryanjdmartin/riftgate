@@ -5165,7 +5165,7 @@ def funnel_web(b):
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.fires = {"web_bomb": ("sight_in", 2.0, 3.8)}   # its fixed weapon fires with a slice of its act: the web tube lit (Ryan, 31 October: "go for ones that are cheapest to do first")
     b.aims = {"web_bomb": "head"}   # the Web Bomb rides the head with the rest of its guns, so the head turns to aim it
-    b.move(accel=0.9, heft=0.16)
+    b.move(accel=0.9, heft=0.16, plan=True)   # its footfalls planned, its splayed legs held to their own bearings round their hips (MechRig._leg_reach; Ryan, 14 December: "Funnel pivot has some really strange leg extensions")
     # Its death: its legs buckle and splay as it drops, its body coming down onto its four low hip
     # hinges, nose a touch down, every foot left on the floor, the hind ones too (Ryan, 17 November: "its
     # back legs come off the ground at the end" with its nose further down) (Ryan, 16 November, the fourth notes:
@@ -5701,7 +5701,7 @@ def whip_scorpion(b):
     tracks, body, stride = _plant(walk, sweep=34.0, duty=DUTY, lift=4.5, crouch=0.3, dip=1.0, nod=0.5, reach=0.96, airborne=0.97, smooth=0.02, n=120)
     tracks["abdomen"] = ([(i / 40.0, round(0.8 * math.sin(4.0 * math.pi * i / 40.0), 3), round(2.5 * math.sin(2.0 * math.pi * i / 40.0), 3), 0.0) for i in range(41)], 0.0)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
-    b.move(accel=1.4, heft=0.22)
+    b.move(accel=1.4, heft=0.22, plan=True)   # its footfalls planned, as the Funnel-web's (Ryan, 14 December: "The Scorpion does it too")
     # Its Heliographic Death Ray fires with a slice of its ray: the collector's last flash, the
     # light down the relays, the blow as the lens fires, the gun kicked back and running out. The
     # broadside act fired its reboot's blast on every foe until the blast was cut (23 November).

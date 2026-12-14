@@ -1707,7 +1707,9 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 	# onto its edge by as much as the hip rolled, twelve degrees. And a limb's
 	# root turn changes no faster than SQUARE_SWAY: where its foot passes the axis it turns about, the
 	# turn its reading asks jumps from one end of its range to the other, and had thrown the knee across
-	# in a frame (the Cassowary's, lifting as it corners).
+	# in a frame (the Cassowary's, lifting as it corners). A splayed leg's as far again as its gait swung
+	# its sole round its hip that frame, a turn that only takes back its gait's own, which the eye never
+	# sees swing (Ryan, 14 December: "Funnel pivot has some really strange leg extensions").
 	var walkers := 0
 	for id in MACHINES:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
@@ -1727,6 +1729,7 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 			var tipped := {}
 			var swung := {}
 			var was := {}
+			var gb_was := {}
 			for k in range(90):
 				rig.stood = {}
 				rig.drive(float(turn[1]), 0.0, float(turn[2]), 1.0 / 60.0)
@@ -1736,8 +1739,11 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 					var st: Dictionary = _limb_state(rig, plan[i])
 					if st.has("turn"):
 						if was.has(en):
-							swung[en] = maxf(float(swung.get(en, 0.0)), ((st["turn"] as Vector3) - (was[en] as Vector3)).length())
+							var own := rad_to_deg(absf(wrapf(float(st["gb"]) - float(gb_was[en]), -PI, PI))) if st.has("gb") and gb_was.has(en) else 0.0
+							swung[en] = maxf(float(swung.get(en, 0.0)), ((st["turn"] as Vector3) - (was[en] as Vector3)).length() - own)
 						was[en] = st["turn"]
+					if st.has("gb"):
+						gb_was[en] = st["gb"]
 					var rise := float(p["rise"])
 					if int(p["side"]) == 2 and rig.stood.has(en) and rig._sole_low(p["sole"]) - float(rest[i]) < maxf(0.5, MechRig.SQUARE_TOUCH * rise):
 						var up_was := (rig.stood[en] as Basis).orthonormalized().y
@@ -3761,6 +3767,105 @@ func test_a_planned_walker_steps_round_on_the_spot_with_its_feet_where_they_stan
 		assert_true(slid < 0.01 * rig._size, "%s: a foot down stays where it stands (%.2f units in a frame)" % [id, slid])
 		model.free()
 	assert_true(planned > 0, "a machine plans its footfalls")
+
+
+## A model's widest across, as the hangar measures it to give it the map's pace (MechView3D).
+func _widest(model: Node3D) -> float:
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		if not (mi as MeshInstance3D).visible:
+			continue
+		var xf := _in_model(mi, model)
+		for c in MechWeld.corners(mi):
+			var q := xf * c
+			lo = Vector3(minf(lo.x, q.x), minf(lo.y, q.y), minf(lo.z, q.z))
+			hi = Vector3(maxf(hi.x, q.x), maxf(hi.y, q.y), maxf(hi.z, q.z))
+	return maxf(hi.x - lo.x, hi.z - lo.z)
+
+
+## How far a limb reaches: its root to its end over the length of its two bones, 1 straight.
+func _reach_of(rig: MechRig, model: Node3D, trio: Array) -> float:
+	var a := _in_model(rig.joints[trio[0]], model).origin
+	var b := _in_model(rig.joints[trio[1]], model).origin
+	var c := _in_model(rig.joints[trio[2]], model).origin
+	return a.distance_to(c) / maxf(0.001, a.distance_to(b) + b.distance_to(c))
+
+
+func test_a_splayed_walker_turning_on_the_spot_reaches_no_further_than_it_walks() -> void:
+	# Ryan, 14 December: "Funnel pivot has some really strange leg extensions - is that correct? The Scorpion does
+	# it too". A splayed leg rows its foot round its hip as it walks, and turning on the spot the turn's sweep came on
+	# top of its gait's: read against the pose its gait had it in, its turn forced the inside feet up mid-stance, and
+	# its stride stepped round 164 degrees a cycle (the Funnel-web's), its legs thrown out to reach. At the map's pace
+	# (its top speed, and its turn on the spot, eased in and out), a walker on splayed legs plans its footfalls, each
+	# of its legs reaches no further turning half round on the spot than walking straight, and no foot down is
+	# stepped out of its gait's turn.
+	var db := ContentDB.load_default()
+	var splayed := 0
+	for id in MACHINES:
+		var c: Dictionary = db.chassis.get(id, {})
+		var move := int(c.get("movespeed", Unit.MECH_MOVE))
+		var most := {}
+		for spot in [false, true]:
+			var pair := _rig_for(id, 2)
+			var rig: MechRig = pair[0]
+			var model: Node3D = pair[1]
+			var plan: Array = rig._square_plan("main")
+			if not plan.any(func(p: Dictionary) -> bool: return int(p["side"]) == 1):
+				model.free()
+				break
+			rig.top_speed = MechRig.map_speed(_widest(model), move, Map3D.fit_for(str(c.get("size", ""))))
+			_drive(rig, 0.0, 0.5)
+			if not spot:
+				splayed += 1
+				assert_true(bool(rig.move.get("plan", false)), "%s: a walker on splayed legs plans its footfalls" % id)
+				for f in range(210):
+					rig.drive(rig.top_speed, 0.0, 0.0, 1.0 / 60.0)
+					if f >= 60:
+						for p in plan:
+							var k := str(p["trio"][2])
+							most[k] = maxf(float(most.get(k, 0.0)), _reach_of(rig, model, p["trio"]))
+				model.free()
+				continue
+			var pace := Map3D.turn_pace(float(move))
+			var acc := Map3D.REST_TURN_ACCEL
+			var ease := pace / acc
+			var held := (PI - pace * ease) / pace
+			var whole := 2.0 * ease + held
+			var at := func(t: float) -> float:
+				if t <= 0.0:
+					return 0.0
+				if t < ease:
+					return 0.5 * acc * t * t
+				if t < ease + held:
+					return 0.5 * acc * ease * ease + pace * (t - ease)
+				if t < whole:
+					return PI - 0.5 * acc * (whole - t) * (whole - t)
+				return PI
+			var reach := {}
+			var forced := 0
+			var was := {}
+			for f in range(int(whole * 60.0) + 30):
+				var t := float(f) / 60.0
+				var facing: float = at.call(t + 1.0 / 60.0)
+				var ahead: Array = []
+				for k in range(1, 25):
+					ahead.append(Vector3(0.0, 0.0, float(at.call(t + 1.0 / 60.0 + k * MechRig.AHEAD_STEP)) - facing))
+				rig.drive(0.0, 0.0, (facing - float(at.call(t))) * 60.0, 1.0 / 60.0, INF, ahead)
+				var limbs: Array = rig._plants.get("limbs", [])
+				for i in range(limbs.size()):
+					var st: Dictionary = limbs[i]
+					if st.has("short") and st.has("lock") and not bool(was.get(i, false)):
+						forced += 1
+					was[i] = st.has("short")
+				for p in plan:
+					var k := str(p["trio"][2])
+					reach[k] = maxf(float(reach.get(k, 0.0)), _reach_of(rig, model, p["trio"]))
+			for k in reach.keys():
+				assert_true(float(reach[k]) <= float(most[k]), "%s: its %s reaches no further turning on the spot than walking straight (%.2f against %.2f)" % [id, k, reach[k], most[k]])
+			assert_eq(forced, 0, "%s: no foot down is stepped out of its gait's turn on the spot" % id)
+			model.free()
+	assert_true(splayed > 0, "a walker stands on splayed legs")
 
 
 func test_a_gait_it_starts_in_steps_round_a_turn_as_often_as_its_own_and_plans_its_footfalls() -> void:
