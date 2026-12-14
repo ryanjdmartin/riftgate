@@ -98,23 +98,26 @@ reads behind the Carbine, a 9-heat shot all but forcing the reboot. (Its numbers
 
    The twelfth, Minerva's, his shape (14 December): "The one shape we don't have is a big hitter
    gated by cooldown instead of heat. We don't have much cooldown gated anything, really, do
-   we?" Six live pieces carry a cooldown, all of 1 but the Ammit's Quintessence Tap's 3, and none
-   deals damage: the Halo Projector and the Blast Door (a Barrier each), the Phase Inducer, the
-   White Rhino's Polarity Inversion Field and the Prairie Dog's Flakshot Spreader. The
-   commander's powers are the one thing a cooldown alone prices. The holes, for his turn:
-   - His line of 14 November, in the vanilla's bible row: "for basics, the only cost we should
-     have is Heat". A cooldown on a basic gun sets it aside for this piece.
-   - The die is the gate (the model above): the entry shows about once a fight, and a cooldown
-     of 1 to 3 holds back only the rerolls that fish for it and a second copy.
-   - With no heat it is the first slottable weapon to deal damage for nothing on the gauge (the
-     three that do are Integrated, each with its own rule on heat), and it reads past every
-     basic at any cooldown: a weapon outside the reboot's pace.
-   Claude's draft: Direct 6, 4 heat, cooldown 2. The die gives it about once a fight, the
-   cooldown keeps rerolls and copies from making it more, and the heat keeps it in the pace. It
-   reads a shade past the Carbine on 4s and well past it on 6s and behind plate (a 6 kills a 6,
-   and a 4 behind a point or two of plate), where the basics have nothing else. The other ways,
-   each read in the model: no heat as he put it, the strongest basic on the list; 6 for 5 heat on
-   a cooldown of 1, level with the Carbine and its sidegrade.
+   we?", and then: "I didn't mean no heat, just not as a sole cost. What's a viable cooldown 1
+   piece look like?" So it pays heat and a cooldown both, which sets aside for this piece his
+   line of 14 November in the vanilla's bible row ("for basics, the only cost we should have is
+   Heat"); the row carries both when the list lands. Six live pieces carry a cooldown, all of 1
+   but the Ammit's Quintessence Tap's 3, and none deals damage: the Halo Projector and the Blast
+   Door (a Barrier each), the Phase Inducer, the White Rhino's Polarity Inversion Field and the
+   Prairie Dog's Flakshot Spreader. The commander's powers are the one thing a cooldown alone
+   prices.
+   What a cooldown of 1 does (the model above): the entry is dark the round after it is spent and
+   no longer. The die shows it about once a fight, so in plain play the cooldown costs it about a
+   blow; it costs three to six where rerolls fish for it, never landing it two rounds running,
+   and two copies take turns. So the cooldown is the gun's price against the Carbine's chain,
+   and heat still prices the rest.
+   Claude's draft: Direct 7, 5 heat, cooldown 1. At the Carbine's heat it reads level with the
+   Carbine in plain play and behind it where rerolls fish (the Carbine, with no cooldown, can
+   land two rounds running), and it kills where the Carbine cannot: every tier-one body up to the wolves at 7 (138 of tier one's
+   176, against the Carbine's 121; a 6 is 132, the wolves standing), 5 through a point or two of
+   plate, and 7 a shot into the big bodies where the Carbine puts 4. Without the cooldown it
+   would be the Carbine's better at its own heat; on the heat ladder alone a 7 would cost 11. A 6
+   for 4 heat on a cooldown of 1 or 2, the other way, reads a shade past the Carbine.
 2. The names, settled: his of 12 December ("Tomography Laser, Airburst Rocket, Scattershot
    Coilgun") and of 14 December, the Vulcan Beam, the Positron Refractor and the Microbot Swarm.
    The twelfth's is open.

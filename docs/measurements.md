@@ -14621,3 +14621,16 @@ cooldown of 1, 2 and 3: 81, 82, 82 / 72, 75, 77 / 73, 74, 75; 6 for 4 heat at a 
 play the carrier fired the gun 0.4 to 1.1 times a fight, and its die landed on it dark 0.1 to 0.2
 times (to 0.6 with two copies). Dice of four and of six move each row a blow or two and keep the
 plain play's order. Cited by the proposal's draft for the twelfth basic.
+
+## 14 December: a big gun on a cooldown of 1, in the model apart from content
+
+`python3 tools/cooldown_model.py --fights 2000`, as the entry above, its rows for a cooldown of
+1 (the formations hold no body of 7, so a 7 shows only against the big one). The blows offered on
+eight standard 4s, in plain play / fishing / two copies, on dice of five: the Carbine 86 / 77 /
+81; 6 for 4 heat at a cooldown of 1 84 / 76 / 78 (3 heat the same, beside vanillas of 4); 6 for 5
+heat at a cooldown of 1 87 / 80 / 82, with none 86 / 77 / 81; 7 for 5 heat at a cooldown of 1 87
+/ 80 / 82. On eight plated 4s the Carbine 69 and the 6 or 7 for 5 heat 65; on six thick 6s 48
+against 46; on the big one 63 against 61 for the 7. Dice of four and of six move each row a blow
+or two and keep the order. Tier one's bodies in content (51 compositions, 176 bodies): a 4 or a
+5 kills 121 in one shot, a 6 132, a 7 138, an 8 138, a 9 141. Cited by the proposal's draft for
+the twelfth basic.

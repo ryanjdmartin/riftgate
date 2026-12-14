@@ -22,7 +22,9 @@ the gun is lit, within its heat, and the die shows a vanilla.
 The formations, the aim and the damage are the shapes model's. There are no shields, so a reboot
 costs only its turn here; in the game it also leaves the machine bare through the foes' turn.
 No riders, no content, and the other entries are vanillas: the tables say what a price does on a
-die beside plain guns, never what a fight costs.
+die beside plain guns, never what a fight costs. Beside vanillas of 4 heat a gun's heat counts in
+steps of a vanilla's room in the gauge (at a maximum of 12, 1 to 4 heat read alike, and 5 to 8),
+so two guns read most fairly against each other at one heat.
 
     python3 tools/cooldown_model.py
     python3 tools/cooldown_model.py --entries 4 --fights 2000
@@ -53,13 +55,16 @@ GUNS = [
     ("6, no heat, cooldown 1", 6, 1, 0, 0, False, 0, 1),
     ("6, no heat, cooldown 2", 6, 1, 0, 0, False, 0, 2),
     ("6, no heat, cooldown 3", 6, 1, 0, 0, False, 0, 3),
-    ("8, no heat, cooldown 3", 8, 1, 0, 0, False, 0, 3),
-    ("4, no heat, cooldown 2", 4, 1, 0, 0, False, 0, 2),
-    ("3, no heat, cooldown 1", 3, 1, 0, 0, False, 0, 1),
-    ("6, 2 heat, cooldown 2", 6, 1, 0, 0, False, 2, 2),
     ("6, 4 heat, cooldown 2", 6, 1, 0, 0, False, 4, 2),
     ("6, 4 heat, no cooldown", 6, 1, 0, 0, False, 4, 0),
+    ("6, 3 heat, cooldown 1", 6, 1, 0, 0, False, 3, 1),
+    ("6, 4 heat, cooldown 1", 6, 1, 0, 0, False, 4, 1),
     ("6, 5 heat, cooldown 1", 6, 1, 0, 0, False, 5, 1),
+    ("6, 5 heat, no cooldown", 6, 1, 0, 0, False, 5, 0),
+    ("7, 4 heat, cooldown 1", 7, 1, 0, 0, False, 4, 1),
+    ("7, 5 heat, cooldown 1", 7, 1, 0, 0, False, 5, 1),
+    ("7, 6 heat, cooldown 1", 7, 1, 0, 0, False, 6, 1),
+    ("8, 6 heat, cooldown 1", 8, 1, 0, 0, False, 6, 1),
 ]
 SHOWN = [0, 1, 2, 3, 7, 8]  # the formations the tables print, by their place in the shapes model's
 
