@@ -153,7 +153,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     bench as tables for his marks, tier one sized against the reboot, the leaders and the
     bosses as fixed entries, what is open and the order; the refit pass and the numbers pass
     it folded are in git, its head says where); `economy_pass.md`;
-    `locked_pieces_proposal.md`;
+    `locked_pieces_proposal.md`; `basics_proposal.md` (the basics reshaped, twelve on his list);
+    `tier_one_bench_proposal.md` (the tier-one components and modules on his frame of the tiers);
     `rules_sweep_proposal.md` (the
     rules sweep's limits on design space, for his marks); `bosses_proposal.md` (the
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the

@@ -104,7 +104,9 @@ play line in the to-do's Ryan list.
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
-  are briefs (`docs/briefs/README.md`).
+  are briefs (`docs/briefs/README.md`). Two proposals wait on him: the basics reshaped, twelve
+  pieces on his list of 9 to 14 December (`docs/basics_proposal.md`), and the tier-one bench on
+  his frame of the tiers of 14 December (`docs/tier_one_bench_proposal.md`).
 - **The numbers.** Tier one alone is tuned (Ryan, 11 November), on the baseline: the second
   battle, four tier ones against a tier-one rift, a fight read at its rating. The hull budget is a
   formation's fight a twentieth of a squad's hull, a flanker's a thirtieth, a hunter's a tenth, an
@@ -278,11 +280,11 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      as it settles (the sends by the Convergence first) with its dial cut, his marks on the
      Meadow's table, the other domains a table at a time, then the leaders' and the bosses' blocks.
    - His play of a second battle, which says whether the budget's shares stand (section 11).
-   - The tier-one bench (section 6): his marks on its grid, its survivors to the hangar as
-     placeholders, then content, bringing tier one's slottable numbers down to the basics'. Its
-     par, two heat a point past the Carbine, is the initial pass's price, not his ("That's not my
-     ladder. That's the initial pass as set", 14 December), and reads uneven on a die
-     (`docs/measurements.md`, 14 December, the fifth entry).
+   - The tier-one bench (`docs/tier_one_bench_proposal.md`, 14 December, on his frame of the
+     tiers): his cuts and calls, its survivors to the hangar as placeholders, then content and a
+     read. It supersedes the brief's section 6, whose par, two heat a point past the Carbine, is
+     the initial pass's price and not his ("That's not my ladder. That's the initial pass as set")
+     and reads uneven on a die (`docs/measurements.md`, 14 December, the fifth entry).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once

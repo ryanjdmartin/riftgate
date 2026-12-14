@@ -292,6 +292,11 @@ quarters. A pair is a gentle lift for plate; three strikes and more are a wall's
 
 ## 6. The tier-one bench
 
+Superseded on 14 December by `docs/tier_one_bench_proposal.md`, drafted again on Ryan's frame of
+the tiers, since this grid was priced on the initial pass's ladder ("That's not my ladder. That's
+the initial pass as set"). The section stays only because the tide and bench marks page's builder
+reads it; it becomes a stub when that page drops its bench part.
+
 His proposal, agreed, and priced from the vanilla he settled on 23 November. The grid below
 is the session's lean for his marks: nothing of it is content, and each piece goes to the
 hangar's Components tab as a placeholder once he has marked it ("Placeholder pieces can go in
