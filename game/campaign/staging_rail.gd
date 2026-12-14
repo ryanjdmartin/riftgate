@@ -502,30 +502,31 @@ func crew() -> void:
 	ground.pair(Vector3(deck, PLAT_H, -70.0), ["officer", "loader"])                        # on the platform, by the shelter
 	ground.tech("officer", Vector3(deck + 0.6, PLAT_H, CRANE_Z + 34.0)).stand("slate", -PI * 0.5)   # at the locomotive's cab
 	var front := SHED_X + 3.0
-	ground.walker("officer", Vector3(front, 0.0, SHED_Z.y - 4.0), [Vector3(front, 0.0, SHED_Z.x + 4.0), Vector3(front, 0.0, SHED_Z.y - 2.0)])   # under the shed's canopy
+	ground.walker("officer", Vector3(front, 0.0, SHED_Z.y - 4.0), [Vector3(front, 0.0, SHED_Z.x + 26.0), Vector3(front, 0.0, SHED_Z.y - 2.0)])   # under the shed's canopy, south of the forklift's door
 	if hands >= 1:
-		ground.pair(Vector3(SHED_X + 1.4, 0.0, SHED_Z.x + 7.0))                              # at the shed's far door
+		ground.pair(Vector3(SHED_X - 2.0, 0.0, SHED_Z.x - 2.5))                              # between the shed's north end and the stacks
 		ground.pair(Vector3(-HALL_DOOR.x * 0.5 - 3.0, 0.0, HALL_AT.z + 3.0), ["mechanic", "officer"])   # at the hall's door post
 		ground.walker("mechanic", Vector3(deck, PLAT_H, 24.0), [Vector3(deck, PLAT_H, -90.0), Vector3(deck, PLAT_H, 28.0)])   # along the platform
-		# One crossing the line from the shed's road to the foot of the platform and back.
-		var across: Array = [Vector3(-9.5, 0.0, 14.0), Vector3(9.5, 0.0, 18.0), Vector3(PLAT - 3.0, 0.0, 20.0), Vector3(9.5, 0.0, 18.0), Vector3(-9.5, 0.0, 14.0), Vector3(ROAD, 0.0, 12.0)]
-		ground.walker("loader", Vector3(ROAD, 0.0, 12.0), across)
+		# One crossing the line from the shed's road's edge to the foot of the platform and back.
+		var across: Array = [Vector3(-9.5, 0.0, 14.0), Vector3(9.5, 0.0, 18.0), Vector3(PLAT - 3.0, 0.0, 20.0), Vector3(9.5, 0.0, 18.0), Vector3(-9.5, 0.0, 14.0), Vector3(ROAD + 6.0, 0.0, 12.0)]
+		ground.walker("loader", Vector3(ROAD + 6.0, 0.0, 12.0), across)
 	if hands >= 2:
 		for k in range(2):   # cases carried up the platform to where the crane sets down
 			var x := PLAT + 0.8 + k * 0.65
 			ground.porter([Vector3(x, PLAT_H, 19.6 - k), Vector3(x, PLAT_H, CRANE_Z - 3.0 - k * 1.3)])
 		ground.pair(Vector3(SHED_X + 1.4, 0.0, SHED_Z.x + 33.0), ["loader", "loader"])
 		ground.pair(Vector3(-LINE - 4.0, 0.0, 26.0), ["officer", "mechanic"])                # by the pad
-		ground.walker("mechanic", Vector3(ROAD + 1.0, 0.0, -80.0), [Vector3(ROAD + 1.0, 0.0, 16.0), Vector3(ROAD + 1.0, 0.0, -96.0)])   # down the shed's road
+		ground.walker("mechanic", Vector3(ROAD + 4.4, 0.0, -80.0), [Vector3(ROAD + 4.4, 0.0, 16.0), Vector3(ROAD + 4.4, 0.0, -96.0)])   # down the shed's road, clear of the lorry
 		ground.walker("loader", Vector3(HALL_DOOR.x * 0.5 + 3.0, 0.0, HALL_AT.z + 5.0), [Vector3(-HALL_DOOR.x * 0.5 - 6.0, 0.0, HALL_AT.z + 5.0), Vector3(HALL_DOOR.x * 0.5 + 6.0, 0.0, HALL_AT.z + 5.0)])   # across the hall's mouth
-		ground.walker("officer", Vector3(9.5, 0.0, -44.0), [Vector3(-9.5, 0.0, -56.0), Vector3(ROAD + 1.4, 0.0, -56.0), Vector3(-9.5, 0.0, -56.0), Vector3(9.5, 0.0, -44.0), Vector3(PLAT - 1.6, 0.0, -40.0), Vector3(9.5, 0.0, -44.0)])   # and one more across the line, between the east sites and back
+		ground.walker("officer", Vector3(9.5, 0.0, -44.0), [Vector3(-9.5, 0.0, -56.0), Vector3(ROAD + 6.0, 0.0, -56.0), Vector3(-9.5, 0.0, -56.0), Vector3(9.5, 0.0, -44.0), Vector3(PLAT - 1.6, 0.0, -40.0), Vector3(9.5, 0.0, -44.0)])   # and one more across the line, between the east sites and back
 	if wheels >= 1:   # the tug's train, up one edge of the line and down the other
 		var edges := [Vector3(LINE - 3.0, 0.0, SOUTH - 14.0), Vector3(LINE - 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 3.0, 0.0, SOUTH - 14.0)]
 		ground.drive(ground.motor("tug"), edges, 3.0, Vector2(3.0, 9.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_drums")])
-		# The forklift, between the stacks and the shed's open door.
-		ground.drive(ground.motor("forklift"), [Vector3(ROAD, 0.0, SHED_Z.x - 30.0), Vector3(ROAD, 0.0, SHED_Z.x + 14.0), Vector3(SHED_X - 5.0, 0.0, SHED_Z.x + 17.0), Vector3(ROAD, 0.0, SHED_Z.x + 20.0)], 2.4, Vector2(4.0, 9.0))
-	if wheels >= 2:   # a lorry down the shed's road to the pad and back, and a second forklift at the hall
-		ground.drive(YardWheels.make("lorry_tilt"), [Vector3(ROAD - 1.0, 0.0, SHED_Z.x - 36.0), Vector3(ROAD - 1.0, 0.0, PAD.z + 14.0), Vector3(ROAD + 1.4, 0.0, PAD.z + 14.0), Vector3(ROAD + 1.4, 0.0, SHED_Z.x - 36.0)], 3.2, Vector2(8.0, 24.0), [], 2)
+		# The forklift, between the stacks and the shed's open door, along their faces and off the road.
+		var fx := SHED_X + 1.8
+		ground.drive(ground.motor("forklift"), [Vector3(fx, 0.0, SHED_Z.x - 30.0), Vector3(fx, 0.0, SHED_Z.x + 14.0), Vector3(SHED_X - 5.0, 0.0, SHED_Z.x + 17.0), Vector3(fx, 0.0, SHED_Z.x + 20.0)], 2.4, Vector2(4.0, 9.0))
+	if wheels >= 2:   # a lorry down the shed's road, short of the pad's crew, and back; and a second forklift at the hall
+		ground.drive(YardWheels.make("lorry_tilt"), [Vector3(ROAD - 0.2, 0.0, SHED_Z.x - 36.0), Vector3(ROAD - 0.2, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, SHED_Z.x - 36.0)], 3.2, Vector2(8.0, 24.0), [], 2)
 		var hx := HALL_DOOR.x * 0.5 + 5.0
 		ground.drive(ground.motor("forklift"), [Vector3(hx, 0.0, HALL_AT.z + 8.0), Vector3(PLAT - 3.0, 0.0, PLAT_Z.x - 6.0), Vector3(PLAT - 3.0, 0.0, -90.0), Vector3(hx, 0.0, HALL_AT.z + 11.0)], 2.2, Vector2(5.0, 12.0))
 

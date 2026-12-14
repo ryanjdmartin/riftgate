@@ -520,19 +520,21 @@ func crew() -> void:
 			var x := -57.4 + k * 0.5
 			ground.porter([Vector3(x - 3.0, 0.0, -38.0 + k * 4.6), Vector3(x, 0.0, -32.0 + k), Vector3(x, 0.0, -20.4 + k * 1.2)])
 		ground.pair(Vector3(-72.0, 0.0, -108.6), ["loader", "mechanic"])                       # at the tent lines
-		ground.pair(Vector3(-TRACK - 6.0, 0.0, 62.0), ["officer", "mechanic"])                 # by the pad
+		ground.pair(Vector3(-TRACK - 6.0, 0.0, 57.0), ["officer", "mechanic"])                 # by the pad, clear of the bowser's turn
 		ground.walker("officer", Vector3(-9.5, 0.0, -112.0), [Vector3(-9.5, 0.0, WIRE_Z + 8.0), Vector3(-9.5, 0.0, -100.0)])   # down the track's side to the gate
-		ground.walker("loader", Vector3(9.5, 0.0, 62.0), [Vector3(-9.5, 0.0, 57.0), Vector3(-TRACK - 9.0, 0.0, 66.0), Vector3(-9.5, 0.0, 57.0), Vector3(9.5, 0.0, 62.0), Vector3(TRACK + 9.0, 0.0, 68.0), Vector3(9.5, 0.0, 62.0)])   # and one more across it and back, between the pad and the hangar
+		ground.walker("loader", Vector3(9.5, 0.0, 74.0), [Vector3(-9.5, 0.0, 74.0), Vector3(-TRACK - 10.0, 0.0, 78.0), Vector3(-9.5, 0.0, 74.0), Vector3(9.5, 0.0, 74.0), Vector3(TRACK + 10.0, 0.0, 72.0), Vector3(9.5, 0.0, 74.0)])   # and one more across it and back, between the pad and the hangar, south of the bowser's turn, turning off the way to the hangar
 		ground.pair(DUMP + Vector3(-7.5, 0.0, 7.0), ["loader", "officer"])                     # at the dump
-		ground.walker("mechanic", mouth + Vector3(-6.0, 0.0, -2.0), [mouth + Vector3(-6.0, 0.0, 6.0 - 2.0 * HANGAR_R), mouth + Vector3(-6.0, 0.0, 0.0)])   # across the hangar's mouth
-	var edges := [Vector3(TRACK - 3.0, 0.0, SOUTH - 20.0), Vector3(TRACK - 3.0, 0.0, WIRE_Z + 20.0), Vector3(-TRACK + 3.0, 0.0, WIRE_Z + 20.0), Vector3(-TRACK + 3.0, 0.0, SOUTH - 20.0)]
-	if wheels >= 1:   # a tug's train, up one side of the track and down the other
+		var before := HANGAR_AT + Vector3(-9.0, 0.0, 0.0)
+		ground.walker("mechanic", before + Vector3(0.0, 0.0, 11.0), [before - Vector3(0.0, 0.0, HANGAR_R + 1.0), before + Vector3(0.0, 0.0, HANGAR_R + 1.0)])   # across before the hangar's mouth, turning off its way
+	var edges := [Vector3(TRACK - 3.0, 0.0, PAD.z - 34.0), Vector3(TRACK - 3.0, 0.0, WIRE_Z + 20.0), Vector3(-TRACK + 3.0, 0.0, WIRE_Z + 20.0), Vector3(-TRACK + 3.0, 0.0, PAD.z - 34.0)]
+	if wheels >= 1:   # a tug's train, up one side of the track and down the other, short of where the lorries come up it
 		ground.drive(ground.motor("tug"), edges, 3.0, Vector2(3.0, 9.0), [YardWheels.make("trailer_drums"), YardWheels.make("trailer_crates")])
 	if wheels >= 2:
 		ground.drive(ground.motor("tug"), edges, 2.6, Vector2(4.0, 10.0), [YardWheels.make("trailer_crates")], 2)
-		# A lorry up the road from the rear to the hangar's mouth and back; and a bowser out to the pad.
-		ground.drive(YardWheels.make("lorry_tilt"), [Vector3(TRACK - 5.4, 0.0, SOUTH + 150.0), Vector3(TRACK - 5.4, 0.0, HANGAR_AT.z + 12.0), Vector3(HANGAR_AT.x - 8.0, 0.0, HANGAR_AT.z + 9.0), Vector3(TRACK - 5.4, 0.0, HANGAR_AT.z + 6.0)], 3.2, Vector2(8.0, 22.0), [], 1)
-		ground.drive(ground.motor("lorry_tank"), [Vector3(-TRACK + 5.4, 0.0, SOUTH - 4.0), Vector3(-TRACK + 5.4, 0.0, PAD.z - 22.0), Vector3(-TRACK - 3.0, 0.0, PAD.z - 19.0), Vector3(-TRACK + 5.4, 0.0, PAD.z - 16.0)], 2.6, Vector2(10.0, 26.0))
+		# A lorry up the road from the rear to the hangar's apron, short of the crew crossing its mouth, and back; and a bowser out to the pad,
+		# far enough across the track that it turns at its end clear of the lorry.
+		ground.drive(YardWheels.make("lorry_tilt"), [Vector3(TRACK - 4.0, 0.0, SOUTH + 150.0), Vector3(TRACK - 4.0, 0.0, HANGAR_AT.z + 12.0), Vector3(HANGAR_AT.x - 15.0, 0.0, HANGAR_AT.z + 9.0), Vector3(TRACK - 4.0, 0.0, HANGAR_AT.z + 6.0)], 3.2, Vector2(8.0, 22.0), [], 1)
+		ground.drive(ground.motor("lorry_tank"), [Vector3(-TRACK + 3.0, 0.0, SOUTH - 4.0), Vector3(-TRACK + 3.0, 0.0, PAD.z - 22.0), Vector3(-TRACK - 3.0, 0.0, PAD.z - 19.0), Vector3(-TRACK + 3.0, 0.0, PAD.z - 16.0)], 2.6, Vector2(10.0, 26.0))
 	# The convoy on the road past the wire: east along the near side, a wait out of sight, and back
 	# along the far side; the busier the place, the shorter the wait.
 	var lead := YardWheels.make("lorry_tilt")

@@ -457,6 +457,27 @@ static func part(parent: Node, mesh: Mesh, material: Material, at: Vector3 = Vec
 	return mi
 
 
+## A pallet of the cases a loader carries (Tech's crate), two high and a few on top: its middle at
+## `at`, on the ground, turned `yaw` (radians, as a node's).
+static func cases(at: Vector3, yaw: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = at
+	root.rotation.y = yaw
+	var b := Batch.new()
+	var body := flat(Color("6f7766"))
+	var lid := flat(Color("565d50"))
+	var band := flat(Color("e0b21a"))
+	b.box(Vector3(0.9, 0.12, 0.66), Vector3(0.0, 0.06, 0.0), flat(Color("4a4038")))
+	for k in range(11):
+		var layer := k / 4
+		var c := Vector3(((k % 4) % 2 - 0.5) * 0.4 + (0.06 if layer == 2 else 0.0), 0.23 + layer * 0.23, ((k % 4) / 2 - 0.5) * 0.28)
+		b.box(Vector3(0.38, 0.22, 0.27), c, body)
+		b.box(Vector3(0.39, 0.03, 0.28), c + Vector3(0.0, 0.1, 0.0), lid)
+		b.box(Vector3(0.384, 0.05, 0.274), c + Vector3(0.0, -0.02, 0.0), band)
+	b.build(root)
+	return root
+
+
 static func box_mesh(size: Vector3) -> BoxMesh:
 	var m := BoxMesh.new()
 	m.size = size

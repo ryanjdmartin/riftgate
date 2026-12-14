@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1876 tests, 441,844 checks, green on 4.8-beta4 (13 December, the staging ground's
-  views holding its first Frame). Read the
+- Tests: 1879 tests, 442,078 checks, green on 4.8-beta4 (14 December, the staging ground's
+  traffic giving way). Read the
   checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
@@ -136,7 +136,10 @@ play line in the to-do's Ryan list.
   three settings (the capital's yard, a rail head, a camp by a front), its hour, bustle and
   view changing with each step of the Convergence: the run's own Frames stood down on sites of
   their own at sizes scaled up by class, the crew's work built about each, one Frame at a time
-  taxiing out and back with its way closed, a flyer on a cradle trailer or up on a test flight
+  taxiing out and back with its way closed, the next one called another than the last, the
+  traffic giving way by footprint (wheels to each other, wheels and the crew where they cross),
+  the crew coming and going before a person's lens as the place is busy, a flyer on a cradle
+  trailer or up on a test flight
   (his second notes of the 13th, the same row), every view holding the first site's Frame
   whole; the briefing room,
   mission select on a projection table seen close with the five cities on it, officers moving
@@ -150,7 +153,7 @@ play line in the to-do's Ryan list.
   a front's sheet names the ground, the boss, the domain's road to its final and what a win
   brings; every win brings the boss's token (blueprints of the rift's tier or under) and the
   maker's offer; a blueprint builds for salvage, modules fit, and the commander's two powers
-  are chosen in the hangar from every power the engine runs. The staging ground is a third cut
+  are chosen in the hangar from every power the engine runs. The staging ground is a fourth cut
   and the table and the bay a second, each to be judged running (`RIFTGATE_YARD_DEBUG=1`,
   `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`; `tools/yard_clip.gd` makes a clip of the
   ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
@@ -373,7 +376,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    feel.
 8. **The screens**: the campaign's stand in their places (the staging ground's three settings,
    the briefing room's table, the bay) and a run plays end to end, the art direction his since
-   13 December; next his read of the staging ground's third cut running (the pace, the four
+   13 December; next his read of the staging ground's fourth cut running (the pace, the four
    views, the sizes, the work about a Frame) and the rounds of tweaks that follow, what of the
    flow needs work, in his words, then procurement after the economy pass.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.

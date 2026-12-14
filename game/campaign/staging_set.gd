@@ -24,6 +24,8 @@ const KIT_ROOM := 5.5        # metres out from a Frame's flank that the crew's k
 const KIT_TOP := 2.6         # and how high: a cart, a trailer, whoever works at them
 const HOLD := 0.88           # the share of the way to the picture's side edge a Frame may reach before a view that stands still turns to bring it in
 const LOOK_ROOM := 0.85      # the share of what the first site's Frame leaves free at the picture's side edge that a lens's own slow look may take up
+const LOOK_OVER := Vector2(4.5, 3.5)   # one of the crew who comes out from the lens to the first site's Frame looks it over from this far out from its kit's flank and past its nose, clear of its kit and the inspector's round (StagingWorks)
+const SET_DOWN := Vector2(6.0, 2.4)    # and a loader sets down the cases carried out to it this far out and past
 
 var ground: StagingGround
 
@@ -201,9 +203,11 @@ func site_tower(b: YardKit.Batch, at: Vector3, yaw: float, flank: float, tall: f
 ## height, whichever comes first), so the largest Frame and the least are both held from the one
 ## place. The kit's flank is taken in `kit_room` metres out, or as much of that as the lens let
 ## out to its limit still holds with the whole Frame; from nearer than its widest holds, the Frame
-## runs out of the picture. Returns `eye`'s three and a fourth: where the two of the crew by the
+## runs out of the picture. Returns `eye`'s three and three more: where the two of the crew by the
 ## lens stand, at the picture's edge on the side the Frame's kit is not, no further ahead of the
-## lens than `near_most` (how far the ground before it is theirs to stand on).
+## lens than `near_most` (how far the ground before it is theirs to stand on); where one of the crew
+## who comes out from them stands to look the Frame over (LOOK_OVER); and where a loader sets down
+## what is carried out to it (SET_DOWN), both inside the site's room.
 func foot_view(spot: Vector3, near_most: float = 10.0, fill: float = FOOT_FILL.x, kit_room: float = KIT_ROOM) -> Array:
 	var h := ground.hero()
 	var at: Vector3 = h["at"]
@@ -255,7 +259,10 @@ func foot_view(spot: Vector3, near_most: float = 10.0, fill: float = FOOT_FILL.x
 	var kit_way := Vector3(cos(yaw), 0.0, -sin(yaw)) * kit
 	var side := -1.0 if kit_way.dot(right) > 0.0 else 1.0
 	var near := stood + look * before + right * side * before * half * aspect * 0.84
-	return [eye_at, aim, fov, near]
+	var room := StagingGround.SITE
+	var far := by(at, yaw, kit * (size.x * 0.5 + LOOK_OVER.x), minf(size.y * 0.5 + LOOK_OVER.y, room.y * 0.5 - 0.6))
+	var drop := by(at, yaw, kit * (size.x * 0.5 + SET_DOWN.x), minf(size.y * 0.5 + SET_DOWN.y, room.y * 0.5 - 1.6))
+	return [eye_at, aim, fov, near, far, drop]
 
 
 ## A hall: a shed of panels on a dark footing under a ridge roof, its door open on a lit floor

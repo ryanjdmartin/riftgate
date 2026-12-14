@@ -2699,7 +2699,8 @@ Campaign), in the places CARE works in: Its screens, below.
     leave the scene and to come back: one at a time a marshal calls one, it comes up, its way
     off its site and along the line into the setting's great bay is closed to whatever
     drives or walks and cleared, and it taxis out; later it comes back, is halted on its
-    site, turns to face the way it stood and stands down. The Frame on the first site, the
+    site, turns to face the way it stood and stands down. The one called next is another than
+    the one that went last, where another may go. The Frame on the first site, the
     largest, never leaves: every view is taken of it and holds it whole whatever chassis it
     is, through the slow look each lens keeps of its own (the lens at a person's height
     drawn in or let out, taking in the crew's kit on its flank where it has the room; a
@@ -2709,7 +2710,15 @@ Campaign), in the places CARE works in: Its screens, below.
     lifts off for a test flight, passes over and comes back down. A hovercraft taxis on its
     cushion and settles onto the ground where it stands down. A busier scene has more of the
     crew on foot, more wheels about and more of the Frames worked on, never more Frames
-    moving. It is played for as long as it is looked at, never looped (`StagingGround`,
+    moving: from a person's height, with hands to spare, one of the crew goes out from the two
+    by the lens to the first site's Frame, looks it over and comes back, and in a busy scene a
+    loader carries cases out to it from a stack beside them. What goes along a Frame's closed
+    way keeps off all of it, and what crosses it waits only while the Frame is near. Nothing
+    goes through anything else: a thing on wheels keeps the ground before its nose clear of
+    anything else on wheels or what that tows (where two face each other, the first goes), and
+    waits for one of the crew crossing before it; one of the crew whose way would run into it
+    from beside its path stops for it to pass. It is played for as long as it is looked at,
+    never looped (`StagingGround`,
     `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
     Over it the
     Convergence's band, the purse (salvage and Favour), how many fronts stand open, the Frames

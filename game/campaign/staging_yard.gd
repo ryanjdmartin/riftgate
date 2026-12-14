@@ -301,18 +301,20 @@ func crew() -> void:
 		ground.pair(Vector3(EAST + 0.6, 0.0, 9.0), ["mechanic", "mechanic"])        # at the vehicle park
 		ground.pair(Vector3(-LINE - 4.0, 0.0, 36.0), ["officer", "mechanic"])       # by the pad
 		ground.walker("officer", Vector3(ROAD - 3.0, 0.0, 40.0), [Vector3(ROAD - 3.0, 0.0, -100.0), Vector3(ROAD - 3.0, 0.0, 46.0)])   # up the east road
-		ground.walker("loader", Vector3(12.0, 0.0, CROSS.y - 3.0), [Vector3(-LINE - 2.0, 0.0, CROSS.y - 3.0), Vector3(ROAD - 4.0, 0.0, CROSS.y - 3.0)])   # along the south crossing
+		ground.walker("loader", Vector3(12.0, 0.0, CROSS.y - 6.5), [Vector3(-3.0, 0.0, CROSS.y - 6.5), Vector3(ROAD - 12.0, 0.0, CROSS.y - 6.5)])   # along the south crossing's edge, short of where the bowser turns at either end
 		ground.walker("mechanic", Vector3(HALL_AT.x + 5.0, 0.0, -92.0), [Vector3(HALL_AT.x + 5.0, 0.0, -56.0), Vector3(HALL_AT.x + 5.0, 0.0, -94.0)])   # across the great hall's mouth
-		ground.walker("loader", Vector3(-9.5, 0.0, 22.0), [Vector3(9.5, 0.0, 12.0), Vector3(EAST - 3.0, 0.0, 12.0), Vector3(9.5, 0.0, 12.0), Vector3(-9.5, 0.0, 22.0), Vector3(WEST + 8.0, 0.0, 26.0), Vector3(-9.5, 0.0, 22.0)])   # and one more across the line and back
+		ground.walker("loader", Vector3(-9.5, 0.0, 22.0), [Vector3(9.5, 0.0, 12.0), Vector3(EAST - 3.0, 0.0, 12.0), Vector3(9.5, 0.0, 12.0), Vector3(-9.5, 0.0, 22.0), Vector3(-ROAD + 7.0, 0.0, 26.0), Vector3(-9.5, 0.0, 22.0)])   # and one more across the line and back, to the west road's edge
 	# The loop the tugs run: up the east road, across before the operations block, down the line's
-	# east edge and back across at the south.
-	var loop := [Vector3(ROAD + 2.0, 0.0, CROSS.y), Vector3(ROAD + 2.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.y)]
+	# east edge and back across at the south, on the crossing's south side.
+	var loop := [Vector3(ROAD + 2.0, 0.0, CROSS.y + 2.5), Vector3(ROAD + 2.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.y + 2.5)]
 	if wheels >= 1:
 		ground.drive(ground.motor("tug"), loop, 3.0, Vector2(3.0, 9.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_drums")])
-		var x := -ROAD + 1.0
+		var x := -ROAD + 3.5   # up the west road and back down it, clear of the porters' way from the depot
 		ground.drive(ground.motor("forklift"), [Vector3(x, 0.0, 26.0), Vector3(x, 0.0, -42.0), Vector3(x - 3.0, 0.0, -42.0), Vector3(x - 3.0, 0.0, 26.0)], 2.4, Vector2(4.0, 9.0))
 	if wheels >= 2:
 		ground.drive(ground.motor("tug"), loop, 2.6, Vector2(4.0, 10.0), [YardWheels.make("trailer_drums")], 2)
-		# The bowser, between the fuel farm and the pad; and a lorry up the line to the gate and back.
-		ground.drive(ground.motor("lorry_tank"), [Vector3(ROAD - 2.0, 0.0, CROSS.y + 2.0), Vector3(-2.0, 0.0, CROSS.y + 2.0), Vector3(-2.0, 0.0, CROSS.y - 2.0), Vector3(ROAD - 2.0, 0.0, CROSS.y - 2.0)], 2.6, Vector2(8.0, 20.0))
-		ground.drive(YardWheels.make("lorry_tilt"), [Vector3(-LINE + 3.0, 0.0, APRON.y - 6.0), Vector3(-LINE + 3.0, 0.0, APRON.x - 26.0), Vector3(LINE - 5.5, 0.0, APRON.x - 26.0), Vector3(LINE - 5.5, 0.0, APRON.y - 6.0)], 3.4, Vector2(10.0, 30.0), [], 0)
+		# The bowser, between the fuel farm and the pad, out across the line on the crossing's north side
+		# and back south of where the tugs turn onto it, turning short of a flyer's wings on the pad; and
+		# a lorry up the line to the gate and back, its lanes clear of the tugs' and of the bowser's turn.
+		ground.drive(ground.motor("lorry_tank"), [Vector3(ROAD - 6.0, 0.0, CROSS.y - 3.0), Vector3(-LINE, 0.0, CROSS.y - 3.0), Vector3(-LINE, 0.0, CROSS.y + 7.5), Vector3(ROAD - 6.0, 0.0, CROSS.y + 7.5)], 2.6, Vector2(8.0, 20.0))
+		ground.drive(YardWheels.make("lorry_tilt"), [Vector3(-LINE + 4.0, 0.0, APRON.y - 6.0), Vector3(-LINE + 4.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.y - 6.0)], 3.4, Vector2(10.0, 30.0), [], 0)
