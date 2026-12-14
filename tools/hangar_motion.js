@@ -1974,7 +1974,16 @@ class Rig {
         const bi = this.body.matrix.clone().invert(), hp = originOf(this.inParent(this.joints[p.trio[0]])).applyMatrix4(bi), an = originOf(this.inParent(this.joints[p.trio[2]])).applyMatrix4(bi);
         p.hip = p.hip || v3(); p.hip.x += hp.x / SQUARE.samples; p.hip.y += hp.y / SQUARE.samples; p.hip.z += hp.z / SQUARE.samples; p.low = Math.min(p.low ?? Infinity, an.y);   // MechRig._square_plan's hip and low
         p.long = p.long || [0, 0]; for (const q of this.solePoints(p.sole)) { const z = q.clone().applyMatrix4(bi).z; p.long = [Math.max(p.long[0], m.z - z), Math.max(p.long[1], z - m.z)]; }   // how far its sole reaches ahead of its middle and behind it along the body, its foot flat
+        if (p.side === 1) { (p.bs = p.bs || []).push(Math.atan2(m.x - hp.x, m.z - hp.z)); (p.rs = p.rs || []).push(Math.hypot(m.x - hp.x, m.z - hp.z)); }   // a splayed leg's sole about its hip, across the floor
       }
+    }
+    // MechRig._square_plan: a splayed leg's own reach about its hip: the bearings its gait gives the middle of its sole, against the middle
+    // of its cycle's (bmid), and how far out
+    for (const p of plan) if (p.side === 1) {
+      p.bmid = Math.atan2(p.mid.x - p.hip.x, p.mid.z - p.hip.z);
+      const rel = p.bs.map(b => wrapPi(b - p.bmid));
+      p.bear = [Math.min(...rel), Math.max(...rel)]; p.rad = [Math.min(...p.rs), Math.max(...p.rs)];
+      delete p.bs; delete p.rs;
     }
     for (const p of plan) {
       const ys = p.ys, lo = Math.min(...ys), rise = Math.max(...ys) - lo, lifts = [];
@@ -2099,7 +2108,7 @@ class Rig {
   // and turned SQUARE.trial either way, and solved: of the two turns that bring the target into the plane, the one nearer `near`, the
   // turn it had, so a limb keeps to one as its target moves (a step along the slope at nought swung from one end of its range to the
   // other where the slope passed nought, and the spiders' legs jittered as they turned); where neither does, the turn that brings it
-  // nearest. None where the target is in the plane and the limb had no turn, or where no turn moves the plane; never past SQUARE.yaw, and
+  // nearest. None where the target is in the plane and the limb had no turn, or where no turn moves the plane; a splayed leg's yaw never past `most` either way (SQUARE.yaw where none is given), and
   // an upright leg's roll with `base`, the roll its pose has of its own (the Nemesis's swagger), never past `most` (its turning ankle's tilt) beyond where the
   // pose alone has it: its end rolls its foot back flat by all of it (endKept), so with the turn's roll alone held to it the Nemesis's
   // ankle bent 19 degrees across in its corners (Ryan, 5 December: "weird unnatural looking things with their ankles and knees"). With
@@ -2133,7 +2142,7 @@ class Rig {
       best = Math.abs(wrap(r1 - near)) <= Math.abs(wrap(r2 - near)) ? r1 : r2;   // of the two, the one nearer the turn it had
     }
     best = near + wrap(best - near);
-    if (side === 1) return mul3(one, clamp(best, -SQUARE.yaw, SQUARE.yaw));
+    if (side === 1) { const lim = most > 0 ? most : SQUARE.yaw; return mul3(one, clamp(best, -lim, lim)); }
     return mul3(one, clamp(best, Math.min(0, -most - base), Math.max(0, most - base)));
   }
   // A turn of a limb's root (squareRoll's) put on it as it stands and on its gait's pose, and into `deg`, its reach's (MechRig: the
@@ -2326,13 +2335,21 @@ class Rig {
   legReach(p, stride) {
     const bi = this.body.matrix.clone().invert(), at = (jn) => originOf(this.inParent(this.joints[jn])).applyMatrix4(bi), h = at(p.trio[0]), k = at(p.trio[1]), e = at(p.trio[2]);
     const span = (h.distanceTo(k) + k.distanceTo(e)) * PLANTING.reach, drop = Math.max(1, p.hip.y - p.low), out = Math.sign(p.hip.x) * (p.mid.x - p.hip.x);
+    const margin = PLAN.margin * this.size / Math.max(0.001, this.body.scale.x);
+    // a splayed leg (a spider's) keeps a foot as far out from its hip as its bones span (PLAN.share of it) and as near in as its gait brings
+    // it, each never short of its gait's own and PLAN.margin more; how far round, its bearings (bear) say
+    if (p.side === 1) return v3(Math.max(Math.sqrt(Math.max(1, span * span - drop * drop)) * PLAN.share, p.rad[1] + margin), Math.max(0, p.rad[0] - margin), 0);
     const own = Math.atan2(out, drop), tilt = this.ankleTilt(p.trio[2]) * D2R * PLAN.share;
-    const half = Rig.stanceShare(p) * stride * 0.5, margin = PLAN.margin * this.size / Math.max(0.001, this.body.scale.x);
+    const half = Rig.stanceShare(p) * stride * 0.5;
     const walks = Math.max(Math.hypot(out, p.mid.z - half - p.hip.z), Math.hypot(out, p.mid.z + half - p.hip.z)) + margin;
     return v3(Math.max(Math.sqrt(Math.max(1, span * span - drop * drop)) * PLAN.share, walks), Math.min(drop * Math.tan(own - tilt), out - margin), Math.max(drop * Math.tan(Math.min(own + tilt, 1.4)), out + margin));
   }
   // MechRig._reach_over: how far past its leg's reach a foot at (x, z), in the body's own frame, stands
   reachOver(p, x, z) {
+    if (p.side === 1) {   // a splayed leg: out and in from its hip, and round it past the bearings its gait gives it and PLAN.share of SQUARE.yaw (along the arc)
+      const dx = x - p.hip.x, dz = z - p.hip.z, r = Math.hypot(dx, dz), b = wrapPi(Math.atan2(dx, dz) - p.bmid), more = SQUARE.yaw * D2R * PLAN.share;
+      return Math.max(r - p.reach.x, p.reach.y - r, (b - p.bear[1] - more) * r, (p.bear[0] - more - b) * r);
+    }
     const out = Math.sign(p.hip.x) * (x - p.hip.x);
     return Math.max(Math.hypot(x - p.hip.x, z - p.hip.z) - p.reach.x, out - p.reach.z, p.reach.y - out);
   }
@@ -2564,13 +2581,24 @@ class Rig {
       const deg = {};
       for (const jn of trio) deg[jn] = add3(add3(this.actRot[jn] || v3(), this.gaitRot[jn] || v3()), this.formRot[jn] || v3());
       const base = p.side === 1 ? 0 : deg[trio[0]].z;   // the roll its pose has of its own
-      let roll = p.side === 1 ? this.squareRoll(trio, want.clone().applyMatrix4(inv), 1, st.turn ? st.turn.y : 0, p.sole) : this.squareRoll(trio, tm, 2, st.turn ? st.turn.z : 0, null, base, this.ankleTilt(trio[2]));
-      // a foot down whose root's turn, with its pose's own, would pass its most by the next frame, at the rate it turns now, steps from
-      // where it stands before its limb lets it slide
+      // a splayed leg's root turns it as far round as the bearings its gait gives it and SQUARE.yaw beyond either way, from wherever its gait has it
+      let roll = p.side === 1 ? this.squareRoll(trio, want.clone().applyMatrix4(inv), 1, st.turn ? st.turn.y : 0, p.sole, 0, SQUARE.yaw * 2 + (p.bear[1] - p.bear[0]) / D2R) : this.squareRoll(trio, tm, 2, st.turn ? st.turn.z : 0, null, base, this.ankleTilt(trio[2]));
+      // a splayed foot down that would lie past those bearings by the next frame, at the rate the body turns it round its hip now, steps
+      // from where it stands before its limb lets it slide: against its gait's own bearings, never against where its gait has it now (its
+      // walk rows the leg round, which on the spot turned the inside feet further than their root could follow; Ryan, 14 December: "Funnel
+      // pivot has some really strange leg extensions")
       const had = st.turn;
-      if (st.lock && had && p.side === 1) {   // (an upright leg's once its roll is read again, below)
-        const will = 2 * roll.y - had.y;
-        if (Math.abs(will) >= SQUARE.yaw) st.short = true;
+      let sway = SQUARE.sway * delta;   // how far its root may swing this frame (below)
+      if (p.side === 1) {   // (an upright leg's once its roll is read again, below)
+        const wb = want.clone().applyMatrix4(inv), b = wrapPi(Math.atan2(wb.x - p.hip.x, wb.z - p.hip.z) - p.bmid), will = 2 * b - (st.bw ?? b);
+        if (st.lock && (will > p.bear[1] + SQUARE.yaw * D2R || will < p.bear[0] - SQUARE.yaw * D2R)) st.short = true;
+        st.bw = b;
+        // its root's turn swings as far again as its gait swung its sole round its hip this frame: what the eye sees swing is the leg, never
+        // a turn that only takes back its gait's own (on the spot an inside foot's walking swing and its landing go opposite ways, and its
+        // root at SQUARE.sway set the Whip Scorpion's middle foot down 13 units short)
+        const hb = here.clone().applyMatrix4(inv), gb = Math.atan2(hb.x - p.hip.x, hb.z - p.hip.z);
+        if (st.gb !== undefined) sway += Math.abs(wrapPi(gb - st.gb)) / D2R;
+        st.gb = gb;
       }
       if (swivel && st.off) {
         // off the floor in its swing, its foot holds to no plane: the roll it lifted with gives way (MechRig._planting); a planned foot's hip
@@ -2579,7 +2607,7 @@ class Rig {
         roll = mul3(st.roll0, still);
         if (this.move.plan) { const k = smoothstep(PLANTING.planRoll, 1, clamp(fposmod(phase - st.from, 1) / Math.max(1e-4, st.to - st.from), 0, 1)); roll = add3(roll, mul3(sub3(asked, roll), k)); if (had) roll = add3(had, limit3(sub3(roll, had), SQUARE.sway * delta)); }   // swung to, never thrown
       }
-      else if (st.turn) roll = add3(st.turn, limit3(sub3(roll, st.turn), SQUARE.sway * delta));   // swung to, never thrown
+      else if (st.turn) roll = add3(st.turn, limit3(sub3(roll, st.turn), sway));   // swung to, never thrown
       st.turn = roll;
       this.turnRoot(trio, roll, deg);
       // the turn swung its foot round with its limb, and with it the middle of its sole against its end: its end's mark read again, so

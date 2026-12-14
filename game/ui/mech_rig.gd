@@ -3565,6 +3565,31 @@ func _whole_plan(key: String) -> Array:
 				var z := (body.transform.affine_inverse() * (pt as Vector3)).z
 				ends = Vector2(maxf(ends.x, middle - z), maxf(ends.y, z - middle))
 			p["long"] = ends
+			if int(p["side"]) == 1:   # a splayed leg's sole about its hip, across the floor
+				var m := body.transform.affine_inverse() * _sole_mid(p["sole"])
+				var hp := _in_model(joints[p["trio"][0]]).origin
+				if not p.has("bs"):
+					p["bs"] = []
+					p["rs"] = []
+				(p["bs"] as Array).append(atan2(m.x - hp.x, m.z - hp.z))
+				(p["rs"] as Array).append(Vector2(m.x - hp.x, m.z - hp.z).length())
+	# A splayed leg's own reach about its hip (_leg_reach): the bearings its gait gives the middle of its sole,
+	# against the middle of its cycle's (`bmid`), and how far out.
+	for p in plan:
+		if int(p["side"]) == 1:
+			var hip: Vector3 = p["hip"]
+			var mid: Vector3 = p["mid"]
+			var bmid := atan2(mid.x - hip.x, mid.z - hip.z)
+			var lo := INF
+			var hi := -INF
+			for b in p["bs"]:
+				lo = minf(lo, wrapf(float(b) - bmid, -PI, PI))
+				hi = maxf(hi, wrapf(float(b) - bmid, -PI, PI))
+			p["bmid"] = bmid
+			p["bear"] = Vector2(lo, hi)
+			p["rad"] = Vector2((p["rs"] as Array).min(), (p["rs"] as Array).max())
+			p.erase("bs")
+			p.erase("rs")
 	for p in plan:
 		var ys: Array = p["ys"]
 		var lo := INF
@@ -3801,7 +3826,7 @@ func _reach_near(trio: Array, target: Vector3, deg: Dictionary) -> Dictionary:
 ## step along the slope at nought swung from one end of its range to the other where the slope passed
 ## nought, and the spiders' legs jittered as they turned); where neither does, the turn that brings it
 ## nearest. None where the target is in the plane and the limb had no turn, or where no turn moves the
-## plane; never past SQUARE_YAW, and an upright leg's roll with `base`, the roll its pose has of its own
+## plane; a splayed leg's yaw never past `most` either way (SQUARE_YAW where none is given), and an upright leg's roll with `base`, the roll its pose has of its own
 ## (the Nemesis's swagger), never past `most` (its turning ankle's tilt) beyond where the pose alone has it: its end rolls its
 ## foot back flat by all of it (_end_kept), so with the turn's roll alone held to it the Nemesis's ankle bent
 ## 19° across in its corners (Ryan, 5 December: "weird unnatural looking things with their ankles and
@@ -3844,7 +3869,8 @@ func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, sole: Ar
 		best = psi + a if absf(wrapf(psi + a - near, -180.0, 180.0)) <= absf(wrapf(psi - a - near, -180.0, 180.0)) else psi - a
 	best = near + wrapf(best - near, -180.0, 180.0)
 	if side == 1:
-		return one * clampf(best, -SQUARE_YAW, SQUARE_YAW)
+		var lim := most if most > 0.0 else SQUARE_YAW
+		return one * clampf(best, -lim, lim)
 	return one * clampf(best, minf(0.0, -most - base), maxf(0.0, most - base))
 
 
@@ -4025,7 +4051,10 @@ func _ahead_at(dphi: float, stride: float, speed: float, aim: float, turn: float
 ## (`low`); y and z how far in and out to its side its hip's roll takes it, which goes its ankle's tilt
 ## either way of the leg's own lean (_square_roll), PLAN_SHARE of it. Never less than its gait's own stance
 ## going straight takes of it, `stride` long, and PLAN_MARGIN more: a walk already reaches that far, and
-## going straight its feet land where it puts them.
+## going straight its feet land where it puts them. A splayed leg (a spider's, `side` 1) keeps a foot as far out
+## from its hip as its bones span (PLAN_SHARE of it) and as near in as its gait brings it, each never short of
+## its gait's own and PLAN_MARGIN more (x out, y in); how far round, its bearings say (_square_plan's `bear`,
+## _reach_over).
 func _leg_reach(p: Dictionary, stride: float) -> Vector3:
 	var trio: Array = p["trio"]
 	var knee := _in_model(joints[trio[1]]).origin
@@ -4034,18 +4063,31 @@ func _leg_reach(p: Dictionary, stride: float) -> Vector3:
 	var mid: Vector3 = p["mid"]
 	var drop := maxf(1.0, hip.y - float(p["low"]))
 	var out := signf(hip.x) * (mid.x - hip.x)
+	var margin := PLAN_MARGIN * _size / maxf(0.001, body.scale.x)
+	if int(p["side"]) == 1:
+		var rad: Vector2 = p["rad"]
+		return Vector3(maxf(sqrt(maxf(1.0, span * span - drop * drop)) * PLAN_SHARE, rad.y + margin), maxf(0.0, rad.x - margin), 0.0)
 	var own := atan2(out, drop)
 	var tilt := deg_to_rad(_ankle_tilt(trio[2])) * PLAN_SHARE
 	var half := _stance_share(p) * stride * 0.5
-	var margin := PLAN_MARGIN * _size / maxf(0.001, body.scale.x)
 	var walks := maxf(Vector2(out, mid.z - half - hip.z).length(), Vector2(out, mid.z + half - hip.z).length()) + margin
 	return Vector3(maxf(sqrt(maxf(1.0, span * span - drop * drop)) * PLAN_SHARE, walks), minf(drop * tan(own - tilt), out - margin), maxf(drop * tan(minf(own + tilt, 1.4)), out + margin))
 
 
 ## How far past its leg's reach (_leg_reach) a foot at `l`, in the body's own frame, stands: under nought within it.
+## A splayed leg's out and in from its hip, and round it past the bearings its gait gives it and PLAN_SHARE of
+## SQUARE_YAW (along the arc): on the spot its walk's own bearings held the Funnel-web's hind foot so tightly that
+## the landing furthest within was a leg stretched out to the end of its reach, where the turn swings it round
+## its hip the least.
 static func _reach_over(p: Dictionary, l: Vector3) -> float:
 	var hip: Vector3 = p["hip"]
 	var reach: Vector3 = p["reach"]
+	if int(p["side"]) == 1:
+		var r := Vector2(l.x - hip.x, l.z - hip.z).length()
+		var b := wrapf(atan2(l.x - hip.x, l.z - hip.z) - float(p["bmid"]), -PI, PI)
+		var bear: Vector2 = p["bear"]
+		var more := deg_to_rad(SQUARE_YAW) * PLAN_SHARE
+		return maxf(maxf(r - reach.x, reach.y - r), maxf((b - bear.y - more) * r, (bear.x - more - b) * r))
 	var out := signf(hip.x) * (l.x - hip.x)
 	return maxf(Vector2(l.x - hip.x, l.z - hip.z).length() - reach.x, maxf(out - reach.z, reach.y - out))
 
@@ -4473,14 +4515,34 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		var had: Vector3 = st.get("turn", Vector3.ZERO)
 		var splayed := int(p["side"]) == 1
 		var base := 0.0 if splayed else (deg[trio[0]] as Vector3).z   # the roll its pose has of its own
-		var roll := _square_roll(trio, inv * want, 1, had.y, p["sole"]) if splayed else _square_roll(trio, tm, 2, had.z, [], base, _ankle_tilt(trio[2]))
+		# A splayed leg's root turns it as far round as the bearings its gait gives it (_square_plan's `bear`) and
+		# SQUARE_YAW beyond either way, from wherever its gait has it.
+		var roll := _square_roll(trio, inv * want, 1, had.y, p["sole"], 0.0, SQUARE_YAW * 2.0 + rad_to_deg((p["bear"] as Vector2).y - (p["bear"] as Vector2).x)) if splayed else _square_roll(trio, tm, 2, had.z, [], base, _ankle_tilt(trio[2]))
 		var rolled := st.has("turn")
-		if st.has("lock") and rolled and splayed:
-			# A foot down whose root's turn would pass its most by the next frame, at the rate it turns now,
-			# steps from where it stands before its limb lets it slide (an upright leg's once its roll is read
-			# again, below).
-			if absf(2.0 * roll.y - had.y) >= SQUARE_YAW:
+		var sway := SQUARE_SWAY * delta   # how far its root may swing this frame (below)
+		if splayed:
+			# A splayed foot down that would lie past those bearings by the next frame, at the rate the body turns it
+			# round its hip now, steps from where it stands before its limb lets it slide (an upright leg's once its
+			# roll is read again, below): against its gait's own bearings, never against where its gait has it now.
+			# Its walk rows the leg round, and on the spot that turned the inside feet further than their root could
+			# follow (Ryan, 14 December: "Funnel pivot has some really strange leg extensions").
+			var hip: Vector3 = p["hip"]
+			var bear: Vector2 = p["bear"]
+			var wb := inv * want
+			var b := wrapf(atan2(wb.x - hip.x, wb.z - hip.z) - float(p["bmid"]), -PI, PI)
+			var will := 2.0 * b - float(st.get("bw", b))
+			if st.has("lock") and (will > bear.y + deg_to_rad(SQUARE_YAW) or will < bear.x - deg_to_rad(SQUARE_YAW)):
 				st["short"] = true
+			st["bw"] = b
+			# Its root's turn swings as far again as its gait swung its sole round its hip this frame: what the eye
+			# sees swing is the leg, never a turn that only takes back its gait's own (on the spot an inside foot's
+			# walking swing and its landing go opposite ways, and its root at SQUARE_SWAY set the Whip Scorpion's
+			# middle foot down 13 units short).
+			var hb := inv * here
+			var gb := atan2(hb.x - hip.x, hb.z - hip.z)
+			if st.has("gb"):
+				sway += rad_to_deg(absf(wrapf(gb - float(st["gb"]), -PI, PI)))
+			st["gb"] = gb
 		if swivel and st.has("off"):
 			# Off the floor in its swing, its foot holds to no plane: the roll it lifted with gives way across
 			# the swing. Reaching for its plane there, a foot tucked up behind its hip swung the roll from one
@@ -4497,7 +4559,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				if rolled:
 					roll = had + (roll - had).limit_length(SQUARE_SWAY * delta)   # swung to, never thrown: stepping round on the spot its landing lies well aside
 		elif st.has("turn"):
-			roll = (st["turn"] as Vector3) + (roll - (st["turn"] as Vector3)).limit_length(SQUARE_SWAY * delta)   # swung to, never thrown
+			roll = (st["turn"] as Vector3) + (roll - (st["turn"] as Vector3)).limit_length(sway)   # swung to, never thrown
 		st["turn"] = roll
 		if roll != Vector3.ZERO:
 			(joints[trio[0]] as Node3D).rotation += euler_of(roll)
