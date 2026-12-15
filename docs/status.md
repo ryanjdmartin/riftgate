@@ -362,8 +362,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   publish `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages),
   BASE checked against the live page byte for byte first. After main merges in, check the tables
   script's run before keeping it: a row it reverts belongs to a branch not yet landed. The page is
-  about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
-  near its end leaves the publish to a fresh one.
+  about 320,000 tokens to read (v0.715 took about 290,000, in chunks of about 30 KB in the tables
+  and 60 KB elsewhere), so the publish goes to an agent whose first act is the read: a context
+  compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 442 (14
   December, from main at `3d4c46e`: the White Rhino's control kit, and the basics and tier-one
