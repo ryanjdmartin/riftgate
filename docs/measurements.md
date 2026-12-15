@@ -14792,4 +14792,5 @@ station 1,866 / 1,542 / 1,429 / 2,242. Triangles run 38 k to 173 k. The city bui
 edge and the fuller ground cost: every air view and several others are past the battle's whole
 map on the same container (1,578), and the rail head's and the yard's air views are past the
 2,294 the Pixel held at 60 fps. The phone itself is not measured; the remedy of 13 December
-(the crew and the far city merged into fewer draws) stands untried.
+(the crew drawn in fewer parts from far off) stands untried, and which kind the new calls are
+(the crew, the vehicles or the city) was not split out.
