@@ -7317,13 +7317,13 @@ def ammit(b):
         toe = (cx + s * 2.0, 6.0, 3.0)
         legs[side] = (hip, knee, ankle)
         b.prism("x", hip[0], hip[1], hip[2], 5.0, 9.0, "steel.dark", 6, "hip")
-        with b.joint("hip_%s" % side, hip, limits=(-60.0, 60.0)):
+        with b.joint("hip_%s" % side, hip, limits=(-75.0, 60.0)):   # back as far as a corner's outside foot stands (at -60 it lifted early or stepped again, its other foot in the air)
             _beam(b, hip, knee, _sq(10.0, 10.0), _sq(8.6, 8.6), "steel.plate", "thigh")
             b.prism("x", knee[0], knee[1], knee[2], 4.8, 10.0, "steel.dark", 6, "knee")
             with b.joint("knee_%s" % side, knee, limits=(-50.0, 65.0)):   # opens far enough to stand it up on two legs (Ryan, 5 October)
                 _beam(b, knee, ankle, _sq(8.0, 8.0), _sq(6.8, 6.8), "steel.panel", "shin")
                 b.prism("x", ankle[0], ankle[1], ankle[2], 3.8, 9.0, "steel.dark", 6, "ankle")
-                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-60.0, 75.0), "yaw": (-25.0, 25.0), "roll": (-35.0, 35.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, the tilt as wide as its circle asks (30°), Ryan's go of 7 December ("Go ahead")
+                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-60.0, 75.0), "yaw": (-45.0, 45.0), "roll": (-35.0, 35.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, the tilt as wide as its circle asks (30°), Ryan's go of 7 December ("Go ahead"); the turn as wide as a sharp corner's stance asks (at 25 a foot stood through half of one)
                     # A foot that could carry it (Ryan, 5 October: the hind legs could not
                     # support it; heel spurs, a parallel to the three-taloned hands with one
                     # turned back, every claw bigger, the foot flat on the ground): a heavy
@@ -7438,7 +7438,7 @@ def ammit(b):
             with b.joint("elbow_low_%s" % side, elbow, limits=(-110.0, 35.0)):
                 _beam(b, elbow, wrist, _sq(7.6, 7.6), _sq(6.8, 6.8), "steel.panel", "lower_forearm")
                 b.prism("x", wrist[0], wrist[1], wrist[2], 3.4, 8.0, "steel.dark", 6, "lower_wrist")
-                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-25.0, 25.0), "roll": (-15.0, 15.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-40.0, 40.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead"); as wide as a corner's stance asks of a hand whose forearm leans (at 25 and 15 it stepped again in a sharp one)
                     # Each talon on a joint of its own, as the upper hands' (Ryan, 5 October, the
                     # sixth notes: do the middle fingers waggle too?); flat on the ground at rest.
                     for tx, which in ((-4.0 * s, "in"), (0.0, "mid"), (4.0 * s, "out")):
