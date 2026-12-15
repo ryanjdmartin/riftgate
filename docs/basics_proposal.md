@@ -164,10 +164,10 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    Baboon, the Macaque, the Skua, the Storm Petrel, and the Rivet Guns that fill). With it the
    Twin Autoguns are on five dice where they were on seven.
 
-4. The finds the list overlaps, for the tier-one bench (`docs/briefs/foes_line.md`, section 6):
-   the Howitzer beside the Airburst Rocket, the Slugthrower's bench trade now the Autoguns', the
-   Proximity Klaxon beside the Tomography Laser, the Flechette Pod beside the Positron
-   Refractor, the Decoherence Veil and the Blast Door as they were.
+4. The finds the list overlaps (the Howitzer beside the Airburst Rocket, the Proximity Klaxon
+   beside the Tomography Laser, the Flechette Pod beside the Positron Refractor, the Slugthrower,
+   the Decoherence Veil and the Blast Door): their fates are the tier-one bench's
+   (`docs/tier_one_bench_proposal.md`, Today's tier-one finds).
 5. The Cottonmouth's stock at tier two, which may hold the keyword shells its drum is for.
 6. A read over content before any number is trusted: the list laid over tier one's second
    battle (`sim/refit.gd`'s spec), then his play.
