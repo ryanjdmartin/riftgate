@@ -801,7 +801,7 @@ func test_the_air_stations_squadron_takes_turns_on_the_runway() -> void:
 				down[i] = false
 				high[i] = true
 		together = maxi(together, on)
-		warned = warned and field.footprints().size() == low
+		warned = warned and field.footprints().size() == low + field._parked.size()
 		var both := true
 		for a in field._pair["actors"]:
 			both = both and (a as FrameActor).visible and (a as FrameActor).position.y > 20.0

@@ -1664,6 +1664,12 @@ func _pass(actor: FrameActor) -> void:
 	var way := across.rotated(Vector3.UP, rng.randf_range(turned.x, turned.y) * (1.0 if rng.randf() < 0.5 else -1.0))
 	var depth := Vector3(look.x, 0.0, look.z).normalized()
 	var over := Vector3(_aim.x, 0.0, _aim.z) + depth * rng.randf_range(beyond.x, beyond.y) + Vector3(0.0, rng.randf_range(30.0, 46.0), 0.0)
+	var own: Array = place.pass_way(over)
+	if own.size() >= 2:   # the setting lays the way itself, clear of what stands round it
+		var heading: Vector3 = (own[1] as Vector3) - (own[0] as Vector3)
+		actor.put(own[0], atan2(-heading.x, -heading.z))
+		actor.fly(own.slice(1), FLY_SPEED, false, FLY_SPEED)
+		return
 	var bend := way.cross(Vector3.UP) * rng.randf_range(-40.0, 40.0)
 	actor.put(over - way * FLY_OUT + Vector3(0.0, 36.0, 0.0), atan2(-way.x, -way.z))
 	actor.fly([over - way * 190.0 + bend + Vector3(0.0, 8.0, 0.0), over, over + way * 190.0 - bend + Vector3(0.0, 10.0, 0.0), over + way * FLY_OUT + Vector3(0.0, 50.0, 0.0)], FLY_SPEED, false, FLY_SPEED)

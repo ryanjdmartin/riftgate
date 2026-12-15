@@ -146,6 +146,14 @@ func strafe(_at: Vector3, _velocity: Vector3) -> Dictionary:
 	return {}
 
 
+## The way of a pass by one of the roster's flyers that the ground would have go over `over`, where
+## the setting lays it itself to keep it clear of what stands round it: the points it flies
+## through, from where it shows to where it is gone. None where the ground's own straight way,
+## in from far off one side and off the other, is clear.
+func pass_way(_over: Vector3) -> Array:
+	return []
+
+
 ## A round fired from `from` at what `aim` is (`target`'s), its shot of `kind` (ShotTrail's) in its
 ## flare's `colour`, leaving `lead` seconds from now: drawn across the ground and landed where the
 ## setting has a range, nothing elsewhere.

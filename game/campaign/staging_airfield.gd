@@ -14,14 +14,18 @@ extends StagingSet
 ## runway the city's wall stands across the whole of the background. CARE's other squadrons fly
 ## from the runway in a plain livery: one slides out of the hangar and runs west down the runway to
 ## climb out along the flightway, one comes in down the flightway and settles along the runway into
-## the hangar, one on the runway at a time, and a pair passes low over the station between. The
-## control spire stands south-west of the line with its operations block, the power cells off the
-## line's west end, the stores behind the great hall, the work stand that a person's lens looks
-## from off the line's west end, and a lamp mast by the pads. Tugs bring sleds of cases from the
-## stores along the road behind the line and up the first site's flank, between the work stand and
-## its Frame; a tank hauler runs between the cells and the pads and a cargo hauler along the
-## service road; and outside the station's own low wall the city's towers stand hard against it,
-## its line on a viaduct and its street along the south side.
+## the hangar, one on the runway at a time, and a pair of the heaviest passes low over the station
+## between; more of them stand down on cradles on the stands along the pads' row and before their
+## hangar, a crew at each. The control spire stands south-west of the line with its operations
+## block, the power cells off the line's west end, the stores behind the great hall, the work stand
+## that a person's lens looks from off the line's west end, and a lamp mast by the pads. Tugs bring
+## sleds of cases from the stores along the road behind the line and up the first site's flank,
+## between the work stand and its Frame; an arming run of tugs and sleds goes round the first
+## site's nose from behind the line; a servicing run of tugs, sleds and a tank hauler works the
+## road before the pads; tank haulers run between the cells and the pads and a cargo hauler along
+## the service road; and outside the station's own low wall the city's towers stand hard against
+## it, its line on a viaduct and its street along the south side. A flyer passing over comes and
+## goes over the wall and the burnt ground north of it, never between the towers.
 
 const PITCH := 32.0          # one site's middle from the next's, along the flight line
 const LANE_Z := -36.0        # the line the Frames taxi on before their sites, east to the great hall's door
@@ -33,6 +37,8 @@ const SERVICE_Z := 70.0      # the service road along the station's south side
 const PAD_Z := -88.0         # the row of VTOL pads, north of the lane
 const PADS := [56.0, 100.0, 12.0]   # each pad's place along it, in the order the roster's flyers take them: the first is the one the views hold
 const PAD_ROAD_Z := -110.0   # the road behind the pads, between them and the runway
+const FRONT_Z := -62.5       # the servicing road before the pads, between them and the lane
+const STANDS := [Vector3(-40.0, 0.0, PAD_Z), Vector3(-86.0, 0.0, PAD_Z), Vector3(204.0, 0.0, -100.0), Vector3(236.0, 0.0, -100.0)]   # where the other squadrons' flyers stand on their cradles: on along the pads' row to the west, and before their hangar
 const RWY_Z := -140.0        # the runway's middle
 const RWY_W := 40.0
 const RWY_X := Vector2(-230.0, 290.0)   # its ends: the flightway runs on from the west one, the squadron's hangar closes the east one
@@ -49,13 +55,13 @@ const VIADUCT_Y := 14.0
 const STORES := Vector3(214.0, 0.0, -36.0)     # the stores' yard behind the great hall: the pallets the sleds are loaded from
 const STORE_AT := Vector3(252.0, 0.0, 5.0)     # the store's door, facing west onto the yard
 const DESK := Vector3(224.0, 0.0, -45.0)       # the dispatcher's desk, off the ways across the yard
-const SPIRE := Vector3(-150.0, 0.0, 52.0)      # the control spire's foot, south-west of the line
+const SPIRE := Vector3(-122.0, 0.0, 42.0)      # the control spire's foot, south-west of the line
 const SPIRE_H := 30.0        # its deck
 const CELLS := Vector3(-218.0, 0.0, -36.0)     # the power cells' middle, off the line's west end
 const MAST := Vector3(116.0, 0.0, -116.5)      # the lamp mast by the pads, between their road and the runway
 const MAST_H := 24.0         # its lamp's height
 const FOOT := Vector3(-98.0, 0.0, 20.0)        # the work stand that a person's lens stands on: off the line's west end, clear of every way
-const FAR := 1150.0          # how far the lens draws here: to the city along the sky past the wall
+const FAR := 1300.0          # how far the lens draws here: to the city along the sky past the wall
 const HOVER := 2.8           # metres a flyer's lowest point rides over the runway
 const RUN := 36.0            # metres a second a flyer makes through the air
 const ROLL := 12.0           # and along the runway into the hangar, once it is down
@@ -78,6 +84,7 @@ var _rabbit: Array = []      # the flightway's flashers, each its lamp, in order
 var _squad: Array = []       # the other squadrons' flyers that use the runway: {"actor", "phase": "in" the hangar, "launch", "out" of sight, "approach" or "roll", "t": seconds left of a wait}
 var _pair: Dictionary = {}   # and the two that pass over together: {"actors", "phase": "out" or "pass", "t"}
 var _runway: Variant = null  # whichever of `_squad` holds the runway
+var _parked: Array = []      # those of them stood down on cradles on the stands
 
 
 func far() -> float:
@@ -95,11 +102,11 @@ func eye(view: String) -> Array:
 		"foot":   # from the work stand off the line's west end, at the first Frame's open flank and on past it: the line and the great hall to the right, the pads, the runway and the squadron's hangar beyond, the wall behind them
 			return foot_view(FOOT, Vector2(0.0, 5.0), FOOT_FILL.x, KIT_ROOM, -1.0)
 		"roof":   # from the control spire's deck, north-east over the first Frame and the line to the pads, the runway and the squadron's hangar under the wall
-			return [SPIRE + Vector3(5.6, SPIRE_H + 3.4, -3.4), Vector3(-14.0, 0.0, -36.0), 42.0]
-		"air":    # from high over the station's south-west corner, north-east across the whole of it: the line, the pads and the runway, the wall across the top
-			return [Vector3(-214.0, 128.0, 66.0), Vector3(24.0, 0.0, -60.0), 46.0]
+			return [SPIRE + Vector3(5.3, SPIRE_H + 3.4, -3.8), Vector3(-40.0, 0.0, -18.0), 37.0]
+		"air":    # from over the operations block, east-north-east across the station: the first Frame and the arming run round it, the line, the pads and the runway, the wall across the top
+			return [Vector3(-150.0, 60.0, 40.0), Vector3(-32.0, 0.0, -15.0), 35.0]
 		_:        # from the lamp mast by the pads, back south-west over the first pad at the first Frame's nose: the line, the work stand and the spire behind it, the city's line and its towers past them
-			return [MAST + Vector3(-0.7, MAST_H - 3.0, 0.5), Vector3(-40.0, 0.0, -16.0), 42.0]
+			return [MAST + Vector3(-0.7, MAST_H - 3.0, 0.5), Vector3(-40.0, 0.0, -16.0), 34.0]
 
 
 ## The great hall's door has square jambs.
@@ -111,7 +118,7 @@ func admits(wide: float, tall: float) -> bool:
 ## covers there.
 func footprints() -> Array:
 	var out: Array = []
-	for a in _flyers():
+	for a in _flyers() + _parked:
 		var actor: FrameActor = a
 		if not actor.visible or actor.position.y > 8.0:
 			continue
@@ -121,6 +128,18 @@ func footprints() -> Array:
 			corners.append(Vector2(on.x, on.z))
 		out.append(corners)
 	return out
+
+
+## A roster's flyer passes over as the other squadrons' pair does: in over the wall at one end of
+## the station, across it by where the ground would have it pass, held over the station's own
+## ground and above all that stands on it, and away over the wall at the other end, clear of the
+## city's towers.
+func pass_way(over: Vector3) -> Array:
+	var mid := Vector3(clampf(over.x, -80.0, 110.0), 40.0, clampf(over.z, -70.0, 20.0))
+	var way: Array = [Vector3(-330.0, 84.0, -400.0), Vector3(-226.0, 58.0, -240.0), Vector3(-180.0, 48.0, -110.0), mid, Vector3(260.0, 56.0, -230.0), Vector3(400.0, 90.0, -380.0)]
+	if ground.rng.randf() < 0.5:
+		way.reverse()
+	return way
 
 
 func build() -> void:
@@ -169,6 +188,9 @@ func _build_ground() -> void:
 	b.box(Vector3(STORES.x + 108.0, 0.04, 9.0), Vector3((STORES.x - 84.0) * 0.5, 0.02, ROAD_Z), tar)
 	b.box(Vector3(104.0 - CELLS.x - 20.0, 0.04, 7.0), Vector3((104.0 + CELLS.x + 20.0) * 0.5, 0.021, PAD_ROAD_Z), tar)
 	b.box(Vector3(9.0, 0.04, CELLS.z - PAD_ROAD_Z + 6.0), Vector3(CELLS.x + 26.0, 0.021, (CELLS.z + PAD_ROAD_Z + 6.0) * 0.5), tar)
+	b.box(Vector3(float(PADS[1]) + 16.0 - float(PADS[2]) + 30.0, 0.04, 8.4), Vector3((float(PADS[1]) + 16.0 + float(PADS[2]) - 30.0) * 0.5, 0.045, FRONT_Z), tar)
+	for z in [FRONT_Z - 4.2, FRONT_Z, FRONT_Z + 4.2]:
+		b.box(Vector3(float(PADS[1]) + 16.0 - float(PADS[2]) + 30.0, 0.02, 0.16), Vector3((float(PADS[1]) + 16.0 + float(PADS[2]) - 30.0) * 0.5, 0.07, z), white)
 	b.box(Vector3(BOUNDS.size.x - 20.0, 0.04, 10.0), Vector3(BOUNDS.get_center().x, 0.02, SERVICE_Z), tar)
 	b.box(Vector3(10.0, 0.04, SERVICE_Z - 16.0), Vector3(STORE_AT.x - 10.0, 0.021, (SERVICE_Z + 16.0) * 0.5), tar)
 	for z in [SERVICE_Z - 5.0, SERVICE_Z + 5.0]:
@@ -190,19 +212,19 @@ func _build_runway() -> void:
 	var tar := YardKit.skin("concrete", Color(0.25, 0.26, 0.29), 5.0)
 	var plate := YardKit.skin("gate_plate", Color(0.5, 0.52, 0.58), 6.0)
 	var white := YardKit.flat(Color("e4e4dc"))
-	var edge := ground.lit(Color("bfe6ff"), 3.2)
-	var amber := ground.lit(Color("ffb648"), 3.2)
-	var red := ground.lit(Color("ff3020"), 3.4)
+	var edge := ground.lit(Color("bfe6ff"), 7.0)
+	var amber := ground.lit(Color("ffb648"), 7.0)
+	var red := ground.lit(Color("ff3020"), 7.0)
 	var long := RWY_X.y - RWY_X.x
 	var mid := (RWY_X.x + RWY_X.y) * 0.5
 	b.box(Vector3(long + 10.0, 0.05, RWY_W), Vector3(mid + 5.0, 0.025, RWY_Z), tar)
 	for side in [-1.0, 1.0]:   # a band of plate down each edge, a strip of light set in it
 		b.box(Vector3(long + 10.0, 0.05, 3.0), Vector3(mid + 5.0, 0.03, RWY_Z + side * (RWY_W * 0.5 + 1.5)), plate)
-		b.box(Vector3(long, 0.05, 1.2), Vector3(mid, 0.05, RWY_Z + side * (RWY_W * 0.5 + 1.4)), edge)
+		b.box(Vector3(long, 0.08, 1.8), Vector3(mid, 0.06, RWY_Z + side * (RWY_W * 0.5 + 1.5)), edge)
 		b.box(Vector3(long, 0.02, 0.6), Vector3(mid, 0.06, RWY_Z + side * (RWY_W * 0.5 - 2.0)), white)
 	var x := RWY_X.x + 10.0
 	while x < RWY_X.y - 30.0:   # the middle's strip, in lengths
-		b.box(Vector3(14.0, 0.05, 1.0), Vector3(x + 7.0, 0.05, RWY_Z), amber)
+		b.box(Vector3(14.0, 0.08, 1.6), Vector3(x + 7.0, 0.06, RWY_Z), amber)
 		x += 24.0
 	for k in range(6):   # the chevrons before the hangar's door, pointing west down the runway,
 		for side in [-1.0, 1.0]:
@@ -214,14 +236,14 @@ func _build_runway() -> void:
 				b.box(Vector3(0.7, 0.02, 7.0), Vector3(x, 0.06, RWY_Z + half * 10.0 + side * 2.6), white, Vector3(0.0, side * 0.7, 0.0))
 		x += 48.0
 	for k in range(9):   # the bar of red light across the runway's west end
-		b.box(Vector3(0.6, 0.05, 2.6), Vector3(RWY_X.x + 1.0, 0.05, RWY_Z - 16.0 + k * 4.0), red)
+		b.box(Vector3(1.4, 0.08, 2.8), Vector3(RWY_X.x + 1.0, 0.06, RWY_Z - 16.0 + k * 4.0), red)
 	# The flightway: the avenue on from the runway's west end, bars of light across it, further
 	# apart the further out.
 	var out_to := BOUNDS.position.x - 230.0
 	b.box(Vector3(RWY_X.x - out_to, 0.04, FLIGHTWAY), Vector3((RWY_X.x + out_to) * 0.5, 0.02, RWY_Z), tar)
 	for k in range(1, 9):
 		var at := Vector3(RWY_X.x - k * 28.0, 0.0, RWY_Z)
-		b.box(Vector3(0.7, 0.05, 30.0 if k % 4 == 0 else 14.0), at + Vector3(0.0, 0.05, 0.0), edge)
+		b.box(Vector3(1.6, 0.08, 30.0 if k % 4 == 0 else 14.0), at + Vector3(0.0, 0.06, 0.0), edge)
 		if ground.light("lamps") > 0.0:
 			var m := BoxMesh.new()
 			m.size = Vector3(1.6, 0.2, 3.0)
@@ -234,7 +256,8 @@ func _build_runway() -> void:
 ## The sites on the flight line, each with its marks and its way off the scene (north onto the
 ## lane, east along it and in at the great hall's door); the pads, each a plated deck of eight sides
 ## with a ring of light set in it, its flyer facing south over the line and going off north over
-## the wall; and the marshals' posts north of the lane, clear of every way off it.
+## the wall; the stands where the other squadrons' flyers are parked; and the marshals' posts north
+## of the lane, clear of every way off it.
 func _build_sites() -> void:
 	var inside := HALL_AT + Vector3(30.0, 0.0, 0.0)   # where a Frame stands in the hall
 	var n := 1
@@ -247,8 +270,8 @@ func _build_sites() -> void:
 	var b := YardKit.Batch.new()
 	var deck := YardKit.skin("gate_plate", Color(0.42, 0.44, 0.5), 6.0)
 	var rim := YardKit.skin("gate_dark")
-	var ring := ground.lit(Color("7fd8ff"), 3.2)
-	var stud := ground.lit(Color("ffb648"), 3.4)
+	var ring := ground.lit(Color("7fd8ff"), 7.0)
+	var stud := ground.lit(Color("ffb648"), 7.0)
 	for x in PADS:
 		var at := Vector3(float(x), 0.0, PAD_Z)
 		ground.pad(at, PI, 0.0, 1.0)
@@ -257,10 +280,17 @@ func _build_sites() -> void:
 		b.cyl(14.6, 14.6, 0.05, 8, at + Vector3(0.0, 0.025, 0.0), deck, Vector3(0.0, PI / 8.0, 0.0))
 		for k in range(16):   # the ring of light, in lengths
 			var a := TAU * (k + 0.5) / 16.0
-			b.box(Vector3(3.6, 0.04, 0.4), at + Vector3(sin(a) * 12.6, 0.06, cos(a) * 12.6), ring, Vector3(0.0, a, 0.0))
+			b.box(Vector3(3.6, 0.06, 0.9), at + Vector3(sin(a) * 12.6, 0.07, cos(a) * 12.6), ring, Vector3(0.0, a, 0.0))
 		for k in range(8):   # a stud of light at each of the deck's corners
 			var a := TAU * k / 8.0 + PI / 8.0
-			b.box(Vector3(0.7, 0.24, 0.7), at + Vector3(sin(a) * 14.3, 0.12, cos(a) * 14.3), stud, Vector3(0.0, a, 0.0))
+			b.box(Vector3(1.0, 0.3, 1.0), at + Vector3(sin(a) * 14.3, 0.15, cos(a) * 14.3), stud, Vector3(0.0, a, 0.0))
+	for st in STANDS:   # the other squadrons' stands: a smaller deck each, a stud of light at its corners
+		var at: Vector3 = st
+		b.cyl(12.4, 12.4, 0.04, 8, at + Vector3(0.0, 0.02, 0.0), rim, Vector3(0.0, PI / 8.0, 0.0))
+		b.cyl(11.8, 11.8, 0.05, 8, at + Vector3(0.0, 0.025, 0.0), deck, Vector3(0.0, PI / 8.0, 0.0))
+		for k in range(8):
+			var a := TAU * k / 8.0 + PI / 8.0
+			b.box(Vector3(1.0, 0.3, 1.0), at + Vector3(sin(a) * 11.4, 0.15, cos(a) * 11.4), ring, Vector3(0.0, a, 0.0))
 	b.build(ground, false)
 	for x in [-PITCH * 0.5, PITCH * 0.5, PITCH * 1.5]:
 		ground.post(Vector3(x, 0.0, LANE_Z - 21.0), Vector3(x, 0.0, LANE_Z))
@@ -418,7 +448,7 @@ func _build_city() -> void:
 		Rect2(w - 190.0, WALL_Z + 8.0, 184.0, RWY_Z - FLIGHTWAY * 0.5 - WALL_Z - 12.0),
 		Rect2(e + 8.0, WALL_Z + 8.0, 150.0, s - WALL_Z - 4.0),
 	], MIDDLE, 20.0, 42.0)
-	ground.skyline(b, 540.0, 660.0, MIDDLE)
+	ground.skyline(b, 640.0, 780.0, MIDDLE)
 	b.build(ground, false)
 	ground.rampart(Vector3(MIDDLE.x, 0.0, WALL_Z), PI, 28)
 
@@ -433,7 +463,7 @@ func _build_lamps() -> void:
 		ground.tower(b, Vector3(x, 0.0, 22.0), Vector3(0.0, 0.0, -1.0), 28.0, 22.0)
 	ground.tower(b, Vector3(STORES.x - 22.0, 0.0, 4.0), Vector3(1.0, 0.0, -0.8), 28.0, 30.0)
 	ground.tower(b, Vector3((float(PADS[0]) + float(PADS[2])) * 0.5, 0.0, PAD_Z - 11.0), Vector3(0.0, 0.0, 1.0), 28.0, 14.0)   # between the west pads, lighting both
-	ground.tower(b, Vector3(float(PADS[1]) + 22.0, 0.0, PAD_Z - 8.0), Vector3(-1.0, 0.0, 0.4), 28.0, 20.0)                    # and off the east pad's flank, behind the mast's lens
+	ground.tower(b, Vector3(float(PADS[1]) + 21.0, 0.0, PAD_Z - 10.0), Vector3(-1.0, 0.0, 0.4), 28.0, 20.0)                    # and off the east pad's flank, behind the mast's lens
 	ground.lamp(b, MAST, Vector3(1.0, 0.0, -0.5), MAST_H, 36.0)   # east along the runway, its beam clear of the lens on the mast
 	ground.lamp(b, SQUAD_AT + Vector3(-10.0, 0.0, SQUAD.x * 0.5 + 4.0), Vector3(-0.5, 0.0, -1.0), 17.0, 16.0)
 	b.build(ground, false)
@@ -477,8 +507,9 @@ func _flyer(chassis: String, uid: int) -> FrameActor:
 ## plain livery. Two use the runway in turn, each out of the hangar and west down it to climb out
 ## along the flightway, then back down the flightway, along the runway and into the hangar, one
 ## holding the runway from the moment it shows on it until it is off it; and two more, of the
-## heaviest class content has that flies, pass over the station together between. The scene opens
-## with one of the two in the hangar and the other away.
+## heaviest class content has that flies, pass over the station together between; and one more stands
+## down on a cradle on each of the stands. The scene opens with one of the two in the hangar and
+## the other away.
 func _build_squadron() -> void:
 	var kinds := _flying_chassis()
 	if kinds.is_empty():
@@ -490,7 +521,7 @@ func _build_squadron() -> void:
 			continue
 		var away := k == 1
 		_squad.append({"actor": actor, "phase": "out" if away else "in",
-			"t": (3.0 + k * 5.0) if ground.debug else (ground.rng.randf_range(14.0, 26.0) if away else ground.rng.randf_range(3.0, 10.0))})
+			"t": (3.0 + k * 5.0) if ground.debug else (ground.rng.randf_range(10.0, 18.0) if away else ground.rng.randf_range(2.0, 6.0))})
 	var heaviest: Array = []
 	var most := 0.0
 	for id in kinds:
@@ -507,7 +538,21 @@ func _build_squadron() -> void:
 		if actor != null:
 			two.append(actor)
 	if two.size() == 2:
-		_pair = {"actors": two, "phase": "out", "t": 6.0 if ground.debug else ground.rng.randf_range(4.0, 16.0)}
+		_pair = {"actors": two, "phase": "out", "t": 6.0 if ground.debug else ground.rng.randf_range(2.0, 8.0)}
+	# Those stood down: one on a cradle on each stand, nose to the runway.
+	for k in range(STANDS.size()):
+		var actor := _flyer(kinds[ground.rng.randi_range(0, kinds.size() - 1)], 920 + k)
+		if actor == null:
+			continue
+		var built: Array = ground._cradle(actor)
+		var cradle: Node3D = built[0]
+		cradle.position = STANDS[k]
+		ground.add_child(cradle)
+		actor.visible = true
+		actor.put((STANDS[k] as Vector3) + Vector3(0.0, float(built[1]), 0.0), 0.0)
+		actor.stand_down(true)
+		actor.tick(0.05)
+		_parked.append(actor)
 
 
 ## Every one of the other squadrons' flyers.
@@ -536,17 +581,17 @@ func _tick_runway(m: Dictionary, delta: float) -> void:
 			if str(m["phase"]) == "in":   # out of the hangar and west down the runway, up along the flightway
 				actor.put(INSIDE + low, west)
 				actor.fly([Vector3(SQUAD_AT.x - 20.0, HOVER, RWY_Z), Vector3(120.0, HOVER + 0.4, RWY_Z), Vector3(-60.0, 5.0, RWY_Z), Vector3(RWY_X.x, 18.0, RWY_Z),
-					Vector3(RWY_X.x - 190.0, 64.0, RWY_Z), Vector3(RWY_X.x - 470.0, 150.0, RWY_Z)], RUN)
+					Vector3(RWY_X.x - 150.0, 62.0, RWY_Z), Vector3(RWY_X.x - 290.0, 120.0, RWY_Z)], RUN)
 				m["phase"] = "launch"
 			else:                         # down the flightway from over the city, onto the runway
-				actor.put(Vector3(RWY_X.x - 470.0, 140.0, RWY_Z), -west)
-				actor.fly([Vector3(RWY_X.x - 190.0, 60.0, RWY_Z), Vector3(RWY_X.x - 20.0, 20.0, RWY_Z), Vector3(-120.0, 6.5, RWY_Z), Vector3(0.0, HOVER, RWY_Z), Vector3(70.0, HOVER, RWY_Z)], RUN, false, RUN)
+				actor.put(Vector3(RWY_X.x - 290.0, 110.0, RWY_Z), -west)
+				actor.fly([Vector3(RWY_X.x - 150.0, 58.0, RWY_Z), Vector3(RWY_X.x - 20.0, 20.0, RWY_Z), Vector3(-120.0, 6.5, RWY_Z), Vector3(0.0, HOVER, RWY_Z), Vector3(70.0, HOVER, RWY_Z)], RUN, false, RUN)
 				m["phase"] = "approach"
 		"launch":
 			if is_same(_runway, m) and actor.position.x < RWY_X.x - 30.0:
 				_runway = null
 			if not actor.moving:
-				_away(m, Vector2(8.0, 20.0))
+				_away(m, Vector2(4.0, 10.0))
 		"approach":
 			if not actor.moving:   # along the runway, slowing, and into the hangar
 				actor.fly([Vector3(200.0, HOVER, RWY_Z), INSIDE + low], ROLL, true, RUN, -west)
@@ -554,7 +599,7 @@ func _tick_runway(m: Dictionary, delta: float) -> void:
 		"roll":
 			if not actor.moving:
 				_runway = null
-				_away(m, Vector2(6.0, 16.0))
+				_away(m, Vector2(3.0, 8.0))
 				m["phase"] = "in"
 
 
@@ -582,13 +627,13 @@ func _tick_pair(delta: float) -> void:
 			(a as FrameActor).tick(delta)
 			moving = moving or (a as FrameActor).moving
 		if not moving:
-			_away(_pair, Vector2(8.0, 22.0))
+			_away(_pair, Vector2(3.0, 9.0))
 		return
 	_pair["t"] = float(_pair["t"]) - delta
 	if float(_pair["t"]) > 0.0:
 		return
-	var way: Array = [Vector3(-420.0, 90.0, -420.0), Vector3(-270.0, 54.0, -250.0), Vector3(-214.0, 44.0, -110.0), Vector3(-218.0, 40.0, -6.0), Vector3(-186.0, 38.0, 26.0),
-		Vector3(-140.0, 37.0, 24.0), Vector3(-64.0, 37.0, -8.0), Vector3(float(PADS[0]) + 20.0, 34.0, PAD_Z), Vector3(300.0, 52.0, -280.0), Vector3(470.0, 96.0, -470.0)]
+	var way: Array = [Vector3(-330.0, 84.0, -400.0), Vector3(-236.0, 54.0, -250.0), Vector3(-196.0, 44.0, -110.0), Vector3(-200.0, 40.0, -6.0), Vector3(-184.0, 38.0, 14.0),
+		Vector3(-150.0, 37.0, 8.0), Vector3(-64.0, 37.0, -8.0), Vector3(float(PADS[0]) + 20.0, 34.0, PAD_Z), Vector3(280.0, 54.0, -250.0), Vector3(400.0, 90.0, -380.0)]
 	if ground.rng.randf() < 0.5:
 		way.reverse()
 	var heading: Vector3 = (way[1] as Vector3) - (way[0] as Vector3)
@@ -622,9 +667,20 @@ func crew() -> void:
 	for k in range(2):
 		ground.porter([STORES + Vector3(31.0, 0.0, -1.6 + k * 3.2), STORES + Vector3(5.0, 0.0, -1.6 + k * 3.2)])
 	# The line's officers, up and down behind the sites, and back.
-	ground.walker("officer", Vector3(-40.0, 0.0, 18.0), [Vector3(-2.0 * PITCH - 6.0, 0.0, 18.0), Vector3(PITCH, 0.0, 18.0)])
+	ground.walker("officer", Vector3(-30.0, 0.0, 18.0), [Vector3(-38.0, 0.0, 18.0), Vector3(PITCH, 0.0, 18.0)])
 	ground.walker("officer", Vector3(60.0, 0.0, 18.0), [Vector3(2.0 * PITCH + 8.0, 0.0, 18.0), Vector3(0.0, 0.0, 18.0)])
-	ground.walker("mechanic", SPIRE + Vector3(-20.0, 0.0, -12.0), [SPIRE + Vector3(-20.0, 0.0, -12.0), SPIRE + Vector3(38.0, 0.0, -12.0)])   # between the operations block and the work stand
+	ground.walker("mechanic", SPIRE + Vector3(-34.0, 0.0, -12.0), [SPIRE + Vector3(-34.0, 0.0, -12.0), SPIRE + Vector3(8.0, 0.0, -12.0)])   # before the operations block
+	# Behind the first sites, and between the line and the pads: along the lane's north edge past
+	# the marshals' posts, and over the servicing road to the pads and back.
+	ground.walker("mechanic", Vector3(-70.0, 0.0, 22.0), [Vector3(-74.0, 0.0, 22.0), Vector3(-56.0, 0.0, 22.0)])
+	ground.walker("loader", Vector3(-10.0, 0.0, 24.5), [Vector3(-38.0, 0.0, 24.5), Vector3(12.0, 0.0, 24.5)])
+	ground.walker("officer", Vector3(0.0, 0.0, LANE_Z - 17.0), [Vector3(-40.0, 0.0, LANE_Z - 17.0), Vector3(float(PADS[1]), 0.0, LANE_Z - 17.0)])
+	ground.walker("mechanic", Vector3(60.0, 0.0, LANE_Z - 18.5), [Vector3(float(PADS[1]) + 6.0, 0.0, LANE_Z - 18.5), Vector3(-30.0, 0.0, LANE_Z - 18.5)])
+	for k in range(2):
+		var x := (float(PADS[0]) + float(PADS[k + 1])) * 0.5 + 3.0
+		ground.walker("loader" if k == 0 else "mechanic", Vector3(x, 0.0, LANE_Z - 19.0), [Vector3(x, 0.0, PAD_Z + 2.0), Vector3(x, 0.0, LANE_Z - 19.0)])
+	for k in range(STANDS.size()):   # a pair at each of the other squadrons' parked flyers
+		ground.pair((STANDS[k] as Vector3) + Vector3(-9.5 if k % 2 == 0 else 9.5, 0.0, 5.0), ["mechanic", "loader"] if k % 2 == 0 else ["officer", "mechanic"])
 	if hands > 2.0:   # at a rush: more of the crew about
 		ground.pair(STORES + Vector3(-18.0, 0.0, -10.0), ["loader", "officer"])
 		ground.pair(Vector3(0.0, 0.0, 24.0), ["mechanic", "loader"])
@@ -642,8 +698,30 @@ func crew() -> void:
 	ground.drive(ground.motor("tug"), loop, 3.2, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums")])
 	ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 10.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_cases")], 2)
 	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(4.0, 12.0), [YardWheels.make("sled_drums"), YardWheels.make("sled_cases")], 6)
+	ground.drive(ground.motor("tug"), loop, 3.1, Vector2(3.0, 9.0), [YardWheels.make("sled_drums"), YardWheels.make("sled_cases")], 8)
 	if wheels > 2.0:
-		ground.drive(ground.motor("tug"), loop, 3.1, Vector2(3.0, 9.0), [YardWheels.make("sled_drums"), YardWheels.make("sled_cases")], 8)
+		ground.drive(ground.motor("tug"), loop, 2.9, Vector2(3.0, 9.0), [YardWheels.make("sled_cases")], 4)
+	# The arming run round the first site: sleds up between it and the second from behind the line,
+	# west across its Frame's nose and back the same way a lane further out, stopping behind the
+	# line, at the nose and at the turn.
+	var gap := -1.5 * PITCH
+	var nose := -StagingGround.SITE.y * 0.5 - 3.5
+	var arming := [Vector3(gap - 2.0, 0.0, 22.0), Vector3(gap - 2.0, 0.0, nose), Vector3(-2.0 * PITCH - 14.0, 0.0, nose), Vector3(-2.0 * PITCH - 14.0, 0.0, nose - 4.0),
+		Vector3(gap + 2.0, 0.0, nose - 4.0), Vector3(gap + 2.0, 0.0, 22.0)]
+	ground.drive(ground.motor("tug"), arming, 3.2, Vector2(2.0, 6.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums")])
+	ground.drive(ground.motor("tug"), arming, 3.0, Vector2(2.0, 6.0), [YardWheels.make("sled_drums"), YardWheels.make("sled_cases")], 2)
+	ground.drive(ground.motor("tug"), arming, 3.1, Vector2(2.0, 6.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_cases")], 4)
+	# The servicing run before the pads: west along the road's lane side and back east along its
+	# pads' side, tugs with their sleds and a tank hauler among them, stopping by each pad.
+	var w_end := float(PADS[2]) - 24.0
+	var e_end := float(PADS[1]) + 10.0
+	var run := [Vector3(e_end, 0.0, FRONT_Z + 2.2), Vector3(float(PADS[0]), 0.0, FRONT_Z + 2.2), Vector3(w_end, 0.0, FRONT_Z + 2.2), Vector3(w_end, 0.0, FRONT_Z - 2.2),
+		Vector3(float(PADS[0]) - 22.0, 0.0, FRONT_Z - 2.2), Vector3(e_end, 0.0, FRONT_Z - 2.2)]
+	ground.drive(ground.motor("tug"), run, 3.2, Vector2(3.0, 8.0), [YardWheels.make("sled_drums"), YardWheels.make("sled_cases")])
+	ground.drive(ground.motor("tug"), run, 3.0, Vector2(3.0, 8.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_cases")], 2)
+	ground.drive(ground.motor("hauler_tank"), run, 3.0, Vector2(4.0, 10.0), [], 4)
+	if wheels > 2.0:
+		ground.drive(ground.motor("tug"), run, 3.1, Vector2(3.0, 8.0), [YardWheels.make("sled_drums")], 3)
 	# A loader before the store's door, between it and the pallets.
 	ground.drive(ground.motor("loader"), [STORES + Vector3(14.0, 0.0, 6.0), STORES + Vector3(30.0, 0.0, 6.0), STORES + Vector3(30.0, 0.0, 9.0), STORES + Vector3(14.0, 0.0, 9.0)], 2.2, Vector2(5.0, 12.0))
 	# The tank hauler: from its bay under the cells' canopy north to the pads' road, east along it
@@ -664,17 +742,17 @@ func crew() -> void:
 	var ends := [Vector3(BOUNDS.position.x - 250.0, 0.0, STREET_Z), Vector3(BOUNDS.end.x + 250.0, 0.0, STREET_Z)]
 	for k in range(2):
 		var line: Array = []
-		for kind in (["pod_grey", "pod_van", "pod_white", "pod_blue"] if k == 0 else ["pod_red", "pod_grey", "pod_van"]):
+		for kind in (["pod_grey", "pod_van", "pod_white", "pod_blue", "pod_red", "pod_van"] if k == 0 else ["pod_red", "pod_grey", "pod_van", "pod_white", "pod_blue"]):
 			line.append(YardWheels.make(kind))
 		var lane := 4.3 if k == 0 else -4.3
 		var route := [ends[k] + Vector3(0.0, 0.0, lane), ends[1 - k] + Vector3(0.0, 0.0, lane)]
-		ground.traffic(line, route, 12.0, Vector2(5.0, 14.0) if wheels > 2.0 else Vector2(9.0, 22.0), 22.0)
+		ground.traffic(line, route, 12.0, Vector2(3.0, 9.0) if wheels > 2.0 else Vector2(5.0, 12.0), 22.0)
 		var cars: Array = []
 		for c in range(3):
 			cars.append(YardWheels.make("metro"))
 		ground.flare(cars[0], Vector3(0.0, 1.3, -8.8), 3.0)
 		var track := 2.2 if k == 0 else -2.2
-		ground.traffic(cars, [ends[k] + Vector3(0.0, VIADUCT_Y, track), ends[1 - k] + Vector3(0.0, VIADUCT_Y, track)], 13.0, Vector2(8.0, 24.0), YardWheels.METRO_PITCH)
+		ground.traffic(cars, [ends[k] + Vector3(0.0, VIADUCT_Y, track), ends[1 - k] + Vector3(0.0, VIADUCT_Y, track)], 13.0, Vector2(5.0, 14.0), YardWheels.METRO_PITCH)
 
 
 func tick(delta: float) -> void:
