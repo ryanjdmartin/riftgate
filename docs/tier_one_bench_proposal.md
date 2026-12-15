@@ -96,7 +96,7 @@ and the Echidna's needles; "For" names what else a piece feeds.
 
 | Piece | Maker | Shape | Heat | Mark | For | The trade |
 |---|---|---|---|---|---|---|
-| Ion Carbine | Kestrel | Direct 3 | 5 | Shocked | a hit now, and the next targeted hit on it doubled: the twelfth's 5 is 10 | a point under the Carbine at its heat, and it never cashes its own |
+| Ion Carbine | Kestrel | Direct 3 | 5 | Shocked | a hit now, and the next targeted hit on it doubled: the Slugthrower's 5 is 10 | a point under the Carbine at its heat, and it never cashes its own |
 | Polarity Projector, as built | Aphelion | Direct, none | 2 | Shocked | the doubling from a Frame whose die has nothing better | no damage |
 | Lidar Painter | Kestrel | Indirect, none | 2 | 2 Exposed | one back-rank body opened to every Direct gun and its plate gone, this round and the next; the to-do's slottable Exposed, Kestrel's lean | no damage |
 | Ranging Round | W&S | Indirect 1 | 3 | 2 Exposed | the artillery's spotting shot, a point with it | the Painter's twin: cut one |
@@ -140,14 +140,12 @@ and the Echidna's needles; "For" names what else a piece feeds.
 
 | Piece | Maker | Shape | Heat | Mark | For | The trade |
 |---|---|---|---|---|---|---|
-| Blast Door, reshaped | Minerva | another Frame | 0 | 2 Armoured | a partner held against a swarm, or through its reboot's bare turn; the Wild Boar's Juggernaut when it goes first | never on itself; the Halo's Barrier answers the one big blow, this the many small |
 | Decoherence Veil, as built | Aphelion | itself or another | 0 | Ward | a telegraphed rider blocked before it lands, where the Microbot Swarm cleans after | nothing against damage |
 
 **Hits paid another way**
 
 | Piece | Maker | Shape | Heat | Cost | For | The trade |
 |---|---|---|---|---|---|---|
-| Slugthrower, reshaped | Minerva | Direct 3 | 5 | none | 1 Armoured on its own Frame: the front gun that blunts the swarm's reply | a point of heat over the Rivet Gun |
 | Plasma Arquebus, reshaped | Arsenal | Direct 5 | 3 | Volatile 2 | a big hit when heat is the fight's clock, paid from the battle's hull | hull, which no reboot restores |
 | Overbored Rifle | Kestrel | Direct 4 | 3 | 2 Brittle on its own Frame | the Carbine two heat cooler, fragile and over-tuned | every blow on it this round +2 and the next +1, unless a Barrier or a Lure covers it |
 
@@ -157,9 +155,9 @@ and the Echidna's needles; "For" names what else a piece feeds.
 |---|---|---|---|---|---|
 | Flechette Pod, as built | Kestrel | Direct 1 four times | 4 | four hits for every mark and passive that counts them (the Cassowary's Recoil, the Funnel-web's Vitriol, Brittle, Aftershock) | a point of plate stops it |
 
-Every component here runs on today's engine: its keywords are all built, a weapon laying a status
-on its own Frame is the face's `self_statuses` (the Stoker's Ablate on itself the same idea), and a
-buff aimed at another Frame alone is the `ally` target.
+Every component here runs on today's engine: its keywords are all built, and a weapon laying a
+status on its own Frame is the face's `self_statuses` (the Stoker's Ablate on itself the same
+idea).
 
 ## From tier two, by his frame
 
@@ -179,32 +177,28 @@ drafts no twin of them; each is his call.
 | Find | As built | Here | Why |
 |---|---|---|---|
 | Shotfire Rack | Minerva, Indirect 4, 5 heat | the rank sapper | the Ankle Mortar a point up, plain |
-| Slugthrower | Minerva, Direct 4, 4 heat | the gun that arms its Frame | the Carbine a point cooler, plain |
+| Slugthrower | Minerva, Direct 4, 4 heat | the twelfth basic, its name and entry | his, 15 December: "move slugthrower" |
 | Plasma Arquebus | Arsenal, Direct 4, 5 heat | the hull-paid hit | the Carbine by another maker |
-| Blast Door | Minerva, Barrier, cooldown 1 | Armoured on a partner | the Halo Projector's entry twice |
+| Blast Door | Minerva, Barrier, cooldown 1 | cut | his, 15 December: "Cut blast door and jack"; as built the Halo Projector's twin, reshaped the Microbot Swarm's armour doubled |
+| Shoring Jack | Minerva, a basic, 2 Armoured on itself | retired | his, 15 December: "Cut blast door and jack"; out of the basics, and the Microbot Swarm's armour doubled |
 | Blazethrower, Flechette Pod, Polarity Projector, Decoherence Veil | | as built | each a trick at a basic's price |
 | Incendiary Shells | W&S, Indirect 2, 2 Ablate, 4 heat | at 5 heat | Indirect's point |
 | Arc Fault Cannon | Kestrel, Direct 4, Chain 2, 5 heat | to tier two as built | Chain reads Shocked: one ask; the Ion Carbine is tier one's Shock gun |
-| Overclocked Railgun, Transonic Rifle, Thermal Ray | Kestrel 8 for 11 and 5 for 7, W&S 6 for 9 | to tier two | they run hot; the twelfth is the cool 5 |
+| Overclocked Railgun, Transonic Rifle, Thermal Ray | Kestrel 8 for 11 and 5 for 7, W&S 6 for 9 | to tier two | they run hot; the Slugthrower is the cool 5 |
 | Maxigun, Howitzer | W&S, Direct 2 three times for 4; Indirect 4, Spread 1, Penetrate 1, for 4 | to tier two at a hot price, or cut | the Twin Autoguns and the Airburst Rocket, bigger |
 | Proximity Klaxon | Minerva, Indirect, Lure, Spread 1, 1 heat | out of tier one | a rank of Lure is a chassis's (his line) |
 | Enfilade Beam, Airburst Shell | | the Vulcan Beam and the Airburst Rocket | his basics |
 | Retribution Thurible | Arsenal, planned | untouched | back in design on his word (15 November) |
 
-The Shoring Jack, out of the basics, is the Blast Door's form on itself; his call whether it stays
-as a find.
-
 ## Overlaps since the draft
 
-Claude's leans of 15 December, his to mark, read over the bench once the Microbot Swarm took 1
-Armoured beside its Cleanse (his call that day). Each names a piece that does another's job, a
-basic's or a drafted piece's, and which of the two goes.
+Claude's leans of 15 December, read over the bench once the Microbot Swarm took 1 Armoured
+beside its Cleanse (his call that day). Each names a piece that does another's job, a basic's or
+a drafted piece's, and which of the two goes. He took three the same day ("Cut blast door and
+jack, and move slugthrower"), now settled in Today's tier-one finds; the rest are his to mark.
 
 | Piece | Lean | Why |
 |---|---|---|
-| Blast Door | cut | the Swarm's armour doubled and never on itself, and the Swarm gives the Wild Boar its Juggernaut too |
-| Shoring Jack | retire | the Swarm's armour doubled, on itself |
-| Slugthrower | cut the reshape | its 1 Armoured on its own Frame rides two basics now, the Tomography Laser's and the Swarm's; its name is free for the twelfth basic, his call |
 | Pyre Mortar | cut | one of five pieces that are a 1 with Spread 1 and a mark, and one of four that lay Ablate; the rank form stays on Brittle and Sapped (the Enfilade Battery, the Shotfire Rack) |
 | Rime Array | cut | one of the same five; its pair keeps the single body, the Condensate Beam |
 | Breacher Charge | cut | one of the same five; its pair keeps the single body, the Anathema Lance |
@@ -214,7 +208,7 @@ basic's or a drafted piece's, and which of the two goes.
 | Overbored Rifle | cut | the Plasma Arquebus's twin, a big hit for 3 heat paid another way; the Arquebus stays, the Arsenal being the thinnest maker |
 | Decoherence Veil | keep | it blocks a rider before it lands and the Swarm cleans after: an overlap of two jobs |
 
-With these the drafted 25 come to 17 before the four pairs still open (Minerva 3, Kestrel 3, W&S 3,
+With these the drafted 23 come to 17 before the four pairs still open (Minerva 3, Kestrel 3, W&S 3,
 Aphelion 5, Arsenal 3), and every Kestrel piece left sits in one of those pairs, so which side of
 each goes is still what evens the makers.
 
@@ -249,12 +243,13 @@ regeneration (the reboot's).
 
 ## Counts
 
-Components: 25 drafted, 30 with the five from tier two. By maker, the five counted where they sit:
-Minerva 6, Kestrel 6, W&S 6, Aphelion 8, Arsenal 4. Without them: 6, 5, 4, 6 and 4.
+Components: 23 drafted, 28 with the five from tier two, since his calls of 15 December took the
+Blast Door and the Slugthrower off the bench. By maker, the five counted where they sit: Minerva 4, Kestrel 6,
+W&S 6, Aphelion 8, Arsenal 4. Without them: 4, 5, 4, 6 and 4.
 Seven pairs are redundant on purpose, one of each to cut: the Lidar Painter and the Ranging Round,
 the Phonon Emitter and the Tremor Stake, the Inertial Damper and the Dazzler Pod, the Condensate
 Beam and the Rime Array, the Anathema Lance and the Breacher Charge, the Blazethrower and the
-Stoker, the Ion Carbine and the Polarity Projector. One from each leaves 23 of the 30, so which
+Stoker, the Ion Carbine and the Polarity Projector. One from each leaves 21 of the 28, so which
 side of each pair goes is also what evens the makers.
 
 Modules: 12, three a maker, four of them as built.
@@ -266,6 +261,5 @@ Modules: 12, three a maker, four of them as built.
 2. The five from tier two, the Coil first.
 3. "Runs hot" read as 7 heat or more on a tier-one Frame, which sends five of today's finds up.
 4. The names, every one a working name; Enfilade is free for W&S since the Vulcan Beam.
-5. The Shoring Jack as a find, or retired with the basics' change; Claude leans retired.
-6. Then the survivors as placeholders on the hangar's Components and Modules tabs, content with
+5. Then the survivors as placeholders on the hangar's Components and Modules tabs, content with
    `"status": "planned"` where the engine lacks the rule, and a read over tier one's second battle.

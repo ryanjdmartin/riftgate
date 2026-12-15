@@ -6,13 +6,13 @@ alone where two reach the back. Nothing here is content yet: the names and maker
 every tier-one stock die is dealt again from this list (its table goes to him in chat first).
 The kit row of the bible and the basics' paragraph of `docs/rules.md` change when it lands.
 
-## The list: twelve he named, the twelfth's name open
+## The list: twelve he named
 
 | Piece | Maker | Reach | Number | Heat | Against today |
 |---|---|---|---|---|---|
 | Rivet Gun | Minerva | Direct | 3 | 4 | as built: the vanilla |
 | Tomography Laser, the Lure piece, in the Shoring Jack's place | Minerva | Direct, one Sprite | Lure, 1 Armoured on its machine | 1 | new; no cooldown ("Yup lock it") |
-| The twelfth, its name open | Minerva | Direct | 5, cooldown 2 | 5 | his shape, 14 December: "The one shape we don't have is a big hitter gated by cooldown instead of heat"; his line of the same day: "Let's go with 5-5-2 and see how it feels in context" |
+| Slugthrower, the cooldown gun | Minerva | Direct | 5, cooldown 2 | 5 | the find's name and entry, 4 for 4 until now (15 December: "move slugthrower"); his shape, 14 December: "The one shape we don't have is a big hitter gated by cooldown instead of heat"; his line of the same day: "Let's go with 5-5-2 and see how it feels in context" |
 | Laser Carbine | Kestrel | Direct | 4 | 5 | as built |
 | Airburst Rocket | Kestrel | Indirect | 2, Spread 1 | 5 | W&S's Airburst Shell, a tier-one find until now (2 for 4 with Brittle); "Airburst at 5" |
 | Vulcan Beam | Kestrel | Direct | 2, Penetrate 2 | 4 | W&S's Enfilade Beam, a tier-one find until now (4 for 5, Penetrate 3), renamed for Kestrel (14 December: "enfilade being a W&S term"); "Enfilade at 4" |
@@ -117,11 +117,12 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    shape works"): Cleanse and 1 Armoured on itself or an ally, no heat, no cooldown. The Cleanse
    lifts every rider tier one's foes lay (Ablate, Scorched, Brittle, Sapped, Exposed, a foe's
    Jammed and Corrupted); the Armoured is its floor where no rider stands to lift, half the
-   Shoring Jack's 2 on itself, so the entry is never dead. A reboot lifts Jammed and Corrupted already, so the
-   Swarm is one cure of two and no rider need be sized against it. With a floor it is worth a die
-   anywhere, so his worry above, riders tuned around Cleanse, is the stock table's to keep. On the
-   bench the Blast Door and the Shoring Jack read as its armour doubled
-   (`docs/tier_one_bench_proposal.md`, Overlaps since the draft).
+   Shoring Jack's 2 on itself, so the entry is never dead. A reboot lifts Jammed and Corrupted
+   already, so the Swarm is one cure of two and no rider need be sized against it. With a floor
+   it is worth a die anywhere, so his worry above, riders tuned around Cleanse, is the stock
+   table's to keep. Beside it the Blast Door and the Shoring Jack read as its armour doubled, and
+   both are cut (his, the same day: "Cut blast door and jack"; `docs/tier_one_bench_proposal.md`,
+   Today's tier-one finds).
 
    The twelfth, Minerva's, settled: Direct 5 for 5 heat on a cooldown of 2 (his, 14 December: "Let's
    go with 5-5-2 and see how it feels in context"). His shape of that day: "The one shape we don't
@@ -138,10 +139,12 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    comes level with the Carbine only at about 8 heat, where a cooldown changes nothing
    (`docs/measurements.md`, 14 December, the third to fifth entries). His play in context says
    whether it stands. The rounds that led here, 5-3-1, 5-5-1, 5-4-2 and a 7 on a cooldown, are in
-   git (`git show 1e16c1f:docs/basics_proposal.md`).
+   git (`git show 1e16c1f:docs/basics_proposal.md`). Its name is the Slugthrower's (his, 15
+   December: "move slugthrower"): the find's name and content entry become the basic's, so the
+   Mole and the Giant Sloth, whose dice carry the find, carry the basic once the list lands.
 2. The names, settled: his of 12 December ("Tomography Laser, Airburst Rocket, Scattershot
-   Coilgun") and of 14 December, the Vulcan Beam, the Positron Refractor and the Microbot Swarm.
-   The twelfth's is open.
+   Coilgun"), of 14 December, the Vulcan Beam, the Positron Refractor and the Microbot Swarm, and
+   of 15 December, the Slugthrower for the twelfth.
 3. The stock dice of tier one, dealt whole from this list and never adapted from what stood
    (his: "that was always just kind of thrown together without much thought"). Claude's draft,
    in chat on 11 December, for his turn:
@@ -161,8 +164,8 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    | Storm Petrel | Laser Carbine, Airburst Rocket, Vulcan Beam, Rivet Gun | hot guns as fuel, 5, 5, 4 and 4 |
    | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Rocket. Bravo: Tomography Laser twice, Halo Projector twice | offence against defence, two Direct and two Indirect |
 
-   Neither the Microbot Swarm nor the twelfth is on a die yet: the table is dealt again from
-   the twelve, the Swarm's line his since 15 December.
+   Neither the Microbot Swarm nor the Slugthrower is on a die yet: the table is dealt again from
+   the twelve.
    The Positron Refractor is on the three dice that count hits (12 December, Claude's placing: the
    Prairie Dog, the Cassowary, the Funnel-web) and the Echidna's row follows its needle; every
    other row is the 11 December draft, and Claude told him which were thinly reasoned (the
@@ -170,9 +173,10 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    Twin Autoguns are on five dice where they were on seven.
 
 4. The finds the list overlaps (the Howitzer beside the Airburst Rocket, the Proximity Klaxon
-   beside the Tomography Laser, the Flechette Pod beside the Positron Refractor, the Slugthrower,
-   the Decoherence Veil and the Blast Door): their fates are the tier-one bench's
-   (`docs/tier_one_bench_proposal.md`, Today's tier-one finds).
+   beside the Tomography Laser, the Flechette Pod beside the Positron Refractor, the Decoherence
+   Veil beside the Microbot Swarm): their fates are the tier-one bench's
+   (`docs/tier_one_bench_proposal.md`, Today's tier-one finds), where the Blast Door is cut and
+   the Slugthrower made the twelfth (his, 15 December).
 5. The Cottonmouth's stock at tier two, which may hold the keyword shells its drum is for.
 6. A read over content before any number is trusted: the list laid over tier one's second
    battle (`sim/refit.gd`'s spec), then his play.

@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""The graded tide's and the tier-one bench's open marks as one page Ryan marks on (30 November:
-"Can you make me a marking artifact?", of what waits on his marks on the formation pass's line).
+"""The graded tide's open marks as a page Ryan marks on (30 November: "Can you make me a marking
+artifact?", of what waits on his marks on the formation pass's line).
 
 Reads docs/briefs/foes_line.md: its section 2 (the built numbers and whose each is: his dials
 as picks, the session's numbers Agree or Change), its section 3 (the Meadow's packs, each
-Agree, Change with a rating, a pace and a gate, Cut or Ask), its section 8's second item (what
-the table lacks) and its section 6 (the bench, a find a row, beside the find as built); and
-content/factions.json (each pack's grid, matched to the table's rows in order, and the Meadow's
-earlier tier-one formations and patrols that no battle deals, each Retire or Place). Prints the page. The marks live in
-the page's database, collection `marks`, a document an item keyed by its id (`value-sends`,
-`pack-two-mandragoras`, `old-goblin-horde`, `bench-slugthrower`): `title`, `group`, `mark`,
-`note` and `at`, and on a pack marked Change or an earlier one marked Place the `rating`, `pace`
-and `from` he picked. A session reads them back with ArtifactData before it folds them into the
+Agree, Change with a rating, a pace and a gate, Cut or Ask) and its section 8's second item (what
+the table lacks); and content/factions.json (each pack's grid, matched to the table's rows in
+order, and the Meadow's earlier tier-one formations and patrols that no battle deals, each Retire
+or Place). Prints the page. The marks live in the page's database, collection `marks`, a document
+an item keyed by its id (`value-sends`, `pack-two-mandragoras`, `old-goblin-horde`): `title`,
+`group`, `mark`, `note` and `at`, and on a pack marked Change or an earlier one marked Place the
+`rating`, `pace` and `from` he picked. A session reads them back with ArtifactData before it folds them into the
 briefs and content.
 
-    python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
+    python3 tools/pages/tide_marks_page.py > build/tide_marks.html
 
 The page's link is in docs/status.md, Pages. Publish with capabilities {"db": {}, "user": {}}.
 An item's id is its row's name as a slug, so a row renamed in a brief loses its mark's key: move
@@ -165,22 +164,6 @@ def facts_html(pairs: list) -> str:
         "<div><dt>%s</dt><dd>%s</dd></div>" % (html.escape(k), inline(v)) for k, v in pairs if v)
 
 
-KILLS = ["Plain 4", "3 behind plate", "Thin 3", "Thick 6", "4 behind plate"]
-
-
-def spends_html(text: str) -> str:
-    """The bench's spends to kill its five marks, a cell a mark, and what it adds after them."""
-    parts = [p.strip() for p in text.split(",")]
-    if len(parts) < 5 or not all(re.fullmatch(r"\d+|never", p) for p in parts[:5]):
-        return '<p class="spends-text"><b>Spends to kill</b> %s</p>' % inline(text) if text else ""
-    cells = "".join('<div class="kill"><span>%s</span><b%s>%s</b></div>' % (
-        html.escape(k), ' class="never"' if v == "never" else "", html.escape(v)) for k, v in zip(KILLS, parts[:5]))
-    rest = ", ".join(parts[5:])
-    rest = re.sub(r"^and ", "", rest)
-    extra = '<p class="kill-extra">And %s</p>' % inline(rest) if rest else ""
-    return '<div class="spends" role="group" aria-label="Spends to kill each mark">%s</div>%s' % (cells, extra)
-
-
 def tide_items(bs2: list) -> list:
     rows = table(bs2, "The game's own")
     items = []
@@ -258,27 +241,7 @@ def pack_items(bs3: list, open5: str, comps: list, foes: dict) -> list:
     return items
 
 
-def bench_items(bs6: list) -> list:
-    built = {r[0]: r for r in table(bs6, "As built")}
-    items = []
-    for gun, bench, trade, spends, use in table(bs6, "On the bench"):
-        b = built.get(gun)
-        before = ('<div class="ex"><span class="was"><b>As built</b>%s</span><span class="to" aria-hidden="true">\u2192</span>'
-                  '<span class="after"><b>On the bench</b>%s</span></div>') % (inline(b[1]) if b else "", inline(bench))
-        under = facts_html([("Reads as", b[2]), ("Under the ladder by", b[4])]) if b else ""
-        marks = [["cut", "Cut", "solid"], ["trade", "Own trade", "dashed"], ASK] if bench.lower().startswith("cut, or") \
-            else [AGREE, CHANGE, CUT, ASK]
-        items.append({"id": "bench-" + slug(gun), "sec": "bench", "group": "The fourteen finds", "title": gun,
-                      "html": before + under + facts_html([("The trade", trade)]) + spends_html(spends)
-                              + facts_html([("What it is for", use)]),
-                      "marks": marks})
-    items.append({"id": "bench-equipment", "sec": "bench", "group": "The equipment", "title": "The Blast Door and the Shoring Jack",
-                  "html": "<p>%s</p>" % inline(to_him(para(bs6, "The equipment is no part of the grid"))),
-                  "marks": [["noted", "Noted", "solid"], CHANGE, ASK]})
-    return items
-
-
-PAGE = r"""<title>Tide and Bench Marks</title>
+PAGE = r"""<title>Tide Marks</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@600&family=Share+Tech+Mono&display=swap">
 <style>
@@ -287,17 +250,17 @@ PAGE = r"""<title>Tide and Bench Marks</title>
    under it on a phone. The look is the terminology page's, so his marking pages read as one set. */
 :root {
   --ground: #f2f4f6; --panel: #ffffff; --ink: #18202a; --muted: #5b6876; --rule: #cfd6dd;
-  --accent: #1d5fc4; --accent-ink: #ffffff; --tint: #e3ecf9; --was: #6b4f2a;
+  --accent: #1d5fc4; --accent-ink: #ffffff; --tint: #e3ecf9;
   --body: "Barlow", "Segoe UI", system-ui, sans-serif;
   --head: "Barlow Semi Condensed", "Barlow", "Segoe UI", system-ui, sans-serif;
   --mono: "Share Tech Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --ground: #11161c; --panel: #19212a; --ink: #e6ebf0; --muted: #9aa7b4; --rule: #33404d;
-  --accent: #8ab8ff; --accent-ink: #0c1420; --tint: #1f2f45; --was: #d8b98c; color-scheme: dark } }
+  --accent: #8ab8ff; --accent-ink: #0c1420; --tint: #1f2f45; color-scheme: dark } }
 :root[data-theme="dark"] {
   --ground: #11161c; --panel: #19212a; --ink: #e6ebf0; --muted: #9aa7b4; --rule: #33404d;
-  --accent: #8ab8ff; --accent-ink: #0c1420; --tint: #1f2f45; --was: #d8b98c; color-scheme: dark }
+  --accent: #8ab8ff; --accent-ink: #0c1420; --tint: #1f2f45; color-scheme: dark }
 body { background: var(--ground); color: var(--ink); font: 400 16px/1.5 var(--body); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--ground); }
 .wrap { max-width: 1120px; margin: 0 auto; padding-block: 20px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px; }
@@ -319,15 +282,10 @@ button { font: inherit; color: inherit; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
 .tab[aria-selected="true"] span, .chip[aria-pressed="true"] span { color: inherit; }
 .copy { border-color: var(--ink); }
-:is(.tab, .chip, .mark, .copy, .seg, textarea, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:is(.tab, .chip, .mark, .copy, .seg, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .clip { width: 100%; font: 13px/1.4 var(--mono); }
 .sechead { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
 h2 { font: 600 26px/1.15 var(--head); margin: 0; text-wrap: balance; }
-.more { max-width: 76ch; border-left: 3px solid var(--rule); padding-left: 12px; }
-.more summary { font: 13px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); cursor: pointer; padding-block: 4px; }
-.more-body { display: flex; flex-direction: column; gap: 8px; padding-block: 6px; }
-.more-body p, .more-body ul { margin: 0; }
-.more-body ul { padding-left: 1.2em; display: flex; flex-direction: column; gap: 3px; }
 .bulk { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .bulk .ask-sure { font: 14px var(--mono); }
 h3.group { font: 600 20px/1.2 var(--head); margin: 22px 0 0; padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
@@ -349,18 +307,6 @@ code { font: 14px var(--mono); }
 .cell.massive { display: flex; align-items: center; justify-content: center; border-width: 3px; font-weight: 600; }
 .cell.empty { background: transparent; border: 1.5px dotted var(--rule); }
 .same { font-weight: 500; }
-.ex { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 4px 8px; align-items: start; padding: 7px 10px; border-left: 3px solid var(--rule); background: var(--panel); max-width: 76ch; }
-.ex b, .kill span { display: block; font: 11px/1.4 var(--mono); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.ex .was { color: var(--was); overflow-wrap: anywhere; }
-.ex .after { font-weight: 500; overflow-wrap: anywhere; }
-.ex .to { color: var(--accent); font-weight: 600; padding-top: 1.1em; text-align: center; }
-.spends { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; max-width: 520px; }
-.kill { background: var(--panel); border: 1.5px solid var(--rule); padding: 5px 6px; min-width: 0; }
-.kill span { overflow-wrap: anywhere; }
-.kill b { font: 600 20px/1.1 var(--head); font-variant-numeric: tabular-nums; }
-.kill b.never { font: 14px/1.6 var(--mono); text-transform: uppercase; color: var(--was); }
-.kill-extra, .spends-text { font-size: 15px; }
-.spends-text b { font: 11px/1.4 var(--mono); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 6px; }
 .act { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 4px; }
 .mark { padding: 7px 4px; text-align: center; flex-direction: column; gap: 2px; }
@@ -383,16 +329,12 @@ textarea { font: 15px/1.35 var(--body); color: var(--ink); background: var(--pan
 @media (max-width: 760px) {
   .item { grid-template-columns: minmax(0, 1fr); }
   .count { margin-left: 0; }
-  .ex { grid-template-columns: minmax(0, 1fr); }
-  .ex .to { display: none; }
-  .ex .after { border-top: 1px dashed var(--rule); padding-top: 4px; }
 }
-@media (max-width: 420px) { .spends { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: no-preference) { .mark, .chip, .tab, .seg { transition: background-color .12s, color .12s; } }
 </style>
 <div class="wrap">
-  <h1>Tide and Bench Marks</h1>
-  <p class="lede">What waits on your marks from the formation pass: the Meadow&rsquo;s packs for the graded tide, the tide&rsquo;s numbers, and the tier-one bench. Tap a mark on each row. Change and Ask want a note; Change on a pack also opens its rating, pace and gate to pick. Marks save as you go and Claude reads them back.</p>
+  <h1>Tide Marks</h1>
+  <p class="lede">What waits on your marks from the formation pass: the Meadow&rsquo;s packs for the graded tide and the tide&rsquo;s numbers. Tap a mark on each row. Change and Ask want a note; Change on a pack also opens its rating, pace and gate to pick. Marks save as you go and Claude reads them back.</p>
   <p class="meta">__META__</p>
   <div class="tools">
     <div class="filters" id="filters" role="group" aria-label="Show"></div>
@@ -480,7 +422,6 @@ function build() {
     t.addEventListener("click", () => { location.hash = s.id; });
     tabs.appendChild(t);
     const head = el("div", {class: "sechead"}, [el("h2", {text: s.name}), el("p", {class: "lede", html: s.lede})]);
-    if (s.more) head.appendChild(el("details", {class: "more"}, [el("summary", {text: s.moreTitle}), el("div", {class: "more-body", html: s.more})]));
     const bulk = el("div", {class: "bulk", id: "b-" + s.id});
     head.appendChild(bulk);
     const sec = el("section", {id: "s-" + s.id, role: "tabpanel", "aria-labelledby": "t-" + s.id}, [head]);
@@ -675,42 +616,26 @@ def main() -> None:
 
     bs2, bs3 = blocks(section(brief, 2, BRIEF)), blocks(section(brief, 3, BRIEF))
     open5 = next(t for k, t in blocks(section(brief, 8, BRIEF)) if k == "ul")[1]
-    bs6 = blocks(section(brief, 6, BRIEF))
-
     open5 = re.sub(r"^\*\*.+?\*\*\s*(\(section \d+\))?:?\s*", "", open5)
     items = pack_items(bs3, open5[:1].upper() + open5[1:], domain["compositions"], foes) \
-        + tide_items(bs2) + bench_items(bs6)
+        + tide_items(bs2)
     for it in items:
         it["title"] = curl(it["title"])
     ids = [i["id"] for i in items]
     if len(ids) != len(set(ids)):
         raise SystemExit("two items share an id: %s" % sorted({i for i in ids if ids.count(i) > 1}))
 
-    five = next(t for k, t in bs6 if k == "ul")
-    more6 = "".join([
-        "<p>%s</p>" % inline(to_him(para(bs6, "Five things keep it small"))),
-        "<ul>%s</ul>" % "".join("<li>%s</li>" % inline(to_him(t)) for t in five),
-        "<p>%s</p>" % inline(to_him(para(bs6, "**The ladder the basics set.**"))),
-        "<p>%s</p>" % inline(to_him(para(bs6, "After it three finds"))),
-        "<p>%s</p>" % inline(to_him(para(bs6, "Two bench finds a die"))),
-    ])
     sections = [
         {"id": "packs", "name": "The Meadow\u2019s packs", "tab": "Packs",
          "lede": inline(to_him(next(t for k, t in bs3 if k == "p")))
-                 + " " + inline(to_him(para(bs3, "A pack whose rating falls"))),
-         "more": "", "moreTitle": ""},
+                 + " " + inline(to_him(para(bs3, "A pack whose rating falls")))},
         {"id": "tide", "name": "The tide\u2019s numbers", "tab": "Tide",
          "lede": inline(to_him(next(t for k, t in bs2 if k == "p")))
-                 + " Your dials are picks, the one in play marked now; the session\u2019s numbers take Agree or Change.",
-         "more": "", "moreTitle": ""},
-        {"id": "bench", "name": "The tier-one bench", "tab": "Bench",
-         "lede": inline(to_him(next(t for k, t in bs6 if k == "p"))),
-         "more": more6, "moreTitle": "How the bench is priced"},
+                 + " Your dials are picks, the one in play marked now; the session\u2019s numbers take Agree or Change."},
     ]
     packs = sum(1 for i in items if i["id"].startswith("pack-"))
-    meta = ("%d rows \u00b7 %d packs, %d of the tide\u2019s numbers, %d finds \u00b7 from docs/briefs/foes_line.md (sections 2, 3, 6 and 8) "
-            "and content"
-            % (len(items), packs, sum(1 for i in items if i["sec"] == "tide"), sum(1 for i in items if i["id"].startswith("bench-") and i["id"] != "bench-equipment")))
+    meta = ("%d rows \u00b7 %d packs, %d of the tide\u2019s numbers \u00b7 from docs/briefs/foes_line.md (sections 2, 3 and 8) "
+            "and content" % (len(items), packs, sum(1 for i in items if i["sec"] == "tide")))
     def js(v):
         return json.dumps(v, ensure_ascii=False).replace("<", "\\u003c")
     page = PAGE.replace("__META__", html.escape(meta)).replace("__SECTIONS__", js(sections)).replace("__ITEMS__", js(items))

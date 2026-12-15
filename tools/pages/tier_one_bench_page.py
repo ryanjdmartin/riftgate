@@ -200,8 +200,9 @@ def tier_two_items(rows: list, room: int) -> list:
     return items
 
 
-def finds(rows: list, by_name: dict, jack: str) -> list:
-    """Today's finds: a row of pieces on the bench rides their cards; the rest are items."""
+def finds(rows: list, by_name: dict) -> list:
+    """Today's finds: a row of pieces on the bench rides their cards; the rest are items, settled
+    (no marks) where it is untouched or its reason is his call."""
     items = []
     for row in rows:
         names = [n.strip() for n in row["Find"].split(",")]
@@ -209,7 +210,7 @@ def finds(rows: list, by_name: dict, jack: str) -> list:
             for n in names:
                 by_name[n]["was"] = lines_html([("As built", row["As built"]), ("Here", row["Here"]), ("Why", row["Why"])])
             continue
-        settled = row["Here"] == "untouched" or "his basics" in row["Why"]
+        settled = row["Here"] == "untouched" or row["Why"].startswith("his")
         marks = [] if settled else (
             [["up", "Up, hot", "solid"], CUT, CHANGE, ASK] if row["Here"].endswith("or cut") else [AGREE, CHANGE, ASK])
         items.append({"id": "f-" + slug(names[0]), "sec": "finds",
@@ -218,11 +219,6 @@ def finds(rows: list, by_name: dict, jack: str) -> list:
                       "spec": "", "lines": lines_html([("As built", row["As built"]), ("Here", row["Here"]), ("Why", row["Why"])]),
                       "marks": marks})
     items.sort(key=lambda it: it["group"] == "Already settled")
-    items.insert(next((i for i, it in enumerate(items) if it["group"] == "Already settled"), len(items)),
-                 {"id": "f-shoring-jack", "sec": "finds", "group": "The Shoring Jack", "name": "Shoring Jack",
-                  "title": "The Shoring Jack", "tag": "", "kind": "find", "spec": "",
-                  "lines": "<p>%s</p>" % inline(jack),
-                  "marks": [["find", "A find", "solid"], ["retire", "Retire", "dashed"], ASK]})
     return items
 
 
@@ -303,7 +299,7 @@ def main() -> None:
     drafted = component_items(comps, room)
     five = tier_two_items(tables(up, "Piece")[0], room)
     by_name = {it["name"]: it for it in drafted + five}
-    leaving = finds(tables(found, "Find")[0], by_name, para(found, "The Shoring Jack"))
+    leaving = finds(tables(found, "Find")[0], by_name)
     modules, engine = module_items(tables(mods, "Module")[0], next(t for k, t in mods if k == "p" and t.startswith("Of the")))
     uls = [t for k, t in frame if k == "ul"]
     opens = next(t for k, t in open_ if k == "ul")

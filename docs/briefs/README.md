@@ -242,7 +242,7 @@ One row a live brief; the to-do's Design sessions hold each one's task.
 
 | Brief | Kind | Maker | Tier | Waits on |
 |---|---|---|---|---|
-| `foes_line.md` | the foes' line: the battle's enemy side, packs rated one to three by the stretch of wall they make for, tier one sized against the reboot, the Meadow's packs and the tier-one bench as tables for his marks, the leaders and the bosses as fixed entries | the battle and the kit | rule | his marks on the tide and bench marks page and his play, then a domain at a time |
+| `foes_line.md` | the foes' line: the battle's enemy side, packs rated one to three by the stretch of wall they make for, tier one sized against the reboot, the Meadow's packs as a table for his marks, the leaders and the bosses as fixed entries | the battle and the kit | rule | his marks on the tide marks page and his play, then a domain at a time |
 | `kestrel_magpie.md` | a support engine: the thief, the mimic, the cache | Kestrel | open | his pick of a direction |
 | `kestrel_owl.md` | the silent hunter, leaning to Cryo | Kestrel | open | his pick of where the stealth lives |
 | `ws_swallowtail.md` | the Swallowtail's rework, three locked pieces open | Wainwright & Sutler | 3 | parked: his session, its niche first |
