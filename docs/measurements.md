@@ -14764,3 +14764,32 @@ from the work stand the yard at dusk 1,052 / 43 k and the rail head by day 611 /
 486 from the ground on 13 December: the deck sees more of the ground's work). Every view stays
 at or under the battle's whole map on the same container (1,578), and under the 2,294 the Pixel
 held at 60 fps; the phone itself is not measured.
+
+## 15 December: the staging ground's four settings made again, their activity and what they cost to draw, in a cloud session
+
+**Activity**, by the scratch probe of 14 December against the same least (the rail head's roof as
+it stood that day, 3.56% of the picture moving and 9.7 things), a busy scene. The yard's places
+and lenses did not move, so it was not read again.
+
+| Scene | Picture moving | Things moving |
+|---|---|---|
+| The rail head's person's view / mast / roof / air, night | 5.51% / 2.38% / 3.60% / 3.89% | 6.1 / 16.3 / 12.8 / 36.8 |
+| The range's person's view / mast / roof / air, day | 8.23% / 5.23% / 6.33% / 2.94% | 25.1 / 17.3 / 27.5 / 36.6 |
+| The air station's person's view / mast / roof / air, night | 4.92% / 5.05% / 4.10% / 4.39% | 26.4 / 24.0 / 17.1 / 23.9 |
+
+Under the least in one figure: the rail head's person's view in things (6.1, as before the
+remake, 6.4) and its mast in picture (2.38%), and the range's air in picture (2.94%, with 36.6
+things moving). The air station's first build read 2.67% / 1.75% / 1.20% / 1.18% and 9.7 / 11.3 /
+6.8 / 11.1; the figures above are after CARE's squadron flyers were stood on cradles with their
+crews, arming and servicing runs were laid about the first site and the pads, the runway's
+waits were shortened and the mast's, the roof's and the air's lenses were drawn in.
+
+**What they cost to draw**, as on 13 and 14 December: a busy scene at night, the render tool's
+own five Frames, a still after three seconds' play at 540 by 960 on the Compatibility renderer
+under llvmpipe. Draw calls, person's view / mast / roof / air: the yard 978 / 963 / 1,024 / 2,386;
+the rail head 861 / 1,610 / 1,891 / 2,869; the range 1,309 / 1,730 / 1,444 / 2,106; the air
+station 1,866 / 1,542 / 1,429 / 2,242. Triangles run 38 k to 173 k. The city built to every
+edge and the fuller ground cost: every air view and several others are past the battle's whole
+map on the same container (1,578), and the rail head's and the yard's air views are past the
+2,294 the Pixel held at 60 fps. The phone itself is not measured; the remedy of 13 December
+(the crew and the far city merged into fewer draws) stands untried.
