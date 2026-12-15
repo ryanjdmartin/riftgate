@@ -4091,6 +4091,8 @@ func test_a_limb_its_pivot_stance_lets_go_comes_down_on_one_path() -> void:
 		assert_true(most < 0.005 * rig._size, "%s: a limb its stance lets go moves off over the floor gently (%.2f units in a frame, its size %.0f)" % [id, most, rig._size])
 		# its walk wholly in and its stance still whole: the joints it holds are posed as the stance has them
 		rig._pivot_up = 1.0
+		for p in held:
+			rig._pivot_share[str(p["trio"][2])] = 1.0
 		rig._blend = 1.0
 		rig._evaluate_gait(0.0, 0.0)
 		for name in rig._pivot_hold.keys():
@@ -4227,3 +4229,89 @@ func test_a_stop_is_planned_only_while_its_travel_alone_steps_its_stride() -> vo
 		assert_true(not is_nan(rig._stop_at), "%s: the turn through, its stop is planned again" % id)
 		model.free()
 	assert_true(planned > 0, "a walker that plans its footfalls plans its stop")
+
+
+func test_a_limb_its_pivot_stance_lets_go_comes_down_with_a_swing_of_its_gait() -> void:
+	# Ryan, 14 December, of the Ammit: "some really weird slides and jitters". Walking out of its pivot stance, each
+	# limb the stance had lifted comes down with a swing of its own gait (_pivot_swings), so where it comes down
+	# its gait has it standing, most of a stance still to go: let go over the stance's own time whatever its gait
+	# had it at, a hand its gait had standing came down onto a place going back with the ground, went 3 units
+	# along the floor within a unit of it (the Ammit's; the Baboon's 5) and lifted again as it got there. It
+	# stands on a limb only once the stance has let all of it go. Standing again instead, each limb goes with the
+	# stance, and one caught walking out goes back to it without a jump.
+	var stances := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		if rig._pivot_hold.is_empty():
+			model.free()
+			continue
+		stances += 1
+		rig.top_speed = 61.0
+		_drive(rig, 0.0, 0.5)
+		var whole: Array = rig._square_plan("main")
+		var held: Array = whole.filter(func(p: Dictionary) -> bool: return rig._pivot_lifts(p))
+		var shares := func() -> Array: return held.map(func(p: Dictionary) -> float: return float(rig._pivot_share.get(str(p["trio"][2]), 0.0)))
+		var stride := maxf(1.0, float(rig.gait.get("stride", 40.0)))
+		# into its stance, out of it standing, and into it again: each limb with the stance
+		var with := true
+		for turn in [0.8, 0.0, 0.8]:
+			for f in range(90):
+				rig.drive(0.0, 0.0, turn, 1.0 / 60.0)
+				for s in shares.call():
+					with = with and absf(float(s) - smoothstep(0.0, 1.0, rig._pivot_up)) < 1e-6
+			assert_true(absf(rig._pivot_up - (1.0 if turn > 0.0 else 0.0)) < 1e-6 and rig._square_plan("main").size() == (whole.size() - held.size() if turn > 0.0 else whole.size()), "%s: turning on the spot it stands on the limbs its stance leaves down, and standing again on every one" % id)
+		assert_true(with, "%s: on the spot, each limb its stance lifts has the stance's own share of it" % id)
+		# walking out of it, wherever its turn had its stride as it set off
+		for turned in [0, 15, 30, 45]:
+			for f in range(60):
+				rig.drive(0.0, 0.0, 0.0, 1.0 / 60.0)
+			for f in range(90 + turned):
+				rig.drive(0.0, 0.0, 0.8, 1.0 / 60.0)
+			var touched: Dictionary = {}   # a limb's end -> the share of its gait's stance still to go as it first came down
+			var early := ""
+			for f in range(200):
+				rig.drive(minf(rig.top_speed, rig.top_speed * float(f + 1) / 60.0), 0.0, 0.0, 1.0 / 60.0)
+				var plan := rig._square_plan("main")
+				var phase := fposmod((rig._dist + rig._main_offset) / stride, 1.0)
+				for p in held:
+					var name := str(p["trio"][2])
+					var stands := plan.any(func(q: Dictionary) -> bool: return is_same(q, p))
+					if stands != (float(rig._pivot_share.get(name, 0.0)) <= 0.0):
+						early = name
+					if not touched.has(name) and rig._sole_low(p["sole"]) - float(p["floor"]) <= MechRig.SQUARE_TOUCH * float(p["rise"]):
+						# as its gait lands it (within a frame or two of that: its sole is that near the floor a moment sooner)
+						var lands := 0.0 if rig._cycle_down(p, phase) else fposmod(rig._cycle_lands(p, phase) - phase, 1.0)
+						var till := 1.0
+						for l in p["lifts"]:
+							till = minf(till, fposmod(float(l) - phase - lands, 1.0))
+						touched[name] = till / MechRig._stance_share(p) if lands <= 0.05 else 0.0
+			assert_eq(early, "", "%s: it stands on a limb its stance lifted once the stance has let all of it go, never before" % id)
+			for p in held:
+				var name := str(p["trio"][2])
+				assert_true(touched.has(name) and float(touched.get(name, 0.0)) > 0.75, "%s %s: let go as it walks (%d frames on into its turn), it comes down where its gait has it standing (%.2f of its stance to go)" % [id, name, turned, float(touched.get(name, -1.0))])
+			assert_true(not rig._stance_in() and rig._square_plan("main").size() == whole.size(), "%s: walked out of its stance, it stands on every limb" % id)
+		for f in range(60):
+			rig.drive(0.0, 0.0, 0.0, 1.0 / 60.0)
+		# caught walking out, a limb goes back to the stance's own share no faster than the stance eases
+		for f in range(90):
+			rig.drive(0.0, 0.0, 0.8, 1.0 / 60.0)
+		var waits := false
+		for f in range(12):
+			rig.drive(rig.top_speed * float(f + 1) / 60.0, 0.0, 0.0, 1.0 / 60.0)
+		for k in range(held.size()):
+			waits = waits or absf(float(shares.call()[k]) - smoothstep(0.0, 1.0, rig._pivot_up)) > 0.05
+		assert_true(waits, "%s: walking out, a limb keeps its own share of the stance" % id)
+		var most := 0.0
+		var had: Array = shares.call()
+		for f in range(90):
+			rig.drive(0.0, 0.0, 0.0, 1.0 / 60.0)
+			var now: Array = shares.call()
+			for k in range(held.size()):
+				most = maxf(most, absf(float(now[k]) - float(had[k])))
+			had = now
+		assert_true(most <= MechRig.PIVOT_SLOPE / 60.0 / MechRig.PIVOT_RISE + 1e-6, "%s: stopped as it walks out, a limb goes to the stance's share at the stance's pace (%.3f of it in a frame)" % [id, most])
+		assert_true(not rig._stance_in(), "%s: and stands out of its stance" % id)
+		model.free()
+	assert_true(stances > 0, "a machine has a pivot stance")

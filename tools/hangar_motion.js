@@ -32,7 +32,7 @@ const ROCK_ACCEL = 200.0, BANK_TURN = 1.2, DRIFT_UNITS = 12.0;
 const AIM_JUMP = 0.5, PATH_TURN_MOST = 6.0, PATH_SHARE = 2.0;   // MechRig: its aim's step as a move begins or ends, and the fastest its path's turn and its own are read
 const STEER_EASE = 0.12;   // MechRig: seconds a steered joint takes to follow the turn, its servo
 const PIVOT_STEP = 0.35, PIVOT_CAP = 0.75, PIVOT_FADE = 20.0, PIVOT_MIN = 0.15, BANK_SPEED = 37.5;   // MechRig: turning in place steps the legs round, never faster than PIVOT_CAP of its speed (the twenty-first notes; three quarters in the twenty-second); nothing banks standing (the twentieth)
-const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25, PIVOT_RISE = 0.7;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
+const TAKEOFF_FADE = 0.4, LANDING_FADE = 0.25, LANDING_FINISH = 0.25, TURN_BLEND_OUT = 0.25, PIVOT_RISE = 0.7, PIVOT_SWING = 1 / 3, PIVOT_SLOPE = 1.5;   // MechRig: a gait's takeoff hands over to it from this share of its length, its landing takes over over its first share, one cut short finishes standing over that many seconds, and stepping round on the spot by a turn option gives way as it rolls, eased in and out (Ryan, 3 December: "Make it step into the dash"; 5 December: "Macaque takeoff could be a bit smoother")
 const HEFT_DEFAULT = 0.12, DAMPING = 0.7, STEP = 1 / 60;   // the servos (MechRig._follow) and the longest step anything advances by
 const SLIDE_RATE_SNAP = 12.0, SLIDE_RATE_FULL = 2.2, STRAFE_TURN_RATE = 6.0, REST_TURN_BASE = 0.5, REST_TURN_PER_HEX = 0.38, REST_TURN_ACCEL = 8.0;   // Map3D
 const OVERSTEER_AHEAD = 0.4, OVERSTEER_GAIN = 1.4, OVERSTEER_MAX = 1.45, OVERSTEER_RATE = 7.0, OVERSTEER_WINDOW = 0.5;   // Map3D: the nose leads the path into a corner, from the heading a moment ahead
@@ -860,7 +860,7 @@ class Rig {
     this.startOffset = 0; this.mainOffset = 0; this.handing = false;
     // MechRig.use_gait: its takeoff and its landing, and the option it steps round in on the spot
     this.takeoff = strideOf(this.gait.takeoff); this.landing = strideOf(this.gait.landing);
-    this.off = -1; this.offW = 1; this.landed = 1; this.turnBlend = 0; this.pivotHold = this.gait.pivot || {}; this.pivotUp = 0;
+    this.off = -1; this.offW = 1; this.landed = 1; this.turnBlend = 0; this.pivotHold = this.gait.pivot || {}; this.pivotUp = 0; this.pivotShare = {}; this.pivotSwing = {}; this.pivotJoints = null;
     const turn = this.gaitOptions[this.gait.turn || ""];
     this.turnGait = turn ? {gait: turn, curves: cycleCurves(turn)} : null;
   }
@@ -1753,7 +1753,11 @@ class Rig {
     const turning = byTurn && pivot > 0;
     // MechRig.drive: a run turning on the spot never runs in place (Ryan, 5 December, of the Cassowary's: "some strange little hops"):
     // its gait stays down and it steps round a foot at a time (planting); so does a walker whose ankles turn (feetTurn), each foot landing turned
-    this.pivotUp = moveToward(this.pivotUp || 0, Object.keys(this.pivotHold || {}).length && speed <= 0.5 && pivot > 0 ? 1 : 0, delta / PIVOT_RISE);   // MechRig: its pivot stance, standing by the limbs it leaves down
+    const stance = Object.keys(this.pivotHold || {}).length > 0;
+    this.pivotUp = moveToward(this.pivotUp || 0, stance && speed <= 0.5 && pivot > 0 ? 1 : 0, delta / PIVOT_RISE);   // MechRig: its pivot stance, standing by the limbs it leaves down
+    // (each limb the stance lifts by its own share of it: the stance's, but walking out of it, when it comes down with its gait's swing)
+    const walksOut = stance && speed > 0.5 && !this.startGait;
+    if (stance && !walksOut) this.pivotShares(delta);
     this.rounding = !byTurn && speed <= 0.5 && pivot > 0 && (this.runs() || this.feetTurn());
     let target = this.moving && !turning && !this.rounding ? 1 : 0;
     const stood = this.blend < 0.05 || (!!this.landing && this.landed >= 1);   // nothing of the gait showing as this frame begins: standing, or landed
@@ -1843,6 +1847,7 @@ class Rig {
     this.drift = lerp(this.drift, (mv.slide || 0) * DRIFT_UNITS * Math.sin(aim) * clamp(this.speed / MOVE_REF_SPEED, 0, 1), 1 - Math.exp(-delta / 0.3));
     // MechRig: steered joints follow the turn on a servo, eased toward their limits (the nineteenth notes)
     for (const [name, k] of Object.entries(this.gait.steer || {})) this.steerVal[name] = lerp(this.steerVal[name] || 0, this.steerSoft(name, turn * k), 1 - Math.exp(-delta / STEER_EASE));
+    if (walksOut) this.pivotSwings();
     this.evaluateGait(aim, turn);
     if (this.square) this.squaring(delta);
     else if (this.unsquareT >= 0) this.unsquaring(delta);
@@ -1971,9 +1976,11 @@ class Rig {
   // (`downs`), its joints' pose where it is highest, where in the cycle it lifts, and the share of a cycle a step of it spends off the
   // floor; and the phase it sets off at (squareStarts), where its feet are all together nearest where they stand at rest.
   squarePlan(key) {
-    if (key === "main" && this.pivotUp > 0) {   // in its pivot stance it stands on the limbs the stance leaves down
-      if (!this.squarePlans.pivot) this.squarePlans.pivot = this.wholePlan("main").filter(p => !p.trio.some(jn => jn in this.pivotHold));
-      return this.squarePlans.pivot;
+    if (key === "main" && this.stanceIn()) {   // in its pivot stance it stands on the limbs the stance leaves down, and on each it has let come down (pivotShares)
+      const whole = this.wholePlan("main"), down = whole.filter(p => !this.pivotLifts(p) || !(this.pivotShare[p.trio[2]] > 0));
+      if (down.length === whole.length) return whole;
+      const of = down.map(p => whole.indexOf(p)).join(), plans = this.squarePlans.pivot || (this.squarePlans.pivot = {});
+      return plans[of] || (plans[of] = down);
     }
     return this.wholePlan(key);
   }
@@ -2128,7 +2135,7 @@ class Rig {
   squaring(delta) {
     const T = window.THREE, sq = this.square, t = sq.t + delta;
     sq.t = t;
-    let home = this.blend <= 0 && !(this.pivotUp > 0);   // MechRig._squaring: with its pivot stance eased out too, which has its body over the feet it holds
+    let home = this.blend <= 0 && !this.stanceIn();   // MechRig._squaring: with its pivot stance eased out too, which has its body over the feet it holds
     for (const lb of sq.limbs) {
       const u = clamp((t - lb.at) / lb.dur, 0, 1), go = lb.aloft ? 0 : SQUARE.peel;
       const w = 1 - smoothstep(go, SQUARE.land, u);
@@ -2465,6 +2472,40 @@ class Rig {
   // costs it (Ryan, 8 December: "the toes from the outer rear foot clip through the heel of the front"; 9 December: "We can try 2")
   // MechRig._pivot_lifts: whether its pivot stance lifts a planted limb off the floor (pivotHold: the Ammit's hands), which so carries none of it
   pivotLifts(p) { return p.trio.some(jn => jn in (this.pivotHold || {})); }
+  // MechRig._stance_in: whether any of its pivot stance shows: the stance itself, or a limb it has let go not yet down
+  stanceIn() { if (this.pivotUp > 0) return true; for (const k in this.pivotShare) if (this.pivotShare[k] > 0) return true; return false; }
+  // MechRig._pivot_of: each joint of a planted limb its pivot stance lifts -> that limb's end, which its share of the stance goes by
+  pivotOf() {
+    if (!this.pivotJoints) { this.pivotJoints = {}; for (const p of this.wholePlan("main")) if (this.pivotLifts(p)) for (const jn of p.trio) if (jn in this.pivotHold) this.pivotJoints[jn] = p.trio[2]; }
+    return this.pivotJoints;
+  }
+  // MechRig._pivot_shares: the share of its pivot stance's pose each planted limb the stance lifts has (pivotShare, by its end): the stance's
+  // own, eased in and out (pivotUp), until it walks out of it (pivotSwings); standing again, or its stance coming back, it goes to the
+  // stance's own no faster than that eases at its fastest (PIVOT_SLOPE)
+  pivotShares(delta) {
+    const up = smoothstep(0, 1, this.pivotUp);
+    for (const p of this.wholePlan("main")) if (this.pivotLifts(p)) { const name = p.trio[2]; delete this.pivotSwing[name]; this.pivotShare[name] = moveToward(this.pivotShare[name] || 0, up, PIVOT_SLOPE * delta / PIVOT_RISE); }
+  }
+  // MechRig._pivot_swings: a limb its pivot stance lets go as it walks comes down with a swing of its own gait: with the one its gait has it
+  // in, where PIVOT_SWING of that is still to go, else with its next, in the stance's pose until its gait lifts it. Let go over PIVOT_RISE
+  // whatever its gait had it at, a hand its gait had standing came down onto a place going back with the ground, went 3 units along the
+  // floor within a unit of it (the Ammit's; the Baboon's 5) and lifted again as it got there.
+  pivotSwings() {
+    const stride = Math.max(1, this.gait.stride || 40), phase = fposmod((this.dist + (this.mainOffset || 0)) / stride, 1);
+    for (const p of this.wholePlan("main")) {
+      const name = p.trio[2];
+      if (!this.pivotLifts(p) || !(this.pivotShare[name] > 0)) continue;
+      let sw = this.pivotSwing[name];
+      if (!sw && !this.downAt(p, phase)) {
+        const lands = fposmod(this.cycleLands(p, phase) - phase, 1);
+        if (lands >= PIVOT_SWING * p.swing) sw = this.pivotSwing[name] = {from: phase, to: phase + lands, share: this.pivotShare[name]};
+      }
+      if (!sw) continue;   // its gait has it down, or too near its landing: it waits for its next swing
+      const u = clamp((fposmod(phase - sw.from + 0.5, 1) - 0.5) / Math.max(1e-4, sw.to - sw.from), 0, 1);
+      this.pivotShare[name] = u >= 1 ? 0 : sw.share * (1 - smoothstep(0, 1, u));
+      if (u >= 1) delete this.pivotSwing[name];
+    }
+  }
   // MechRig._stance_share: the share of a cycle a planted limb's foot stands each time it comes down: its plan's downs, over as many
   // stances as it lifts (the Ammit's feet step twice a cycle, its hands three times)
   static stanceShare(p) { return p.downs.filter(Boolean).length / Math.max(1, p.downs.length) / Math.max(1, (p.lifts || []).length); }
@@ -3051,7 +3092,8 @@ class Rig {
     }
     // MechRig: its pivot stance, eased in and out: on the joints it holds its pose takes the gait's place, as a crossing stride's does, so a limb it
     // lets go comes down on one path into its walk
-    if (this.pivotUp > 0) { const up = smoothstep(0, 1, this.pivotUp); for (const [name, h] of Object.entries(this.pivotHold)) if (this.joints[name]) this.gaitRot[name] = lerp3(this.gaitRot[name] || v3(), v3(h[0], h[1], h[2]), up); }
+    // (a limb it holds off the floor by the share that limb has of it still: pivotShares)
+    if (this.stanceIn()) { const up = smoothstep(0, 1, this.pivotUp), of = this.pivotOf(); for (const [name, h] of Object.entries(this.pivotHold)) if (this.joints[name]) this.gaitRot[name] = lerp3(this.gaitRot[name] || v3(), v3(h[0], h[1], h[2]), name in of ? this.pivotShare[of[name]] || 0 : up); }
     if (this.pivotUp > 0 && (g.pivot_body || []).length === 6) {   // MechRig: its pivot stance carries its body too, as an act's body key (dx, dy, dz, yaw, pitch, roll)
       const pb = g.pivot_body, up = smoothstep(0, 1, this.pivotUp);
       slide.x += pb[0] * up; slide.y += pb[1] * up; slide.z += pb[2] * up; rot.x += pb[4] * up; rot.y += pb[3] * up; rot.z += pb[5] * up;

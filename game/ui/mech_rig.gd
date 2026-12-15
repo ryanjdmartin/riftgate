@@ -183,6 +183,8 @@ const LANDING_FADE := 0.25
 const LANDING_FINISH := 0.25
 const TURN_BLEND_OUT := 0.25
 const PIVOT_RISE := 0.7       # seconds a walker with a pivot stance takes into it and out of it (drive): through its first steps, never at once (Ryan, 10 December: "doesn't have to be instant, it can rise and fall as it steps")
+const PIVOT_SWING := 1.0 / 3.0  # the least share of its gait's swing still to go for a limb its pivot stance lets go to come down with that swing (_pivot_swings); with less it waits for its next
+const PIVOT_SLOPE := 1.5      # how many times its even rate the stance eases at its fastest (smoothstep's slope at its middle), which a limb going back to the stance's own share is held to (_pivot_shares)
 const DRIFT_UNITS := 12.0     # model units a machine with a slide of 1 drifts off its path when the travel is square to its facing
 # A walker squares up as it stops (_square_up): its feet down held where they stand, each stepped
 # back under it in its gait's order.
@@ -302,6 +304,10 @@ var _pivot_body: Array = []         # (dx, dy, dz, yaw, pitch, roll) its body is
 var _lean := Basis.IDENTITY         # the turn, in the body's own frame, that lays a foot as it would lie but for a pivot stance that carries the body (_planting)
 var _pivot_hold: Dictionary = {}    # joint -> (pitch, yaw, roll) it holds turning on the spot, when its gait has a pivot stance: the limbs it holds stand on nothing meanwhile (_square_plan)
 var _pivot_up := 0.0               # 0 standing as it walks, 1 in its pivot stance
+var _pivot_share: Dictionary = {}   # the end of a planted limb its pivot stance lifts -> the share of the stance's pose that limb has, 0 to 1 (_pivot_shares, _pivot_swings)
+var _pivot_swing: Dictionary = {}   # the end of such a limb, let go as it walks -> {from, to, share}: the swing of its gait it comes down with (_pivot_swings)
+var _pivot_joints: Dictionary = {}  # each joint of such a limb the stance holds -> that limb's end (_pivot_of), read once a gait
+var _pivot_plans: Dictionary = {}   # which of its limbs stand, by their places in its plan -> the plan it stands on with its stance in (_square_plan)
 var _turn_blend := 0.0             # 0 not turning on the spot, 1 stepping round by its turn option
 var spinners: Dictionary = {}      # joint -> [idle, moving] degrees a second: turned without end on its own axis (b.spin: the Stingray's fans)
 var _spun: Dictionary = {}         # joint -> degrees turned so far, wrapped
@@ -721,6 +727,8 @@ func use_gait(g: Dictionary) -> void:
 		_spin[name] = true
 	_gait_curves = _cycle_curves(gait)
 	_square_plans = {}
+	_pivot_plans = {}
+	_pivot_joints = {}
 	_square_starts = {}
 	_square_flies = {}
 	_square_stops = {}
@@ -757,6 +765,8 @@ func use_gait(g: Dictionary) -> void:
 	_pivot_hold = gait.get("pivot", {})
 	_pivot_body = gait.get("pivot_body", [])
 	_pivot_up = 0.0
+	_pivot_share = {}
+	_pivot_swing = {}
 	_turn_gait = {}
 	var turn_option: Variant = gait_options.get(str(gait.get("turn", "")), null)
 	if turn_option is Dictionary:
@@ -3197,7 +3207,13 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	# whose ankles turn (of the Nemesis's walk in place: "Slippy and jerky"), each foot landing turned.
 	# A walker with a pivot stance takes it to turn on the spot, and stands by the limbs it leaves down (Ryan,
 	# 10 December, of the Baboon: "It can pick its hands up when it pivots and go full biped for that").
-	_pivot_up = move_toward(_pivot_up, 1.0 if not _pivot_hold.is_empty() and speed <= 0.5 and pivot > 0.0 else 0.0, delta / PIVOT_RISE)
+	var stance := not _pivot_hold.is_empty()
+	_pivot_up = move_toward(_pivot_up, 1.0 if stance and speed <= 0.5 and pivot > 0.0 else 0.0, delta / PIVOT_RISE)
+	# Each limb the stance lifts by its own share of it: the stance's, but walking out of it, when it comes down
+	# with its gait's swing (_pivot_swings).
+	var walks_out := stance and speed > 0.5 and _start_gait.is_empty()
+	if stance and not walks_out:
+		_pivot_shares(delta)
 	_rounding = not by_turn and speed <= 0.5 and pivot > 0.0 and (_runs() or _feet_turn())
 	var target := 1.0 if moving and not turning and not _rounding else 0.0
 	var stood := _blend < 0.05 or (not _landing.is_empty() and _landed >= 1.0)   # nothing of the gait showing as this frame begins: standing, or landed
@@ -3330,6 +3346,8 @@ func drive(speed: float, aim: float, turn: float, delta: float, left: float = IN
 	# by how square the travel is to its facing (the Dingo's drift; a hovercraft's a little).
 	var drift_want := float(move.get("slide", 0.0)) * DRIFT_UNITS * sin(aim) * clampf(_speed / MOVE_REF_SPEED, 0.0, 1.0)
 	_drift = lerpf(_drift, drift_want, 1.0 - exp(-delta / 0.3))
+	if walks_out:
+		_pivot_swings()
 	_evaluate_gait(aim, turn)
 	if not _square.is_empty():
 		_squaring(delta)
@@ -3563,11 +3581,22 @@ func _square_up() -> void:
 ## cycle it lifts, and the share of a cycle a step of it spends off the floor; and the phase it sets off at
 ## (_square_starts), where its feet are all together nearest where they stand at rest.
 func _square_plan(key: String) -> Array:
-	if key == "main" and _pivot_up > 0.0:
-		# In its pivot stance it stands on the limbs the stance leaves down.
-		if not _square_plans.has("pivot"):
-			_square_plans["pivot"] = _whole_plan("main").filter(func(p: Dictionary) -> bool: return not (p["trio"] as Array).any(func(jn: String) -> bool: return _pivot_hold.has(jn)))
-		return _square_plans["pivot"]
+	if key == "main" and _stance_in():
+		# In its pivot stance it stands on the limbs the stance leaves down, and on each it has let come down
+		# (_pivot_swings).
+		var whole := _whole_plan("main")
+		var of := ""
+		var down: Array = []
+		for i in range(whole.size()):
+			var p: Dictionary = whole[i]
+			if not _pivot_lifts(p) or float(_pivot_share.get(str(p["trio"][2]), 0.0)) <= 0.0:
+				down.append(p)
+				of += "%d," % i
+		if down.size() == whole.size():
+			return whole
+		if not _pivot_plans.has(of):
+			_pivot_plans[of] = down
+		return _pivot_plans[of]
 	return _whole_plan(key)
 
 
@@ -3849,7 +3878,7 @@ func _squaring(delta: float) -> void:
 	var frozen: Dictionary = _square["frozen"]
 	# Home with its pivot stance eased out too: a stance that carries its body has it over the feet the squaring
 	# holds, and let go any sooner they rose with it (the Ammit's, both at once).
-	var home := _blend <= 0.0 and _pivot_up <= 0.0
+	var home := _blend <= 0.0 and not _stance_in()
 	for lb in _square["limbs"]:
 		var u := clampf((t - float(lb["at"])) / float(lb["dur"]), 0.0, 1.0)
 		var go := 0.0 if bool(lb["aloft"]) else SQUARE_PEEL
@@ -4279,6 +4308,64 @@ static func _reach_over(p: Dictionary, l: Vector3, yaw := 0.0) -> float:
 ## none of it.
 func _pivot_lifts(p: Dictionary) -> bool:
 	return (p["trio"] as Array).any(func(jn: String) -> bool: return _pivot_hold.has(jn))
+
+
+## Whether any of its pivot stance shows: the stance itself, or a limb it has let go not yet down.
+func _stance_in() -> bool:
+	if _pivot_up > 0.0:
+		return true
+	for name in _pivot_share.keys():
+		if float(_pivot_share[name]) > 0.0:
+			return true
+	return false
+
+
+## Each joint of a planted limb its pivot stance lifts -> that limb's end, which its share of the stance goes by.
+func _pivot_of() -> Dictionary:
+	if _pivot_joints.is_empty():
+		for p in _whole_plan("main"):
+			if _pivot_lifts(p):
+				for jn in p["trio"]:
+					if _pivot_hold.has(jn):
+						_pivot_joints[jn] = str(p["trio"][2])
+	return _pivot_joints
+
+
+## The share of its pivot stance's pose each planted limb the stance lifts has (_pivot_share, by its end): the
+## stance's own, eased in and out (_pivot_up), until it walks out of it (_pivot_swings). Standing again, or its
+## stance coming back, it goes to the stance's own no faster than that eases at its fastest (PIVOT_SLOPE).
+func _pivot_shares(delta: float) -> void:
+	var up := smoothstep(0.0, 1.0, _pivot_up)
+	for p in _whole_plan("main"):
+		if _pivot_lifts(p):
+			var name := str(p["trio"][2])
+			_pivot_swing.erase(name)
+			_pivot_share[name] = move_toward(float(_pivot_share.get(name, 0.0)), up, PIVOT_SLOPE * delta / PIVOT_RISE)
+
+
+## A limb its pivot stance lets go as it walks comes down with a swing of its own gait: with the one its gait has
+## it in, where PIVOT_SWING of that is still to go, else with its next, in the stance's pose until its gait lifts
+## it. Let go over PIVOT_RISE whatever its gait had it at, a hand its gait had standing came down onto a place
+## going back with the ground, went 3 units along the floor within a unit of it (the Ammit's; the Baboon's 5) and
+## lifted again as it got there (Ryan, 14 December, of the Ammit: "some really weird slides and jitters").
+func _pivot_swings() -> void:
+	var phase := fposmod((_dist + _main_offset) / maxf(1.0, float(gait.get("stride", 40.0))), 1.0)
+	for p in _whole_plan("main"):
+		var name := str(p["trio"][2])
+		var had := float(_pivot_share.get(name, 0.0))
+		if not _pivot_lifts(p) or had <= 0.0:
+			continue
+		if not _pivot_swing.has(name) and not _cycle_down(p, phase):
+			var lands := fposmod(_cycle_lands(p, phase) - phase, 1.0)
+			if lands >= PIVOT_SWING * float(p["swing"]):
+				_pivot_swing[name] = {"from": phase, "to": phase + lands, "share": had}
+		if not _pivot_swing.has(name):
+			continue   # its gait has it down, or too near its landing: it waits for its next swing
+		var sw: Dictionary = _pivot_swing[name]
+		var u := clampf((fposmod(phase - float(sw["from"]) + 0.5, 1.0) - 0.5) / maxf(1e-4, float(sw["to"]) - float(sw["from"])), 0.0, 1.0)
+		_pivot_share[name] = 0.0 if u >= 1.0 else float(sw["share"]) * (1.0 - smoothstep(0.0, 1.0, u))
+		if u >= 1.0:
+			_pivot_swing.erase(name)
 
 
 ## The share of a cycle a planted limb's foot stands each time it comes down: its plan's downs, over as many
@@ -5369,11 +5456,13 @@ func _evaluate_gait(aim: float, turn: float) -> void:
 	# does (_cross_stride), so a limb it lets go comes down on one path into its walk. Added to the gait's turn instead,
 	# the Ammit's hand, let go as it set off, was thrown back 18 units in a quarter of a second by a gait that came in
 	# in that time, then swung forward again to land.
-	if _pivot_up > 0.0:
+	# A limb it holds off the floor by the share that limb has of it still (_pivot_shares).
+	if _stance_in():
 		var held := smoothstep(0.0, 1.0, _pivot_up)
+		var of := _pivot_of()
 		for name in _pivot_hold.keys():
 			if joints.has(name):
-				_gait_rot[name] = (_gait_rot.get(name, Vector3.ZERO) as Vector3).lerp(Vector3(float(_pivot_hold[name][0]), float(_pivot_hold[name][1]), float(_pivot_hold[name][2])), held)
+				_gait_rot[name] = (_gait_rot.get(name, Vector3.ZERO) as Vector3).lerp(Vector3(float(_pivot_hold[name][0]), float(_pivot_hold[name][1]), float(_pivot_hold[name][2])), float(_pivot_share.get(of[name], 0.0)) if of.has(name) else held)
 	var body_rot: Vector3 = cyc_body[1]
 	var body_slide: Vector3 = cyc_body[0]
 	if _pivot_up > 0.0 and _pivot_body.size() == 6:
