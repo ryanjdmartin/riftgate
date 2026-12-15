@@ -95,11 +95,11 @@ func eye(view: String) -> Array:
 		"foot":   # from the work stand off the line's west end, at the first Frame's open flank and on past it: the line and the great hall to the right, the pads, the runway and the squadron's hangar beyond, the wall behind them
 			return foot_view(FOOT, Vector2(0.0, 5.0), FOOT_FILL.x, KIT_ROOM, -1.0)
 		"roof":   # from the control spire's deck, north-east over the first Frame and the line to the pads, the runway and the squadron's hangar under the wall
-			return [SPIRE + Vector3(5.6, SPIRE_H + 3.4, -3.4), Vector3(-14.0, 0.0, -36.0), 46.0]
+			return [SPIRE + Vector3(5.6, SPIRE_H + 3.4, -3.4), Vector3(-14.0, 0.0, -36.0), 42.0]
 		"air":    # from high over the station's south-west corner, north-east across the whole of it: the line, the pads and the runway, the wall across the top
-			return [Vector3(-236.0, 170.0, 74.0), Vector3(30.0, 0.0, -70.0), 42.0]
+			return [Vector3(-214.0, 128.0, 66.0), Vector3(24.0, 0.0, -60.0), 46.0]
 		_:        # from the lamp mast by the pads, back south-west over the first pad at the first Frame's nose: the line, the work stand and the spire behind it, the city's line and its towers past them
-			return [MAST + Vector3(-0.7, MAST_H - 3.0, 0.5), Vector3(-40.0, 0.0, -16.0), 46.0]
+			return [MAST + Vector3(-0.7, MAST_H - 3.0, 0.5), Vector3(-40.0, 0.0, -16.0), 42.0]
 
 
 ## The great hall's door has square jambs.
@@ -476,9 +476,9 @@ func _flyer(chassis: String, uid: int) -> FrameActor:
 ## CARE's other squadrons: the game's own flyers, whichever the scene's seed picks of them, in a
 ## plain livery. Two use the runway in turn, each out of the hangar and west down it to climb out
 ## along the flightway, then back down the flightway, along the runway and into the hangar, one
-## holding the runway from the moment it shows on it until it is off it; and two more of one kind
-## pass over the station together between. The scene opens with one of the two in the hangar and
-## the other away.
+## holding the runway from the moment it shows on it until it is off it; and two more, of the
+## heaviest class content has that flies, pass over the station together between. The scene opens
+## with one of the two in the hangar and the other away.
 func _build_squadron() -> void:
 	var kinds := _flying_chassis()
 	if kinds.is_empty():
@@ -490,14 +490,24 @@ func _build_squadron() -> void:
 			continue
 		var away := k == 1
 		_squad.append({"actor": actor, "phase": "out" if away else "in",
-			"t": (3.0 + k * 5.0) if ground.debug else (ground.rng.randf_range(16.0, 34.0) if away else ground.rng.randf_range(3.0, 12.0))})
+			"t": (3.0 + k * 5.0) if ground.debug else (ground.rng.randf_range(14.0, 26.0) if away else ground.rng.randf_range(3.0, 10.0))})
+	var heaviest: Array = []
+	var most := 0.0
+	for id in kinds:
+		var bulk := float(YardKit.YARD_BULK_M.get(str(ground.db.chassis[id].get("size", "")), 0.0))
+		if bulk > most + 0.01:
+			heaviest = []
+			most = bulk
+		if bulk > most - 0.01:
+			heaviest.append(id)
+	var pick := str(heaviest[ground.rng.randi_range(0, heaviest.size() - 1)])
 	var two: Array = []
 	for k in range(2):
-		var actor := _flyer(kinds[(first + 2) % kinds.size()], 910 + k)
+		var actor := _flyer(pick, 910 + k)
 		if actor != null:
 			two.append(actor)
 	if two.size() == 2:
-		_pair = {"actors": two, "phase": "out", "t": 6.0 if ground.debug else ground.rng.randf_range(8.0, 26.0)}
+		_pair = {"actors": two, "phase": "out", "t": 6.0 if ground.debug else ground.rng.randf_range(4.0, 16.0)}
 
 
 ## Every one of the other squadrons' flyers.
@@ -536,7 +546,7 @@ func _tick_runway(m: Dictionary, delta: float) -> void:
 			if is_same(_runway, m) and actor.position.x < RWY_X.x - 30.0:
 				_runway = null
 			if not actor.moving:
-				_away(m, Vector2(10.0, 30.0))
+				_away(m, Vector2(8.0, 20.0))
 		"approach":
 			if not actor.moving:   # along the runway, slowing, and into the hangar
 				actor.fly([Vector3(200.0, HOVER, RWY_Z), INSIDE + low], ROLL, true, RUN, -west)
@@ -544,7 +554,7 @@ func _tick_runway(m: Dictionary, delta: float) -> void:
 		"roll":
 			if not actor.moving:
 				_runway = null
-				_away(m, Vector2(8.0, 24.0))
+				_away(m, Vector2(6.0, 16.0))
 				m["phase"] = "in"
 
 
@@ -556,9 +566,12 @@ func _away(m: Dictionary, wait: Vector2) -> void:
 	m["phase"] = "out"
 
 
-## A frame of the two that pass over together: in from past the wall, low over the pads and the
-## first site, and up and away over the city to the south-west, or the other way about, the second
-## off the first's quarter.
+## A frame of the two that pass over together: in over the wall at the station's north-west, south
+## over the cells and round before the spire, then low and straight across the first site and the
+## pads, the way the spire's lens and the person's look and the mast's looks back, and away over
+## the wall to the north-east; or the other way about; the second off the first's quarter. Their
+## way is over the station and the ground past the wall alone, clear of the city's towers and over
+## everything the station stands up.
 func _tick_pair(delta: float) -> void:
 	if _pair.is_empty():
 		return
@@ -569,14 +582,14 @@ func _tick_pair(delta: float) -> void:
 			(a as FrameActor).tick(delta)
 			moving = moving or (a as FrameActor).moving
 		if not moving:
-			_away(_pair, Vector2(16.0, 44.0))
+			_away(_pair, Vector2(8.0, 22.0))
 		return
 	_pair["t"] = float(_pair["t"]) - delta
 	if float(_pair["t"]) > 0.0:
 		return
-	var way: Array = [Vector3(470.0, 96.0, -470.0), Vector3(300.0, 52.0, -280.0), Vector3(float(PADS[0]) + 20.0, 36.0, PAD_Z), Vector3(-64.0, 38.0, -6.0),
-		Vector3(-210.0, 78.0, 70.0), Vector3(-350.0, 150.0, 130.0), Vector3(-520.0, 210.0, 190.0)]
-	if ground.rng.randf() < 0.4:
+	var way: Array = [Vector3(-420.0, 90.0, -420.0), Vector3(-270.0, 54.0, -250.0), Vector3(-214.0, 44.0, -110.0), Vector3(-218.0, 40.0, -6.0), Vector3(-186.0, 38.0, 26.0),
+		Vector3(-140.0, 37.0, 24.0), Vector3(-64.0, 37.0, -8.0), Vector3(float(PADS[0]) + 20.0, 34.0, PAD_Z), Vector3(300.0, 52.0, -280.0), Vector3(470.0, 96.0, -470.0)]
+	if ground.rng.randf() < 0.5:
 		way.reverse()
 	var heading: Vector3 = (way[1] as Vector3) - (way[0] as Vector3)
 	var yaw := atan2(-heading.x, -heading.z)
@@ -627,8 +640,8 @@ func crew() -> void:
 		Vector3(up, 0.0, ROAD_Z - 2.2), Vector3(up, 0.0, 6.0), Vector3(down, 0.0, 6.0), Vector3(down, 0.0, ROAD_Z + 2.2),
 		Vector3(STORES.x - 18.0, 0.0, ROAD_Z + 2.2), Vector3(STORES.x - 18.0, 0.0, -20.0), Vector3(STORES.x - 6.0, 0.0, -20.0)]
 	ground.drive(ground.motor("tug"), loop, 3.2, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums")])
-	ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 10.0), [YardWheels.make("sled_cases")], 2)
-	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(4.0, 12.0), [YardWheels.make("sled_drums")], 6)
+	ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 10.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_cases")], 2)
+	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(4.0, 12.0), [YardWheels.make("sled_drums"), YardWheels.make("sled_cases")], 6)
 	if wheels > 2.0:
 		ground.drive(ground.motor("tug"), loop, 3.1, Vector2(3.0, 9.0), [YardWheels.make("sled_drums"), YardWheels.make("sled_cases")], 8)
 	# A loader before the store's door, between it and the pallets.
@@ -639,8 +652,7 @@ func crew() -> void:
 	var behind := [bay, Vector3(bay.x, 0.0, PAD_ROAD_Z + 1.7), Vector3(float(PADS[0]) + 22.0, 0.0, PAD_ROAD_Z + 1.7), Vector3(float(PADS[1]), 0.0, PAD_ROAD_Z + 1.7),
 		Vector3(float(PADS[1]), 0.0, PAD_ROAD_Z - 1.7), Vector3(bay.x + 4.4, 0.0, PAD_ROAD_Z - 1.7), Vector3(bay.x + 4.4, 0.0, bay.z + 4.0), Vector3(bay.x, 0.0, bay.z + 4.0)]
 	ground.drive(ground.motor("hauler_tank"), behind, 4.0, Vector2(8.0, 20.0))
-	if wheels > 2.0:
-		ground.drive(ground.motor("hauler_tank"), behind, 3.6, Vector2(6.0, 16.0), [], 4)
+	ground.drive(ground.motor("hauler_tank"), behind, 3.6, Vector2(6.0, 16.0), [], 4)
 	# The cargo hauler: in along the service road's south side to the store's yard, and back along
 	# its north side.
 	var west := BOUNDS.position.x + 16.0
