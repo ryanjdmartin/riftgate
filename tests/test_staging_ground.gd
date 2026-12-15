@@ -699,56 +699,119 @@ func test_every_view_holds_the_first_sites_frame() -> void:
 		g.free()
 
 
-## Ryan, 14 December: "Airfield fourth." Its transports take turns: watched long enough, one lands
-## and one takes off, each again and again, never two on the runway at once, never the two within
-## a span of each other, nor either of them of the one parked on the cargo apron.
-func test_the_airfields_transports_take_turns_on_the_runway() -> void:
+## Ryan, 15 December: "The airfield is intended to be for the players flyers to get their chance
+## to shine, with runways and VTOL pads." Where a setting has several pads, each of the roster's
+## flyers out of the shop stands on one while a Frame is left for the first site, and they fly in
+## turn: one in the air at a time, each down again where it stood before the next goes.
+func test_each_flyer_on_a_pad_flies_in_turn_and_comes_down_where_it_stood() -> void:
 	var db := ContentDB.load_default()
-	var g := _ground(db, _frames(db, 2), {"setting": "airfield", "hour": "night", "bustle": "busy", "view": "mast"})
+	var flyers := _by_bulk(db, true)
+	var walkers := _by_bulk(db, false)
+	assert_true(flyers.size() >= 2 and not walkers.is_empty(), "content has two flyers and a Frame that goes on the ground")
+	var frames := [_frame(db, walkers[0], 1), _frame(db, flyers[0], 2), _frame(db, flyers[flyers.size() - 1], 3)]
+	var g := _ground(db, frames, {"setting": "airfield", "hour": "day", "bustle": "busy", "view": "air"})
+	g.debug = true
+	assert_true(g._pads.size() >= 2, "the air station has several pads")
+	var on_pads: Array = []
+	for p in g._pads:
+		if int(p["holder"]) >= 0:
+			on_pads.append(int(p["holder"]))
+	assert_eq(on_pads.size(), 2, "both flyers stand on pads")
+	for i in on_pads:
+		assert_true((g._frames[i]["actor"] as FrameActor).flyer and str(g._frames[i]["job"]) == "flight", "a pad is a flyer's, between flights")
+	assert_false((g._frames[int(g._sites[0]["holder"])]["actor"] as FrameActor).flyer, "and the Frame left for the first site stands on it")
+	var flew: Array = []         # the flyers in the order they went up
+	var up_together := 0
+	var settled := true
+	var turn := -1
+	for tick in range(16000):
+		g.tick(STEP)
+		var now := int(g._flight.get("frame", -1))
+		var phase := str(g._flight.get("phase", ""))
+		if now != turn:   # the turn has passed on: whoever had it is down where it stood
+			if turn >= 0 and flew.has(turn):
+				var was: Dictionary = g._frames[turn]
+				var a: FrameActor = was["actor"]
+				settled = settled and not a.up and a.position.distance_to(_rest_of(was)) < 0.05 and absf(wrapf(a.yaw() - float(was["site"]["yaw"]), -PI, PI)) < 0.02
+			turn = now
+		if phase == "lift" and (flew.is_empty() or int(flew[-1]) != now):
+			flew.append(now)
+		var up := 0
+		for i in on_pads:
+			var f: Dictionary = g._frames[i]
+			if (f["actor"] as FrameActor).visible and (f["actor"] as FrameActor).position.distance_to(_rest_of(f)) > 0.5:
+				up += 1
+		up_together = maxi(up_together, up)
+		if flew.size() >= 3:
+			break
+	assert_true(flew.size() >= 3, "each goes up, and the first again (%d flights)" % flew.size())
+	if flew.size() >= 3:
+		assert_true(flew[0] != flew[1] and flew[0] == flew[2] and on_pads.has(flew[0]) and on_pads.has(flew[1]), "in turn")
+	assert_eq(up_together, 1, "one off its pad at a time")
+	assert_true(settled, "each down on its cradle as it stood before the next goes")
+	g.free()
+
+
+## Ryan, 15 December, of the parent's lean that CARE's other squadrons fly the game's own flyers
+## where the roster has none: "Your airfield leans are good, cut the transports." A roster with no
+## flyer still has an air station that flies: watched long enough, one of the squadron's goes out
+## down the runway and one comes in along it, each again, never two on the runway at once, the
+## crew and the wheels warned off whichever is low over it, and a pair passes over together.
+func test_the_air_stations_squadron_takes_turns_on_the_runway() -> void:
+	var db := ContentDB.load_default()
+	var walkers := _by_bulk(db, false)
+	assert_true(walkers.size() >= 2, "content has Frames that go on the ground")
+	var g := _ground(db, [_frame(db, walkers[0], 1), _frame(db, walkers[walkers.size() - 1], 2)], {"setting": "airfield", "hour": "night", "bustle": "busy", "view": "mast"})
+	g.debug = true
 	var field := g.place as StagingAirfield
-	var span := 2.0 * YardWheels.WINGTIP.x
-	var high := [false, false]       # each transport seen well up since it was last down on the runway,
+	assert_eq(field._squad.size(), 2, "two of the squadron use the runway")
+	assert_eq((field._pair.get("actors", []) as Array).size(), 2, "and two more pass over together")
+	for a in field._flyers():
+		assert_true((a as FrameActor).flyer and (db.chassis[(a as FrameActor).chassis_id].get("traits", []) as Array).has("flyer"), "each a chassis of content's that flies")
+	var high := [false, false]       # each seen well up since it was last down on the runway,
 	var down := [false, false]       # and down on it since it was last well up
 	var landings := 0
 	var take_offs := 0
 	var together := 0
-	var nearest := INF
-	var nearest_at := ""
-	for tick in range(int(1200.0 / STEP)):   # twenty minutes of their rounds alone
+	var warned := true
+	var passes := 0
+	var passing := false
+	for tick in range(int(480.0 / STEP)):
 		field.tick(STEP)
 		var on := 0
-		for i in range(field._movers.size()):
-			var node: Node3D = field._movers[i]["node"]
-			if not node.visible:
+		var low := 0
+		for i in range(field._squad.size()):
+			var a: FrameActor = field._squad[i]["actor"]
+			if not a.visible:
 				continue
-			var p := node.position
-			var runway := absf(p.z - StagingAirfield.RWY_Z) < StagingAirfield.RWY_W * 0.5 and p.x > StagingAirfield.RWY_X.x and p.x < StagingAirfield.RWY_X.y
-			if runway and p.y < 60.0:
+			var p := a.position
+			var runway := absf(p.z - StagingAirfield.RWY_Z) < StagingAirfield.RWY_W * 0.5 and p.x > StagingAirfield.RWY_X.x and p.x < StagingAirfield.SQUAD_AT.x + StagingAirfield.SQUAD.z
+			if runway and p.y < 30.0:
 				on += 1
-			if runway and p.y < 0.5:
+			if p.y < 8.0:
+				low += 1
+			if runway and p.y < StagingAirfield.HOVER + 0.5:
 				if high[i]:
 					landings += 1
 				high[i] = false
 				down[i] = true
-			elif p.y > 40.0:
+			elif p.y > 60.0:
 				if down[i]:
 					take_offs += 1
 				down[i] = false
 				high[i] = true
-			if p.y < 1.0:
-				var parked := Vector2(p.x - StagingAirfield.PARKED.x, p.z - StagingAirfield.PARKED.z).length()
-				if parked < nearest:
-					nearest = parked
-					nearest_at = "%d from the parked one at %.0f s" % [i, field._clock]
-			for j in range(i + 1, field._movers.size()):
-				var other: Node3D = field._movers[j]["node"]
-				if other.visible and p.distance_to(other.position) < nearest:
-					nearest = p.distance_to(other.position)
-					nearest_at = "the two at %.0f s by (%.0f, %.0f)" % [field._clock, p.x, p.z]
 		together = maxi(together, on)
-	assert_true(landings >= 2 and take_offs >= 2, "one lands and one takes off, and each again (%d landings, %d take-offs)" % [landings, take_offs])
+		warned = warned and field.footprints().size() == low
+		var both := true
+		for a in field._pair["actors"]:
+			both = both and (a as FrameActor).visible and (a as FrameActor).position.y > 20.0
+		if both and not passing:
+			passes += 1
+		passing = both
+	assert_true(landings >= 2 and take_offs >= 2, "one comes in and one goes out, and each again (%d landings, %d take-offs)" % [landings, take_offs])
 	assert_eq(together, 1, "never two on the runway at once")
-	assert_true(nearest > span, "never within a span (%.0f m) of another (%.0f m at the nearest, %s)" % [span, nearest, nearest_at])
+	assert_true(warned, "each low over the ground is given as what it covers there")
+	assert_true(passes >= 2, "and the pair passes over together, again and again (%d)" % passes)
 	g.free()
 
 

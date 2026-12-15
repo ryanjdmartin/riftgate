@@ -5,8 +5,8 @@ extends RefCounted
 ## what stands on it; gives the ground its sites (where the Frames stand between operations, each
 ## with its way off the scene into the setting's great bay), its pad (where a flyer lifts off and
 ## comes down) and its marshals' posts; puts out the crew and the wheels its bustle calls for
-## beyond a Frame's own; and says where the lens stands for each view of it and where the rift's
-## light is on its sky. What the hour lights and how busy the place is are the ground's to say
+## beyond a Frame's own; and says where the lens stands for each view of it and where its sky's
+## scars stand. What the hour lights and how busy the place is are the ground's to say
 ## (`light`, `pace`, `lit`, `inside`), and so is everything a setting builds with (`site`, `pad`,
 ## `post`, `lamp`, `tower`, `flood`, `glow_light`, `clouds`, `hills`, `tech`, `pair`, `walker`,
 ## `porter`, `motor`, `drive`, `blink`). North is -z, and a facing is a turn from it: 0 north, a
@@ -111,9 +111,10 @@ func _half_width(fov: float) -> float:
 	return tan(deg_to_rad(fov * 0.5)) * float(ground.size.x) / float(maxi(1, ground.size.y))
 
 
-## Where the rift's light stands on the sky, and how large (1 as the capital sees it).
-func rift() -> Array:
-	return [Vector3(-46.0, 52.0, -442.0), 1.0]
+## The scars on the setting's sky (StagingGround._build_scars): each [its bearing from north,
+## its height over the skyline, both in radians, and its size, 1 a crack a tenth of the sky high].
+func scars() -> Array:
+	return [[deg_to_rad(-22.0), deg_to_rad(24.0), 1.0], [deg_to_rad(118.0), deg_to_rad(36.0), 0.6]]
 
 
 ## How far the lens draws: the stars and the far cloud stand out near the end of it.
@@ -355,7 +356,8 @@ func work_stand(b: YardKit.Batch, at: Vector3, toward: Vector3) -> void:
 		b.box(Vector3(1.0, 0.04, 0.24), put.call(Vector3(0.0, y, 1.7 + (up - y) * 0.7)), deck, Vector3(0.0, yaw, 0.0))
 
 
-## A hall: a shed of panels on a dark footing under a ridge roof, its door open on a lit floor
+## A hall: plate on a dark footing, buttressed down its flanks with a band of light along each,
+## under a low ridge of armour, its door open on a lit floor
 ## with a crane's beam under the roof and racks along the back. `at` is the middle of its door's
 ## threshold and `yaw` the way its door faces; `size` its front's width, its eaves' height and
 ## its depth, `door` its door's width and height, and its fittings are as large as it is tall;
@@ -365,7 +367,7 @@ func hall(b: YardKit.Batch, at: Vector3, yaw: float, size: Vector3, door: Vector
 	var xf := Transform3D(Basis(Vector3.UP, yaw), at)
 	var rot := Vector3(0.0, yaw, 0.0)
 	if shell == null:
-		shell = YardKit.skin("kite_panel", Color(0.78, 0.8, 0.82))
+		shell = YardKit.skin("gate_plate", Color(0.66, 0.7, 0.78))
 	var foot := YardKit.skin("gate_plate", Color(0.9, 0.9, 0.95))
 	var roof := YardKit.skin("badger_plate", Color(0.6, 0.62, 0.66))
 	var dark := YardKit.skin("gate_dark")
@@ -375,13 +377,19 @@ func hall(b: YardKit.Batch, at: Vector3, yaw: float, size: Vector3, door: Vector
 	var deep := size.z
 	var big := tall / 13.0
 	var jamb := (wide - door.x) * 0.5
-	var rise := wide * 0.14
+	var rise := wide * 0.07
+	var band := ground.lit(Color("bfe8ff"), 2.2)
 	b.box(Vector3(wide, tall, 0.6), xf * Vector3(0.0, tall * 0.5, deep), shell, rot)                              # the back
 	for k in [-1.0, 1.0]:
 		b.box(Vector3(0.6, tall, deep), xf * Vector3(k * wide * 0.5, tall * 0.5, deep * 0.5), shell, rot)           # the ends
 		b.box(Vector3(jamb, tall, 0.7), xf * Vector3(k * (door.x + jamb) * 0.5, tall * 0.5, 0.0), shell, rot)       # the front's two sides
 		b.box(Vector3(0.7 * big, door.y, 0.9), xf * Vector3(k * (door.x * 0.5 + 0.2), door.y * 0.5, -0.1), YardKit.hazard(), rot)
 		b.box(Vector3(jamb - 0.7, 1.1, 0.85), xf * Vector3(k * (door.x + jamb + 0.7) * 0.5, 0.55, -0.08), foot, rot)
+		b.box(Vector3(0.3 * big, tall * 0.5, 0.12), xf * Vector3(k * (door.x * 0.5 + jamb * 0.62), tall * 0.5, -0.4), band, rot)        # a slot of light in each side of the front
+		b.box(Vector3(0.12, 0.35 * big, deep * 0.8), xf * Vector3(k * (wide * 0.5 + 0.34), tall * 0.64, deep * 0.5), band, rot)   # the band along each flank
+		var ribs := maxi(2, int(deep / 9.0))
+		for r in range(ribs + 1):   # the buttresses, leaning in
+			b.box(Vector3(1.5 * big, tall * 0.92, 1.1 * big), xf * Vector3(k * (wide * 0.5 + 0.75 * big), tall * 0.44, r * deep / float(ribs)), dark, Vector3(0.0, yaw, k * 0.17))
 	b.box(Vector3(door.x, tall - door.y, 0.7), xf * Vector3(0.0, (tall + door.y) * 0.5, 0.0), shell, rot)            # the lintel
 	b.box(Vector3(door.x + 0.6, 1.5 * big, 1.4 * big), xf * Vector3(0.0, door.y + 0.75 * big, 0.7 * big), dark, rot)   # the shutter, rolled up
 	b.box(Vector3(wide + 1.2, 0.5, deep + 1.2), xf * Vector3(0.0, tall + 0.25, deep * 0.5), roof, rot)               # the eaves

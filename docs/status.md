@@ -133,9 +133,12 @@ play line in the to-do's Ryan list.
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly
   what I envisioned. The UI flow needs work but the direction is solid"; the bible's section 1,
   the places row): the staging ground behind the menu, the time between operations in one of
-  four settings (the capital's yard, a rail head, a firing range by a front where the Frames
-  fire down their lanes, and the airfield, his "Airfield fourth" of 14 December, where the
-  transports land and take off one on the runway at a time), its hour, bustle and view
+  four settings, each a permanent installation inside its city with the city built to its
+  edge, the wall in sight and everything in it of the Frames' own future (his read of 15
+  December, the same row: the capital's yard, a rail head, a range under the wall where the
+  Frames fire down their lanes, and the air station, the flyers' place, where the roster's
+  flyers take their turns in the air and CARE's other squadrons fly beside them), scars on its
+  sky and never a rift, its hour, bustle and view
   changing with each step of the Convergence, busy at the least (his 14 December: the rail head's roof busy at night "is the
   minimum level of activity I want in all scenes") and the person's lens on a work stand's deck
   to see the work spread out: the run's own Frames stood down on sites of
@@ -157,7 +160,7 @@ play line in the to-do's Ryan list.
   a front's sheet names the ground, the boss, the domain's road to its final and what a win
   brings; every win brings the boss's token (blueprints of the rift's tier or under) and the
   maker's offer; a blueprint builds for salvage, modules fit, and the commander's two powers
-  are chosen in the hangar from every power the engine runs. The staging ground is a sixth cut
+  are chosen in the hangar from every power the engine runs. The staging ground is a seventh cut
   and the table and the bay a second, each to be judged running (`RIFTGATE_YARD_DEBUG=1`,
   `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`; `tools/yard_clip.gd` makes a clip of the
   ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
@@ -381,12 +384,10 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    feel.
 8. **The screens**: the campaign's stand in their places (the staging ground's four settings,
    the briefing room's table, the bay) and a run plays end to end, the art direction his since
-   13 December; next his read of the staging ground's sixth cut running (the airfield fourth,
-   the range in the camp's place, the person's view from a work stand, busy as the least) and
-   the rounds of tweaks that follow. His read of 15 December: the range and the airfield look
-   too contemporary and stand in open country, where a setting is a permanent installation
-   inside its city with the wall in sight, and the airfield is for the roster's flyers
-   (the bible's places row), so both are made again, their forms to him first. The flow's
+   13 December; next his read of the staging ground's seventh cut running (every setting made
+   again on his read of 15 December: inside its city, the wall in sight, of the Frames' future,
+   the air station for the flyers, no rift, no transport until one is designed) and
+   the rounds of tweaks that follow. The flow's
    holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build
    follows in the order there; open are a module's blueprint and the showroom's lean.
    Engineering's design session; procurement after the economy pass.

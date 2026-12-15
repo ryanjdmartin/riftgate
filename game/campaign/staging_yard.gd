@@ -10,7 +10,7 @@ extends StagingSet
 ## but the north, where the wall is, rising the further they stand. The city's line runs on its
 ## viaduct down the east side and on past the wall, its trains coming and going, with a road under
 ## it. The crew talk at the doors, walk the roads and cross the line, carry stores out to the first
-## site from the apron, and run tugs, forklifts, a bowser and a lorry about.
+## site from the apron, and run tugs, lifters, a tanker and a hauler about.
 
 const LINE := 8.0            # half the taxi line's width, up the yard's middle
 const STAND := 22.0          # a site's middle from the line's
@@ -43,10 +43,6 @@ const SITES := [
 	[Vector3(STAND, 0.0, -74.0), PI * 0.5, -1.0],
 	[Vector3(STAND, 0.0, 30.0), PI * 0.5, 1.0],
 ]
-
-
-func rift() -> Array:
-	return [Vector3(240.0, 52.0, -560.0), 1.0]
 
 
 func eye(view: String) -> Array:
@@ -177,8 +173,8 @@ func _build_rows() -> void:
 	_stores(b)
 	b.build(ground)
 	# The vehicle park: what is not out stands here.
-	var parked := [["lorry_tilt", Vector3(EAST + 5.0, 0.0, -6.0)], ["tug", Vector3(EAST + 3.0, 0.0, 1.0)], ["trailer_drums", Vector3(EAST + 6.6, 0.0, 1.0)],
-		["forklift", Vector3(EAST + 3.0, 0.0, 6.0)], ["lorry_tank", Vector3(EAST + 5.0, 0.0, 12.0)]]
+	var parked := [["hauler_cargo", Vector3(EAST + 5.0, 0.0, -6.0)], ["tug", Vector3(EAST + 3.0, 0.0, 1.0)], ["sled_drums", Vector3(EAST + 6.6, 0.0, 1.0)],
+		["loader", Vector3(EAST + 3.0, 0.0, 6.0)], ["hauler_tank", Vector3(EAST + 5.0, 0.0, 12.0)]]
 	for p in parked:
 		var v := YardWheels.make(str(p[0]))
 		v.position = p[1]
@@ -304,7 +300,7 @@ func _build_city() -> void:
 					ground.blink(at + Vector3(0.0, tall + 1.2, 0.0), Color("ff2a1a"), rng.randf_range(1.8, 3.0), null, 0.6)
 				x += wide + rng.randf_range(4.0, 9.0)
 			z += deep + rng.randf_range(5.0, 10.0)
-	ground.hills(b, 400.0, 480.0)
+	ground.skyline(b, 400.0, 480.0)
 	b.build(ground)
 
 
@@ -358,8 +354,7 @@ func _build_viaduct() -> void:
 		b.box(Vector3(10.0, 1.6, long + 0.4), mid + Vector3(0.0, VIADUCT_Y - 0.8, 0.0), conc, rot)
 		for side in [-1.0, 1.0]:
 			b.box(Vector3(0.4, 1.0, long + 0.4), mid + across * side * 4.8 + Vector3(0.0, VIADUCT_Y + 0.5, 0.0), conc, rot)
-			for rail in [-YardWheels.GAUGE, YardWheels.GAUGE]:
-				b.box(Vector3(0.08, 0.1, long + 0.4), mid + across * (side * 2.2 + rail) + Vector3(0.0, VIADUCT_Y + YardWheels.RAIL_TOP - 0.05, 0.0), steel, rot)
+			b.box(Vector3(YardWheels.GAUGE * 2.0, YardWheels.RAIL_TOP, long + 0.4), mid + across * side * 2.2 + Vector3(0.0, VIADUCT_Y + YardWheels.RAIL_TOP * 0.5, 0.0), steel, rot)   # a track's guide beam
 	# The piers, clear of the wall, and the lamps along the parapet, lit as the hour has them.
 	var piers: Array = []
 	var z := south - 10.0
@@ -447,29 +442,29 @@ func crew() -> void:
 	# The loop the tugs run: up the east road, across before the operations block, down the line's
 	# east edge and back across at the south, on the crossing's south side.
 	var loop := [Vector3(ROAD + 2.0, 0.0, CROSS.y + 2.5), Vector3(ROAD + 2.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.y + 2.5)]
-	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(3.0, 9.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_drums")])
-	ground.drive(ground.motor("tug"), loop, 2.6, Vector2(4.0, 10.0), [YardWheels.make("trailer_drums")], 2)
+	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums")])
+	ground.drive(ground.motor("tug"), loop, 2.6, Vector2(4.0, 10.0), [YardWheels.make("sled_drums")], 2)
 	var x := -ROAD + 3.5   # up the west road and back down it, clear of the porters' way from the depot
-	ground.drive(ground.motor("forklift"), [Vector3(x, 0.0, 26.0), Vector3(x, 0.0, -42.0), Vector3(x - 3.0, 0.0, -42.0), Vector3(x - 3.0, 0.0, 26.0)], 2.4, Vector2(4.0, 9.0))
-	# A forklift between the stores and the old hangar's door behind them, across the east road.
+	ground.drive(ground.motor("loader"), [Vector3(x, 0.0, 26.0), Vector3(x, 0.0, -42.0), Vector3(x - 3.0, 0.0, -42.0), Vector3(x - 3.0, 0.0, 26.0)], 2.4, Vector2(4.0, 9.0))
+	# A lifter between the stores and the old hangar's door behind them, across the east road.
 	var fx := STORES.x + 7.6
-	ground.drive(ground.motor("forklift"), [Vector3(fx, 0.0, STORES.z + 7.0), Vector3(fx, 0.0, -26.0), Vector3(EAST + 1.6, 0.0, -30.0), Vector3(fx + 2.0, 0.0, -27.5)], 2.2, Vector2(5.0, 12.0))
-	# The bowser, between the fuel farm and the pad, out across the line on the crossing's north side
+	ground.drive(ground.motor("loader"), [Vector3(fx, 0.0, STORES.z + 7.0), Vector3(fx, 0.0, -26.0), Vector3(EAST + 1.6, 0.0, -30.0), Vector3(fx + 2.0, 0.0, -27.5)], 2.2, Vector2(5.0, 12.0))
+	# The tanker, between the fuel farm and the pad, out across the line on the crossing's north side
 	# and back south of where the tugs turn onto it, turning short of a flyer's wings on the pad; and
-	# a lorry up the line to the gate and back, its lanes clear of the tugs' and of the bowser's turn.
-	ground.drive(ground.motor("lorry_tank"), [Vector3(ROAD - 6.0, 0.0, CROSS.y - 3.0), Vector3(-LINE, 0.0, CROSS.y - 3.0), Vector3(-LINE, 0.0, CROSS.y + 7.5), Vector3(ROAD - 6.0, 0.0, CROSS.y + 7.5)], 2.6, Vector2(8.0, 20.0))
-	ground.drive(YardWheels.make("lorry_tilt"), [Vector3(-LINE + 4.0, 0.0, APRON.y - 6.0), Vector3(-LINE + 4.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.y - 6.0)], 3.4, Vector2(10.0, 30.0), [], 0)
+	# a hauler up the line to the gate and back, its lanes clear of the tugs' and of the tanker's turn.
+	ground.drive(ground.motor("hauler_tank"), [Vector3(ROAD - 6.0, 0.0, CROSS.y - 3.0), Vector3(-LINE, 0.0, CROSS.y - 3.0), Vector3(-LINE, 0.0, CROSS.y + 7.5), Vector3(ROAD - 6.0, 0.0, CROSS.y + 7.5)], 2.6, Vector2(8.0, 20.0))
+	ground.drive(YardWheels.make("hauler_cargo"), [Vector3(-LINE + 4.0, 0.0, APRON.y - 6.0), Vector3(-LINE + 4.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.y - 6.0)], 3.4, Vector2(10.0, 30.0), [], 0)
 	# The road under the city's line: cars and vans each way, and a convoy up it.
 	var north := [Vector3(VIADUCT.x + 3.6, 0.0, 420.0), Vector3(VIADUCT.x + 3.6, 0.0, STREET_Z + 2.0), Vector3(700.0, 0.0, STREET_Z + 2.0)]
 	var south := [Vector3(700.0, 0.0, STREET_Z - 2.0), Vector3(VIADUCT.x - 3.6, 0.0, STREET_Z - 2.0), Vector3(VIADUCT.x - 3.6, 0.0, 420.0)]
-	var kinds := ["car_grey", "car_blue", "van", "car_red", "car_white"]
+	var kinds := ["pod_grey", "pod_blue", "pod_van", "pod_red", "pod_white"]
 	for k in range(4):
 		for route in [north, south]:
 			var v := YardWheels.make(kinds[(k + ground.rng.randi_range(0, kinds.size() - 1)) % kinds.size()])
 			ground.flare(v, Vector3(0.0, 0.72, -2.3), 1.6)
 			ground.traffic([v], route, 9.0, Vector2(4.0, 18.0))
 	var column: Array = []
-	for kind in ["lorry_tilt", "lorry_tank", "lorry_tilt"]:
+	for kind in ["hauler_cargo", "hauler_tank", "hauler_cargo"]:
 		var v := YardWheels.make(kind)
 		ground.flare(v, Vector3(0.0, 1.45, -3.75), 3.0)
 		column.append(v)
@@ -480,4 +475,4 @@ func crew() -> void:
 		ground.pair(Vector3(WEST - 8.0, 0.0, 30.0), ["mechanic", "loader"])      # at the depot's south end
 		ground.walker("officer", Vector3(ROAD - 4.6, 0.0, -60.0), [Vector3(ROAD - 4.6, 0.0, -108.0), Vector3(ROAD - 4.6, 0.0, 30.0)])   # a second up the east road, beside the first's way
 	if ground.pace("wheels") > 2.0:   # and a third tug's train on the loop
-		ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 12.0), [YardWheels.make("trailer_crates")], 1)
+		ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 12.0), [YardWheels.make("sled_cases")], 1)

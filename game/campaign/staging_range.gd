@@ -1,58 +1,60 @@
 class_name StagingRange
 extends StagingSet
 
-## The range by a front: where the Frames are taken between operations to check their weapons by
-## firing them (Ryan, 13 December: "weapons checks"; 14 December, of the camp that stood here:
-## "The camp setting is pretty weak ... A firing range or airfield could be good options").
-## The firing line runs east and west with the Frames on it side by side, each on its firing point
-## facing north up its own lane: a floor of matting with low walls of gabions between the lanes
-## at its front. Up the lanes stand what they fire at, nearest first: pop-up plates that fall when
-## hit and come up again, steel plates hung on frames that swing, a running target drawn along its
-## rail across every lane, and the hulks of Sprites brought in from the front; and behind them all
-## the berm that stops what flies past. Past the berm runs the wire with its gate and its
-## watchtower at the west end, the road along the front past it with a convoy on it, the front's
-## shelled ground, and the rift standing large over it. Behind the line runs the road the Frames
-## leave by, west into the field hangar, canvas over an arch of ribs. Off the line's east end stand
-## range control's stand, its officers watching the lanes with an ambulance and a tender by them,
-## the work stand that a person's lens looks from, and the control tower behind them all; the
-## ammunition point and its lorries lie south-east of the line, the pad south of it, and the
-## command post, the fire and the tent lines south-west, with the track up from the rear past them
-## to the gate. Tugs run cases along the road from the ammunition point, the Frames fire in strings
-## with their loaders carrying between and their smoke drifting off the line, the running target
-## runs, the convoy passes, and after dark the watchtower's searchlight sweeps the front, flares
-## hang over it and the front's guns flash along the hills.
+## The range under the wall: where the Frames are taken between operations to check their weapons
+## by firing them (Ryan, 13 December: "weapons checks"; 15 December, of every setting: "These
+## aren't forward deployment bases, these are permanent, built-up military installations built for
+## rapid defense to the wall and gate"). It is a plated yard inside its city, the city's towers
+## hard against its perimeter on three sides and the wall across its north. The firing line runs
+## east and west with the Frames on it side by side, each on its firing point facing north up its
+## own lane, plated baffles between the lanes at its front and a blast wall down either side of
+## them. Up the lanes stand what they fire at, nearest first: pop-up plates that fall when hit and
+## come up again, plates hung from gantries that swing, a running target drawn along its guide
+## beam across every lane, and armoured blocks to be shot to pieces; and behind them all the
+## butts, a stepped backstop of plate built against the wall's inner face, the wall over it.
+## Behind the line runs the road the Frames leave by, west into the range's hall. Off the line's
+## east end stand range control's stand, its officers watching the lanes with a medics' pod and a
+## tender by them, the work stand that a person's lens looks from, and the control tower behind
+## them all; the magazine and its haulers lie south-east of the line, the pad south of it, and the
+## operations block and the crew's quarters south-west, with the way in from the perimeter's gate
+## past them. Tugs run cases along the road from the magazine, the Frames fire in strings with
+## their loaders carrying between and their smoke drifting off the line, the running target
+## runs, the city's line passes on its viaduct along the west side into its station under the
+## wall, and the city's pods go by on the street outside the gate.
 
 const LANE := 28.0           # a lane's width: one firing point's middle from the next's
 const FRONT := 14.0          # the line's front, from the firing points' middles (StagingGround.SITE's half)
-const REAR_Z := 36.0         # the road behind the line, from the field hangar to the ammunition point
+const REAR_Z := 36.0         # the road behind the line, from the hall to the magazine
 const NEAR_Z := -40.0        # up the lanes: the pop-ups,
 const MID_Z := -70.0         # the plates,
-const RUN_Z := -98.0         # the running target's rail,
-const FAR_Z := -124.0        # the hulks,
-const BERM_Z := -156.0       # and the berm's crest behind them all
-const BERM := Vector3(240.0, 14.0, 40.0)   # the berm's length, height and depth at its foot
-const WIRE_Z := -190.0       # the wire, past the berm
-const ROAD_Z := -206.0       # the road along the front past it
-const TRACK_X := -190.0      # the track from the rear up past the berm's west end to the gate
-const HANGAR_AT := Vector3(-112.0, 0.0, REAR_Z)   # the field hangar's mouth: the middle of its threshold, facing east down the road
-const HANGAR_R := 16.0       # its arch's radius
-const HANGAR_LONG := 50.0    # how far back from its mouth it runs
+const RUN_Z := -98.0         # the running target's beam,
+const FAR_Z := -124.0        # the blocks,
+const BUTTS_Z := -148.0      # and the butts' face behind them all
+const BUTTS := Vector3(5.0 * LANE + 44.0, 12.0, 22.0)   # the butts' length, their top and their depth, back to the wall
+const WALL_Z := -178.0       # the wall's line
+const SIDE_X := 2.5 * LANE + 8.0   # the blast walls down the lanes' sides, from the range's middle,
+const SIDE_H := 11.0         # and their top
+const EDGE := Rect2(-206.0, -172.0, 402.0, 348.0)   # the installation inside its perimeter, the wall its north side
+const GATE := Vector3(-190.0, 0.0, EDGE.end.y)       # the perimeter's gate, onto the street south of it
+const STREET_Z := EDGE.end.y + 11.0                  # that street's middle
+const VIADUCT_X := EDGE.position.x - 12.0            # the city's line, on its viaduct over the street west of the perimeter,
+const VIADUCT_Y := 18.0      # its deck,
+const VIADUCT_END := Vector2(-152.0, 520.0)          # and where it runs from and to: its station under the wall, and out of sight south
+const METRO_SPEED := 15.0
+const HALL_AT := Vector3(-112.0, 0.0, REAR_Z)   # the hall's door: the middle of its threshold, facing east down the road
+const HALL := Vector3(40.0, 22.0, 54.0)         # its front's width, its roof and how far back from its door it runs
+const HALL_DOOR := Vector2(30.0, 16.0)          # its door, across and up,
+const HALL_CHAMFER := 3.0                       # and how far in and down its top corners are cut off
 const TOWER_AT := Vector3(112.0, 0.0, 22.0)       # the control tower's foot, off the line's east end behind it
 const TOWER_H := 22.0        # its cab's floor
-const AMMO := Vector3(112.0, 0.0, 74.0)           # the ammunition point's middle
+const AMMO := Vector3(112.0, 0.0, 74.0)           # the magazine's middle
 const PAD := Vector3(24.0, 0.0, 140.0)
-const FIRE := Vector3(-104.0, 0.0, 86.0)
-const POST := Vector3(-66.0, 0.0, 96.0)           # the command tent's middle
-const GUARD := Vector3(TRACK_X + 17.5, 0.0, WIRE_Z + 5.0)   # the watchtower's foot, by the gate
+const OPS := Vector3(-62.0, 0.0, 97.0)            # the operations block's middle
 const CONTROL := Vector3(80.0, 0.0, 8.0)          # range control's stand, off the first firing point's east side
-const GUARD_H := 13.0        # its deck
-const RUN_SPAN := 84.0       # how far either way of the middle the running target runs
+const RUN_SPAN := 66.0       # how far either way of the middle the running target runs, between the blast walls
 const RUN_SPEED := 5.0       # metres a second it runs at
 const TRACER_SPEED := 240.0  # metres a second a tracer crosses the ground at: slower than a round, to be seen
 const STREAK := 14.0         # a tracer's length
-const CONVOY_SPEED := 7.0
-const CANVAS := [Color("5f5b45"), Color("555840"), Color("4c4f3b")]
-const SITE_FLOOR := Vector2(24.0, 30.0)   # a firing point's floor of matting
 
 ## The firing points, in the order the eye should find a Frame on them: the east end's first, which
 ## every view is taken of, so that the line runs on from it into each picture's depth, then the next
@@ -65,15 +67,11 @@ const SITES := [
 	[Vector3(-LANE, 0.0, 0.0), 0.0, 1.0],
 	[Vector3(-2.0 * LANE, 0.0, 0.0), 0.0, 1.0],
 ]
-const MAST := Vector3(86.0, 0.0, -34.0)    # the lamp mast at the range's east edge, out past the line, lighting the near lanes
+const MAST := Vector3(86.0, 0.0, -34.0)    # the lamp mast at the east blast wall's near end, out past the line, lighting the near lanes
 const FOOT := Vector3(90.0, 0.0, 18.0)     # the work stand that a person's lens stands on: off the line's east end behind range control's stand, clear of the road and of every Frame's way off
 
 var _clock := 0.0
-var _fire: OmniLight3D = null
-var _flame: MeshInstance3D = null
-var _search: Node3D = null
-var _sock: Node3D = null
-var _targets: Array = []     # each {"kind": "popup", "plate" or "hulk", "lane", "node": what moves when it is hit, "at": where a round is aimed, "down": seconds a pop-up lies, "swing": a plate's [angle, rate]}
+var _targets: Array = []     # each {"kind": "popup", "plate" or "block", "lane", "node": what moves when it is hit, "at": where a round is aimed, "down": seconds a pop-up lies, "swing": a plate's [angle, rate]}
 var _runner: Node3D = null   # the running target
 var _run := {"x": -RUN_SPAN, "way": 1.0, "wait": 0.0}
 var _shots: Array = []       # each {"mesh", "from", "to", "kind", "t", "flight", "aim", "colour"}
@@ -81,36 +79,37 @@ var _bursts: Array = []      # each {"mesh", "mat", "t", "life", "size", "rise",
 var _pools := {"streak": [], "beam": [], "shell": [], "flash": [], "dust": []}
 var _muzzle_light: OmniLight3D = null
 var _hit_light: OmniLight3D = null
-var _flares: Array = []      # flares hung over the front after dark: each {"mesh", "mat", "t", "life", "from"}
-var _guns: Array = []        # the front's guns flashing along the hills after dark: each {"mesh", "mat", "wait", "t"}
 var fired := 0               # rounds fired down the lanes since the scene began, and landed
 var landed := 0
-
-
-func rift() -> Array:
-	return [Vector3(-420.0, 150.0, -360.0), 2.4]
 
 
 func jobs() -> Array:
 	return ["fire"]
 
 
+## A scar in the west, over the hall down the line from its east end, one in the north-west
+## over the wall, and one high in the south-west over the city.
+func scars() -> Array:
+	return [[deg_to_rad(-83.0), deg_to_rad(30.0), 1.0], [deg_to_rad(-42.0), deg_to_rad(20.0), 1.1], [deg_to_rad(-135.0), deg_to_rad(48.0), 0.9]]
+
+
 func eye(view: String) -> Array:
 	match view:
-		"foot":   # from the work stand off the line's east end, past range control's stand at the first Frame's flank and on down the line behind it; the crew who come out to it keep behind the line
+		"foot":   # from the work stand off the line's east end, past range control's stand at the first Frame's flank and on down the line behind it to the hall and the city past it; the crew who come out to it keep behind the line
 			return foot_view(FOOT, Vector2(0.0, 5.0), FOOT_FILL.x, KIT_ROOM, -1.0)
-		"roof":   # from the control tower's balcony at the line's east end, down the line: the first Frame near and the rest on past it as they fire, their lanes off to the right
-			return [Vector3(TOWER_AT.x - 3.7, TOWER_H + 1.9, TOWER_AT.z - 1.0), Vector3(22.6, 0.0, -3.6), 58.0]
-		"air":    # from high over the ammunition point, across the whole range to the berm, the wire and the front
+		"roof":   # from the control tower's balcony at the line's east end, down the line: the first Frame near and the rest on past it as they fire, their lanes off to the right up to the butts and the wall
+			return [Vector3(TOWER_AT.x - 3.7, TOWER_H + 1.9, TOWER_AT.z - 1.0), Vector3(30.0, 0.0, -22.0), 58.0]
+		"air":    # from high over the magazine, across the whole range to the butts, the wall and what lies outside it
 			return [Vector3(150.0, 128.0, 118.0), Vector3(18.0, 0.0, -28.0), 52.0]
-		_:        # from the lamp mast out past the line at the range's east edge, back at the line: the first Frame's front near and the rest on past it as they fire, the road behind
+		_:        # from the lamp mast out past the line at the east blast wall's end, back at the line: the first Frame's front near and the rest on past it as they fire, the road behind and the city over it
 			return [MAST + Vector3(0.6, 13.0, 1.2), Vector3(26.2, 0.0, 9.5), 58.0]
 
 
-## The hangar's mouth is its arch: a Frame goes under it where the arch is still over its shoulder.
+## The hall's door is cut off at its top corners: a Frame goes through where the cut is still
+## over its shoulder.
 func admits(wide: float, tall: float) -> bool:
 	var half := wide * 0.5 + 1.0
-	return half < HANGAR_R and sqrt(HANGAR_R * HANGAR_R - half * half) >= tall + 1.0
+	return half < HALL_DOOR.x * 0.5 and HALL_DOOR.y - maxf(0.0, half - (HALL_DOOR.x * 0.5 - HALL_CHAMFER)) >= tall + 1.0
 
 
 func build() -> void:
@@ -118,27 +117,19 @@ func build() -> void:
 	_build_sites()
 	_build_lanes()
 	_build_targets()
-	_build_berm()
-	_build_hangar()
+	_build_butts()
+	_build_hall()
 	_build_tower()
 	_build_control()
-	_build_ammo()
-	_build_tents()
-	_build_post()
-	_build_north()
-	_build_front()
+	_build_magazine()
+	_build_quarters()
+	_build_stores()
+	_build_perimeter()
+	_build_city()
+	_build_viaduct()
 	_build_lamps()
-	_build_fire()
 	_build_shot_lights()
-	_build_night()
 	ground.clouds()
-	# The rift's own light on a place this near it: faint, from where it stands, casting nothing.
-	var glow := DirectionalLight3D.new()
-	glow.light_color = Color(0.72, 0.42, 1.0)
-	glow.light_energy = 0.38 * ground.light("rift")
-	glow.rotation_degrees = Vector3(-20.0, -135.0, 0.0)   # from the rift, north-west
-	glow.shadow_enabled = false
-	ground.add_child(glow)
 
 
 ## The lane a firing point stands at the head of.
@@ -146,97 +137,125 @@ func _lane_of(site: Dictionary) -> int:
 	return int(round((site["at"] as Vector3).x / LANE))
 
 
+## The plate everything military here is built of, the dark trim on it and the paving under it.
+func _plate(tint: Color = Color(0.86, 0.88, 0.92)) -> StandardMaterial3D:
+	return YardKit.skin("gate_plate", tint)
+
+
+func _paving(k: float, local: bool = false) -> StandardMaterial3D:
+	return YardKit.skin("concrete", Color(k, k, k * 1.04), 6.0, 0.92, 0.0, local)
+
+
 func _build_ground() -> void:
 	var b := YardKit.Batch.new()
-	var rng := ground.rng
-	var earth := YardKit.skin("dirt", Color(0.94, 0.86, 0.74), 6.0)
-	var scrub := YardKit.skin("scrub", Color(0.94, 0.86, 0.74), 6.0)
-	var packed := YardKit.skin("gravel", Color(0.62, 0.54, 0.45), 5.0)
-	var bare := YardKit.skin("dirt", Color(0.8, 0.72, 0.62), 5.0)
-	var scorch := YardKit.skin("dirt", Color(0.5, 0.45, 0.41), 4.0)
-	b.box(Vector3(3000.0, 1.0, 3000.0), Vector3(0.0, -0.51, -100.0), earth)   # out past where the eye from the air reaches
-	for k in range(170):   # scrub, wherever the range and the roads have not worn it off
-		var at := Vector3(rng.randf_range(-520.0, 520.0), 0.03, rng.randf_range(-600.0, 440.0))
-		var size := Vector3(rng.randf_range(16.0, 46.0), 0.04, rng.randf_range(12.0, 34.0))
-		var worked := at.x > TRACK_X - 30.0 and at.x < 190.0 and at.z > BERM_Z - BERM.z * 0.5 - 10.0 and at.z < 160.0
-		if worked or absf(at.x - TRACK_X) < 26.0 or absf(at.z - ROAD_Z) < 22.0:
-			continue
-		b.box(size, at, scrub, Vector3(0.0, rng.randf() * PI, 0.0))
-	# The range's floor, worn bare up the lanes and scorched where the rounds land.
-	b.box(Vector3(2.0 * BERM.x * 0.5 - 20.0, 0.04, -BERM_Z - FRONT), Vector3(0.0, 0.015, (BERM_Z - FRONT) * 0.5), bare)
-	for k in range(46):
-		var at := Vector3(rng.randf_range(-130.0, 130.0), 0.0, rng.randf_range(BERM_Z + 4.0, NEAR_Z + 10.0))
-		var r := rng.randf_range(3.0, 9.0)
-		b.cyl(r, r, 0.05, 12, Vector3(at.x, 0.03, at.z), scorch)
-	# The line's apron behind the firing points, the road behind it, the track and the roads past the wire.
-	b.box(Vector3(5.0 * LANE + 12.0, 0.05, 20.0), Vector3(0.0, 0.02, FRONT + 9.0), YardKit.skin("concrete", Color(0.6, 0.6, 0.62), 6.0))
-	b.box(Vector3(AMMO.x + 30.0 - HANGAR_AT.x, 0.04, 9.0), Vector3((AMMO.x + 30.0 + HANGAR_AT.x) * 0.5, 0.025, REAR_Z), packed)
-	b.box(Vector3(9.0, 0.04, AMMO.z - REAR_Z), Vector3(AMMO.x - 6.0, 0.024, (AMMO.z + REAR_Z) * 0.5), packed)   # down to the ammunition point
-	b.box(Vector3(AMMO.x - TRACK_X, 0.04, 8.0), Vector3((AMMO.x + TRACK_X) * 0.5, 0.023, 112.0), packed)        # the road from the track to it, past the camp
-	b.box(Vector3(8.0, 0.04, 760.0), Vector3(TRACK_X, 0.022, 0.0), packed)                                     # the track, out through the gate
-	b.box(Vector3(1200.0, 0.04, 8.0), Vector3(0.0, 0.021, ROAD_Z), packed)                                     # the road along the front
-	b.box(Vector3(9.0, 0.04, 2.0 * HANGAR_R - 2.0), Vector3(HANGAR_AT.x + 4.0, 0.026, HANGAR_AT.z), packed)  # the hangar's apron
-	# The firing line: a red line across every lane at the line's front.
-	b.box(Vector3(5.0 * LANE, 0.02, 0.5), Vector3(0.0, 0.05, -FRONT), YardKit.flat(Color("c23a2a")))
+	b.box(Vector3(3000.0, 1.0, 1500.0), Vector3(0.0, -0.51, WALL_Z - 750.0), YardKit.skin("dirt", Color(0.5, 0.46, 0.44), 6.0))   # outside the wall
+	b.box(Vector3(3000.0, 1.0, 1500.0), Vector3(0.0, -0.51, WALL_Z + 750.0), _paving(0.34))                                      # the city's own ground
+	b.box(Vector3(EDGE.size.x, 0.04, EDGE.size.y), Vector3(EDGE.get_center().x, 0.0, EDGE.get_center().y), _paving(0.56))        # the installation's
+	# The lanes' floor between the blast walls, a line down each lane's edge and a band across at
+	# each line of targets.
+	var long := -FRONT - BUTTS_Z
+	b.box(Vector3(2.0 * SIDE_X, 0.04, long), Vector3(0.0, 0.015, (BUTTS_Z - FRONT) * 0.5), _paving(0.44))
+	var line := YardKit.flat(ground.painted(Color("e8b820")))
+	for k in range(6):
+		b.box(Vector3(0.3, 0.02, long - 20.0), Vector3((k - 2.5) * LANE, 0.045, (BUTTS_Z - FRONT) * 0.5 - 10.0), line)
+	for z in [NEAR_Z, MID_Z, FAR_Z]:
+		b.box(Vector3(5.0 * LANE, 0.02, 0.6), Vector3(0.0, 0.04, z + 6.0), YardKit.flat(ground.painted(Color("d8d4c8"))))
+	b.box(Vector3(BUTTS.x, 0.02, 3.0), Vector3(0.0, 0.04, BUTTS_Z + 3.5), YardKit.hazard(3.0))
+	# The line's apron behind the firing points, the road behind it, the ways to the magazine and
+	# to the gate, and the hall's threshold.
+	var road := _paving(0.4)
+	b.box(Vector3(5.0 * LANE + 12.0, 0.05, 20.0), Vector3(0.0, 0.02, FRONT + 9.0), _paving(0.66))
+	b.box(Vector3(AMMO.x + 30.0 - HALL_AT.x, 0.04, 9.0), Vector3((AMMO.x + 30.0 + HALL_AT.x) * 0.5, 0.025, REAR_Z), road)
+	b.box(Vector3(9.0, 0.04, AMMO.z - REAR_Z), Vector3(AMMO.x - 6.0, 0.024, (AMMO.z + REAR_Z) * 0.5), road)
+	b.box(Vector3(AMMO.x - GATE.x + 40.0, 0.04, 8.0), Vector3((AMMO.x + GATE.x + 28.0) * 0.5, 0.023, 112.0), road)
+	b.box(Vector3(12.0, 0.04, GATE.z - 108.0), Vector3(GATE.x, 0.022, (GATE.z + 108.0) * 0.5), road)
+	b.box(Vector3(9.0, 0.04, HALL_DOOR.x), Vector3(HALL_AT.x + 4.0, 0.026, HALL_AT.z), YardKit.hazard(2.4))
+	var white := YardKit.flat(ground.painted(Color("d8d4c8")))
+	var x := HALL_AT.x + 14.0
+	while x < AMMO.x + 26.0:   # the road's middle, and the way to the gate's
+		b.box(Vector3(4.0, 0.02, 0.25), Vector3(x, 0.05, REAR_Z), white)
+		b.box(Vector3(4.0, 0.02, 0.25), Vector3(x - 70.0, 0.05, 112.0), white)
+		x += 9.0
+	for z in [REAR_Z + 4.5, REAR_Z - 4.5]:
+		b.box(Vector3(AMMO.x + 30.0 - HALL_AT.x, 0.02, 0.2), Vector3((AMMO.x + 30.0 + HALL_AT.x) * 0.5, 0.05, z), line)
+	# Stands painted south of the road, each with its number, for Frames waiting their turn on the line.
+	for k in range(4):
+		var at := Vector3(-70.0 + k * 34.0, 0.0, 70.0)
+		for side in [-1.0, 1.0]:
+			b.box(Vector3(0.3, 0.02, 30.0), at + Vector3(side * 12.0, 0.045, 0.0), white)
+		b.box(Vector3(24.3, 0.02, 0.3), at + Vector3(0.0, 0.045, 15.0), white)
+		b.box(Vector3(24.0, 0.02, 2.0), at + Vector3(0.0, 0.04, -14.0), YardKit.hazard(2.0))
+	# The firing line: a bar of red light across every lane at the line's front.
+	b.box(Vector3(5.0 * LANE, 0.04, 0.5), Vector3(0.0, 0.05, -FRONT), YardKit.glow(Color("ff3a2a"), 1.4))
 	b.build(ground, false)
 
 
-## Steel matting: what a Frame stands on here. `local` for a floor laid under a node of its own.
-func _matting(local: bool = false) -> StandardMaterial3D:
-	return YardKit.skin("badger_tread", Color(1.9, 1.85, 1.7), 2.4, 0.92, 0.0, local)
+## The deck a Frame stands on here. `local` for a floor laid under a node of its own.
+func _deck(local: bool = false) -> StandardMaterial3D:
+	return YardKit.skin("gate_plate", Color(0.7, 0.72, 0.76), 3.2, 0.8, 0.2, local)
 
 
-## Gabions standing on `at`, `size` over all: the cages, and the earth they are filled with
-## showing at their heads. `local` for ones built under a node of their own.
-func _gabions(b: YardKit.Batch, at: Vector3, size: Vector3, local: bool = false) -> void:
-	b.box(size, Vector3(at.x, at.y + size.y * 0.5, at.z), YardKit.skin("clydesdale_panel", Color(0.92, 0.86, 0.74), 1.4, 0.92, 0.0, local))
-	b.box(Vector3(size.x - 0.3, 0.14, size.z - 0.3), Vector3(at.x, at.y + size.y + 0.05, at.z), YardKit.skin("dirt", Color(0.9, 0.82, 0.72), 3.0, 0.92, 0.0, local))
+## A blast block standing on `at`, `size` over all: plate, its head capped dark. `local` for one
+## built under a node of its own.
+func _blast(b: YardKit.Batch, at: Vector3, size: Vector3, local: bool = false) -> void:
+	b.box(size, Vector3(at.x, at.y + size.y * 0.5, at.z), YardKit.skin("badger_plate", Color(0.62, 0.64, 0.7), 3.2, 0.85, 0.2, local))
+	b.box(Vector3(size.x + 0.3, 0.3, size.z + 0.3), Vector3(at.x, at.y + size.y + 0.15, at.z), YardKit.skin("gate_dark", Color.WHITE, 3.2, 0.92, 0.0, local))
 
 
-## The firing points: each a floor of matting with its marks and its lane's number, and its way
-## off the scene (back onto the road behind the line, west along it and in at the hangar's
-## mouth); the pad; and the marshals' posts along the road's far side, clear of every way off it.
+## The firing points: each a deck with its marks and its lane's number, and its way off the scene
+## (back onto the road behind the line, west along it and in at the hall's door); the pad; and
+## the marshals' posts along the road's far side, clear of every way off it.
 func _build_sites() -> void:
-	var inside := HANGAR_AT + Vector3(-26.0, 0.0, 0.0)   # where a Frame stands in the hangar
-	var n := 1
+	var inside := HALL_AT + Vector3(-26.0, 0.0, 0.0)   # where a Frame stands in the hall
 	for s in SITES:
 		var at: Vector3 = s[0]
 		var yaw := float(s[1])
-		ground.site(at, yaw, [Vector3(at.x, 0.0, REAR_Z), Vector3(HANGAR_AT.x, 0.0, REAR_Z), inside], float(s[2]))
-		mark_site(at, yaw, str(_lane_of({"at": at}) + 3), Color("d8d4c8"), _matting(true), false)
-		n += 1
+		ground.site(at, yaw, [Vector3(at.x, 0.0, REAR_Z), Vector3(HALL_AT.x, 0.0, REAR_Z), inside], float(s[2]))
+		mark_site(at, yaw, str(_lane_of({"at": at}) + 3), Color("d8d4c8"), _deck(true), false)
 	ground.pad(PAD, 0.0, -PI / 3.0, -1.0)
-	mark_pad(PAD, 0.0, Color("d8d4c8"), _matting())
+	mark_pad(PAD, 0.0, Color("d8d4c8"), _deck())
 	for x in [-LANE * 1.5, LANE * 0.5, LANE * 1.5]:
 		ground.post(Vector3(x, 0.0, REAR_Z + 13.0), Vector3(x, 0.0, REAR_Z))
 
 
-## The lanes: a wall of gabions out from the line's front between each lane and the next, a board
-## with the lane's number on each, and markers up the lanes at each line of targets.
+## The lanes: a baffle of plate out from the line's front between each lane and the next, a
+## pylon with the lane's number lit on it at each, low markers up the lanes at each line of
+## targets, and the blast walls down the range's sides, buttressed, to the butts.
 func _build_lanes() -> void:
 	var b := YardKit.Batch.new()
-	var board := YardKit.flat(Color("f2f0e8"))
-	var red := YardKit.flat(Color("c23a2a"))
 	var dark := YardKit.skin("gate_dark")
+	var red := ground.lit(Color("ff3a2a"), 2.2)
+	var board := ground.inside(Color("cfe6ff"), 1.2)
 	for k in range(1, 5):   # between each lane and the next
 		var x := (k - 0.5 - 2.0) * LANE
-		_gabions(b, Vector3(x, 0.0, -FRONT - 9.0), Vector3(2.2, 2.6, 18.0))
+		_blast(b, Vector3(x, 0.0, -FRONT - 9.0), Vector3(2.2, 3.0, 18.0))
 	for k in range(5):
 		var x := (k - 2) * LANE
-		b.box(Vector3(0.2, 3.2, 0.2), Vector3(x + 10.0, 1.6, -FRONT - 1.0), dark)
-		b.box(Vector3(2.6, 2.0, 0.14), Vector3(x + 10.0, 3.6, -FRONT - 1.0), board)
-		b.box(Vector3(2.7, 0.3, 0.16), Vector3(x + 10.0, 4.75, -FRONT - 1.0), red)
-		YardKit.words(ground, str(k + 1), Vector3(x + 10.0, 3.5, -FRONT - 0.9), 1.5, Color("1c1e22"))
+		b.cyl(0.2, 0.5, 3.4, 4, Vector3(x - 11.0, 1.7, -FRONT - 1.0), dark, Vector3(0.0, PI * 0.25, 0.0))
+		b.box(Vector3(2.6, 2.0, 0.3), Vector3(x - 11.0, 3.0, -FRONT - 1.0), dark)
+		b.box(Vector3(2.3, 1.7, 0.1), Vector3(x - 11.0, 3.0, -FRONT - 0.82), board)
+		YardKit.words(ground, str(k + 1), Vector3(x - 11.0, 2.95, -FRONT - 0.75), 1.5, Color("1c1e22"))
 		for z in [NEAR_Z, MID_Z, RUN_Z + 8.0, FAR_Z]:   # each line of targets marked at the lane's edges
 			for side in [-1.0, 1.0]:
-				b.box(Vector3(0.3, 1.6, 0.3), Vector3(x + side * (LANE * 0.5 - 1.0), 0.8, z), red)
-				b.box(Vector3(0.34, 0.3, 0.34), Vector3(x + side * (LANE * 0.5 - 1.0), 1.75, z), board)
+				b.box(Vector3(0.5, 1.2, 0.5), Vector3(x + side * (LANE * 0.5 - 1.0), 0.6, z), dark)
+				b.box(Vector3(0.54, 0.25, 0.54), Vector3(x + side * (LANE * 0.5 - 1.0), 1.3, z), red)
+	for side in [-1.0, 1.0]:   # the blast walls: the east one begins past the lamp mast, so that the mast sees the line
+		var from := -22.0 if side < 0.0 else MAST.z - 12.0
+		var mid := (from + BUTTS_Z) * 0.5
+		var long := from - BUTTS_Z
+		b.box(Vector3(3.0, SIDE_H, long), Vector3(side * SIDE_X, SIDE_H * 0.5, mid), YardKit.skin("badger_plate", Color(0.62, 0.64, 0.7), 3.2, 0.85, 0.2))
+		b.box(Vector3(3.6, 0.5, long + 0.4), Vector3(side * SIDE_X, SIDE_H + 0.25, mid), dark)
+		b.box(Vector3(0.2, 0.5, long - 2.0), Vector3(side * (SIDE_X - 1.6), SIDE_H - 1.4, mid), ground.lit(Color("eaf4ff"), 2.0))   # a strip of light along its inner face
+		var z := from - 6.0
+		while z > BUTTS_Z:
+			b.prism(Vector3(4.0, SIDE_H * 0.8, 2.4), Vector3(side * (SIDE_X + 3.4), SIDE_H * 0.4, z), _plate(Color(0.6, 0.62, 0.66)), Vector3.ZERO, -side)
+			z -= 16.0
 	b.build(ground)
 
 
-## What the lanes fire at: two pop-ups at the near line of each, hinged at their feet; a steel
-## plate hung from the beam of a frame at the middle line; the hulk of a Sprite at the far line;
-## and the running target on its rail across them all. Each is kept with where a round is aimed
+## What the lanes fire at: two pop-ups at the near line of each, hinged at their feet in their
+## housings; a plate hung from a gantry at the middle line; an armoured block at the far line;
+## and the running target on its beam across them all. Each is kept with where a round is aimed
 ## at it.
 func _build_targets() -> void:
 	var b := YardKit.Batch.new()
@@ -244,13 +263,13 @@ func _build_targets() -> void:
 	var steel := YardKit.skin("badger_plate", Color(0.8, 0.8, 0.82), 2.0, 0.7, 0.3)
 	var face := YardKit.flat(Color("e8e4d8"))
 	var mark := YardKit.flat(Color("c23a2a"))
-	var bags := YardKit.sandbags()
 	var rng := ground.rng
 	for k in range(5):
 		var x := (k - 2) * LANE
-		for side in [-1.0, 1.0]:   # the pop-ups, behind a bank of sandbags that keeps their hinges
+		for side in [-1.0, 1.0]:   # the pop-ups, behind the housing that keeps their hinges
 			var at := Vector3(x + side * 8.0, 0.0, NEAR_Z)
-			b.box(Vector3(5.0, 1.0, 1.4), at + Vector3(0.0, 0.5, 1.4), bags)
+			b.box(Vector3(5.0, 1.0, 1.4), at + Vector3(0.0, 0.5, 1.4), dark)
+			b.box(Vector3(5.2, 0.3, 0.3), at + Vector3(0.0, 1.0, 2.0), YardKit.hazard(0.8))
 			var hinge := Node3D.new()
 			hinge.position = at
 			ground.add_child(hinge)
@@ -260,426 +279,402 @@ func _build_targets() -> void:
 			p.cyl(0.8, 0.8, 0.03, 12, Vector3(0.0, 3.4, 0.13), mark, Vector3(PI * 0.5, 0.0, 0.0))
 			p.build(hinge)
 			_targets.append({"kind": "popup", "lane": k - 2, "node": hinge, "at": at + Vector3(0.0, 2.8, 0.0), "down": 0.0})
-		# The plate: a frame of two posts and a beam, the plate hung from the beam.
+		# The plate: a gantry of two pylons and a beam, the plate hung from the beam.
 		var mid := Vector3(x, 0.0, MID_Z)
 		for side in [-1.0, 1.0]:
-			b.box(Vector3(0.5, 10.0, 0.5), mid + Vector3(side * 4.8, 5.0, 0.0), dark)
-			b.box(Vector3(0.4, 0.4, 3.0), mid + Vector3(side * 4.8, 0.2, 0.0), dark)
-		b.box(Vector3(10.2, 0.5, 0.5), mid + Vector3(0.0, 10.0, 0.0), dark)
+			b.cyl(0.3, 0.7, 10.0, 4, mid + Vector3(side * 4.8, 5.0, 0.0), dark, Vector3(0.0, PI * 0.25, 0.0))
+			b.box(Vector3(1.6, 0.5, 3.0), mid + Vector3(side * 4.8, 0.25, 0.0), dark)
+		b.box(Vector3(10.6, 0.7, 0.7), mid + Vector3(0.0, 10.0, 0.0), dark)
 		var hang := Node3D.new()
 		hang.position = mid + Vector3(0.0, 9.7, 0.0)
 		ground.add_child(hang)
 		var q := YardKit.Batch.new()
 		for side in [-1.0, 1.0]:
-			q.box(Vector3(0.08, 1.2, 0.08), Vector3(side * 2.6, -0.6, 0.0), dark)
+			q.box(Vector3(0.12, 1.2, 0.12), Vector3(side * 2.6, -0.6, 0.0), dark)
 		q.box(Vector3(7.2, 7.6, 0.24), Vector3(0.0, -5.0, 0.0), steel)
 		q.box(Vector3(6.6, 7.0, 0.04), Vector3(0.0, -5.0, 0.14), face)
 		q.cyl(1.4, 1.4, 0.03, 14, Vector3(0.0, -4.6, 0.17), mark, Vector3(PI * 0.5, 0.0, 0.0))
 		q.build(hang)
 		_targets.append({"kind": "plate", "lane": k - 2, "node": hang, "at": mid + Vector3(0.0, 4.8, 0.0), "swing": [0.0, 0.0]})
-		# The hulk: a Sprite brought in from the front, burnt out, its body down on its side.
+		# The block: armour set up on a plinth to be shot at.
 		var far := Vector3(x + rng.randf_range(-4.0, 4.0), 0.0, FAR_Z + rng.randf_range(-4.0, 4.0))
-		_hulk(b, far, rng.randf() * TAU, rng)
-		_targets.append({"kind": "hulk", "lane": k - 2, "node": null, "at": far + Vector3(0.0, 3.6, 0.0)})
-		if k % 2 == 1:
-			ground.smoke(far + Vector3(0.0, 4.0, 0.0), 5.0, Color(0.32, 0.3, 0.3), 2.0)
-	# The running target's rail across every lane, on sleepers, and the target on its sled.
-	for z in [RUN_Z - 0.9, RUN_Z + 0.9]:
-		b.box(Vector3(2.0 * RUN_SPAN + 20.0, 0.18, 0.18), Vector3(0.0, 0.3, z), steel)
-	var x0 := -RUN_SPAN - 10.0
-	while x0 <= RUN_SPAN + 10.0:
-		b.box(Vector3(0.5, 0.2, 2.8), Vector3(x0, 0.1, RUN_Z), YardKit.flat(Color("4a3c30")))
-		x0 += 2.4
-	for side in [-1.0, 1.0]:   # its stops at either end, banked
-		_gabions(b, Vector3(side * (RUN_SPAN + 14.0), 0.0, RUN_Z), Vector3(4.0, 3.0, 6.0))
+		_block(b, far, rng.randf_range(-0.4, 0.4), rng)
+		_targets.append({"kind": "block", "lane": k - 2, "node": null, "at": far + Vector3(0.0, 3.6, 0.0)})
+	# The running target's guide beam across every lane on its feet, the housings at its ends
+	# inside the blast walls, and the target on its sled.
+	b.box(Vector3(2.0 * RUN_SPAN + 14.0, 0.5, 0.9), Vector3(0.0, 0.55, RUN_Z), steel)
+	var x0 := -RUN_SPAN - 6.0
+	while x0 <= RUN_SPAN + 6.0:
+		b.box(Vector3(0.6, 0.3, 2.2), Vector3(x0, 0.15, RUN_Z), dark)
+		x0 += 6.0
+	for side in [-1.0, 1.0]:
+		_blast(b, Vector3(side * (RUN_SPAN + 8.0), 0.0, RUN_Z), Vector3(4.0, 3.0, 6.0))
 	b.build(ground)
 	_runner = Node3D.new()
 	_runner.position = Vector3(_run["x"], 0.0, RUN_Z)
 	ground.add_child(_runner)
 	var r := YardKit.Batch.new()
-	r.box(Vector3(3.6, 0.8, 2.6), Vector3(0.0, 0.7, 0.0), YardKit.skin("badger_plate", Color(1.9, 1.45, 0.35), 2.4))
-	r.box(Vector3(0.3, 7.0, 0.3), Vector3(0.0, 4.4, 0.3), dark)
-	r.box(Vector3(5.2, 6.0, 0.16), Vector3(0.0, 4.6, 0.0), steel)
-	r.box(Vector3(4.8, 5.6, 0.04), Vector3(0.0, 4.6, 0.1), face)
-	r.cyl(1.1, 1.1, 0.03, 14, Vector3(0.0, 4.9, 0.13), mark, Vector3(PI * 0.5, 0.0, 0.0))
+	r.box(Vector3(3.6, 0.7, 2.6), Vector3(0.0, 1.0, 0.0), YardKit.skin("badger_plate", Color(1.9, 1.45, 0.35), 2.4, 0.92, 0.0, true))
+	r.box(Vector3(3.0, 0.12, 0.5), Vector3(0.0, 0.6, 1.2), YardKit.glow(Color("7fe0ff"), 2.0))   # the light under its sled
+	r.box(Vector3(0.3, 7.0, 0.3), Vector3(0.0, 4.6, 0.3), dark)
+	r.box(Vector3(5.2, 6.0, 0.16), Vector3(0.0, 4.8, 0.0), steel)
+	r.box(Vector3(4.8, 5.6, 0.04), Vector3(0.0, 4.8, 0.1), face)
+	r.cyl(1.1, 1.1, 0.03, 14, Vector3(0.0, 5.1, 0.13), mark, Vector3(PI * 0.5, 0.0, 0.0))
 	r.build(_runner)
-	ground.blink(Vector3(0.0, 8.2, 0.3), Color("ff2a1a"), 0.8, _runner, 0.3)
+	ground.blink(Vector3(0.0, 8.4, 0.3), Color("ff2a1a"), 0.8, _runner, 0.3)
 
 
-## A Sprite's hulk at `at`, turned `yaw`: a carapace down on its side, two legs broken off and
-## lying by it, and its plates scorched black.
-func _hulk(b: YardKit.Batch, at: Vector3, yaw: float, rng: RandomNumberGenerator) -> void:
+## An armoured block at `at`, turned `yaw`: a plinth, slabs of plate leaned on it face to the
+## line, scorched where rounds have gone in, and one slab shot off and lying by it.
+func _block(b: YardKit.Batch, at: Vector3, yaw: float, rng: RandomNumberGenerator) -> void:
 	var burnt := YardKit.flat(Color("2a2624"), 0.95)
-	var plate := YardKit.skin("badger_plate", Color(0.42, 0.36, 0.34), 2.4, 0.8, 0.3)
-	var rot := Vector3(0.0, yaw, 0.0)
+	var plate := YardKit.skin("badger_plate", Color(0.5, 0.48, 0.5), 2.4, 0.8, 0.3)
 	var on := Basis(Vector3.UP, yaw)
-	b.box(Vector3(7.0, 4.4, 9.0), at + on * Vector3(0.0, 2.4, 0.0), plate, Vector3(0.0, yaw, 0.35))
-	b.prism(Vector3(6.4, 2.6, 8.4), at + on * Vector3(-0.8, 5.0, 0.0), burnt, Vector3(0.0, yaw, 0.35))
-	b.box(Vector3(2.6, 2.0, 3.0), at + on * Vector3(0.0, 2.0, -5.6), burnt, Vector3(0.3, yaw, 0.2))
+	b.box(Vector3(9.0, 1.2, 6.0), at + Vector3(0.0, 0.6, 0.0), YardKit.skin("gate_dark"), Vector3(0.0, yaw, 0.0))
+	b.box(Vector3(7.6, 6.4, 1.0), at + on * Vector3(0.0, 4.2, 0.6), plate, Vector3(-0.28, yaw, 0.0))
+	b.box(Vector3(6.4, 4.4, 0.8), at + on * Vector3(0.6, 3.4, -1.6), plate, Vector3(0.3, yaw, 0.0))
+	b.prism(Vector3(7.6, 2.2, 3.4), at + on * Vector3(0.0, 2.3, -0.4), burnt, Vector3(0.0, yaw, 0.0))
 	for k in range(3):
-		var leg := on * Vector3(rng.randf_range(-7.0, 7.0), 0.0, rng.randf_range(-6.0, 6.0))
-		var lean := rng.randf_range(0.6, 1.3)
-		b.box(Vector3(0.9, rng.randf_range(4.0, 7.0), 0.9), at + leg + Vector3(0.0, 1.0, 0.0), burnt if k % 2 == 0 else plate, Vector3(lean, yaw + rng.randf() * PI, 0.0))
+		b.cyl(0.7, 0.7, 0.06, 8, at + on * Vector3(rng.randf_range(-2.6, 2.6), rng.randf_range(2.6, 6.0), 1.5), burnt, Vector3(PI * 0.5 - 0.28, yaw, 0.0))
+	b.box(Vector3(3.4, 0.6, 2.6), at + on * Vector3(rng.randf_range(-7.0, -5.6), 0.3, rng.randf_range(1.0, 3.0)), plate, Vector3(0.0, yaw + rng.randf(), 0.12))
 
 
-## The berm behind the targets: a long bank of earth across the range, its face scarred where
-## the rounds go in, and banks of gabions at its ends.
-func _build_berm() -> void:
+## The butts: a backstop of plate in three steps built against the wall's inner face, a slab
+## leaned to the line over each lane with the lane's number above it, the housing of the
+## targets' machinery along its foot and a pylon at either end with a red light while the range
+## fires; and the wall itself across the north behind it, with the ground outside past that.
+func _build_butts() -> void:
 	var b := YardKit.Batch.new()
-	var bank := YardKit.skin("dirt", Color(0.86, 0.78, 0.66), 6.0)
-	var scar := YardKit.skin("dirt", Color(0.46, 0.42, 0.4), 4.0)
-	b.prism(Vector3(BERM.z, BERM.y, BERM.x), Vector3(0.0, BERM.y * 0.5, BERM_Z), bank, Vector3(0.0, PI * 0.5, 0.0))
+	var dark := YardKit.skin("gate_dark")
+	var heavy := YardKit.skin("badger_plate", Color(0.5, 0.52, 0.58), 3.2, 0.85, 0.25)
+	var scar := YardKit.flat(Color("26262a"), 0.95)
 	var rng := ground.rng
-	var slope := atan2(BERM.y, BERM.z * 0.5)
-	for k in range(26):   # the scars on its face
-		var x := rng.randf_range(-BERM.x * 0.4, BERM.x * 0.4)
-		var up := rng.randf_range(1.5, BERM.y - 2.0)
-		var z := BERM_Z + BERM.z * 0.5 * (1.0 - up / BERM.y) - 0.05
-		var r := rng.randf_range(2.0, 5.0)
-		b.cyl(r, r, 0.12, 10, Vector3(x, up, z), scar, Vector3(PI * 0.5 - slope, 0.0, 0.0))
+	var back := BUTTS_Z - BUTTS.z
+	for step in range(3):
+		var front := BUTTS_Z - step * 7.0
+		var top := BUTTS.y * (step + 1.4) / 3.4
+		b.box(Vector3(BUTTS.x, top, front - back), Vector3(0.0, top * 0.5, (front + back) * 0.5), heavy if step != 1 else _plate(Color(0.6, 0.62, 0.68)))
+		b.box(Vector3(BUTTS.x + 0.4, 0.4, 1.0), Vector3(0.0, top + 0.2, front - 0.5), dark)
+	b.box(Vector3(BUTTS.x, 1.6, 2.4), Vector3(0.0, 0.8, BUTTS_Z + 1.2), YardKit.skin("gate_vent"))   # the machinery's housing
+	for k in range(5):
+		var x := (k - 2) * LANE
+		b.box(Vector3(LANE - 5.0, 6.4, 0.8), Vector3(x, 3.6, BUTTS_Z + 0.7), heavy, Vector3(-0.3, 0.0, 0.0))
+		for n in range(5):   # where the rounds go in
+			var r := rng.randf_range(1.0, 2.4)
+			var up := rng.randf_range(1.6, 5.6)
+			b.cyl(r, r, 0.08, 8, Vector3(x + rng.randf_range(-9.0, 9.0), up, BUTTS_Z + 2.3 - up * 0.31), scar, Vector3(PI * 0.5 - 0.3, 0.0, 0.0))
+		b.box(Vector3(6.0, 3.0, 0.2), Vector3(x, BUTTS.y * 0.85, BUTTS_Z - 13.9), dark)   # on the top step's face
+		YardKit.words(ground, str(k + 1), Vector3(x, BUTTS.y * 0.85 - 0.05, BUTTS_Z - 13.75), 2.6, Color("e8e4d8"))
+		if k > 0:
+			b.box(Vector3(1.4, BUTTS.y + 2.0, BUTTS.z + 2.0), Vector3(x - LANE * 0.5, BUTTS.y * 0.5 + 1.0, BUTTS_Z - BUTTS.z * 0.5 + 1.0), dark)   # a rib between lanes
+	for side in [-1.0, 1.0]:
+		var at := Vector3(side * (BUTTS.x * 0.5 + 3.0), 0.0, BUTTS_Z - 4.0)
+		b.cyl(0.8, 2.0, 26.0, 4, at + Vector3(0.0, 13.0, 0.0), dark, Vector3(0.0, PI * 0.25, 0.0))
+		b.box(Vector3(0.5, 5.0, 0.5), at + Vector3(0.0, 23.0, 1.2), ground.lit(Color("ff3a2a"), 3.0))
+		ground.blink(at + Vector3(0.0, 26.6, 0.0), Color("ff2a1a"), 1.1, null, 0.5)
 	b.build(ground)
+	ground.rampart(Vector3(0.0, 0.0, WALL_Z), PI, 18)
 
 
-## A point in the field hangar: `v` across its mouth and up from the middle of its threshold,
-## `deep` back from it.
+## A point in the hall: `v` across its door and up from the middle of its threshold, `deep` back
+## from it.
 func _in(v: Vector3, deep: float) -> Vector3:
-	return by(HANGAR_AT, PI * 0.5, v.x, -deep, v.y)
+	return by(HALL_AT, -PI * 0.5, v.x, -deep, v.y)
 
 
-## The field hangar at the road's west end: canvas over an arch of ribs, open to the road on a
-## lit floor of matting, with benches and racks down its sides, cases at its mouth and a
-## forklift put away.
-func _build_hangar() -> void:
+## The hall at the road's west end, the great bay the Frames go into: plate walls under a
+## ribbed roof, its door cut off at the corners and banded, strips of light along its flanks
+## and under its roof, benches and racks down its sides, cases at its door and a loader put away.
+func _build_hall() -> void:
 	var b := YardKit.Batch.new()
-	var canvas := YardKit.flat(CANVAS[2])
-	var rib := YardKit.skin("gate_dark")
-	var yaw := PI * 0.5
-	var rot := Vector3(0.0, yaw, 0.0)
-	var n := 14
-	var half := PI / n * 0.5
-	var chord := 2.0 * HANGAR_R * sin(half)
-	var mid_r := HANGAR_R * cos(half)
-	for k in range(n):
-		var a := PI * (k + 0.5) / n
-		var up := Vector3(cos(a), sin(a), 0.0)   # out from the arch's middle
-		var turn := Vector3(0.0, yaw, a - PI * 0.5)
-		b.box(Vector3(chord + 0.05, 0.12, HANGAR_LONG), _in(up * mid_r, HANGAR_LONG * 0.5), canvas, turn)
-		b.box(Vector3(chord + 0.1, 0.5, 0.6), _in(up * (mid_r + 0.1), 0.0), YardKit.hazard(), turn)   # the mouth's rib
-		for j in range(1, 7):
-			b.box(Vector3(chord + 0.05, 0.3, 0.3), _in(up * (mid_r - 0.2), j * HANGAR_LONG / 7.0), rib, turn)
-	b.cyl(HANGAR_R, HANGAR_R, 0.3, 28, _in(Vector3.ZERO, HANGAR_LONG), canvas, Vector3(PI * 0.5, yaw, 0.0))   # its back, closed
-	b.box(Vector3(2.0 * HANGAR_R - 2.4, 0.06, HANGAR_LONG - 1.0), _in(Vector3(0.0, 0.03, 0.0), HANGAR_LONG * 0.5), _matting(), rot)
-	for a in [1.2, PI - 1.2]:   # two strips of lamps under the crown
-		b.box(Vector3(0.5, 0.2, HANGAR_LONG - 5.0), _in(Vector3(cos(a), sin(a), 0.0) * (HANGAR_R - 0.5), HANGAR_LONG * 0.5), ground.inside(Color("ffe6b0"), 2.4), rot)
-	for side in [-1.0, 1.0]:   # benches and racks down each side, cases either side of the mouth
-		var x: float = side * (HANGAR_R - 2.6)
+	var plate := _plate()
+	var dark := YardKit.skin("gate_dark")
+	var rot := Vector3(0.0, PI * 0.5, 0.0)
+	var wide := HALL.x
+	var tall := HALL.y
+	var long := HALL.z
+	var jamb := (wide - HALL_DOOR.x) * 0.5
+	for side in [-1.0, 1.0]:
+		b.box(Vector3(1.6, tall, long), _in(Vector3(side * (wide * 0.5 - 0.8), tall * 0.5, 0.0), long * 0.5), plate, rot)
+		b.box(Vector3(jamb, HALL_DOOR.y, 2.0), _in(Vector3(side * (HALL_DOOR.x * 0.5 + jamb * 0.5), HALL_DOOR.y * 0.5, 0.0), 1.0), plate, rot)
+		b.box(Vector3(0.7, HALL_DOOR.y - HALL_CHAMFER, 2.3), _in(Vector3(side * (HALL_DOOR.x * 0.5 + 0.2), (HALL_DOOR.y - HALL_CHAMFER) * 0.5, 0.0), 1.0), YardKit.hazard(), rot)
+		b.box(Vector3(HALL_CHAMFER * 1.5, HALL_CHAMFER * 1.5, 2.2), _in(Vector3(side * HALL_DOOR.x * 0.5, HALL_DOOR.y, 0.0), 1.0), dark, Vector3(0.0, PI * 0.5, PI * 0.25))   # the door's corner, cut off
+		b.box(Vector3(0.3, 1.0, long - 6.0), _in(Vector3(side * (wide * 0.5 + 0.1), tall * 0.62, 0.0), long * 0.5), ground.inside(Color("cfe6ff"), 1.6), rot)   # the strip along its flank
+		b.box(Vector3(0.3, 2.4, long), _in(Vector3(side * (wide * 0.5 + 0.05), 2.0, 0.0), long * 0.5), YardKit.skin("gate_livery"), rot)
+		b.box(Vector3(0.5, 0.2, long - 5.0), _in(Vector3(side * 9.0, tall - 1.9, 0.0), long * 0.5), ground.inside(Color("ffe6b0"), 2.4), rot)   # and under its roof
+	b.box(Vector3(wide, tall - HALL_DOOR.y, 2.0), _in(Vector3(0.0, (tall + HALL_DOOR.y) * 0.5, 0.0), 1.0), plate, rot)        # over the door
+	b.box(Vector3(HALL_DOOR.x - 6.0, 0.8, 0.3), _in(Vector3(0.0, HALL_DOOR.y + 2.6, 0.0), -0.1), YardKit.glow(Color("cfe6ff"), 1.6), rot)
+	b.box(Vector3(HALL_DOOR.x - 2.0 * HALL_CHAMFER, 0.3, 1.0), _in(Vector3(0.0, HALL_DOOR.y - 0.15, 0.0), 1.6), YardKit.glow(Color("ffe6b0"), 2.0), rot)   # the light in its door's head
+	b.box(Vector3(wide, tall, 1.6), _in(Vector3(0.0, tall * 0.5, 0.0), long - 0.8), plate, rot)                             # its back
+	b.box(Vector3(wide + 1.0, 1.6, long + 1.0), _in(Vector3(0.0, tall + 0.2, 0.0), long * 0.5), dark, rot)                  # its roof,
+	for k in range(6):                                                                                                     # ribbed, with its vents
+		b.box(Vector3(wide + 2.4, 2.6, 1.6), _in(Vector3(0.0, tall + 0.4, 0.0), 3.0 + k * (long - 6.0) / 5.0), plate, rot)
+		if k < 5:
+			b.box(Vector3(6.0, 1.6, 5.0), _in(Vector3((k % 2) * 14.0 - 7.0, tall + 1.6, 0.0), 8.0 + k * (long - 6.0) / 5.0), YardKit.skin("gate_vent"), rot)
+	b.box(Vector3(wide - 3.4, 0.06, long - 2.0), _in(Vector3(0.0, 0.03, 0.0), long * 0.5), _deck(), rot)
+	for side in [-1.0, 1.0]:   # benches and racks down each side, cases either side of the door
+		var x: float = side * (wide * 0.5 - 3.4)
 		for k in range(5):
-			b.box(Vector3(1.0, 1.0, 4.4), _in(Vector3(x, 0.5, 0.0), 6.0 + k * 8.4), YardKit.skin("gate_plate", Color(1.2, 1.2, 1.25)), rot)
-			b.box(Vector3(0.8, 2.6 + (k % 2) * 1.2, 3.0), _in(Vector3(x + side * 0.7, 1.3 + (k % 2) * 0.6, 0.0), 9.2 + k * 8.4), YardKit.skin("badger_panel", Color(0.7, 0.72, 0.75)), rot)
+			b.box(Vector3(1.0, 1.0, 4.4), _in(Vector3(x, 0.5, 0.0), 7.0 + k * 9.0), YardKit.skin("gate_plate", Color(1.2, 1.2, 1.25)), rot)
+			b.box(Vector3(0.8, 2.6 + (k % 2) * 1.2, 3.0), _in(Vector3(x + side * 0.7, 1.3 + (k % 2) * 0.6, 0.0), 10.4 + k * 9.0), YardKit.skin("badger_panel", Color(0.7, 0.72, 0.75)), rot)
 		for k in range(3):
-			b.box(Vector3(1.2, 1.0, 1.2), _in(Vector3(side * (HANGAR_R - 3.4 - (k % 2) * 0.2), 0.5 + (k >> 1) * 1.0, 0.0), 1.6 + (k % 2) * 1.3),
-				YardKit.skin("clydesdale_panel", [Color(0.42, 0.46, 0.34), Color(0.75, 0.3, 0.2), Color(0.5, 0.52, 0.56)][k], 1.6), rot)
+			b.box(Vector3(1.2, 1.0, 1.2), _in(Vector3(side * (HALL_DOOR.x * 0.5 - 1.6 - (k % 2) * 0.2), 0.5 + (k >> 1) * 1.0, 0.0), 3.4 + (k % 2) * 1.3),
+				YardKit.skin("kite_plate", [Color(0.6, 0.64, 0.7), Color(0.85, 0.5, 0.3), Color(0.5, 0.52, 0.56)][k], 1.6), rot)
 	b.build(ground)
-	var lift := YardWheels.make("forklift")
-	lift.position = _in(Vector3(HANGAR_R - 5.5, 0.0, 0.0), 30.0)
+	var lift := YardWheels.make("loader")
+	lift.position = _in(Vector3(wide * 0.5 - 7.0, 0.0, 0.0), 32.0)
 	lift.rotation.y = 0.4
 	ground.add_child(lift)
-	ground.glow_light(_in(Vector3(0.0, 9.0, 0.0), 14.0), Color("ffdca0"), 10.0 * ground.light("indoors"), 40.0)
-	ground.blink(_in(Vector3(0.0, HANGAR_R + 0.7, 0.0), 0.4), Color("ff2a1a"), 2.4)
+	ground.glow_light(_in(Vector3(0.0, 11.0, 0.0), 14.0), Color("ffdca0"), 10.0 * ground.light("indoors"), 40.0)
+	ground.blink(_in(Vector3(0.0, tall + 2.4, 0.0), 0.6), Color("ff2a1a"), 2.4)
 
 
-## The control tower behind the line: four legs braced, a cab of glass with its lamps lit after
-## dark, a balcony round it, a red flag at its masthead while the range is firing and a red light
-## turning on its roof, and its stair.
+## The control tower behind the line: a pylon of plate, a faceted cab with a band of glass lit
+## after dark, a balcony round it, a bar of red light on its mast while the range is firing and
+## a red light on its roof.
 func _build_tower() -> void:
 	var b := YardKit.Batch.new()
 	var dark := YardKit.skin("gate_dark")
-	var panel := YardKit.skin("badger_panel", Color(0.7, 0.72, 0.75))
+	var plate := _plate()
 	var at := TOWER_AT
 	var cab := Vector3(at.x, TOWER_H, at.z)
-	for x in [-2.6, 2.6]:
-		for z in [-2.6, 2.6]:
-			b.box(Vector3(0.45, TOWER_H, 0.45), Vector3(at.x + x, TOWER_H * 0.5, at.z + z), dark)
-	for y in [4.0, 9.0, 14.0, 19.0]:
-		for k in range(4):
-			var turn := k * PI * 0.5
-			var out := Vector3(sin(turn), 0.0, cos(turn)) * 2.6
-			b.box(Vector3(7.4, 0.18, 0.18), Vector3(at.x, y, at.z) + out, dark, Vector3(0.0, turn, 0.62 * (1.0 if (k + int(y)) % 2 == 0 else -1.0)))
-	b.box(Vector3(8.4, 0.4, 8.4), cab, panel)                                          # the cab's floor and the balcony
-	b.box(Vector3(6.4, 1.2, 6.4), cab + Vector3(0.0, 0.8, 0.0), panel)                  # its sill
-	b.box(Vector3(6.2, 1.9, 6.2), cab + Vector3(0.0, 2.35, 0.0), ground.inside(Color("cfe6ff"), 1.4))   # its glass, lit from inside after dark
-	b.box(Vector3(7.2, 0.35, 7.2), cab + Vector3(0.0, 3.5, 0.0), dark)                  # its roof
-	for k in range(4):   # the balcony's rail
+	var quarter := Vector3(0.0, PI * 0.25, 0.0)
+	b.cyl(2.6, 4.4, TOWER_H, 4, Vector3(at.x, TOWER_H * 0.5, at.z), plate, quarter)
+	b.cyl(4.9, 4.9, 1.0, 4, Vector3(at.x, 0.5, at.z), dark, quarter)
+	for y in [6.0, 13.0]:
+		b.cyl(4.4 - 1.8 * (y + 0.4) / TOWER_H + 0.15, 4.4 - 1.8 * (y - 0.4) / TOWER_H + 0.15, 0.8, 4, Vector3(at.x, y, at.z), dark, quarter)
+	b.box(Vector3(0.3, TOWER_H - 6.0, 0.5), Vector3(at.x - 2.5, TOWER_H * 0.5, at.z), ground.inside(Color("cfe6ff"), 1.4))   # the strip up its west face
+	b.cyl(5.9, 3.4, 1.4, 4, cab + Vector3(0.0, -0.9, 0.0), dark, quarter)               # the cab's corbel
+	b.box(Vector3(8.4, 0.4, 8.4), cab, plate)                                          # its floor and the balcony
+	b.box(Vector3(6.4, 1.2, 6.4), cab + Vector3(0.0, 0.8, 0.0), plate)                  # its sill
+	b.cyl(4.6, 4.4, 1.9, 8, cab + Vector3(0.0, 2.35, 0.0), ground.inside(Color("cfe6ff"), 1.4), Vector3(0.0, PI * 0.125, 0.0))   # its glass, lit from inside after dark
+	b.cyl(2.4, 5.0, 1.4, 8, cab + Vector3(0.0, 4.0, 0.0), dark, Vector3(0.0, PI * 0.125, 0.0))   # its roof
+	for k in range(4):   # the balcony's parapet
 		var turn := k * PI * 0.5
-		b.box(Vector3(8.4, 1.0, 0.1), cab + Vector3(sin(turn), 0.0, cos(turn)) * 4.15 + Vector3(0.0, 0.7, 0.0), dark, Vector3(0.0, turn, 0.0))
-	for k in range(int(TOWER_H / 2.6)):   # the stair up its south face, flight by flight
-		var y := 1.4 + k * 2.6
-		b.box(Vector3(2.0, 0.16, 4.2), Vector3(at.x + (1.2 if k % 2 == 0 else -1.2), y, at.z + 3.6), panel, Vector3(0.55 * (1.0 if k % 2 == 0 else -1.0), PI * 0.5, 0.0))
-	b.box(Vector3(0.14, 7.0, 0.14), cab + Vector3(2.8, 7.0, 2.8), dark)                  # the flag's mast
-	b.box(Vector3(2.8, 1.8, 0.06), cab + Vector3(4.2, 9.6, 2.8), YardKit.flat(Color("d42a1e")))
+		b.box(Vector3(8.4, 1.0, 0.2), cab + Vector3(sin(turn), 0.0, cos(turn)) * 4.1 + Vector3(0.0, 0.7, 0.0), dark, Vector3(0.0, turn, 0.0))
+	b.cyl(0.1, 0.3, 7.0, 4, cab + Vector3(0.0, 8.2, 0.0), dark)                          # its mast
+	b.box(Vector3(0.5, 3.0, 0.5), cab + Vector3(0.0, 8.0, 0.0), YardKit.glow(Color("ff3a2a"), 2.4))
 	b.build(ground)
-	ground.blink(cab + Vector3(0.0, 3.9, 0.0), Color("ff2a1a"), 1.1, null, 0.4)
+	ground.blink(cab + Vector3(0.0, 12.0, 0.0), Color("ff2a1a"), 1.1, null, 0.4)
 
 
-## Range control's ground off the line's east end, on a hardstand of its own: a stand of three tiers
-## where officers watch the firing, the range's flag on its mast, and an ambulance and a fire tender
-## standing by, their lights going.
+## Range control's ground off the line's east end, on a hardstand of its own: a stand of three
+## tiers of plate where officers watch the firing, a pylon with the range's red bar on it, and a
+## medics' pod and a tender standing by, their lights going.
 func _build_control() -> void:
 	var b := YardKit.Batch.new()
 	var dark := YardKit.skin("gate_dark")
-	var plank := YardKit.skin("badger_panel", Color(0.7, 0.72, 0.75))
-	b.box(Vector3(30.0, 0.05, 30.0), Vector3(CONTROL.x + 6.0, 0.02, CONTROL.z - 6.0), YardKit.skin("concrete", Color(0.6, 0.6, 0.62), 6.0))
+	var plate := _plate(Color(0.74, 0.76, 0.8))
+	b.box(Vector3(40.0, 0.05, 46.0), Vector3(CONTROL.x + 9.0, 0.02, CONTROL.z - 12.0), _paving(0.66))
 	for k in range(3):   # the stand's tiers, a step up and back each, facing west along the line
-		b.box(Vector3(1.6, 0.6 * (k + 1), 10.0), CONTROL + Vector3(-1.6 + k * 1.6, 0.3 * (k + 1), 0.0), plank)
-	for z in [-5.0, 5.0]:
-		b.box(Vector3(4.8, 0.1, 0.1), CONTROL + Vector3(0.0, 2.75, z), dark)
-	b.box(Vector3(0.12, 1.0, 10.0), CONTROL + Vector3(2.35, 2.3, 0.0), dark)   # its back rail
-	var mast := CONTROL + Vector3(-9.0, 0.0, -18.0)   # the range's flag, flying while it fires
-	b.box(Vector3(0.16, 12.0, 0.16), mast + Vector3(0.0, 6.0, 0.0), dark)
-	b.box(Vector3(3.2, 2.0, 0.06), mast + Vector3(1.7, 10.8, 0.0), YardKit.flat(Color("d42a1e")))
+		b.box(Vector3(1.6, 0.6 * (k + 1), 10.0), CONTROL + Vector3(-1.6 + k * 1.6, 0.3 * (k + 1), 0.0), plate)
+	b.box(Vector3(0.3, 1.1, 10.4), CONTROL + Vector3(2.5, 2.35, 0.0), dark)    # its back parapet
+	b.box(Vector3(0.1, 0.2, 10.0), CONTROL + Vector3(2.3, 2.7, 0.0), ground.lit(Color("eaf4ff"), 2.0))
+	var mast := CONTROL + Vector3(2.0, 0.0, -22.0)   # the range's bar, lit while it fires
+	b.cyl(0.2, 0.6, 12.0, 4, mast + Vector3(0.0, 6.0, 0.0), dark, Vector3(0.0, PI * 0.25, 0.0))
+	b.box(Vector3(0.5, 2.6, 0.5), mast + Vector3(0.0, 10.4, 0.0), YardKit.glow(Color("ff3a2a"), 2.4))
 	work_stand(b, FOOT, SITES[0][0])
 	b.build(ground)
-	# The ambulance and the tender, noses west toward the line, lights going.
-	var red := YardKit.flat(Color("d42a1e"))
-	var amb := YardWheels.make("van")
-	amb.position = CONTROL + Vector3(8.0, 0.0, -14.0)
-	amb.rotation.y = PI * 0.5
-	ground.add_child(amb)
-	var c := YardKit.Batch.new()
-	c.box(Vector3(1.2, 0.04, 0.34), Vector3(0.0, 2.08, 0.45), red)
-	c.box(Vector3(0.34, 0.04, 1.2), Vector3(0.0, 2.08, 0.45), red)
-	for side in [-1.0, 1.0]:
-		c.box(Vector3(0.04, 0.3, 0.9), Vector3(side * 0.9, 1.5, 0.9), red)
-		c.box(Vector3(0.04, 0.9, 0.3), Vector3(side * 0.9, 1.5, 0.9), red)
-	c.build(amb, false)
-	ground.blink(Vector3(-0.45, 2.16, -1.2), Color("3a7cff"), 0.5, amb, 0.13)
-	ground.blink(Vector3(0.45, 2.16, -1.2), Color("ff2a1a"), 0.5, amb, 0.13)
-	var tender := ground.motor("lorry_tank", ground)
-	tender.position = CONTROL + Vector3(9.0, 0.0, -4.0)
+	# The medics' pod and the tender, noses west toward the line, lights going.
+	var pod := YardWheels.make("pod_van")
+	pod.position = CONTROL + Vector3(18.0, 0.0, -14.0)
+	pod.rotation.y = PI * 0.5
+	ground.add_child(pod)
+	var top := pod.get_aabb().end.y
+	ground.blink(Vector3(-0.45, top + 0.1, -0.6), Color("3a7cff"), 0.5, pod, 0.13)
+	ground.blink(Vector3(0.45, top + 0.1, -0.6), Color("ff2a1a"), 0.5, pod, 0.13)
+	var tender := ground.motor("hauler_tank", ground)
+	tender.position = CONTROL + Vector3(18.0, 0.0, -22.0)
 	tender.rotation.y = PI * 0.5
 
 
-## The ammunition point east of the line: three bays of gabions open to the road, cases and drums
-## stacked in them, a net on poles over the middle one, and the vehicles parked beside it.
-func _build_ammo() -> void:
+## The magazine east of the line: three bays of blast blocks open to the road, cases and
+## canisters stacked in them, an armoured canopy on pylons over the middle one, and the haulers
+## parked beside it.
+func _build_magazine() -> void:
 	var b := YardKit.Batch.new()
 	var rng := ground.rng
-	var olive := YardKit.skin("clydesdale_panel", Color(0.42, 0.46, 0.34), 1.6)
+	var shell := YardKit.skin("kite_plate", Color(0.56, 0.6, 0.66), 1.6)
 	var band := YardKit.flat(Color("e8b820"))
-	var drum := YardKit.flat(Color("59604c"), 0.6, 0.3)
-	var pole := YardKit.skin("gate_dark")
+	var drum := YardKit.flat(Color("5a6470"), 0.5, 0.5)
+	var dark := YardKit.skin("gate_dark")
 	for k in range(3):
 		var mid := AMMO + Vector3(6.0 + k * 15.0, 0.0, 0.0)
-		_gabions(b, mid + Vector3(0.0, 0.0, 5.6), Vector3(14.4, 2.6, 2.0))
+		_blast(b, mid + Vector3(0.0, 0.0, 5.6), Vector3(14.4, 3.4, 2.0))
 		for side in [-1.0, 1.0]:
-			_gabions(b, mid + Vector3(side * 6.2, 0.0, 0.0), Vector3(2.0, 2.6, 9.2))
-		if k == 2:   # drums on end, three rows
+			_blast(b, mid + Vector3(side * 6.2, 0.0, 0.0), Vector3(2.0, 3.4, 9.2))
+		if k == 2:   # canisters on end, three rows
 			for d in range(18):
 				b.cyl(0.3, 0.3, 0.9, 10, mid + Vector3(-3.6 + (d % 6) * 0.68, 0.45, 3.6 - int(d / 6.0) * 0.68), drum)
-		else:        # cases, stacked to the wall's top at the back
+		else:        # cases, stacked to the blocks' top at the back
 			for c in range(16):
 				var high := 1 + (c % 4 + k) % 3
 				for y in range(high):
 					var at := mid + Vector3(-4.2 + (c % 4) * 2.1 + rng.randf_range(-0.1, 0.1), 0.3 + y * 0.6, 3.8 - int(c / 4.0) * 1.5)
-					b.box(Vector3(1.8, 0.6, 1.0), at, olive)
+					b.box(Vector3(1.8, 0.6, 1.0), at, shell)
 					b.box(Vector3(1.84, 0.64, 0.1), at, band)
-		if k == 1:   # the net
+		if k == 1:   # the canopy
 			for x in [-5.0, 5.0]:
 				for z in [-4.0, 4.4]:
-					b.box(Vector3(0.12, 4.2, 0.12), mid + Vector3(x, 2.1, z), pole)
-			b.box(Vector3(11.4, 0.08, 9.6), mid + Vector3(0.0, 4.2, 0.2), YardKit.flat(CANVAS[2].darkened(0.25)), Vector3(-0.05, 0.0, 0.0))
+					b.cyl(0.14, 0.3, 4.6, 4, mid + Vector3(x, 2.3, z), dark, Vector3(0.0, PI * 0.25, 0.0))
+			b.box(Vector3(11.8, 0.4, 10.0), mid + Vector3(0.0, 4.8, 0.2), _plate(Color(0.6, 0.62, 0.66)))
+			b.box(Vector3(9.0, 0.1, 0.4), mid + Vector3(0.0, 4.55, -3.0), ground.lit(Color("eaf4ff"), 2.0))
 	b.build(ground)
-	for k in range(3):   # the lorries that bring it, parked nose out to the road
-		var v := YardWheels.make("lorry_tank" if k == 1 else "lorry_tilt")
+	for k in range(3):   # the haulers that bring it, parked nose out to the road
+		var v := YardWheels.make("hauler_tank" if k == 1 else "hauler_cargo")
 		v.position = Vector3(AMMO.x + 52.0 + k * 4.6, 0.0, AMMO.z + 4.0)
-		v.rotation.y = 0.0
 		ground.add_child(v)
 
 
-## A ridge tent standing on `at`, its door in its east end: `size` its width, its ridge's height
-## and its length; a lantern shows at the door of one that is `lit`.
-func _tent(b: YardKit.Batch, at: Vector3, size: Vector3, tint: Color, lit: bool) -> void:
-	var canvas := YardKit.flat(tint)
-	var wall := size.y * 0.45
-	b.box(Vector3(size.x, wall, size.z), Vector3(at.x, wall * 0.5, at.z), canvas)
-	b.prism(Vector3(size.x + 0.4, size.y - wall, size.z + 0.3), Vector3(at.x, wall + (size.y - wall) * 0.5, at.z), canvas)
-	var door := ground.inside(Color("ffd9a0"), 1.8) if lit else YardKit.flat(tint.darkened(0.55))
-	b.box(Vector3(size.x * 0.24, size.y * 0.62, 0.06), Vector3(at.x, size.y * 0.31, at.z + size.z * 0.5 + 0.17), door)
-
-
-## The tent lines at the west end, south of the road behind the line: three rows, a lantern at as
-## many doors as the hour has lit.
-func _build_tents() -> void:
+## South-west of the line: the operations block, its sensor masts over it, and the crew's
+## quarters in three long blocks, a strip of light along each as the hour has it.
+func _build_quarters() -> void:
 	var b := YardKit.Batch.new()
-	var rng := ground.rng
+	var dark := YardKit.skin("gate_dark")
+	var plate := _plate(Color(0.72, 0.74, 0.8))
+	b.box(Vector3(24.0, 9.0, 14.0), OPS + Vector3(0.0, 4.5, 0.0), plate)
+	b.box(Vector3(25.0, 0.8, 15.0), OPS + Vector3(0.0, 9.4, 0.0), dark)
+	b.box(Vector3(14.0, 4.0, 9.0), OPS + Vector3(-3.0, 11.8, 0.0), plate)
+	b.box(Vector3(12.0, 1.0, 0.2), OPS + Vector3(-3.0, 12.4, -4.6), ground.inside(Color("7fe0ff"), 1.7))
+	b.box(Vector3(20.0, 1.0, 0.2), OPS + Vector3(0.0, 5.6, -7.1), ground.inside(Color("cfe6ff"), 1.6))
+	b.box(Vector3(3.0, 3.2, 0.3), OPS + Vector3(6.0, 1.6, -7.1), dark)                                    # its door
+	b.box(Vector3(3.4, 0.2, 0.34), OPS + Vector3(6.0, 3.4, -7.1), ground.inside(Color("ffe6b0"), 2.0))
+	for k in range(2):   # the sensor masts
+		var tall := 13.0 - k * 5.0
+		var at := OPS + Vector3(-9.0 + k * 14.0, 9.8, 3.0 - k * 2.0)
+		b.cyl(0.08, 0.3, tall, 4, at + Vector3(0.0, tall * 0.5, 0.0), dark)
+		b.box(Vector3(2.2, 0.5, 0.2), at + Vector3(0.0, tall - 1.4, 0.0), dark)
+		ground.blink(at + Vector3(0.0, tall + 0.3, 0.0), Color("ff2a1a"), 1.6 + k * 0.5, null, 0.22)
 	var share := minf(1.0, ground.light("windows") * 2.4)
 	for row in range(3):
-		for col in range(6):
-			var at := Vector3(-150.0 + col * 6.6 + (row % 2) * 1.4, 0.0, 70.0 + row * 10.4)
-			_tent(b, at, Vector3(4.6, 2.9, 7.4), CANVAS[(row + col) % 2], rng.randf() < share)
+		var at := Vector3(-134.0, 0.0, 71.5 + row * 10.4)
+		b.box(Vector3(36.0, 5.4, 6.0), at + Vector3(0.0, 2.7, 0.0), plate)
+		b.box(Vector3(36.6, 0.5, 6.6), at + Vector3(0.0, 5.65, 0.0), dark)
+		b.box(Vector3(0.2, 0.8, 4.0), at + Vector3(18.1, 3.4, 0.0), ground.inside(Color("ffd9a0"), 1.8) if ground.rng.randf() < share + 0.3 else dark)
+		b.box(Vector3(30.0, 0.6, 0.2), at + Vector3(0.0, 3.6, -3.05), ground.inside(Color("ffd9a0"), 1.2 * share + 0.2))
 	b.build(ground)
 
 
-## The command post: a long tent, an awning out toward the line over the map table behind a
-## wall of sandbags, and two aerials over it; and the windsock by the pad.
-func _build_post() -> void:
+## Outside the blast walls, either side of the lanes: the target stores, long blocks of plate
+## with a strip of light along each and vents on their roofs, spare plates racked by them; the
+## range's power plant on the west, its cells lit; and bays painted on the floor between.
+func _build_stores() -> void:
 	var b := YardKit.Batch.new()
 	var dark := YardKit.skin("gate_dark")
-	var bags := YardKit.sandbags()
-	_tent(b, POST, Vector3(8.0, 4.2, 12.0), CANVAS[1], true)
-	var table := POST + Vector3(7.2, 0.0, 1.0)
-	b.box(Vector3(6.0, 0.1, 7.0), table + Vector3(0.0, 2.75, 0.0), YardKit.flat(CANVAS[0]))
-	for x in [-2.8, 2.8]:
-		for z in [-3.3, 3.3]:
-			b.box(Vector3(0.1, 2.7, 0.1), table + Vector3(x, 1.35, z), dark)
-	b.box(Vector3(2.2, 0.9, 1.4), table + Vector3(0.0, 0.45, 0.0), YardKit.skin("gate_plate"))
-	b.box(Vector3(2.0, 0.05, 1.2), table + Vector3(0.0, 0.93, 0.0), ground.inside(Color("7fe0ff"), 1.7))   # the map, lit
-	b.box(Vector3(8.2, 1.1, 0.7), table + Vector3(0.3, 0.55, -4.5), bags)
-	b.box(Vector3(0.7, 1.1, 5.0), table + Vector3(4.05, 0.55, -2.3), bags)
-	for k in range(2):   # the aerials: a mast with its spreaders
-		var tall := 22.0 - k * 6.0
-		var at := POST + Vector3(-6.0 + k * 5.0, 0.0, 12.0 - k * 2.0)
-		b.box(Vector3(0.2, tall, 0.2), at + Vector3(0.0, tall * 0.5, 0.0), dark)
-		for y in [tall - 0.6, tall - 2.6]:
-			b.box(Vector3(2.2, 0.08, 0.08), at + Vector3(0.0, y, 0.0), dark)
-		ground.blink(at + Vector3(0.0, tall + 0.3, 0.0), Color("ff2a1a"), 1.6 + k * 0.5, null, 0.22)
-	# The windsock by the pad: its pole here, the sock its own to swing (tick), streaming east-south-east
-	# on the wind from the west that the smoke drifts on.
-	var pole := PAD + Vector3(-17.0, 0.0, -12.0)
-	b.box(Vector3(0.14, 7.0, 0.14), pole + Vector3(0.0, 3.5, 0.0), dark)
+	var steel := YardKit.skin("badger_plate", Color(0.8, 0.8, 0.82), 2.0, 0.7, 0.3)
+	var line := YardKit.flat(ground.painted(Color("d8d4c8")))
+	for side in [-1.0, 1.0]:
+		var x: float = side * (SIDE_X + 34.0)
+		for k in range(3 if side < 0.0 else 2):
+			var at := Vector3(x, 0.0, -52.0 - k * 38.0)
+			var tint := Color(0.66, 0.68, 0.74) if k != 1 else Color(0.74, 0.7, 0.66)
+			b.box(Vector3(22.0, 8.0, 28.0), at + Vector3(0.0, 4.0, 0.0), YardKit.skin("kite_plate" if k == 1 else "gate_plate", tint, 3.2))
+			b.box(Vector3(23.0, 0.7, 29.0), at + Vector3(0.0, 8.35, 0.0), dark)
+			b.prism(Vector3(23.0, 2.2, 6.0), at + Vector3(0.0, 9.8, 0.0), dark, Vector3(0.0, PI * 0.5, 0.0))
+			b.box(Vector3(0.2, 0.9, 22.0), at + Vector3(-side * 11.1, 5.6, 0.0), ground.inside(Color("cfe6ff"), 1.6))
+			b.box(Vector3(0.24, 1.6, 28.0), at + Vector3(-side * 11.05, 1.2, 0.0), YardKit.skin("gate_livery"))
+			b.box(Vector3(0.3, 5.0, 7.0), at + Vector3(-side * 11.1, 2.5, 8.0), YardKit.hazard(1.6))            # its door
+			b.box(Vector3(5.0, 1.4, 4.0), at + Vector3(side * 4.0, 9.2, -8.0), YardKit.skin("gate_vent"))
+			for n in range(4):   # spare plates racked along its near side
+				b.box(Vector3(0.2, 4.4, 3.2), at + Vector3(-side * (14.0 + n * 0.7), 2.3, -6.0), steel, Vector3(0.0, 0.0, side * 0.12))
+			for n in range(5):   # bays on the floor before it
+				b.box(Vector3(9.0, 0.02, 0.25), at + Vector3(-side * 20.0, 0.045, -12.0 + n * 6.0), line)
+	# The power plant: a block on a plinth and its cells in a row, each with its light.
+	var plant := Vector3(-(SIDE_X + 92.0), 0.0, -66.0)
+	b.box(Vector3(20.0, 12.0, 30.0), plant + Vector3(0.0, 6.0, 0.0), YardKit.skin("nemesis_plate", Color(0.6, 0.62, 0.7), 3.2))
+	b.box(Vector3(21.0, 0.8, 31.0), plant + Vector3(0.0, 12.4, 0.0), dark)
+	b.box(Vector3(0.2, 8.0, 1.0), plant + Vector3(10.1, 6.0, 0.0), YardKit.glow(Color("7fe0ff"), 2.0))
+	for n in range(4):
+		var cell := plant + Vector3(18.0, 0.0, -12.0 + n * 8.0)
+		b.cyl(2.4, 2.8, 9.0, 8, cell + Vector3(0.0, 4.5, 0.0), YardKit.skin("gate_panel", Color(0.7, 0.72, 0.78)))
+		b.cyl(2.5, 2.5, 0.5, 8, cell + Vector3(0.0, 7.0, 0.0), YardKit.glow(Color("7fe0ff"), 2.0))
+		b.cyl(1.2, 2.4, 1.2, 8, cell + Vector3(0.0, 9.6, 0.0), dark)
 	b.build(ground)
-	ground.glow_light(table + Vector3(0.0, 2.2, 0.0), Color("bfe8ff"), 4.0 * ground.light("indoors"), 12.0)
-	_sock = Node3D.new()
-	var s := YardKit.Batch.new()
-	for k in range(4):
-		s.cyl(lerpf(0.42, 0.16, (k + 1) / 4.0), lerpf(0.42, 0.16, k / 4.0), 0.66, 8, Vector3(0.0, 0.0, 0.33 + k * 0.66),
-			YardKit.flat(Color("ff6a14") if k % 2 == 0 else Color("f4f4ee")), Vector3(PI * 0.5, 0.0, 0.0))
-	s.build(_sock, false)
-	_sock.position = pole + Vector3(0.0, 6.9, 0.0)
-	ground.add_child(_sock)
 
 
-## The north end: the wire's wall of gabions with its gate at the track's head, the sentry's box
-## behind sandbags, and the watchtower with its searchlight.
-func _build_north() -> void:
+## The perimeter: a wall of plate round the installation's west, south and east, with its gate
+## in the south side and a lit pylon either side of that.
+func _build_perimeter() -> void:
 	var b := YardKit.Batch.new()
 	var dark := YardKit.skin("gate_dark")
-	var panel := YardKit.skin("badger_panel", Color(0.7, 0.72, 0.75))
-	var bags := YardKit.sandbags()
-	var gx := TRACK_X
-	for span in [Vector2(-560.0, gx - 7.5), Vector2(gx + 7.5, 560.0)]:
-		_gabions(b, Vector3((span.x + span.y) * 0.5, 0.0, WIRE_Z), Vector3(span.y - span.x, 1.4, 1.3))
-	for x in [-7.5, 7.5]:
-		b.box(Vector3(0.9, 3.6, 0.9), Vector3(gx + x, 1.8, WIRE_Z), panel)
-		b.box(Vector3(0.6, 0.4, 0.6), Vector3(gx + x, 3.8, WIRE_Z), ground.lit(Color("fff1d0"), 3.0))
-	b.box(Vector3(9.0, 0.24, 0.24), Vector3(gx + 5.0, 4.6, WIRE_Z + 1.0), YardKit.hazard(0.8), Vector3(0.0, 0.0, 1.99))   # the boom, up
-	b.box(Vector3(1.7, 2.5, 1.7), Vector3(gx + 10.4, 1.25, WIRE_Z + 2.3), panel)                                           # the sentry's box
-	b.prism(Vector3(2.1, 0.7, 2.1), Vector3(gx + 10.4, 2.85, WIRE_Z + 2.3), dark)
-	b.box(Vector3(4.6, 1.1, 0.7), Vector3(gx - 10.4, 0.55, WIRE_Z + 4.4), bags)                                           # a post across from it
-	b.box(Vector3(0.7, 1.1, 3.4), Vector3(gx - 12.4, 0.55, WIRE_Z + 2.6), bags)
-	# The watchtower: four legs braced, a deck with a waist-high wall, a roof on posts.
-	var deck := Vector3(GUARD.x, GUARD_H, GUARD.z)
-	for x in [-1.9, 1.9]:
-		for z in [-1.9, 1.9]:
-			b.box(Vector3(0.36, GUARD_H, 0.36), Vector3(GUARD.x + x, GUARD_H * 0.5, GUARD.z + z), dark)
-			b.box(Vector3(0.14, 2.6, 0.14), deck + Vector3(x * 1.16, 1.5, z * 1.16), dark)
-	for y in [3.4, 8.2]:
-		for k in range(4):
-			var turn := k * PI * 0.5
-			var out := Vector3(sin(turn), 0.0, cos(turn)) * 1.9
-			b.box(Vector3(5.6, 0.16, 0.16), Vector3(GUARD.x, y, GUARD.z) + out, dark, Vector3(0.0, turn, 0.72 * (1.0 if (k + int(y)) % 2 == 0 else -1.0)))
-	b.box(Vector3(5.0, 0.3, 5.0), deck, panel)
-	for k in range(4):
-		var turn := k * PI * 0.5
-		b.box(Vector3(5.0, 1.1, 0.16), deck + Vector3(sin(turn), 0.0, cos(turn)) * 2.42 + Vector3(0.0, 0.7, 0.0), panel, Vector3(0.0, turn, 0.0))
-	b.box(Vector3(5.8, 0.24, 5.8), deck + Vector3(0.0, 2.9, 0.0), dark)
-	b.box(Vector3(0.08, GUARD_H, 0.6), Vector3(GUARD.x, GUARD_H * 0.5, GUARD.z + 2.14), YardKit.skin("badger_ladder"))
-	b.cyl(0.46, 0.46, 0.7, 10, deck + Vector3(-1.2, 1.75, -2.5), dark, Vector3(PI * 0.5, 0.0, 0.0))                  # the searchlight
-	b.cyl(0.4, 0.4, 0.06, 10, deck + Vector3(-1.2, 1.75, -2.88), ground.lit(Color("f4faff"), 4.0), Vector3(PI * 0.5, 0.0, 0.0))
+	var plate := _plate(Color(0.6, 0.62, 0.66))
+	var tall := 4.6
+	var runs: Array = []   # each [from, to]
+	for x in [EDGE.position.x, EDGE.end.x]:
+		runs.append([Vector3(x, 0.0, EDGE.position.y), Vector3(x, 0.0, EDGE.end.y)])
+	runs.append([Vector3(EDGE.position.x, 0.0, EDGE.end.y), Vector3(GATE.x - 8.0, 0.0, EDGE.end.y)])
+	runs.append([Vector3(GATE.x + 8.0, 0.0, EDGE.end.y), Vector3(EDGE.end.x, 0.0, EDGE.end.y)])
+	for run in runs:
+		var a: Vector3 = run[0]
+		var c: Vector3 = run[1]
+		var along := absf(c.x - a.x) > absf(c.z - a.z)
+		var long := a.distance_to(c)
+		var mid := (a + c) * 0.5
+		b.box(Vector3(long if along else 1.4, tall, 1.4 if along else long), mid + Vector3(0.0, tall * 0.5, 0.0), plate)
+		b.box(Vector3(long + 0.3 if along else 1.8, 0.4, 1.8 if along else long + 0.3), mid + Vector3(0.0, tall + 0.2, 0.0), dark)
+	for side in [-1.0, 1.0]:
+		var at := GATE + Vector3(side * 8.8, 0.0, 0.0)
+		b.cyl(0.5, 1.2, 9.0, 4, at + Vector3(0.0, 4.5, 0.0), dark, Vector3(0.0, PI * 0.25, 0.0))
+		b.box(Vector3(0.4, 3.0, 0.4), at + Vector3(0.0, 7.0, 0.9), ground.lit(Color("eaf4ff"), 3.0))
 	b.build(ground)
-	ground.blink(deck + Vector3(0.0, 3.4, 0.0), Color("ff2a1a"), 2.0, null, 0.25)
-	_build_searchlight(deck + Vector3(-1.2, 1.75, -2.95))
 
 
-## The searchlight's beam and the pool it lays on the front, lit after dark: both swing with it (tick).
-func _build_searchlight(at: Vector3) -> void:
-	var k := ground.light("lamps")
-	if k <= 0.0:
-		return
-	_search = Node3D.new()
-	_search.position = at
-	ground.add_child(_search)
-	var reach := 110.0
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.4
-	cone.bottom_radius = 9.0
-	cone.height = reach
-	cone.radial_segments = 12
-	cone.rings = 1
-	cone.cap_top = false
-	cone.cap_bottom = false
-	var tilt := Node3D.new()
-	tilt.rotation.x = -atan2(at.y, reach)
-	_search.add_child(tilt)
-	var beam := YardKit.part(tilt, cone, YardKit.glow(Color(0.86, 0.92, 1.0, 0.05 * k), 1.0, true), Vector3(0.0, 0.0, -reach * 0.5), false)
-	beam.rotation.x = PI * 0.5
-	var pool := QuadMesh.new()
-	pool.size = Vector2(20.0, 50.0)
-	var mat := YardKit.own(YardKit.glow(Color(0.86, 0.92, 1.0, 0.16 * k), 1.0, true))
-	mat.albedo_texture = YardKit.falloff()
-	var lit := YardKit.part(_search, pool, mat, Vector3(0.0, 0.2 - at.y, -reach), false)
-	lit.rotation.x = -PI * 0.5
-	ground.flare(_search, Vector3.ZERO, 4.0)
-
-
-## What lies past the wire: shell holes, what the shelling left of the trees, a line of steel
-## hedgehogs along the road, and the hills along the sky.
-func _build_front() -> void:
+## The city, built up to the perimeter on the west, the south and the east, a street between:
+## what the range is inside of.
+func _build_city() -> void:
 	var b := YardKit.Batch.new()
-	var rng := ground.rng
-	var burnt := YardKit.flat(Color("2a2522"))
-	var rust := YardKit.flat(Color("5a4034"), 0.8, 0.3)
-	var scorch := YardKit.skin("dirt", Color(0.58, 0.52, 0.47), 4.0)
-	var pit := YardKit.skin("dirt", Color(0.26, 0.24, 0.24), 4.0)
-	for k in range(70):
-		var at := Vector3(rng.randf_range(-300.0, 300.0), 0.0, rng.randf_range(-520.0, ROAD_Z - 12.0))
-		var r := rng.randf_range(4.0, 12.0)
-		if absf(at.x - TRACK_X) < r + 5.0:   # the road out stays whole
-			continue
-		b.cyl(r, r, 0.06, 14, Vector3(at.x, 0.03, at.z), scorch)
-		b.cyl(r * 0.55, r * 0.55, 0.07, 12, Vector3(at.x, 0.045, at.z), pit)
-	for k in range(44):
-		var at := Vector3(rng.randf_range(-280.0, 280.0), 0.0, rng.randf_range(-460.0, ROAD_Z - 8.0))
-		if absf(at.x - TRACK_X) < 8.0:
-			continue
-		var tall := rng.randf_range(6.0, 16.0)
-		b.cyl(0.12, 0.4, tall, 6, Vector3(at.x, tall * 0.5, at.z), burnt, Vector3(rng.randf_range(-0.12, 0.12), 0.0, rng.randf_range(-0.12, 0.12)))
-		for j in range(rng.randi_range(1, 3)):
-			var long := rng.randf_range(1.6, 3.6)
-			var up := rng.randf_range(0.45, 0.85) * tall
-			var lean := rng.randf_range(0.5, 1.1) * (1.0 if rng.randf() < 0.5 else -1.0)
-			b.box(Vector3(0.16, long, 0.16), Vector3(at.x + sin(lean) * long * 0.5, up + cos(lean) * long * 0.5, at.z), burnt, Vector3(0.0, 0.0, -lean))
-	var x := -260.0
-	while x <= 260.0:   # the hedgehogs: three beams crossed
-		if absf(x - TRACK_X) > 9.0:
-			var at := Vector3(x + rng.randf_range(-0.6, 0.6), 0.85, ROAD_Z - 9.0 + rng.randf_range(-0.8, 0.8))
-			b.box(Vector3(0.24, 2.6, 0.24), at, rust, Vector3(0.9, 0.0, 0.0))
-			b.box(Vector3(0.24, 2.6, 0.24), at, rust, Vector3(-0.45, 0.0, 0.8))
-			b.box(Vector3(0.24, 2.6, 0.24), at, rust, Vector3(-0.45, 0.0, -0.8))
-		x += 5.2
-	ground.hills(b, 420.0, 520.0)
-	b.build(ground, false)
-	for k in range(3):   # the front still burning here and there
-		ground.smoke(Vector3(rng.randf_range(-260.0, 200.0), 2.0, rng.randf_range(-480.0, -330.0)), 16.0, Color(0.36, 0.34, 0.34), 3.2)
+	var deep := 2.0 * (STREET_Z - EDGE.end.y)   # a street's width
+	ground.city(b, [Rect2(-440.0, EDGE.position.y + 4.0, 440.0 + EDGE.position.x - deep, 520.0),
+		Rect2(EDGE.end.x + 8.0, EDGE.position.y + 4.0, 300.0, 520.0),
+		Rect2(EDGE.position.x - deep, EDGE.end.y + deep, EDGE.size.x + deep + 8.0, 300.0)], Vector3(0.0, 0.0, 0.0), 30.0, 70.0)
+	b.build(ground)
 
 
-## The lamps: a mast on its generator's trailer behind each firing point, one by the pad, one at
-## the ammunition point and one at the range's east edge out past the line, over the near lanes.
-## Eight, every one the setting has.
+## The city's line on its viaduct over the street west of the perimeter: two tracks' guide beams
+## on a deck with its parapets and lamps, its station built against the wall at its north end,
+## and its trains, three cars each, one each way.
+func _build_viaduct() -> void:
+	var b := YardKit.Batch.new()
+	var conc := YardKit.skin("concrete", Color(0.66, 0.66, 0.7), 4.0)
+	var dark := YardKit.skin("gate_dark")
+	var steel := YardKit.flat(Color("a8aeb6"), 0.3, 0.85)
+	var long := VIADUCT_END.y - VIADUCT_END.x
+	var mid := Vector3(VIADUCT_X, 0.0, (VIADUCT_END.x + VIADUCT_END.y) * 0.5)
+	b.box(Vector3(10.0, 1.6, long), mid + Vector3(0.0, VIADUCT_Y - 0.8, 0.0), conc)
+	for side in [-1.0, 1.0]:
+		b.box(Vector3(0.4, 1.0, long), mid + Vector3(side * 4.8, VIADUCT_Y + 0.5, 0.0), conc)
+		b.box(Vector3(YardWheels.GAUGE * 2.0, YardWheels.RAIL_TOP, long), mid + Vector3(side * 2.2, VIADUCT_Y + YardWheels.RAIL_TOP * 0.5, 0.0), steel)
+	var z := VIADUCT_END.y - 10.0
+	var n := 0
+	while z > VIADUCT_END.x + 10.0:
+		b.box(Vector3(2.6, VIADUCT_Y - 1.6, 2.0), Vector3(VIADUCT_X, (VIADUCT_Y - 1.6) * 0.5, z), conc)
+		b.box(Vector3(3.6, 1.0, 3.6), Vector3(VIADUCT_X, VIADUCT_Y - 2.1, z), dark)
+		if n % 2 == 0:
+			b.box(Vector3(0.5, 0.3, 0.5), Vector3(VIADUCT_X + 4.8, VIADUCT_Y + 1.15, z), ground.lit(Color("fff1d0"), 3.0))
+		z -= 34.0
+		n += 1
+	# The station: a block against the wall that the line runs into, its mouth lit.
+	var station := Vector3(VIADUCT_X, 0.0, (VIADUCT_END.x + EDGE.position.y) * 0.5 - 2.0)
+	b.box(Vector3(22.0, VIADUCT_Y + 10.0, 30.0), station + Vector3(0.0, (VIADUCT_Y + 10.0) * 0.5, 0.0), _plate(Color(0.6, 0.62, 0.68)))
+	b.box(Vector3(23.0, 1.0, 31.0), station + Vector3(0.0, VIADUCT_Y + 10.5, 0.0), dark)
+	b.box(Vector3(11.0, 6.0, 0.3), station + Vector3(0.0, VIADUCT_Y + 3.2, 15.1), ground.inside(Color("ffe6b0"), 1.6))
+	b.box(Vector3(16.0, 1.0, 0.3), station + Vector3(0.0, VIADUCT_Y + 8.0, 15.1), ground.inside(Color("cfe6ff"), 1.6))
+	b.build(ground)
+	for way in [-1.0, 1.0]:   # north on the east track, south on the west
+		var cars: Array = []
+		for c in range(3):
+			cars.append(YardWheels.make("metro"))
+		var ends := [Vector3(VIADUCT_X + way * 2.2, VIADUCT_Y, VIADUCT_END.y - 4.0), Vector3(VIADUCT_X + way * 2.2, VIADUCT_Y, station.z)]
+		if way < 0.0:
+			ends.reverse()
+		ground.traffic(cars, ends, METRO_SPEED, Vector2(8.0, 24.0), YardWheels.METRO_PITCH)
+
+
+## The lamps: a mast behind each firing point's baffle, one by the pad, one at the magazine and
+## one at the east blast wall's near end out past the line, over the near lanes. Eight, every one
+## the setting has.
 func _build_lamps() -> void:
 	var b := YardKit.Batch.new()
-	var paint := YardKit.skin("badger_plate", Color(1.9, 1.45, 0.35), 2.4)
-	var tyre := YardKit.flat(Color("121316"))
 	var masts: Array = []   # [where, what it lights]
 	for s in SITES:
 		var at: Vector3 = s[0]
@@ -691,38 +686,11 @@ func _build_lamps() -> void:
 		var at: Vector3 = m[0]
 		var toward: Vector3 = (m[1] as Vector3) - at
 		ground.lamp(b, at, toward, 15.0, maxf(3.0, toward.length() - 5.0))
-		b.box(Vector3(1.5, 0.9, 2.2), Vector3(at.x, 0.8, at.z), paint)
-		for z in [-0.72, 0.72]:
-			b.cyl(0.32, 0.32, 1.7, 8, Vector3(at.x, 0.32, at.z + z), tyre, Vector3(0.0, 0.0, PI * 0.5))
+		b.cyl(0.5, 0.9, 1.2, 4, Vector3(at.x, 0.6, at.z), _plate(Color(0.6, 0.62, 0.66)), Vector3(0.0, PI * 0.25, 0.0))
 	b.build(ground, false)
 
 
-## The fire in its drum by the tent lines, and the cases round it for seats: burning whenever the
-## lamps are lit.
-func _build_fire() -> void:
-	var b := YardKit.Batch.new()
-	b.cyl(0.32, 0.3, 0.85, 10, FIRE + Vector3(0.0, 0.425, 0.0), YardKit.flat(Color("3a2a22"), 0.7, 0.4))
-	for a in _seats():
-		b.box(Vector3(0.55, 0.41, 0.55), FIRE + Vector3(cos(a), 0.0, sin(a)) * 1.5 + Vector3(0.0, 0.205, 0.0), YardKit.skin("clydesdale_panel", Color(0.42, 0.46, 0.34), 1.6))
-	b.build(ground)
-	var k := ground.light("lamps")
-	if k <= 0.0:
-		return
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.9, 1.3)
-	var mat := YardKit.own(YardKit.glow(Color(1.0, 0.62, 0.2, 0.9), 3.0, true))
-	mat.albedo_texture = YardKit.falloff()
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	_flame = YardKit.part(ground, quad, mat, FIRE + Vector3(0.0, 1.25, 0.0), false)
-	_fire = ground.glow_light(FIRE + Vector3(0.0, 1.5, 0.0), Color("ff9a48"), 3.2, 11.0)
-
-
-## Where round the fire its seats stand (radians).
-func _seats() -> Array:
-	return [0.5, 2.6, 4.5]
-
-
-## The two lights the firing throws after dark, among the setting's six with no beam: one at the
+## The two lights the firing throws after dark, among the setting's lights with no beam: one at the
 ## muzzles of the Frame that fired last, one where its rounds land. Dark until they flash (tick).
 func _build_shot_lights() -> void:
 	if ground.light("lamps") <= 0.0:
@@ -733,62 +701,12 @@ func _build_shot_lights() -> void:
 	_hit_light.light_energy = 0.0
 
 
-## After dark the front is never quiet: flares hang over it on their parachutes, drifting down, and
-## its guns flash along the hills.
-func _build_night() -> void:
-	var k := ground.light("lamps")
-	if k <= 0.0:
-		return
-	for n in range(3):
-		var mat := YardKit.own(YardKit.glow(Color(1.0, 0.96, 0.82, 1.0), 4.0, true))
-		mat.albedo_texture = YardKit.falloff()
-		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		var quad := QuadMesh.new()
-		quad.size = Vector2(9.0, 9.0)
-		var mi := YardKit.part(ground, quad, mat, Vector3.ZERO, false)
-		var f := {"mesh": mi, "mat": mat, "t": 0.0, "life": 1.0, "from": Vector3.ZERO}
-		_set_flare(f, ground.rng.randf())
-		_flares.append(f)
-	for n in range(6):
-		var mat := YardKit.own(YardKit.glow(Color(1.0, 0.7, 0.4, 0.0), 3.0, true))
-		mat.albedo_texture = YardKit.falloff()
-		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		var quad := QuadMesh.new()
-		quad.size = Vector2(60.0, 26.0)
-		var mi := YardKit.part(ground, quad, mat, Vector3.ZERO, false)
-		var g := {"mesh": mi, "mat": mat, "wait": ground.rng.randf_range(0.5, 9.0), "t": 9.0}
-		_place_gun(g)
-		_guns.append(g)
-
-
-## Where one of the front's guns flashes next: somewhere along the hills from the north round to the
-## west, where the front lies.
-func _place_gun(g: Dictionary) -> void:
-	var a := ground.rng.randf_range(-1.3, -0.1)
-	var r := ground.rng.randf_range(480.0, 540.0)
-	(g["mesh"] as MeshInstance3D).position = Vector3(sin(a) * r, 8.0, -cos(a) * r)
-
-
-## A flare lit over the front, `into` of the way through its life already.
-func _set_flare(f: Dictionary, into: float = 0.0) -> void:
-	var rng := ground.rng
-	f["life"] = rng.randf_range(26.0, 40.0)
-	f["t"] = into * float(f["life"])
-	f["from"] = Vector3(rng.randf_range(-480.0, -60.0), rng.randf_range(150.0, 190.0), rng.randf_range(-480.0, -260.0))
-
-
 func crew() -> void:
 	var hands := ground.pace("hands")
 	var wheels := ground.pace("wheels")
-	var seats := _seats()
-	for k in range(3):   # at the fire
-		var t := ground.tech("mechanic" if k < 2 else "loader", FIRE + Vector3(cos(seats[k]), 0.0, sin(seats[k])) * 1.5)
-		t.stand("sit")
-		t.face(FIRE)
-	var sentry := ground.tech("officer", Vector3(TRACK_X + 8.6, 0.0, WIRE_Z + 2.4))           # at the gate
-	sentry.face(Vector3(TRACK_X, 0.0, WIRE_Z + 2.4))
-	var watch := ground.tech("officer", Vector3(GUARD.x + 0.6, GUARD_H + 0.15, GUARD.z - 1.4))   # and up the watchtower
-	watch.face(Vector3(GUARD.x, GUARD_H, GUARD.z - 40.0))
+	for side in [-1.0, 1.0]:   # at the gate
+		var sentry := ground.tech("officer", GATE + Vector3(side * 6.4, 0.0, -2.4))
+		sentry.face(GATE + Vector3(0.0, 0.0, -2.4))
 	var deck := Vector3(TOWER_AT.x, TOWER_H + 0.2, TOWER_AT.z)
 	var spotter := ground.tech("officer", deck + Vector3(-1.6, 0.0, -3.4))                   # on the control tower's balcony, over the lanes
 	spotter.stand("point")
@@ -798,70 +716,66 @@ func crew() -> void:
 		var t := ground.tech("officer" if k != 3 else "mechanic", CONTROL + Vector3(-1.6 + tier * 1.6, 0.6 * (tier + 1), -3.6 + k * 1.8))
 		t.stand(["stand", "talk", "point", "stand", "talk"][k])
 		t.face(Vector3(20.0, 0.0, MID_Z))
-	var table := POST + Vector3(7.2, 0.0, 1.0)
-	var plotter := ground.tech("officer", table + Vector3(0.2, 0.0, -1.3))                    # over the map
-	plotter.stand("slate")
-	plotter.face(table)
-	var chief := ground.tech("officer", table + Vector3(-1.75, 0.0, 0.2))
-	chief.stand("point")
-	chief.face(table)
-	var mouth := HANGAR_AT + Vector3(3.0, 0.0, HANGAR_R - 3.0)
-	ground.pair(mouth)                                                                          # in the hangar's mouth
-	ground.pair(AMMO + Vector3(6.0, 0.0, -12.0), ["loader", "officer"])                         # at the ammunition point
+	ground.pair(OPS + Vector3(-6.0, 0.0, -9.6), ["officer", "officer"])                         # before the operations block
+	ground.pair(Vector3(-112.0, 0.0, 66.0), ["mechanic", "loader"])                             # by the quarters
+	var mouth := HALL_AT + Vector3(3.0, 0.0, HALL_DOOR.x * 0.5 + 2.0)
+	ground.pair(mouth)                                                                          # by the hall's door
+	ground.pair(AMMO + Vector3(6.0, 0.0, -12.0), ["loader", "officer"])                         # at the magazine
 	ground.pair(Vector3(TOWER_AT.x + 7.0, 0.0, TOWER_AT.z), ["officer", "mechanic"])           # at the tower's foot
-	ground.walker("loader", Vector3(-120.0, 0.0, 66.0), [Vector3(-124.0, 0.0, 66.0), Vector3(-80.0, 0.0, 66.0), Vector3(-80.0, 0.0, 88.0)])   # between the tent lines and the post
+	ground.walker("loader", Vector3(-108.0, 0.0, 62.0), [Vector3(-108.0, 0.0, 62.0), Vector3(-84.0, 0.0, 62.0), Vector3(-84.0, 0.0, 86.0)])   # between the quarters and the operations block
 	# The line's officers, up and down behind the firing points, and back.
 	ground.walker("officer", Vector3(-40.0, 0.0, FRONT + 7.0), [Vector3(-LANE * 2.0 - 8.0, 0.0, FRONT + 7.0), Vector3(LANE - 10.0, 0.0, FRONT + 7.0)])
 	ground.walker("officer", Vector3(50.0, 0.0, FRONT + 10.0), [Vector3(LANE * 2.0 + 8.0, 0.0, FRONT + 10.0), Vector3(-10.0, 0.0, FRONT + 10.0)])
-	# Cases carried from the stacks at the ammunition point out to a lorry by it, and back.
+	# Cases carried from the stacks at the magazine out to a hauler by it, and back.
 	for k in range(2):
 		var x := AMMO.x + 3.0 + k * 1.2
 		ground.porter([Vector3(x, 0.0, AMMO.z + 1.6 - k * 0.8), Vector3(x - 2.0, 0.0, AMMO.z - 5.0), Vector3(AMMO.x - 0.4 + k * 1.4, 0.0, AMMO.z - 8.4)])
 	ground.pair(Vector3(-LANE * 2.0 - 16.0, 0.0, FRONT + 10.0), ["loader", "mechanic"])         # at the line's west end
 	ground.pair(Vector3(PAD.x - 18.0, 0.0, PAD.z + 6.0), ["officer", "mechanic"])               # by the pad
-	ground.walker("mechanic", Vector3(-92.0, 0.0, REAR_Z + 8.0), [Vector3(-92.0, 0.0, REAR_Z + 8.0), Vector3(-60.0, 0.0, 88.0), Vector3(-92.0, 0.0, REAR_Z + 8.0), Vector3(HANGAR_AT.x + 12.0, 0.0, REAR_Z + 8.0)])   # from the hangar to the post and back
+	ground.walker("mechanic", Vector3(-92.0, 0.0, REAR_Z + 8.0), [Vector3(-92.0, 0.0, REAR_Z + 8.0), Vector3(-56.0, 0.0, 86.0), Vector3(-92.0, 0.0, REAR_Z + 8.0), Vector3(HALL_AT.x + 12.0, 0.0, REAR_Z + 8.0)])   # from the hall to the operations block and back
 	if hands > 2.0:   # at a rush: more of the crew about
-		ground.pair(AMMO + Vector3(-20.0, 0.0, -14.0), ["officer", "loader"])                  # by the ammunition point
+		ground.pair(AMMO + Vector3(-20.0, 0.0, -14.0), ["officer", "loader"])                  # by the magazine
 		ground.walker("loader", Vector3(AMMO.x - 14.0, 0.0, AMMO.z - 14.0), [Vector3(AMMO.x - 14.0, 0.0, REAR_Z + 8.0), Vector3(AMMO.x - 14.0, 0.0, AMMO.z + 6.0)])
-		ground.pair(FIRE + Vector3(4.0, 0.0, -3.0), ["mechanic", "loader"])
-	# The tugs: cases out along the road behind the line from the ammunition point and back, on
-	# the road's north side going west and its south side coming back.
+		ground.pair(Vector3(-96.0, 0.0, 104.0), ["mechanic", "loader"])
+	# The tugs: cases out along the road behind the line from the magazine and back, on the
+	# road's north side going west and its south side coming back.
 	var loop := [Vector3(AMMO.x - 4.0, 0.0, AMMO.z - 6.0), Vector3(AMMO.x - 4.0, 0.0, REAR_Z - 2.2), Vector3(-LANE * 2.0 - 14.0, 0.0, REAR_Z - 2.2), Vector3(-LANE * 2.0 - 14.0, 0.0, REAR_Z + 2.2), Vector3(AMMO.x - 8.0, 0.0, REAR_Z + 2.2), Vector3(AMMO.x - 8.0, 0.0, AMMO.z - 6.0)]
-	ground.drive(ground.motor("tug"), loop, 3.2, Vector2(3.0, 9.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_drums")])
-	ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 10.0), [YardWheels.make("trailer_crates")], 2)
-	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(4.0, 12.0), [YardWheels.make("trailer_drums")], 4)
+	ground.drive(ground.motor("tug"), loop, 3.2, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums")])
+	ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 10.0), [YardWheels.make("sled_cases")], 2)
+	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(4.0, 12.0), [YardWheels.make("sled_drums")], 4)
 	if wheels > 2.0:
-		ground.drive(ground.motor("tug"), loop, 3.1, Vector2(3.0, 9.0), [YardWheels.make("trailer_crates"), YardWheels.make("trailer_crates")], 1)
-	# A forklift at the ammunition point, between its bays and the lorries.
-	ground.drive(ground.motor("forklift"), [Vector3(AMMO.x + 21.0, 0.0, AMMO.z - 8.0), Vector3(AMMO.x + 44.0, 0.0, AMMO.z - 8.0), Vector3(AMMO.x + 44.0, 0.0, AMMO.z - 11.0), Vector3(AMMO.x + 21.0, 0.0, AMMO.z - 11.0)], 2.2, Vector2(5.0, 12.0))
-	# A lorry from the track along the road past the camp to the ammunition point, and back.
-	ground.drive(YardWheels.make("lorry_tilt"), [Vector3(TRACK_X + 4.0, 0.0, 300.0), Vector3(TRACK_X + 4.0, 0.0, 110.2), Vector3(AMMO.x + 30.0, 0.0, 110.2), Vector3(AMMO.x + 30.0, 0.0, 113.8), Vector3(TRACK_X - 4.0, 0.0, 113.8), Vector3(TRACK_X - 4.0, 0.0, 300.0)], 4.0, Vector2(10.0, 26.0))
-	# The convoy on the road past the wire: east along the near side, a wait out of sight, and back
-	# along the far side; and lorries up the track and out through the gate.
-	var column: Array = []
-	for kind in ["lorry_tilt", "lorry_tilt", "lorry_tank", "lorry_tilt"]:
-		var v := YardWheels.make(kind)
-		ground.flare(v, Vector3(0.0, 1.45, -3.75), 3.0)
-		column.append(v)
-	ground.traffic(column, [Vector3(-620.0, 0.0, ROAD_Z + 1.9), Vector3(620.0, 0.0, ROAD_Z + 1.9)], CONVOY_SPEED, Vector2(6.0, 20.0) if wheels > 2.0 else Vector2(14.0, 34.0), 11.5)
-	var back: Array = []
-	for kind in ["lorry_tank", "lorry_tilt", "lorry_tilt"]:
-		var v := YardWheels.make(kind)
-		ground.flare(v, Vector3(0.0, 1.45, -3.75), 3.0)
-		back.append(v)
-	ground.traffic(back, [Vector3(620.0, 0.0, ROAD_Z - 1.9), Vector3(-620.0, 0.0, ROAD_Z - 1.9)], CONVOY_SPEED, Vector2(10.0, 30.0), 11.5)
-	var up: Array = []
-	for kind in ["lorry_tilt", "lorry_tank"]:
-		var v := YardWheels.make(kind)
-		ground.flare(v, Vector3(0.0, 1.45, -3.75), 3.0)
-		up.append(v)
-	ground.traffic(up, [Vector3(TRACK_X + 1.9, 0.0, 420.0), Vector3(TRACK_X + 1.9, 0.0, -620.0)], 8.0, Vector2(12.0, 36.0), 11.5)
+		ground.drive(ground.motor("tug"), loop, 3.1, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_cases")], 1)
+	# A loader at the magazine, between its bays and the haulers.
+	ground.drive(ground.motor("loader"), [Vector3(AMMO.x + 21.0, 0.0, AMMO.z - 8.0), Vector3(AMMO.x + 44.0, 0.0, AMMO.z - 8.0), Vector3(AMMO.x + 44.0, 0.0, AMMO.z - 11.0), Vector3(AMMO.x + 21.0, 0.0, AMMO.z - 11.0)], 2.2, Vector2(5.0, 12.0))
+	# A hauler from inside the gate along the way past the quarters to the magazine, and back.
+	ground.drive(YardWheels.make("hauler_cargo"), [Vector3(GATE.x + 4.0, 0.0, GATE.z - 12.0), Vector3(GATE.x + 4.0, 0.0, 110.2), Vector3(AMMO.x + 30.0, 0.0, 110.2), Vector3(AMMO.x + 30.0, 0.0, 113.8), Vector3(GATE.x - 4.0, 0.0, 113.8), Vector3(GATE.x - 4.0, 0.0, GATE.z - 12.0)], 4.0, Vector2(10.0, 26.0))
+	# Loaders at the target stores, up and down outside each blast wall, a tug with spare plates
+	# round the west stores and the hands there.
+	for side in [-1.0, 1.0]:
+		var x: float = side * (SIDE_X + 7.5)
+		ground.drive(ground.motor("loader"), [Vector3(x, 0.0, -44.0), Vector3(x, 0.0, -124.0 if side < 0.0 else -92.0), Vector3(x + side * 3.0, 0.0, -124.0 if side < 0.0 else -92.0), Vector3(x + side * 3.0, 0.0, -44.0)], 2.4, Vector2(4.0, 10.0))
+		ground.pair(Vector3(side * (SIDE_X + 15.0), 0.0, -72.0), ["mechanic", "loader"])
+		ground.walker("loader", Vector3(side * (SIDE_X + 15.0), 0.0, -40.0), [Vector3(side * (SIDE_X + 15.0), 0.0, -40.0), Vector3(side * (SIDE_X + 15.0), 0.0, -66.0)])
+	var round_stores := [Vector3(-SIDE_X - 52.0, 0.0, -20.0), Vector3(-SIDE_X - 52.0, 0.0, -150.0), Vector3(-SIDE_X - 60.0, 0.0, -150.0), Vector3(-SIDE_X - 60.0, 0.0, -20.0)]
+	ground.drive(ground.motor("tug"), round_stores, 3.0, Vector2(4.0, 10.0), [YardWheels.make("sled_cases")])
+	ground.drive(ground.motor("tug"), round_stores, 3.2, Vector2(4.0, 10.0), [YardWheels.make("sled_drums")], 2)
+	# Hands along the apron behind the line, and across the stands south of the road.
+	ground.walker("loader", Vector3(20.0, 0.0, FRONT + 13.0), [Vector3(-LANE - 6.0, 0.0, FRONT + 13.0), Vector3(LANE * 1.5, 0.0, FRONT + 13.0)])
+	ground.walker("mechanic", Vector3(-20.0, 0.0, FRONT + 16.0), [Vector3(LANE + 6.0, 0.0, FRONT + 16.0), Vector3(-LANE * 2.0, 0.0, FRONT + 16.0)])
+	ground.walker("officer", Vector3(-30.0, 0.0, 60.0), [Vector3(-30.0, 0.0, 60.0), Vector3(40.0, 0.0, 60.0), Vector3(40.0, 0.0, 90.0)])
+	ground.walker("loader", Vector3(60.0, 0.0, 96.0), [Vector3(60.0, 0.0, 96.0), Vector3(-20.0, 0.0, 96.0)])
+	# The city's pods on the street outside the gate, each way along its own side.
+	var kinds := ["pod_grey", "pod_white", "pod_blue", "pod_van", "pod_red", "pod_grey"]
+	for k in range(kinds.size() if wheels > 2.0 else 4):
+		var v := YardWheels.make(kinds[k])
+		var east := k % 2 == 0
+		var z := STREET_Z + (4.0 if east else -4.0)
+		var ends := [Vector3(-560.0, 0.0, z), Vector3(560.0, 0.0, z)]
+		if not east:
+			ends.reverse()
+		ground.traffic([v], ends, 9.0 + k * 0.6, Vector2(3.0, 14.0))
 
 
-# ---------------------------------------------------------------- the firing
-
-## What a Frame on `site` fires at: one of what stands up its lane, or the running target as it
-## crosses the lane, chosen anew each string; a pop-up lying down is not, till it is up again.
 func target(site: Dictionary) -> Dictionary:
 	var lane := _lane_of(site)
 	var picks: Array = []
@@ -871,7 +785,7 @@ func target(site: Dictionary) -> Dictionary:
 	if _runner != null and absf(_runner.position.x - lane * LANE) < LANE * 0.4:
 		picks.append({"kind": "runner", "lane": lane})
 	if picks.is_empty():
-		return {"at": Vector3(lane * LANE, 4.0, BERM_Z + BERM.z * 0.3), "target": {"kind": "berm"}}
+		return {"at": Vector3(lane * LANE, 3.6, BUTTS_Z + 0.9), "target": {"kind": "butts"}}
 	var t: Dictionary = picks[ground.rng.randi_range(0, picks.size() - 1)]
 	if t["kind"] == "runner":
 		return {"at": _runner.position + Vector3(0.0, 4.6, 0.0), "target": t}
@@ -880,7 +794,7 @@ func target(site: Dictionary) -> Dictionary:
 
 ## Where a flyer over the range at `at`, going at `velocity`, fires: the ground its guns bear on
 ## ahead of it, down the line of a shallow dive, where that is inside the lanes between the pop-ups
-## and the hulks.
+## and the blocks.
 func strafe(at: Vector3, velocity: Vector3) -> Dictionary:
 	var flat := Vector3(velocity.x, 0.0, velocity.z)
 	if flat.length() < 1.0:
@@ -993,7 +907,7 @@ func _land(s: Dictionary) -> void:
 	landed += 1
 	var colour: Color = s["colour"]
 	_burst("flash", at, colour.lerp(Color.WHITE, 0.45), 0.32 if big else 0.2, 11.0 if big else 5.5, 0.0)
-	_burst("dust", Vector3(at.x, maxf(1.2, at.y * 0.5), at.z + 0.8), Color(0.72, 0.64, 0.54), 2.6 if big else 1.4, 16.0 if big else 6.5, 3.0 if big else 1.4)
+	_burst("dust", Vector3(at.x, maxf(1.2, at.y * 0.5), at.z + 0.8), Color(0.62, 0.62, 0.64), 2.6 if big else 1.4, 16.0 if big else 6.5, 3.0 if big else 1.4)
 	if _hit_light != null:
 		_hit_light.position = at + Vector3(0.0, 2.0, 3.0)
 		_hit_light.light_color = colour.lerp(Color.WHITE, 0.4)
@@ -1024,25 +938,16 @@ func _burst(what: String, at: Vector3, colour: Color, life: float, size: float, 
 
 func tick(delta: float) -> void:
 	_clock += delta
-	if _fire != null:
-		var f := 0.7 + 0.2 * sin(_clock * 11.0) + 0.1 * sin(_clock * 23.7 + 1.3)
-		_fire.light_energy = 3.2 * f
-		_flame.scale = Vector3(0.8 + 0.3 * f, 0.7 + 0.6 * f, 1.0)
-	if _search != null:
-		_search.rotation.y = 0.35 + 0.75 * sin(_clock * 0.22)
-	if _sock != null:
-		_sock.rotation = Vector3(0.2 + 0.07 * sin(_clock * 1.7), 1.16 + 0.3 * sin(_clock * 0.5) + 0.08 * sin(_clock * 2.9), 0.0)
 	_tick_runner(delta)
 	_tick_targets(delta)
 	_tick_shots(delta)
 	_tick_bursts(delta)
-	_tick_night(delta)
 	if _muzzle_light != null:
 		_muzzle_light.light_energy = move_toward(_muzzle_light.light_energy, 0.0, delta * 60.0)
 		_hit_light.light_energy = move_toward(_hit_light.light_energy, 0.0, delta * 40.0)
 
 
-## The running target: along its rail one way, a stop at the end, and back.
+## The running target: along its beam one way, a stop at the end, and back.
 func _tick_runner(delta: float) -> void:
 	if _runner == null:
 		return
@@ -1168,27 +1073,3 @@ func _tick_bursts(delta: float) -> void:
 		_paint(mi, bu["colour"], (1.0 - u) * (1.0 if bu["what"] == "flash" else 0.75))
 		left.append(bu)
 	_bursts = left
-
-
-## The flares over the front drifting down and burning out, lit again elsewhere; the front's guns
-## flashing along the hills now and then.
-func _tick_night(delta: float) -> void:
-	for f in _flares:
-		f["t"] = float(f["t"]) + delta
-		var life := float(f["life"])
-		if float(f["t"]) >= life:
-			_set_flare(f)
-		var u := float(f["t"]) / life
-		var mi: MeshInstance3D = f["mesh"]
-		mi.position = (f["from"] as Vector3) + Vector3(2.0 * u * life * 0.08, -u * life * 2.6, 0.0)
-		var k := minf(1.0, float(f["t"]) * 2.0) * (1.0 - pow(u, 6.0)) * (0.85 + 0.15 * sin(float(f["t"]) * 17.0))
-		(f["mat"] as StandardMaterial3D).albedo_color = Color(1.0, 0.96, 0.82, k)
-	for g in _guns:
-		g["wait"] = float(g["wait"]) - delta
-		g["t"] = float(g["t"]) + delta
-		if float(g["wait"]) <= 0.0:
-			g["wait"] = ground.rng.randf_range(1.5, 9.0)
-			g["t"] = 0.0
-			_place_gun(g)
-		var k := clampf(1.0 - float(g["t"]) / 0.5, 0.0, 1.0)
-		(g["mat"] as StandardMaterial3D).albedo_color = Color(1.0, 0.7, 0.4, 0.55 * k * k)

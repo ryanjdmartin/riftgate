@@ -10,12 +10,12 @@ extends RefCounted
 ##   "check"   an inspector with a slate walking round it, a mechanic down at its foot;
 ##   "adjust"  a mechanic up at it in a boom lift's basket or on a stand, a ground power cart
 ##             cabled to it and two of the crew at the cart;
-##   "arm"     a weapons check: an ammunition trailer, a loader carrying from it and back, an
+##   "arm"     a weapons check: an ammunition sled, a loader carrying from it and back, an
 ##             officer ahead of it and its weapons traversing;
-##   "fuel"    a bowser alongside with its hose across, its driver at the valve;
+##   "fuel"    a tanker alongside with its hose across, its driver at the valve;
 ##   "fire"    a weapons check on a range: up where it stands, its weapons fired down its lane
 ##             in strings at what the range sets up there (StagingSet.target), an officer astern
-##             of it, and a loader carrying from its ammunition trailer between strings (one with
+##             of it, and a loader carrying from its ammunition sled between strings (one with
 ##             nothing that fires is checked as "arm" is);
 ##   "flight"  a flyer on the pad between flights: a power cart, a mechanic and an officer;
 ##   "rest"    its cones alone.
@@ -333,7 +333,7 @@ func _face_each(one: Tech, two: Tech) -> void:
 			c["face"] = one.position
 
 
-## A weapons check: the ammunition trailer and cases by it, a loader carrying to the Frame and
+## A weapons check: the ammunition sled and cases by it, a loader carrying to the Frame and
 ## back, an officer with a slate ahead of it, and its weapons traversing slowly from side to side.
 func _arm(b: YardKit.Batch) -> void:
 	_ammunition(b)
@@ -341,7 +341,7 @@ func _arm(b: YardKit.Batch) -> void:
 	_aims = actor.aim_joints()
 
 
-## A weapons check on a range: the ammunition trailer and the loader as `_arm` has them, an
+## A weapons check on a range: the ammunition sled and the loader as `_arm` has them, an
 ## officer astern of the Frame on its other flank looking down its lane, and its firing (tick)
 ## from a moment after the scene opens, each Frame on its own beat.
 func _fire(b: YardKit.Batch) -> void:
@@ -350,14 +350,14 @@ func _fire(b: YardKit.Batch) -> void:
 	_range = {"state": "load", "wait": ground.rng.randf_range(0.5, 5.0)}
 
 
-## The ammunition trailer on the kit's flank and the cases by it, and the loader who carries
+## The ammunition sled on the kit's flank and the cases by it, and the loader who carries
 ## from it to the Frame and back (`_porter`).
 func _ammunition(b: YardKit.Batch) -> void:
 	var across := _kit * (_half.x + 3.4)
 	var ahead := _half.y * 0.4
-	var trailer := YardWheels.make("trailer_crates")
-	trailer.position = Vector3(across, 0.0, -ahead)
-	_root.add_child(trailer)
+	var sled := YardWheels.make("sled_cases")
+	sled.position = Vector3(across, 0.0, -ahead)
+	_root.add_child(sled)
 	var olive := YardKit.skin("clydesdale_panel", Color(0.42, 0.46, 0.34), 1.6)
 	var band := YardKit.flat(Color("e8b820"))
 	for k in range(5):
@@ -369,14 +369,14 @@ func _ammunition(b: YardKit.Batch) -> void:
 	_porter = {"tech": loader, "from": at(across - _kit * 1.1, ahead), "to": at(_kit * (low + 0.7), ahead - 0.6), "wait": ground.rng.randf_range(0.0, 4.0), "out": true}
 
 
-## Fuelling: a bowser alongside, its valve to the Frame and its hose across the ground to it, its
+## Fuelling: a tanker alongside, its valve to the Frame and its hose across the ground to it, its
 ## driver at the valve and a mechanic at the Frame's end of the hose.
 func _fuel(b: YardKit.Batch) -> void:
-	var bowser := ground.motor("lorry_tank", _root)
+	var tanker := ground.motor("hauler_tank", _root)
 	var across := _kit * (_half.x + 3.6)
-	bowser.position = Vector3(across, 0.0, 0.8)
-	bowser.rotation.y = PI if _kit > 0.0 else 0.0   # its right flank, where its valve is, toward the Frame
-	var valve: Vector3 = bowser.transform * YardWheels.VALVE
+	tanker.position = Vector3(across, 0.0, 0.8)
+	tanker.rotation.y = PI if _kit > 0.0 else 0.0   # its right flank, where its valve is, toward the Frame
+	var valve: Vector3 = tanker.transform * YardWheels.VALVE
 	var ahead := -valve.z
 	var low := maxf(0.6, actor.reach(_kit, 0.2, 1.8, ahead, 1.4))
 	_line(b, [valve, Vector3(valve.x - _kit * 0.5, 0.06, valve.z), Vector3(_kit * (low + 0.5), 0.06, valve.z + 0.5), Vector3(_kit * low * 0.85, 1.1, valve.z + 0.5)], 0.11, Color("1c1e22"))

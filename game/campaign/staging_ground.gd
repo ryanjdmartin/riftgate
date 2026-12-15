@@ -8,8 +8,12 @@ extends SubViewport
 ## varying in setting, time of day, and general business", and of what goes on in one: "this is
 ## supposed to \"downtime\" between operations, not pre-battle checks and whatnot. So maintenance
 ## checks, repairs, adjustments, weapons checks, maybe some test flights"). A scene is four parts:
-## its setting (a StagingSet: the yard inside the capital's wall, the rail head, a range by a
-## front, an airfield behind one), its hour (dawn, day, dusk or night: the sky, the sun or the moon, what is lit), its
+## its setting (a StagingSet: the yard inside the capital's wall, the rail head, the range under
+## the wall, the air station: each a permanent installation inside its city, the city built up to
+## its edge and the wall in sight, and what stands and drives in it of the Frames' own future:
+## Ryan, 15 December, "These aren't forward deployment bases, these are permanent, built-up
+## military installations built for rapid defense to the wall and gate"),
+## its hour (dawn, day, dusk or night: the sky, the sun or the moon, what is lit), its
 ## bustle (busy or at a rush: how many of the crew are out on foot and what drives about) and its
 ## view (from a person's height among the Frames, from a mast, from a roof, or from the air).
 ##
@@ -40,6 +44,8 @@ const BUSTLES := ["busy", "rush"]
 const VIEWS := ["foot", "mast", "roof", "air"]
 
 const STRUCTURE_M := 0.28    # metres a unit of the gate's and the wall's models
+const WALL_STEP := 62.0 * STRUCTURE_M   # a length of the wall along its line,
+const WALL_TOP := 20.7       # and its top over the ground
 const LEAD := 9.0            # a route's corner is rounded within this of it
 const ROAD_CLEAR := 16.0     # metres what runs on a road keeps behind the tail of what went before it on its lane, its own length within it
 const MAX_FRAMES := 5        # the Frames a place shows at the most
@@ -83,21 +89,21 @@ const LENS := {
 ## An hour's light: the sky from its top to its horizon and the ground under it, the sun (or the
 ## moon: its pitch down and its turn, a turn of 0 shining north), the light in the shade, the
 ## haze, and how far what is lit is lit: the lamps, the share of a block's windows and their
-## light, a shed's or a tent's inside, the far rift, the stars; how much of its own colour paint
+## light, a shed's or a hall's inside, the sky's scars, the stars; how much of its own colour paint
 ## that no lamp is on still shows; and the colour of cloud along an open sky.
 const LIGHT := {
 	"dawn": {"top": "22345e", "horizon": "f4b690", "ground": "5c4e52", "sun": Vector2(-12.0, 40.0), "sun_colour": "ffc9a4", "sun_energy": 2.6,
 		"ambient": "8a96c6", "ambient_energy": 1.05, "haze": "caa9ae", "haze_density": 0.0017,
-		"lamps": 0.75, "windows": 0.16, "window_energy": 1.3, "indoors": 0.85, "rift": 1.0, "stars": 0.18, "paint": 0.8, "cloud": "f2b8a8"},
+		"lamps": 0.75, "windows": 0.16, "window_energy": 1.3, "indoors": 0.85, "scars": 0.8, "stars": 0.18, "paint": 0.8, "cloud": "f2b8a8"},
 	"day": {"top": "2a5ba6", "horizon": "c2d8ec", "ground": "6a6c70", "sun": Vector2(-58.0, -24.0), "sun_colour": "fff3de", "sun_energy": 3.3,
 		"ambient": "a6bade", "ambient_energy": 1.3, "haze": "c6d4e2", "haze_density": 0.0005,
-		"lamps": 0.0, "windows": 0.05, "window_energy": 0.5, "indoors": 0.4, "rift": 0.55, "stars": 0.0, "paint": 1.0, "cloud": "f4f6fa"},
+		"lamps": 0.0, "windows": 0.05, "window_energy": 0.5, "indoors": 0.4, "scars": 0.45, "stars": 0.0, "paint": 1.0, "cloud": "f4f6fa"},
 	"dusk": {"top": "14234a", "horizon": "f29a5c", "ground": "5a4a48", "sun": Vector2(-17.0, -38.0), "sun_colour": "ffc890", "sun_energy": 3.2,
 		"ambient": "7888c4", "ambient_energy": 1.15, "haze": "a8869c", "haze_density": 0.0008,
-		"lamps": 1.0, "windows": 0.3, "window_energy": 1.6, "indoors": 1.0, "rift": 1.0, "stars": 0.0, "paint": 1.0, "cloud": "e08260"},
+		"lamps": 1.0, "windows": 0.3, "window_energy": 1.6, "indoors": 1.0, "scars": 0.9, "stars": 0.0, "paint": 1.0, "cloud": "e08260"},
 	"night": {"top": "04060e", "horizon": "1a2540", "ground": "0a0c12", "sun": Vector2(-40.0, -150.0), "sun_colour": "8ea6e2", "sun_energy": 0.7,
 		"ambient": "3c4c80", "ambient_energy": 0.8, "haze": "0b1020", "haze_density": 0.001,
-		"lamps": 1.3, "windows": 0.46, "window_energy": 2.2, "indoors": 1.25, "rift": 1.5, "stars": 1.0, "paint": 0.3, "cloud": "18223a"},
+		"lamps": 1.3, "windows": 0.46, "window_energy": 2.2, "indoors": 1.25, "scars": 1.2, "stars": 1.0, "paint": 0.3, "cloud": "18223a"},
 }
 
 ## What a bustle changes: how much of the crew and how many wheels a setting puts out (2 or 3:
@@ -129,12 +135,13 @@ var _fixed := false          # the lens put where a caller asked (look): it keep
 var _look_room := 0.0        # metres the lens may carry its aim to either side with the first site's Frame still whole in the picture (StagingSet.look_room)
 var _clock := 0.0
 var _sites: Array = []       # each {"at", "yaw", "way": its way off the scene into the great bay, "kit": the flank its crew's kit stands on, "holder": its Frame's place in _frames or -1}
-var _pad: Dictionary = {}    # the flyer's: {"at", "yaw", "out": the bearing it flies off on, "kit", "holder"}; empty where the setting has none
+var _pad: Dictionary = {}    # the first pad: {"at", "yaw", "out": the bearing its flyer flies off on, "kit", "holder"}; empty where the setting has none
+var _pads: Array = []        # every pad, in the order the setting gave them; a flyer to each, one of them in the air at a time
 var _marshals: Array = []    # each {"tech", "home", "busy"}
 var _frames: Array = []      # each {"actor", "site", "shop", "job", "works", "trailer": a flyer's, "rest": its lowest point over the ground}
 var _techs: Array = []
 var _blinks: Array = []      # [a light's material, its period, its phase, its energy lit, its mesh]
-var _rift: Array = []        # the far rift's two lights, each its mesh
+var _scars: Array = []       # the sky's scars' lights, each its material (`_build_scars`)
 var _wheels: Array = []      # what drives about: each {"node", "route", "leg", "wait", "speed", "stops", "tows", "hitch", "trail", "heading": the way it last drove, "prints": its footprint and each tow's (`_footprint`)}
 var _traffic: Array = []     # what runs past the place out of everything's way (`traffic`): each {"nodes", "curve", "long", "speed", "gap", "behind": each node's metres behind the first, "both", "hides", "lane": the route's, for those that share it, "way", "run", "wait"}
 var _porters: Array = []     # who go out along a route and back by it: each {"tech", "route", "wait", "out", "carries": a case on the way out, "job" and "toward": what it does at the route's end and what it looks at there, "idle": what it does back at its start, "stays" and "rests": seconds at the end and at the start, least and most}
@@ -148,7 +155,7 @@ var _omnis := 0              # and the lights that throw none (`flood`)
 var _errand: Dictionary = {} # the Frame taxiing out or in now: {"frame", "phase", "t", "marshal", "spot", "away"}
 var _errand_wait := 0.0      # seconds until the next is called
 var _called := -1            # the Frame last called away: the next is another, where another may go
-var _flight: Dictionary = {} # the pad's flyer: {"frame", "phase", "t", "wait", "passes", "marshal", "spot"}
+var _flight: Dictionary = {} # the pads' flyer whose turn it is: {"frame", "phase", "t", "wait", "passes", "marshal", "spot"}
 var _corridor := PackedVector2Array()   # the way the Frame called now has still to go, closed (`_tick_corridor`),
 var _corridor_r := 0.0                  # and how far off it everything keeps,
 var _corridor_near := 0                 # and how many of its points lie where whatever crosses it waits (`_tick_corridor`)
@@ -256,28 +263,88 @@ func _build_air() -> void:
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	YardKit.air(self, Color(str(l["ambient"])), float(l["ambient_energy"]), sky, Color(str(l["haze"])), float(l["haze_density"]))
 	YardKit.sun(self, l["sun"], Color(str(l["sun_colour"])), float(l["sun_energy"]), float(LENS[view]["shadows"]))
-	_build_rift_light()
+	_build_scars()
 	if float(l["stars"]) > 0.0:
 		_build_stars(float(l["stars"]))
 
 
-## A rift's light low on the far sky: what the place is kept against. A tall thin glow and a
-## wider one about it, added over the sky, that waver (tick) and stand square to the lens
-## wherever it looks from; where it stands and how large are the setting's.
-func _build_rift_light() -> void:
-	var where: Array = place.rift()
-	var at: Vector3 = where[0]
-	var size := float(where[1])
-	for k in range(2):
-		var quad := QuadMesh.new()
-		quad.size = (Vector2(26.0, 150.0) if k == 0 else Vector2(120.0, 110.0)) * size
-		var mat := YardKit.own(YardKit.glow(Color(0.72, 0.3, 1.0, (0.5 if k == 0 else 0.16) * minf(1.0, light("rift"))), 1.6, true))
-		mat.albedo_texture = YardKit.falloff()
-		mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-		mat.disable_fog = true
-		var mi := YardKit.part(self, quad, mat, at - Vector3(0.0, 8.0 * size * float(k), 0.0), false)
-		mi.sorting_offset = -100.0
-		_rift.append(mi)
+## What the sky carries of the world's harm (Ryan, 15 December: "Some artifacts in the sky to
+## play up the \"world is not ok\" vibe couldn't hurt"; and no rift, since "if it was there then a
+## battle would be underway"): scars high on the far sky, each a crack of pale light that
+## branches, a faint glow behind it and dark shards hanging by it that nothing holds up. Where
+## each stands and how large are the setting's (StagingSet.scars); their light wavers (tick).
+func _build_scars() -> void:
+	var reach := place.far() / FAR_M   # out where the setting's lens draws to
+	var marks := RandomNumberGenerator.new()
+	var strength := light("scars")
+	for scar in place.scars():
+		var turn_a := float(scar[0])
+		var lift := float(scar[1])
+		var big := float(scar[2]) * reach
+		marks.seed = hash("scar|%.3f|%.3f" % [turn_a, lift])
+		var d := Vector3(sin(turn_a) * cos(lift), sin(lift), -cos(turn_a) * cos(lift))
+		var across := d.cross(Vector3.UP).normalized()
+		var up := across.cross(d).normalized()
+		var middle := d * 520.0 * reach
+		var lines: Array = []   # each a run of points on the sky's own plane there: across it and up it, in metres
+		var main: Array = []
+		for k in range(12):
+			main.append(Vector2(marks.randf_range(-9.0, 9.0) + (k - 5.5) * marks.randf_range(-1.5, 1.5), 62.0 - k * 11.3))
+		lines.append(main)
+		for branch in range(3):
+			var from: Vector2 = main[marks.randi_range(2, 9)]
+			var way := Vector2((-1.0 if marks.randf() < 0.5 else 1.0) * marks.randf_range(5.0, 9.0), marks.randf_range(-7.0, -2.0))
+			var run: Array = [from]
+			for k in range(marks.randi_range(3, 5)):
+				run.append((run[-1] as Vector2) + way + Vector2(marks.randf_range(-3.0, 3.0), marks.randf_range(-3.0, 3.0)))
+			lines.append(run)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for n in range(lines.size()):
+			var run: Array = lines[n]
+			for k in range(run.size() - 1):
+				var a: Vector2 = run[k]
+				var b: Vector2 = run[k + 1]
+				var side := Vector2(-(b - a).y, (b - a).x).normalized()
+				var wide_a := (2.6 if n == 0 else 1.3) * sin(PI * (k + 0.15) / float(run.size())) + 0.25
+				var wide_b := (2.6 if n == 0 else 1.3) * sin(PI * (k + 1.15) / float(run.size())) + 0.25
+				var quad := [a - side * wide_a, a + side * wide_a, b + side * wide_b, b - side * wide_b]
+				for q in [0, 1, 2, 0, 2, 3]:
+					var on: Vector2 = quad[q]
+					st.set_color(Color(0.93, 0.86, 1.0))
+					st.add_vertex(middle + (across * on.x + up * on.y) * big)
+		var crack := StandardMaterial3D.new()
+		crack.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		crack.vertex_color_use_as_albedo = true
+		crack.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		crack.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		crack.cull_mode = BaseMaterial3D.CULL_DISABLED
+		crack.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		crack.disable_fog = true
+		YardKit.part(self, st.commit(), crack, Vector3.ZERO, false).sorting_offset = -120.0
+		var halo := QuadMesh.new()
+		halo.size = Vector2(110.0, 190.0) * big
+		var soft := YardKit.own(YardKit.glow(Color(0.62, 0.44, 1.0, 0.14), 1.0, true))
+		soft.albedo_texture = YardKit.falloff()
+		soft.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		soft.disable_fog = true
+		var mi := YardKit.part(self, halo, soft, middle * 1.01, false)
+		mi.basis = Basis(across, up, -d)
+		mi.sorting_offset = -130.0
+		_scars.append([crack, soft, marks.randf_range(0.0, TAU), strength])
+		var sh := SurfaceTool.new()   # the shards: flakes of something dark, still in the air about the crack
+		sh.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for k in range(9):
+			var at := Vector2(marks.randf_range(-34.0, 34.0), marks.randf_range(-58.0, 50.0))
+			var size := marks.randf_range(1.6, 5.0)
+			var spin := marks.randf_range(0.0, TAU)
+			for q in range(3):
+				var on := at + Vector2(cos(spin + q * 2.3), sin(spin + q * 2.3)) * size * (1.0 if q < 2 else 1.7)
+				sh.add_vertex(middle * 0.99 + (across * on.x + up * on.y) * big)
+		var dark := YardKit.own(YardKit.glow(Color(str(LIGHT[hour]["top"])).darkened(0.55), 0.0))
+		dark.cull_mode = BaseMaterial3D.CULL_DISABLED
+		dark.disable_fog = true
+		YardKit.part(self, sh.commit(), dark, Vector3.ZERO, false).sorting_offset = -110.0
 
 
 ## The stars: points of light all round the sky's far side, as bright as the hour has them.
@@ -357,10 +424,12 @@ func site(at: Vector3, yaw: float, way: Array, kit: float = 1.0, spot: Variant =
 	_sites.append(s)
 
 
-## The pad: where a flyer lifts off and comes down, its trailer standing on it between. `out` is
-## the bearing it flies off on (radians, 0 north).
+## A pad: where a flyer lifts off and comes down, its trailer standing on it between. `out` is
+## the bearing it flies off on (radians, 0 north). A setting may give several: the roster's
+## flyers take them in their order, and fly from them in turn.
 func pad(at: Vector3, yaw: float, out: float, kit: float = 1.0) -> void:
-	_pad = {"at": at, "yaw": yaw, "out": out, "kit": kit, "holder": -1}
+	_pads.append({"at": at, "yaw": yaw, "out": out, "kit": kit, "holder": -1})
+	_pad = _pads[0]
 
 
 ## A marshal's post: where one stands until a Frame is to move.
@@ -491,45 +560,122 @@ func lamp(b: YardKit.Batch, at: Vector3, toward: Variant, tall: float = 17.0, th
 	flood(head, Vector3(head.x, 0.0, head.z) + way * throw, 6.0 * tall / 17.0, 16.0, 40.0 * maxf(1.0, tall / 17.0), 34.0, 0.02)
 
 
-## A floodlight tower at `at`: a tapered mast with a rack of lamps at its head, turned `toward`
-## (as a lamp's) and lighting a wide pool `throw` that way. One of a setting's eight lamps (`flood`).
+## A light tower at `at`: a tapered pylon with a collar and one tall bar of light in its head,
+## turned `toward` (as a lamp's) and lighting a wide pool `throw` that way. One of a setting's
+## eight lamps (`flood`).
 func tower(b: YardKit.Batch, at: Vector3, toward: Variant, tall: float = 26.0, throw: float = 12.0) -> void:
 	var way: Vector3 = (toward as Vector3).normalized() if toward is Vector3 else Vector3(float(toward), 0.0, 0.0)
 	var turn := atan2(-way.z, way.x)
 	var dark := YardKit.skin("gate_dark")
-	var lean := Basis.from_euler(Vector3(0.0, turn, 0.0)) * Basis.from_euler(Vector3(0.0, 0.0, -0.35))
-	var head := Vector3(at.x, tall - 0.6, at.z) + way * 0.5
+	var lean := Basis.from_euler(Vector3(0.0, turn, 0.0)) * Basis.from_euler(Vector3(0.0, 0.0, -0.3))
+	var head := Vector3(at.x, tall - 1.0, at.z) + way * 0.5
 	b.cyl(0.3, 0.85, tall, 4, Vector3(at.x, tall * 0.5, at.z), dark, Vector3(0.0, PI * 0.25, 0.0))
-	b.box(Vector3(2.4, 0.14, 2.4), Vector3(at.x, tall - 2.4, at.z), dark)
-	var rack := BoxMesh.new()
-	rack.size = Vector3(0.5, 2.0, 4.6)
-	b.add(rack, Transform3D(lean, head), dark)
-	var glass := BoxMesh.new()
-	glass.size = Vector3(0.12, 0.7, 0.9)
-	for row in [-0.45, 0.45]:
-		for col in range(4):
-			b.add(glass, Transform3D(lean, head + lean * Vector3(0.27, row, -1.65 + col * 1.1)), lit(Color("fff1d0"), 3.4))
+	b.cyl(0.75, 0.75, 0.5, 4, Vector3(at.x, tall * 0.42, at.z), YardKit.skin("gate_plate"), Vector3(0.0, PI * 0.25, 0.0))
+	var hood := BoxMesh.new()
+	hood.size = Vector3(0.7, 3.4, 2.0)
+	b.add(hood, Transform3D(lean, head), dark)
+	var bar := BoxMesh.new()
+	bar.size = Vector3(0.14, 2.9, 1.4)
+	b.add(bar, Transform3D(lean, head + lean * Vector3(0.36, 0.0, 0.0)), lit(Color("eaf4ff"), 3.6))
 	var from := head + way * 0.4
 	flood(from, Vector3(from.x, 0.0, from.z) + way * throw, 10.0, 26.0, tall * 2.6, 36.0, 0.016)
 
 
-## Hills along the far sky all round, between `near` and `far` from the ground's middle: ridges
-## one behind another, each a plain shape in a tone between the hour's ground and its horizon,
-## paler the further off as haze has it: a skyline, never a thing to look at.
-func hills(b: YardKit.Batch, near: float, far: float) -> void:
+## The city along the far sky all round, between `near` and `far` from `middle`: its towers one
+## row behind another, stepped and spired, and here and there a block as wide as a hill, each a
+## plain shape in a tone between the hour's ground and its horizon, paler the further off as haze
+## has it: a skyline, never a thing to look at. A city has grown to its borders, so no setting's
+## sky ends in open country.
+func skyline(b: YardKit.Batch, near: float, far: float, middle: Vector3 = Vector3.ZERO) -> void:
 	var l: Dictionary = LIGHT[hour]
 	for row in range(3):
-		var tone := Color(str(l["ground"])).darkened(0.3).lerp(Color(str(l["horizon"])), 0.12 + 0.13 * row)
+		var tone := Color(str(l["ground"])).darkened(0.3).lerp(Color(str(l["horizon"])), 0.14 + 0.14 * row)
 		var mat := YardKit.own(YardKit.glow(tone, 0.0))
 		mat.disable_fog = true
 		var out := lerpf(near, far, row / 2.0)
 		var a := -PI
 		while a < PI:
-			var wide := rng.randf_range(70.0, 170.0)
-			var tall := rng.randf_range(11.0, 27.0) * (1.0 + 0.5 * row)
-			var r := out + rng.randf_range(-10.0, 10.0)
-			b.prism(Vector3(wide, tall, 50.0), Vector3(sin(a) * r, tall * 0.5, -cos(a) * r), mat, Vector3(0.0, -a, 0.0), rng.randf_range(-0.6, 0.6))
-			a += wide * rng.randf_range(0.4, 0.75) / out
+			var great := rng.randf() < 0.07
+			var wide := rng.randf_range(150.0, 260.0) if great else rng.randf_range(22.0, 64.0)
+			var tall := (rng.randf_range(60.0, 110.0) if great else rng.randf_range(50.0, 150.0) * (1.7 if rng.randf() < 0.14 else 1.0)) * (1.0 + 0.35 * row) * out / 440.0
+			var r := out + rng.randf_range(-14.0, 14.0)
+			var at := middle + Vector3(sin(a) * r, 0.0, -cos(a) * r)
+			var turn := Vector3(0.0, -a, 0.0)
+			if great:   # a block as wide as a hill, its flanks sloped
+				b.prism(Vector3(wide, tall, 60.0), at + Vector3(0.0, tall * 0.5, 0.0), mat, turn, rng.randf_range(-0.25, 0.25))
+				b.box(Vector3(wide * 0.5, tall * 0.5, 60.0), at + Vector3(0.0, tall * 0.25, 0.0), mat, turn)
+			else:
+				b.box(Vector3(wide, tall, 40.0), at + Vector3(0.0, tall * 0.5, 0.0), mat, turn)
+				if rng.randf() < 0.6:   # stepped in toward its top
+					var step := tall * rng.randf_range(0.12, 0.3)
+					b.box(Vector3(wide * 0.6, step, 40.0), at + Vector3(0.0, tall + step * 0.5, 0.0), mat, turn)
+					if rng.randf() < 0.4:
+						b.box(Vector3(wide * 0.08, step * 1.4, 4.0), at + Vector3(0.0, tall + step * 1.7, 0.0), mat, turn)
+			a += wide * rng.randf_range(1.05, 1.5) / out
+
+
+## The city's blocks over `regions` (each a Rect2 of the ground, x and z), rising the further
+## they stand from `middle`: towers stepped in toward their tops, as many of their windows lit as
+## the hour has, a plant room or a mast on a roof and a beacon on the tallest: what a setting is
+## inside of, built to its edge. `low` and `high` are a block's height at the middle.
+func city(b: YardKit.Batch, regions: Array, middle: Vector3 = Vector3.ZERO, low: float = 26.0, high: float = 64.0) -> void:
+	var walls := [Color("3a3f4c"), Color("4a4650"), Color("343c48"), Color("50484a"), Color("2e3640")]
+	var roof := YardKit.flat(Color("23262c"))
+	var lit_share := light("windows")
+	var energy := light("window_energy")
+	for region in regions:
+		var r: Rect2 = region
+		var z := r.position.y
+		while z < r.end.y - 8.0:
+			var deep := minf(rng.randf_range(18.0, 30.0), r.end.y - z)
+			var x := r.position.x + rng.randf_range(0.0, 5.0)
+			while x < r.end.x - 10.0:
+				var wide := minf(rng.randf_range(16.0, 32.0), r.end.x - x)
+				var at := Vector3(x + wide * 0.5, 0.0, z + deep * 0.5)
+				var off := Vector2(at.x - middle.x, at.z - middle.z).length()
+				var tall := rng.randf_range(low, high) * (1.5 if rng.randf() < 0.18 else 1.0) * (1.0 + maxf(0.0, off - 80.0) / 150.0)
+				var skin := YardKit.facade(rng.randi_range(1, 6), walls[rng.randi_range(0, walls.size() - 1)], lit_share * [0.7, 1.0, 1.4][rng.randi_range(0, 2)], Color(1.0, 0.82, 0.5), 24.0, energy)
+				var top := tall
+				b.box(Vector3(wide, tall, deep), at + Vector3(0.0, tall * 0.5, 0.0), skin)
+				if rng.randf() < 0.45 and wide > 20.0:   # stepped in: a narrower stage on the first
+					var more := tall * rng.randf_range(0.25, 0.5)
+					b.box(Vector3(wide * 0.62, more, deep * 0.7), at + Vector3(0.0, tall + more * 0.5, 0.0), skin)
+					b.box(Vector3(wide + 0.6, 0.6, deep + 0.6), at + Vector3(0.0, tall + 0.3, 0.0), roof)
+					top = tall + more
+					wide *= 0.62
+					deep *= 0.7
+				b.box(Vector3(wide + 0.6, 0.6, deep + 0.6), at + Vector3(0.0, top + 0.3, 0.0), roof)
+				var on_roof := rng.randf()
+				if on_roof < 0.4:
+					b.box(Vector3(wide * 0.3, 3.0, deep * 0.3), at + Vector3(wide * rng.randf_range(-0.2, 0.2), top + 2.1, deep * rng.randf_range(-0.2, 0.2)), roof)
+				elif on_roof < 0.6:
+					b.box(Vector3(0.5, top * 0.22, 0.5), at + Vector3(0.0, top * 1.11, 0.0), roof)
+				if top > 100.0:
+					blink(at + Vector3(0.0, top * (1.22 if on_roof >= 0.4 and on_roof < 0.6 else 1.0) + 1.2, 0.0), Color("ff2a1a"), rng.randf_range(1.8, 3.0), null, 0.6)
+				x += wide / (0.62 if top > tall else 1.0) + rng.randf_range(4.0, 9.0)
+			z += deep + rng.randf_range(8.0, 14.0)
+
+
+## The city's wall along a line through `at`, its inner face turned `yaw` (0 faces north): the
+## Arsenal's own lengths of it at a building's size, `each_side` of them either way, about the
+## gate where `gate` has one there. A length is WALL_STEP long and WALL_TOP high.
+func rampart(at: Vector3, yaw: float, each_side: int, gate: bool = false) -> void:
+	var along := Basis(Vector3.UP, yaw) * Vector3.RIGHT
+	var first := WALL_STEP * 0.5
+	if gate and MechView3D.has_model("gate"):
+		var g := structure("gate")
+		g.position = at
+		g.rotation.y = yaw
+		add_child(g)
+		first += 104.0 * STRUCTURE_M
+	if not MechView3D.has_model("wall"):
+		return
+	for k in range(each_side):
+		for side in [-1.0, 1.0]:
+			var w := structure("wall")
+			w.position = at + along * side * (first + k * WALL_STEP)
+			w.rotation.y = yaw
+			add_child(w)
 
 
 ## Cloud along the far sky all round: long soft bars low over the horizon, in the hour's colour,
@@ -1094,8 +1240,8 @@ func show_frames(frames: Array) -> void:
 	_frames = []
 	for s in _sites:
 		s["holder"] = -1
-	if not _pad.is_empty():
-		_pad["holder"] = -1
+	for p in _pads:
+		p["holder"] = -1
 	for m in [_errand.get("marshal", {}), _flight.get("marshal", {})]:
 		_release(m)
 	_errand = {}
@@ -1117,14 +1263,16 @@ func _build_frames(frames: Array) -> void:
 		actor.rig.idles = false
 		add_child(actor)
 		_frames.append({"actor": actor, "site": {}, "shop": bool(f.get("shop", false)), "job": "rest", "works": null, "trailer": null, "rest": 0.0})
-	# The pad is the first flyer's that is out of the shop, where another Frame is left to stand on
-	# the first site, which every view is taken of; the rest take the sites in their order, the
-	# largest first.
+	# The pads are the flyers' that are out of the shop, in their order, while another Frame is
+	# left to stand on the first site, which every view is taken of; the rest take the sites in
+	# their order, the largest first.
 	var order: Array = range(_frames.size())
-	if not _pad.is_empty() and _frames.size() > 1:
+	for p in _pads:
+		if order.size() < 2:
+			break
 		for i in order:
 			if (_frames[i]["actor"] as FrameActor).flyer and not bool(_frames[i]["shop"]):
-				_stand(i, _pad, "flight")
+				_stand(i, p, "flight")
 				order.erase(i)
 				break
 	order.sort_custom(func(a: int, b: int) -> bool: return _bulk(a) > _bulk(b) or (_bulk(a) == _bulk(b) and a < b))
@@ -1152,7 +1300,7 @@ func _build_frames(frames: Array) -> void:
 		if (_frames[i]["site"] as Dictionary).is_empty():
 			(_frames[i]["actor"] as Node).queue_free()
 			_frames.remove_at(i)
-			for s in _sites + ([_pad] if not _pad.is_empty() else []):
+			for s in _sites + _pads:
 				if int(s["holder"]) > i:
 					s["holder"] = int(s["holder"]) - 1
 	_stand_work_light()
@@ -1281,7 +1429,7 @@ func _open_scene() -> void:
 		var up := debug or rng.randf() < 0.35
 		_flight = {"frame": int(_pad["holder"]), "phase": "gone" if up else "down", "t": 0.0, "passes": rng.randi_range(1, 2), "marshal": {},
 			"wait": (2.0 if debug else rng.randf_range(3.0, 12.0)) if up else (4.0 if debug else rng.randf_range(10.0, 40.0)),
-			"spot": (_pad["at"] as Vector3) + _ahead(float(_pad["yaw"])) * (SITE.y * 0.5 + 6.0)}
+			"spot": _pad_spot(_pad)}
 		if up:
 			(_frames[int(_pad["holder"])]["actor"] as FrameActor).visible = false
 			(_frames[int(_pad["holder"])]["actor"] as FrameActor).stand_up()
@@ -1403,8 +1551,24 @@ func _tick_errand(delta: float) -> void:
 				_errand_wait = 2.0 if debug else rng.randf_range(BETWEEN.x, BETWEEN.y)
 
 
-## The pad's flyer: on its trailer between flights; then up, off along the pad's bearing and out
-## of sight, back over the place in a pass or two, and in from astern to come down on its trailer.
+## Where a pad's marshal stands to wave its flyer up and down: off its nose.
+func _pad_spot(p: Dictionary) -> Vector3:
+	return (p["at"] as Vector3) + _ahead(float(p["yaw"])) * (SITE.y * 0.5 + 6.0)
+
+
+## The pad the next flight is from: the next one after `p` that holds a flyer, round again to `p`.
+func _next_pad(p: Dictionary) -> Dictionary:
+	var at := _pads.find(p)
+	for k in range(1, _pads.size() + 1):
+		var q: Dictionary = _pads[(at + k) % _pads.size()]
+		if int(q["holder"]) >= 0:
+			return q
+	return p
+
+
+## The flyer whose turn it is: on its trailer between flights; then up, off along its pad's
+## bearing and out of sight, back over the place in a pass or two, and in from astern to come down
+## on its trailer. The next flight is the next pad's flyer's.
 func _tick_flight(delta: float) -> void:
 	if _flight.is_empty():
 		return
@@ -1414,8 +1578,9 @@ func _tick_flight(delta: float) -> void:
 	var works: StagingWorks = f["works"]
 	var marshal: Dictionary = e["marshal"]
 	var spot: Vector3 = e["spot"]
-	var rest: Vector3 = (_pad["at"] as Vector3) + Vector3(0.0, float(f["rest"]), 0.0)
-	var yaw := float(_pad["yaw"])
+	var pad_of: Dictionary = f["site"]
+	var rest: Vector3 = (pad_of["at"] as Vector3) + Vector3(0.0, float(f["rest"]), 0.0)
+	var yaw := float(pad_of["yaw"])
 	e["t"] = float(e["t"]) + delta
 	var t := float(e["t"])
 	match str(e["phase"]):
@@ -1431,7 +1596,7 @@ func _tick_flight(delta: float) -> void:
 		"up":
 			_signal(marshal, "wave", actor.position)
 			if actor.settled() and t > FrameActor.POWER_S + 2.0:
-				var out := _ahead(float(_pad["out"]))
+				var out := _ahead(float(pad_of["out"]))
 				var side := out.cross(Vector3.UP)
 				actor.fly([rest + Vector3(0.0, 15.0, 0.0), rest + Vector3(0.0, 24.0, 0.0) + out * 50.0, rest + Vector3(0.0, 55.0, 0.0) + out * 200.0 + side * 30.0,
 					rest + Vector3(0.0, 100.0, 0.0) + out * FLY_OUT], FLY_SPEED)
@@ -1475,6 +1640,9 @@ func _tick_flight(delta: float) -> void:
 				works.resume()
 				e["wait"] = 4.0 if debug else rng.randf_range(GROUNDED.x, GROUNDED.y)
 				e["passes"] = rng.randi_range(1, 2)
+				var turn := _next_pad(pad_of)
+				e["frame"] = int(turn["holder"])
+				e["spot"] = _pad_spot(turn)
 				_next(e, "down")
 
 
@@ -1727,7 +1895,7 @@ func look(eye: Vector3, target: Vector3, fov: float) -> void:
 ## The lens as it is this moment: each view keeps a little life of its own, a person's breathing
 ## and slow look along, a mast's sway, a roof's slow look across, and from the air a slow turn
 ## about what it looks at; a look to the side goes no further than leaves the first site's Frame
-## whole in the picture (`_look_room`). The far rift's light stands square to it.
+## whole in the picture (`_look_room`).
 func _place_lens() -> void:
 	var eye := _eye
 	var aim := _aim
@@ -1745,9 +1913,6 @@ func _place_lens() -> void:
 				eye += Vector3(sin(_clock * 0.5) * 0.04, sin(_clock * 0.83) * 0.025, 0.0)
 				aim += across * sin(_clock * 0.09) * minf(1.2, _look_room) + Vector3(0.0, sin(_clock * 0.13) * 0.3, 0.0)
 	_camera.transform = Transform3D(Basis.looking_at(aim - eye, Vector3.UP), eye)
-	for mi in _rift:
-		var at: Vector3 = (mi as Node3D).position
-		(mi as Node3D).rotation.y = atan2(eye.x - at.x, eye.z - at.z)
 
 
 ## A frame of the place.
@@ -1775,8 +1940,9 @@ func tick(delta: float) -> void:
 	for bl in _blinks:
 		var on := fmod(_clock + float(bl[2]), float(bl[1])) < float(bl[1]) * 0.35
 		(bl[0] as StandardMaterial3D).emission_energy_multiplier = float(bl[3]) if on else 0.15
-	var rift := light("rift")
-	for k in range(_rift.size()):
-		((_rift[k] as MeshInstance3D).material_override as StandardMaterial3D).emission_energy_multiplier = rift * (1.5 + 0.5 * sin(_clock * (1.3 + k * 0.9)) + 0.25 * sin(_clock * 7.1 + k))
+	for scar in _scars:
+		var beat := 0.72 + 0.2 * sin(_clock * 0.9 + float(scar[2])) + 0.08 * sin(_clock * 6.3 + float(scar[2]) * 2.0)
+		(scar[0] as StandardMaterial3D).albedo_color = Color(1.0, 1.0, 1.0, minf(1.0, beat * float(scar[3])))
+		(scar[1] as StandardMaterial3D).emission_energy_multiplier = beat * float(scar[3])
 	if _camera != null:
 		_place_lens()
