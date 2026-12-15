@@ -97,7 +97,7 @@ func eye(view: String) -> Array:
 		"roof":   # from the control spire's deck, north-east over the first Frame and the line to the pads, the runway and the squadron's hangar under the wall
 			return [SPIRE + Vector3(5.6, SPIRE_H + 3.4, -3.4), Vector3(-14.0, 0.0, -36.0), 46.0]
 		"air":    # from high over the station's south-west corner, north-east across the whole of it: the line, the pads and the runway, the wall across the top
-			return [Vector3(-236.0, 190.0, 74.0), Vector3(40.0, 0.0, -80.0), 50.0]
+			return [Vector3(-236.0, 170.0, 74.0), Vector3(30.0, 0.0, -70.0), 42.0]
 		_:        # from the lamp mast by the pads, back south-west over the first pad at the first Frame's nose: the line, the work stand and the spire behind it, the city's line and its towers past them
 			return [MAST + Vector3(-0.7, MAST_H - 3.0, 0.5), Vector3(-40.0, 0.0, -16.0), 46.0]
 
@@ -173,7 +173,10 @@ func _build_ground() -> void:
 	b.box(Vector3(10.0, 0.04, SERVICE_Z - 16.0), Vector3(STORE_AT.x - 10.0, 0.021, (SERVICE_Z + 16.0) * 0.5), tar)
 	for z in [SERVICE_Z - 5.0, SERVICE_Z + 5.0]:
 		b.box(Vector3(BOUNDS.size.x - 20.0, 0.02, 0.16), Vector3(BOUNDS.get_center().x, 0.045, z), white)
-	# The lane the Frames taxi on, its middle marked to the great hall's door.
+	# The lane the Frames taxi on, laid dark across the plates, its middle marked to the great
+	# hall's door; and the pads' own ground, darker than the apron's.
+	b.box(Vector3(HALL_AT.x + 2.0 * PITCH + 26.0, 0.03, 26.0), Vector3((HALL_AT.x - 2.0 * PITCH - 26.0) * 0.5, 0.03, LANE_Z), tar)
+	b.box(Vector3(float(PADS[1]) - float(PADS[2]) + 44.0, 0.03, 34.0), Vector3((float(PADS[1]) + float(PADS[2])) * 0.5, 0.03, PAD_Z), YardKit.skin("concrete", Color(0.46, 0.47, 0.52), 6.0))
 	b.box(Vector3(HALL_AT.x + 2.0 * PITCH + 12.0, 0.02, 0.35), Vector3((HALL_AT.x - 2.0 * PITCH - 12.0) * 0.5, 0.05, LANE_Z), line)
 	b.build(ground, false)
 
@@ -195,11 +198,11 @@ func _build_runway() -> void:
 	b.box(Vector3(long + 10.0, 0.05, RWY_W), Vector3(mid + 5.0, 0.025, RWY_Z), tar)
 	for side in [-1.0, 1.0]:   # a band of plate down each edge, a strip of light set in it
 		b.box(Vector3(long + 10.0, 0.05, 3.0), Vector3(mid + 5.0, 0.03, RWY_Z + side * (RWY_W * 0.5 + 1.5)), plate)
-		b.box(Vector3(long, 0.05, 0.5), Vector3(mid, 0.05, RWY_Z + side * (RWY_W * 0.5 + 1.2)), edge)
+		b.box(Vector3(long, 0.05, 1.2), Vector3(mid, 0.05, RWY_Z + side * (RWY_W * 0.5 + 1.4)), edge)
 		b.box(Vector3(long, 0.02, 0.6), Vector3(mid, 0.06, RWY_Z + side * (RWY_W * 0.5 - 2.0)), white)
 	var x := RWY_X.x + 10.0
 	while x < RWY_X.y - 30.0:   # the middle's strip, in lengths
-		b.box(Vector3(14.0, 0.05, 0.5), Vector3(x + 7.0, 0.05, RWY_Z), amber)
+		b.box(Vector3(14.0, 0.05, 1.0), Vector3(x + 7.0, 0.05, RWY_Z), amber)
 		x += 24.0
 	for k in range(6):   # the chevrons before the hangar's door, pointing west down the runway,
 		for side in [-1.0, 1.0]:
