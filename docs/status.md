@@ -387,10 +387,18 @@ it, and every file the publish replaces, again); an agent can read and publish i
 - The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
   November), built by `tools/pages/tide_bench_marks_page.py` (`db` and `user`) from the foes'
   brief's sections 2, 3, 6 and 8 and content: the Meadow's packs, its earlier formations and
-  patrols no battle deals, the tide's ten numbers and the bench's fourteen finds. His marks are its
+  patrols no battle deals, the tide's ten numbers and the bench's fourteen finds (that bench
+  superseded by the tier-one bench's page, next). His marks are its
   `marks` collection, a document an item keyed by its id (the script's docstring gives the fields):
   read them before the fold; republish from the script when the brief moves, never while he is on
   the page.
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 2, 14 December),
+  built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
+  `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
+  the five from tier two, the finds leaving the tier, the modules, the frame's leans and holes, and
+  a tally by maker. His marks are its `marks` collection, a document an item keyed by its id (the
+  script's docstring gives the fields): read them before the fold; republish from the script when
+  the proposal moves, never while he is on the page.
 - The rules sweep: https://claude.ai/artifact/LUUwdjFtsqGsVv3NYWzxpN (Version 2, 20 November),
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
