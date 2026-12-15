@@ -272,7 +272,7 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 			chip.append(_rule_mark(f, "gates"))
 		var line: Dictionary
 		if Face.KEYWORD_STATUS.has(k):
-			var numbered := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS, Face.Keyword.INVERT, Face.Keyword.AFTERSHOCK].has(k) and n > 0
+			var numbered := [Face.Keyword.ABLATE, Face.Keyword.CRYO, Face.Keyword.BRITTLE, Face.Keyword.SAP, Face.Keyword.VOLATILE_GAS, Face.Keyword.AFTERSHOCK].has(k) and n > 0
 			var count: Dictionary = num(str(n), n, own) if numbered else {}
 			# The line is its chip on the die (Ryan's mark of 28 November, the text standard's rule 19:
 			# "Apply Ablate 2 on hit" became "Ablate 2"); a gate, the line's own condition, says where it lands.

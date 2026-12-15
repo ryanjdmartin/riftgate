@@ -1,7 +1,9 @@
 extends TestCase
 
 ## The Echidna's engines (Ryan's kit of 20 November), on a synthetic passive and pieces: a needle
-## on every foe a strike of its weapons or equipment reaches, a stack a strike, and on every foe
+## on every foe a strike of its weapons or equipment reaches, a stack a strike, or one a use on
+## each foe where the passive asks for once a spend (the Echidna's own since 12 December: "just
+## resolve apply 1 to targets hit, not 1 per hit"), and on every foe
 ## whose blow lands on it, a stack a blow whatever the blow dealt ("Striking a foe, or getting
 ## struck by one, grants that foe a stack"); a needled foe conducting Chain as a Shocked one does;
 ## the stack that brings a foe to the rule's count firing the bolt, the Chain's number on every
@@ -82,6 +84,40 @@ func test_a_strike_lays_a_needle_on_every_foe_it_reaches_a_stack_a_strike() -> v
 	ms.face_index = 2
 	assert_true(sk.assign(0, c), "equipment at the last")
 	assert_eq(Effects.stacks_of(c, NEEDLE), 2, "equipment's strike lays one too")
+
+
+## Once a spend (Ryan, 12 December, of the Echidna: "just resolve apply 1 to targets hit, not 1 per
+## hit"): a use of three strikes lays one needle in its target, and a spread one in each foe it
+## reaches. The passive is the test's.
+func test_a_needle_asked_once_a_spend_lays_one_a_use_on_each_foe_it_reaches() -> void:
+	var triple := Face.attack(1, L)
+	triple.strikes = 3
+	var spread := Face.attack(1, L, [K.CLEAVE])
+	spread.cleave = 1
+	var u := Unit.mech(0, "Echidna", Vector2i.ZERO)
+	u.shield = 10
+	u.shield_max = 10
+	u.hull = 100
+	u.hull_max = 100
+	u.die = Die.of([triple, spread])
+	u.grant_passive({"id": "test_needles_once", "name": "Test Needles", "description": "", "effects": [
+		{"trigger": "on_attack", "effect": "lay_status", "value": NEEDLE, "stacks": 1, "once": "spend"},
+		{"trigger": "on_struck", "effect": "lay_status", "value": NEEDLE, "stacks": 1},
+		{"trigger": "static", "effect": "needles", "status": NEEDLE, "at": 3, "chain": 2}]})
+	var a := _foe()
+	var b := _foe()
+	var c := _foe()
+	var sk := _fight([u], [a, b, c])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.face_index = 0
+	assert_true(sk.assign(0, a), "three strikes at the first foe")
+	assert_eq(Effects.stacks_of(a, NEEDLE), 1, "one needle a use, however many its strikes")
+	assert_eq(a.hp, 27, "and no bolt: the three strikes landed and nothing more")
+	ms.assigned = false
+	ms.face_index = 1
+	assert_true(sk.assign(0, b), "a spread at the middle foe")
+	assert_eq([Effects.stacks_of(a, NEEDLE), Effects.stacks_of(b, NEEDLE), Effects.stacks_of(c, NEEDLE)], [2, 1, 1], "one in each foe the use reaches")
+	assert_eq(Effects.laid_statuses(u, triple, a)[0][4], true, "the lay says it is once a spend, as the bot reads it")
 
 
 func test_a_blow_on_it_lays_a_needle_on_its_striker_whatever_it_dealt() -> void:

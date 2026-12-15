@@ -9,14 +9,14 @@ the reboot at the baseline, his word of 19 November done (every domain's kit and
 second battle, four machines; the first battle built); its numbers are not settled. This brief
 holds the direction in his words, which of the built numbers are placeholders, the Meadow's
 packs, the leaders and the bosses as fixed entries, tier one as sized and what a point is worth,
-the tier-one bench, what is his to settle, what the reads say, what was set aside and the order
-of work. Whichever session carries this line owns the sizing numbers (the status's Start here;
+where the tier-one bench went, what is his to settle, what the reads say, what was set aside and
+the order of work. Whichever session carries this line owns the sizing numbers (the status's Start here;
 Ryan, 17 November: "When it comes to the sizing numbers, you have authority"), and a session on
 another line moves none. How it runs is `docs/rules.md` (The battlefield: Setup, Pushers, The
 tide; Foes); why is the bible's graded tide row (section 4), its scale row (section 11), its
 levers row (section 9) and its vanilla and Barrier rows (section 5); every read is
-`docs/measurements.md`. His marks on the packs, the tide's numbers and the bench are the tide
-and bench marks page's (the status's Pages), read back before any fold.
+`docs/measurements.md`. His marks on the packs and the tide's numbers are the tide marks page's
+(the status's Pages), read back before any fold.
 
 In git: the two briefs this one folded on 30 November as they stood, the graded tide's
 (`git show 0031c913:docs/briefs/graded_tide.md`) and the numbers pass's
@@ -292,105 +292,10 @@ quarters. A pair is a gentle lift for plate; three strikes and more are a wall's
 
 ## 6. The tier-one bench
 
-His proposal, agreed, and priced from the vanilla he settled on 23 November. The grid below
-is the session's lean for his marks: nothing of it is content, and each piece goes to the
-hangar's Components tab as a placeholder once he has marked it ("Placeholder pieces can go in
-the Hangar Bench for my review?"), then to content with working names for what survives.
-
-Five things keep it small:
-
-- One trade a piece: the vanilla with one thing traded, named. A point more for heat, a
-  point more split in two, a point less for a rider, the rider kept for a point of heat,
-  Indirect for a point of heat.
-- A kill signature: a gun's spends to kill five marks (a plain 4, a 3 behind a point of
-  plate, a thin 3, a thick 6, a 4 behind plate; `tools/basics_model.py`, section 8). Two guns
-  with the same row and heat are one gun.
-- Marks as well as guns: a placeholder formation is one standard foe eight times.
-- Par, then the unit: a piece is priced to read as the vanilla alone, then read on each
-  machine, since the reason to slot a find is what a unit does with it.
-- Read by the kind of formation, by the bot's pick share and by his play.
-
-**The ladder the basics set.** A whole shot: 3 for 4 heat (the vanilla), 4 for 5 (the Laser
-Carbine), and from there two points of heat a point, 5 for 7 and 6 for 9; Indirect a point of
-heat on top (the Ankle Mortar, 3 for 5). Each step ends one more mark in one shot and holds
-one shot fewer in a gauge of 12: three, two, one and a second past it, one. A split reads as
-its flat number less a little (2 twice as 3.8, 1 four times as 3.7) and far less into plate; a
-rider as its points (section 5).
-
-**Tier one's fourteen against it**, as built:
-
-| The gun | As built | Reads as | The ladder's heat for that | Under by |
-|---|---|---|---|---|
-| The Plasma Arquebus | Direct 4 for 5 | 4 | 5 | par: it is the Carbine |
-| The Transonic Rifle | Direct 5 for 7 | 5 | 7 | par |
-| The Thermal Ray | Direct 6 for 9 | 6 | 9 | par |
-| The Arc Fault Cannon | Direct 4 for 5, Chain 2 | 4 alone | 5 | par alone: the Carbine with a hook |
-| The Slugthrower | Direct 4 for 4 | 4 | 5 | 1 |
-| The Shotfire Rack | Indirect 4 for 5 | 4 | 6 | 1 |
-| The Flechette Pod | Direct 1 four times for 4 | 3.7, and 2 to 2.6 into plate | 5 | 1, and plate stops it |
-| The Blazethrower | Direct 3 for 6, Ablate 2 | about 5 | 7 | 1 |
-| The Airburst Shell | Indirect 2 for 4, Spread 1, Brittle 1 | about 3.5 | 5 to 6 | 1 to 2 |
-| The Incendiary Shells | Indirect 2 for 4, Ablate 2 | about 4 | 6 | 2 |
-| The Overclocked Railgun | Direct 8 for 11, ignores armour | 8 and more | 13 | 2 and more |
-| The Enfilade Beam | Direct 4 for 5, Penetrate 3 | 5.5 and more | 8 to 9 | 3 to 4 |
-| The Howitzer | Indirect 4 for 4, Spread 1, Penetrate 1 | about 5.6 | 9 to 10 | 5 |
-| The Maxigun | Direct 2 three times for 4 | about 5.7, half of it into plate | 9 | 5 |
-
-Three stand on the ladder already; ten are under it, by one point of heat to five. Eleven of
-the fourteen deal 4 or more, where a find in a tier-one rift "is a new trick and never a
-bigger number".
-
-**The bench**, a piece a line, each a trade from the vanilla or from the basic of its reach.
-Spends to kill, in order: a plain 4, a 3 behind plate, a thin 3, a thick 6, a 4 behind plate.
-
-| The gun | On the bench | The trade | Spends to kill | What it is for |
-|---|---|---|---|---|
-| The Slugthrower | Direct 2 twice for 5 | A point more, split in two, at the Carbine's price | 1, 2, 1, 2, 2 | Whatever fires a strike; as built it is the Carbine a point cooler, so it changes or goes |
-| The Plasma Arquebus | Cut, or a trade of its own | None: it is the Carbine by another maker | as the Carbine | One machine's passive reads a tag today, so the tag alone is no trick |
-| The Transonic Rifle | As built, 5 for 7 | Two more | 1, 1, 1, 2, 1 | Ends a 4 behind plate in one; a shot a gauge and a second past it |
-| The Thermal Ray | As built, 6 for 9 | Three more | 1, 1, 1, 1, 1 | Ends a thick 6 in one; a shot a gauge |
-| The Overclocked Railgun | Up a tier, with the component pass | | | The one open tier-one piece that ignores armour |
-| The Maxigun | Direct 2 three times for 8 | Three more, split: a point cooler than the Thermal Ray for what plate takes | 1, 1, 1, 1, 2 | The horde gun and three triggers a spend; a shot a gauge |
-| The Flechette Pod | As built, 1 four times for 4 | A point more, split fine | 1, never, 1, 2, never | Four triggers a spend at the vanilla's heat; nothing behind plate, which is the trade |
-| The Enfilade Beam | Direct 3 for 5, Penetrate 2 | The rider kept for a point of heat | 2, 2, 1, 2, 2, and 2 behind | A column: a front and what stands behind it |
-| The Arc Fault Cannon | Direct 3 for 4, Chain 2 | None alone: the vanilla with a hook | 2, 2, 1, 2, 2 | Chain reads nothing until something Shocks; the find that starts a synergy |
-| The Blazethrower | As built, 3 for 6, Ablate 2 | The rider kept, a point of heat a stack | 2, 2, 1, 2, 2, and 3 more over two turns | Past plate, slowly; two shots a gauge |
-| The Shotfire Rack | Indirect 4 for 6 | The Carbine's point on the Mortar | 1, 1, 1, 2, 2 | The back rank's 4 in one; two shots a gauge |
-| The Howitzer | Indirect 3 for 6, Spread 1 | The Mortar, the rider kept for a point of heat | 2, 2, 1, 2, 2, and 1 beside | A rank. Its Penetrate goes |
-| The Incendiary Shells | Indirect 2 for 6, Ablate 2 | The Blazethrower's trade on the Mortar, Indirect paid in the point of damage | 2, 3, 2, 3, 4, and 3 more over two turns | Past plate from the back, slowly |
-| The Airburst Shell | Indirect 2 for 5, Spread 1 | The Mortar, a point less for the rider | 2, 3, 2, 3, 4, and 1 beside | A rank, cool. Its Brittle goes, or stays for a point of heat |
-
-After it three finds deal 4 or more in one strike (the Shotfire Rack, the Transonic Rifle, the
-Thermal Ray), each paid in shots a gauge; the split guns reach it across their strikes and pay
-in plate. The spec that lays the bench over content for a read, the pieces by today's ids
-(`sim/refit.gd`'s `face=`):
-
-```
-face=slugthrower:power=2:strikes=2:heat=5,face=plasma_arquebus:tier=2,face=overclocked_railgun:tier=2,face=maxigun:heat=8,face=enfilade_beam:power=3:penetrate=2,face=arc_fault_cannon:power=3:heat=4,face=shotfire_rack:heat=6,face=howitzer:power=3:heat=6:penetrate=0,face=incendiary_shells:heat=6,face=airburst_shell:heat=5:brittle=0
-```
-
-Its read at the anchor (`docs/measurements.md`, 23 November; tier one's second battle, every
-squad of the six certain tier ones, of a four's hull):
-
-| The squad | A lone flanker | A hunter's pack | A formation | An elite | A boss |
-|---|---|---|---|---|---|
-| Stock, basics | 3.9%, 5.8 rounds | 9.4%, 5.1 rounds | 8.0%, 6.1 rounds | 21.5%, 7.8 rounds | 27.0%, 10.6 rounds |
-| Two of today's finds a die | 2.5%, 4.7 rounds | 5.0%, 4.2 rounds | 5.5%, 5.2 rounds | 13.7%, 5.6 rounds | 16.9%, 7.1 rounds |
-| Two of the bench's finds a die | 3.4%, 5.3 rounds | 7.4%, 4.8 rounds | 6.2%, 5.6 rounds | 18.1%, 6.8 rounds | 21.6%, 9.1 rounds |
-
-Two bench finds a die take a sixth off an elite's price and a fifth off a boss's, where two of
-today's take more than a third. What is left is about what a quarter more of a leader's hit
-points answers across the tier, half of what today's finds ask (sections 4 and 9): the
-bench and the leaders' forms are sized together.
-
-The equipment is no part of the grid, with one line for him: the Blast Door is the Halo
-Projector's entry under another name, a Barrier with a round's cooldown, so it is one piece
-twice. And the Shoring Jack, of which he said on 23 November "a dead face most of the time,
-but that's possibly because I felt I couldn't afford any break in my shield": its Armoured
-lasts until its machine's next turn starts and a reboot is that whole turn, so a machine's own
-Jack never covers its own bare turn. Alone it pays only on a turn fought on a broken shield;
-in a pair it covers a partner's reboot. Packs sized to their rating make the pair's case more
-often and the lone one no better.
+Superseded on 14 December by `docs/tier_one_bench_proposal.md`, drafted again on Ryan's frame of
+the tiers and marked on its own page (the status's Pages). The bench of 23 November, priced on
+the initial pass's ladder ("That's not my ladder. That's the initial pass as set"), is in git:
+`git show faeae19:docs/briefs/foes_line.md`, this section.
 
 ## 7. The defence side: the method
 
@@ -489,7 +394,7 @@ that one"); tier one as sized; the Waste's kit and the baseline's changes.
   and 0.5 reboots for three; one machine alone still spends 6.2 rounds and 1.8 reboots on
   one. Its plate, its regrowth and its blow make it strong, more than its hit points.
 - **A kit's growth inside tier one.** Two of today's finds a die take a third off a leader's
-  price, two of the bench's a sixth (section 6). The finds are
+  price, two of the 23 November bench's a sixth (section 6, in git). The finds are
   placeholders, so this measures no design: point 12 stands over it.
 
 ## 10. Set aside, each with the test it failed
@@ -539,8 +444,9 @@ The Waste's kit (landed 19 November), each killed by a rule he may overrule:
    33% of a four's hull at every commit back to its thirty-fight sizing, whose thirty read
    24.6%), then any leader moved into its band.
 5. **A rating's size at each Convergence**, the target; then the leaders' and the bosses'
-   blocks as a table for his marks, read with the tier-one bench; the bench's survivors to
-   the hangar's Components tab as placeholders, then content.
+   blocks as a table for his marks, read with the tier-one bench
+   (`docs/tier_one_bench_proposal.md`); the bench's survivors to the hangar's Components tab as
+   placeholders, then content.
 6. **The scorches on every machine above tier one** (the Eruptions' 4 and 5, Fira's and
    Pyroclasm's 4, sized against a cooling of 2) toward 2; then the first battle scaled down,
    its sizing his, and tiers two and three up, whose leaders came down with tier one's and

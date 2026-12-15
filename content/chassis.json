@@ -222,11 +222,11 @@
    "design": {
     "fantasy": "A massive, boxy, heavily armoured, and utilitarian quadruped walker, designed to fill whatever niche the team is lacking. Like its namesake, it has four thick legs and carries a massive payload on top.",
     "niche": "Heavy cavalry",
-    "notes": "Tier one since 26 November (Ryan: \"Either the Clydesdale or Dingo need to go down to t1\"; \"clyde\"). Its stock went to basics as tier one's did on 23 November (\"just basic pieces\"), each piece the W&S basic of its reach in place: Twin Autoguns for the Maxigun and the Enfilade Beam, Ankle Mortars for the Howitzer, the Airburst Shell and the Incendiary Shells; the Shoring Jack, a basic, stays. Its passive, its Changeover and its branches are Ryan's of 2 December: two Carriages, Alpha and Bravo, of four hardpoints each, one active at a time and the swap kept from fight to fight (Omni-Functional Carriage Racks, in the Disappearing Carriages' place); the Changeover Instant, its Resolve the swap; two module slots (\"Module slots 3 -> 2\"); Workhorse and Versatile its directions. Its hull, shield and armour are still its tier-two numbers, for the tier-one bench to size."
+    "notes": "Tier one since 26 November (Ryan: \"Either the Clydesdale or Dingo need to go down to t1\"; \"clyde\"). Its stock is basics, as tier one's has been since 23 November (\"just basic pieces\"), split by job since 9 December (Ryan: \"I think offense versus defense/utility makes more sense\"; \"I'd go two direct two indirect\"): Alpha the guns, two Direct and two Indirect, Bravo the cover, two Shoring Jacks and two Halo Projectors, each on itself or an ally. Workhorse I fits the split, Armoured going into Bravo and Empowered going into Alpha. Bravo's buffs spend no heat, so Alpha's heat waits through a turn on Bravo. Its passive, its Changeover and its branches are Ryan's of 2 December: two Carriages, Alpha and Bravo, of four hardpoints each, one active at a time and the swap kept from fight to fight (Omni-Functional Carriage Racks, in the Disappearing Carriages' place); the Changeover Instant, its Resolve the swap; two module slots (\"Module slots 3 -> 2\"); Workhorse and Versatile its directions. Its hull and shield came down a tier's lift on 11 December, 40 and 10 to 36 and 8 (Ryan: \"rescale the stats appropriately, Clydesdale included\"; the lift the session's reading of appropriately), so a Clydesdale bought to tier two stands where it stood."
    },
    "codex": "Surprisingly, or perhaps not, the ever-pragmatic Wainwright & Sutler were the first surviving manufacturer to field a combat walker when the invasion first began. Not knowing the full scope of the threat, the Clydesdale was positioned as a rugged and effective jack-of-all trades, a true workhorse befitting its namesake. A hundred years later, and the original design is still barely changed, its signature W&S simplicity being favourited by pilots and maintenence crews alike. It also serves as an effective training vehicle, as its notoriously poor turning radius results in one less thing for a green pilot to worry about on the battlefield.",
-   "hull": 40,
-   "shield": 10,
+   "hull": 36,
+   "shield": 8,
    "movespeed": 4,
    "heat_max": 12,
    "hardpoints": 8,
@@ -241,13 +241,13 @@
    ],
    "loadout": [
     "twin_autoguns",
-    "twin_autoguns",
-    "twin_autoguns",
+    "laser_carbine",
+    "ankle_mortar",
+    "ankle_mortar",
     "shoring_jack",
-    "ankle_mortar",
-    "ankle_mortar",
-    "ankle_mortar",
-    "ankle_mortar"
+    "shoring_jack",
+    "halo_projector",
+    "halo_projector"
    ],
    "passive": {
     "id": "omni_functional_carriage_racks",
@@ -726,8 +726,8 @@
    "tier": 1,
    "design": {
     "fantasy": "Ryan's tank that fights (14 October: a unit that \"still wants to get hit, but actually has to worry slightly about its own hull\"; 15 October: \"We just need to make the tank not only use tank abilities\"): an armoured car on six boxed wheels, his pick of 15 November (\"I like the armoured car\"), turning on the spot as the tracked machines do, nicknamed for how it acts and not drawn as the animal (\"remember the machines were nicknamed after animals they resemble or act like\"). Its spines are the Sonic Needles it leaves in whatever it strikes and whatever strikes it, his of 15 October (\"Sonic Needle (sonic the hedgehog reference)\"), the Knuckles in it the soft reference of his second round. The designation is a session's draft: a seismic survey car drives acoustic spikes into the rock on a line and listens to them, which is the Tether's.",
-    "niche": "tank that punishes (Ryan, 20 November): every foe it strikes and every foe that strikes it takes a Sonic Needle; the needles conduct Chain, and every third in a foe fires Chain 2 through every conductor, that foe included; its Tether lures and saps, so the lured foe's blow is the second needle.",
-    "notes": "His kit of 20 November, built at tier one, where it takes the Mole's place (\"Now leaning T1 with this kit, would bump out the Mole who is admittedly pretty complex and niche\"). Its numbers are his shape and the session's placeholders: armour 0 his, shield 10 above the tier-one mean of 8 and hull 24 the medium's (\"Shield above average, hull average (as you see fit)\"), move 4, fast for a Minerva (his \"relatively fast for a Minerva\" of 15 October). Its stock is basics since 23 November, as every tier-one die's is (Ryan: \"Quite a few T1 chassis are still stocking tier 1 pieces instead of just basic pieces. Things like the Echidna coming stock with the Arc Fault Cannon and Howitzer is clearly a high performing build\"): the Rivet Gun, the Ankle Mortar where the Howitzer stood, the Twin Autoguns where the Arc Fault Cannon stood, and the Shoring Jack. Its look is look A with five spines a bank, his pick of 24 November (\"Go with five a bank, build the model\"), its model built that day (the bible's Echidna row; the look rounds and their brief in git)."
+    "niche": "tank that punishes (Ryan, 20 November): every foe it strikes and every foe that strikes it takes a Sonic Needle; the needles conduct Chain, and every third in a foe fires Chain 2 through every conductor, that foe included; its Tether lures and saps, so the lured foe's blow is the second needle, and Armours it 2 for the foes' turn (13 December).",
+    "notes": "His kit of 20 November, built at tier one, where it takes the Mole's place (\"Now leaning T1 with this kit, would bump out the Mole who is admittedly pretty complex and niche\"). Its numbers are his shape and the session's placeholders: armour 0 his (13 December, why no base armour: \"it's the type of retaliate tank, so that can become degenerate\"; \"It's supposed to skew closer to offense than other Minervan chassis, but right now it's skewing all the way\", so the Tether Armours it 2 where it lures), shield 10 above the tier-one mean of 8 and hull 24 the medium's (\"Shield above average, hull average (as you see fit)\"), move 4, fast for a Minerva (his \"relatively fast for a Minerva\" of 15 October). Its stock is basics since 23 November, as every tier-one die's is (Ryan: \"Quite a few T1 chassis are still stocking tier 1 pieces instead of just basic pieces. Things like the Echidna coming stock with the Arc Fault Cannon and Howitzer is clearly a high performing build\"): the Rivet Gun, the Ankle Mortar where the Howitzer stood, the Twin Autoguns where the Arc Fault Cannon stood, and the Shoring Jack. Its look is look A with five spines a bank, his pick of 24 November (\"Go with five a bank, build the model\"), its model built that day (the bible's Echidna row; the look rounds and their brief in git). A use lays one needle in each Sprite it hits, however many its strikes, since 12 December (Ryan: \"The echidna probably needs to be changed to just resolve apply 1 to targets hit, not 1 per hit\"), said as the basics gained guns of two and three strikes; a foe's blows on it lay one each as before, the half he keeps (\"I don't want to give up on the take-a-hit part of the passive since that gives two directions to build\")."
    },
    "codex": "",
    "hull": 24,
@@ -753,13 +753,14 @@
    "passive": {
     "id": "sonic_needles",
     "name": "Sonic Needles",
-    "description": "Weapons and Debuffs Gain:\n  Resolve: Each Sprite hit gains 1 Sonic Needle per hit.\nWhen Hit: The attacker gains 1 Sonic Needle.",
+    "description": "Weapons and Debuffs Gain:\n  Resolve: Each Sprite hit gains 1 Sonic Needle.\nWhen Hit: The attacker gains 1 Sonic Needle.",
     "effects": [
      {
       "trigger": "on_attack",
       "effect": "lay_status",
       "value": "sonic_needle",
-      "stacks": 1
+      "stacks": 1,
+      "once": "spend"
      },
      {
       "trigger": "on_struck",
@@ -783,7 +784,7 @@
      },
      "steps": [
       {
-       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sapped 1, Lure, Instant, 2 Heat.",
+       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sapped 1, Lure, Gain 2 Armoured, Instant, 2 Heat.",
        "effects": [
         {
          "trigger": "static",
@@ -854,8 +855,8 @@
    "tier": 1,
    "design": {
     "fantasy": "The vengeful version of its species (Ryan, 27 November: \"I like White Rhino as the dichotomy, like we're making the vengeful version of its species (which presumably is wiped out in our future timeline, having been endangered and all)\"), his rhino with its little bird friend: the oxpeckers that ride the African rhinos and raise the alarm, the Drone its bird. A machine nicknamed for how it acts, never drawn as the animal (his of 27 November: \"Make sure that the model isn't too on the nose for rhino ... It's tempting to slap a huge horn on there as a defining feature, when the kit doesn't actually use one. We'll want a drone model, too.\"). Its lock is a field that isolates the two while they are joined, magnetism or resonance as Minerva's pseudo-science goes (his of 27 November: \"Entanglement itself is a little too high tech for Minerva\"), and the lock's projector is its horn, such as it is (his of 27 November: \"The lock is referencing quantum entanglement not physical. Shouldn't be a winch, this isn't W&S. More, I dunno, tractor beam. And it can be the \"horn\" such as it is on the model.\"). Its roots are a tactical unit's (Ryan, 28 November: \"I'm imagining, lore -wise, that this unit has something like SWAT roots (or the future-tech equivalent), a versatile vehicle designed for isolating and neutralizing a severe threat with its kit working in tandem, or tactical support through being able to hold a line and handle distant threats with the drone simultaneously, or even riot control and the like.\"), so its emitter and its Drone's dock are the two features its silhouette is built from (his, of the first looks: \"The Polarity field emitter...thing should be a defining feature ... it needs to make an impact on the silhouette\"; \"the drone needs a real dock, it's an extension of the chassis\"), and the Drone is built to take a fight (\"rugged and durable enough to endure in a combat situation\"). The machine is a brute and its Drone the finer of the two (28 November: \"This thing needs to look like a real solid, sturdy brute of a vehicle. Not graceful, strong. Weapons that don't look like they'll get blown off\"; \"Maybe a LITTLE more evocative of a rhino\"; \"Where the main unit is brute force, the drone has a little more finesse\"), and no dump truck (29 November, of two great plates down its back: \"the good is that it looks like a beast now. The bad is it also looks like a dump truck\"; \"All three current ones have good elements on the front end, wheels, and guns\"). The designation is a session's draft from those roots. A half-track, his of 27 November (\"I think we should try a half-track for this one\"), tracked for the rules.",
-    "niche": "THE tier-one tank (Ryan, 25 November: \"THE tier-1 tank option, with Storm Petrel a close second. It can be simpler than Petrel, but hopefully no less interesting.\"): every weapon it uses moves its Drone to that use's target; its Polarity Inversion Field holds one Sprite to it for two rounds, sealed both ways at half damage, and Suppresses the Sprite its Drone is on, so a Drone set a round ahead makes a hook safe, and on two Sprites it splits its focus.",
-    "notes": "His kit of 25 to 27 November (the bible's White Rhino row; its brief retired, git show c607809a:docs/briefs/minerva_lure_tank.md), built 30 November on his \"Let's build it, animate it, and ship it\". Its numbers are his shape and the session's placeholders: tier-one tank stats (his \"Tier 1 tank stats\"), hull 36 and shield 8 the Wild Boar's, armour 1 as his tier-one Boar's (20 November: \"the Boar at tier 1 needs base armour 1, not 2\"; 27 November: \"Is 2 armour too strong for t1?\"), three hardpoints so the lock comes up (his \"it might want only 3 hardpoints, certainly not more than 4\"), move 3. Its stock is basics, as every tier-one die's is: the Rivet Gun, the Ankle Mortar (Indirect, so the Drone reaches a backliner) and the Shoring Jack. Tracked for the rules. His pick of a look is the turret (29 November, of round four's L: \"I like L the most. I want the full-width bumper from K. Sink the hood vents in so they're more flush\"), its emitter the turret's gun and the Drone's bay in the turret's bustle; the third mount comes out of the hood (\"Hood mount yes\"), the emitter is two prongs, the bigger pair, set in toward the turret's centre and pulled into it (\"Prongs, probably, but can we make them bigger? Extending over the cab a bit, but not just longer, also thicker too\"; then \"I like Q, set in, pulled in, but let's pull in 9 instead\"), the rear is as wide as the front or a little more (\"Make sure the rear section is either the same width as the front, or slightly more\"), the turret's sides stay square with the treads (\"keep the sides of the turret square with the treads and not grow it horizontally to fit the expanded prongs, instead pushing them towards the center\"), and its top is level with the prongs' tops (\"Top level for sure\"). The Drone's bay opens by two sliding halves and launches it from a platform on a lift (29 November: \"Instead of bay doors for the drone, it looks like we should have room to do sliding halves instead, which is more Minerva. Even cooler would be if the eventual launch animation would have the launch platform rise up from within the bay for the drone to take off from, and sink back in once it docks\"). The passive's name is his: the Askari Enforcement Drone (30 November: \"\"Askari Enforcement Drone\" is fine\", of the session's suggestions after his of 28 November: \"I don't love \"class\" since that sounds like a vehicle and not a drone, so I'll take suggestions\"; first, 27 November: \"I think just \"Askari-class Enforcement Drone,\" or something similar, shortened to \"Enforcer\" for gameplay text.\"), the oxpecker's Swahili name (askari wa kifaru, the rhino's guard) in it; its rules text calls it the Enforcer. Its look is open too: he liked the tandem for being different (27 November), then found it \"very crude and flimsy looking\" (28 November: \"maybe even the tandem rotor isn't really cutting it for what the silhouette needs to be\"), of the second round's bodies asked for it twinned (\"We should try a twinned version of the drone. The \"brick\" version you have is ok, but it needs to strike a balance between sturdy and graceful\"), and of the three twinned picked the twin-boom (29 November: \"I liked the twin-boom drone the best\"): two fans hard against a narrow pod behind an armoured chevron, a boom back from each to a tailplane."
+    "niche": "The premier control tank (Ryan, 14 December: \"The rhino is the premier control tank in the game. That's its role. It's not out to do damage (without upgrades, anyway), the player wants it when they really need reliable target redirection or suppression. The polar bear might be tankier, conditionally, and might carry higher highs with a multi lure that hits 4+ armour. The baboon might get more suppresses out overall, but it needs support, and timing is tricky, so it exists for value. The rhino sits in a middle ground between the two, more reliable but less explosive.\"). Its Drone goes to the biggest threat each round on its own and blunts it with Enforced; a weapon or a debuff that hits that Sprite Lures it, and the Magnetic Inversion Field Lures and Saps anything and stuns the Enforced one. Once THE tier-one tank (25 November), its first kit (the Polarity Inversion Field's two-round hold, sealed both ways at half damage) failed his play test of 11 December: \"It creates awkward scenarios where I'm just rebooting my other units to waste time, and as a tier 1 there's lots of elites and bosses that you fight without an escort, so it's awkward from turn 1.\"",
+    "notes": "His kit of 25 to 27 November (the bible's White Rhino row; its brief retired, git show c607809a:docs/briefs/minerva_lure_tank.md), built 30 November, and reworked to his direction of 14 December (the bible's row). Its numbers are his shape and the session's placeholders: tier-one tank stats (his \"Tier 1 tank stats\"), hull 36 and shield 8 the Wild Boar's, armour 1 as his tier-one Boar's (20 November: \"the Boar at tier 1 needs base armour 1, not 2\"; 14 December: \"Rhino keeps its base armour 1, and is one of the few that should gain armour as its tier is upgraded\", and of armour 2: \"going to 2 base armour at T1 is a whole lot of passive safety for the rhino, from other random hits\"), so its own tier_lift adds 1 armour a tier on top of the standard lift, the session's placeholder number. Three hardpoints (his \"it might want only 3 hardpoints, certainly not more than 4\"), move 3. Its stock is basics, as every tier-one die's is: the Rivet Gun, the Ankle Mortar (Indirect, so its Resolve Lure reaches a backliner) and the Shoring Jack. Tracked for the rules. His pick of a look is the turret (29 November, of round four's L: \"I like L the most. I want the full-width bumper from K. Sink the hood vents in so they're more flush\"), its emitter the turret's gun and the Drone's bay in the turret's bustle; the third mount comes out of the hood (\"Hood mount yes\"), the emitter is two prongs, the bigger pair, set in toward the turret's centre and pulled into it (\"Prongs, probably, but can we make them bigger? Extending over the cab a bit, but not just longer, also thicker too\"; then \"I like Q, set in, pulled in, but let's pull in 9 instead\"), the rear is as wide as the front or a little more (\"Make sure the rear section is either the same width as the front, or slightly more\"), the turret's sides stay square with the treads (\"keep the sides of the turret square with the treads and not grow it horizontally to fit the expanded prongs, instead pushing them towards the center\"), and its top is level with the prongs' tops (\"Top level for sure\"). The Drone's bay opens by two sliding halves and launches it from a platform on a lift (29 November: \"Instead of bay doors for the drone, it looks like we should have room to do sliding halves instead, which is more Minerva. Even cooler would be if the eventual launch animation would have the launch platform rise up from within the bay for the drone to take off from, and sink back in once it docks\"). The passive's name is his: the Askari Enforcement Drone (30 November: \"\\\"Askari Enforcement Drone\\\" is fine\"; 14 December: \"Askari Enforcement yes\"), the oxpecker's Swahili name (askari wa kifaru, the rhino's guard) in it; its rules text calls it the Enforcer (27 November: \"shortened to \\\"Enforcer\\\" for gameplay text\"). Its look is open too: he liked the tandem for being different (27 November), then found it \"very crude and flimsy looking\" (28 November), of the second round's bodies asked for it twinned, and of the three twinned picked the twin-boom (29 November: \"I liked the twin-boom drone the best\"): two fans hard against a narrow pod behind an armoured chevron, a boom back from each to a tailplane. Its visuals carry over to the new kit (14 December: \"We can adapt the existing visuals to the new kit, no need to throw them out completely. Not the turret aim hold, obviously.\"): the Drone flies to its Sprite and rings it, and the field's two beams fire as the field is used."
    },
    "codex": "",
    "hull": 36,
@@ -865,12 +866,17 @@
    "hardpoints": 3,
    "module_slots": 2,
    "armour": 1,
+   "tier_lift": {
+    "stats": {
+     "armour": 1
+    }
+   },
    "traits": [
     "tracked"
    ],
    "size": "heavy",
    "fixed": [
-    "polarity_inversion_field"
+    "magnetic_inversion_field"
    ],
    "loadout": [
     "rivet_gun",
@@ -880,11 +886,15 @@
    "passive": {
     "id": "rhino_drone",
     "name": "Askari Enforcement Drone",
-    "description": "Weapons Gain:\n  Resolve: Move the Enforcer to the target.",
+    "description": "Round Start: The Enforcer attaches to the Sprite with the highest total damage intent this round, skipping any carrying Ward.\nIt stays where it is if its Sprite ties for the highest, or if no Sprite intends damage.\nThat Sprite carries Enforced while the Enforcer is attached.\nWeapons and Debuffs Gain:\n  Resolve: If any Sprite hit carries Enforced, Lure it.",
     "effects": [
      {
+      "trigger": "static",
+      "effect": "drone_attach"
+     },
+     {
       "trigger": "on_attack",
-      "effect": "move_drone"
+      "effect": "lure_enforced"
      }
     ]
    },
@@ -893,36 +903,17 @@
     {
      "id": "warden",
      "name": "Warden",
+     "status": "planned",
      "design": {
-      "notes": "Ryan, 1 December, on the session's split of 30 November (Warden and Overwatch): \"Warden 1: When an Inverted Sprite attacks, it loses 2 HP. Warden 2: All Frames can target and damage Inverted Sprites.\" Then, of the two holes: \"Warden 1 -> Damage it after.\" (the toll after the attack has landed and resolved, never before it); \"Warden 2 -> Yes, its changing the Inverted status to 'Cannot be targeted, damaged, or affected in any way by other Sprites.'\" (every Frame's riders and marks land on it too, its own side still shut out). Then, of its line: \"The warden II upgrade line can just say something like 'no longer unaffected by Frames' and the change to the debuff text carries the rest\": the step's line is the session's draft from his words, and the field's tip on its Sprite reads his line (templates.json, term.inverted_polarity_open). Each step rides the field its machine lays (Skirmish._dress_field). The direction's name is the session's of 30 November, his to keep."
+      "notes": "Back in design with the kit's new direction (14 December). Its two steps were Ryan's of 1 December, each riding the Polarity Inversion Field's hold (Warden I: \"When an Inverted Sprite attacks, it loses 2 HP\"; Warden II: \"All Frames can target and damage Inverted Sprites\"), and left the game with it; git keeps them (git show f9036a4d:content/chassis.json). A planned direction is kept and never offered, so a machine's upgrades take Peacekeeper's steps until a second direction is his. The direction's name is the session's of 30 November."
      },
-     "steps": [
-      {
-       "description": "When a Sprite carrying Inverted Polarity attacks: The Sprite loses 2 HP.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "field_toll",
-         "value": 2
-        }
-       ]
-      },
-      {
-       "description": "Sprites carrying Inverted Polarity can be targeted, damaged and affected by every Frame, instead of only the Frame that applied it.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "open_field"
-        }
-       ]
-      }
-     ]
+     "steps": []
     },
     {
      "id": "peacekeeper",
      "name": "Peacekeeper",
      "design": {
-      "notes": "Ryan, 1 December, for the session's Overwatch: \"Peacekeeper 1: Reboot: The Enforcer Suppresses its target. Peacekeeper 2: Round End: The Enforcer hits its target for 2 and applies 1 Exposed.\" Its name is his. The reboot's Suppress is the lock's Resolve Suppress (Skirmish._drone_suppress); the round end's hit is a hit no use makes and its Exposed lands at exactly 1, so it holds through the next player turn."
+      "notes": "Ryan, 1 December, for the session's Overwatch: \"Peacekeeper 1: Reboot: The Enforcer Suppresses its target. Peacekeeper 2: Round End: The Enforcer hits its target for 2 and applies 1 Exposed.\" Its name is his. Both read the Sprite its Enforcer is on, which the round start now picks (the kit of 14 December): the reboot's Suppress is Skirmish._enforcer_suppress, the round end's hit a hit no use makes and its Exposed laid at exactly 1, so it holds through the next player turn."
      },
      "steps": [
       {
@@ -1864,14 +1855,15 @@
    "name": "Funnel-web",
    "designation": "Pattern 19 Ambush Walker",
    "maker": "wainwright_sutler",
-   "tier": 2,
+   "tier": 1,
    "design": {
     "fantasy": "Ryan, 14 October: \"a unit that sits on the sidelines, waiting to strike. Its opportunistic. We have many scaling threats, but no dedicated tank-buster, which was my inspiration - little spider takes down big thing with venom.\" A four-legged steampunk walker that does spider-like things (Ryan, 17 October); the lore is his and not written yet.",
-    "niche": "The roster's tank-buster, a team machine at tier two: its blows on a foe looking away lay Vitriol (a share of current hull), the team's Lures, stuns and bare-hulled tank making its windows; its locked Web Bomb binds. Alone it is a plain d5 with a web and loses, which is tier two's shape. It waits on the elites in fights for the venom to matter outside the boss fight."
+    "niche": "The roster's tank-buster, a team machine: its blows on a foe looking away lay Vitriol (a share of current hull), the team's Lures, stuns and bare-hulled tank making its windows; its locked Web Bomb binds. Alone it is a plain d5 with a web. Its venom shows on a patrol's body, an elite and a boss, and does little to rank and file.",
+    "notes": "Tier one since 11 December, in the Cottonmouth's place (Ryan: \"What about switching the funnel Web to t1 instead of it?\"; \"Let's swap\"): the Cottonmouth's drum shows nothing on basics, and a Lure among the basics makes this one's windows from a first battle. Its hull and shield came down a tier's lift, 30 and 10 to 26 and 8 (\"rescale the stats appropriately\"; the lift the session's reading), and its stock went to the basics of its reaches, Twin Autoguns for the Maxigun and an Ankle Mortar for the Howitzer, until tier one's dice are dealt from the reshaped basics (docs/basics_proposal.md). Vitriol is as it was (\"Leave vitriol alone for now, it depends on many factors that I'll evaluate\"). It has no branches yet: a tier one's are two directions of two steps."
    },
    "codex": "",
-   "hull": 30,
-   "shield": 10,
+   "hull": 26,
+   "shield": 8,
    "movespeed": 4,
    "heat_max": 12,
    "hardpoints": 4,
@@ -1885,8 +1877,8 @@
     "web_bomb"
    ],
    "loadout": [
-    "maxigun",
-    "howitzer",
+    "twin_autoguns",
+    "ankle_mortar",
     "twin_autoguns",
     "shoring_jack"
    ],
@@ -2041,14 +2033,16 @@
    "name": "Cottonmouth",
    "designation": "Pattern 16 Hover Gunboat",
    "maker": "wainwright_sutler",
-   "tier": 1,
+   "tier": 2,
    "design": {
     "fantasy": "Ryan, 13 October: a simple hovercraft with a deck gun, and everything it fires goes through the deck gun. Ryan, 19 October: \"I picture it honestly not as a deck gun, but like a big rotating set of barrels with the guns mounted (invisibly) inside, like a multi shot grenade launcher. We call it a fan boat but the profile is more sophisticated than that, it is still future-tech after all.\" Named by Ryan, 19 October: the water moccasin, the bayou's snake.",
-    "niche": "The maker's versatility in a third form, of reach (Ryan, 19 October: the Clydesdale's is loadout, the gunship's stats, this one's reach), a tier one that plugs holes in many draft compositions. Every weapon it fires leaves the drum as the drum's Indirect shot with the weapon's own keywords, so a keyword shell of any maker becomes an area shot at any reach; the shape follows the aim (the back rank punched through, the front rank sprayed), so a column or a row is the decision on every shot. It spreads statuses well, which steps on Aphelion's toes and is fine (Ryan: status spread is no monopoly and no complete identity). It locks nothing, as the Clydesdale and the gunship do."
+    "niche": "The maker's versatility in a third form, of reach (Ryan, 19 October: the Clydesdale's is loadout, the gunship's stats, this one's reach), a tier two that plugs holes in many compositions. Every weapon it fires leaves the drum as the drum's Indirect shot with the weapon's own keywords, so a keyword shell of any maker becomes an area shot at any reach; the shape follows the aim (the back rank punched through, the front rank sprayed), so a column or a row is the decision on every shot. It spreads statuses well, which steps on Aphelion's toes and is fine (Ryan: status spread is no monopoly and no complete identity). It locks nothing, as the Clydesdale and the gunship do.",
+    "one_off": "Four effects where a passive holds three: the drum's shot, its shape at each rank and its two strikes on a lone target, one idea, the drum's shapes (Ryan, 12 December: \"Maybe the point should just be the shapes. Ok, give 4x2 on a single target to the passive\").",
+    "notes": "Tier two since 12 December, the funnel-web down in its place (Ryan, 11 December: \"Let's swap\"): its drum drops a gun's number and shape, which is all a basic is, so a tier one's stock showed nothing of it, and a tier two may stock the keyword shells it is for (its stock is still its tier one's, the stock re-deal's to deal). His kit for it at tier two, 12 December, his second word that day: \"Maybe the point should just be the shapes. Ok, give 4x2 on a single target to the passive, and put caustic coating back to the branch, with the form change rule back.\" So the drum's shot is 4 with Spread 2 or Penetrate 2 (\"a damage buff to the drum: 4 damage, spread/pen 2\"), and 4 twice where only its target would be hit, all three the passive's; Stalker's one step is the coating a switch of shape gains and Spitter's the carry (\"step 1 of Spitter\"). Out with a tier two's one pick: the three strikes on a lone target, Stalker's second step until then, and the drum on every Sprite, Spitter's. Its hull and shield rose a tier's lift, 20 and 6 to 24 and 8 (\"rescale the stats appropriately\"; the lift the session's reading)."
    },
    "codex": "",
-   "hull": 20,
-   "shield": 6,
+   "hull": 24,
+   "shield": 8,
    "movespeed": 6,
    "heat_max": 10,
    "hardpoints": 4,
@@ -2070,12 +2064,12 @@
    "passive": {
     "id": "adaptive_munitions_drum",
     "name": "Adaptive Munitions Drum",
-    "description": "Weapons and Debuffs Gain:\n  Fire as the drum: Indirect, 3, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 1.\n  If the target is in the front rank, gain Spread 1.",
+    "description": "Weapons and Debuffs Gain:\n  Fire as the drum: Indirect, 4, 3 Heat, with this component's own keywords and unique effects, but not its Spread or Penetrate.\n  If the target is in the back rank, gain Penetrate 2.\n  If the target is in the front rank, gain Spread 2.\nWeapons Gain:\n  Commit: If only the target would be hit, fire as 4 ×2 instead.",
     "effects": [
      {
       "trigger": "static",
       "effect": "rewrite_weapon",
-      "value": 3,
+      "value": 4,
       "reach": "indirect",
       "heat": 3,
       "tag": "ballistic"
@@ -2086,7 +2080,7 @@
       "value": "penetrate",
       "when": "target_rank",
       "rank": "back",
-      "number": 1
+      "number": 2
      },
      {
       "trigger": "static",
@@ -2094,7 +2088,12 @@
       "value": "cleave",
       "when": "target_rank",
       "rank": "front",
-      "number": 1
+      "number": 2
+     },
+     {
+      "trigger": "static",
+      "effect": "alone_strikes",
+      "value": 2
      }
     ]
    },
@@ -2103,29 +2102,19 @@
      "id": "stalker",
      "name": "Stalker",
      "design": {
-      "notes": "Ryan, 28 November: \"Stalker 1: Weapons Gain: Resolve: If the last used component had a different shape than this one (spread vs. penetrate), gain 1 Caustic Coating.\" \"Stalker 2: Weapons Gain: Commit: If only the target would be hit, fire as 3x3 instead.\" His the same day: the 3x3 is \"three hits on one, by definition that there's nothing else to hit being the only way the 3x3 procs\", and Caustic Coating \"lasts the skirmish because no duration is defined\". A shot's shape is the drum's, by the rank it is aimed at; a use with no shape before it (a buff, the skirmish's first) gains nothing (Claude's lean, standing). Spread and Penetrate take their capitals in the step's line, terms by the text standard's rule 15."
+      "notes": "Ryan, 28 November, its first step of two then and its one step since 12 December (\"put caustic coating back to the branch, with the form change rule back\"): \"Weapons Gain: Resolve: If the last used component had a different shape than this one (spread vs. penetrate), gain 1 Caustic Coating.\" Caustic Coating \"lasts the skirmish because no duration is defined\". A shot's shape is the drum's, by the rank it is aimed at; a use with no shape before it (a buff, the skirmish's first) gains nothing (Claude's lean, his yes of 29 November). Spread and Penetrate take their capitals in the step's line, terms by the text standard's rule 15."
      },
      "steps": [
-      {
-       "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape from this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "shape_switch",
-         "value": "caustic_coating",
-         "stacks": 1
-        }
-       ]
-      },
-      {
-       "description": "Weapons Gain:\n  Commit: If only the target would be hit, fire as 3 ×3 instead.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "alone_strikes",
-         "value": 3
-        }
-       ]
+    {
+     "description": "Weapons Gain:\n  Resolve: If the last used component had a different shape from this one (Spread vs. Penetrate), gain 1 Caustic Coating.",
+    "effects": [
+     {
+      "trigger": "static",
+      "effect": "shape_switch",
+      "value": "caustic_coating",
+      "stacks": 1
+     }
+    ]
       }
      ]
     },
@@ -2133,7 +2122,7 @@
      "id": "spitter",
      "name": "Spitter",
      "design": {
-      "notes": "Ryan, 28 November: \"Spitter 2: The Adaptive Munitions Drum no longer targets, and hits all Sprites instead.\" Spitter I in his words of 29 November: \"Commit: If the last used component was a weapon or debuff, and had a different name than this component, add its keywords and unique effects to this one\", always on rather than at the Commit (\"it shouldn't be a 'commit' trigger, it's just always on if applicable\"), so its line takes no label (the text standard: an always-on line has none). The carry \"should be very simple\": \"take the previous one, and append it to the new one, and merge anything that's a match\", a carried number adding to a matching line (\"add, not replace\", 28 November) and a line under another condition its own (\"If one has ablate, and the other has ablate with a condition, those should not get merged\"); \"whether you grab spread and penetrate doesn't matter since the drum should always be ignoring those\". Unique effects are the star's rules, never a buff on the piece and never its tags (\"those are properties not effects\"); Rapid rides (\"we have to watch the Rapid interaction ... the heat is flattened for the cottonmouth, so we have control\"). His two leans confirmed (\"Your two leans are correct\"): a use with no shape before it gains no coating, and the last used component is the skirmish's, a reboot between or not. Spitter II is the Every Foe reach on its shots."
+      "notes": "Its one step since 12 December, its first of two until then, in his words of 29 November: \"Commit: If the last used component was a weapon or debuff, and had a different name than this component, add its keywords and unique effects to this one\", always on rather than at the Commit (\"it shouldn't be a 'commit' trigger, it's just always on if applicable\"), so its line takes no label (the text standard: an always-on line has none). The carry \"should be very simple\": \"take the previous one, and append it to the new one, and merge anything that's a match\", a carried number adding to a matching line (\"add, not replace\", 28 November) and a line under another condition its own (\"If one has ablate, and the other has ablate with a condition, those should not get merged\"); \"whether you grab spread and penetrate doesn't matter since the drum should always be ignoring those\". Unique effects are the star's rules, never a buff on the piece and never its tags (\"those are properties not effects\"); Rapid rides (\"we have to watch the Rapid interaction ... the heat is flattened for the cottonmouth, so we have control\"). His two leans confirmed (\"Your two leans are correct\"): a use with no shape before it gains no coating, and the last used component is the skirmish's, a reboot between or not. Its second step of then, the drum on every Sprite, went with the move to tier two."
      },
      "steps": [
       {
@@ -2144,19 +2133,8 @@
          "effect": "carry_last"
         }
        ]
-      },
-      {
-       "description": "The Adaptive Munitions Drum no longer targets, and hits Every Sprite instead.",
-       "effects": [
-        {
-         "trigger": "static",
-         "effect": "set_reach",
-         "value": "every_foe",
-         "when": "weapon"
-        }
-       ]
       }
-     ]
+   ]
     }
    ],
    "flavour": ""

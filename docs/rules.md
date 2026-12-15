@@ -88,8 +88,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   to a stat or a piece: its stat lines rise, and its plate in the codex says its tier. A locked
   piece's number does not rise with the tier: it grows by the branch's steps or by the kit beside
   it, and a piece that needs a number of its own a tier is a call for its chassis. Every chassis
-  takes one standard lift for now (`tier_lift` in `content/chassis.json`). A machine keeps its tier and its picks,
-  a wreck included.
+  takes one standard lift for now (`tier_lift` in `content/chassis.json`), and a chassis's own
+  `tier_lift` adds its stat lines to it a tier at a time (the White Rhino's armour, 1 a tier). A
+  machine keeps its tier and its picks, a wreck included.
 - **Branches** (an upgrade's picks; the harness fields them too): a chassis of tier one or two may carry two directions,
   each a step a pick, as deep as its machine picks, a tier one twice and a tier two once. A
   machine's first pick takes a direction's first step and its second the same direction's
@@ -145,11 +146,10 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   Hypersonic Spike Tether, Instant at a heat more, then its Sonic Needles taking a point a stack
   off the attacks of the foe they are in; Chaos, its needles' bolt leaving its foe one stack in
   place of none, then its weapons dealing 1 more to a foe for each stack of Sonic Needle in it.
-  The Cottonmouth's, a tier one's, each on its drum: Stalker, a weapon's use whose shape is the
+  The Cottonmouth's, a tier two's, each on its drum: Stalker, a weapon's use whose shape is the
   other of its last use's (the drum's, by the rank aimed at: Spread at the front, Penetrate at the
   back) gaining a stack of Caustic Coating as it resolves, a use with no shape before it (a buff,
-  the skirmish's first) gaining none; then a weapon whose hits would land on its target alone
-  striking it three times, read as the use is committed. Spitter, always on: the last component it
+  the skirmish's first) gaining none. Spitter, always on: the last component it
   used this skirmish, a weapon or a debuff, appended to each use of another name that fires as a
   weapon (every piece it aims at a foe leaves the drum as a weapon's shot), before the drum makes it
   the shot, every match merged: its keywords, Rapid and Instant among
@@ -157,7 +157,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   added, and standing as a line of its own under another (the keyword lands where any of its lines
   would), and the rules it prints (each its own mark on the die), each joining the use's under the same terms,
   its count added. A Spread or Penetrate carried falls away with the use's own (the drum, below).
-  A buff carries nothing. Then the drum's shots reach every foe, no area riding them. The last
+  A buff carries nothing. The last
   component used is the machine's for the skirmish, a reboot leaving it as it was.
   The Clydesdale's, a tier one's: Workhorse, a swap toward Bravo granting it 1 Armoured and one
   toward Alpha 1 Empowered, then its first use each round that is neither Rapid nor Instant
@@ -171,16 +171,11 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   starts in place of going, then its weapons dealing its whole Armour more on every hit while it
   holds Juggernaut.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
-  form and an immunity (its drill, below). The White Rhino's, a tier one's: Warden, on its field,
-  each step riding the field the machine lays so a field laid before the step keeps its own: a
-  Sprite the field holds loses 2 HP after each attack it makes, once the attack has landed and its
-  Resolve is done, off its HP alone; then the field shuts out the Sprite's own side alone ("Cannot be
-  targeted, damaged, or affected in any way by other Sprites"), so every Frame targets it, hits it
-  and lays on it, while it still picks its machine alone and its blows still land halved on that
-  machine alone, and the field's tip on that Sprite says so ("by other Sprites"). Peacekeeper, on its Drone: its reboot Suppresses the Sprite its Enforcer is on, as
-  the lock's Resolve does; then, as each round ends, its Enforcer hits that Sprite for 2, a hit no use
-  makes, and lays exactly 1 Exposed, which holds through the next player turn (a Ward turning the
-  Exposed and never the hit). The Puffin's, a tier two's single pick, each on its Overdrive
+  form and an immunity (its drill, below). The White Rhino's, a tier one's: Peacekeeper, on its
+  Drone: its reboot Suppresses the Sprite its Enforcer is on, as any Suppress lands; then, as each
+  round ends, its Enforcer hits that Sprite for 2, a hit no use makes, and lays exactly 1 Exposed,
+  which holds through the next player turn (a Ward turning the Exposed and never the hit). Its other
+  direction, Warden, is back in design and never offered, so every upgrade takes Peacekeeper. The Puffin's, a tier two's single pick, each on its Overdrive
   Injector: Heatsink, its pull taking all of an ally's heat in place of up to 6, its overheat's burn
   halved, rounded down, its shield breaking as ever, and the Injector aimed at every other Frame,
   splitting its heat evenly over them (Passes heat, below); Afterburner, the Injector granting
@@ -310,7 +305,7 @@ What works in the other side's turn ends as its own turn starts, and what works 
 turn ends with it. So a stack gained outside its carrier's turn stands whole for its next
 one, and a chip always shows what the next blows will meet. On a Phased machine every clock
 runs and what it carries acts on it; on a Swallowed one none runs but the swallow's.
-Exposed, Golden, Inverted Polarity and Swallowed are timers: their stacks are the turns or rounds they have left,
+Exposed, Golden and Swallowed are timers: their stacks are the turns or rounds they have left,
 counted down where they decay, gone at none, and never their strength (Golden 3 hits no harder
 than Golden 1). A timer laid where it counts down lands after that count, so its number is
 whole. A second one renews to the larger count, never adds.
@@ -411,7 +406,7 @@ whole. A second one renews to the larger count, never adds.
   weapon is: its keywords are its whole effect, no effect adds damage to it (Empowered, Spun
   Up), no primer rides it, and its heat is paid as a weapon's. A debuff's entry is read as it is
   spent: the Cottonmouth's drum fires every weapon and equipment it aims at a foe as its shot of
-  3, so a debuff through the drum is a weapon.
+  4, so a debuff through the drum is a weapon.
 - **The die's face**: the kinds are Direct, Indirect, Equipment, Shield, Vent and the blank, and
   every entry reads one way. One main mark at the top says what it is and holds what it
   delivers: a weapon's sight holds a strike's blow, its strikes past one beside it by the
@@ -850,12 +845,6 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   loses the HP besides.
 - **Lure**: every foe reached turns on the spender for the round, a felled one too. A move at
   every machine or at nobody holds no pick, so it has nothing to turn.
-- **Invert N** (the White Rhino's Polarity Inversion Field, Invert 2): its target gains N stacks
-  of Inverted Polarity naming the machine that laid it (below), as the hit resolves; a felled
-  target gains none, and a Ward turns it away. Where the Sprite may target that machine, its pick
-  turns to it at once, as a Lure turns one and never drawn, so the spend stays undoable: a move at
-  every machine or at nobody holds no pick, and a Sprite that stepped up this round has had its
-  round.
 - **Exposed** (the Swift's Fovea Designator, the Swallowtail's Spotting Flare, the Lammergeier's Lorentz Contractor): every foe reached
   gains Exposed 2, a felled one too, so it stands through the next round; a second Exposed
   renews it to 2, never adds.
@@ -947,8 +936,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   many stacks of Aftershock a hit, a light's own slot's included, laid once the hits are done.
 - **Volatile Gas** (with a number; the Cottonmouth's Integrated Volatile Gas Canister): each foe
   hit gains that many stacks of Volatile Gas a strike, laid once the strikes are done. The
-  Canister is equipment, so the Cottonmouth's drum fires it as its shot (3, Indirect, heat 3,
-  Spread 1 at the front, Penetrate 1 at the back), the gas on every foe the shot hits.
+  Canister is equipment, so the Cottonmouth's drum fires it as its shot (4, Indirect, heat 3,
+  Spread 2 at the front, Penetrate 2 at the back), the gas on every foe the shot hits.
 - **Brittle** (with a number, the same on either side; Wainwright & Sutler's on-hit on ours):
   each foe hit gains that many stacks of Brittle a strike (Brittle 2: two stacks), laid once
   the strikes are done, so no strike of the spend feeds on what it lays. A foe's blow that
@@ -1004,7 +993,7 @@ the Ablate it prints, after the blow; the round preview with the die in hand cou
 hopper and strikes once for every Ore it empties, the armour the Ore stood for going with it; it
 puts no Ore in, and with none in the hopper it is a dead entry, nowhere to land. **Braces**:
 spending it Armours its owner, the stacks it says, an armour point each, until its side's
-next turn begins (the Shift Whistle prints it). **The Quintessence Tap** (the Ammit's, equipment spent on
+next turn begins (the Shift Whistle prints it, and the Echidna's Supersonic Spike Tether, 2). **The Quintessence Tap** (the Ammit's, equipment spent on
 itself, cooldown 3): it consumes the Ammit's Essence, as much as it holds up to 5, and grants a
 stack of Empowered for each, the die showing what it would take now; and its machine gains
 Essence Flare, a buff, until the round's end. While a live machine carries Essence Flare no
@@ -1175,39 +1164,35 @@ On a machine:
   mend passes it by unless its source is Phased. Two guards: the last foe standing does not
   fade, so a fight has a foe to end on, and a foe Phased already gains no wait, so none is out
   two rounds running, and its intent wears Phased's mark only on a round the fade would land.
-- **Inverted Polarity** (debuff, Invert's): its Sprite and the machine the field names are sealed
-  to each other, both ways, a complete isolation. Only that machine reaches the Sprite: no other
-  machine's die is dropped on it, and nothing another machine aims elsewhere reaches it, an area,
-  a bounce, a Chain's arc, a needle's bolt or a Mine's blast. The Sprite reaches that machine and
-  itself alone: it picks that machine, its blow or special at every machine lands on that machine
-  alone, and its swallow takes that machine while another stands in the fight. Its own side is
-  out of its reach both ways: no other Sprite's Cleanse, heal, Empowered, Ward or Armoured reaches
-  it, and its own reach itself alone, so its own Cleanse lifts the field. A Mine or a web on it
-  reaches it alone. Its blows deal half, rounded down, after every addition, its last act's
-  included. A stack goes as its turn ends, so Invert 2 holds the round it lands and the next; a
-  second renews it to the larger count, never adds. A Sprite sealed to one machine is out of every
-  other's reach, so a second White Rhino's field cannot land on it. The field breaks when its
-  machine leaves the fight, wrecked or Swallowed, and when one of the two is Phased and the other
-  is not, whichever of them changed; a lock across such a difference lays nothing. What the Sprite
-  already carries is its own and acts on it as ever. A Ward turns it away. Its machine's Warden
-  steps ride it: a toll after each attack, and the opening to every Frame (Branches, above). On the screen it is light from
-  the machine's prongs, an arm from each joining ahead of it and one beam on to the Sprite, a ring round
-  the Sprite, the machine's turret held on the Sprite while it holds, its hull free to turn under it.
-- **The Enforcer** (the White Rhino's Drone, its passive): every weapon it uses on a Sprite moves
-  its Enforcer to that use's target once the use is done, a mark on the Sprite (Enforcer), one a
-  machine; an area weapon's moves it to its target, a weapon over every Sprite and equipment
-  leave it where it is, and so does a target the use felled. It docks again when its Sprite falls,
-  and goes with its machine's wreck. The Polarity Inversion Field's Resolve lays Suppressed on the Sprite
-  the Enforcer is on, as any Suppressed lands (an immunity, a Ward and a Numbed stack each stop it),
-  and nothing where the Enforcer is docked or on a Sprite its machine cannot reach. One of the
-  team's marks: a Ward keeps it off, the Enforcer staying where it was, and a Cleanse that reaches
-  its Sprite knocks it off (on a Sprite the field holds, its own Cleanse alone). Its machine
-  Swallowed, it stays on its Sprite. Its machine's Peacekeeper steps add its reboot's Suppress and
-  its round end's hit and Exposed (Branches, above); on the screen each sparks across as the lock's
-  Suppress does. Its chip says where the drone is, by its passive's name: docked, its machine wears
-  it as an Ability ("Askari Enforcement Drone: Docked."); out, its Sprite wears it, a debuff's chip
-  as the mark a Cleanse knocks off ("Askari Enforcement Drone: Deployed."), and its machine none. The
-  passive itself wears no chip: a chassis's passive is its codex's.
+- **The Enforcer** (the White Rhino's Drone, its passive, the Askari Enforcement Drone): as each
+  round starts, once every Sprite has announced its move and its pick, it attaches to the Sprite
+  whose move this round deals the most in all: its blow as its intent shows it, times its strikes,
+  times the Frames it lands on for a blow at every Frame, read without this machine's own Enforced
+  (so it never leaves a Sprite for what its own Enforced takes off it). It passes by a Sprite
+  carrying Ward (the log says so) and one its machine cannot reach (Phased's rule); a Sprite that is
+  stunned, or whose move lands no blow, intends none. On a tie with the Sprite it is on it stays,
+  and on any other tie it takes the first in the strike order; with no Sprite intending damage it
+  stays where it is. The Sprite it is on carries Enforced (below), one a machine, until it moves on,
+  its Sprite falls (it docks until the next round starts) or its machine is wrecked (it leaves with
+  the wreck). Its machine Swallowed, it stays on its Sprite and moves nowhere until its machine is
+  back. Its machine's weapons and debuffs gain a Resolve: each Sprite the use hit that carries
+  Enforced, any machine's, and stands is Lured, as the Lure keyword lands (a Sprite that stepped up
+  this round, a move with no pick and a Sprite that cannot target the machine turn nothing), the
+  use's own Lure counting once. The Magnetic Inversion Field, its Integrated piece, is a debuff
+  (Indirect, Lure, Sap 2, Cooldown 1, Heat 3) whose Resolve gives its target Suppressed where the
+  target carries Enforced, after its hits and riders, as any Suppress lands (an immunity, a Ward and
+  a Numbed stack each stop it), so a stun that lands spends the field's Sapped with the turn it
+  costs. Its machine's Peacekeeper steps add its reboot's Suppress and its round end's hit and
+  Exposed (Branches, above). On the screen the drone flies from its machine's bay to its Sprite and
+  rings it, and sparks across as a Suppress it brings lands; the field's shot is a beam of light from
+  the machine's prongs, an arm from each joining ahead of it and one beam on to the Sprite, a ring
+  round the Sprite as it arrives, held a beat and let go. Its chip says where the drone is: docked,
+  its machine wears it as an Ability by its passive's name ("Askari Enforcement Drone: Docked."); out,
+  its Sprite wears Enforced and its machine none. The passive itself wears no chip: a chassis's
+  passive is its codex's.
+- **Enforced** (an Ability, the Enforcer's): every blow of its Sprite deals 2 less, read with its
+  other additions; one a machine, so a Sprite two Enforcers are on carries two. As an Ability no Ward
+  turns it, no Cleanse lifts it and no Paradox counts it. It goes when its Enforcer leaves.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as
@@ -1423,10 +1408,10 @@ On a foe:
   weapon over every foe strikes, which the game targets rather than the player. A blow that
   only reaches it (an area's, a spill, a Mine's blast) neither doubles nor spends it, nor does Chain's ping, and equipment leaves it standing; it never stacks.
   It conducts Chain.
-- **Sonic Needle** (debuff, the Echidna's): a stack for every strike of the Echidna's weapons and
-  equipment that reaches the foe, an area's neighbours included and Chain's ping never, and a
-  stack for every blow the foe lands on the Echidna, whatever the blow dealt; a blow that wrecks
-  it lays none. It conducts Chain. The stacks land one at a time, and the one that brings the foe
+- **Sonic Needle** (debuff, the Echidna's): a stack for each use of the Echidna's weapons and
+  equipment that reaches the foe, one however many strikes the use has, an area's neighbours
+  included and Chain's ping never, and a stack for every blow the foe lands on the Echidna,
+  whatever the blow dealt; a blow that wrecks it lays none. It conducts Chain. The stacks land one at a time, and the one that brings the foe
   to 3 fires the bolt before the next lands: the Echidna fires Chain 2, aimed at nothing, so every
   foe on the field that conducts loses 2 HP, that foe included while it stands, as Chain's ping
   does (no rider and no needle, Shocked neither doubled nor spent, no armour, Brittle or Barrier
@@ -1497,7 +1482,7 @@ On a foe:
   instead), and each but a Suppressed counts as a debuff gained for the Paradox, as the gas itself does. It never
   decays of itself; a foe's cleanse takes it and a Ward turns it away. The round's preview shows
   it as it stands, drawing nothing.
-- **Caustic Coating** (buff, the Cottonmouth's Stalker I): every hit of its weapons, an area's
+- **Caustic Coating** (buff, the Cottonmouth's Stalker): every hit of its weapons, an area's
   included, takes a point of armour a stack off the foe's before it counts; a hit that leaves the
   foe no armour, an unarmoured foe's at one stack, deals 2 more, an add before the foe's own reads.
   It lasts the skirmish; a Purge takes stacks as from any buff.
@@ -2086,9 +2071,9 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
   keyword anew sets it (a branch's later step at its new number). The
   Cottonmouth's replaces the shot of every weapon and equipment it aims at a foe whole, first,
   under every other change (Indirect,
-  a flat 3, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept but its own
-  Spread and Penetrate, its shape being the shot's whole), Penetrate 1 when aimed at the back rank
-  and Spread 1 at the front, shown on the die over the foe it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
+  a flat 4, heat 3, one blow, Ballistic, the entry's keywords, rules and tags kept but its own
+  Spread and Penetrate, its shape being the shot's whole), Penetrate 2 when aimed at the back rank
+  and Spread 2 at the front, and two strikes of 4 where its hits would land on its target alone, read as the use is committed, shown on the die over the foe it is dragged to. The Whip Scorpion's Thermal Ejection Manifold is its boiler: its weapons'
   damage runs with its heat, half at no heat to double at its maximum along a straight line, a
   multiply after every add and held at double past the maximum, read at the heat it holds as a
   shot begins (before a Vents all shot fires it); the die's number and the bot read it the same

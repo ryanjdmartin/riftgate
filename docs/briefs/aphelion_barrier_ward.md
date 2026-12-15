@@ -27,14 +27,15 @@ the bible's Barrier and Ward row and the redirection row (section 5).
 - Both want the same care as Suppress.
 
 The carriers are the Blast Door (Minerva's) and the Decoherence Veil (Aphelion's), each self or
-ally, tier one, and in no stock. The tiers' sort puts a support at tier two; the Puffin is
-Kestrel's support at tier one all the same.
+ally and tier one; the Door is cut (Ryan, 15 December, on the tier-one bench) and leaves content
+when the Buzzard's die, its one stock, is dealt again. The tiers' sort puts a support at tier
+two; the Puffin is Kestrel's support at tier one all the same.
 
 **Shapes**, each Claude's and each one machine at a time:
 
 - **Its shields ward.** A shield it spends also Wards the machine it lands on for the round. Its
   basics show it: a Halo Shield on an ally. Every shield it carries does the Veil's job, and a
-  Blast Door beside them gives the whole block on one machine for two spends, the row's price.
+  Halo Projector beside them gives the whole block on one machine for two spends, the row's price.
   This is the shape that fits a tier one.
 - **The riders it turns are its fuel.** A Ward it grants feeds a count for each rider it turns
   away, and at three the holder gains a Barrier. The Ward pays where riders come in volume, as its

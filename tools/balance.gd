@@ -776,7 +776,7 @@ func _promise() -> int:
 ## measure (the bible's scale row: a lone flanker a thirtieth or less, a hunter a tenth, a
 ## pusher's formation a twentieth, an elite a quarter), with the budget beside it. --domains
 ## narrows the domains. Printed, and written to --out when one is given. A direction.
-const RATING_POOL := ["badger", "skua", "storm_petrel", "prairie_dog", "cassowary", "cottonmouth"]
+const RATING_POOL := ["badger", "skua", "storm_petrel", "prairie_dog", "cassowary", "funnel_web"]
 const RATING_BUDGET := {1: 100.0 / 30.0, 2: 10.0, 3: 5.0, 4: 25.0}   # percent of a four's hull, by the rating (the boss's is the elite's until its own)
 
 func _rating() -> int:
