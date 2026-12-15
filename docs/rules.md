@@ -2679,17 +2679,17 @@ Campaign), in the places CARE works in: Its screens, below.
   far).
 - **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
   HUD's own panels:
-  - **The staging ground**, behind the menu between battles: one of four settings (a yard
-    inside the capital's wall, a taxi line up its middle to the Arsenal's gate and a great
-    hall on its west; a rail head, its platform, great crane and loading hall, trains through
-    on the far line; a firing range by a front, its firing line facing up the lanes to the
-    berm, range control's stand and the control tower off the line's east end, the road
-    behind it into a field hangar, tents, the wire and the rift large over it; an airfield
-    behind a front, its flight line facing north over the taxiway and the runway past it,
-    where a transport lands and taxis into the transports' own hangar while another comes
-    out of it and takes off, one on the runway at a time, the Frames' hangar at the line's
-    east end, a transport unloading on the cargo apron past it, the control tower, the fire
-    station and the fuel farm off the line's west end), at dawn, by day, at dusk or at
+  - **The staging ground**, behind the menu between battles: one of four settings, each a permanent
+    installation of CARE's built up inside its city, the city's towers hard against its edge
+    and the wall in sight (a yard inside the capital's wall, a taxi line up its middle to the
+    Arsenal's gate and a great hall on its west; a rail head, the city's goods station under
+    the wall, its guideways, platform, great crane and loading hall, trains through on the
+    far line and the wall's gate across the lines; a firing range, its firing line facing up
+    plated lanes to butts built against the wall's inner face, blast walls down both sides,
+    range control's stand and a hall behind the line; an air station, the flyers' ground, a
+    flight line facing north over the lane, VTOL pads and a short runway under the wall,
+    where CARE's other squadrons fly the game's own flyers in a plain livery, one on the
+    runway at a time), at dawn, by day, at dusk or at
     night, busy or at a rush, and seen from one of four views: a person's height among the
     Frames, standing on the deck of a work stand so that the work before it spreads out down
     the picture, a mast, a roof or the air. The setting, the hour and the view change with
@@ -2714,18 +2714,23 @@ Campaign), in the places CARE works in: Its screens, below.
     is, through the slow look each lens keeps of its own (the lens at a person's height
     drawn in or let out, taking in the crew's kit on its flank where it has the room; a
     view that stands still turned no further than it needs), and a work light stands by it
-    after dark. A flyer has no gear to stand on, so it rests on a cradle trailer, and the
+    after dark. A flyer has no gear to stand on, so it rests on a cradle sled, and the
     first of them, where another Frame is left for the first site, stands on the pad and
-    lifts off for a test flight, passes over and comes back down. A hovercraft taxis on its
+    lifts off for a test flight, passes over and comes back down; at the air station every
+    flyer out of the shop stands on a pad of its own while a Frame is left for the first
+    site, and they fly in turn, one in the air at a time. No rift stands in any sky (one
+    there would be a battle under way): cracks of pale light with dark shards about them
+    hang in it. What drives is of the Frames' own technology: it hovers, runs on tracks or
+    rides a guide beam. A hovercraft taxis on its
     cushion and settles onto the ground where it stands down. A busier scene has more of the
-    crew on foot, more wheels about and more of the Frames worked on, never more Frames
+    crew on foot, more vehicles about and more of the Frames worked on, never more Frames
     moving: from a person's height, with hands to spare, one of the crew goes out from the two
     by the lens to the first site's Frame, looks it over and comes back, and a loader carries
     cases out to it from a stack beside them (at the range to its flank behind the line, not
     past its nose). Nothing that walks, drives or taxis comes into the work stand. What goes along a Frame's closed
     way keeps off all of it, and what crosses it waits only while the Frame is near. Nothing
-    goes through anything else: a thing on wheels keeps the ground before its nose clear of
-    anything else on wheels or what that tows (where two face each other, the first goes), and
+    goes through anything else: a vehicle keeps the ground before its nose clear of
+    any other vehicle or what that tows (where two face each other, the first goes), and
     waits for one of the crew crossing before it; one of the crew whose way would run into it
     from beside its path stops for it to pass. It is played for as long as it is looked at,
     never looped (`StagingGround`,

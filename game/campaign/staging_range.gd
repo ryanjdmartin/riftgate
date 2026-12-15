@@ -59,9 +59,10 @@ const STREAK := 14.0         # a tracer's length
 ## The firing points, in the order the eye should find a Frame on them: the east end's first, which
 ## every view is taken of, so that the line runs on from it into each picture's depth, then the next
 ## west, and on. Each faces north up its lane, its crew's kit on its right, but the first's on its left,
-## toward the rest of the line, so that the east end is open to the eye.
+## toward the rest of the line, so that the east end is open to the eye; and it stands east of its
+## lane's middle, so that those who come out to its kit's side are clear of the next Frame's way off.
 const SITES := [
-	[Vector3(2.0 * LANE, 0.0, 0.0), 0.0, -1.0],
+	[Vector3(2.0 * LANE + 4.0, 0.0, 0.0), 0.0, -1.0],
 	[Vector3(LANE, 0.0, 0.0), 0.0, 1.0],
 	[Vector3(0.0, 0.0, 0.0), 0.0, 1.0],
 	[Vector3(-LANE, 0.0, 0.0), 0.0, 1.0],
@@ -678,7 +679,7 @@ func _build_lamps() -> void:
 	var masts: Array = []   # [where, what it lights]
 	for s in SITES:
 		var at: Vector3 = s[0]
-		masts.append([at + Vector3(-LANE * 0.5, 0.0, 2.0 - FRONT), at])
+		masts.append([Vector3((_lane_of({"at": at}) - 0.5) * LANE, 0.0, 2.0 - FRONT), at])
 	masts.append([PAD + Vector3(StagingGround.SITE.x * 0.5 + 4.0, 0.0, StagingGround.SITE.y * 0.5 - 2.0), PAD])
 	masts.append([AMMO + Vector3(-4.0, 0.0, 12.0), AMMO + Vector3(18.0, 0.0, 0.0)])
 	masts.append([MAST, Vector3(2.0 * LANE, 0.0, NEAR_Z + 14.0)])
@@ -759,10 +760,10 @@ func crew() -> void:
 	var round_stores := [Vector3(-SIDE_X - 52.0, 0.0, -20.0), Vector3(-SIDE_X - 52.0, 0.0, -150.0), Vector3(-SIDE_X - 60.0, 0.0, -150.0), Vector3(-SIDE_X - 60.0, 0.0, -20.0)]
 	ground.drive(ground.motor("tug"), round_stores, 3.0, Vector2(4.0, 10.0), [YardWheels.make("sled_cases")])
 	ground.drive(ground.motor("tug"), round_stores, 3.2, Vector2(4.0, 10.0), [YardWheels.make("sled_drums")], 2)
-	# Hands along the apron behind the line, and across the stands south of the road.
-	ground.walker("loader", Vector3(20.0, 0.0, FRONT + 13.0), [Vector3(-LANE - 6.0, 0.0, FRONT + 13.0), Vector3(LANE * 1.5, 0.0, FRONT + 13.0)])
-	ground.walker("mechanic", Vector3(-20.0, 0.0, FRONT + 16.0), [Vector3(LANE + 6.0, 0.0, FRONT + 16.0), Vector3(-LANE * 2.0, 0.0, FRONT + 16.0)])
-	ground.walker("officer", Vector3(-30.0, 0.0, 60.0), [Vector3(-30.0, 0.0, 60.0), Vector3(40.0, 0.0, 60.0), Vector3(40.0, 0.0, 90.0)])
+	# Hands across the stands south of the road, clear of every Frame's way off the line.
+	ground.walker("loader", Vector3(20.0, 0.0, 54.0), [Vector3(-LANE - 6.0, 0.0, 54.0), Vector3(LANE * 2.0, 0.0, 54.0)])
+	ground.walker("mechanic", Vector3(-20.0, 0.0, 57.0), [Vector3(LANE * 2.0 + 6.0, 0.0, 57.0), Vector3(-LANE * 2.0, 0.0, 57.0)])
+	ground.walker("officer", Vector3(-30.0, 0.0, 64.0), [Vector3(-30.0, 0.0, 64.0), Vector3(40.0, 0.0, 64.0), Vector3(40.0, 0.0, 90.0)])
 	ground.walker("loader", Vector3(60.0, 0.0, 96.0), [Vector3(60.0, 0.0, 96.0), Vector3(-20.0, 0.0, 96.0)])
 	# The city's pods on the street outside the gate, each way along its own side.
 	var kinds := ["pod_grey", "pod_white", "pod_blue", "pod_van", "pod_red", "pod_grey"]
