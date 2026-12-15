@@ -164,7 +164,7 @@ play line in the to-do's Ryan list.
   acts, at the bay's own smaller sizes (the to-do's call); a busy scene seen from the air draws
   about what the battle's whole map does, three fifths of it the crew, and its frame rate on
   the phone is unmeasured (the measurements' entry of 13 December, with the remedy not built);
-  his take on the flow (14 December) waits on his answers to the holes in it
+  his take on the flow (14 December) is unbuilt, its holes answered
   (`docs/campaign_flow_proposal.md`), and the screens' words are drafts. Not built:
   procurement, a domain's theme for its token (a content session's: the to-do) and the powers'
   unlocks (every power open until he decides them). The bible's section 12 holds what unlocks a
@@ -383,9 +383,13 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    the briefing room's table, the bay) and a run plays end to end, the art direction his since
    13 December; next his read of the staging ground's sixth cut running (the airfield fourth,
    the range in the camp's place, the person's view from a work stand, busy as the least) and
-   the rounds of tweaks that follow; his answers to the holes in his take on the flow
-   (`docs/campaign_flow_proposal.md`), then its build in the order there; Engineering's design
-   session; procurement after the economy pass.
+   the rounds of tweaks that follow. His read of 15 December: the range and the airfield look
+   too contemporary and stand in open country, where a setting is a permanent installation
+   inside its city with the wall in sight, and the airfield is for the roster's flyers
+   (the bible's places row), so both are made again, their forms to him first. The flow's
+   holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build
+   follows in the order there; open are a module's blueprint and the showroom's lean.
+   Engineering's design session; procurement after the economy pass.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the

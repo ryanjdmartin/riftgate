@@ -45,8 +45,11 @@ solid", 13 December):
 And the same day: "I want the procurement scene to look like a dealers showroom, with holographic
 displays of components and chassis for sale. It's the tongue in cheek moment."
 
-Nothing here is built. The holes below went to him in chat on 14 December; the UI waits on his
-answers. Every lean is Claude's, his to move.
+Nothing here is built. The holes below went to him in chat on 14 December, and he answered on the
+15th: "Your leans for holes 1-7 are all good." So each lean below stands as the answer. One
+question is open, his of the same day: "We should decide if modules have blueprints. Modules are
+a critical part of the build, but we've barely put any work into them, so there's still a lot of
+questions. Partly economy, obviously." The showroom's lean has no answer yet.
 
 ## What stands today
 
@@ -57,7 +60,7 @@ the commander's powers are picked there, the squad is ticked there, and every pi
 once. A wreck can be refitted. The draft and a win's choices are taken in the bay, reached from
 the battle's report.
 
-## Holes: where his words give two answers or none
+## Holes: where his words gave two answers or none, each lean taken (15 December)
 
 1. **A piece crafted, then swapped out before Save.** Is the first still bought into the stores,
    or does it drop off the bill? Lean: it drops. The bill is what the Frame ends up wearing, and
@@ -94,8 +97,9 @@ No questions; each is built with the flow and named in its report.
 - **The commander's powers move to the city zoom.** That retires his 12 December "Hangar, was
   already decided as hangar" in the bible's powers row (section 8). Powers can then be picked for
   each front, against its boss.
-- **No blueprint makes a module**, so a module slot shows the stores alone, and the shelf once
-  procurement runs.
+- **A module slot** shows the stores, and the shelf once procurement runs. No blueprint makes a
+  module today; whether one should is open (above), with the modules' own design and the economy
+  pass, so the slot's craft button waits on it.
 - **The bill.** The Frame page keeps a running total against the purse; a pick the purse cannot
   cover is refused as it is made, so Save never fails; Back asks Save, Discard or Stay, and so
   does the phone's own back; undoing a pending upgrade that added a module slot sends that slot's
