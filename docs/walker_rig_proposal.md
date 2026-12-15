@@ -132,7 +132,7 @@ a ball-jointed mech foot or a paw can take more.
 | Cassowary | ±30° | ±15° | a bird's foot; its toe joint keeps its own pitch |
 | Polar Bear | ±30° | ±20° | broad paws under short legs: the most slack to give |
 | Clydesdale | ±40° | ±10° | a round hoof hides a turn; a horse's leg barely tilts |
-| Ammit | ±25° | ±35° | a statue's stiffness; its tilt as wide as its circle act asks (30°) |
+| Ammit | ±45° | ±35° | its tilt as wide as its circle act asks (30°); its turn from ±25° on 15 December, its hands' from ±25° and ±15° to ±40° and ±30° and its hip's reach back from 60° to 75° (section 5c): at ±25° a foot stood through half of a sharp corner's stance and was stepped again, and at 60° its outside foot lifted early or stepped again with its other foot in the air |
 | Funnel-web, Whip Scorpion | — | — | kept on pitch alone: holding the heading of a splayed leg's long last segment swung the whole leg (its root's yaw at its 40° most) and slid its foot 1.28 of its size a second, 0.013 before |
 
 The forge writes them as each ankle's `limits` (`{"pitch": ..., "yaw": ..., "roll": ...}`). Each
@@ -459,6 +459,58 @@ frame (0.34 against 3.65, 0.07 against 2.35); on the spot it rises from 5.7 and 
 its worst frame as it was. Still open: that one step where two would look surer (a floor under a slow corner's
 cadence, which the standing ruling on cadence in a turn leaves his call), and a foot's early swing
 passing lower over the hand ahead of it than its step did in the Baboon's second sharp corner.
+
+## 5c. The Ammit's set-off and corners (15 December)
+
+Ryan, 14 December, of Version 440 and then with clips of Version 441's Route: "Ammit still has some really
+weird slides and jitters going on"; "The Ammits issues actually weren't with its pivot, although that
+looks a lot better now." Read frame by frame, the stretch in his clips (the turn onto its way, the set-off,
+the first straight and corner) had neither foot down for about 15 frames as it set off, a step round still
+in the air when its stride lifted the other foot; its hands thrown back 18 units in a quarter of a second
+as its pivot stance let them go; a foot landed, stepped again three frames later and lifted 13 after that
+in the corner; and feet lifted early along the straight. The Ammit's gait is the Baboon's with its halves
+out of step, as he guessed ("I'm assuming it's because of the desynced gait"), and each fault was a rule
+that held only where the halves agreed. What the rig and the port now run, for every walker:
+
+- **A leg's reach along the body is its own.** How far ahead and behind an upright leg's bones and limits
+  stand its sole is read from where its gait lands and lifts it (`_leg_span`, the plan's `env`), and a
+  turned foot's sole is read from its end (`_reach_over`: the Ammit's ankle is at its heel). A rolled leg's
+  reach is read again from where its last answer folds it (`PLANT_AGAIN`, `PLANT_NEAR`), and a limb keeps
+  the reach it had as the frame began while its walk comes in.
+- **A planned landing goes round the arc the ground does**, not the chord across it, and stands clear of a
+  foot on its side by as much as their soles overlap, across and along, on the side the order of their
+  cycles gives it (the keep of section 5b, in its new form); a limb its pivot stance stands on gives way to
+  none the stance lifts.
+- **Setting off with a foot still in the air, the stride starts where that foot is up** (`_start_phase`);
+  once it has stepped round on the spot it starts as from standing (`_rounded`). A plan that gains or loses
+  limbs keeps each limb's state, and an early lift does not outlive its gait.
+- **A foot lifted early** holds against the body from the frame it lifts, rises as its gait lifts it and
+  stays over the floor as its sole lies; off the floor a foot takes the share of its turn its shin's lean
+  lets it.
+- **A stop is not planned while a turn steps the stride faster than its travel does** (his "there shouldn't
+  be any cadence changes when turning").
+- **Under way a planned walker's stride steps round no circle smaller than its turning ankles hold**
+  (`_plan_stand`), and a step round on the spot lands no further than its leg sets its sole down
+  (`ROUND_ROOM` 0.85 of the furthest step that fits, `ROUND_FIT_STEPS`, `ROUND_ASIDE`): Claude's rules and
+  numbers.
+- **The pivot stance's pose takes the gait's place** on the joints it holds as it eases in and out, where
+  it was added to the gait's turn, and **each limb the stance lifts comes down with a swing of its own
+  gait** (`_pivot_share`, `_pivot_swings`). Turning on the spot or standing, a limb's share follows the
+  stance's rise and fall; walking out, a limb whose gait has it up with a third of that swing to go
+  (`PIVOT_SWING`) eases down over what is left, and any other waits in the stance's pose until its gait next
+  lifts it. It joins the plan as it lands. Caught walking out and stopped, its share goes back to the
+  stance's at no more than `PIVOT_SLOPE` (1.5) of its rate. Claude's rules and numbers: on the stance's own
+  ease both arms came down together, whatever their gait had each doing, and a hand went 3 to 5 units along
+  the floor before its gait landed it.
+
+On the Route, Version 441 against this: the Ammit's slide 111 units to 50, its forced steps 7 to none, its
+early lifts 18 to 6, frames with no foot down 149 to 3 and with no limb down 77 to 3; setting off out of
+its stance its slide is 1.4 units, and the Baboon's 4.0 to none. Neither's hand touches the floor before it
+lands; one arm comes down about half a second after the other, each with its own step. The Ammit's pivot,
+passed on Version 441, steps about 19 degrees inside and 14 outside where it stepped 11, eight steps for a
+half turn where it took nine. The other walkers' Routes are within 0.72 units of Version 441's, the
+Macaque's unchanged. Still open: three single frames on the Ammit's Route with no limb down, and the hands'
+2 units along the floor as the stance begins.
 
 ## 6. Order of work
 
