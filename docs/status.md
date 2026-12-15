@@ -357,11 +357,10 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.753 since, unpublished
-  (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
-  `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
-  checked against the live page byte for byte first. After main merges in, check the tables
+  rows in the summary form its first row gives. Live at v0.761, the page's Version 545, from this
+  file at `84c16600` (15 December): the next merge's BASE. If another session moved the live page,
+  publish `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages),
+  BASE checked against the live page byte for byte first. After main merges in, check the tables
   script's run before keeping it: a row it reverts belongs to a branch not yet landed. The page is
   about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
   near its end leaves the publish to a fresh one.
