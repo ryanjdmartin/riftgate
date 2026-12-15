@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1840 tests, 442,773 checks, green on 4.8-beta4 (15 December, the merged tree: the
-  walkers' branch over the basics' and the tier-one bench's). Read the checks' count, never
+- Tests: 1842 tests, 442,893 checks, green on 4.8-beta4 (15 December, the walkers' branch with
+  the spiders' pads). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -240,28 +240,18 @@ play line in the to-do's Ryan list.
   lines since 4 December. Walkers plod, never rolling, save the Nemesis, which swaggers: the feet
   plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), each leaving and
   meeting the floor moving with it (lowforge's `PLANT_GLIDE`), and a run never steps slower than
-  at full speed (the bible's walker row). The spiders' legs are radial since 4 December,
-  on his question of that day: each knee folds along its own leg's line and the root turns the
-  whole leg about up (lowforge's `_radial`). His read of 5 December passed the walks and the legs
-  ("The walks look really good") but the Whip Scorpion's turn on the spot ("the rear inner legs
-  jump into place"): a foot its limb cannot keep now steps at its stride's own pace and stands
-  where it lands, and a plan reads a foot's landing and lift to an eighth of a sample
-  (`MechRig.PLANT_REFINE`). Of his other notes that day, a run turning on the spot steps round a
-  foot at a time (the Cassowary's lope had flung its inner thigh up and hopped), the Macaque sets
-  off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
-  `decel`, a sidecar's, twice its acceleration's). Of his notes on Version 410: the Nemesis's and
-  the Baboon's knees and ankles ("kind of weird unnatural looking things") land and lift with the
-  floor and the Nemesis's hip rolls no further for its swagger's own roll (`_square_roll`'s
-  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), and the
-  Macaque's landing is spaced by its time. Since 7 December every upright walker stands on
-  turning ankles (`docs/walker_rig_proposal.md` section 4: the spiders kept on pitch alone, the
-  old patches and the Polar Bear's crouch retired), and every walker but the Cassowary and the
-  Macaque plans its footfalls for the corner and the turn on the spot to come (sections 5a to 5c).
-  His reads on the hangar's Route have passed the Clydesdale, the Nemesis, the Baboon, the Polar
-  Bear and the Ammit's pivot; the Ammit's set-off and corners (15 December, section 5c: a foot down
-  throughout, each arm down out of its stance with a step of its own gait) waits on his next read
-  (the to-do), and the spiders' feet, which turn on the floor with their legs in a sharp turn
-  (14 December: "really weird rotations with their ankles"), are the work in hand.
+  at full speed (the bible's walker row). Every upright walker stands on turning ankles, and
+  every walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on
+  the spot to come (`docs/walker_rig_proposal.md`, sections 4 to 5c). The spiders' legs are radial
+  (each knee folds along its own leg's line and the root turns the whole leg about up, lowforge's
+  `_radial`), and a spider's pad keeps the heading it landed with, lands square to the body and is
+  picked up to turn square as the machine stops (15 December, section 5d, of his "really weird
+  rotations with their ankles during sharp turns and pivots"). A biped turning on the spot steps
+  round a foot at a time, and the Macaque sets off out of its turn and into its dash eased and
+  brakes over a time of its own (MovePath's `decel`, a sidecar's). His reads on the hangar's Route
+  have passed the Clydesdale, the Nemesis, the Baboon, the Polar Bear, the Cassowary and the
+  Ammit's pivot; the Ammit's set-off and corners (section 5c) and the spiders' pads wait on his
+  next read (the to-do).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
@@ -379,8 +369,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 442 (14
   December, from main at `3d4c46e`: the White Rhino's control kit, and the basics and tier-one
-  bench's stock changes) is the last publish; the Ammit's set-off and corners (15 December) are
-  not on it.
+  bench's stock changes) is the last publish; the Ammit's set-off and corners and the spiders'
+  pads (15 December) are not on it.
   Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the

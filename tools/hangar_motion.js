@@ -1919,7 +1919,7 @@ class Rig {
   // own) keeping its foot where it stands, along its step and home at rest; the rest of the gait settles back as it always did.
   // Nothing for a gait that steps no limb (squarePlan).
   squareUp() {
-    const key = (this.plants || {}).key === "turn" ? "turn" : (this.startWeight() >= 0.5 ? "start" : "main"), plan = this.squarePlan(key);
+    const T = window.THREE, key = (this.plants || {}).key === "turn" ? "turn" : (this.startWeight() >= 0.5 ? "start" : "main"), plan = this.squarePlan(key);
     if (!plan.length) return;
     const g = this.gaitOf(key), stride = Math.max(1, g.stride || 40);
     const phase = fposmod((this.dist + (key === "main" ? this.mainOffset || 0 : this.startOffset || 0)) / stride, 1);
@@ -1929,7 +1929,8 @@ class Rig {
     for (const p of plan) {
       for (const jn of p.joints) frozen[jn] = [this.gaitRot[jn] || v3(), this.gaitSlide[jn] || v3()];
       limbs.push({trio: p.trio, joints: p.joints, high: p.high, side: p.side, lock: originOf(this.inParent(this.joints[p.trio[2]])),
-        swung: p.joints.some(jn => this.meta[jn].axis === "yaw" || this.meta[jn].radial)});   // its root swings it round (squaring)
+        swung: p.joints.some(jn => this.meta[jn].axis === "yaw" || this.meta[jn].radial),   // its root swings it round (squaring)
+        radial: !!this.meta[p.trio[2]].radial, head: Rig.headingOf(this.inParent(this.joints[p.trio[2]])), pts: this.solePoints(p.sole)});   // a radial limb's end: its foot's heading as it stands, and its sole's points (below)
       soles.push([this.soleMid(p.sole)]);
     }
     const stood = this.body.quaternion.clone();
@@ -1941,6 +1942,10 @@ class Rig {
     for (let i = 0; i < limbs.length; i++) {
       limbs[i].goal = originOf(this.inParent(this.joints[limbs[i].trio[2]]));
       soles[i].push(this.soleMid(plan[i].sole));
+      // its end's heading and how it is turned at rest (the body's parent's frame), and the furthest any point of its sole goes to get there
+      const lb = limbs[i], em = this.inParent(this.joints[lb.trio[2]]), rp = this.solePoints(plan[i].sole);
+      lb.headRest = Rig.headingOf(em); lb.flat = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(em));
+      lb.turned = 0; lb.pts.forEach((q, k) => { lb.turned = Math.max(lb.turned, Math.hypot(rp[k].x - q.x, rp[k].z - q.z)); }); delete lb.pts;
     }
     [this.gaitRot, this.gaitSlide, this.bodyMoveRot, this.bodyMoveSlide] = saved;
     this.pose(); this.squareFrames();
@@ -1950,8 +1955,10 @@ class Rig {
       const clear = this.soleLow(p.sole) - p.floor;   // how far its foot is off the floor
       const aloft = clear > SQUARE.touch * rise, soleWay = soles[i][1].clone().sub(soles[i][0]);
       // The way its foot goes: its end's, or its sole's where that swings further about it (the Cassowary's toes, turning from
-      // pushing off to standing).
-      const far = Math.max(Math.hypot(goal.x - lock.x, goal.z - lock.z), Math.hypot(soleWay.x, soleWay.z));
+      // pushing off to standing); a radial limb's pad, which stands under its end, by the furthest any point of it goes: left turned
+      // where it stood, neither its end nor its middle had anywhere to go, so it was not lifted and turned back square on the floor
+      // (the Whip Scorpion's, 27 degrees in six frames as it stopped).
+      const far = Math.max(Math.hypot(goal.x - lock.x, goal.z - lock.z), Math.hypot(soleWay.x, soleWay.z), lb.radial ? lb.turned : 0);
       const lift = far < SQUARE.still * this.size ? 0 : clamp(SQUARE.reach * far, SQUARE.liftMin * rise, SQUARE.lift * rise);
       lb.aloft = aloft;
       lb.top = Math.max(lock.y - goal.y, lift);   // one already higher holds its height
@@ -2162,7 +2169,7 @@ class Rig {
       // Its root rolls it into the plane it folds in, down and across its step alike: let go as it lifted, the roll the body's settling
       // had asked of it swung its foot aside (the Nemesis's, across the floor where a step went nowhere).
       const upright = lb.side === 2;
-      let roll = this.squareRoll(trio, target, lb.side, lb.turn ? (upright ? lb.turn.z : lb.turn.y) : 0, null, upright ? deg[trio[0]].z : 0, upright ? this.ankleTilt(trio[2]) : 0);
+      let roll = this.squareRoll(trio, target, lb.side, lb.turn ? (upright ? lb.turn.z : lb.turn.y) : 0, upright ? deg[trio[0]].z : 0, upright ? this.ankleTilt(trio[2]) : 0);
       if (lb.turn) roll = add3(lb.turn, limit3(sub3(roll, lb.turn), SQUARE.sway * delta));
       lb.turn = roll;
       this.turnRoot(trio, roll, deg);
@@ -2172,7 +2179,16 @@ class Rig {
       // rest: the reach keeps its end square to the body, which carried a toe far under its ankle (the Cassowary's) along the floor as
       // the walk's lean let go.
       const m = this.meta[trio[2]] || {};
-      if ((m.axis || "pitch") === "pitch") {
+      if (lb.radial) {
+        // A radial limb's foot stands as it does at rest, flat on the floor, turned about the floor's up from the heading it stood
+        // at to the one it rests at across its step (MechRig._squaring): eased with its joints' degrees each on its own, its end's
+        // yaw, pitch and roll went home out of step and tipped its pad (the Funnel-web's, 4 degrees off the floor mid-step)
+        const s = smoothstep(lb.aloft ? 0 : SQUARE.peel, SQUARE.land, clamp(u, 0, 1));
+        const qb = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(this.body.matrix));
+        const set = qb.invert().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), wrapPi(lb.head - lb.headRest) * (1 - s))).multiply(lb.flat);
+        turns[trio[2]] = sub3(this.endKept(trio, new T.Matrix4().makeRotationFromQuaternion(set), deg, turns), deg[trio[2]]);
+      }
+      else if ((m.axis || "pitch") === "pitch") {
         const s = smoothstep(lb.aloft ? 0 : SQUARE.peel, SQUARE.land, clamp(u, 0, 1));
         const d = this.body.quaternion.clone().invert().multiply(sq.stood.clone().slerp(sq.rest, s));
         const v = new T.Vector3(d.x, d.y, d.z).multiplyScalar(Math.sign(d.w));   // the turn the body still owes, the short way round
@@ -2195,17 +2211,16 @@ class Rig {
   // nearest. None where the target is in the plane and the limb had no turn, or where no turn moves the plane; a splayed leg's yaw never past `most` either way (SQUARE.yaw where none is given), and
   // an upright leg's roll with `base`, the roll its pose has of its own (the Nemesis's swagger), never past `most` (its turning ankle's tilt) beyond where the
   // pose alone has it: its end rolls its foot back flat by all of it (endKept), so with the turn's roll alone held to it the Nemesis's
-  // ankle bent 19 degrees across in its corners (Ryan, 5 December: "weird unnatural looking things with their ankles and knees"). With
-  // `sole`, the middle of that sole (soleMid) is brought into the plane rather than the limb's end: a splayed limb's yaw
-  // swings its foot round, and its sole's middle against its end, so a target for its end read before the turn is wrong after it. Where
+  // ankle bent 19 degrees across in its corners (Ryan, 5 December: "weird unnatural looking things with their ankles and knees"). Where
   // the target lies near the axis the root turns about, the turn it asks still swings far as the target passes it (the Cassowary's leg
-  // lifting as it corners): its callers swing the limb to it at SQUARE.sway, never throw it.
-  squareRoll(trio, target, side, near = 0, sole = null, base = 0, most = 0) {
-    const T = window.THREE, j0 = this.joints[trio[0]], toModel = sole ? new T.Matrix4().copy(this.body.matrix).invert() : null;
+  // lifting as it corners): its callers swing the limb to it at SQUARE.sway, never throw it. It is read for the limb's end alone: a foot
+  // keeps its own heading whatever its root turns (a turning ankle's, a radial limb's pad), so its sole never swings round with its limb.
+  squareRoll(trio, target, side, near = 0, base = 0, most = 0) {
+    const T = window.THREE, j0 = this.joints[trio[0]];
     const off = () => {
       const hip = originOf(this.inModel(j0));
       const u = new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(this.inModel(this.joints[trio[1]]))).normalize();
-      const at = sole ? this.soleMid(sole).applyMatrix4(toModel) : originOf(this.inModel(this.joints[trio[2]]));
+      const at = originOf(this.inModel(this.joints[trio[2]]));
       return target.clone().sub(hip).dot(u) - at.sub(hip).dot(u);
     };
     const f0 = off();
@@ -2732,14 +2747,17 @@ class Rig {
       st.want = want.clone();
       st.hereWas = here.clone().applyMatrix4(inv);   // where its gait had its sole, in the body's own frame (an early lift's hold)
       const stood = this.inModel(this.joints[trio[2]]);   // how its gait turns its end
-      const endAt = originOf(this.inParent(this.joints[trio[2]])), swivel = p.side === 2;   // an upright leg stands on a turning ankle (ankleTurns: the rig tests hold every one to it)
+      const endAt = originOf(this.inParent(this.joints[trio[2]])), swivel = p.side === 2, turning = swivel || !!this.meta[trio[2]].radial;   // an upright leg stands on a turning ankle (ankleTurns: the rig tests hold every one to it), and a radial limb's end turns every way (lowforge's _radial_angles keys it so): either holds its foot's heading
       let yaw = 0;   // radians its ankle turns its foot about the floor's up from where its gait has it
       let held = false, yawFrom = 0, still = 1, lead = 0;   // a foot down, holding its heading; off the floor, the turn it lifted with, the share of it left and the turn it lands with
       const yawWas = st.yaw || 0;   // the turn its foot was set to last frame
-      if (swivel) {
+      if (turning) {
         // MechRig._planting: a turning ankle (the walkers' rig proposal): a foot down keeps the heading it landed at, carried with the
         // ground, whatever the body turns over it; off the floor, it turns from the heading it lifted with, early in its swing or over its
-        // step, to the way the body will face as it lifts again, so the foot leads the turn (headingLead)
+        // step, to the way the body will face as it lifts again, so the foot leads the turn (headingLead). A radial limb's pad too
+        // (Ryan, 14 December, of the spiders: "really weird rotations with their ankles during sharp turns and pivots"): carried round
+        // with its leg, a pad down turned on the floor up to 11 degrees a frame in a corner. Its sidecar limits no turn about the
+        // floor's up, so it leads none: it comes down square to the body, as its gait has it
         const gh = Rig.headingOf(flat ? new T.Matrix4().makeRotationFromQuaternion(flat).multiply(this.inParent(this.joints[trio[2]])) : this.inParent(this.joints[trio[2]]));   // as it would turn it but for its pivot stance
         held = !!st.lock && !st.step;
         if (held) {
@@ -2760,13 +2778,14 @@ class Rig {
       // the floor, as far toward the turn it goes to as a frame turns it, and the share of that its shin's lean lets it take (below, as
       // it stood last frame). MechRig._planting: by the whole turn it went to, the Ammit's sole, its ankle 19 units behind its middle and
       // its shin leaning back as it lands, came down 3 units to the side of where its end had aimed it and was thrown there as it landed
-      const takes = held || !swivel ? yaw : (yawWas + clamp(yaw - yawWas, -ANKLE_TURN_RATE * D2R * delta, ANKLE_TURN_RATE * D2R * delta)) * (st.took ?? 1);
-      const tm = swivel ? want.clone().sub((flat ? posed.clone().sub(endAt).applyQuaternion(flat) : posed.clone().sub(endAt)).applyAxisAngle(UP, takes)).applyMatrix4(inv) : endAt.clone().add(want).sub(posed).applyMatrix4(inv);
+      const takes = held || !turning ? yaw : (yawWas + clamp(yaw - yawWas, -ANKLE_TURN_RATE * D2R * delta, ANKLE_TURN_RATE * D2R * delta)) * (st.took ?? 1);
+      const tm = turning ? want.clone().sub((flat ? posed.clone().sub(endAt).applyQuaternion(flat) : posed.clone().sub(endAt)).applyAxisAngle(UP, takes)).applyMatrix4(inv) : endAt.clone().add(want).sub(posed).applyMatrix4(inv);
       const deg = {};
       for (const jn of trio) deg[jn] = add3(add3(this.actRot[jn] || v3(), this.gaitRot[jn] || v3()), this.formRot[jn] || v3());
       const base = p.side === 1 ? 0 : deg[trio[0]].z;   // the roll its pose has of its own
       // a splayed leg's root turns it as far round as the bearings its gait gives it and SQUARE.yaw beyond either way, from wherever its gait has it
-      let roll = p.side === 1 ? this.squareRoll(trio, want.clone().applyMatrix4(inv), 1, st.turn ? st.turn.y : 0, p.sole, 0, SQUARE.yaw * 2 + (p.bear[1] - p.bear[0]) / D2R) : this.squareRoll(trio, tm, 2, st.turn ? st.turn.z : 0, null, base, this.ankleTilt(trio[2]));
+      // (onto its end's mark, as an upright leg's: its foot holds its own heading, so its sole no longer swings round with its limb)
+      let roll = p.side === 1 ? this.squareRoll(trio, tm, 1, st.turn ? st.turn.y : 0, 0, SQUARE.yaw * 2 + (p.bear[1] - p.bear[0]) / D2R) : this.squareRoll(trio, tm, 2, st.turn ? st.turn.z : 0, base, this.ankleTilt(trio[2]));
       // a splayed foot down that would lie past those bearings by the next frame, at the rate the body turns it round its hip now, steps
       // from where it stands before its limb lets it slide: against its gait's own bearings, never against where its gait has it now (its
       // walk rows the leg round, which on the spot turned the inside feet further than their root could follow; Ryan, 14 December: "Funnel
@@ -2776,12 +2795,17 @@ class Rig {
       if (p.side === 1) {   // (an upright leg's once its roll is read again, below)
         const wb = want.clone().applyMatrix4(inv), b = wrapPi(Math.atan2(wb.x - p.hip.x, wb.z - p.hip.z) - p.bmid), will = 2 * b - (st.bw ?? b);
         if (st.lock && (will > p.bear[1] + SQUARE.yaw * D2R || will < p.bear[0] - SQUARE.yaw * D2R)) st.short = true;
+        const swung = st.bw !== undefined ? Math.abs(wrapPi(b - st.bw)) / D2R : 0;   // how far its mark swung round its hip this frame
         st.bw = b;
         // its root's turn swings as far again as its gait swung its sole round its hip this frame: what the eye sees swing is the leg, never
         // a turn that only takes back its gait's own (on the spot an inside foot's walking swing and its landing go opposite ways, and its
-        // root at SQUARE.sway set the Whip Scorpion's middle foot down 13 units short)
+        // root at SQUARE.sway set the Whip Scorpion's middle foot down 13 units short); or as far as its mark swung round its hip, where
+        // that is further: a foot down is where it stands and one in the air goes where it lands, so its leg follows it, and SQUARE.sway
+        // is for what is left (in a sharp corner the Funnel-web's inside foot stood as its hip went by and its root, 0.3 degrees behind,
+        // let it slip a quarter of a unit and lift early; coming down it was 117 degrees of root from where it lifted, and behind by
+        // 9 units a frame before it landed)
         const hb = here.clone().applyMatrix4(inv), gb = Math.atan2(hb.x - p.hip.x, hb.z - p.hip.z);
-        if (st.gb !== undefined) sway += Math.abs(wrapPi(gb - st.gb)) / D2R;
+        if (st.gb !== undefined) sway += Math.max(Math.abs(wrapPi(gb - st.gb)) / D2R, swung);
         st.gb = gb;
       }
       if (swivel && st.off) {
@@ -2794,32 +2818,29 @@ class Rig {
       else if (st.turn) roll = add3(st.turn, limit3(sub3(roll, st.turn), sway));   // swung to, never thrown
       st.turn = roll;
       this.turnRoot(trio, roll, deg);
-      // the turn swung its foot round with its limb, and with it the middle of its sole against its end: its end's mark read again, so
-      // that the middle of its sole comes to where it goes
-      const mark = p.side === 1 && roll.y ? originOf(this.inParent(this.joints[trio[2]])).add(want).sub(this.soleMid(p.sole)).applyMatrix4(inv) : tm;
-      let turns = this.reachNear(trio, this.reachIn(trio, mark, PLANTING.reach, reached[i]), deg);
+      let turns = this.reachNear(trio, this.reachIn(trio, tm, PLANTING.reach, reached[i]), deg);
       const fold = (sg) => { for (const jn of [trio[0], trio[1]]) if (turns[jn]) { const e = eulerOf(turns[jn]), j = this.joints[jn]; j.rotation.set(j.rotation.x + sg * e.x, j.rotation.y + sg * e.y, j.rotation.z + sg * e.z, j.rotation.order); } this.joints[trio[0]].updateMatrixWorld(true); };   // its limb folded as `turns` has it, and back
       if (p.side === 2 && st.lock && roll.z && Object.keys(turns).length) {
         // MechRig._planting: a planted upright leg's roll read again with its limb folded to its mark: the fold turns its hip about an axle
         // the roll has not tipped, so it swings the foot back out of the plane the roll brought its mark into
         fold(1);
-        let more = this.squareRoll(trio, tm, 2, 0, null, base + roll.z, this.ankleTilt(trio[2]));
+        let more = this.squareRoll(trio, tm, 2, 0, base + roll.z, this.ankleTilt(trio[2]));
         fold(-1);
         if (had) more = sub3(add3(had, limit3(sub3(add3(roll, more), had), SQUARE.sway * delta)), roll);   // swung to, never thrown
-        if (more.z) { this.turnRoot(trio, more, deg); roll = add3(roll, more); st.turn = roll; turns = this.reachNear(trio, this.reachIn(trio, mark, PLANTING.reach, reached[i]), deg); }
+        if (more.z) { this.turnRoot(trio, more, deg); roll = add3(roll, more); st.turn = roll; turns = this.reachNear(trio, this.reachIn(trio, tm, PLANTING.reach, reached[i]), deg); }
       }
       if (p.side === 2 && roll.z && Object.keys(turns).length) {
         // MechRig._planting: and its reach read again from where that answer folds it, its roll with it, while its end is off its mark:
         // a rolled hip still folds about the axle its roll has not tipped, which the reach takes for the one it has, so one answer left the
         // Ammit's outside foot 0.2 units short of where it stood by the end of a corner's stance, its hip rolled 23°, and it lifted early
         // with its other foot still in the air
-        const goal = this.reachIn(trio, mark, PLANTING.reach, reached[i]);
+        const goal = this.reachIn(trio, tm, PLANTING.reach, reached[i]);
         for (let again = 0; again < PLANTING.again; again++) {
           fold(1);
           let more = null;
           if (originOf(this.inModel(this.joints[trio[2]])).distanceTo(goal) > PLANTING.near) {
             if (st.lock) {
-              let tip = this.squareRoll(trio, tm, 2, 0, null, base + roll.z, this.ankleTilt(trio[2]));
+              let tip = this.squareRoll(trio, tm, 2, 0, base + roll.z, this.ankleTilt(trio[2]));
               if (had) tip = sub3(add3(had, limit3(sub3(add3(roll, tip), had), SQUARE.sway * delta)), roll);   // swung to, never thrown
               if (tip.z) { this.turnRoot(trio, tip, deg); roll = add3(roll, tip); st.turn = roll; }
             }
@@ -2835,7 +2856,7 @@ class Rig {
         const will = base + 2 * roll.z - had.z;
         if (Math.abs(will) >= this.ankleTilt(trio[2]) && Math.abs(will) > Math.abs(base)) st.short = true;
       }
-      if (swivel) {
+      if (turning) {
         // its ankle sets its foot flat and to its heading from wherever its shin ends; a foot down steps before its limb's joints get past a
         // limit: where they would be by the next frame, at the rate they turn now (a foot rolling onto its toes reads its held heading as a
         // tilt, fast; the Ammit's hip pinned at its pitch let its foot slide until it fell short). Off the floor, the turn it lifted with gives
@@ -2873,7 +2894,7 @@ class Rig {
           if (setTo !== yaw) kept = this.endKept(trio, turned(setTo), deg, turns);
           st.yaw = setTo;
         }
-        if (held) {
+        if (held && swivel) {   // (an upright leg's: a splayed leg's foot steps by its bearings, above)
           const at = [add3(deg[trio[0]], turns[trio[0]] || v3()), add3(deg[trio[1]], turns[trio[1]] || v3()), kept], hadAt = st.kept || at;
           for (let k = 0; k < 3; k++) {
             const will = sub3(mul3(at[k], 2), hadAt[k]), fit = clampDegrees(will, this.meta[trio[k]].limits);
@@ -2938,7 +2959,7 @@ class Rig {
     const fits = (k) => {
       const to = here.clone().applyAxisAngle(UP, lead * k); to.y = Math.min(to.y, ground);
       const tm = to.sub(arm.clone().applyAxisAngle(UP, head * k)).applyMatrix4(inv);   // where its end goes, in the model's frame
-      const roll = this.squareRoll(trio, tm, 2, near, null, base, tilt), e = eulerOf(roll), at = Object.assign({}, deg, {[trio[0]]: add3(deg[trio[0]], roll)});
+      const roll = this.squareRoll(trio, tm, 2, near, base, tilt), e = eulerOf(roll), at = Object.assign({}, deg, {[trio[0]]: add3(deg[trio[0]], roll)});
       j0.rotation.set(keep.x + e.x, keep.y + e.y, keep.z + e.z, keep.order); j0.updateMatrixWorld(true);
       const hip = originOf(this.inModel(j0)), u = new T.Vector3(1, 0, 0).applyMatrix4(new T.Matrix4().extractRotation(this.inModel(this.joints[trio[1]]))).normalize();
       const aside = tm.clone().sub(hip).dot(u) - originOf(this.inModel(this.joints[trio[2]])).sub(hip).dot(u);   // what its roll left it out of its plane by

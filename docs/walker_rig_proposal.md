@@ -133,7 +133,7 @@ a ball-jointed mech foot or a paw can take more.
 | Polar Bear | ±30° | ±20° | broad paws under short legs: the most slack to give |
 | Clydesdale | ±40° | ±10° | a round hoof hides a turn; a horse's leg barely tilts |
 | Ammit | ±45° | ±35° | its tilt as wide as its circle act asks (30°); its turn from ±25° on 15 December, its hands' from ±25° and ±15° to ±40° and ±30° and its hip's reach back from 60° to 75° (section 5c): at ±25° a foot stood through half of a sharp corner's stance and was stepped again, and at 60° its outside foot lifted early or stepped again with its other foot in the air |
-| Funnel-web, Whip Scorpion | — | — | kept on pitch alone: holding the heading of a splayed leg's long last segment swung the whole leg (its root's yaw at its 40° most) and slid its foot 1.28 of its size a second, 0.013 before |
+| Funnel-web, Whip Scorpion | — | — | no limits of their own: a radial limb's end is keyed about every axis, so its pad holds the heading it landed with and leads no turn (15 December, section 5d). The trial of 7 December that kept them on pitch alone slid a foot 1.28 of its size a second, 0.013 before; its root's yaw was then read for the middle of its sole, as if the pad still swung round with the leg (Claude's reading of why, not measured again) |
 
 The forge writes them as each ankle's `limits` (`{"pitch": ..., "yaw": ..., "roll": ...}`). Each
 model is rebuilt with its geometry unchanged, as in every rebuild this week.
@@ -450,7 +450,7 @@ and the distances from it that its gait sets its sole at, which a planned landin
 past them; and it swings as far again in a frame as its gait swung its sole round its hip, since the eye
 sees the leg swing, not a turn that only takes back its gait's own (on the spot an inside foot's walking
 swing and its landing go opposite ways, and at `SQUARE_SWAY` alone the Whip Scorpion's middle foot came
-down 13 units short). Each of those numbers is Claude's. On the Route the forced steps on the spot fall
+down 13 units short; widened on 15 December, section 5d). Each of those numbers is Claude's. On the Route the forced steps on the spot fall
 from 18 of 32 lifts to none for the Funnel-web and from 27 of 36 to none for the Whip Scorpion, and in its
 corners from 22 and 30 to none; turning half round on the spot at the map's pace, no leg reaches further
 than it does walking straight (the Funnel-web's 0.52 to 0.54 of its length, 0.74 to 0.75 walking). Their
@@ -512,6 +512,51 @@ half turn where it took nine. The other walkers' Routes are within 0.72 units of
 Macaque's unchanged. Still open: three single frames on the Ammit's Route with no limb down, and the hands'
 2 units along the floor as the stance begins.
 
+## 5d. The spiders' pads (15 December)
+
+Ryan, 14 December, of Version 441's Route: "The spiders have better footfalls, but they are doing really
+weird rotations with their ankles during sharp turns and pivots." A radial limb's end is keyed about every
+axis (lowforge's `_radial_angles`: "flat and square to the body"), and the rig kept it on pitch alone, so
+its pad went round with its leg: down, it turned on the floor as the body turned over it and its leg swept,
+up to 11 degrees a frame in a sharp corner (the Funnel-web's; the Whip Scorpion's 8) and 5 and 3 on the
+spot, and as it stopped the Whip Scorpion's was turned back square where it stood, 27 degrees in six
+frames. What the rig and the port now run:
+
+- **A radial limb's pad keeps the heading it landed with**, carried with the ground, as a turning ankle's
+  foot does. It stands on the forge's own line for a pivot ("the ankle holds the foot pointing as it landed,
+  so nothing slides or turns on the ground") and on the walkers' rule of section 2; it takes back this
+  proposal's lean of 7 December (section 3's row). Its sidecar limits no turn about the floor's up, so it
+  leads none: it comes down square to the body, as its gait has it. That is Claude's choice; landing it
+  turned into the turn, as an upright leg's foot is, would want a limit to lead by, and is his call.
+- **Its root's yaw is read for its end's mark**, as an upright leg's roll is: the reading for the middle of
+  its sole (`_square_roll`'s `sole`) went with the pad that swung round with its leg.
+- **A splayed leg's root follows its mark round its hip**: it swings as far in a frame as its mark swung
+  round its hip, where that is further than its gait's own swing, and `SQUARE_SWAY` is for what is left.
+  A foot down is where it stands and one in the air goes where it lands, so the leg has to be there:
+  without it the Funnel-web's inside fore foot slipped a quarter of a unit as its hip went by and lifted
+  early, and came down 9 units behind its mark and was stepped again, as the Whip Scorpion's was. Claude's
+  rule, a widening of the one of 14 December.
+- **As it stops, a pad left turned where it stands is picked up and turned square in the air**, flat all
+  the way: the furthest any point of its sole has to go counts as its way (`_square_up`), and its end is
+  set as it rests, turned about the floor's up across its step (`_squaring`). Claude's rule, for a radial
+  limb alone. For every walker's foot it would change six other walkers' stops (30 to 100 frames of the
+  Route each), whose feet turn at most 4.4 degrees on the floor in a stand (the Nemesis's; the others'
+  under 1): his call.
+
+On the Route, the committed port against this, a pad on the floor turns at most 1.2 degrees a frame on the
+spot where it turned 4.7 (the Funnel-web) and 0.9 where 3.4 (the Whip Scorpion), and 7.4 and 4.2 in a sharp
+corner where 11.1 and 8.4 (the scan counts the frame a pad touches down, the Funnel-web's 7.4; held by its
+plant a pad turns none, the rig's test); in the air 9.1 and 6.8 a frame where 19.6 and 19.5; through a stop
+its pad stays flat and turns in the air. Their slide in corners
+goes from 81 units to 76 and from 74 to 65, the Whip Scorpion's two forced steps there and the
+Funnel-web's two early lifts to none, and no frame of a corner has fewer than two feet down. The seven
+other walkers' Routes are the same frame for frame. Held by `test_mech_rig.gd`: a pad down keeps its
+heading and is picked up to turn as it stops, every splayed leg's end is a radial limb's, and no planned
+walker steps a foot out of its gait on the Route's first move driven as the map drives it (`_route_move`).
+Still open, for his eye: a pad lifts off as it stood, up to about 60 degrees off square in a sharp corner,
+and turns back in the air at 300 degrees a second, touching down as much as 9 degrees off once; and the
+slide turning on the spot is as it was (86 and 53 units over the Route).
+
 ## 6. Order of work
 
 1. This proposal: Ryan's marks on the limits, the run's lean and what retires.
@@ -524,7 +569,8 @@ Macaque's unchanged. Still open: three single frames on the Ammit's Route with n
    December, on Ryan's "Yeah that's fine. Go ahead": section 4).
 6. Planned footfalls (section 5a) and the planned pivot (section 5b): the Polar Bear first (its
    corners and its pivot passed), then the Nemesis, the Baboon, the Ammit, the Clydesdale and the
-   spiders, each with what its legs need (the spiders a splayed leg's own reach, 14 December), and
+   spiders, each with what its legs need (the spiders a splayed leg's own reach, 14 December, and a
+   pad that keeps its heading, 15 December: section 5d), and
    the Macaque's pivot on turning ankles: all built, the walkers with Ryan to judge on the hangar.
 
 ## 7. The bench (ideas the direction kills, one line each)
@@ -551,6 +597,10 @@ Macaque's unchanged. Still open: three single frames on the Ammit's Route with n
 - The Baboon's pivot stance (section 5b): the pose, a session's, for his eye; and whether a small turn
   should stay on all fours.
 - The ankle limits, per walker (section 3).
+- Whether a spider's pad lands turned into the turn, as an upright leg's foot does, or square to the body
+  as now (section 5d): leading wants a limit to lead by, a number for his eye.
+- Whether every walker's foot left turned as it stops is picked up to turn, as a spider's pad is (section
+  5d): it would change six other walkers' stops, whose feet turn under 5 degrees on the floor there.
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the
   quick step and the cadence change, back to the lope he read as good), or with it.
