@@ -107,7 +107,7 @@ play line in the to-do's Ryan list.
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
   are briefs (`docs/briefs/README.md`). Two proposals wait on him: the basics reshaped, twelve
-  pieces on his list of 9 to 14 December (`docs/basics_proposal.md`), and the tier-one bench on
+  pieces on his list of 9 to 15 December (`docs/basics_proposal.md`), and the tier-one bench on
   his frame of the tiers of 14 December (`docs/tier_one_bench_proposal.md`).
 - **The numbers.** Tier one alone is tuned (Ryan, 11 November), on the baseline: the second
   battle, four tier ones against a tier-one rift, a fight read at its rating. The hull budget is a
@@ -392,11 +392,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   `marks` collection, a document an item keyed by its id (the script's docstring gives the fields):
   read them before the fold; republish from the script when the brief moves, never while he is on
   the page.
-- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 2, 14 December),
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 3, 15 December),
   built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
   `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
-  the five from tier two, the finds leaving the tier, the modules, the frame's leans and holes, and
-  a tally by maker. His marks are its `marks` collection, a document an item keyed by its id (the
+  the five from tier two, the finds leaving the tier, the modules, the frame's leans and holes,
+  Claude's leans on the overlaps on their pieces' cards, and a tally by maker. His marks are its `marks` collection, a document an item keyed by its id (the
   script's docstring gives the fields): read them before the fold; republish from the script when
   the proposal moves, never while he is on the page.
 - The rules sweep: https://claude.ai/artifact/LUUwdjFtsqGsVv3NYWzxpN (Version 2, 20 November),

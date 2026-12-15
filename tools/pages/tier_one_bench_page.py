@@ -4,7 +4,7 @@ to evaluate", of docs/tier_one_bench_proposal.md).
 
 Reads the proposal and nothing else: its components a card each by family, each pair of twins
 side by side; the five from tier two; today's finds that leave the tier; the modules; the frame's
-leans and the map's holes. A tally counts what stays at tier one by maker as he marks, and the
+leans and the map's holes; Claude's lean on an overlap on its piece's card. A tally counts what stays at tier one by maker as he marks, and the
 builder fails when the tables and the proposal's own counts part. Prints the page. The marks
 live in the page's database, collection `marks`, a document an item keyed by its id
 (`c-ion-carbine`, `t2-flak-cannon`, `f-arc-fault-cannon`, `m-reactive-plates`,
@@ -296,6 +296,7 @@ def main() -> None:
     comps, up = blocks(section(lines, "The components")), blocks(section(lines, "From tier two"))
     found, mods = blocks(section(lines, "Today's tier-one finds")), blocks(section(lines, "The modules"))
     count, open_ = blocks(section(lines, "Counts")), blocks(section(lines, "Open, his"))
+    over = blocks(section(lines, "Overlaps since the draft"))
 
     room = int(re.search(r"tier-one maximum of (\d+)", para(frame, "How the bench") + " ".join(
         i for k, t in frame if k == "ul" for i in t)).group(1))
@@ -337,6 +338,13 @@ def main() -> None:
         raise SystemExit("the tables give %d and %d, by maker %s and %s, where the counts read %s"
                          % (len(drafted), len(drafted) + len(five), got_with, got_without, c))
 
+    # Claude's leans on the overlaps, each on its piece's card; never a mark.
+    named = dict(by_name, **{it["name"]: it for it in leaving})
+    for row in tables(over, "Piece")[0]:
+        if row["Piece"] not in named:
+            raise SystemExit("an overlap names a piece the bench lacks: %s" % row["Piece"])
+        named[row["Piece"]]["lean"] = lines_html([("Claude’s lean", cap(row["Lean"]) + ". " + cap(row["Why"]) + ".")])
+
     items = comp_items + modules + leaving + rules
     ids = [i["id"] for i in items]
     if len(ids) != len(set(ids)):
@@ -351,7 +359,8 @@ def main() -> None:
     }
     sections = [
         {"id": "components", "name": "The components", "tab": "Components", "bulk": KEEP,
-         "lede": "<p>%s</p><p>%s</p>" % (inline(para(comps, "Every mark feeds")), inline(para(comps, "Every component here")))},
+         "lede": "<p>%s</p><p>%s</p>%s" % (inline(para(comps, "Every mark feeds")), inline(para(comps, "Every component here")),
+                                           '<div class="lean">%s</div>' % "".join("<p>%s</p>" % inline(t) for k, t in over if k == "p"))},
         {"id": "modules", "name": "The modules", "tab": "Modules", "bulk": KEEP,
          "lede": "<p>%s</p><p>%s</p>" % (inline(para(mods, "A tier-one module")), inline(engine))},
         {"id": "finds", "name": "Today\u2019s tier-one finds", "tab": "Finds", "bulk": AGREE,
@@ -468,6 +477,9 @@ code { font: 14px var(--mono); overflow-wrap: anywhere; }
 .was { border-left: 3px solid var(--rule); padding-left: 10px; display: flex; flex-direction: column; gap: 4px; }
 .was .line { color: var(--was); }
 .was .line b { color: var(--muted); }
+.lean { border: 1.5px dashed var(--accent); background: var(--panel); padding: 6px 10px; max-width: 76ch; }
+.lean .line b { color: var(--accent); }
+.lean > :last-child { margin-bottom: 0; }
 .rule { font: 15px/1.4 var(--mono); border: 1.5px dashed var(--rule); background: var(--panel); padding: 6px 8px; width: fit-content; max-width: 100%; }
 .heat { display: inline-flex; align-items: center; gap: 8px; }
 .gauge { display: inline-flex; gap: 2px; }
@@ -581,6 +593,7 @@ function card(it) {
   if (it.spec) words.appendChild(el("div", {html: it.spec}));
   if (it.lines) words.appendChild(el("div", {class: "words", html: it.lines}));
   if (it.was) words.appendChild(el("div", {class: "was", html: it.was}));
+  if (it.lean) words.appendChild(el("div", {class: "lean", html: it.lean}));
   if (!it.marks.length) return el("article", {class: "item settled", id: it.id}, [words]);
   const bar = el("div", {class: "marks", role: "group", "aria-label": "Mark " + it.title});
   for (const [key, text, style] of it.marks) {

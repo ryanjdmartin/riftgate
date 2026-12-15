@@ -1,6 +1,6 @@
 # The basics, reshaped
 
-Ryan's, 9 to 14 December, in chat: the six basics do not cover the game's shapes ("AoE is a
+Ryan's, 9 to 15 December, in chat: the six basics do not cover the game's shapes ("AoE is a
 primary part of our game and it isn't represented as a core piece"), and four reach the front
 alone where two reach the back. Nothing here is content yet: the names and makers are his, and
 every tier-one stock die is dealt again from this list (its table goes to him in chat first).
@@ -21,7 +21,7 @@ The kit row of the bible and the basics' paragraph of `docs/rules.md` change whe
 | Ankle Mortar | W&S | Indirect | 3 | 5 | as built |
 | Halo Projector | Aphelion | itself or an ally | Barrier, cooldown 1 | 0 | as built |
 | Positron Refractor, the laser artillery | Aphelion | Indirect | 1 three times | 5 | new (12 December: "I think it's worth it, let's build it. Maybe a kind of laser artillery for Aphelion?") |
-| Microbot Swarm, the Cleanse piece | Aphelion | itself or an ally | Cleanse | 0 | new (13 December: "I think a cleanse piece is appropriate"); the heat and no cooldown are Claude's draft |
+| Microbot Swarm, the Cleanse piece | Aphelion | itself or an ally | Cleanse, 1 Armoured | 0 | new (13 December: "I think a cleanse piece is appropriate"; 15 December: "Add armoured 1 to the cleanse, your shape works"); no cooldown |
 
 His lines that set it: "I still want to keep true riders to T1 pieces. So ablate, shock,
 empowered, etc.", so Spread, Penetrate and a split are shapes a basic may hold and a rider is a
@@ -35,7 +35,8 @@ just because round numbers are good."
 Claude's leans he took, each a reason and no rule: the Lure Direct, since every Lure in
 content is Indirect and tier one's back rank holds the rider-layers, so the basic moves damage
 and an Indirect Lure stays a chassis's or a find's; 1 heat, the price of the Integrated Lures,
-which do more; 1 Armoured, the basics' one answer to volume with the Jack gone.
+which do more; 1 Armoured, an answer to volume with the Jack gone (the Swarm's 1 Armoured the
+other since 15 December).
 
 ## What the small model said
 
@@ -112,11 +113,15 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    Vulcan Beam, as the Airburst Shell's becomes the Airburst Rocket, so the name Enfilade is free
    for a W&S piece.
 
-   The Microbot Swarm's line, Claude's draft for his turn: Cleanse, itself or an ally, no heat,
-   no cooldown, nothing more. It lifts every rider tier one's foes lay (Ablate, Scorched,
-   Brittle, Sapped, Exposed, a foe's Jammed and Corrupted). It is a dead entry where nobody
-   carries one, so a cooldown would only cost it more; and a reboot lifts Jammed and Corrupted
-   already, so it is one cure of two and no rider need be sized against it.
+   The Microbot Swarm's line, settled (his, 15 December: "Add armoured 1 to the cleanse, your
+   shape works"): Cleanse and 1 Armoured on itself or an ally, no heat, no cooldown. The Cleanse
+   lifts every rider tier one's foes lay (Ablate, Scorched, Brittle, Sapped, Exposed, a foe's
+   Jammed and Corrupted); the Armoured is its floor where no rider stands to lift, half the
+   Shoring Jack's 2 on itself, so the entry is never dead. A reboot lifts Jammed and Corrupted already, so the
+   Swarm is one cure of two and no rider need be sized against it. With a floor it is worth a die
+   anywhere, so his worry above, riders tuned around Cleanse, is the stock table's to keep. On the
+   bench the Blast Door and the Shoring Jack read as its armour doubled
+   (`docs/tier_one_bench_proposal.md`, Overlaps since the draft).
 
    The twelfth, Minerva's, settled: Direct 5 for 5 heat on a cooldown of 2 (his, 14 December: "Let's
    go with 5-5-2 and see how it feels in context"). His shape of that day: "The one shape we don't
@@ -157,7 +162,7 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Rocket. Bravo: Tomography Laser twice, Halo Projector twice | offence against defence, two Direct and two Indirect |
 
    Neither the Microbot Swarm nor the twelfth is on a die yet: the table is dealt again from
-   the twelve once the Swarm has its line.
+   the twelve, the Swarm's line his since 15 December.
    The Positron Refractor is on the three dice that count hits (12 December, Claude's placing: the
    Prairie Dog, the Cassowary, the Funnel-web) and the Echidna's row follows its needle; every
    other row is the 11 December draft, and Claude told him which were thinly reasoned (the

@@ -194,6 +194,30 @@ drafts no twin of them; each is his call.
 The Shoring Jack, out of the basics, is the Blast Door's form on itself; his call whether it stays
 as a find.
 
+## Overlaps since the draft
+
+Claude's leans of 15 December, his to mark, read over the bench once the Microbot Swarm took 1
+Armoured beside its Cleanse (his call that day). Each names a piece that does another's job, a
+basic's or a drafted piece's, and which of the two goes.
+
+| Piece | Lean | Why |
+|---|---|---|
+| Blast Door | cut | the Swarm's armour doubled and never on itself, and the Swarm gives the Wild Boar its Juggernaut too |
+| Shoring Jack | retire | the Swarm's armour doubled, on itself |
+| Slugthrower | cut the reshape | its 1 Armoured on its own Frame rides two basics now, the Tomography Laser's and the Swarm's; its name is free for the twelfth basic, his call |
+| Pyre Mortar | cut | one of five pieces that are a 1 with Spread 1 and a mark, and one of four that lay Ablate; the rank form stays on Brittle and Sapped (the Enfilade Battery, the Shotfire Rack) |
+| Rime Array | cut | one of the same five; its pair keeps the single body, the Condensate Beam |
+| Breacher Charge | cut | one of the same five; its pair keeps the single body, the Anathema Lance |
+| Incendiary Shells | cut | the Blazethrower from the back; Ablate keeps one shape at tier one, the front's |
+| Stoker | stays at tier two | the Blazethrower's cooler twin, so its pair keeps the Blazethrower |
+| Flechette Pod | cut | the basics own strikes now, the Twin Autoguns and the Positron Refractor |
+| Overbored Rifle | cut | the Plasma Arquebus's twin, a big hit for 3 heat paid another way; the Arquebus stays, the Arsenal being the thinnest maker |
+| Decoherence Veil | keep | it blocks a rider before it lands and the Swarm cleans after: an overlap of two jobs |
+
+With these the drafted 25 come to 17 before the four pairs still open (Minerva 3, Kestrel 3, W&S 3,
+Aphelion 5, Arsenal 3), and every Kestrel piece left sits in one of those pairs, so which side of
+each goes is still what evens the makers.
+
 ## The modules
 
 A tier-one module works anywhere: stats, or a rule on an event every fight brings. Three a maker;
@@ -237,10 +261,11 @@ Modules: 12, three a maker, four of them as built.
 
 ## Open, his
 
-1. The cuts, and which of each pair.
+1. The cuts, and which of each pair, with Claude's leans of 15 December on the overlaps since the
+   draft.
 2. The five from tier two, the Coil first.
 3. "Runs hot" read as 7 heat or more on a tier-one Frame, which sends five of today's finds up.
 4. The names, every one a working name; Enfilade is free for W&S since the Vulcan Beam.
-5. The Shoring Jack as a find, or retired with the basics' change.
+5. The Shoring Jack as a find, or retired with the basics' change; Claude leans retired.
 6. Then the survivors as placeholders on the hangar's Components and Modules tabs, content with
    `"status": "planned"` where the engine lacks the rule, and a read over tier one's second battle.
