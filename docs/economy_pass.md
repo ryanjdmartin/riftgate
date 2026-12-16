@@ -53,6 +53,9 @@ Three caveats before trusting them:
 
 ## Every sink, and what it costs today
 
+The whole list of spends, as of 16 December, is `docs/economy_proposal.md`, section 7 (Every
+place a run spends); the table below is 7 October's.
+
 | Sink | Currency | Today | Notes |
 |---|---|---|---|
 | Building a component from a blueprint | salvage | not built, no price | by tier? one price per tier is the simplest start |

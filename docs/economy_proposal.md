@@ -426,6 +426,68 @@ That choice is the currency, and it is his (section 9). Three ways:
 What C asks of the rest: loot's copies come down or its salvage goes up (table 10), the shelf's
 stock and refresh become the game's main dial on variety, and a module sells as a piece does.
 
+### What he sees following from it (16 December, later)
+
+"I think what follows from this: higher tier chassis only include things from basics of their
+tier or below. So finds and purchases are not found on any chassis"; "we need to determine a
+price for basics"; "we should look at all sources where one can spend currency, before we decide
+about collapsing."
+
+**A chassis stocks basics alone.** Read against the records:
+
+- It is tier one's rule (15 October: a tier one "shows its identity on basics alone") carried up
+  the tiers. A Frame's identity is then its passive and its Integrated pieces, at every tier.
+- It closes two holes above: a chassis bought to be stripped yields only what the shelf always
+  sells, and one stripped and sold back yields nothing.
+- Thirteen of the sixteen tier-two and tier-three chassis the game deals stock a piece that is
+  no basic today (the Transonic Rifle, the Shoring Jack, the Plasma Arquebus and others). Their
+  stock is re-dealt once a tier's basics exist; that is the stock re-deal's and each chassis's
+  own session's, and nothing here proposes a piece.
+- **Two answers:** "their tier or below" has a tier three stocking tier-three basics. The tiers
+  row has a chassis stocking "up to its own tier, a tier three to tier two", so that tier three
+  is only ever found. Whether tier three has basics at all is his.
+
+**A basic's price** has three fences, whatever the number: under a find's price on the shelf, or
+nobody buys a find; over what a basic trades in for, or the shelf is a pump (simplest, a basic
+trades in for nothing); and low enough that the four hardpoints of a Frame taken late are dressed
+for about one battle's pay, his own test. Its currency is the collapse's question.
+
+### Every place a run spends
+
+So the collapse is judged on the whole list. S is salvage, F Favour.
+
+| | Spend | Today | State | Under the shelf as the core |
+|---|---|---|---|---|
+| 1 | A copy from a blueprint | S | built | goes, with the blueprint |
+| 2 | A machine up a tier, with its branch | S | built | stays |
+| 3 | The capital's gate | S | built | stays; to Engineering if he moves it |
+| 4 | A rush | F | built | stays |
+| 5 | A component on the shelf | F | recorded, not built | the main way to a chosen piece |
+| 6 | A chassis on the shelf | F | recorded, not built | stays |
+| 7 | A blueprint on the shelf, "rare and dear" | F | recorded, not built | goes |
+| 8 | The Arsenal's trickle at the capital, gated by the Convergence | F | recorded, not built | stays |
+| 9 | A module on the shelf | F by the shelf's rule | decided 16 December, not built | stays |
+| 10 | A basic of a tier, always in stock | unset | his idea, 16 December | new; its price his second point |
+| 11 | Engineering: city defences, "wall segment upgrades", the gate's flanking guns first | unset | named, not designed | the sink salvage most needs |
+| 12 | Scouting: "a research path", buying an elite's kind on a front's card | unset | an Open row | unset |
+
+Three prices that are no purchase: a gate point lost docks a point of a win's Favour; a city
+that falls takes the battle's salvage; a maker under siege sells "dearer and then rarer".
+
+What takes in rather than spends: a trade-in (his idea), and a won final's extra pay.
+
+What the records make free or unbought, each a sink only if he says so: hull repair, a refit, a
+won city's gate, the token, the offer, a module slot, a branch's pick, the commander's powers
+(unlocked between runs by a metric), livery, a Sponsorship piece. Nothing between runs is bought.
+
+What no record names, listed so its absence is a choice: a refresh of the shelf for a price, a
+second look at a token or an offer, a wreck's rush priced by its tier, anything spent inside a
+battle.
+
+**Read for the collapse.** With nothing built, salvage holds rows 2 and 3 and whichever of 10,
+11 and 12 are given to it; Favour holds 4 to 9. Two currencies stand if Engineering and the
+basics are salvage's and are worth a visit each; if they are not, salvage is one small tax.
+
 ### Bench
 
 - Found blueprints kept (A): the squad of repeats, his worry.
