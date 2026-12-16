@@ -10,7 +10,11 @@ extends RefCounted
 ## not needed), slows through a sharper one so it turns no faster there than through a sixth
 ## (9 December: "the quick turn to make the sharp corner looks super awkward regardless of
 ## machine"; "we might need to think about slowing in corners") and comes to
-## rest at the end: the classic forward and backward pass over a speed limit. Pure arithmetic
+## rest at the end: the classic forward and backward pass over a speed limit. A machine with a
+## `turn` of its own (radians a second) turns no faster than that through a sharp corner either:
+## a sixth turns a quick machine as fast as its speed takes it round, so through a third the
+## Clydesdale's body swung round at 4 radians a second while its legs stepped round as fast as they
+## go (14 December: "Still hot steps really fast through the corner"). Pure arithmetic
 ## in map pixels, so it runs headless and the hangar page ports it (tools/hangar_motion.js,
 ## Route) line for line.
 ## A corner is a quintic, not a quadratic (Ryan, 6 October, the seventh notes: the drift still
@@ -22,7 +26,8 @@ extends RefCounted
 ## `accel`, the seconds it takes from rest to full speed, and `decel`, from full speed to rest
 ## (the Macaque's, so its landing, played by its last stretch of travel, takes its time: Ryan, 5
 ## December, "it wasn't the deceleration for the macaque so much as the speed of the landing"),
-## the accel's where it has none. A machine without them takes the default below.
+## the accel's where it has none, and `turn`, the fastest a sharp corner turns it. A machine
+## without them takes the default below, and a sharp corner turns it as fast as a sixth does.
 
 const CUT := 0.42            # each corner's arc starts this share of the way along its legs (at most half)
 const ARC_STEPS := 24        # samples per corner arc
@@ -44,8 +49,9 @@ var lead := 0.0     # seconds it holds at its start before it sets off, turning 
 ## sample carries the turn of the corner it belongs to, radians (0 on a straight), and the
 ## share of its full speed a machine holds there: all of it but in a corner sharper than
 ## CORNER_FULL, where it is what turns the machine as fast as that corner bent to CORNER_FULL
-## would at its tightest.
-static func smooth(centres: Array) -> Array:
+## would at its tightest, or as `most_bend` would at full speed where that is tighter (radians a
+## pixel: a machine's `turn` over its full speed, build).
+static func smooth(centres: Array, most_bend: float = 0.0) -> Array:
 	var pts: Array = []
 	var turns: Array = []
 	var pace: Array = []
@@ -75,6 +81,8 @@ static func smooth(centres: Array) -> Array:
 		if turn > CORNER_FULL + 0.01:
 			for bend in _bends(_corner(a, p, p + (b - p).length() * din.rotated(signf(din.angle_to(dout)) * CORNER_FULL))):
 				full = maxf(full, float(bend[1]))
+			if most_bend > 0.0:
+				full = minf(full, most_bend)
 		for bend in bends:
 			pts.append(bend[0])
 			turns.append(turn)
@@ -127,11 +135,12 @@ static func quintic(c: Array, t: float) -> Vector2:
 
 ## The move: `centres` in map pixels, `top` the full speed in pixels a second, `accel_s` the
 ## seconds from rest to full speed and `decel_s` from full speed to rest (accel_s's when it
-## is not given). `smooth_corners` false keeps the hex-to-hex lines (the packs, which are
+## is not given), `turn_most` the fastest a sharp corner turns it, radians a second (none when
+## not given). `smooth_corners` false keeps the hex-to-hex lines (the packs, which are
 ## pictures).
-static func build(centres: Array, top: float, accel_s: float = ACCEL_DEFAULT, smooth_corners: bool = true, decel_s: float = -1.0) -> MovePath:
+static func build(centres: Array, top: float, accel_s: float = ACCEL_DEFAULT, smooth_corners: bool = true, decel_s: float = -1.0, turn_most: float = 0.0) -> MovePath:
 	var mp := MovePath.new()
-	var sm: Array = smooth(centres) if smooth_corners else [centres, centres.map(func(_c): return 0.0), centres.map(func(_c): return 1.0)]
+	var sm: Array = smooth(centres, turn_most / top if turn_most > 0.0 and top > 0.0 else 0.0) if smooth_corners else [centres, centres.map(func(_c): return 0.0), centres.map(func(_c): return 1.0)]
 	var pts: Array = []
 	var paces: Array = []
 	# Long straight spans cut fine, so a machine reaching full speed partway along one is timed

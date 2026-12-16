@@ -136,7 +136,7 @@ class MechState:
 ## and a needle's bolt fires on what stands as its needle lands: the passives' lays (the Ambush's
 ## Vitriol, the needles), each keyword that lays its status (its number in stacks, or one), the stun,
 ## the Web Bomb's web, the Harpoon's pin and Purge. A Ward turns every one of them away (_lay).
-const RIDER_ORDER := ["lays", "ablate", "suppress", "web", "cryo", "sap", "invert", "brittle", "volatile_gas", "aftershock", "pin", "dispel", "shock", "expose"]
+const RIDER_ORDER := ["lays", "ablate", "suppress", "web", "cryo", "sap", "brittle", "volatile_gas", "aftershock", "pin", "dispel", "shock", "expose"]
 
 
 ## The machines whose Enforcer struck as the last round ended (Peacekeeper II, _enforcers_round_end),
@@ -423,8 +423,8 @@ func _init(seed_value: int = 0, columns_arg: int = DEFAULT_COLUMNS) -> void:
 # ---------------------------------------------------------------- setup
 
 func add_mech(u: Unit, d: Die = null) -> MechState:
-	# Every machine in a fight answers to an id of its own: a mark that names its machine (a drill's, a
-	# field's, an Enforcer's) reads it, so one that comes in carrying an id a machine here has already
+	# Every machine in a fight answers to an id of its own: a mark that names its machine (a drill's, an
+	# Enforcer's) reads it, so one that comes in carrying an id a machine here has already
 	# (a standalone fight's builder numbering nobody) takes the next free one. A battle's are its own,
 	# and never collide.
 	for other in mechs:
@@ -1764,10 +1764,7 @@ static func out_of_reach(foe: Foe, by = null) -> bool:
 
 
 ## Whether the screen draws this foe away, a ghost under a dashed edge, for `by` (the machine whose die
-## is in hand, or none): Aloft, or Phased where `by` is not. Never for a field's seal, out of reach as
-## that leaves it: its mark is the tether between the Sprite and its Frame (Ryan, 30 November: "The seal
-## should be represented as some kind of tether or beam between the two, not repurposing the phased
-## look").
+## is in hand, or none): Aloft, or Phased where `by` is not.
 static func drawn_away(foe: Foe, by = null) -> bool:
 	if foe == null:
 		return false
@@ -2043,6 +2040,9 @@ func start_round() -> void:
 		else:
 			f.target = _pick_mech_target(f, _doomed(ahead))
 		_draw_blows(f, ahead)
+	# The White Rhino's Drone attaches once every Sprite has announced its move and its pick, so it
+	# reads each move as the intents show it (_attach_drones).
+	_attach_drones()
 	state = State.ASSIGN
 	_refresh_freed()
 	_mark_roll()   # the round's roll: the undo reaches back to here, and the trail shows the bar
@@ -2948,7 +2948,7 @@ static func power_grants(p: Dictionary) -> Dictionary:
 
 ## Whether a power may be aimed at this Sprite: one standing on the field, never one waiting off it
 ## nor one Aloft, which nothing reaches. The commander is no unit on the field, so a Phased Sprite
-## is in reach, and so is one an Inverted Polarity seals (each bars what a unit does).
+## is in reach (Phased bars what a unit does).
 func _power_foe_ok(foe) -> bool:
 	return foe is Foe and (foe as Foe).alive() and field_foes().has(foe) and not Effects.has(foe, "aloft")
 
@@ -3876,7 +3876,7 @@ func _resolve(use: Use) -> void:
 
 ## A weapon's or a debuff's Resolve once its hits are done: the primers it spends, its kills and the
 ## reroll they bring, what it lays on its own machine, what a weapon's use takes (Spun Up, what
-## waits on the next weapon), the offhand's turn and the Enforcer's move. The
+## waits on the next weapon) and the offhand's turn. The
 ## lights split it: the shot spends as it fires, and the burst's kills bring theirs as the round ends.
 func _attack_resolve(ms: MechState, f: Face, target, killed: int) -> void:
 	# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
@@ -3898,11 +3898,6 @@ func _attack_resolve(ms: MechState, f: Face, target, killed: int) -> void:
 	# saving an offhand").
 	if target != null and f.is_weapon() and ms.alive():
 		_turn_offhand(ms)
-	# The Enforcer goes where the machine's weapon went (the White Rhino's Drone, Ryan, 27
-	# November): once the use is done, to its target still standing; a target the use felled
-	# leaves it where it was.
-	if target is Foe and ms.alive():
-		_move_drone(ms, f, target)
 
 
 ## What a use's kills bring its machine (_after_kills: the muster, the round's kill, on_kill) and the
@@ -4230,7 +4225,7 @@ func _end_player_turn() -> void:
 ## The enemy's turn: every foe on the field acts in order, statuses tick, timed effects run
 ## out. The end of a round's.
 func _enemy_turn() -> void:
-	_break_fields()   # a machine its own burn wrecked as the round ended lets its Sprite go before the foes act
+	_release_drones()   # a machine its own burn wrecked as the round ended takes its Enforcer with it before the foes act
 	turn_events.clear()
 	_blow_event = []
 	turn_needles.clear()
@@ -4365,7 +4360,6 @@ func _enemy_turn() -> void:
 	for f in field_foes():
 		Effects.end_round(f, round)
 	_land_swallows()   # after the round's count: a swallow taken this round counts from the next
-	_break_fields()   # a field whose Frame is Swallowed now, or whose Phased parted from its Sprite's, breaks
 
 
 ## The enemy's turn's death check, after a foe's action or a tick that kills it: the dead cleared
@@ -4550,7 +4544,6 @@ func _strike(f: Foe, t: MechState) -> void:
 		# needle), whose bolt may fell it before its next blow.
 		_struck_by(t, f)
 	_resolve_riders(f, t, landed)
-	_field_toll(f, t)
 
 
 ## A foe's move's Resolve on one machine (29 November): the riders its `landed` hits earned, felled
@@ -5004,127 +4997,122 @@ func _drilled_hits(reached: Array) -> void:
 		log.append(Templates.say("log.gains_cause", {"target": by.unit.display_name, "n": 1, "status": str(Effects.status_name("momentum")), "cause": Templates.say("log.drill_in", {"target": foe.display_name})}))
 
 
-## The source a machine's Enforcer and its field carry, naming it (the White Rhino's; the drill's
-## pattern), so a save, an undo and the preview's copy keep them with no references.
+## The source a machine's Enforced carries, naming it (the White Rhino's; the drill's pattern), so a
+## save, an undo and the preview's copy keep it with no references.
 static func drone_source(ms: MechState) -> String:
 	return "drone:%d" % ms.unit.id
 
 
-static func invert_source(ms: MechState) -> String:
-	return "invert:%d" % ms.unit.id
-
-
-## The Sprite this machine's Enforcer is on (its mark's source: drone_source), or null.
+## The Sprite this machine's Enforcer is attached to (its Enforced, by its source: drone_source), or
+## null while it is docked.
 func drone_of(ms: MechState) -> Foe:
 	var src := drone_source(ms)
 	for foe in field_foes():
 		for m in foe.modifiers:
-			if m.id == "rhino_drone" and m.source == src:
+			if m.id == "enforced" and m.source == src:
 				return foe
 	return null
 
 
-## The machine whose Enforcer is on this Sprite, or null: the first in the team's order where two are.
+## The machine whose Enforcer is attached to this Sprite, or null: the first in the team's order where
+## two are.
 func drone_owner(foe: Foe) -> MechState:
 	for m in foe.modifiers:
-		if m.id == "rhino_drone":
+		if m.id == "enforced":
 			for ms in mechs:
 				if drone_source(ms) == m.source:
 					return ms
 	return null
 
 
-## The machine whose Inverted Polarity holds this Sprite, or null (Effects.sealed_to by its source).
-func inverter_of(foe: Foe) -> MechState:
-	var id := Effects.sealed_to(foe)
-	if id < 0:
-		return null
-	for ms in mechs:
-		if ms.unit.id == id:
-			return ms
-	return null
-
-
-## Every Enforcer mark of this machine's taken off the field: its drone goes home.
+## Every Enforced of this machine's taken off the field: its drone goes home.
 func _recall_drone(ms: MechState) -> void:
 	var src := drone_source(ms)
 	for foe in field_foes():
-		foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not (m.id == "rhino_drone" and m.source == src))
+		foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not (m.id == "enforced" and m.source == src))
 
 
-## The White Rhino's Drone (Ryan, 27 November: "every weapon it uses on a Sprite moves the Enforcer
-## to that use's target"; Effects.moves_drone says which uses): the Enforcer leaves the Sprite it was
-## on and marks the target, one mark a machine. A Ward keeps it off, as it keeps the drill off, and
-## the drone stays where it was; so does a target the use felled (the caller asks for one standing).
-func _move_drone(ms: MechState, f: Face, target: Foe) -> void:
-	if not Effects.moves_drone(ms.unit, f, target) or not target.alive() or target.rank < 0:
-		return
-	if drone_of(ms) == target:
-		return
-	if Effects.turns_mark(target, "rhino_drone"):
-		log.append(Templates.say("log.ward_keeps_off", {"target": target.display_name, "status": str(Effects.status_name("ward")), "name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))}))
-		return
-	_recall_drone(ms)
-	var m := Effects.make(Effects.STATUS["rhino_drone"], Effects.SKIRMISH, drone_source(ms))
-	if m == null:
-		return
-	m.stacks = 1
-	m.decay = Effects.status_decay(Effects.STATUS["rhino_drone"])
-	Effects.grant(target, m)
-	log.append(Templates.say("log.drone_moves", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone")), "target": target.display_name}))
+## The damage a Sprite intends this round as a machine's Drone reads it (Ryan, 14 December: "the Sprite
+## with the highest damage intent this round"; of a hit at every Frame, "Total damage, yeah"): its
+## blow as its intent shows it (foe_blow: its statuses and the rallies on their way to it) times its
+## strikes, times the Frames it lands on for a blow at every Frame; nothing for a move that lands no
+## blow or a Sprite that shows no intent (a stun holding, no Frame to land on). Read without this
+## machine's own Enforced, so its Drone weighs what each would deal were it not there, and never
+## leaves a Sprite for the damage its own Enforced takes off it.
+func drone_intent(ms: MechState, foe: Foe) -> int:
+	if foe == null or not foe.alive() or not foe.shows_intent() or not Foe.is_attack_action(foe.action):
+		return 0
+	var src := drone_source(ms)
+	var at := -1
+	for k in range(foe.modifiers.size()):
+		if foe.modifiers[k].id == "enforced" and foe.modifiers[k].source == src:
+			at = k
+			break
+	var own = foe.modifiers[at] if at >= 0 else null
+	if at >= 0:
+		foe.modifiers.remove_at(at)
+	var blow := foe_blow(foe)
+	if at >= 0:
+		foe.modifiers.insert(at, own)
+	var frames := targetable_mechs(foe).size() if foe.hits_all() else 1
+	return blow * foe.strikes() * frames
 
 
-## Invert's lay (the White Rhino's Polarity Inversion Field): its target gains Inverted Polarity through
-## the one path (_lay: its Ward turns it away), the field naming its machine (invert_source), its stacks
-## its clock; then, where the Sprite may target that machine, its pick turns to it at once, as a Lure
-## turns a pick, never drawn (the field leaves it no other, so nothing is left to the dice: the spend
-## stays undoable). A move at every machine or at nobody holds no pick, and one that stepped up this
-## round has had its round. Nothing where one of the two is Phased and the other not: it would break as
-## it landed (_break_fields).
-func _invert(ms: MechState, foe: Foe, n: int, lays: Lays) -> void:
-	if n <= 0 or not foe.alive():
-		return
-	if Effects.has(ms.unit, "phased") != Effects.has(foe, "phased"):
-		log.append(Templates.say("log.field_cannot_hold", {"name": ms.unit.display_name, "target": foe.display_name, "status": str(Effects.status_name("phased"))}))
-		return
-	var was := lays.source
-	lays.source = invert_source(ms)
-	_lay(foe, "inverted_polarity", n, lays)
-	lays.source = was
-	if lays.landed == null:
-		return   # turned away, told as the use's lays close
-	_dress_field(ms, lays.landed)
-	if foe.aims_at_one() and not foe.fresh and foe.target != ms and not is_out(ms, foe):
-		foe.target = ms
-		log.append(Templates.say("log.turns_on", {"name": foe.display_name, "target": ms.unit.display_name}))
+## The Sprite this machine's Drone attaches to as the round starts (_attach_drones), or the one it is
+## on where it stays: the Sprite whose move this round deals the most (drone_intent), skipping one
+## carrying a Ward (Ryan, 14 December: "Skip") and one the machine cannot reach (Phased's rule); on a
+## tie with the Sprite it is on it stays, and else it takes the first in the strike order; with no
+## Sprite intending damage it stays where it is (his "Yes" to both). [the pick, the Sprite a Ward kept
+## it off (the one it would have taken), or null].
+func drone_pick(ms: MechState) -> Array:
+	var now := drone_of(ms)
+	var best: Foe = null
+	var most := 0
+	var top: Foe = null
+	var top_n := 0
+	for foe in field_foes():
+		if not foe.alive() or foe.rank < 0 or not reaches(ms, foe):
+			continue
+		var n := drone_intent(ms, foe)
+		if n <= 0:
+			continue
+		if n > top_n or (n == top_n and foe == now):
+			top = foe
+			top_n = n
+		if Effects.has(foe, "ward"):
+			continue
+		if n > most or (n == most and foe == now):
+			best = foe
+			most = n
+	if best == null:
+		return [now, null]
+	return [best, top if top != best and top != null and Effects.has(top, "ward") else null]
 
 
-## A field takes its machine's Warden steps as it is laid or renewed (Ryan, 1 December): Warden I's toll
-## and Warden II's opening ride the field itself (Effects.field_toll_on, field_opens), so they stand
-## while it holds and go with it.
-func _dress_field(ms: MechState, m: Effects.Modifier) -> void:
-	var effs: Array = m.effects.filter(func(e) -> bool: return not (e is Dictionary and str(e.get("effect", "")) in ["field_toll", "open_field"]))
-	var toll := Effects.field_toll(ms.unit)
-	if toll > 0:
-		effs.append({"trigger": "static", "effect": "field_toll", "value": toll})
-	if Effects.opens_field(ms.unit):
-		effs.append({"trigger": "static", "effect": "open_field"})
-	m.effects = effs
-
-
-## Warden I's toll (Ryan, 1 December: "When an Inverted Sprite attacks, it loses 2 HP"; "Damage it
-## after"): a Sprite a field with a toll holds loses it once its attack on the field's machine has
-## landed and its Resolve is done, whatever the attack dealt, off its HP alone (the standard's "Lose N
-## HP", rule 39); a loss that fells it is read by the turn's death check.
-func _field_toll(f: Foe, t: MechState) -> void:
-	if not f.alive() or t == null or Effects.sealed_to(f) != t.unit.id:
-		return
-	var toll := Effects.field_toll_on(f)
-	if toll <= 0:
-		return
-	var before := f.hp
-	f.hp -= toll
-	log.append(Templates.say("log.change", {"name": f.display_name, "result": Templates.say("log.hp_loss", {"n": clampi(toll, 0, maxi(0, before))}), "cause": str(Effects.status_name("inverted_polarity"))}))
+## The White Rhino's Askari Enforcement Drone (Ryan, 14 December: "Round start: The drone attaches to
+## the Sprite with the highest damage intent this round. While the drone remains attached, that Sprite
+## gains Enforced"): as each round starts, once every Sprite has announced its move and its pick, each
+## machine carrying a Drone, in the team's order, attaches its Enforcer where drone_pick says. Staying
+## lays nothing again; a move lifts its Enforced where it was and lays it on its new Sprite. None for a
+## machine wrecked or out of the fight (Swallowed): its Enforcer stays where it was.
+func _attach_drones() -> void:
+	for ms in mechs:
+		if not ms.alive() or paused(ms) or not Effects.flies_drone(ms.unit):
+			continue
+		var pick := drone_pick(ms)
+		if pick[1] != null:
+			log.append(Templates.say("log.ward_keeps_off", {"target": (pick[1] as Foe).display_name, "status": str(Effects.status_name("ward")), "name": ms.unit.display_name, "piece": Templates.say("log.enforcer")}))
+		var to: Foe = pick[0]
+		if to == null or to == drone_of(ms):
+			continue
+		_recall_drone(ms)
+		var m := Effects.make(Effects.STATUS["enforced"], Effects.SKIRMISH, drone_source(ms))
+		if m == null:
+			continue
+		m.stacks = 1
+		m.decay = Effects.status_decay(Effects.STATUS["enforced"])
+		Effects.grant(to, m)
+		log.append(Templates.say("log.drone_attaches", {"name": ms.unit.display_name, "piece": Templates.say("log.enforcer"), "target": to.display_name, "status": str(Effects.status_name("enforced"))}))
 
 
 ## Peacekeeper II (Ryan, 1 December: "Round End: The Enforcer hits its target for 2 and applies 1
@@ -5149,13 +5137,13 @@ func _enforcers_round_end() -> void:
 		enforcer_struck.append(mechs.find(ms))
 		if n > 0:
 			var taken := _land_plain(foe, n, 0, "")
-			log.append(Templates.say("log.hit", {"by": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))}), "target": foe.display_name, "n": n, "result": Templates.say("log.hp_loss", {"n": taken})}))
+			log.append(Templates.say("log.hit", {"by": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": Templates.say("log.enforcer")}), "target": foe.display_name, "n": n, "result": Templates.say("log.hp_loss", {"n": taken})}))
 			struck = true
 		var sid := str(rule.get("status", ""))
 		var stacks := int(rule.get("stacks", 0))
 		if Effects.STATUS.has(sid) and stacks > 0:
 			var lays := Lays.new()
-			lays.by = "%s's Enforcer" % ms.unit.display_name
+			lays.by = Templates.say("log.whose", {"name": ms.unit.display_name, "piece": Templates.say("log.enforcer")})
 			lays.exact = true
 			_lay(foe, sid, stacks, lays)
 			_close_lays(lays)
@@ -5163,49 +5151,48 @@ func _enforcers_round_end() -> void:
 		_clear_dead()   # a Sprite its hit felled goes before the round's outcome is read
 
 
-## The Polarity Inversion Field's Resolve (Ryan, 27 November: "suppress the drone's target"): the
-## Sprite its machine's Enforcer is on is Suppressed as any Suppress lands (its immunity, a Suppress
-## already holding, its Ward, its Numbed); nothing where the Enforcer is on no Sprite or on one the
-## machine cannot reach.
-func _drone_suppress(ms: MechState) -> void:
+## Peacekeeper I's Suppress (the White Rhino's, Ryan, 1 December: "Reboot: The Enforcer Suppresses its
+## target"): the Sprite its machine's Enforcer is on is Suppressed as any Suppress lands (its
+## immunity, a Suppress already holding, its Ward, its Numbed); nothing where the Enforcer is on no
+## Sprite or on one the machine cannot reach.
+func _enforcer_suppress(ms: MechState) -> void:
 	var foe := drone_of(ms)
 	if foe == null or not foe.alive() or not reaches(ms, foe):
 		return
 	var lays := Lays.new()
 	if _lay(foe, "suppressed", 1, lays) > 0:
-		log.append(Templates.say("log.gains_one_cause", {"target": foe.display_name, "status": str(Effects.status_name("suppressed")), "cause": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": str(Effects.status_name("rhino_drone"))})}))
+		log.append(Templates.say("log.gains_one_cause", {"target": foe.display_name, "status": str(Effects.status_name("suppressed")), "cause": Templates.say("log.whose", {"name": ms.unit.display_name, "piece": Templates.say("log.enforcer")})}))
 	_close_lays(lays)
 
 
-## A field breaks when its Frame leaves the fight or their Phased parts (Ryan, 30 November: "If the
-## Rhino leaves the field for any reason like wreck or swallow, or flips Phased such that it no longer
-## matches its target's state, the tether should break"): its Frame wrecked, its Enforcer leaving its
-## Sprite with it; its Frame Swallowed; or one of the two Phased and the other not, whichever flipped.
-## Read at every death check, as the enemy's turn opens, as the round's end lands its Phased and its
-## swallows, and as a Phased lands at once.
-func _break_fields() -> void:
+## The Magnetic Inversion Field's Resolve (the White Rhino's, Ryan, 14 December: "If the target has
+## Enforced, it gains Suppressed"): its target, carrying Enforced (any Frame's), gains Suppressed as any
+## Suppress lands (its immunity, a Suppress already holding, its Ward, its Numbed), after the use's
+## hits and riders (its Sapped, its Lure), so a stun that lands spends the field's Sap with it (his
+## "Your read is correct with my intent").
+func _suppress_enforced(ms: MechState, target: Foe, through_ward: bool) -> void:
+	if target == null or not target.alive() or not Effects.has(target, "enforced"):
+		return
+	var lays := Lays.new()
+	lays.by = ms.unit.display_name
+	lays.through_ward = through_ward
+	_lay(target, "suppressed", 1, lays)
+	_close_lays(lays)
+
+
+## A wrecked Frame's Enforcer leaves the field with it (Ryan, 30 November, of the field it carried
+## then: "If the Rhino leaves the field for any reason like wreck ... the tether should break"): its
+## Enforced goes from its Sprite. Read at every death check and as the round's end lands its burns.
+func _release_drones() -> void:
 	for ms in mechs:
-		var held := invert_source(ms)
-		if not ms.alive():
-			var drone := drone_source(ms)
-			for foe in field_foes():
-				var before := foe.modifiers.size()
-				foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not ((m.id == "inverted_polarity" and m.source == held) or (m.id == "rhino_drone" and m.source == drone)))
-				if foe.modifiers.size() < before:
-					log.append(Templates.say("log.let_go", {"name": ms.unit.display_name, "target": foe.display_name}))
+		if ms.alive():
 			continue
+		var src := drone_source(ms)
 		for foe in field_foes():
-			if not foe.modifiers.any(func(m) -> bool: return m.id == "inverted_polarity" and m.source == held):
-				continue
-			var why := ""
-			if is_swallowed(ms):
-				why = "log.field_swallowed"
-			elif Effects.has(ms.unit, "phased") != Effects.has(foe, "phased"):
-				why = "log.field_phased"
-			if why.is_empty():
-				continue
-			foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not (m.id == "inverted_polarity" and m.source == held))
-			log.append(Templates.say(why, {"name": ms.unit.display_name, "target": foe.display_name, "status": ContentDB.load_default().term_name("swallowed") if why == "log.field_swallowed" else str(Effects.status_name("phased"))}))
+			var before := foe.modifiers.size()
+			foe.modifiers = foe.modifiers.filter(func(m) -> bool: return not (m.id == "enforced" and m.source == src))
+			if foe.modifiers.size() < before:
+				log.append(Templates.say("log.let_go", {"name": ms.unit.display_name, "piece": Templates.say("log.enforcer"), "target": foe.display_name}))
 
 
 ## The machine whose drill is in this foe, or null (Effects.DRILL_STATUSES by its source).
@@ -5819,8 +5806,8 @@ func _judge(ms: MechState, f: Face, foes: Array) -> Dictionary:
 func _entry_effects(ms: MechState, f: Face, target: Foe, second = null) -> void:
 	if target == null or target.rank < 0:
 		return
-	if f.drone_suppress:
-		_drone_suppress(ms)
+	if f.suppress_enforced:
+		_suppress_enforced(ms, target, f.ignores_ward)
 	if f.gathers_mines:
 		_gather_mines(ms, target, f.ignores_ward)
 	if f.detonates:
@@ -5850,12 +5837,6 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 	for m in hit_marks(f, rf, passive, first_hit, on_target):
 		var sid := str(m["status"])
 		match str(m["rider"]):
-			"invert":
-				# Invert (the White Rhino's Polarity Inversion Field, 27 November: "Apply 2 Inverted
-				# Polarity to the target"): the field naming its machine (_invert). No Mine carries it: it
-				# ties back to its firer, as a Lure does.
-				var inverted := int(m["n"])
-				rs.queued.append(func() -> void: _invert(ms, foe, inverted, rs))
 			"lays":
 				# A stack a hit; one with its stacks past the heat maximum reads the gauge as it lands.
 				var plain := int(m["n"])
@@ -5910,7 +5891,7 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 ## keywords land on this Sprite (Effects.landing_face), `passive` its machine's lays on it
 ## (Effects.laid_statuses: the Ambush's Vitriol where a weapon hits, the needles), `first_hit` whether
 ## this is the use's first hit on it (a lay asked for once a use), `on_target` whether it is the use's
-## target (Invert's field, its target's alone, its stacks its clock: {"rider": "invert", "n": its stacks}).
+## target.
 static func hit_marks(f: Face, rf: Face, passive: Array, first_hit: bool, on_target := true) -> Array:
 	var out: Array = []
 	for rider in RIDER_ORDER:
@@ -5931,9 +5912,6 @@ static func hit_marks(f: Face, rf: Face, passive: Array, first_hit: bool, on_tar
 			"dispel":
 				if rf.has(Face.Keyword.DISPEL):
 					out.append({"rider": rider, "status": "", "n": maxi(1, rf.dispel), "hot": 0})
-			"invert":
-				if rf.has(Face.Keyword.INVERT) and first_hit and on_target:
-					out.append({"rider": rider, "status": "inverted_polarity", "n": maxi(1, rf.invert), "hot": 0, "keyword": Face.Keyword.INVERT})
 			_:
 				var k := Face.keyword_from_name(rider)
 				if rf.has(k):
@@ -6008,8 +5986,8 @@ func use_gains(ms: MechState, f: Face, target: Foe) -> Dictionary:
 	if not burrow.is_empty() and f.component == str(burrow.get("piece", "")):
 		var drill := str(Effects.momentum_of(ms.unit, f)["status"])
 		laid[drill] = int(laid.get(drill, 0)) + 1   # the drill's mark (_drill)
-	if f.drone_suppress and drone_of(ms) == target and reaches(ms, target):
-		laid["suppressed"] = int(laid.get("suppressed", 0)) + 1   # the lock's Resolve on the Sprite its Enforcer is on (_drone_suppress)
+	if f.suppress_enforced and Effects.has(target, "enforced"):
+		laid["suppressed"] = int(laid.get("suppressed", 0)) + 1   # the Magnetic Inversion Field's Resolve on a target carrying Enforced (_suppress_enforced)
 	if f.overdrive > 0 and not order.is_empty():
 		laid["ablating"] = int(laid.get("ablating", 0)) + (f.overdrive + Effects.extra_stacks(ms.unit, "ablating", heat)) * doubled   # Maximum Overdrive's Ablate, once a use (_queue_riders)
 	var aimed := not f.is_debuff() and f.reach != Face.Reach.EVERY_FOE   # a weapon's hit on its target spends its Shock first
@@ -6040,6 +6018,14 @@ func _turn_foes(ms: MechState, f: Face, touched: Array, landed_as: Dictionary) -
 		_disrupt(on.call(Face.Keyword.DISRUPT))
 	if f.has(Face.Keyword.LURE):
 		_lure(ms, on.call(Face.Keyword.LURE))
+	# The White Rhino's Drone (Ryan, 14 December: "Weapons and Debuffs gain: Resolve: If any sprite hit
+	# has Enforced, Lure it"): each Sprite the use hit that carries Enforced and stands, and that the
+	# use's own Lure has not turned already, is Lured.
+	if Effects.lures_enforced(ms.unit, f):
+		var lured: Array = on.call(Face.Keyword.LURE) if f.has(Face.Keyword.LURE) else []
+		var enforced: Array = touched.filter(func(foe) -> bool: return foe.alive() and Effects.has(foe, "enforced") and not lured.has(foe))
+		if not enforced.is_empty():
+			_lure(ms, enforced)
 	touched.clear()
 
 
@@ -7040,7 +7026,6 @@ func rage_on_field() -> int:
 func _phase_at_once(w: MechState, src: String) -> void:
 	Effects.grant_for_rounds(w.unit, Effects.STATUS["phased"], src, round)
 	log.append(Templates.say("log.phased_round", {"name": w.unit.display_name, "status": str(Effects.status_name("phased"))}))
-	_break_fields()
 	for foe in field_foes():
 		if foe.alive() and foe.target == w and foe.aims_at_one() and is_out(w, foe):
 			foe.target = _pick_mech_target(foe)
@@ -7715,8 +7700,7 @@ func _blow_mine(mine: Dictionary, rank: int, col: int, massive: bool, where: Str
 
 ## A Mine's banked riders on a Sprite its blast meets, in the order a use's land (RIDER_ORDER), each
 ## through _lay: what the passives laid, then each keyword's status, the stun and Purge in their
-## places. The web and a pin are their pieces' own and no Mine carries them, nor Invert's field, which
-## ties back to its firer.
+## places. The web and a pin are their pieces' own and no Mine carries them.
 func _land_banked(foe: Foe, banked: Dictionary, lays: Lays) -> void:
 	var stacks: Dictionary = banked.get("stacks", {})
 	var kws: Array = banked.get("keywords", [])
@@ -7733,7 +7717,7 @@ func _land_banked(foe: Foe, banked: Dictionary, lays: Lays) -> void:
 			"dispel":
 				if int(banked.get("dispel", 0)) > 0:
 					_purge_foe(Templates.say("log.the_mine"), foe, int(banked["dispel"]), lays)
-			"web", "pin", "invert":
+			"web", "pin":
 				pass
 			_:
 				var sid: String = Face.KEYWORD_STATUS[Face.keyword_from_name(rider)]
@@ -8712,9 +8696,9 @@ func _reboot_now(ms: MechState, why: String = "") -> void:
 	var how := "log.reboots_cause" if not why.is_empty() else ("log.reboots_after" if ms.spends > 0 else "log.reboots")
 	log.append(Templates.say(how, {"name": ms.unit.display_name, "cause": why}))
 	# Peacekeeper I (the White Rhino's, Ryan, 1 December: "Reboot: The Enforcer Suppresses its
-	# target"): the Sprite its Enforcer is on is Suppressed as the lock's Resolve Suppresses it.
+	# target"): the Sprite its Enforcer is on is Suppressed (_enforcer_suppress).
 	if Effects.reboot_enforcer(ms.unit):
-		_drone_suppress(ms)
+		_enforcer_suppress(ms)
 
 
 ## The reboot of a machine whose REBOOT brings a piece up in its place (the Whip Scorpion's
@@ -9083,7 +9067,7 @@ func _repick(f: Foe) -> MechState:
 # ---------------------------------------------------------------- the death check
 
 func _clear_dead() -> void:
-	_break_fields()
+	_release_drones()
 	_fall_with_cores()
 	_clear_dead_slots()
 	_release_staggered()

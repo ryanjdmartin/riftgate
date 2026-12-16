@@ -108,7 +108,7 @@ whoever made the piece (1 December: "Codex entries and flavour are in my voice")
     ways, and whatever the science, it hits hard (his: "a Minerva energy weapon would Impact the
     target, punching through by physical force instead of precision or sophistication. It's the
     meathead version of hard science"). Brute force, never low-tech (the Inertia Drill, the
-    Polarity Inversion Field, the Supersonic Spike Tether); its words hit hard: hurl, slam, smash,
+    Magnetic Inversion Field, the Supersonic Spike Tether); its words hit hard: hurl, slam, smash,
     ram, launcher, flinger, hammer.
   - **Kestrel**, more fantastical, how cool it sounds before how real it is; precision and speed
     where Minerva is brute force: booster, impeller, diffuser, mach, slipstream, wake, thrust.

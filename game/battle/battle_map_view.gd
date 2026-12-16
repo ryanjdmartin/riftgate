@@ -2976,8 +2976,8 @@ func _start_moves(moves: Array) -> void:
 					_map3d.set_anim(rd[0], start_px + (rd[1] as Vector2), Vector2.ZERO)
 
 
-## A move as a curve with a speed along it (MovePath). A machine takes its own step and its
-## acceleration from its rig sidecar through the 3D map; the packs keep the old straight
+## A move as a curve with a speed along it (MovePath). A machine takes its own step, its
+## acceleration and its cornering from its rig sidecar through the 3D map; the packs keep the old straight
 ## hex-to-hex lines at their fixed step. Slower units move slower either way.
 func _curve_for(uid: int, path: Array) -> MovePath:
 	var u := field.unit_by_id(uid)
@@ -2987,7 +2987,7 @@ func _curve_for(uid: int, path: Array) -> MovePath:
 	if u != null and u.is_player():
 		var mv: Dictionary = _map3d.motion_of(uid) if _map3d != null else {}
 		var top := step_px / mech_seconds_per_hex(float(u.movespeed))
-		var mp := MovePath.build(centres, top, float(mv.get("accel", MovePath.ACCEL_DEFAULT)), true, float(mv.get("decel", -1.0)))
+		var mp := MovePath.build(centres, top, float(mv.get("accel", MovePath.ACCEL_DEFAULT)), true, float(mv.get("decel", -1.0)), float(mv.get("turn", 0.0)))
 		if _map3d != null and centres.size() >= 2:
 			mp.hold_start(_map3d.setoff_seconds(uid, (centres[1] as Vector2) - (centres[0] as Vector2)))   # it turns onto its way first (the twentieth notes)
 		return mp

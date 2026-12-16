@@ -503,16 +503,6 @@ def m_instant():
     return U([face.difference(hand), crown, button])
 
 
-def m_invert():
-    # Invert: a magnet, its poles marked apart.
-    u = U([arc(12, 11.4, 6.4, 0, 180, w=4.4), box(3.4, 3.0, 7.8, 11.4), box(16.2, 3.0, 20.6, 11.4)])
-    u = turn(u, 180)
-    tips = U([box(3.4, 3.0, 7.8, 6.2), box(16.2, 3.0, 20.6, 6.2)])
-    tips = turn(tips, 180)
-    body = u.difference(tips.buffer(0.01))
-    return U([gap(body, tips, 1.0), tips])
-
-
 def m_juggernaut():
     # Juggernaut Drive: a war helm, round in the crown, its cheeks flared, a V for a brow and the
     # face open below it down to the chin (after Ryan's two helms, 5 December).

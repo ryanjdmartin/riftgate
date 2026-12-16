@@ -1322,7 +1322,7 @@ class Build:
             entry["ahead"] = int(ahead)
         self.counts.append(entry)
 
-    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, plan=False):
+    def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, plan=False, turn=None):
         """The cornering module's numbers for this machine (the joints row, 2 October):
         `slide`, how far the body drifts from its path on a turn and how slowly its heading
         catches up, 0 for a machine that corners on rails; `bank`, how far a flyer or
@@ -1338,7 +1338,9 @@ class Build:
         full speed to rest, the accel's where not given (the Macaque's, so its landing, played by its
         last stretch of travel, takes its time: Ryan, 5 December, "it wasn't the deceleration for the
         macaque so much as the speed of the landing"); it holds full speed through corners
-        (the third pass). `heft` is the machine's weight in its acts
+        (the third pass), and `turn`, given, is the fastest a sharp corner turns it in radians a
+        second, where its speed would turn it faster (the Clydesdale's; Ryan, 14 December: "Still hot
+        steps really fast through the corner"). `heft` is the machine's weight in its acts
         (Ryan, 4 October, the third pass: heavy, with inertia): the seconds a joint or the body
         takes to catch up with what an act asks, the servos' time constant (MechRig._follow);
         a light craft 0.08, a heavy walker 0.25. `oversteer` (Ryan, 5 October: the Dingo lagged
@@ -1360,6 +1362,8 @@ class Build:
             self.tuning["heft"] = float(heft)
         if plan:
             self.tuning["plan"] = True
+        if turn is not None:
+            self.tuning["turn"] = float(turn)
 
     def rig(self):
         """The rig sidecar: every joint's axis, limits and parent, the acts and the

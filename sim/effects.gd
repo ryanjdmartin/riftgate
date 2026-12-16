@@ -52,9 +52,9 @@ const ROUNDS := 3
 
 ## What the content may ask for, by trigger. The validator refuses anything else.
 const SUPPORTED_EFFECTS := {
-	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "move_drone"],   # move_drone: the White Rhino's Drone (Ryan, 27 November), its Enforcer to each weapon use's target
+	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "lure_enforced"],   # lure_enforced: the White Rhino's Drone (Ryan, 14 December), a weapon's or a debuff's Resolve Luring each Sprite hit that carries Enforced
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
-	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "field_toll", "open_field", "reboot_enforcer", "enforcer_round_end", "module_slot", "swap_and_act", "juggernaut_form", "armoured_carry", "armour_damage", "penetrate_suppress", "burn_share"],
+	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "drone_attach", "reboot_enforcer", "enforcer_round_end", "module_slot", "swap_and_act", "juggernaut_form", "armoured_carry", "armour_damage", "penetrate_suppress", "burn_share"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
 	"on_blocked": ["stack_status", "gain_heat"],
 	"on_turn_start": ["gain_heat", "gain_rerolls"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat"; the Clydesdale's Versatile II, 2 December: "Turn Start: Gain 1 Reroll", the team's)
@@ -322,24 +322,17 @@ const STATUS := {
 		"tags": ["buff", "grantable"], "effects": []},
 	"phasing": {"id": "phasing", "stacking": "renew", "single": true, "decay": "none", "lands_as": "phased",
 		"tags": ["buff"], "effects": []},
-	# Inverted Polarity (the White Rhino's Polarity Inversion Field; Ryan, 25 November: "Only the lure
-	# tank can target the entangled target, and the entangled target can only target the lure tank";
-	# 27 November: "the entanglement shouldn't let anything out, just like it doesn't let anything
-	# in", and "the 50% damage reduction from the entangled target"): a timer on a Sprite whose source
-	# names the machine that laid it (Skirmish.invert_source), sealing the two to each other (reaches:
-	# that machine alone reaches it, and it reaches that machine alone and itself), its blows dealing
-	# half, rounded down (multiply_attack, read once: a timer's stacks are its clock). A stack goes as
-	# its turn ends; the field ends with its machine's wreck (Skirmish._release_fallen_fields). One of
-	# the team's marks: a Ward turns it away, and its own cleanse lifts it.
-	"inverted_polarity": {"id": "inverted_polarity", "stacking": "renew", "timer": true, "decay": "tick",
-		"tags": ["mark"], "effects": [{"trigger": "static", "effect": "multiply_attack", "value": 0.5}]},
-	# The Enforcer (the White Rhino's Drone, Ryan, 27 November): where its machine's drone is, a mark on
-	# a Sprite whose source names that machine (Skirmish.drone_source), one a machine, never stacking
-	# under another machine's; it does nothing itself, the Polarity Inversion Field reading it (Skirmish
-	# _drone_suppress). One of the team's marks, as the Mole's drill is: a Ward keeps it off and a
-	# cleanse knocks it off.
-	"rhino_drone": {"id": "rhino_drone", "decay": "none", "stacking": "renew",
-		"tags": ["mark"], "effects": []},
+	# Enforced (the White Rhino's Askari Enforcement Drone; Ryan, 14 December: "While the drone remains
+	# attached, that Sprite gains Enforced"; "Enforced: Attacks Gain: Hit: -1 damage dealt", at 2 on his
+	# "I'm ok with Enforced going to 2"): where its machine's Enforcer is attached, a status on a Sprite
+	# whose source names that machine (Skirmish.drone_source), one a machine, never stacking under
+	# another machine's. Its blows deal 2 less, an add before the multiplies as Sapped's are. The
+	# Drone's own aura, an Ability and no debuff (his "it's an aura being applied by the drone ... It
+	# could be tagged as ability?"), so no Ward turns it, no cleanse lifts it and no Paradox counts
+	# it: the Drone skips a Warded Sprite as it picks (Skirmish._attach_drone), and it goes as the
+	# Enforcer leaves (a round start's pick elsewhere, its Frame's wreck).
+	"enforced": {"id": "enforced", "decay": "none", "stacking": "renew",
+		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "add_attack", "value": -2}]},
 	# Swallowed (a foe's swallow, Floraison's, 30 October): out of the fight, which nothing
 	# reaches, laid by a foe and timed by its move, ended early by its swallower's fall; out of
 	# play too, so everything it carries pauses where a Phased machine's acts on it
@@ -847,22 +840,12 @@ static func reaches(by, whom) -> bool:
 		return true
 	if has(whom, "phased") and not (by != null and has(by, "phased")):
 		return false
-	# Inverted Polarity (the White Rhino's, 27 November) seals a Sprite and the machine that laid it to
-	# each other, beside Phased's rule: only that machine reaches the Sprite, and the Sprite reaches
-	# that machine alone (and itself, above), whatever else either carries.
-	var held := sealed_to(whom)
-	if held >= 0 and not _machine_is(by, held) and not (by is Unit and field_opens(whom)):
-		return false   # Warden II's field shuts out the Sprite's own side alone: every Frame reaches it
-	var holds := sealed_to(by)
-	if holds >= 0 and not _machine_is(whom, holds):
-		return false
 	return true
 
 
-## The id of the machine whose Inverted Polarity holds this unit, or -1 when none does (its source,
-## "invert:<id>": Skirmish.invert_source).
-## Phased's half of reaches alone, the field's seal left out: what the skirmish's screen draws a foe
-## away by (Skirmish.drawn_away), the seal having its own mark, the field's tether.
+## Phased's half of reaches alone: what the skirmish's screen draws a foe away by
+## (Skirmish.drawn_away). One rule with reaches since the White Rhino's field left the game (14
+## December), kept apart so the screen's question stays its own.
 static func phase_reaches(by, whom) -> bool:
 	if whom == null:
 		return false
@@ -871,70 +854,33 @@ static func phase_reaches(by, whom) -> bool:
 	return not (has(whom, "phased") and not (by != null and has(by, "phased")))
 
 
-static func sealed_to(u) -> int:
-	if u == null:
-		return -1
-	for m in u.modifiers:
-		if m.id == "inverted_polarity" and m.stacks > 0 and str(m.source).begins_with("invert:"):
-			return int(str(m.source).substr(7))
-	return -1
-
-
-## Is this the machine with this id (a machine's Unit, never a foe)?
-static func _machine_is(u, id: int) -> bool:
-	return u is Unit and u.id == id
-
-
-## Does this use move its machine's Enforcer (move_drone, on_attack: the White Rhino's Drone, Ryan,
-## 27 November: every weapon it uses on a Sprite moves the Enforcer to that use's target)? A weapon
-## aimed at a Sprite, an area weapon's target included; never a weapon over every Sprite, never
-## equipment (a debuff deals nothing).
-## Does this machine carry a Drone (the White Rhino's passive, any on_attack move_drone of its own)?
-## The skirmish's screen flies an Enforcer for each one that does (EnforcerLayer).
+## Does this machine carry a Drone (the White Rhino's Askari Enforcement Drone, its passive's
+## drone_attach: Ryan, 14 December, "Round start: The drone attaches to the Sprite with the highest
+## damage intent this round")? The round's start attaches it (Skirmish._attach_drones), and the
+## skirmish's screen flies an Enforcer for each one that does (EnforcerLayer).
 static func flies_drone(u) -> bool:
+	return drone_rule(u) != null
+
+
+## The rule that carries a machine's drone (drone_attach: the White Rhino's Askari Enforcement Drone),
+## or null: its name is what the drone's chips say (docked on its machine, deployed on its Sprite).
+static func drone_rule(u) -> Modifier:
 	if u == null:
-		return false
+		return null
 	for m in live(u):
 		for eff in m.effects:
-			if str(eff.get("effect", "")) == "move_drone":
-				return true
-	return false
+			if str(eff.get("effect", "")) == "drone_attach":
+				return m
+	return null
 
 
-## The White Rhino's Warden (Ryan, 1 December), each riding the field its machine lays (Skirmish._invert,
-## so a field laid before the step was taken keeps its own): Warden I's toll, the HP a Sprite its field
-## holds loses after each attack it makes ("When an Inverted Sprite attacks, it loses 2 HP"; "Damage it
-## after"), and Warden II's opening ("All Frames can target and damage Inverted Sprites": the field reads
-## "Cannot be targeted, damaged, or affected in any way by other Sprites"). The machine's rules here, a
-## held Sprite's field's below.
-static func field_toll(u) -> int:
-	return maxi(0, int(first_of(u, "static", "field_toll").get("value", 0)))
-
-
-static func opens_field(u) -> bool:
-	return any_of(u, "static", "open_field")
-
-
-## The toll the field holding this Sprite takes after each of its attacks; 0 for none.
-static func field_toll_on(u) -> int:
-	var eff := _field_rule(u, "field_toll")
-	return maxi(0, int(eff.get("value", 0))) if not eff.is_empty() else 0
-
-
-## Does the field holding this Sprite let every Frame reach it (Warden II)?
-static func field_opens(u) -> bool:
-	return not _field_rule(u, "open_field").is_empty()
-
-
-static func _field_rule(u, effect: String) -> Dictionary:
-	if u == null:
-		return {}
-	for m in u.modifiers:
-		if m.id == "inverted_polarity" and m.stacks > 0:
-			for eff in m.effects:
-				if eff is Dictionary and str(eff.get("effect", "")) == effect:
-					return eff
-	return {}
+## Does this use Lure each Sprite it hits that carries Enforced (lure_enforced, on_attack: the White
+## Rhino's Drone, Ryan, 14 December: "Weapons and Debuffs gain: Resolve: If any sprite hit has
+## Enforced, Lure it")? A weapon's or a debuff's use, an area's every hit included; never a buff.
+static func lures_enforced(u, face: Face, target = null) -> bool:
+	if face == null or not face.is_attack():
+		return false
+	return any_of(u, "on_attack", "lure_enforced", face, target)
 
 
 ## The White Rhino's Peacekeeper (Ryan, 1 December): Peacekeeper I, "Reboot: The Enforcer Suppresses
@@ -946,22 +892,6 @@ static func reboot_enforcer(u) -> bool:
 
 static func enforcer_round_end(u) -> Dictionary:
 	return first_of(u, "static", "enforcer_round_end")
-
-
-static func moves_drone(u, face: Face, target) -> bool:
-	if face == null or not face.is_weapon() or face.reach == Face.Reach.EVERY_FOE or not (target is Foe):
-		return false
-	return any_of(u, "on_attack", "move_drone", face, target)
-
-
-## The rule that carries a machine's drone (move_drone: the White Rhino's Askari Enforcement Drone), or
-## null: its name is what the drone's chips say (docked on its machine, deployed on its Sprite).
-static func drone_rule(u) -> Modifier:
-	for m in live(u):
-		for eff in m.effects:
-			if str(eff.get("effect", "")) == "move_drone":
-				return m
-	return null
 
 
 ## The armour one stack of Armoured adds (its add_stat): one, since 18 October.
@@ -3039,9 +2969,9 @@ static func extra_stacks(u, status_id: String, heat: int) -> int:
 	return maxi(0, n)
 
 
-## What a foe's blows are multiplied by from its statuses (multiply_attack, static: Inverted
-## Polarity's half), each status once, so a timer's clock never compounds it; Foe.damage_of rounds
-## the blow down after its adds.
+## What a foe's blows are multiplied by from its statuses (multiply_attack, static: no status in the
+## table carries one now, though a save may), each status once, so a timer's clock never compounds it;
+## Foe.damage_of rounds the blow down after its adds.
 static func foe_attack_scale(f) -> float:
 	var k := 1.0
 	for pair in _taking_part(f, "static", null):
@@ -4217,9 +4147,8 @@ static func effect_text(eff: Dictionary) -> String:
 		"reboot_piece": body = "its reboot brings up its %s in its place" % str(eff.get("piece", "")).replace("_", " ")
 		"gain_heat": body = "+%s heat" % vs
 		"hit_heat": body = "+%s heat for each hit" % vs
-		"move_drone": body = "every weapon it uses on a Sprite moves its Enforcer to that use's target"
-		"field_toll": body = "a Sprite its field holds loses %s HP after each of its attacks" % vs
-		"open_field": body = "every Frame may target, damage and affect a Sprite its field holds"
+		"drone_attach": body = "as each round starts, its Enforcer attaches to the Sprite with the highest damage intent, which carries Enforced while it is there"
+		"lure_enforced": body = "every weapon and debuff it uses Lures each Sprite hit that carries Enforced"
 		"reboot_enforcer": body = "as it reboots, the Sprite its Enforcer is on is Suppressed"
 		"enforcer_round_end": body = "as the round ends, its Enforcer hits its Sprite for %s and applies %d %s" % [vs, int(eff.get("stacks", 1)), str(status_name(str(eff.get("status", ""))))]
 		"multiply_attack": body = "its blows ×%s, rounded down" % vs

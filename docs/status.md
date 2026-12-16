@@ -45,7 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1841 tests, 439,403 checks, green on 4.8-beta4 (16 December, the die's glow of a condition met). Read the checks' count, never
+- Tests: 1850 tests, 443,200 checks, green on 4.8-beta4 (16 December, the die's glow of a condition met merged
+  with the basics reshaped). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -89,7 +90,7 @@ play line in the to-do's Ryan list.
   forms), thirteen bosses, two moves planned (the Warrior's Cover, the Martial Artist's Counter).
   The rules' Foes; the bible's rows on the foes' rule set, targeting, Exposed and Phased.
 - **The machines.** Five makers and 29 chassis, 28 dealt (twelve at tier one, eleven at two, five
-  at three), the Swallowtail back in design (`"status": "planned"`). 87 components, 10 of them
+  at three), the Swallowtail back in design (`"status": "planned"`). 91 components, 10 of them
   planned drafts nothing deals (the slottable shields and vents, and the Backdraft Charge, the
   Suppression Battery and the Null Field Emitter back in design on Ryan's word); 20 modules, 3
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
@@ -97,13 +98,20 @@ play line in the to-do's Ryan list.
   placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the quick campaign,
   and no screen buys one yet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
   standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
-  play of every one built passed on 2 December. Newest: Minerva's White Rhino (tier one) and Giant
-  Sloth (tier three), the Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and
-  the Puffin's rework with its Heatsink and Afterburner (7 December).
+  play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
+  on his direction that day after his play of 11 December: its Drone attaching as each round starts
+  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; Warden
+  back in design), the Giant Sloth (tier three), the Clydesdale's redesign (2 December), the Wild
+  Boar's kit (3 December) and the Puffin's rework with its Heatsink and Afterburner (7 December).
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
-  content, the Wild Boar and the Clydesdale at their tier two's numbers. The designs still to come
-  are briefs (`docs/briefs/README.md`).
+  content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
+  are briefs (`docs/briefs/README.md`). The basics are twelve since 16 December, his list of 9
+  to 15 December, three a maker, and every tier-one stock die is dealt from them on his pass of the
+  table (the bible's kit row; the proposal in git, `git show a07af354:docs/basics_proposal.md`); the
+  Wild Boar's Penetrate 2 adds to a gun's own. Unread in play: the Slugthrower's 5-5-2 and the
+  deal itself. One proposal waits on him: the tier-one bench on his frame of the tiers of 14
+  December (`docs/tier_one_bench_proposal.md`).
 - **The numbers.** Tier one alone is tuned (Ryan, 11 November), on the baseline: the second
   battle, four tier ones against a tier-one rift, a fight read at its rating. The hull budget is a
   formation's fight a twentieth of a squad's hull, a flanker's a thirtieth, a hunter's a tenth, an
@@ -188,8 +196,8 @@ play line in the to-do's Ryan list.
   with the round's change (a pulsing overlay, the change bracketed after its numbers), armour
   only above nothing and there its total with the codex's number and the fight's sources by
   mark (`EntryReadout.chain_parts`), no attack on a Sprite and no copy of its intent chip, and
-  no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone a
-  chip by its passive's name, docked (an Ability) or deployed, and a chassis's passive no chip.
+  no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone docked a
+  chip by its passive's name (an Ability), out its Sprite's Enforced, and a chassis's passive no chip.
   His answers of 9 and 10 December are built: a Sprite's plate reads one strike's blow as it leaves
   it, its hits past one a strikes mark after it, and what its blows take off a Frame's shield and
   hull stands on a plate over that Frame's gauges all the player's turn, at its line's end, line
@@ -238,23 +246,20 @@ play line in the to-do's Ryan list.
   lines since 4 December. Walkers plod, never rolling, save the Nemesis, which swaggers: the feet
   plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), each leaving and
   meeting the floor moving with it (lowforge's `PLANT_GLIDE`), and a run never steps slower than
-  at full speed (the bible's walker row). The spiders' legs are radial since 4 December,
-  on his question of that day: each knee folds along its own leg's line and the root turns the
-  whole leg about up (lowforge's `_radial`). His read of 5 December passed the walks and the legs
-  ("The walks look really good") but the Whip Scorpion's turn on the spot ("the rear inner legs
-  jump into place"): a foot its limb cannot keep now steps at its stride's own pace and stands
-  where it lands, and a plan reads a foot's landing and lift to an eighth of a sample
-  (`MechRig.PLANT_REFINE`). Of his other notes that day, a run turning on the spot steps round a
-  foot at a time (the Cassowary's lope had flung its inner thigh up and hopped), the Macaque sets
+  at full speed (the bible's walker row). Every upright walker stands on turning ankles, and
+  every walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on
+  the spot to come (`docs/walker_rig_proposal.md`, sections 4 to 5c). The spiders' legs are radial
+  (each knee folds along its own leg's line and the root turns the whole leg about up, lowforge's
+  `_radial`), and a spider's pad keeps the heading it landed with, lands turned into the turn as a
+  foot does and is picked up to turn square as the machine stops (15 December, section 5d, of his
+  "really weird rotations with their ankles during sharp turns and pivots" and "So I say land it
+  into the turn"). A biped turning on the spot steps round a foot at a time, and the Macaque sets
   off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
-  `decel`, a sidecar's, twice its acceleration's). Of his notes on Version 410: the Nemesis's and
-  the Baboon's knees and ankles ("kind of weird unnatural looking things") land and lift with the
-  floor and the Nemesis's hip rolls no further for its swagger's own roll (`_square_roll`'s
-  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), and the
-  Macaque's landing is spaced by its time. Since 7 December every upright walker stands on
-  turning ankles (`docs/walker_rig_proposal.md` section 4: the spiders kept on pitch alone, the
-  old patches and the Polar Bear's crouch retired); two engine fixes for the feet turning on the floor and the Nemesis's
-  straight knee in its corners wait on his go (the to-do).
+  `decel`, a sidecar's). His reads on the hangar's Route have passed the Clydesdale, the Nemesis,
+  the Baboon, the Polar Bear, the Cassowary and the Ammit's pivot; the Ammit's set-off and corners
+  (section 5c) and the spiders' pads wait on his next read (the to-do), and a wrist for the
+  Ammit's foot, proposed of his "the whole leg twists into the turn", waits on his go (section 5e:
+  its ankle is its hock, 12 units up and 19 behind the middle of its sole).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
@@ -278,9 +283,9 @@ play line in the to-do's Ryan list.
   swallow, a purge and a merge it still counts as nothing. It prices each commander's power in the
   same terms (`Policy.power_worth`) and uses one worth half a reroll a round of its cooldown;
   `balance.gd --powers` plays its rungs again with a pair a seed and reads each power's lift. The
-  small models apart from content are `tools/budget_model.py`, `basics_model.py` and
-  `tide_model.py`; `tools/behaviour_trace.gd` with `tools/trace_compare.py` proves a refactor
-  changes no fight.
+  small models apart from content are `tools/budget_model.py`, `basics_model.py`,
+  `shapes_model.py`, `cooldown_model.py` and `tide_model.py`; `tools/behaviour_trace.gd` with
+  `tools/trace_compare.py` proves a refactor changes no fight.
 - **The phone.** A Pixel 9 on a debug build at MSAA 4X (the README's phone commands; `CLAUDE.md`
   says how to work his screenshots). The frame is the CPU's, about 17.2 ms against 60 Hz's 16.7,
   the map's draw pass 5 of it: the map holds 56 to 60 fps cool and 49 to 54 warm, and the phone
@@ -310,8 +315,19 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      as it settles (the sends by the Convergence first) with its dial cut, his marks on the
      Meadow's table, the other domains a table at a time, then the leaders' and the bosses' blocks.
    - His play of a second battle, which says whether the budget's shares stand (section 11).
-   - The tier-one bench (section 6): his marks on its grid, its survivors to the hangar as
-     placeholders, then content, bringing tier one's slottable numbers down to the basics'.
+   - The basics reshaped, landed 16 December (the bible's kit row): a read of the twelve and the
+     new stock dice over tier one's second battle (`sim/refit.gd`'s spec), with the bench, then his
+     play.
+   - The tier-one bench (`docs/tier_one_bench_proposal.md`, 14 December, on his frame of the
+     tiers, redrafted 16 December on his word: each trade named by its kind of cost, the tier-one
+     chassis's own piece beside a row, a cooldown on the two paints that add to every hit, six
+     pairs): his marks on its page, where his three of 15 December stand settled (the Blast Door
+     and the Shoring Jack cut, the Slugthrower's name and entry made the twelfth basic) and
+     Claude's leans ride their cards, a piece's or a module's; then its survivors to the hangar as
+     placeholders, content and a read. It supersedes the bench of 23 November (the brief's section
+     6, in git), whose par, two heat a point past the Carbine, is the initial pass's price and not
+     his ("That's not my ladder. That's the initial pass as set") and reads uneven on a die
+     (`docs/measurements.md`, 14 December, the fifth entry).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
@@ -352,39 +368,46 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.753 since, unpublished
-  (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
-  `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
-  checked against the live page byte for byte first. After main merges in, check the tables
+  rows in the summary form its first row gives. Live at v0.761, the page's Version 545, from this
+  file at `84c16600` (15 December): the next merge's BASE. If another session moved the live page,
+  publish `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages),
+  BASE checked against the live page byte for byte first. After main merges in, check the tables
   script's run before keeping it: a row it reverts belongs to a branch not yet landed. The page is
-  about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
-  near its end leaves the publish to a fresh one.
+  about 320,000 tokens to read (v0.715 took about 290,000, in chunks of about 30 KB in the tables
+  and 60 KB elsewhere), so the publish goes to an agent whose first act is the read: a context
+  compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 440 (12
-  December, from main at `b30514f`: a sharp corner rounded out, a planned landing counting each of
-  a foot's stances and eased) is the last publish. Outside viewers do not
-  matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
-  outside the organization cannot open the page needs no action. A publish names the
-  page as well (`file_path`: the service refuses supporting files alone): where the page
-  has not moved, the live page's saved file from the read, copied byte for byte. The service wants
-  the page read whole before it goes (a plain read of the url, then every line of its saved copy:
-  about 160,000 tokens; a read by `paths` does not count), so a publish goes to an agent. Read
-  `edits`, `designs` and `text` first; a publish sends only the files that moved, each checked
-  against the live copy by hash (the files listing's first 32 hex of its sha256; the page is
-  stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A file
-  another context published is read by its path before it is replaced: a files listing does not
-  count as seeing it. It runs contract 0.2.63 with the `db` and `user` capabilities. The
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 444 (16
+  December, from main at `0126629`: a spider's pad landing turned into the turn) is the last
+  publish. Outside viewers do not matter (Ryan, 5 December: "Outside viewers don't matter"), so the
+  service's warning that people outside the organization cannot open the page needs no action. A
+  publish names the page as well (`file_path`: the service refuses supporting files alone): where
+  the page has not moved, the live page's saved file from the read, copied byte for byte. The
+  service wants the page read whole before it goes (a plain read of the url, then every line of its
+  saved copy: about 160,000 tokens; a read by `paths` does not count), so a publish goes to an
+  agent. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
+  checked against the live copy by hash (the files listing's first 32 hex of its sha256; the page
+  is stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A
+  file another context published is read by its path before it is replaced: a files listing does
+  not count as seeing it. It runs contract 0.2.63 with the `db` and `user` capabilities. The
   `candidates` collection (his names, 106 rows) stays unread; `docs/name_candidates.md` holds them.
   `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it. It
   and `build/hangar/text.json` carry the commit they were built at, so both move at every commit.
-- The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
-  November), built by `tools/pages/tide_bench_marks_page.py` (`db` and `user`) from the foes'
-  brief's sections 2, 3, 6 and 8 and content: the Meadow's packs, its earlier formations and
-  patrols no battle deals, the tide's ten numbers and the bench's fourteen finds. His marks are its
-  `marks` collection, a document an item keyed by its id (the script's docstring gives the fields):
-  read them before the fold; republish from the script when the brief moves, never while he is on
-  the page.
+- The tide marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 3, 15 December),
+  built by `tools/pages/tide_marks_page.py` (`db` and `user`) from the foes' brief's sections 2, 3
+  and 8 and content: the Meadow's packs, its earlier formations and patrols no battle deals, and
+  the tide's ten numbers. His marks are its `marks` collection, a document an item keyed by its
+  id (the script's docstring gives the fields): read them before the fold; republish from the
+  script when the brief moves, never while he is on the page.
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 7, 16 December, the redraft),
+  built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
+  `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
+  the five from tier two, the finds leaving the tier and those settled, the modules, the frame's
+  leans and holes, Claude's leans on their cards, and a tally by maker. No mark stood on
+  the page when the redraft replaced the draft of 15 December.
+  His marks are its `marks` collection, a document an item keyed by its id (the
+  script's docstring gives the fields): read them before the fold; republish from the script when
+  the proposal moves, never while he is on the page.
 - The rules sweep: https://claude.ai/artifact/LUUwdjFtsqGsVv3NYWzxpN (Version 2, 20 November),
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):

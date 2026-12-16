@@ -665,7 +665,7 @@ const RULE_MARKS := {
 	"spends_shield": "shieldbreak", "fills_shield": "shield",
 	"power_per_missing": "per_missing", "finisher": "finisher",
 	"ignores_armour": "ignores_armour", "ignores_ward": "ignores_ward", "ignores_barrier": "ignores_barrier",
-	"swaps": "swap", "webs": "web", "lights": "lights", "drone_suppress": "drone", "spills": "spill",
+	"swaps": "swap", "webs": "web", "lights": "lights", "suppress_enforced": "drone", "spills": "spill",
 	"self_ablate": "self_ablate", "empties_hopper": "hopper", "braces": "armoured",
 	"gathers_mines": "mine", "detonates": "blast",
 	"spends_magazine": "ammo", "ammo_per_foe_hit": "ammo",
