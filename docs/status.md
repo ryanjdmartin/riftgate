@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1843 tests, 443,062 checks, green on 4.8-beta4 (16 December, the walkers' branch with
-  the spiders' pads landing into the turn). Read the checks' count, never
+- Tests: 1843 tests, 443,152 checks, green on 4.8-beta4 (16 December, the basics reshaped and
+  tier one's stock dice dealt from the twelve). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -90,7 +90,7 @@ play line in the to-do's Ryan list.
   forms), thirteen bosses, two moves planned (the Warrior's Cover, the Martial Artist's Counter).
   The rules' Foes; the bible's rows on the foes' rule set, targeting, Exposed and Phased.
 - **The machines.** Five makers and 29 chassis, 28 dealt (twelve at tier one, eleven at two, five
-  at three), the Swallowtail back in design (`"status": "planned"`). 87 components, 10 of them
+  at three), the Swallowtail back in design (`"status": "planned"`). 91 components, 10 of them
   planned drafts nothing deals (the slottable shields and vents, and the Backdraft Charge, the
   Suppression Battery and the Null Field Emitter back in design on Ryan's word); 20 modules, 3
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
@@ -106,9 +106,12 @@ play line in the to-do's Ryan list.
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
-  are briefs (`docs/briefs/README.md`). Two proposals wait on him: the basics reshaped, twelve
-  pieces on his list of 9 to 15 December (`docs/basics_proposal.md`), and the tier-one bench on
-  his frame of the tiers of 14 December (`docs/tier_one_bench_proposal.md`).
+  are briefs (`docs/briefs/README.md`). The basics are twelve since 16 December, his list of 9
+  to 15 December, three a maker, and every tier-one stock die is dealt from them on his pass of the
+  table (the bible's kit row; the proposal in git, `git show a07af354:docs/basics_proposal.md`); the
+  Wild Boar's Penetrate 2 adds to a gun's own. Unread in play: the Slugthrower's 5-5-2 and the
+  deal itself. One proposal waits on him: the tier-one bench on his frame of the tiers of 14
+  December (`docs/tier_one_bench_proposal.md`).
 - **The numbers.** Tier one alone is tuned (Ryan, 11 November), on the baseline: the second
   battle, four tier ones against a tier-one rift, a fight read at its rating. The hull budget is a
   formation's fight a twentieth of a squad's hull, a flanker's a thirtieth, a hunter's a tenth, an
@@ -309,9 +312,9 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      as it settles (the sends by the Convergence first) with its dial cut, his marks on the
      Meadow's table, the other domains a table at a time, then the leaders' and the bosses' blocks.
    - His play of a second battle, which says whether the budget's shares stand (section 11).
-   - The basics reshaped (`docs/basics_proposal.md`, his twelve of 9 to 15 December): tier one's
-     stock dice dealt from the twelve as a table for his pass, then content, the kit row and the
-     rules' paragraph, read with the bench over tier one's second battle.
+   - The basics reshaped, landed 16 December (the bible's kit row): a read of the twelve and the
+     new stock dice over tier one's second battle (`sim/refit.gd`'s spec), with the bench, then his
+     play.
    - The tier-one bench (`docs/tier_one_bench_proposal.md`, 14 December, on his frame of the
      tiers): his marks on its page, where his three of 15 December stand settled (the Blast Door
      and the Shoring Jack cut, the Slugthrower's name and entry made the twelfth basic) and

@@ -57,7 +57,7 @@ extends SceneTree
 ## for the maximum, cooling, or damage for N more on every blow; the price of a stat, read
 ## against a run without it), --nopassive (every chassis without its passive, for what the
 ## passives are worth), --set path=json, repeatable (one content value replaced for this
-## run only, e.g. components/enfilade_beam/face/keywords=[]; never validated, for a knock-out
+## run only, e.g. components/vulcan_beam/face/keywords=[]; never validated, for a knock-out
 ## or a what-if, never a way to change content), --fit chassis=module,module, repeatable (those
 ## modules fitted to every machine of that chassis in every row, up to its slots: a late-game
 ## fit no stock carries, read beside --set loadouts; 23 October, the endgame fours),
