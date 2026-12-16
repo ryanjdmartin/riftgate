@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1899 tests, 447,742 checks, green on 4.8-beta4 (16 December, the Ammit's circle act
-  solved at the ball, over the campaign's places). Read the checks' count, never
+- Tests: 1899 tests, 449,137 checks, green on 4.8-beta4 (16 December, the models' tests walking
+  every machine content holds, over the Ammit's circle act). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.

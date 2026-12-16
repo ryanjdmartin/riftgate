@@ -7,7 +7,8 @@ extends TestCase
 ## boxes kept. Small built models check the cases no machine has yet (a mirror, a scaled
 ## part, levels of detail on several parts).
 
-const MACHINES := ["badger", "kite", "clydesdale", "baboon", "polar_bear", "wild_boar", "prairie_dog", "dingo", "buzzard", "nemesis", "ammit", "stingray", "puffin", "funnel_web", "musk_ox", "cassowary", "cottonmouth", "swallowtail", "whip_scorpion"]
+## Every machine these tests weld: content's own, each whose model is built (TestCase.built_machines).
+var _machines: Array = built_machines()
 
 
 func _model(id: String) -> Node3D:
@@ -106,7 +107,7 @@ func _corners(root: Node3D) -> PackedVector3Array:
 
 
 func test_every_machine_welds_to_fewer_meshes_with_each_groups_geometry_where_it_was() -> void:
-	for id in MACHINES:
+	for id in _machines:
 		var node := _model(id)
 		var before := node.find_children("*", "MeshInstance3D", true, false).size()
 		var want := _geometry(node)
@@ -122,7 +123,7 @@ func test_every_machine_welds_to_fewer_meshes_with_each_groups_geometry_where_it
 
 
 func test_the_rig_finds_on_a_welded_machine_what_it_found_before() -> void:
-	for id in MACHINES:
+	for id in _machines:
 		var plain := _model(id)
 		var welded := _model(id)
 		MechWeld.weld(welded, MechWeld.kept_parts(id))
@@ -147,7 +148,7 @@ func test_the_rig_finds_on_a_welded_machine_what_it_found_before() -> void:
 
 
 func test_the_trace_keeps_every_parts_edges_on_one_mesh_a_group() -> void:
-	for id in MACHINES:
+	for id in _machines:
 		var node := _model(id)
 		var want := _edges(node)
 		MechWeld.weld(node, MechWeld.kept_parts(id))
@@ -165,7 +166,7 @@ func test_the_trace_keeps_every_parts_edges_on_one_mesh_a_group() -> void:
 
 
 func test_the_framing_reads_the_boxes_it_read_before_the_weld() -> void:
-	for id in MACHINES:
+	for id in _machines:
 		var plain := _model(id)
 		var welded := _model(id)
 		MechWeld.weld(welded, MechWeld.kept_parts(id))
