@@ -7308,7 +7308,7 @@ def ammit(b):
     # foot forward onto a pad at the ball, two toes ahead of it and a heel spur back from it.
     # Hip, knee and ankle on both legs (the joint pass, 2 October), and the foot's own joint
     # at the ball (16 December).
-    legs, arms = {}, {}
+    legs, balls, arms = {}, {}, {}
     for s in (-1.0, 1.0):
         cx = s * 12.0
         side = "l" if s < 0 else "r"
@@ -7317,6 +7317,7 @@ def ammit(b):
         ankle = (cx + s * 2.0, -10.0, 12.0)
         toe = (cx + s * 2.0, 6.0, 3.0)
         legs[side] = (hip, knee, ankle)
+        balls[side] = toe
         b.prism("x", hip[0], hip[1], hip[2], 5.0, 9.0, "steel.dark", 6, "hip")
         with b.joint("hip_%s" % side, hip, limits=(-75.0, 60.0)):   # back as far as a corner's outside foot stands (at -60 it lifted early or stepped again, its other foot in the air)
             _beam(b, hip, knee, _sq(10.0, 10.0), _sq(8.6, 8.6), "steel.plate", "thigh")
@@ -7465,7 +7466,7 @@ def ammit(b):
     # horse rearing; the talons gripping each on its own; raise_cannons pivoting on the hips
     # with the middle hands planted further forward; pilot_flame and stalk dropped (a worse
     # raise_cannons, and awkward), a threat display in their place.
-    hind = {side: {"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side]} for side in ("l", "r")}
+    hind = {side: {"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side], "ball": ("foot_" + side, balls[side])} for side in ("l", "r")}
     mid_arms = {side: {"hip": "shoulder_low_" + side, "knee": "elbow_low_" + side, "ankle": "hand_low_" + side, "at": arms[side]} for side in ("l", "r")}
 
     def drum(side, t0, rounds, spread, end):
@@ -7630,8 +7631,10 @@ def ammit(b):
     # two back (Ryan: one each way, through the centre, read weaker). Low and nose down, the
     # upper claws at their guard
     # with the talons spread and slowly working, the eyes lit and the throat breathing at the
-    # pauses (_footwork: every hip and shoulder takes the yaw and roll that keep its end
-    # planted and pointing where it landed).
+    # pauses (_footwork: every shoulder takes the yaw and roll that keep its hand planted and
+    # pointing where it landed; every hip leans over its foot and never twists, its hock only
+    # bends and its foot turns and tilts at the ball, Ryan's go of 16 December: "Go ahead on
+    # the circle act at the ball").
     P, DZ, PITCH, SWING = 60.0, -2.5, -3.0, 12.0
     arc = lambda th: (P * math.sin(math.radians(th)), P * (1.0 - math.cos(math.radians(th))), DZ, th, PITCH, 0.0)
 
@@ -12230,6 +12233,67 @@ def _leg_ik6(leg, target, heading, body, q0, fold, tilt=0.0):
     return first
 
 
+def _leg_fk_ball(leg, ball, q, body):
+    """Where a hip-rooted leg whose foot turns at a joint of its own under its ankle puts that
+    joint and its ankle (the model's axes), and how its ankle stands turned (a 3x3 matrix in
+    Godot's axes): `ball` where the foot's joint is at rest, `q` the hip's pitch and roll, the
+    knee's pitch and the ankle's pitch, `body` as _leg_fk6 takes it; the engine's own sums."""
+    h, k, e, f = (_godot(p) for p in (*leg, ball))
+    rh, rk, ra = _basis(q[0], 0.0, q[1]), _basis(q[2], 0.0, 0.0), _basis(q[3], 0.0, 0.0)
+    rb = _basis(body[4], body[3], body[5])
+    out = []
+    for end in ((0.0, 0.0, 0.0), _mv(ra, tuple(f[i] - e[i] for i in range(3)))):   # the ankle, then the foot's joint under it
+        ke = _mv(rk, tuple(e[i] - k[i] + end[i] for i in range(3)))
+        he = _mv(rh, tuple(k[i] - h[i] + ke[i] for i in range(3)))
+        w = _mv(rb, tuple(h[i] + he[i] for i in range(3)))
+        out.append((w[0] + body[0], -(w[2] - body[1]), w[1] + body[2]))
+    return out[1], out[0], _mm(_mm(_mm(rb, rh), rk), ra)
+
+
+def _leg_ball(leg, ball, target, height, heading, body, q0):
+    """The seven angles that stand a leg whose foot turns at a joint of its own under its ankle
+    (the Ammit's, at the ball of its foot under a hock that only hinges): the hip's pitch and
+    roll, the knee's pitch, the ankle's pitch and the foot's own (pitch, yaw, roll), which put
+    the foot's joint (`ball` at rest) on `target` (the model's axes) with the foot flat and
+    pointing `heading` (degrees about up, positive to the left) under a body posed `body`.
+    The hip leans to its foot and never twists, as a walking leg's does in the engine
+    (MechRig._planting: Ryan, 15 December, of a foot whose heading the hip held, "the whole leg
+    twists into the turn"); the ankle stays `height` up, so the way down from it to the foot's
+    joint keeps its slope to the floor; and the foot's joint takes all that is left between
+    the leg and the floor, the turn, the tilt and the bend. Newton's method on the leg's four
+    from `q0`; the engine's own sums, so a foot planted here stays planted there."""
+    def res(q):
+        at, ankle, _ = _leg_fk_ball(leg, ball, q, body)
+        return [at[0] - target[0], at[1] - target[1], at[2] - target[2], ankle[2] - height]
+    q = list(q0)
+    for _ in range(60):
+        f = res(q)
+        if max(abs(v) for v in f) < 1e-6:
+            break
+        jac = []
+        for j in range(4):
+            dq = list(q)
+            dq[j] += 1e-4
+            f2 = res(dq)
+            jac.append([(f2[i] - f[i]) / 1e-4 for i in range(4)])
+        # Solve J dq = -f (J's columns are jac's rows), by elimination with pivoting.
+        m = [[jac[j][i] for j in range(4)] + [-f[i]] for i in range(4)]
+        for c in range(4):
+            r = max(range(c, 4), key=lambda r: abs(m[r][c]))
+            m[c], m[r] = m[r], m[c]
+            if abs(m[c][c]) < 1e-12:
+                raise ValueError("a leg pose with no solution near the last")
+            for r in range(4):
+                if r != c:
+                    k = m[r][c] / m[c][c]
+                    m[r] = [m[r][i] - k * m[c][i] for i in range(5)]
+        step = [m[i][4] / m[i][i] for i in range(4)]
+        q = [q[i] + max(-10.0, min(10.0, step[i])) for i in range(4)]
+    if max(abs(v) for v in res(q)) > 0.05:
+        raise ValueError("a planted foot out of reach at %s" % (tuple(round(v, 1) for v in target),))
+    return q + list(_euler_deg(_mm(_tr(_leg_fk_ball(leg, ball, q, body)[2]), _basis(0.0, heading, 0.0))))
+
+
 def _footwork(limbs, body, steps, until, hz=30.0):
     """Leg tracks and body keys for an act that moves a walker's body about over planted feet
     and steps some of them (Ryan, 20 October: the funnel-web's planted pivot for the rest of
@@ -12246,6 +12310,10 @@ def _footwork(limbs, body, steps, until, hz=30.0):
     where it landed, the knee and the ankle take the rest and the foot stays flat (the
     engine's own sums, _leg_fk6, so a planted foot stays planted); a radial limb (_radial) its
     root's yaw, its hip and knee in its plane and its ankle turning every way (_radial_angles).
+    A limb whose foot turns at a joint of its own under its ankle names it and where it is at
+    rest ("ball": (joint, point)): its foot stands and steps where and as it would rigid under
+    the ankle, and its hip leans and never twists, its ankle only bends and the foot's joint
+    lays the foot flat and to its heading (_leg_ball).
     Dense keys at `hz` a second, for ease "linear". Returns joint -> keys and the body keys."""
     def pose_at(t):
         if t <= body[0][0]:
@@ -12295,12 +12363,14 @@ def _footwork(limbs, body, steps, until, hz=30.0):
     for l in limbs.values():
         for j in ("hip", "knee", "ankle"):
             tracks[l[j]] = []
+        if l.get("ball"):
+            tracks[l["ball"][0]] = []
     fold = {}
     for name, l in limbs.items():
         e = l["at"][2]
         if l.get("heading") is None:
             fold[name] = 1.0 if _limb_angles(l, (e[1], e[2] + 3.0), 0.0)[1] > 0.0 else -1.0
-    prev = {name: [0.0] * 6 for name in limbs}
+    prev = {name: [0.0] * (4 if l.get("ball") else 6) for name, l in limbs.items()}
     out = []
     n = int(round(until * hz))
     for i in range(n + 1):
@@ -12310,6 +12380,17 @@ def _footwork(limbs, body, steps, until, hz=30.0):
             (x, y), h, z = foot_at(name, t)
             if l.get("heading") is not None:
                 _radial_key(tracks, l, t, _radial_angles(l, (x, y, z), p, h - p[3]))
+                continue
+            if l.get("ball"):
+                # Its foot's joint where the foot, rigid under an ankle there and pointing that way, would have it.
+                e, (foot, f) = l["at"][2], l["ball"]
+                fx, fy = rot((f[0] - e[0], f[1] - e[1]), h)
+                q = _leg_ball(l["at"], f, (x + fx, y + fy, z + f[2] - e[2]), z, h, p, prev[name])
+                prev[name] = q[:4]
+                tracks[l["hip"]].append((t, round(q[0], 3), 0.0, round(q[1], 3)))
+                tracks[l["knee"]].append((t, round(q[2], 3)))
+                tracks[l["ankle"]].append((t, round(q[3], 3)))
+                tracks[foot].append((t, round(q[4], 3), round(q[5], 3), round(q[6], 3)))
                 continue
             q = _leg_ik6(l["at"], (x, y, z), h, p, prev[name], fold[name])
             prev[name] = q

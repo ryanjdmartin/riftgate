@@ -613,8 +613,8 @@ they were:
   is, so the leg above the ball, beam and all, stays in its own plane and leans only for where the foot
   stands. The foot's joint is read with the limb's own for the limits that step a foot. A death holds a
   foot by the sole under its limb's end, the foot's joint still, and needed nothing.
-- **Its walk is as solved.** Its gait, its acts and its death key the hock as they did: the sidecar differs
-  by the two joints and the hocks' limits alone.
+- **Its walk is as solved.** Its gait, its death and every act but its circle (below) key the hock as they
+  did before the joint: there the sidecar differs by the two joints and the hocks' limits alone.
 - **Under a pivot stance that carries the body, the hinge takes the stance's tip out of the way down to
   the foot too** (`_end_lean`): of the turn that lays the foot as it would lie but for the stance, the part
   about the hinge's own axle. Claude's rule, and what "the hock a hinge again, keeping the foot's pitch as
@@ -623,9 +623,20 @@ they were:
   knee, as straight as it goes, ran out about a dozen frames before each stance on the spot ended: a foot
   was let go early on 86 and 65 frames there (left and right), 18 and 16 before the wrist, 11 and 11 with
   the rule.
-- **Its circle act is left as solved** (`_footwork`): its hocks tilt up to 30 degrees there to keep its feet
-  flat, a tilt the hinge's limits no longer name and the rig leaves free, so the act plays as it did.
-  Claude's choice of the two this section offered (solved again at the ball, or left).
+- **Its circle act is solved at the ball** (16 December, on his "Go ahead on the circle act at the ball";
+  `_footwork` and `_leg_ball` in the forge, for any limb that names its foot's joint). Each pad stands and
+  steps where and as it did, to a thousandth of a unit, and what holds it there has moved. Solved before
+  the joint, each hip turned about up by as much as 9 degrees to hold its foot's heading and leaned 31, and
+  each hock tilted 30 to lay the foot flat, a tilt the hinge's limits no longer named and the rig played
+  free. Now the hip leans 15 at the most and never turns about up, the hock only bends, and the foot's own
+  joint takes what is left between the leg and the floor: 11 degrees of turn, 15 of tilt and 4 of bend.
+  Nothing in the leg turns faster than 6 degrees a frame at thirty a second, where the hip's lean and the
+  hock's tilt swung 9. Two choices in the solve are Claude's, both the walk's own way (`_planting`): the hip
+  leans and never twists, on his "the whole leg twists into the turn"; and the hock keeps the height it
+  had, so the beam keeps its slope to the floor. Played in the rig, a pad on the floor slides 0.87 units
+  over the whole act before and after (the servos' lag behind the keys) and lies within a tenth of a degree
+  of flat, and the port plays it the same to a ten-thousandth of a unit. The hands are as they were: each
+  shoulder still turns about up to hold its hand's heading, by 8 degrees at the most.
 
 On the Route, the port before the wrist against now. The hock neither turns nor tilts, where it turned up
 to 44 degrees and tilted up to 35; the foot's own joint turns up to 34 and tilts up to 14. The leg's lean
@@ -650,10 +661,13 @@ the port agree on all nine.
 Held by `test_mech_rig.gd`, for every machine with such a foot: the hinge's limits name its pitch alone and
 the foot's joint hangs from it; turning on the spot and through a corner the hinge's axle stays its
 knee's (within a tenth of a degree), a foot down keeps the heading it landed with at its own joint, and
-with the pivot stance whole the hinge stands as high over the floor as at rest.
+with the pivot stance whole the hinge stands as high over the floor as at rest; and no act, gait, death or
+form keys the hinge off its axle (on the sidecar from before the circle act's solve it fails at the two
+hocks, 30 degrees off).
 
-Still open, his: the look running (the pad turns under the beam, whose end passes a little into the pad's
-block when it is turned far); the foot's limits; and whether the circle act's tilt moves to the ball.
+Still open, his: the look running, in its walk and in its circle act (the pad turns and tilts under the
+beam, whose end passes a little into the pad's block when it is turned far); the foot's limits; and
+whether the hands in the circle act turn at their wrists too (section 8).
 
 The bench the wrist was chosen over, each with what kills it, his to overrule:
 
@@ -690,8 +704,9 @@ The bench the wrist was chosen over, each with what kills it, his to overrule:
    the Macaque's pivot on turning ankles: all built. His reads have passed the Clydesdale, the Nemesis,
    the Baboon, the Polar Bear, the Cassowary, the Ammit's pivot (on Version 441) and the spiders (16
    December); the Ammit's set-off and corners are item 7's to judge.
-7. The Ammit's foot on a joint of its own (section 5e), built 16 December on his go: its set-off, its
-   corners and its pivot with Ryan to judge on the hangar.
+7. The Ammit's foot on a joint of its own (section 5e), built 16 December on his go, and its circle act
+   solved at that joint the same day: its set-off, its corners, its pivot and the act with Ryan to judge
+   on the hangar.
 
 ## 7. The bench (ideas the direction kills, one line each)
 
@@ -717,8 +732,12 @@ The bench the wrist was chosen over, each with what kills it, his to overrule:
 - The Baboon's pivot stance (section 5b): the pose, a session's, for his eye; and whether a small turn
   should stay on all fours.
 - The ankle limits, per walker (section 3).
-- The Ammit's circle act, which tilts its feet at the hock still (section 5e): solved again at the ball,
-  or left as it plays.
+- The Ammit's hands in its circle act (section 5e): each shoulder turns about up to hold its hand's
+  heading, by 8 degrees at the most, where its hips no longer do; turned at the wrists instead, as its
+  walk turns them, or left as they play. Read apart from the build (16 December, the act's own hands
+  solved again with the shoulder's turn held at nothing): each wrist would turn 6 degrees at the most,
+  well inside its limits, each shoulder would lean 4 where it leans 9 and turns 8, and an elbow would
+  stand within a unit and a half of where it does.
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the
   quick step and the cadence change, back to the lope he read as good), or with it.

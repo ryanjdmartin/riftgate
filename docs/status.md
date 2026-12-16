@@ -45,9 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1898 tests, 446,725 checks, green on 4.8-beta4 (16 December, the campaign's places
-  merged with main's basics reshaped). Read the
-  checks' count, never
+- Tests: 1899 tests, 447,742 checks, green on 4.8-beta4 (16 December, the Ammit's circle act
+  solved at the ball, over the campaign's places). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -307,8 +306,10 @@ play line in the to-do's Ryan list.
   off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
   `decel`, a sidecar's). His reads on the hangar's Route have passed the Clydesdale, the Nemesis,
   the Baboon, the Polar Bear, the Cassowary and the spiders (16 December: "Spiders look good
-  now"); the Ammit waits on his next read (the to-do): its set-off and corners (section 5c) and
-  its pivot, passed on Version 441 and changed by its foot's joint.
+  now"); the Ammit waits on his next read (the to-do): its set-off and corners (section 5c), its
+  pivot, passed on Version 441 and changed by its foot's joint, and its circle act, solved at that
+  joint on his "Go ahead on the circle act at the ball" (lowforge's `_leg_ball`: the hip leans and
+  never twists, the hock only bends).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A

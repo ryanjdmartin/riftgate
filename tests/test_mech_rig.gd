@@ -1848,6 +1848,52 @@ func test_a_foot_that_turns_under_a_hinge_leaves_the_leg_above_it_untwisted() ->
 	assert_true(read >= 4, "a walker's feet turn under a hinge (%d readings)" % read)
 
 
+func test_a_hinge_over_a_foot_of_its_own_is_keyed_on_its_axle_alone() -> void:
+	# Ryan, 16 December: "Go ahead on the circle act at the ball". Where a model names a joint for the foot under a
+	# leg's ankle the ankle is a hinge (the test above), and whatever a pose asks between the leg and the floor is the
+	# foot's own joint's to take: no act, gait, death or form keys the hinge off its axle. Its limits name its pitch
+	# alone, so the rig would play such a key as it stands: solved before its feet had their joint, the Ammit's circle
+	# act tilted each hock 30 degrees to lay its foot flat, and turned each hip 9 about up to hold its heading.
+	var read := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var hinges: Array = []
+		for p in rig._square_plan("main"):
+			if str(p["foot"]) != str(p["trio"][2]):
+				hinges.append(str(p["trio"][2]))
+		(pair[1] as Node3D).free()
+		if hinges.is_empty():
+			continue
+		var side: Dictionary = MechRig.load_sidecar(id)
+		var sets: Array = []   # [what it is, {joint: its keys}]
+		for a in side.get("acts", []):
+			sets.append(["its act %s" % a["name"], a.get("tracks", {})])
+		var gaits := {"its gait": side.get("gait", {})}
+		for k in (side.get("gait", {}) as Dictionary).keys():
+			if side["gait"][k] is Dictionary and (side["gait"][k] as Dictionary).has("tracks"):
+				gaits["its gait's %s" % k] = side["gait"][k]   # a takeoff, a landing or a turn of its own
+		for what in gaits.keys():
+			var walk := {}
+			var keyed: Dictionary = (gaits[what] as Dictionary).get("tracks", {})
+			for jn in keyed.keys():
+				walk[jn] = (keyed[jn] as Dictionary).get("keys", [])
+			sets.append([what, walk])
+		sets.append(["its death", (side.get("death", {}) as Dictionary).get("tracks", {})])
+		var forms: Dictionary = side.get("forms", {})
+		for form in forms.keys():
+			sets.append(["its form %s" % form, (forms[form] as Dictionary).get("tracks", {})])
+			for a in (forms[form] as Dictionary).get("acts", []):
+				sets.append(["its form %s's act %s" % [form, a["name"]], a.get("tracks", {})])
+		for s in sets:
+			for jn in hinges:
+				var off := 0.0
+				for row in (s[1] as Dictionary).get(jn, []):
+					off = maxf(off, maxf(absf(float(row[2])), absf(float(row[3]))))
+				read += 1
+				assert_true(off < 1e-6, "%s %s, %s: a hinge is keyed on its axle alone (%.1f degrees off it)" % [id, jn, s[0], off])
+	assert_true(read >= 8, "a walker's hinges over feet of their own are read (%d tracks)" % read)
+
 func test_a_radial_limbs_pad_keeps_the_heading_it_lands_with_and_is_picked_up_to_turn_as_it_stops() -> void:
 	# Ryan, 14 December, of the spiders: "they are doing really weird rotations with their ankles during sharp
 	# turns and pivots". A radial limb's end is keyed about every axis (lowforge's _radial_angles: "flat and
