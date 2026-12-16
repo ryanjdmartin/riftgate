@@ -2685,7 +2685,7 @@ Campaign), in the places CARE works in: Its screens, below.
     its middle to the gatehouse in its wall and a great hall on its west; a rail head, the
     city's goods station, its guideways, platform, great crane and loading hall, trains
     through on the far line and its wall's gatehouse over against the crane; a firing range
-    at the city's edge, its firing line facing up plated lanes of hologram targets to the
+    at the city's edge, its firing line facing up plated lanes of hologram targets, a Sprite's picture on each, to the
     butts before its own wall, blast walls down both sides, range control's stand and a hall
     behind the line, and past its wall and the cleared ground there the city's wall itself,
     towering over everything; an air station, the flyers' ground, a flight line facing north

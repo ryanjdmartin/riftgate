@@ -8,8 +8,8 @@ extends StagingSet
 ## hard against its perimeter on three sides: it lies at the city's edge, under the city's wall. The firing line runs
 ## east and west with the Frames on it side by side, each on its firing point facing north up its
 ## own lane, plated baffles between the lanes at its front and a blast wall down either side of
-## them. Up the lanes stand what they fire at, nearest first, every one a hologram: panels thrown
-## up from projectors, which wink out when hit and come up again, larger ones thrown down from
+## them. Up the lanes stand what they fire at, nearest first, every one a hologram with a Sprite's picture on it, which flickers and winks out
+## when hit and is thrown again: panels thrown up from projectors, larger ones thrown down from
 ## gantries, a running target on its sled along a guide beam across every lane, and solid forms
 ## of light the size of a block of armour; and behind them all the butts, a stepped backstop of
 ## plate that takes the rounds, the range's own wall behind it. Past that wall lies the cleared
@@ -76,7 +76,8 @@ const MAST := Vector3(86.0, 0.0, -34.0)    # the lamp mast at the east blast wal
 const FOOT := Vector3(90.0, 0.0, 18.0)     # the work stand that a person's lens stands on: off the line's east end behind range control's stand, clear of the road and of every Frame's way off
 
 var _clock := 0.0
-var _targets: Array = []     # each {"kind": "popup", "plate" or "block", "lane", "node": what moves when it is hit, "at": where a round is aimed, "down": seconds a near panel stays out, "swing": a gantry panel's shiver, [how far, its rate]}
+var _draw := RandomNumberGenerator.new()   # which Sprite each hologram shows
+var _targets: Array = []     # each {"kind": "popup", "plate" or "block", "lane", "node": what moves when it is hit, "at": where a round is aimed, "down": seconds it stays out once hit}
 var _runner: Node3D = null   # the running target
 var _run := {"x": -RUN_SPAN, "way": 1.0, "wait": 0.0}
 var _shots: Array = []       # each {"mesh", "from", "to", "kind", "t", "flight", "aim", "colour"}
@@ -90,6 +91,11 @@ var landed := 0
 
 func jobs() -> Array:
 	return ["fire"]
+
+
+## The lens draws as far as the city's wall runs.
+func far() -> float:
+	return 1700.0
 
 
 ## A scar in the west, over the hall down the line from its east end, one in the north-west
@@ -176,11 +182,9 @@ func _build_ground() -> void:
 	b.box(Vector3(12.0, 0.04, GATE.z - 108.0), Vector3(GATE.x, 0.022, (GATE.z + 108.0) * 0.5), road)
 	b.box(Vector3(9.0, 0.04, HALL_DOOR.x), Vector3(HALL_AT.x + 4.0, 0.026, HALL_AT.z), YardKit.hazard(2.4))
 	var white := YardKit.flat(ground.painted(Color("d8d4c8")))
-	var x := HALL_AT.x + 14.0
-	while x < AMMO.x + 26.0:   # the road's middle, and the way to the gate's
-		b.box(Vector3(4.0, 0.02, 0.25), Vector3(x, 0.05, REAR_Z), white)
-		b.box(Vector3(4.0, 0.02, 0.25), Vector3(x - 70.0, 0.05, 112.0), white)
-		x += 9.0
+	var guide := ground.lit(Color("bfe9ff"), 1.8)   # the road's middle, and the way to the gate's: a strip of light set in the paving
+	b.box(Vector3(AMMO.x + 12.0 - HALL_AT.x, 0.02, 0.14), Vector3((AMMO.x + 40.0 + HALL_AT.x) * 0.5, 0.05, REAR_Z), guide)
+	b.box(Vector3(AMMO.x + 12.0 - HALL_AT.x, 0.02, 0.14), Vector3((AMMO.x + 40.0 + HALL_AT.x) * 0.5 - 70.0, 0.05, 112.0), guide)
 	for z in [REAR_Z + 4.5, REAR_Z - 4.5]:
 		b.box(Vector3(AMMO.x + 30.0 - HALL_AT.x, 0.02, 0.2), Vector3((AMMO.x + 30.0 + HALL_AT.x) * 0.5, 0.05, z), line)
 	# Stands painted south of the road, each with its number, for Frames waiting their turn on the line.
@@ -269,6 +273,12 @@ func _build_targets() -> void:
 	var steel := YardKit.skin("badger_plate", Color(0.8, 0.8, 0.82), 2.0, 0.7, 0.3)
 	var lens := YardKit.glow(Color("7fe0ff"), 3.0)
 	var rng := ground.rng
+	var pictures: Array = []   # what the panes show: the Sprites content has pictures of
+	for id in ground.db.foes.keys():
+		var tex := Sprites.combat_foe(str(id))
+		if tex != null:
+			pictures.append(tex)
+	_draw.seed = hash("%d|holograms" % rng.seed)
 	for k in range(5):
 		var x := (k - 2) * LANE
 		for side in [-1.0, 1.0]:   # the near panels, each over its projector
@@ -278,7 +288,7 @@ func _build_targets() -> void:
 			var thrown := Node3D.new()
 			thrown.position = at + Vector3(0.0, 0.9, 0.0)
 			ground.add_child(thrown)
-			_holo(thrown, Vector2(3.4, 4.6), Vector3(0.0, 2.5, 0.0), 0.9)
+			_holo(thrown, Vector2(3.4, 4.6), Vector3(0.0, 2.5, 0.0), _picture(pictures))
 			_targets.append({"kind": "popup", "lane": k - 2, "node": thrown, "at": at + Vector3(0.0, 3.4, 0.0), "down": 0.0})
 		# The gantry: two pylons and a beam, the projector under the beam and its panel thrown down.
 		var mid := Vector3(x, 0.0, MID_Z)
@@ -290,8 +300,8 @@ func _build_targets() -> void:
 		var hang := Node3D.new()
 		hang.position = mid + Vector3(0.0, 9.5, 0.0)
 		ground.add_child(hang)
-		_holo(hang, Vector2(7.0, 7.4), Vector3(0.0, -4.4, 0.0), 1.5)
-		_targets.append({"kind": "plate", "lane": k - 2, "node": hang, "at": mid + Vector3(0.0, 5.1, 0.0), "swing": [0.0, 0.0]})
+		_holo(hang, Vector2(7.0, 7.4), Vector3(0.0, -4.4, 0.0), _picture(pictures))
+		_targets.append({"kind": "plate", "lane": k - 2, "node": hang, "at": mid + Vector3(0.0, 5.1, 0.0), "down": 0.0})
 		# The far form: a plinth with its projectors at the corners and a block of light over it.
 		var far := Vector3(x + rng.randf_range(-4.0, 4.0), 0.0, FAR_Z + rng.randf_range(-4.0, 4.0))
 		var yaw := rng.randf_range(-0.4, 0.4)
@@ -304,8 +314,8 @@ func _build_targets() -> void:
 		form.position = far + Vector3(0.0, 1.3, 0.0)
 		form.rotation.y = yaw
 		ground.add_child(form)
-		_holo(form, Vector2(7.4, 6.2), Vector3(0.0, 3.3, 1.9), 1.3, 3.8)
-		_targets.append({"kind": "block", "lane": k - 2, "node": null, "at": far + Vector3(0.0, 4.6, 0.0)})
+		_holo(form, Vector2(7.4, 6.2), Vector3(0.0, 3.3, 1.9), _picture(pictures), 3.8)
+		_targets.append({"kind": "block", "lane": k - 2, "node": form, "at": far + Vector3(0.0, 4.6, 0.0), "down": 0.0})
 	# The running target's guide beam across every lane on its feet, the housings at its ends
 	# inside the blast walls, and the sled that carries its projector.
 	b.box(Vector3(2.0 * RUN_SPAN + 14.0, 0.5, 0.9), Vector3(0.0, 0.55, RUN_Z), steel)
@@ -324,14 +334,21 @@ func _build_targets() -> void:
 	r.box(Vector3(3.0, 0.12, 0.5), Vector3(0.0, 0.6, 1.2), lens)   # the light under its sled
 	r.box(Vector3(3.0, 0.12, 0.3), Vector3(0.0, 1.4, 0.0), lens)   # and its projector
 	r.build(_runner)
-	_holo(_runner, Vector2(5.0, 5.8), Vector3(0.0, 4.6, 0.0), 1.1)
+	_holo(_runner, Vector2(5.0, 5.8), Vector3(0.0, 4.6, 0.0), _picture(pictures))
 	ground.blink(Vector3(1.6, 1.7, 0.0), Color("ff2a1a"), 0.8, _runner, 0.3)
 
 
+## One of `pictures` by the range's own draw, or none where content has no picture of a Sprite.
+func _picture(pictures: Array) -> Texture2D:
+	return pictures[_draw.randi_range(0, pictures.size() - 1)] if not pictures.is_empty() else null
+
+
 ## A target of light under `parent`: a pale pane `size` across and high with its middle at `at`,
-## bright along its edges, lines across it as a projector draws them, and the rings to aim at,
-## `ring` their radius. With `deep` it is a solid form that far back, a pane on every side of it.
-func _holo(parent: Node3D, size: Vector2, at: Vector3, ring: float, deep: float = 0.0) -> void:
+## bright along its edges, lines across it as a projector draws them, and on it what there is to
+## aim at: `picture`, a Sprite's, in the projector's light (Ryan, 16 December: "Holograms can have
+## pictures of sprites in them, instead of just dots"), or rings where there is none. With `deep`
+## it is a solid form that far back, a pane on every side of it.
+func _holo(parent: Node3D, size: Vector2, at: Vector3, picture: Texture2D, deep: float = 0.0) -> void:
 	var h := YardKit.Batch.new()
 	var pane := YardKit.glow(Color(0.35, 0.8, 1.0, 0.2), 1.2)
 	var edge := YardKit.glow(Color(0.6, 0.93, 1.0, 0.9), 2.6)
@@ -355,9 +372,27 @@ func _holo(parent: Node3D, size: Vector2, at: Vector3, ring: float, deep: float 
 			h.box(Vector3(wide, 0.1, 0.06), mid + Vector3(0.0, side * size.y * 0.5, 0.0), edge, rot)
 		for n in range(1, 6):
 			h.box(Vector3(wide - 0.3, 0.03, 0.04), mid + Vector3(0.0, (n / 6.0 - 0.5) * size.y, 0.0), edge, rot)
-	for n in range(3):   # the rings: bands of the hot colour with the pane's own between
-		var r := ring * (1.0 - n * 0.36)
-		h.cyl(r, r, 0.02, 20, at + Vector3(0.0, size.y * 0.08, 0.05 + n * 0.02), hot if n != 1 else pane, Vector3(PI * 0.5, 0.0, 0.0))
+	if picture == null:
+		for n in range(3):   # the rings: bands of the hot colour with the pane's own between
+			var r := minf(size.x, size.y) * 0.26 * (1.0 - n * 0.36)
+			h.cyl(r, r, 0.02, 20, at + Vector3(0.0, size.y * 0.08, 0.05 + n * 0.02), hot if n != 1 else pane, Vector3(PI * 0.5, 0.0, 0.0))
+	else:
+		var shown := StandardMaterial3D.new()
+		shown.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		shown.albedo_texture = picture
+		shown.albedo_color = Color(1.0, 0.8, 0.7, 0.95)
+		shown.emission_enabled = true   # lit by the projector: its own colours, warmed and brought up
+		shown.emission = Color(1.0, 0.55, 0.35)
+		shown.emission_texture = picture
+		shown.emission_energy_multiplier = 0.9
+		shown.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		shown.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		shown.cull_mode = BaseMaterial3D.CULL_DISABLED
+		shown.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		var quad := QuadMesh.new()
+		var fit := minf(size.x * 0.86 / picture.get_width(), size.y * 0.86 / picture.get_height())
+		quad.size = Vector2(picture.get_width(), picture.get_height()) * fit
+		h.add(quad, Transform3D(Basis.IDENTITY, at + Vector3(0.0, 0.0, 0.06)), shown)
 	h.build(parent, false)
 
 
@@ -399,7 +434,7 @@ func _build_butts() -> void:
 	ground.rampart(Vector3(0.0, 0.0, WALL_Z), PI, 18)
 	if MechView3D.has_model("wall"):
 		var step := 62.0 * CITY_WALL_M
-		for k in range(-9, 10):
+		for k in range(-16, 17):
 			var w := ground.structure("wall", CITY_WALL_M)
 			w.position = Vector3(k * step, 0.0, CITY_WALL_Z)
 			w.rotation.y = PI
@@ -930,7 +965,7 @@ func _paint(mi: MeshInstance3D, colour: Color, k: float) -> void:
 
 
 ## A round landing at `at`: a flash in its colour, a burst of dust, and what it hits answering: a
-## near panel winks out, a gantry's panel shivers, the running target's sled shakes.
+## hologram flickers and winks out, the running target's sled shakes.
 func _land(s: Dictionary) -> void:
 	var at: Vector3 = s["to"]
 	var big := int(s["kind"]) == ShotTrail.ARC
@@ -944,12 +979,9 @@ func _land(s: Dictionary) -> void:
 		_hit_light.light_energy = 12.0 if big else 6.0
 	var t: Dictionary = s["aim"]
 	match str(t.get("kind", "")):
-		"popup":
+		"popup", "plate", "block":
 			if float(t["down"]) <= 0.0:
 				t["down"] = ground.rng.randf_range(4.0, 8.0)
-		"plate":
-			var swing: Array = t["swing"]
-			swing[1] = float(swing[1]) + (1.6 if big else 0.7)
 		"runner":
 			_runner.rotation.z = ground.rng.randf_range(-0.06, 0.06)
 
@@ -994,26 +1026,18 @@ func _tick_runner(delta: float) -> void:
 	_runner.position.x = x
 
 
-## A near panel that was hit winking out into its projector and thrown up again, and a gantry's
-## panel shivering from a hit and settling.
+## A target that was hit flickering and winking out into its projector, and thrown again after a
+## while.
 func _tick_targets(delta: float) -> void:
 	for t in _targets:
-		match str(t["kind"]):
-			"popup":
-				var thrown: Node3D = t["node"]
-				var down := float(t["down"])
-				if down > 0.0:
-					t["down"] = down - delta
-					thrown.scale.y = move_toward(thrown.scale.y, 0.01, delta * 9.0)
-				else:
-					thrown.scale.y = move_toward(thrown.scale.y, 1.0, delta * 2.4)
-				thrown.visible = thrown.scale.y > 0.02
-			"plate":
-				var swing: Array = t["swing"]
-				var rate := float(swing[1]) - (float(swing[0]) * 9.0 + float(swing[1]) * 1.1) * delta
-				swing[1] = rate
-				swing[0] = float(swing[0]) + rate * delta
-				(t["node"] as Node3D).scale = Vector3(1.0 + float(swing[0]) * 0.5, 1.0 - float(swing[0]) * 0.3, 1.0)
+		var thrown: Node3D = t["node"]
+		var down := float(t["down"])
+		if down > 0.0:
+			t["down"] = down - delta
+			thrown.scale.y = move_toward(thrown.scale.y, 0.01, delta * 9.0)
+		else:
+			thrown.scale.y = move_toward(thrown.scale.y, 1.0, delta * 2.4)
+		thrown.visible = thrown.scale.y > 0.02 and (thrown.scale.y > 0.98 or fmod(_clock * 17.0 + thrown.position.x, 1.0) > 0.3)
 
 
 ## The rounds in flight: each streaks, holds or arcs on to where it lands.
