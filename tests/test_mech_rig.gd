@@ -1686,8 +1686,8 @@ func test_every_upright_walking_leg_stands_on_a_turning_ankle() -> void:
 		for p in rig._square_plan("main"):
 			if int(p["side"]) == 2:
 				legs += 1
-				var lim: Dictionary = (rig.meta[p["trio"][2]] as Dictionary).get("limits", {})
-				assert_true(lim.has("yaw") and lim.has("roll"), "%s %s: an upright walking leg's ankle turns and tilts (%s)" % [id, p["trio"][2], lim])
+				var lim: Dictionary = (rig.meta[p["foot"]] as Dictionary).get("limits", {})
+				assert_true(lim.has("yaw") and lim.has("roll"), "%s %s: an upright walking leg's foot turns and tilts (%s)" % [id, p["foot"], lim])
 			else:
 				splayed += 1
 				assert_true(bool((rig.meta[p["trio"][2]] as Dictionary)["radial"]), "%s %s: a splayed walking leg's end is a radial limb's" % [id, p["trio"][2]])
@@ -1696,14 +1696,15 @@ func test_every_upright_walking_leg_stands_on_a_turning_ankle() -> void:
 	assert_true(splayed >= 10, "and the splayed walkers' (%d)" % splayed)
 
 
-## A rig that keeps how each limb's end was turned before its root turned it this frame (_square_roll).
+## A rig that keeps how each limb's foot was turned (the joint it turns at, by its end's name) as its gait had it,
+## before its planting turned anything of the limb this frame (_end_lean is its first reading of one).
 class _Stood extends MechRig:
 	var stood := {}
 
-	func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, base := 0.0, most := 0.0) -> Vector3:
-		if not stood.has(trio[2]):   # its first reading of a frame: an upright leg's second (_planting) is with its limb folded
-			stood[trio[2]] = _in_model(joints[trio[2]]).basis
-		return super(trio, target, side, near, base, most)
+	func _end_lean(trio: Array, foot: String) -> Vector3:
+		if not stood.has(trio[2]):   # its first reading of a frame: a step round on the spot reads it again (_round_fit), its limb as its gait has it still
+			stood[trio[2]] = _in_model(joints[foot]).basis
+		return super(trio, foot)
 
 
 func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
@@ -1757,7 +1758,7 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 					if st.has("bw"):
 						bw_was[en] = st["bw"]
 					var rise := float(p["rise"])
-					if (int(p["side"]) == 2 or bool((rig.meta[en] as Dictionary)["radial"])) and rig.stood.has(en) and rig._sole_low(p["sole"]) - float(rest[i]) < maxf(0.5, MechRig.SQUARE_TOUCH * rise):
+					if (int(p["side"]) == 2 or bool((rig.meta[p["foot"]] as Dictionary)["radial"])) and rig.stood.has(en) and rig._sole_low(p["sole"]) - float(rest[i]) < maxf(0.5, MechRig.SQUARE_TOUCH * rise):
 						var up_was := (rig.stood[en] as Basis).orthonormalized().y
 						# Its turning ankle holds a foot down to its heading, turned about the floor's up: flat as its gait
 						# has it, so turned, or it steps: a foot its ankle can hold no further lifts the frame after it
@@ -1767,7 +1768,7 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 							continue
 						var q := rig.body.transform.basis.get_rotation_quaternion()
 						up_was = q.inverse() * (Quaternion(Vector3.UP, float(st.get("yaw", 0.0))) * (q * (rig._lean * up_was)))
-						var up_now := rig._in_model(rig.joints[en]).basis.orthonormalized().y
+						var up_now := rig._in_model(rig.joints[p["foot"]]).basis.orthonormalized().y
 						tipped[en] = maxf(float(tipped.get(en, 0.0)), rad_to_deg(up_was.angle_to(up_now)))
 			for en in tipped.keys():
 				assert_true(float(tipped[en]) < 1.0, "%s %s, %s: a foot down stays as flat as its gait has it (tipped %.1f degrees)" % [id, en, turn[0], tipped[en]])
@@ -1775,6 +1776,76 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 				assert_true(float(swung[en]) <= MechRig.SQUARE_SWAY / 60.0 + 0.001, "%s %s, %s: its root turn swings, never thrown (%.1f degrees in a frame)" % [id, en, turn[0], swung[en]])
 		model.free()
 	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
+
+
+func test_a_foot_that_turns_under_a_hinge_leaves_the_leg_above_it_untwisted() -> void:
+	# Ryan, 15 December, of the Ammit: "it doesn't appear to have ankle pivots, does it? It uses rotation at the
+	# hips and knees to turn? That's part of why it looks weird still, since the whole leg twists into the turn."
+	# Its ankle is a hock a third of the way up its leg, and its whole foot turned there, the beam from the hock
+	# down to the ball of the foot with it, so the leg above followed the foot round: 44 degrees of yaw at the hock
+	# and 35 of roll in a sharp corner. Where a model names a joint for the foot under a leg's ankle (_foot_joint)
+	# the ankle is a hinge and the foot turns and tilts at that joint: down, it keeps the heading it landed with
+	# there, and the hinge's axle stays square to the plane the leg folds in. A pivot stance that carries the body
+	# lifts it over the hinge as over the foot: the way down from the hinge to the foot's joint lies as it would
+	# but for the stance (_end_lean), so the hinge stands as high over the floor as it does at rest (tipped with
+	# the stance's body, the Ammit's hock stood eight tenths of a unit lower under a hip the stance carries up, and
+	# its knee, as straight as it goes, let each foot go a dozen frames before its stance on the spot ended).
+	var read := 0
+	for id in MACHINES:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		var feet: Array = rig._square_plan("main").filter(func(p: Dictionary) -> bool: return str(p["foot"]) != str(p["trio"][2]))
+		if feet.is_empty():
+			model.free()
+			continue
+		for p in feet:
+			var end := str(p["trio"][2])
+			var lim: Dictionary = (rig.meta[end] as Dictionary).get("limits", {})
+			assert_true(lim.has("pitch") and not lim.has("yaw") and not lim.has("roll"), "%s %s: the ankle over a foot's own joint is a hinge (%s)" % [id, end, lim])
+			assert_true((rig.joints[p["foot"]] as Node3D).get_parent() == rig.joints[end], "%s %s: and the foot's joint hangs from it" % [id, p["foot"]])
+		rig.top_speed = 80.0
+		for mode in [["spot", 0.0, 1.2], ["corner", 80.0, 80.0 / (1.5 * float(rig.gait["stride"]))]]:
+			_drive(rig, 0.0, 1.0)
+			var high := {}   # how high each hinge stands over the floor at rest
+			for p in feet:
+				high[p["trio"][2]] = (rig.body.transform * rig._in_model(rig.joints[p["trio"][2]]).origin).y
+			if mode[0] == "corner":
+				_drive(rig, 80.0, 1.0)
+			var head := {}   # the heading each foot down landed with, carried with the ground
+			var stood := {}   # the frames each stood through, down
+			var askew := {}   # the most each hinge's axle lay off its knee's
+			var turned := {}   # the most each foot's heading left the one it landed with
+			var sunk := {}   # the furthest each hinge stood from its height at rest, its pivot stance whole
+			for k in range(180):
+				rig.drive(float(mode[1]), 0.0, float(mode[2]), 1.0 / 60.0)
+				for p in feet:
+					var end := str(p["trio"][2])
+					var st: Dictionary = _limb_state(rig, p)
+					var axle := (rig._in_model(rig.joints[end]).basis * MechRig.axis_vector("pitch")).normalized()
+					var knee := (rig._in_model(rig.joints[p["trio"][1]]).basis * MechRig.axis_vector("pitch")).normalized()
+					askew[end] = maxf(float(askew.get(end, 0.0)), rad_to_deg(acos(clampf(absf(axle.dot(knee)), 0.0, 1.0))))
+					if not st.has("lock") or st.has("step") or st.has("short"):
+						head.erase(end)
+						continue
+					stood[end] = int(stood.get(end, 0)) + 1
+					var h := MechRig.heading_of(rig.body.transform.basis * rig._in_model(rig.joints[p["foot"]]).basis)
+					head[end] = float(head[end]) - float(mode[2]) / 60.0 if head.has(end) else h
+					turned[end] = maxf(float(turned.get(end, 0.0)), rad_to_deg(absf(wrapf(h - float(head[end]), -PI, PI))))
+					if mode[0] == "spot" and rig._pivot_up >= 1.0:
+						sunk[end] = maxf(float(sunk.get(end, 0.0)), absf((rig.body.transform * rig._in_model(rig.joints[end]).origin).y - float(high[end])))
+			for p in feet:
+				var end := str(p["trio"][2])
+				read += 1
+				assert_true(int(stood.get(end, 0)) >= 30, "%s %s, %s: its foot stood through the turn (%d frames)" % [id, end, mode[0], int(stood.get(end, 0))])
+				assert_true(float(askew.get(end, 0.0)) < 0.1, "%s %s, %s: the hinge's axle stays square to the leg's plane (%.2f degrees off)" % [id, end, mode[0], float(askew.get(end, 0.0))])
+				assert_true(float(turned.get(end, 0.0)) < 1.0, "%s %s, %s: a foot down keeps the heading it landed with at its own joint (%.1f degrees)" % [id, p["foot"], mode[0], float(turned.get(end, 0.0))])
+				if sunk.has(end):
+					assert_true(float(sunk[end]) < 0.004 * rig._size, "%s %s: its pivot stance carries the body over the hinge, which stands as high as at rest (%.2f units off)" % [id, end, float(sunk[end])])
+				elif mode[0] == "spot" and rig._pivot_body.size() == 6:
+					assert_true(false, "%s %s: its pivot stance came whole with its foot down" % [id, end])
+		model.free()
+	assert_true(read >= 4, "a walker's feet turn under a hinge (%d readings)" % read)
 
 
 func test_a_radial_limbs_pad_keeps_the_heading_it_lands_with_and_is_picked_up_to_turn_as_it_stops() -> void:
@@ -1945,7 +2016,7 @@ func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_o
 					own = maxf(own, absf(base))
 					# The turn swings to where it goes (SQUARE_SWAY), so it is past its most by no more than the
 					# walk's own roll moved in a frame.
-					assert_true(absf(whole) <= maxf(rig._ankle_tilt(p["trio"][2]), absf(base)) + 1.0,
+					assert_true(absf(whole) <= maxf(rig._ankle_tilt(str(p["foot"])), absf(base)) + 1.0,
 						"%s %s, %s: its hip rolls %.1f degrees with its walk's own %.1f, past its most" % [id, jn, turn[0], whole, base])
 		if own > 1.0:
 			rolled += 1
@@ -3768,7 +3839,7 @@ func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_
 			# Within its reach, or, where a long stride's stance through the turn is longer than its leg (the Clydesdale's
 			# outer hind), as near as the stance comes, inside PLAN_MARGIN of it: that foot lifts early (its own test).
 			# Its foot turned as it lands: what the body turns while it stands, as far as its ankle leads.
-			var yl: Array = ((rig.meta.get(p["trio"][2], {}) as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
+			var yl: Array = ((rig.meta.get(p["foot"], {}) as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
 			var leads := deg_to_rad(minf(absf(float(yl[0])), absf(float(yl[1])))) * MechRig.ANKLE_LEAD_MOST if int(p["side"]) == 2 and yl.size() == 2 else 0.0
 			var lands_turned := clampf(known.y, -leads, leads)
 			assert_true(MechRig._reach_over(p, foot, lands_turned) < MechRig.PLAN_MARGIN * rig._size, "%s %s: it lands within its leg's reach (%.1f past it)" % [id, p["trio"][2], MechRig._reach_over(p, foot, lands_turned)])
@@ -4398,7 +4469,7 @@ func test_a_planned_walker_under_way_steps_round_a_turn_no_slower_than_its_ankle
 				continue   # its stride at its full speed's rate: no faster
 			var cycle := speed + rig._pivot_rate(float(w), speed, round, 1.0, stand)
 			for p in turning:
-				var y: Array = ((rig.meta[str(p["trio"][2])] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
+				var y: Array = ((rig.meta[str(p["foot"])] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
 				var holds := 2.0 * deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * MechRig.ANKLE_LEAD_MOST
 				var stands := float(w) * MechRig._stance_share(p) * stride / cycle   # the turn its body makes while the foot stands
 				assert_true(stands <= holds + 1e-3, "%s %s: turning %.1f a second under way, a stance takes no more of the turn than its ankle holds (%.0f degrees of %.0f)" % [id, p["trio"][2], w, rad_to_deg(stands), rad_to_deg(holds)])

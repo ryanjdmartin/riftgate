@@ -45,7 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1897 tests, 446,685 checks, green on 4.8-beta4 (16 December, the campaign's places
+- Tests: 1898 tests, 446,725 checks, green on 4.8-beta4 (16 December, the campaign's places
   merged with main's basics reshaped). Read the
   checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
@@ -292,9 +292,13 @@ play line in the to-do's Ryan list.
   lines since 4 December. Walkers plod, never rolling, save the Nemesis, which swaggers: the feet
   plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), each leaving and
   meeting the floor moving with it (lowforge's `PLANT_GLIDE`), and a run never steps slower than
-  at full speed (the bible's walker row). Every upright walker stands on turning ankles, and
+  at full speed (the bible's walker row). Every upright walker stands on turning ankles, the
+  Ammit's at the ball of its foot, on a joint of the foot's own under a hock that only hinges (16
+  December, on his "Go ahead on the Ammit's wrist joint", of "the whole leg twists into the turn":
+  a model names such a joint "foot" and the leg's suffix, `MechRig._foot_joint`,
+  `docs/walker_rig_proposal.md` section 5e), and
   every walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on
-  the spot to come (`docs/walker_rig_proposal.md`, sections 4 to 5c). The spiders' legs are radial
+  the spot to come (sections 4 to 5c). The spiders' legs are radial
   (each knee folds along its own leg's line and the root turns the whole leg about up, lowforge's
   `_radial`), and a spider's pad keeps the heading it landed with, lands turned into the turn as a
   foot does and is picked up to turn square as the machine stops (15 December, section 5d, of his
@@ -302,10 +306,9 @@ play line in the to-do's Ryan list.
   into the turn"). A biped turning on the spot steps round a foot at a time, and the Macaque sets
   off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
   `decel`, a sidecar's). His reads on the hangar's Route have passed the Clydesdale, the Nemesis,
-  the Baboon, the Polar Bear, the Cassowary and the Ammit's pivot; the Ammit's set-off and corners
-  (section 5c) and the spiders' pads wait on his next read (the to-do), and a wrist for the
-  Ammit's foot, proposed of his "the whole leg twists into the turn", waits on his go (section 5e:
-  its ankle is its hock, 12 units up and 19 behind the middle of its sole).
+  the Baboon, the Polar Bear, the Cassowary and the spiders (16 December: "Spiders look good
+  now"); the Ammit waits on his next read (the to-do): its set-off and corners (section 5c) and
+  its pivot, passed on Version 441 and changed by its foot's joint.
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
@@ -437,10 +440,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   and 60 KB elsewhere), so the publish goes to an agent whose first act is the read: a context
   compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 444 (16
-  December, from main at `0126629`: a spider's pad landing turned into the turn) is the last
-  publish. Outside viewers do not matter (Ryan, 5 December: "Outside viewers don't matter"), so the
-  service's warning that people outside the organization cannot open the page needs no action. A
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk.
+  Version 445 (16 December, from main at `8dd94f6`: the Ammit's feet turning at the
+  ball of the foot, and the basics reshaped) is the last publish. Outside viewers do
+  not matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's
+  warning that people outside the organization cannot open the page needs no action. A
   publish names the page as well (`file_path`: the service refuses supporting files alone): where
   the page has not moved, the live page's saved file from the read, copied byte for byte. The
   service wants the page read whole before it goes (a plain read of the url, then every line of its
@@ -453,6 +457,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   `candidates` collection (his names, 106 rows) stays unread; `docs/name_candidates.md` holds them.
   `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it. It
   and `build/hangar/text.json` carry the commit they were built at, so both move at every commit.
+  No tool shows a version's label, so whether another session has published since is told by
+  content: the live files' hashes against the repo at the last publish's commit, and that stamp.
 - The tide marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 3, 15 December),
   built by `tools/pages/tide_marks_page.py` (`db` and `user`) from the foes' brief's sections 2, 3
   and 8 and content: the Meadow's packs, its earlier formations and patrols no battle deals, and
