@@ -146,31 +146,30 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    Coilgun"), of 14 December, the Vulcan Beam, the Positron Refractor and the Microbot Swarm, and
    of 15 December, the Slugthrower for the twelfth.
 3. The stock dice of tier one, dealt whole from this list and never adapted from what stood
-   (his: "that was always just kind of thrown together without much thought"). Claude's draft,
-   in chat on 11 December, for his turn:
+   (his: "that was always just kind of thrown together without much thought"). Claude's deal of
+   16 December, in chat for his turn (the draft of 11 December, dealt before the Microbot Swarm,
+   the Slugthrower and the White Rhino's control kit, is in git):
 
    | Chassis | Stock | What it leans on |
    |---|---|---|
-   | Badger | Scattershot Coilgun, Vulcan Beam, Tomography Laser | an Ore a Sprite damaged; armour under a Lure |
-   | Baboon | Laser Carbine, Vulcan Beam, Airburst Rocket, Halo Projector | support from the back, a Barrier to give |
-   | Wild Boar | Rivet Gun, Laser Carbine, Scattershot Coilgun, Vulcan Beam, Tomography Laser | every gun Direct under Juggernaut, the Lure's Armoured holding it |
-   | Echidna | Rivet Gun, Scattershot Coilgun, Airburst Rocket, Halo Projector | a Sonic Needle in each Sprite a use hits, one a use since 12 December, so its guns are wide and a split adds nothing; a blow its Barrier takes whole still lays its needle; no Lure piece (his, 12 December: "the echidna and rhino do not want the lures based on their kit and roles") |
-   | White Rhino | Rivet Gun, Ankle Mortar, Halo Projector | a weapon to set its Drone at either rank; no Lure piece, as the Echidna |
-   | Prairie Dog | Positron Refractor, Scattershot Coilgun, Halo Projector | Brittle a blow, after its Flakshot: three strikes or three Sprites |
-   | Macaque | Laser Carbine, Vulcan Beam, Twin Autoguns, Rivet Gun | four weapons, each turning its offhand |
-   | Cassowary | Rivet Gun, Twin Autoguns, Positron Refractor, Halo Projector, Laser Carbine | a Sustained Recoil a hit, so two and three strikes charge it and the Carbine is the hit worth doubling; its cylinder opens on a random entry, so no order lines that up by itself |
-   | Funnel-web, tier one since 11 December in the Cottonmouth's place | Scattershot Coilgun, Twin Autoguns, Positron Refractor, Airburst Rocket | a Vitriol a hit on each Sprite looking away: two wide, two deep, two Direct and two Indirect |
-   | Skua | Twin Autoguns, Vulcan Beam, Rivet Gun | a weapon a round, cool enough to keep its shield up |
-   | Storm Petrel | Laser Carbine, Airburst Rocket, Vulcan Beam, Rivet Gun | hot guns as fuel, 5, 5, 4 and 4 |
-   | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Rocket. Bravo: Tomography Laser twice, Halo Projector twice | offence against defence, two Direct and two Indirect |
+   | Badger | Scattershot Coilgun, Vulcan Beam, Tomography Laser | an Ore a Sprite damaged, so a rank and a column; armour under a Lure |
+   | Wild Boar | Rivet Gun, Slugthrower, Twin Autoguns, Scattershot Coilgun, Tomography Laser | every gun Direct with Penetrate 2 under Juggernaut: a 5 through a column, two strikes through it, a rank and what stands behind it; the Lure's Armoured holds Juggernaut beside the Plow. No Vulcan Beam: the higher Penetrate stands, so its own adds nothing here |
+   | Echidna | Scattershot Coilgun, Airburst Rocket, Slugthrower, Halo Projector | a Sonic Needle in each Sprite a use hits, so two wide guns, one at either rank; the Slugthrower the hit its chip lacks; a blow its Barrier takes whole still lays its needle; no Lure piece (his, 12 December) |
+   | White Rhino | Ankle Mortar, Vulcan Beam, Microbot Swarm | a weapon that hits the Enforced Sprite Lures it, and it stands in either rank: Indirect reaches it anywhere and the Beam through its column; the Swarm for the riders the blows it draws carry, its Armoured on top of its plate; no Lure piece, as the Echidna |
+   | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Rocket. Bravo: Tomography Laser, Microbot Swarm, Halo Projector twice | offence against cover, two Direct and two Indirect; Bravo one of each utility basic, the Barrier twice so its cooldown takes turns |
+   | Prairie Dog | Scattershot Coilgun, Positron Refractor, Halo Projector | Brittle a blow, after its Flakshot: three Sprites or three strikes |
+   | Funnel-web | Twin Autoguns, Positron Refractor, Scattershot Coilgun, Ankle Mortar | a Vitriol a hit, worth most stacked on one big body: two and three strikes deep, the Refractor at either rank; one cheap wide gun, one plain hit anywhere; no Lure piece, since it wants to be looked away from |
+   | Cassowary, in slot order | Laser Carbine, Twin Autoguns, Halo Projector, Twin Autoguns, Slugthrower | a Sustained Recoil a hit: 1, 2 and 2 walk the count to five into the last slot, where the Spinner lands at five, and the Slugthrower is the hit worth doubling |
+   | Baboon | Laser Carbine, Positron Refractor, Airburst Rocket, Halo Projector | support with a Barrier to give; no basic lays a debuff, so nothing here feeds its Paradox and the row is thin. No Swarm: its Shroud Cleanses already |
+   | Macaque | Laser Carbine, Positron Refractor, Twin Autoguns, Scattershot Coilgun | four weapons of four shapes, each turning its offhand: three strikes for the Rifle's side hits, the Carbine for the Sword's half, the cheap Coilgun to take the Shield |
+   | Skua | Vulcan Beam, Rivet Gun, Laser Carbine | a weapon a round: two cool guns, three rounds a gauge, and the Carbine for plate, which stops every bounce |
+   | Storm Petrel | Laser Carbine, Airburst Rocket, Twin Autoguns, Vulcan Beam | hot guns as fuel, 5, 5, 5 and 4, the 4 so a shot, a shot and its Pulse end at the maximum. No Swarm: its Armoured makes no heat for the hook, as the Jack's did not |
 
-   Neither the Microbot Swarm nor the Slugthrower is on a die yet: the table is dealt again from
-   the twelve.
-   The Positron Refractor is on the three dice that count hits (12 December, Claude's placing: the
-   Prairie Dog, the Cassowary, the Funnel-web) and the Echidna's row follows its needle; every
-   other row is the 11 December draft, and Claude told him which were thinly reasoned (the
-   Baboon, the Macaque, the Skua, the Storm Petrel, and the Rivet Guns that fill). With it the
-   Twin Autoguns are on five dice where they were on seven.
+   Every piece is on two dice or more: the Slugthrower on three (the Wild Boar, the Echidna, the
+   Cassowary), to be seen in context, a doubled 10 on the Cassowary among them; the Microbot
+   Swarm on two alone (the White Rhino, the Clydesdale's Bravo), his worry of riders tuned
+   around Cleanse kept; the Halo Projector on five, the Tomography Laser on three, the Rivet Gun
+   on two where it filled five. Thinly reasoned still: the Baboon, and the Skua's Rivet Gun.
 
 4. The finds the list overlaps (the Howitzer beside the Airburst Rocket, the Proximity Klaxon
    beside the Tomography Laser, the Flechette Pod beside the Positron Refractor, the Decoherence
