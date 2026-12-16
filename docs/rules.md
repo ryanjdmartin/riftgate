@@ -76,10 +76,18 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   piece but the basics are found; a bought chassis brings one copy of each component it
   stocks, never its blueprint. An Integrated component has no tier; the Arsenal (the capital's
   maker) makes no basics and fields no tier-one chassis, though its tier-one components exist
-  and its tier-two chassis stock them. The basic kit is six pieces, each a maker's: four
-  guns, the Twin Autoguns and the Rivet Gun dealing 3 for 4 heat, Direct, the Ankle Mortar 3 for
-  5, Indirect (a point of heat over Direct), and the Laser Carbine, Direct and warm, 4 for 5, and two defensive pieces, each spent on itself or an ally (the
-  Halo Projector, a Barrier, cooldown 1; the Shoring Jack, Armoured 2 until its side's next turn).
+  and its tier-two chassis stock them. The basic kit is twelve pieces, three a maker's
+  (the Arsenal's none). Minerva's: the Rivet Gun, Direct, 3 for 4 heat, the vanilla; the
+  Slugthrower, Direct, 5 for 5 heat on a cooldown of 2, the one weapon that pays a cooldown; the
+  Tomography Laser, equipment, Direct at one Sprite, a Lure and 1 Armoured on its machine for 1
+  heat. Kestrel's: the Laser Carbine, Direct and warm, 4 for 5; the Airburst Rocket, Indirect, 2
+  with Spread 1 for 5; the Vulcan Beam, Direct, 2 with Penetrate 2 for 4. Wainwright & Sutler's:
+  the Twin Autoguns, Direct, 2 twice for 5; the Scattershot Coilgun, Direct, 1 with Spread 1 for
+  3; the Ankle Mortar, Indirect, 3 for 5 (a point of heat over Direct). Aphelion's: the Halo
+  Projector, a Barrier on itself or an ally, cooldown 1; the Positron Refractor, Indirect, 1
+  three times for 5; the Microbot Swarm, a Cleanse and 1 Armoured on itself or an ally, no heat
+  and no cooldown. A basic holds a shape (Spread, Penetrate, a split, a cooldown) and never a
+  rider, which is a find's. Every tier-one stock die is dealt from the twelve.
 - **A machine's tier**: one to three. A machine arrives at its chassis's tier, as stocked, and is
   bought up a tier at a time between battles (the campaign's hangar, for salvage; the quick
   campaign's, at no price), a tier opening as the Convergence reaches that tier's rifts. An
@@ -799,7 +807,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   from full: any one action's blows on one machine come to less than its shield and
   hull together); machine hull 20 to 50 by size (the
   Kite's paper hull 12, its row's one-off), shield 6 to 16 (tier one the low end, 6 to 12, since a level lifts it), base armour 0 to 2 by role, timed armour to 4 or 5; heat
-  1 to 20 (1 to 30 if the pricing needs it; a weapon 3 to 11 today, a basic gun 4 or 5), the maxima 10 to 14 (the Musk Ox's 8), a vent 3 to
+  1 to 20 (1 to 30 if the pricing needs it; a weapon 3 to 11 today, a basic gun 3 to 5), the maxima 10 to 14 (the Musk Ox's 8), a vent 3 to
   8 (the Entropy Condenser's 10 the capstone, paid in hull). The scales are magnitudes,
   not steps: any whole number may be used, and content sits a little past them where its
   loops moved it (the promoted forms' 32 to 48, a hero's finisher, a
@@ -1056,7 +1064,7 @@ carries into the foe behind it as plain damage, the killing strike's excess and 
 strike of the spend whole, aimed at nobody, so Shocked behind neither doubles it nor is
 spent, and as a hit no use makes, its number alone, no bonus of its machine's riding it; it is the module's own rule and no keyword, so each weapon wears the
 spill's mark in the Ability's hexagon, the die's readout reading the module's line.
-**The Juggernaut Drive** (the Wild Boar's): every weapon it fires is Direct and Penetrate 2, and
+**The Juggernaut Drive** (the Wild Boar's): every weapon it fires is Direct and gains Penetrate 2, added to any the weapon carries, and
 while it has a Barrier or Armoured it holds Juggernaut (Buffs, below), its weapons ignoring
 armour, Penetrate's hits among them. Its Breaching Plow is a Rapid buff on itself, Armoured 2, so
 it can take Juggernaut and strike in one turn; an ally's Barrier or Armoured gives it too.
@@ -1593,7 +1601,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   volatile and what its Ablate takes, it is the way a machine dies on its own turn. Nothing cools by itself: a reboot
   takes the heat to nothing, and what cooling a machine is granted (a vent, a module, a
   passive) takes the stacks past the maximum first. Heat starts each fight at zero.
-- The prices are a pace. A basic gun makes 4 heat and the Laser Carbine 5, against a maximum
+- The prices are a pace. A basic gun makes 3 to 5 heat, against a maximum
   of 12 or 14: a machine that fires every round stands at its limit in three rounds, and from
   there holds, burns, or gives a turn to a reboot. Equipment is the cool play: a buff makes
   none and a debuff device its one or two.
@@ -2537,8 +2545,8 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   loadout; a chassis whose passive or Integrated component is still planned is not dealt, so a maker
   whose only tier one is a draft offers nothing until it lands); the player takes three. Four
   squad slots; the first battle is fought by those three and brings the fourth machine (The
-  first battle, below). 0 salvage, 100 Favour, a blueprint for every basic, the six of tier
-  zero the game deals.
+  first battle, below). 0 salvage, 100 Favour, a blueprint for every basic, the twelve the
+  game deals.
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
   name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
   battle's pick and every offer deal only a chassis the roster lacks, the quick campaign's draft
@@ -2631,7 +2639,7 @@ and nothing scales a pack.
 
 - **Start**: three different tier-one chassis, picked freely from every one the engine can
   field, in their stock. Four squad slots, the fourth filled by the first battle's offer. The
-  party is dealt as in the campaign. The six basics are free and without limit.
+  party is dealt as in the campaign. The basics are free and without limit.
 - **Battles**: twelve, a tier every four, then the finale. The first is the opening domain's,
   the Meadow's, as in the campaign; each after is fought against a lead domain drawn at random
   and, from tier two, a guest. Its fights before the boss are as many as the

@@ -24,7 +24,7 @@ squad's rerolls to fish for the gun while a copy is lit and within its heat, fro
 The dice. The carrier's die holds the gun and four other entries, the other two machines' five
 (--entries sets the count; a die of more entries than its list holds goes round it again).
 With --die mixed, the default, they are tier-one basics from the list of 14 December
-(docs/basics_proposal.md), guns of 3, 4 and 5 heat. With --die vanilla they are all the vanilla,
+(the bible's kit row; the proposal in git, git show a07af354:docs/basics_proposal.md), guns of 3, 4 and 5 heat. With --die vanilla they are all the vanilla,
 as in the first runs of 14 December: beside vanillas of 4 heat a gun's heat counts in steps of a
 vanilla's room in the gauge (at a maximum of 12, 1 to 4 heat read alike, and 5 to 8), so a gun of
 4 heat packs three shots to a reboot where one of 5 packs two. Those runs, read off eight

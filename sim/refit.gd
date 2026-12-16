@@ -121,10 +121,11 @@ static func apply(db: ContentDB, spec: Dictionary) -> Array[String]:
 					e["heat"] = maxi(0, int(e["heat"]) + hotter)
 		notes.append("every weapon makes %+d heat (%d weapons)" % [hotter, n])
 	# The basic guns' heat (the brief's section 23): that of those that deal more than the
-	# plainest, which is the price his logic gives the point.
+	# plainest, which is the price his logic gives the point. The plain guns alone are read (one
+	# number, one strike, no keyword, no cooldown): a shaped basic's number is its shape's.
 	var top := int(spec.get("top", 0))
 	if top != 0:
-		var guns := basic_guns(db)
+		var guns := plain_basic_guns(db)
 		var plain := 0
 		for cid in guns:
 			var power := int(db.components[cid]["face"].get("power", 0))
@@ -241,6 +242,18 @@ static func basic_guns(db: ContentDB) -> Array[String]:
 			continue
 		if str(face.get("kind", "")) == "attack" and int(face.get("power", 0)) > 0:
 			out.append(str(cid))
+	return out
+
+
+## The plain basic guns, in content order: the basic guns of one number and nothing else, no
+## second strike, no keyword and no cooldown (the Rivet Gun, the Ankle Mortar, the Laser Carbine),
+## the plainest of them the vanilla.
+static func plain_basic_guns(db: ContentDB) -> Array[String]:
+	var out: Array[String] = []
+	for cid in basic_guns(db):
+		var face: Dictionary = db.components[cid]["face"]
+		if int(face.get("strikes", 1)) <= 1 and Array(face.get("keywords", [])).is_empty() and int(face.get("cooldown", 0)) <= 0:
+			out.append(cid)
 	return out
 
 

@@ -84,9 +84,9 @@
     "bullion_fragmenter"
    ],
    "loadout": [
-    "rivet_gun",
-    "shoring_jack",
-    "twin_autoguns"
+    "scattershot_coilgun",
+    "vulcan_beam",
+    "tomography_laser"
    ],
    "passive": {
     "id": "ore_hopper",
@@ -222,7 +222,7 @@
    "design": {
     "fantasy": "A massive, boxy, heavily armoured, and utilitarian quadruped walker, designed to fill whatever niche the team is lacking. Like its namesake, it has four thick legs and carries a massive payload on top.",
     "niche": "Heavy cavalry",
-    "notes": "Tier one since 26 November (Ryan: \"Either the Clydesdale or Dingo need to go down to t1\"; \"clyde\"). Its stock is basics, as tier one's has been since 23 November (\"just basic pieces\"), split by job since 9 December (Ryan: \"I think offense versus defense/utility makes more sense\"; \"I'd go two direct two indirect\"): Alpha the guns, two Direct and two Indirect, Bravo the cover, two Shoring Jacks and two Halo Projectors, each on itself or an ally. Workhorse I fits the split, Armoured going into Bravo and Empowered going into Alpha. Bravo's buffs spend no heat, so Alpha's heat waits through a turn on Bravo. Its passive, its Changeover and its branches are Ryan's of 2 December: two Carriages, Alpha and Bravo, of four hardpoints each, one active at a time and the swap kept from fight to fight (Omni-Functional Carriage Racks, in the Disappearing Carriages' place); the Changeover Instant, its Resolve the swap; two module slots (\"Module slots 3 -> 2\"); Workhorse and Versatile its directions. Its hull and shield came down a tier's lift on 11 December, 40 and 10 to 36 and 8 (Ryan: \"rescale the stats appropriately, Clydesdale included\"; the lift the session's reading of appropriately), so a Clydesdale bought to tier two stands where it stood."
+    "notes": "Tier one since 26 November (Ryan: \"Either the Clydesdale or Dingo need to go down to t1\"; \"clyde\"). Its stock is basics, as tier one's has been since 23 November (\"just basic pieces\"), split by job since 9 December (Ryan: \"I think offense versus defense/utility makes more sense\"; \"I'd go two direct two indirect\"): Alpha the guns, two Direct and two Indirect, Bravo the cover, each on itself or an ally but its Lure; dealt from the twelve reshaped basics on 16 December, Alpha the Twin Autoguns, the Laser Carbine, the Ankle Mortar and the Airburst Rocket, Bravo the Tomography Laser, the Microbot Swarm and two Halo Projectors (two Shoring Jacks and two Halo Projectors until then). Workhorse I fits the split, Armoured going into Bravo and Empowered going into Alpha. Bravo's buffs spend no heat, so Alpha's heat waits through a turn on Bravo. Its passive, its Changeover and its branches are Ryan's of 2 December: two Carriages, Alpha and Bravo, of four hardpoints each, one active at a time and the swap kept from fight to fight (Omni-Functional Carriage Racks, in the Disappearing Carriages' place); the Changeover Instant, its Resolve the swap; two module slots (\"Module slots 3 -> 2\"); Workhorse and Versatile its directions. Its hull and shield came down a tier's lift on 11 December, 40 and 10 to 36 and 8 (Ryan: \"rescale the stats appropriately, Clydesdale included\"; the lift the session's reading of appropriately), so a Clydesdale bought to tier two stands where it stood."
    },
    "codex": "Surprisingly, or perhaps not, the ever-pragmatic Wainwright & Sutler were the first surviving manufacturer to field a combat walker when the invasion first began. Not knowing the full scope of the threat, the Clydesdale was positioned as a rugged and effective jack-of-all trades, a true workhorse befitting its namesake. A hundred years later, and the original design is still barely changed, its signature W&S simplicity being favourited by pilots and maintenence crews alike. It also serves as an effective training vehicle, as its notoriously poor turning radius results in one less thing for a green pilot to worry about on the battlefield.",
    "hull": 36,
@@ -243,9 +243,9 @@
     "twin_autoguns",
     "laser_carbine",
     "ankle_mortar",
-    "ankle_mortar",
-    "shoring_jack",
-    "shoring_jack",
+    "airburst_rocket",
+    "tomography_laser",
+    "microbot_swarm",
     "halo_projector",
     "halo_projector"
    ],
@@ -419,9 +419,9 @@
    ],
    "loadout": [
     "laser_carbine",
-    "halo_projector",
-    "ankle_mortar",
-    "rivet_gun"
+    "positron_refractor",
+    "airburst_rocket",
+    "halo_projector"
    ],
    "passive": {
     "id": "pocket_paradox",
@@ -504,7 +504,7 @@
    "design": {
     "fantasy": "An unstoppable assault tank, complete with front rams and plows, designed for breaching reinforced emplacements - or plowing over and through fodder monsters.",
     "niche": "Vanguard tank",
-    "notes": "Its kit is Ryan's of 3 December (\"I think we keep it simple for T1\"): Juggernaut while it has a Barrier or Armoured, its weapons Direct with Penetrate 2, Juggernaut's Ignores Armour, the Breaching Plow a Rapid Armoured 2 on itself, and Unstoppable and Unbreakable its directions. It replaced the shove of 11 November, a quarter of a damaged front-rank Sprite's Max HP into the Sprite behind, which he found a double restriction (\"it hit the backline, but wanted beefy frontliners\") and \"just a bonus chip damage\", and the Juggernaut Drive's next weapon ignoring armour after a Barrier. Its stock is basics, every gun Direct: the Ankle Mortar went for Twin Autoguns, the Wainwright & Sutler basic of the reach its weapons fire at, since a mortar there was a Direct gun at an Indirect's heat (Ryan, 3 December: \"Switch the stock kit\")."
+    "notes": "Its kit is Ryan's of 3 December (\"I think we keep it simple for T1\"): Juggernaut while it has a Barrier or Armoured, its weapons Direct with Penetrate 2, Juggernaut's Ignores Armour, the Breaching Plow a Rapid Armoured 2 on itself, and Unstoppable and Unbreakable its directions. It replaced the shove of 11 November, a quarter of a damaged front-rank Sprite's Max HP into the Sprite behind, which he found a double restriction (\"it hit the backline, but wanted beefy frontliners\") and \"just a bonus chip damage\", and the Juggernaut Drive's next weapon ignoring armour after a Barrier. Its stock is basics, every gun Direct: the Ankle Mortar went for Twin Autoguns, the Wainwright & Sutler basic of the reach its weapons fire at, since a mortar there was a Direct gun at an Indirect's heat (Ryan, 3 December: \"Switch the stock kit\"). Dealt from the twelve reshaped basics on 16 December: the Rivet Gun, the Slugthrower, the Vulcan Beam, the Scattershot Coilgun and the Tomography Laser, the Drive's Penetrate 2 adding to a gun's own (Ryan, 16 December: \"Boar should stack penetrate, same as other spread and penetrate granters\")."
    },
    "codex": "",
    "hull": 36,
@@ -523,10 +523,10 @@
    ],
    "loadout": [
     "rivet_gun",
-    "rivet_gun",
-    "twin_autoguns",
-    "shoring_jack",
-    "twin_autoguns"
+    "slugthrower",
+    "vulcan_beam",
+    "scattershot_coilgun",
+    "tomography_laser"
    ],
    "passive": {
     "id": "juggernaut_drive",
@@ -548,6 +548,7 @@
       "effect": "grant_keyword",
       "value": "penetrate",
       "number": 2,
+      "adds": true,
       "weapon_only": true
      }
     ]
@@ -727,7 +728,7 @@
    "design": {
     "fantasy": "Ryan's tank that fights (14 October: a unit that \"still wants to get hit, but actually has to worry slightly about its own hull\"; 15 October: \"We just need to make the tank not only use tank abilities\"): an armoured car on six boxed wheels, his pick of 15 November (\"I like the armoured car\"), turning on the spot as the tracked machines do, nicknamed for how it acts and not drawn as the animal (\"remember the machines were nicknamed after animals they resemble or act like\"). Its spines are the Sonic Needles it leaves in whatever it strikes and whatever strikes it, his of 15 October (\"Sonic Needle (sonic the hedgehog reference)\"), the Knuckles in it the soft reference of his second round. The designation is a session's draft: a seismic survey car drives acoustic spikes into the rock on a line and listens to them, which is the Tether's.",
     "niche": "tank that punishes (Ryan, 20 November): every foe it strikes and every foe that strikes it takes a Sonic Needle; the needles conduct Chain, and every third in a foe fires Chain 2 through every conductor, that foe included; its Tether lures and saps, so the lured foe's blow is the second needle, and Armours it 2 for the foes' turn (13 December).",
-    "notes": "His kit of 20 November, built at tier one, where it takes the Mole's place (\"Now leaning T1 with this kit, would bump out the Mole who is admittedly pretty complex and niche\"). Its numbers are his shape and the session's placeholders: armour 0 his (13 December, why no base armour: \"it's the type of retaliate tank, so that can become degenerate\"; \"It's supposed to skew closer to offense than other Minervan chassis, but right now it's skewing all the way\", so the Tether Armours it 2 where it lures), shield 10 above the tier-one mean of 8 and hull 24 the medium's (\"Shield above average, hull average (as you see fit)\"), move 4, fast for a Minerva (his \"relatively fast for a Minerva\" of 15 October). Its stock is basics since 23 November, as every tier-one die's is (Ryan: \"Quite a few T1 chassis are still stocking tier 1 pieces instead of just basic pieces. Things like the Echidna coming stock with the Arc Fault Cannon and Howitzer is clearly a high performing build\"): the Rivet Gun, the Ankle Mortar where the Howitzer stood, the Twin Autoguns where the Arc Fault Cannon stood, and the Shoring Jack. Its look is look A with five spines a bank, his pick of 24 November (\"Go with five a bank, build the model\"), its model built that day (the bible's Echidna row; the look rounds and their brief in git). A use lays one needle in each Sprite it hits, however many its strikes, since 12 December (Ryan: \"The echidna probably needs to be changed to just resolve apply 1 to targets hit, not 1 per hit\"), said as the basics gained guns of two and three strikes; a foe's blows on it lay one each as before, the half he keeps (\"I don't want to give up on the take-a-hit part of the passive since that gives two directions to build\")."
+    "notes": "His kit of 20 November, built at tier one, where it takes the Mole's place (\"Now leaning T1 with this kit, would bump out the Mole who is admittedly pretty complex and niche\"). Its numbers are his shape and the session's placeholders: armour 0 his (13 December, why no base armour: \"it's the type of retaliate tank, so that can become degenerate\"; \"It's supposed to skew closer to offense than other Minervan chassis, but right now it's skewing all the way\", so the Tether Armours it 2 where it lures), shield 10 above the tier-one mean of 8 and hull 24 the medium's (\"Shield above average, hull average (as you see fit)\"), move 4, fast for a Minerva (his \"relatively fast for a Minerva\" of 15 October). Its stock is basics since 23 November, as every tier-one die's is (Ryan: \"Quite a few T1 chassis are still stocking tier 1 pieces instead of just basic pieces. Things like the Echidna coming stock with the Arc Fault Cannon and Howitzer is clearly a high performing build\"): the Rivet Gun, the Ankle Mortar where the Howitzer stood, the Twin Autoguns where the Arc Fault Cannon stood, and the Shoring Jack, until tier one's dice were dealt from the twelve reshaped basics on 16 December: the Scattershot Coilgun and the Airburst Rocket, wide for a needle in each Sprite a use hits, the Slugthrower and the Halo Projector, and no Lure piece (Ryan, 12 December: \"the echidna and rhino do not want the lures based on their kit and roles\"). Its look is look A with five spines a bank, his pick of 24 November (\"Go with five a bank, build the model\"), its model built that day (the bible's Echidna row; the look rounds and their brief in git). A use lays one needle in each Sprite it hits, however many its strikes, since 12 December (Ryan: \"The echidna probably needs to be changed to just resolve apply 1 to targets hit, not 1 per hit\"), said as the basics gained guns of two and three strikes; a foe's blows on it lay one each as before, the half he keeps (\"I don't want to give up on the take-a-hit part of the passive since that gives two directions to build\")."
    },
    "codex": "",
    "hull": 24,
@@ -745,10 +746,10 @@
     "supersonic_spike_tether"
    ],
    "loadout": [
-    "rivet_gun",
-    "ankle_mortar",
-    "twin_autoguns",
-    "shoring_jack"
+    "scattershot_coilgun",
+    "airburst_rocket",
+    "slugthrower",
+    "halo_projector"
    ],
    "passive": {
     "id": "sonic_needles",
@@ -856,7 +857,7 @@
    "design": {
     "fantasy": "The vengeful version of its species (Ryan, 27 November: \"I like White Rhino as the dichotomy, like we're making the vengeful version of its species (which presumably is wiped out in our future timeline, having been endangered and all)\"), his rhino with its little bird friend: the oxpeckers that ride the African rhinos and raise the alarm, the Drone its bird. A machine nicknamed for how it acts, never drawn as the animal (his of 27 November: \"Make sure that the model isn't too on the nose for rhino ... It's tempting to slap a huge horn on there as a defining feature, when the kit doesn't actually use one. We'll want a drone model, too.\"). Its lock is a field that isolates the two while they are joined, magnetism or resonance as Minerva's pseudo-science goes (his of 27 November: \"Entanglement itself is a little too high tech for Minerva\"), and the lock's projector is its horn, such as it is (his of 27 November: \"The lock is referencing quantum entanglement not physical. Shouldn't be a winch, this isn't W&S. More, I dunno, tractor beam. And it can be the \"horn\" such as it is on the model.\"). Its roots are a tactical unit's (Ryan, 28 November: \"I'm imagining, lore -wise, that this unit has something like SWAT roots (or the future-tech equivalent), a versatile vehicle designed for isolating and neutralizing a severe threat with its kit working in tandem, or tactical support through being able to hold a line and handle distant threats with the drone simultaneously, or even riot control and the like.\"), so its emitter and its Drone's dock are the two features its silhouette is built from (his, of the first looks: \"The Polarity field emitter...thing should be a defining feature ... it needs to make an impact on the silhouette\"; \"the drone needs a real dock, it's an extension of the chassis\"), and the Drone is built to take a fight (\"rugged and durable enough to endure in a combat situation\"). The machine is a brute and its Drone the finer of the two (28 November: \"This thing needs to look like a real solid, sturdy brute of a vehicle. Not graceful, strong. Weapons that don't look like they'll get blown off\"; \"Maybe a LITTLE more evocative of a rhino\"; \"Where the main unit is brute force, the drone has a little more finesse\"), and no dump truck (29 November, of two great plates down its back: \"the good is that it looks like a beast now. The bad is it also looks like a dump truck\"; \"All three current ones have good elements on the front end, wheels, and guns\"). The designation is a session's draft from those roots. A half-track, his of 27 November (\"I think we should try a half-track for this one\"), tracked for the rules.",
     "niche": "The premier control tank (Ryan, 14 December: \"The rhino is the premier control tank in the game. That's its role. It's not out to do damage (without upgrades, anyway), the player wants it when they really need reliable target redirection or suppression. The polar bear might be tankier, conditionally, and might carry higher highs with a multi lure that hits 4+ armour. The baboon might get more suppresses out overall, but it needs support, and timing is tricky, so it exists for value. The rhino sits in a middle ground between the two, more reliable but less explosive.\"). Its Drone goes to the biggest threat each round on its own and blunts it with Enforced; a weapon or a debuff that hits that Sprite Lures it, and the Magnetic Inversion Field Lures and Saps anything and stuns the Enforced one. Once THE tier-one tank (25 November), its first kit (the Polarity Inversion Field's two-round hold, sealed both ways at half damage) failed his play test of 11 December: \"It creates awkward scenarios where I'm just rebooting my other units to waste time, and as a tier 1 there's lots of elites and bosses that you fight without an escort, so it's awkward from turn 1.\"",
-    "notes": "His kit of 25 to 27 November (the bible's White Rhino row; its brief retired, git show c607809a:docs/briefs/minerva_lure_tank.md), built 30 November, and reworked to his direction of 14 December (the bible's row). Its numbers are his shape and the session's placeholders: tier-one tank stats (his \"Tier 1 tank stats\"), hull 36 and shield 8 the Wild Boar's, armour 1 as his tier-one Boar's (20 November: \"the Boar at tier 1 needs base armour 1, not 2\"; 14 December: \"Rhino keeps its base armour 1, and is one of the few that should gain armour as its tier is upgraded\", and of armour 2: \"going to 2 base armour at T1 is a whole lot of passive safety for the rhino, from other random hits\"), so its own tier_lift adds 1 armour a tier on top of the standard lift, the session's placeholder number. Three hardpoints (his \"it might want only 3 hardpoints, certainly not more than 4\"), move 3. Its stock is basics, as every tier-one die's is: the Rivet Gun, the Ankle Mortar (Indirect, so its Resolve Lure reaches a backliner) and the Shoring Jack. Tracked for the rules. His pick of a look is the turret (29 November, of round four's L: \"I like L the most. I want the full-width bumper from K. Sink the hood vents in so they're more flush\"), its emitter the turret's gun and the Drone's bay in the turret's bustle; the third mount comes out of the hood (\"Hood mount yes\"), the emitter is two prongs, the bigger pair, set in toward the turret's centre and pulled into it (\"Prongs, probably, but can we make them bigger? Extending over the cab a bit, but not just longer, also thicker too\"; then \"I like Q, set in, pulled in, but let's pull in 9 instead\"), the rear is as wide as the front or a little more (\"Make sure the rear section is either the same width as the front, or slightly more\"), the turret's sides stay square with the treads (\"keep the sides of the turret square with the treads and not grow it horizontally to fit the expanded prongs, instead pushing them towards the center\"), and its top is level with the prongs' tops (\"Top level for sure\"). The Drone's bay opens by two sliding halves and launches it from a platform on a lift (29 November: \"Instead of bay doors for the drone, it looks like we should have room to do sliding halves instead, which is more Minerva. Even cooler would be if the eventual launch animation would have the launch platform rise up from within the bay for the drone to take off from, and sink back in once it docks\"). The passive's name is his: the Askari Enforcement Drone (30 November: \"\\\"Askari Enforcement Drone\\\" is fine\"; 14 December: \"Askari Enforcement yes\"), the oxpecker's Swahili name (askari wa kifaru, the rhino's guard) in it; its rules text calls it the Enforcer (27 November: \"shortened to \\\"Enforcer\\\" for gameplay text\"). Its look is open too: he liked the tandem for being different (27 November), then found it \"very crude and flimsy looking\" (28 November), of the second round's bodies asked for it twinned, and of the three twinned picked the twin-boom (29 November: \"I liked the twin-boom drone the best\"): two fans hard against a narrow pod behind an armoured chevron, a boom back from each to a tailplane. Its visuals carry over to the new kit (14 December: \"We can adapt the existing visuals to the new kit, no need to throw them out completely. Not the turret aim hold, obviously.\"): the Drone flies to its Sprite and rings it, and the field's two beams fire as the field is used."
+    "notes": "His kit of 25 to 27 November (the bible's White Rhino row; its brief retired, git show c607809a:docs/briefs/minerva_lure_tank.md), built 30 November, and reworked to his direction of 14 December (the bible's row). Its numbers are his shape and the session's placeholders: tier-one tank stats (his \"Tier 1 tank stats\"), hull 36 and shield 8 the Wild Boar's, armour 1 as his tier-one Boar's (20 November: \"the Boar at tier 1 needs base armour 1, not 2\"; 14 December: \"Rhino keeps its base armour 1, and is one of the few that should gain armour as its tier is upgraded\", and of armour 2: \"going to 2 base armour at T1 is a whole lot of passive safety for the rhino, from other random hits\"), so its own tier_lift adds 1 armour a tier on top of the standard lift, the session's placeholder number. Three hardpoints (his \"it might want only 3 hardpoints, certainly not more than 4\"), move 3. Its stock is basics, as every tier-one die's is, dealt from the twelve on 16 December: the Ankle Mortar (Indirect, so its Resolve Lure reaches a backliner), the Vulcan Beam (through the Enforced Sprite's column) and the Microbot Swarm, for the riders the blows it draws carry; no Lure piece (Ryan, 12 December: \"the echidna and rhino do not want the lures based on their kit and roles\"). Tracked for the rules. His pick of a look is the turret (29 November, of round four's L: \"I like L the most. I want the full-width bumper from K. Sink the hood vents in so they're more flush\"), its emitter the turret's gun and the Drone's bay in the turret's bustle; the third mount comes out of the hood (\"Hood mount yes\"), the emitter is two prongs, the bigger pair, set in toward the turret's centre and pulled into it (\"Prongs, probably, but can we make them bigger? Extending over the cab a bit, but not just longer, also thicker too\"; then \"I like Q, set in, pulled in, but let's pull in 9 instead\"), the rear is as wide as the front or a little more (\"Make sure the rear section is either the same width as the front, or slightly more\"), the turret's sides stay square with the treads (\"keep the sides of the turret square with the treads and not grow it horizontally to fit the expanded prongs, instead pushing them towards the center\"), and its top is level with the prongs' tops (\"Top level for sure\"). The Drone's bay opens by two sliding halves and launches it from a platform on a lift (29 November: \"Instead of bay doors for the drone, it looks like we should have room to do sliding halves instead, which is more Minerva. Even cooler would be if the eventual launch animation would have the launch platform rise up from within the bay for the drone to take off from, and sink back in once it docks\"). The passive's name is his: the Askari Enforcement Drone (30 November: \"\\\"Askari Enforcement Drone\\\" is fine\"; 14 December: \"Askari Enforcement yes\"), the oxpecker's Swahili name (askari wa kifaru, the rhino's guard) in it; its rules text calls it the Enforcer (27 November: \"shortened to \\\"Enforcer\\\" for gameplay text\"). Its look is open too: he liked the tandem for being different (27 November), then found it \"very crude and flimsy looking\" (28 November), of the second round's bodies asked for it twinned, and of the three twinned picked the twin-boom (29 November: \"I liked the twin-boom drone the best\"): two fans hard against a narrow pod behind an armoured chevron, a boom back from each to a tailplane. Its visuals carry over to the new kit (14 December: \"We can adapt the existing visuals to the new kit, no need to throw them out completely. Not the turret aim hold, obviously.\"): the Drone flies to its Sprite and rings it, and the field's two beams fire as the field is used."
    },
    "codex": "",
    "hull": 36,
@@ -879,9 +880,9 @@
     "magnetic_inversion_field"
    ],
    "loadout": [
-    "rivet_gun",
     "ankle_mortar",
-    "shoring_jack"
+    "vulcan_beam",
+    "microbot_swarm"
    ],
    "passive": {
     "id": "rhino_drone",
@@ -1018,9 +1019,9 @@
     "flakshot_repeater"
    ],
    "loadout": [
-    "twin_autoguns",
-    "halo_projector",
-    "twin_autoguns"
+    "scattershot_coilgun",
+    "positron_refractor",
+    "halo_projector"
    ],
    "passive": {
     "id": "track_dispersing_tyres",
@@ -1163,7 +1164,7 @@
     "combat_translocator"
    ],
    "loadout": [
-    "airburst_shell",
+    "airburst_rocket",
     "twin_autoguns",
     "twin_autoguns"
    ],
@@ -1539,9 +1540,9 @@
    ],
    "loadout": [
     "laser_carbine",
-    "rivet_gun",
+    "positron_refractor",
     "twin_autoguns",
-    "ankle_mortar"
+    "scattershot_coilgun"
    ],
    "passive": {
     "id": "beam_armament_sequencer",
@@ -1859,7 +1860,7 @@
    "design": {
     "fantasy": "Ryan, 14 October: \"a unit that sits on the sidelines, waiting to strike. Its opportunistic. We have many scaling threats, but no dedicated tank-buster, which was my inspiration - little spider takes down big thing with venom.\" A four-legged steampunk walker that does spider-like things (Ryan, 17 October); the lore is his and not written yet.",
     "niche": "The roster's tank-buster, a team machine: its blows on a foe looking away lay Vitriol (a share of current hull), the team's Lures, stuns and bare-hulled tank making its windows; its locked Web Bomb binds. Alone it is a plain d5 with a web. Its venom shows on a patrol's body, an elite and a boss, and does little to rank and file.",
-    "notes": "Tier one since 11 December, in the Cottonmouth's place (Ryan: \"What about switching the funnel Web to t1 instead of it?\"; \"Let's swap\"): the Cottonmouth's drum shows nothing on basics, and a Lure among the basics makes this one's windows from a first battle. Its hull and shield came down a tier's lift, 30 and 10 to 26 and 8 (\"rescale the stats appropriately\"; the lift the session's reading), and its stock went to the basics of its reaches, Twin Autoguns for the Maxigun and an Ankle Mortar for the Howitzer, until tier one's dice are dealt from the reshaped basics (docs/basics_proposal.md). Vitriol is as it was (\"Leave vitriol alone for now, it depends on many factors that I'll evaluate\"). It has no branches yet: a tier one's are two directions of two steps."
+    "notes": "Tier one since 11 December, in the Cottonmouth's place (Ryan: \"What about switching the funnel Web to t1 instead of it?\"; \"Let's swap\"): the Cottonmouth's drum shows nothing on basics, and a Lure among the basics makes this one's windows from a first battle. Its hull and shield came down a tier's lift, 30 and 10 to 26 and 8 (\"rescale the stats appropriately\"; the lift the session's reading), and its stock went to the basics of its reaches, Twin Autoguns for the Maxigun and an Ankle Mortar for the Howitzer, until tier one's dice were dealt from the reshaped basics on 16 December: Twin Autoguns and the Positron Refractor, two and three strikes for a Vitriol a hit, the Scattershot Coilgun and the Ankle Mortar. Vitriol is as it was (\"Leave vitriol alone for now, it depends on many factors that I'll evaluate\"). It has no branches yet: a tier one's are two directions of two steps."
    },
    "codex": "",
    "hull": 26,
@@ -1878,9 +1879,9 @@
    ],
    "loadout": [
     "twin_autoguns",
-    "ankle_mortar",
-    "twin_autoguns",
-    "shoring_jack"
+    "positron_refractor",
+    "scattershot_coilgun",
+    "ankle_mortar"
    ],
    "passive": {
     "id": "ambush",
@@ -1925,11 +1926,11 @@
     "spin_up"
    ],
    "loadout": [
+    "laser_carbine",
     "twin_autoguns",
-    "rivet_gun",
-    "ankle_mortar",
     "halo_projector",
-    "laser_carbine"
+    "twin_autoguns",
+    "slugthrower"
    ],
    "passive": {
     "id": "syntropy_cylinder",
@@ -2362,7 +2363,7 @@
    ],
    "loadout": [
     "thermal_ray",
-    "enfilade_beam",
+    "vulcan_beam",
     "twin_autoguns",
     "shoring_jack"
    ],
@@ -2413,7 +2414,7 @@
    ],
    "loadout": [
     "incendiary_shells",
-    "enfilade_beam",
+    "vulcan_beam",
     "polarity_projector",
     "arc_fault_cannon"
    ],
@@ -2440,7 +2441,7 @@
    "design": {
     "fantasy": "The strafer (Ryan, 14 October: \"Love the [strafer], lock that in\"), a swing-wing since 21 October, the strafing jet by trade; the Skua, the seabird that harries others in repeated dives until they drop what they carry. Since 11 November, in his words, Ramping Dakka.",
     "niche": "Ramping Dakka (Ryan, 11 November, a complete rewrite): the first weapon it damages a foe with each round gains it a stack of Ricochet, and after a weapon fires it hits its target again for 1 a stack, so it is the long fight's hitter, weak in its first round and a storm by its fifth, on one foe at a time. Hull damage halves the stacks, so it ramps only while its shield holds: Kestrel's risk. Its lock, the Hypersonic Swoop, is the one way to a second stack in a round. Every bounce pays the foe's armour, so plate stops it and an Exposed foe does not; its payoffs are riders laid a strike and flat buffs counted on each strike.",
-    "notes": "Rewritten 11 November on his words (the fast flyers' round: the bible's Kestrel row; its brief, git show e5638e2:docs/briefs/kestrel_skua.md). The stack is the passive's (on_damage, once a round) and the Swoop's; Ricochet is a buff that lasts the fight, read by the hit, halved on hull damage. Retired with it: the Split-cycle Breech (every weapon hitting twice at half; the engine keeps split_strikes, which no passive uses) and the Flechette Pod as its lock, now an ordinary weapon in its stock. Every number a placeholder. Its stock is three basic guns since 23 November (his \"just basic pieces\" for every tier-one die), a second Twin Autoguns where the Pod stood; the Pod is a find, four strikes of 1 since Sweep went on 12 November. Its model is the jaeger of 26 and 27 October (tools/lowforge/models_low.py, skua): the belly mount wears whatever its third gun is, and the twin pods on its spine, the old lock's, are housings nothing fires until its look is revisited. Its passive's name is his (12 November: \"Carom field or rebound field?\", then \"go for the rename\"; Skip-fire Breech was a session's working name)."
+    "notes": "Rewritten 11 November on his words (the fast flyers' round: the bible's Kestrel row; its brief, git show e5638e2:docs/briefs/kestrel_skua.md). The stack is the passive's (on_damage, once a round) and the Swoop's; Ricochet is a buff that lasts the fight, read by the hit, halved on hull damage. Retired with it: the Split-cycle Breech (every weapon hitting twice at half; the engine keeps split_strikes, which no passive uses) and the Flechette Pod as its lock, now an ordinary weapon in its stock. Every number a placeholder. Its stock is three basic guns since 23 November (his \"just basic pieces\" for every tier-one die), a second Twin Autoguns where the Pod stood, and the Vulcan Beam, the Rivet Gun and the Laser Carbine since the deal from the twelve of 16 December; the Pod is a find, four strikes of 1 since Sweep went on 12 November. Its model is the jaeger of 26 and 27 October (tools/lowforge/models_low.py, skua): the belly mount wears whatever its third gun is, and the twin pods on its spine, the old lock's, are housings nothing fires until its look is revisited. Its passive's name is his (12 November: \"Carom field or rebound field?\", then \"go for the rename\"; Skip-fire Breech was a session's working name)."
    },
    "codex": "",
    "hull": 20,
@@ -2458,9 +2459,9 @@
     "hypersonic_swoop"
    ],
    "loadout": [
-    "laser_carbine",
-    "twin_autoguns",
-    "twin_autoguns"
+    "vulcan_beam",
+    "rivet_gun",
+    "laser_carbine"
    ],
    "passive": {
     "id": "carom_field",
@@ -2505,9 +2506,9 @@
    ],
    "loadout": [
     "laser_carbine",
-    "ankle_mortar",
+    "airburst_rocket",
     "twin_autoguns",
-    "laser_carbine"
+    "vulcan_beam"
    ],
    "passive": {
     "id": "hardlight_generator",
