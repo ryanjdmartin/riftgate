@@ -32,6 +32,12 @@ never whether a price is right.
     python3 tools/economy_model.py                  # the tables, as markdown
     python3 tools/economy_model.py --trials 8000    # steadier bands
     python3 tools/economy_model.py --components 24,24,12 --modules 12,12,6 --hardpoints 4
+    python3 tools/economy_model.py --caches 3       # the caches a battle claims, for tables 8 to 10
+
+Tables 8 to 10 read the run without found blueprints (Ryan, 16 December: "Do we even want
+blueprints anymore?"; "selling or scrapping components and modules, and playing up the
+procurement store more as a core piece"): what a run finds when every find is one item, where
+its salvage goes by what is built, and what a trade-in pays beside the Council's fees.
 """
 import argparse
 import random
@@ -266,6 +272,7 @@ def main():
     ap.add_argument("--modules", default="", help="the modules a tier holds, as a,b,c")
     ap.add_argument("--hardpoints", type=int, default=4, help="the free hardpoints of a machine")
     ap.add_argument("--module-slots", type=int, default=2)
+    ap.add_argument("--caches", type=float, default=2.0, help="the caches a battle claims, of its five")
     a = ap.parse_args()
     T = a.trials
     hp, ms = a.hardpoints, a.module_slots
@@ -388,6 +395,51 @@ def main():
     table("7. What one wipe costs, and one fallen city, by when (the engine's placeholders)",
           ["The Convergence reads", "The horde's strike on the gate", "Wipes a whole gate stands", "The wipe forgoes",
            "Its four wrecks cost", "A city fallen then drains the capital by the finale", "Wins' salvage a point to mend that drain", "Points it takes off the run"], rows)
+
+    # 8 to 10. Without found blueprints (Ryan, 16 December: "Do we even want blueprints
+    # anymore?"): what a run finds, where its salvage goes, and what a trade-in pays.
+    COPIES = 1.5   # a cache's component copies (content/loot.json: one or two)
+    per_tier = lambda caches: 4 * (caches * COPIES + 1 + 1.0 / 3)   # loot, a token as a piece, the offer's piece a win in three
+    rows = []
+    for name, comp, mods in benches:
+        for caches in (1.0, a.caches, 3.0) if a.caches not in (1.0, 3.0) else (1.0, 2.0, 3.0):
+            d = per_tier(caches)
+            distinct = [n * (1 - (1 - 1.0 / n) ** d) for n in comp]
+            found, kinds = 3 * d, sum(distinct)
+            rows.append([name if caches == 1.0 else "", "%g" % caches, "about %d" % round(found), "%d" % (SQUAD * hp),
+                         "about %d" % round(kinds), "about %d" % round(found - kinds),
+                         "about %d" % round(found - SQUAD * hp)])
+    table("8. Every find one item, no blueprint: what a run that wins all twelve finds (a token a piece, the offer's piece a win in three)",
+          ["Bench", "Caches claimed a battle", "Component copies found", "Hardpoints in the squad", "Different pieces among them",
+           "Second and later copies, by luck", "Copies past the hardpoints"], rows)
+
+    lean = S[1]
+    r = Run(random.Random(1), 1.0, lean, wreck_on_win=0.0).play()
+    ups = sum(SQUAD * lean["upgrade"][t] for t in (1, 2)) / r.free
+    def basics(share):
+        return sum(share * SQUAD * hp * lean["build"][t] for t in range(3)) / r.free
+    rows = [
+        ["found blueprints (section 3's shape)", "upgrades, and a build of anything held", "%s%%" % about(ups * 100), "all of the rest, about 25 builds", "none"],
+        ["basics built at each tier, a quarter of the hardpoints", "upgrades, and a tier's basics", "%s%%" % about(ups * 100), "%s%%" % about(basics(0.25) * 100), "%s%%" % about((1 - ups - basics(0.25)) * 100)],
+        ["basics built at each tier, half the hardpoints", "upgrades, and a tier's basics", "%s%%" % about(ups * 100), "%s%%" % about(basics(0.5) * 100), "%s%%" % about((1 - ups - basics(0.5)) * 100)],
+        ["no building, the shelf alone", "upgrades", "%s%%" % about(ups * 100), "none", "%s%%" % about((1 - ups) * 100)],
+    ]
+    table("9. Where a clean run's salvage goes, by what is built (the prices of the second shape)",
+          ["What is built", "Salvage buys", "The eight upgrades", "Builds", "Left for the wall, or for nothing"], rows)
+
+    rows = []
+    fees = r.favour_earned / (FAVOUR_PER_WIN - 15.0)   # in wins' Favour
+    price = 0.75   # a component on the shelf, in wins' Favour (section 3: a half to one, by tier)
+    for caches in (1.0, 2.0, 3.0):
+        spare = max(0.0, 3 * per_tier(caches) - SQUAD * hp)
+        cells = []
+        for frac in (0.125, 0.25, 0.5):
+            got = spare * price * frac
+            cells.append("%s wins' Favour, %s%% on the fees" % (about(got), about(got / fees * 100)))
+        rows.append(["%g" % caches, "about %d" % round(spare)] + cells + [about(spare * price * 0.25 / price)])
+    table("10. A trade-in: every copy past the hardpoints sold back, against a run's %d wins of fees (a shelf piece at three quarters of a win)" % round(fees),
+          ["Caches claimed a battle", "Copies to sell", "Sold at an eighth of the shelf's price", "At a quarter", "At a half",
+           "Shelf pieces the quarter buys back"], rows)
 
 
 if __name__ == "__main__":

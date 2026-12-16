@@ -15087,3 +15087,25 @@ Seed 7 reads every band the same within a point or two. The short squad's price 
 three wins at nine sixteenths of its chance), a wreck in ten on a win and the half of a win's
 salvage a held battle keeps are the model's guesses, each a parameter. Cited by
 `docs/economy_proposal.md`: a direction and a shape, no price.
+
+## 16 December: the run without found blueprints, in the economy's model
+
+**The question** (Ryan, 16 December, of the shape above: "Do we even want blueprints anymore?
+... your build is going to be composed of, I don't know, 3/4 carbon copies of the blueprints
+that you found"; and "selling or scrapping components and modules, and playing up the
+procurement store more as a core piece"). `python3 tools/economy_model.py`, tables 8 to 10, the
+same model and its guesses: a cache holds one and a half component copies, a token is a piece,
+the offer's piece is taken a win in three, a shelf piece costs three quarters of a win's Favour.
+
+- **What a run that wins all twelve finds**: about 35, 50 and 70 component copies at one, two
+  and three caches claimed a battle, for sixteen hardpoints. At two caches about 30 of the 50
+  are a second or later copy on today's bench of 28, 20 on fifty, 15 on seventy-five.
+- **Where its salvage goes** at the second shape's prices: the eight upgrades about a seventh;
+  basics built at each tier two fifths more where a quarter of the hardpoints wear them and four
+  fifths where half do; with nothing built, five sixths has only the wall.
+- **A trade-in**, every copy past the hardpoints sold back, against twelve wins of fees: at two
+  caches a battle, 36 copies pay about 3, 7 and 14 wins' Favour at an eighth, a quarter and a
+  half of the shelf's price, a quarter, a half and all of the fees again; one cache a battle
+  halves that and three is half as much more.
+
+Cited by `docs/economy_proposal.md`, section 7: a direction, no price.

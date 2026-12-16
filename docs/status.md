@@ -415,7 +415,9 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price. Its
    first shape is a proposal for his read (16 December, `docs/economy_proposal.md`, with
    `tools/economy_model.py`; nothing decided, no number moved): salvage spent at every visit, a
-   win buying two or three things of its tier, Favour saved for (Claude's leans), and six questions that are his (the bible's section 12).
+   win buying two or three things of its tier, Favour saved for (Claude's leans), and six questions that are his (the bible's section 12),
+   the widest whether blueprints stay at all and whether pieces sell back at the shelf (his ideas
+   of 16 December, the proposal's section 7).
    Settled from it, 16 December: a module has no blueprint, each one item, sold or looted.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the

@@ -132,7 +132,8 @@ one purse in two colours.
 
 A thing is a build, an upgrade or a wall's step. Not thirteen, and not one.
 
-- **A build** at about two fifths of a win of its tier. A clean run then makes about twenty-five
+- **A build** (a copy from a found blueprint; section 7 asks whether those stay) at about two
+  fifths of a win of its tier. A clean run then makes about twenty-five
   over twelve visits, two a visit, against sixteen hardpoints and a dozen blueprints: enough to
   commit to four or five pieces in depth, never to all of them.
 - **An upgrade** stays cheap, as he said: about a quarter of a win of the tier the machine
@@ -245,7 +246,7 @@ of its own invention), three in five becomes one to four wins and three or four 
 - **The spare machine is the insurance, and it should arrive early.** Both its sources pay on a
   win (the offer's chassis, the shelf's). The first battle already sends the fourth machine win
   or lose, which is the precedent. Whether a second or third battle's loss should still leave a
-  way to a fifth machine is his (section 8).
+  way to a fifth machine is his (section 9).
 - **A rush is a single wreck's tool.** After a wipe the answer is the stand-down. That reads
   right as it stands and wants no change.
 
@@ -312,7 +313,130 @@ to a half of it, and a faucet near one a battle by tier two.
 - A module slot bought: refused by the slots' row ("a chassis number, never bought"), which an
   upgrade's step already bends for the Clydesdale.
 
-## 7. What cannot be said until the benches exist
+## 7. Whether blueprints stay at all
+
+Ryan, 16 December, after reading the shape: "part of the original idea of having them was because
+we had component destruction. Now that we have basically removed component destruction ... Do we
+even want blueprints anymore? I mean, it helps to fill out chassis with multiple of a piece that
+might want it, but I wonder if there's just a better way to do that, like have a constructible set
+of basics for each tier of component, as opposed to finding these blueprints, which then means
+that your build is going to be composed of, I don't know, 3/4 carbon copies of the blueprints that
+you found. Or maybe we just don't want constructible components at all." And then: "it might just
+be easier to work in selling or scrapping components and modules, and playing up the procurement
+store more as a core piece. Capitalism and all that. Then if the pieces you found or chose don't
+work with the shiny new chassis you just got, at least you can try and buy some stuff."
+
+Nothing here is decided. It reopens section 3's salvage half: a build there is a copy from a
+found blueprint, and three of the four forms below have none.
+
+### What a blueprint still does
+
+Its first reason is gone: nothing destroys a component since 4 December. What is left:
+
+- **A second copy on one die.** A piece twice on a die comes up twice as often. That is the
+  player shifting the die, the game's one draw, and worth keeping in some form.
+- **The same piece across the squad.** This is the carbon copy, and it is the flattening he ruled
+  out for modules the same day.
+- **Salvage's main sink.** Section 3's shape spends five sixths of a run's salvage on builds.
+- **The token's payload**, and the pool a finished run adds to.
+
+His worry is the model's own read. Section 3's shape makes about twenty-five builds from a dozen
+blueprints for sixteen hardpoints: a squad of repeats, by design.
+
+### What the model adds (tables 8 to 10)
+
+- **A run finds far more than it can wear.** With two caches claimed a battle, a token as a piece
+  and the offer's piece taken a win in three, a clean run finds about fifty component copies for
+  sixteen hardpoints. Three caches a battle, about seventy; one, about thirty-five.
+- **Repeats come by luck already.** Of those fifty, about twenty are a second or later copy on a
+  bench of fifty pieces, fifteen on seventy-five, thirty on today's twenty-eight. So a double for
+  a die needs no blueprint, and the bench's size is the dial on how often one turns up.
+- **Without builds, salvage has nowhere to go.** The eight upgrades take about a seventh of it.
+  Basics built at each tier take two fifths more if a quarter of the hardpoints wear them, four
+  fifths if half do. With no building at all, five sixths of a run's salvage waits on the wall.
+- **A trade-in is a second income, and a large one.** Thirty-six spare copies sold at a quarter
+  of the shelf's price pay about seven wins' Favour, half again on a run's fees, and buy back
+  about nine shelf pieces. At a half it doubles the fees; at an eighth it adds a quarter.
+
+### The four forms
+
+**A. Found blueprints, as built.** Section 3. Its cost is his: carbon copies, and two rewards
+that look alike (a piece found that cannot be built beside one that can).
+
+**B. Basics built at every tier, every find one item** (his first idea). Basics are the floor a
+run can always make; finds are the identity, single as modules are. The token becomes a choice of
+three pieces.
+
+- The step to a tier must not be sixteen forced rebuilds. Lean: the upgrade lifts the basics a
+  machine already wears, since he wanted it to lift "the whole machine at once", and a build is
+  for a basic where something else sat.
+- Salvage keeps a sink, a thinner one, and its size is how many hardpoints wear basics.
+- It needs a set of basics at each tier, which is content not yet written.
+
+**C. No building; the shelf is the core, and pieces sell back** (his second). Every piece and
+module is found or bought, and what does not suit is traded in toward what does.
+
+- *It is the simplest form.* One way to get a thing, one room to get it in, and the showroom he
+  asked for becomes the centre of the hangar rather than a side door.
+- *It answers the late chassis directly.* The pieces a new Frame wants are bought with the
+  pieces the old one wore.
+- *It makes the roster turn over by attraction* if a chassis trades in too (the bible's open row
+  on turnover), which no other form offers.
+- **Hole: which currency a sale pays.** The shelf takes Favour. A piece scrapped for salvage buys
+  nothing there, so his "at least you can try and buy some stuff" needs the sale to pay Favour,
+  or the shelf to take salvage. Either bends the split "by what earns them".
+- **Hole: salvage.** With nothing built it buys upgrades and the wall. Until Engineering is worth
+  spending on, that is a currency with one small tax on it, and one currency is the plain
+  alternative.
+- **Hole: loot becomes money.** At fifty copies a run, a trade-in near a quarter of the shelf's
+  price outweighs half the Council's fees, and every cache is cash. The price of a detour then
+  pays in the currency it was meant to risk.
+- **Hole: the pick that sells best.** If a sale's price varies by piece, a free pick has a resale
+  value and the best offer is the dearest. A flat price by tier closes it.
+- **Hole: selling is a chore** at thirty-six spare copies a run, unless one button clears the
+  stores or the caches hold fewer copies and more salvage.
+- **Hole: a chassis bought, stripped and sold back** is cheap pieces, unless a chassis trades in
+  for little or goes back with its stock.
+- **Hole: a losing run loses its shop.** A fallen city's maker leaves the shelf and only a win
+  pays Favour, so the form leans harder on section 5's spiral. A trade-in is also the one thing
+  here that pays a run that is losing.
+
+**D. No blueprint, any piece held copied for salvage at a rising price.** A second copy is cheap
+and a fourth is not. It keeps salvage busy with no new content; every find becomes copyable, so
+the shelf matters less.
+
+### Lean (Claude's)
+
+**C, with B's floor inside it.** Finds single, nothing built from a find, the shelf the core and
+a trade-in on it. And the basics always in stock at each maker's shelf at the tier the
+Convergence stands in, cheap: B's constructible floor, bought rather than built. A basic built
+for salvage and a basic bought off a shelf that never runs out differ only in the currency, so
+the two of his ideas are one design with one open choice in it.
+
+That choice is the currency, and it is his (section 9). Three ways:
+
+- *A trade-in pays Favour, flat by tier, at an eighth to a quarter of the shelf's price.* Lean.
+  Salvage stays materials, for upgrades and the wall, and is honest about being thin until
+  Engineering is designed.
+- *One currency.* The shelf, the rush, the upgrade and the wall from one purse. Simplest, and
+  the cache against the gate stops being a trade.
+- *The shelf takes salvage for basics and Favour for the rest.* Keeps both busy; two prices in
+  one room.
+
+What C asks of the rest: loot's copies come down or its salvage goes up (table 10), the shelf's
+stock and refresh become the game's main dial on variety, and a module sells as a piece does.
+
+### Bench
+
+- Found blueprints kept (A): the squad of repeats, his worry.
+- Rising-price copies (D): keeps building, and with it the copies.
+- Scrapping for salvage alone: pays nothing toward the shelf, so it does not do what he asked of
+  it.
+- A sale priced by the piece: turns a free pick into a resale choice.
+- No selling (section 9's earlier lean): kept the stores from being a currency; his C overrules
+  it, and the flat price answers what it was afraid of.
+
+## 8. What cannot be said until the benches exist
 
 - **Any price.** The shape is ratios to a win; a win's own worth waits on the foes' line.
 - **How many copies a blueprint wants**, which is the demand every build price is cut against.
@@ -329,7 +453,7 @@ to a half of it, and a faucet near one a battle by tier two.
 - **The spending policy** for the runner, which the pass's brief puts first. This shape is what
   it would be written to.
 
-## 8. Questions that are his
+## 9. Questions that are his
 
 Put for the bible's section 12, which points here. None repeats what that section or the pass's
 brief already holds.
@@ -344,9 +468,10 @@ brief already holds.
 4. **What does a run that is losing still reach for?** The spare machine and the rush are both
    bought with a win's pay. Whether that is the point (a loss should cost) or the hole (the tool
    for a bad battle needs a good one).
-5. **Is there any selling or scrapping?** Lean: none. The stores fill with free copies and
-   nothing is lost by it; a price on a piece handed back is a chore, and a way to turn a free
-   offer into a currency.
+5. **Do blueprints stay, and is anything sold?** Section 7: his two ideas of 16 December, and
+   Claude's lean, no blueprint, the shelf as the core with a flat trade-in and the basics always
+   in stock on it. With it, **which currency a sale pays**, and whether salvage is still a
+   second currency if nothing is built.
 6. **Engineering's currency.** Lean: salvage, with the capital's repair moved into it, so the
    wall is one sink in one room. What it builds is its session's.
 7. **What a won final pays.** Lean: a pick, never a sum, since a lump of currency at a moment the
@@ -354,6 +479,8 @@ brief already holds.
    domains' themes.
 
 ## Bench: what a lean above keeps out
+
+Section 7 has its own.
 
 Each his to overrule; none is a rule.
 
