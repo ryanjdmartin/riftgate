@@ -617,10 +617,14 @@ same, since most of the lean there is where the feet land (a stance 24 units wid
 the outside foot down on the body's centre line in a turn), and what is left is in the band the Polar
 Bear's legs lean by, passed (30 at the most under way). So the wrist moves the twist down to the floor
 and takes the foot's turn out of the lean; it does not stand the legs up through a corner. It costs the
-forge one joint a foot, with no gait solved again, and the rig and the port a limb whose end is two joints
-(the reach to the hock, the foot's heading and tilt at the ball: its planting, its squaring, the pivot
-stance and the deaths' planted feet), with the Ammit's pivot, passed on Version 441, to be read again. It
-waits on his go: it changes a model and a walk he has passed part of.
+forge one joint a foot, its walk as solved (the hock keeps the foot's pitch) and its circle, which turns
+its feet at the hock too (`_footwork`), solved again or left as it is; and the rig and the port a limb
+whose end is two joints (the reach to the hock, the foot's heading and tilt at the ball: its planting, its
+squaring, the pivot stance and the deaths' planted feet), with the Ammit's pivot, passed on Version 441,
+to be read again. The rig carries a guard for the long foot already: off the floor under a leaning shin a
+foot takes less than its whole turn (`ANKLE_UPRIGHT`), since the Ammit's sole, 19 units ahead of its
+ankle, came down 3 units aside of where its end had aimed it. It waits on his go: it changes a model and
+a walk he has passed part of.
 
 The bench, each with what kills it, his to overrule:
 
