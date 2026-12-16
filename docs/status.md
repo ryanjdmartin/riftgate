@@ -304,12 +304,13 @@ play line in the to-do's Ryan list.
   "really weird rotations with their ankles during sharp turns and pivots" and "So I say land it
   into the turn"). A biped turning on the spot steps round a foot at a time, and the Macaque sets
   off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
-  `decel`, a sidecar's). His reads on the hangar's Route have passed the Clydesdale, the Nemesis,
-  the Baboon, the Polar Bear, the Cassowary and the spiders (16 December: "Spiders look good
-  now"); the Ammit waits on his next read (the to-do): its set-off and corners (section 5c), its
-  pivot, passed on Version 441 and changed by its foot's joint, and its circle act, solved at that
-  joint on his "Go ahead on the circle act at the ball" (lowforge's `_leg_ball`: the hip leans and
-  never twists, the hock only bends).
+  `decel`, a sidecar's). His reads on the hangar have passed the Clydesdale, the Nemesis, the
+  Baboon, the Polar Bear, the Cassowary, the spiders (16 December: "Spiders look good now") and
+  the Ammit, whose circle act is solved at its foot's joint too (lowforge's `_leg_ball`: the hip
+  leans and never twists, the hock only bends; of Version 446, asked whether its hands should turn
+  at their wrists as well: "No, I think it's all good as is", read by the session as passing it
+  whole). The proposal is due to retire into the bible's walker row; what is left open in it is
+  his numbers to set (its section 8).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
