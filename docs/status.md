@@ -392,10 +392,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
 - The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 13, 5 December):
   the five intent, debuff and heat looks he chose 20 / 60 from, now the game's. It retires once he
   has tried them in the game.
-- The chip marks: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 18, 6 December): every mark at a chip's size on the
-  phone, the first round and the lines beside it, the marks his notes changed, and the 2D hard and
-  smoothed. It retires once he has
-  judged them (the to-do).
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 19, 16
+  December; it was the chip marks' page, its ten passed rounds cut): the die's every part with the
+  glow, the rule marks drafted on 9 December, the whole mark sheet and the 2D hard and smoothed, each
+  rendered that day (`tools/die_sheet.gd`, `tools/mark_sheet.gd`). It retires once he has judged
+  them (the to-do).
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV
