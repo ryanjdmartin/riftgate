@@ -58,7 +58,7 @@ How the bench reads it, each Claude's lean and never a rule:
   on one gun. Shocked spends on one hit, 4 or 5 at tier one; Brittle and Aftershock add to every
   hit the squad lands on the body that round, 6 from one Positron Refractor alone. So the two
   paints that add to every hit carry a cooldown of 1, the lever the Flakshot Spreader and the Halo
-  Projector carry and the one that gates fishing for an entry (the basics proposal's model), until
+  Projector carry and the one that gates fishing for an entry (`tools/cooldown_model.py`), until
   a model reads a paint on a squad.
 - **A trade is a cost of another kind.** "A point under the Carbine" is a price. The costs of
   another kind this bench holds: a paint's turn, a cooldown, hull, a debuff on its own Frame,
@@ -217,17 +217,17 @@ drafts no twin of them; each is his call, with Claude's lean on three.
 | Find | As built | Here | Why |
 |---|---|---|---|
 | Shotfire Rack | Minerva, Indirect 4, 5 heat | the rank sapper | the Ankle Mortar a point up, plain |
-| Slugthrower | Minerva, Direct 4, 4 heat | the twelfth basic, its name and entry | his, 15 December: "move slugthrower" |
+| Slugthrower | Minerva, Direct 4, 4 heat until 16 December | the twelfth basic, landed: Direct 5 for 5 heat on a cooldown of 2 | his, 15 December: "move slugthrower" |
 | Plasma Arquebus | Arsenal, Direct 4, 5 heat | the hull-paid hit | the Carbine by another maker |
 | Blast Door | Minerva, Barrier, cooldown 1 | cut | his, 15 December: "Cut blast door and jack"; as built the Halo Projector's twin, reshaped the Microbot Swarm's armour doubled |
-| Shoring Jack | Minerva, a basic, 2 Armoured on itself | retired | his, 15 December: "Cut blast door and jack"; out of the basics, and the Microbot Swarm's armour doubled |
+| Shoring Jack | Minerva, 2 Armoured on itself, a basic until 16 December | retired | his, 15 December: "Cut blast door and jack"; out of the basics, and the Microbot Swarm's armour doubled |
 | Blazethrower, Flechette Pod, Polarity Projector, Decoherence Veil | | as built | each a trick at a basic's price |
 | Incendiary Shells | W&S, Indirect 2, 2 Ablate, 4 heat | at 5 heat | Indirect's point |
 | Arc Fault Cannon | Kestrel, Direct 4, Chain 2, 5 heat | to tier two as built | Chain reads Shocked: one ask; the Ion Carbine is tier one's Shock gun |
 | Overclocked Railgun, Transonic Rifle, Thermal Ray | Kestrel 8 for 11 and 5 for 7, W&S 6 for 9 | to tier two | they run hot; the Slugthrower is the cool 5 |
 | Maxigun, Howitzer | W&S, Direct 2 three times for 4; Indirect 4, Spread 1, Penetrate 1, for 4 | to tier two at a hot price, or cut | the Twin Autoguns and the Airburst Rocket, bigger |
 | Proximity Klaxon | Minerva, Indirect, Lure, Spread 1, 1 heat | out of tier one | a rank of Lure is a chassis's (his line) |
-| Enfilade Beam, Airburst Shell | | the Vulcan Beam and the Airburst Rocket | his basics |
+| Enfilade Beam, Airburst Shell | | landed 16 December as the Vulcan Beam and the Airburst Rocket | his basics |
 | Retribution Thurible | Arsenal, planned | untouched | back in design on his word (15 November) |
 
 ## Claude's leans

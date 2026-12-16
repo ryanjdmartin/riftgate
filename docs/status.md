@@ -396,7 +396,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   the tide's ten numbers. His marks are its `marks` collection, a document an item keyed by its
   id (the script's docstring gives the fields): read them before the fold; republish from the
   script when the brief moves, never while he is on the page.
-- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 6, 16 December, the redraft),
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 7, 16 December, the redraft),
   built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
   `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
   the five from tier two, the finds leaving the tier and those settled, the modules, the frame's
