@@ -177,7 +177,7 @@ moves he has not marked stand as its plan.
 | Minerva (10) | Honey Badger; the Wild Boar (down, 16 November); the Echidna (down, 20 November); the White Rhino (the lure tank, built 30 November) | the Polar Bear (up, 16 November); the Mole (up, 20 November; the squad's marker since 24 November); *the Cryo party defence*; *the immune one*, the Pangolin his stand-in name | the Giant Sloth (built 30 November); *the battlecruiser* |
 | Kestrel (10) | Skua; Storm Petrel | Buzzard; Kite; Swift; the Puffin (up, 19 November) | Lammergeier; Giant Petrel |
 | Kestrel's two, tiers open | *the Snowy Owl*, leaning to Cryo | *the Magpie*, its slot open to another design | |
-| Wainwright & Sutler (10) | Prairie Dog; Cassowary; Cottonmouth; Clydesdale | Dingo; funnel-web; Whip Scorpion; *the gunship* | Swallowtail, back in design; Musk Ox |
+| Wainwright & Sutler (10) | Prairie Dog; Cassowary; the funnel-web (down, 11 December); Clydesdale | Dingo; the Cottonmouth (up, 12 December); Whip Scorpion; *the gunship* | Swallowtail, back in design; Musk Ox |
 | Aphelion (9, one open) | the Macaque; *Static*; *the Barrier and Ward support*, the defensive tier one | the Stingray (up, 20 November); Baboon, dealt at tier one, its tier placed later; *the jellyfish* with the status detonator; *the time-shifter*; one open, the time area's if it wants it | *the Carrier*; *the Macross* with the aura-shifter |
 | The Arsenal (8, two open) | none | Nemesis; *Misharu*; *the Onryō*; *the Zoids walker* | Ammit; *Mastema*; *Minos*; *the thunder figure* |
 
@@ -242,7 +242,7 @@ One row a live brief; the to-do's Design sessions hold each one's task.
 
 | Brief | Kind | Maker | Tier | Waits on |
 |---|---|---|---|---|
-| `foes_line.md` | the foes' line: the battle's enemy side, packs rated one to three by the stretch of wall they make for, tier one sized against the reboot, the Meadow's packs and the tier-one bench as tables for his marks, the leaders and the bosses as fixed entries | the battle and the kit | rule | his marks on the tide and bench marks page and his play, then a domain at a time |
+| `foes_line.md` | the foes' line: the battle's enemy side, packs rated one to three by the stretch of wall they make for, tier one sized against the reboot, the Meadow's packs as a table for his marks, the leaders and the bosses as fixed entries | the battle and the kit | rule | his marks on the tide marks page and his play, then a domain at a time |
 | `kestrel_magpie.md` | a support engine: the thief, the mimic, the cache | Kestrel | open | his pick of a direction |
 | `kestrel_owl.md` | the silent hunter, leaning to Cryo | Kestrel | open | his pick of where the stealth lives |
 | `ws_swallowtail.md` | the Swallowtail's rework, three locked pieces open | Wainwright & Sutler | 3 | parked: his session, its niche first |

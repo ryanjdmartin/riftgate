@@ -164,17 +164,17 @@ func test_mount_plan_names_only_the_mounts_that_differ_from_stock() -> void:
 	assert_eq(MechView3D.mount_plan(die, stock, db), [], "a component without a shape shows nowhere")
 	# The rack (die entry 4, mount 2) refitted with a Kestrel gun, the autoguns emptied: the
 	# next shaped entry is the vent, which takes no mount, so mount 3 goes bare.
-	die.faces[3] = db.build_face(db.components["enfilade_beam"]["face"])
-	die.faces[3].component = "enfilade_beam"
+	die.faces[3] = db.build_face(db.components["vulcan_beam"]["face"])
+	die.faces[3].component = "vulcan_beam"
 	die.faces[4] = Face.empty_slot()
 	var plan := MechView3D.mount_plan(die, stock, db)
-	assert_eq(plan, [[2, "enfilade_beam", "barrel", "wainwright_sutler"], [3, "", "", ""]], "mounts are counted over shaped entries, in the die's order, in the component's own metal")
+	assert_eq(plan, [[2, "vulcan_beam", "barrel", "kestrel"], [3, "", "", ""]], "mounts are counted over shaped entries, in the die's order, in the component's own metal")
 	# The vent swapped for a shield projector: a dish takes the next mount, the fourth.
 	die.faces[4] = db.build_face(db.components["twin_autoguns"]["face"])
 	die.faces[4].component = "twin_autoguns"
 	die.faces[5] = db.build_face(db.components["laminar_deflector"]["face"])
 	die.faces[5].component = "laminar_deflector"
-	assert_eq(MechView3D.mount_plan(die, stock, db), [[2, "enfilade_beam", "barrel", "wainwright_sutler"], [4, "laminar_deflector", "dish", "kestrel"]], "a projector is gun-shaped enough to take a mount")
+	assert_eq(MechView3D.mount_plan(die, stock, db), [[2, "vulcan_beam", "barrel", "kestrel"], [4, "laminar_deflector", "dish", "kestrel"]], "a projector is gun-shaped enough to take a mount")
 	assert_eq(MechView3D.mount_plan(null, stock, db), [], "no die, no plan")
 
 
@@ -208,7 +208,7 @@ func test_plan_for_reads_the_models_record_else_contents_stock() -> void:
 		var v := db.make_mech(without)
 		assert_eq(MechView3D.pin_record(without), null, "a chassis with no model has no record")
 		assert_eq(MechView3D.plan_for(v, db), [], "with none, a fresh machine plans against content's stock and wears it")
-	assert_eq(MechView3D.plan_from_spec("1:enfilade_beam, 2:, x:y, 3:no_such, 4:%s" % _shapeless(db, []), db), [[1, "enfilade_beam", "barrel", "wainwright_sutler"], [2, "", "", ""]], "the debug spec: a fit, a bared mount, junk and unshaped equipment skipped")
+	assert_eq(MechView3D.plan_from_spec("1:vulcan_beam, 2:, x:y, 3:no_such, 4:%s" % _shapeless(db, []), db), [[1, "vulcan_beam", "barrel", "kestrel"], [2, "", "", ""]], "the debug spec: a fit, a bared mount, junk and unshaped equipment skipped")
 
 
 func test_every_model_names_what_each_of_its_pins_carries() -> void:

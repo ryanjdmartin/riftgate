@@ -1682,15 +1682,16 @@ func _refresh(save: bool = true) -> void:
 			v.statuses.append([r[0], r[1], r[3], r[4] if r.size() > 4 else "status", r[5] if r.size() > 5 else ""])
 		v.queue_refresh()
 		var d := _dice[i]
-		# A locked piece goes out charged whenever a muster pays and it has somewhere to land
-		# (the Swallowtail's, Ryan, 22 October): the die shows the form that will happen.
-		d.charged = not ms.assigned and (sk.charge_lands(ms) or Skirmish.charges_held(ms, ms.face()) > 0)   # a piece at a level of its Charges too (the Giant Sloth's gun)
 		# The die in hand stays in its tray and shows what it will deal where it is aimed (22
 		# November: the finger covered a die carried under it): over a foe it may strike, its
 		# missing hull, a status on it, its armour and the keywords its rank grants (10 October),
 		# a gated keyword's chip struck where it will not land; over a machine a shield may land
 		# on, what it gives there (21 October); anywhere else, the plain entry and number.
 		var over_foe: Foe = _drag_over if _drag_from == i and _drag_over is Foe else null
+		# A condition met glows (Ryan, 14 December), in the tray by what its machine holds and over
+		# a Sprite by what the blow previewed there finds.
+		var blow: Dictionary = _round.get("spend", {}).get(over_foe, {}) if over_foe != null else {}
+		d.glow = not ms.assigned and sk.condition_met(ms, ms.face(), over_foe, int(blow.get("taken", -1)))
 		var sf := sk.shown_face(ms, sk.spend_face(ms), over_foe)   # reach as the passive reads it now, the charged form when it goes out charged
 		# Over REBOOT, the die of a machine whose reboot fires a piece first shows what the drop
 		# brings up (the Whip Scorpion's Death Ray, at the number its heat makes now), or over
@@ -2430,19 +2431,11 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# A foe's Phased (17 November): in a Phased machine's reach alone until the round's
 		# end, on the chip a Phased machine wears.
 		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.status_name("phased")), _foe_chip_colour("phased")))
-	var inverted := Effects.stacks_of(foe, "inverted_polarity")
-	if inverted > 0:
-		# Inverted Polarity (the White Rhino's field, 27 November): the turns it still holds, on the
-		# magnet's chip.
-		rows.append(status_row("inverted_polarity", status_glyph("inverted_polarity"), str(inverted), "%s ×%d" % [str(Effects.status_name("inverted_polarity")), inverted], _foe_chip_colour("inverted_polarity")))
-	var enforcer := sk.drone_owner(foe)
-	if enforcer != null:
-		# The drone out on this Sprite (the White Rhino's Enforcer, 27 November), the one the Polarity
-		# Inversion Field Suppresses (Ryan, 9 December: "When on an enemy, it should say the same thing
-		# but 'deployed'"): the mark a Cleanse knocks off, so a debuff's chip, as its status is.
-		var rule := Effects.drone_rule(enforcer.unit)
-		var named := rule.name if rule != null else str(Effects.status_name("rhino_drone"))
-		rows.append(status_row("rhino_drone", status_glyph("rhino_drone"), "", Templates.say("chip.drone_deployed", {"name": named}), _foe_chip_colour("rhino_drone")))
+	if sk.drone_owner(foe) != null:
+		# Enforced, the White Rhino's Drone on this Sprite (Ryan, 14 December: "While the drone remains
+		# attached, that Sprite gains Enforced"): its status's name and tip on the drone's chip, in an
+		# Ability's colour, the Drone's aura (his "It could be tagged as ability?").
+		rows.append(status_row("enforced", status_glyph("enforced"), "", str(Effects.status_name("enforced")), _foe_chip_colour("enforced")))
 	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
 	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
@@ -2808,10 +2801,9 @@ static func _store_bar(ms: Skirmish.MechState, id: String) -> bool:
 static func _chipless(ms: Skirmish.MechState, id: String, source: String, scope: int) -> bool:
 	if scope < Effects.SKIRMISH and not Effects.is_status(id):
 		return true
-	# A chassis's passive is its codex's whatever its id names: the White Rhino's Askari Enforcement
-	# Drone is the passive "rhino_drone" beside the status its drone lays, and so wore the Enforcer's
-	# debuff chip at home (Ryan, 9 December: "The drone on the rhino shouldn't be a debuff when it's
-	# docked"); its own chip says where the drone is (_mech_status_rows).
+	# A chassis's passive is its codex's whatever its id names (Ryan, 9 December, of the White Rhino's
+	# Askari Enforcement Drone: "The drone on the rhino shouldn't be a debuff when it's docked"); its
+	# own chip says where the drone is (_mech_status_rows).
 	if source == "chassis" and scope == Effects.LOADOUT:
 		return true
 	return source == "cooldown" or id == "muster" or id == "offhand" or _store_bar(ms, id)
@@ -2906,7 +2898,7 @@ func _mech_status_rows(i: int) -> Array:
 	# its drone is on no Sprite; deployed, its chip is on the Sprite it marks (_foe_status_rows).
 	var drone := Effects.drone_rule(ms.unit)
 	if drone != null and sk.drone_of(ms) == null:
-		abilities.append([status_glyph("rhino_drone"), "", Templates.say("chip.drone_docked", {"name": drone.name}), _chip_colour("rhino_drone"), "ability"])
+		abilities.append([status_glyph("enforced"), "", Templates.say("chip.drone_docked", {"name": drone.name}), _chip_colour("enforced"), "ability"])
 	if ABILITY_DEBUG and abilities.is_empty():
 		abilities.append([status_glyph("sealed"), "", "Sealed (RIFTGATE_ABILITY_DEBUG)", _chip_colour("sealed"), "ability"])
 	# The reboot's three states (Ryan, 13 November: heat past the maximum
@@ -3675,7 +3667,7 @@ func _open_die_view(i: int) -> void:
 ## it now (`shown`, -1 for an entry with none) and the number its tile prints, the piece as built
 ## each number is read against (`base`), its cooldown as its machine has it, what holds on it (a
 ## cooldown, a jam, its corruption, each with the mark the die shows for it), and its corruption's
-## stacks and dark rounds for its tile.
+## stacks and dark rounds for its tile, and whether a condition on it is met (its tile's glow).
 func _live_faces(ms: Skirmish.MechState) -> Array:
 	var out: Array = []
 	for k in range(ms.die.faces.size()):
@@ -3685,6 +3677,7 @@ func _live_faces(ms: Skirmish.MechState) -> Array:
 		states.append_array(_entry_marks(ms, k, -1))
 		out.append({"shown": sk.shown_number(ms, sf) if sf.is_attack() and not sf.is_debuff() else -1, "number": sk.shown_number_text(ms, sf),
 			"base": f, "cooldown": sf.cooldown_rounds(), "states": states, "corrupted": Effects.corrupt_stacks(ms.unit, k),
+			"glow": not Effects.is_entry_disabled(ms.unit, k) and sk.condition_met(ms, f),
 			"dark": Effects.dark_rounds(ms.unit, k, sk.round) if Effects.is_entry_disabled(ms.unit, k) else 0})
 	return out
 
@@ -3704,12 +3697,6 @@ func term_fills(u) -> Dictionary:
 				if Skirmish.swallow_source(foe) == m.source:
 					f["caster"] = foe.display_name
 		out[term] = f
-	# A field Warden II opens reads its own tip on its Sprite (Ryan, 1 December: "the change to the
-	# debuff text carries the rest"): every Frame now reaches it, so the line says other Sprites.
-	if u is Foe and Effects.field_opens(u):
-		var held := Terms.of_status("inverted_polarity")
-		if out.has(held):
-			(out[held] as Dictionary)["codex"] = Templates.say("term.inverted_polarity_open")
 	# A Countdown names its Sprite and the move it counts toward (Ryan, 29 November: "At 0: The
 	# Obsidian Tyrant uses Firestorm this round").
 	if u is Foe and (u as Foe).counting():
@@ -4569,7 +4556,11 @@ func _use_die(i: int, target, second = null) -> bool:
 			was[foe] = [fv, fv.look(), _home.get(fv, fv.position)]
 	var returns_before := sk.returned.size()
 	var spent: Face = sk.mechs[i].face()
-	var drone_on := sk.drone_of(sk.mechs[i]) if _enforcers != null else null   # the Sprite its Enforcer rings before the spend
+	# The Enforcer ringing the field's target before the spend (a Sprite carrying Enforced, any Frame's):
+	# the field's Suppress on it rings sparks across from that drone as it lands.
+	var enforcer: Skirmish.MechState = null
+	if _enforcers != null and EnforcerLayer.fires_field(spent) and target is Foe:
+		enforcer = sk.drone_owner(target)
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
 	var heat_before := _heats()
 	var booting_before: Array = sk.mechs.map(func(m: Skirmish.MechState) -> bool: return m.rebooting)
@@ -4664,6 +4655,10 @@ func _use_die(i: int, target, second = null) -> bool:
 		var cid := spent.component if spent != null else ""
 		# The turn holds until the last strike has landed.
 		_aim_before(i, aim, fire_at - BLOW_AT - wind, landed + _beat(beats, strikes - 1), cid)
+		# The Magnetic Inversion Field's shot is its beam (EnforcerLayer.fire): from the prongs as it
+		# fires, onto the Sprite as the shot lands, in place of a trail (_shoot_trail).
+		if _enforcers != null and _enforcers.draws_shot(i, cid):
+			_enforcers.fire(i, target, fire_at - BLOW_AT, landed)
 		if wind > 0.0:
 			_wind_up(i, ranged, cid, fire_at - BLOW_AT - wind)
 		for k in range(strikes):
@@ -4729,12 +4724,12 @@ func _use_die(i: int, target, second = null) -> bool:
 				break
 	if not heat_hook.is_empty():
 		Sound.say_after(ends + (AFTER_DEATH if not dead.is_empty() else 0.0), heat_hook)
-	# The Enforcers move on the Resolve, once the use is done: none reads the fight again before the
-	# blows have landed. The lock's Suppress on the Sprite one rings sparks across as it lands.
+	# No Enforcer reads the fight again before the blows have landed. The field's Suppress on a Sprite
+	# carrying Enforced rings sparks across from its drone as it lands.
 	if ok and _enforcers != null:
 		_enforcers.hold(ends + 0.15)
-		if spent != null and spent.drone_suppress and drone_on != null and drone_on.is_suppressed():
-			_enforcers.zap(i, landed)
+		if enforcer != null and enforcer.alive() and (target as Foe).is_suppressed():
+			_enforcers.zap(sk.mechs.find(enforcer), landed)
 	# A split's halves step up where it fell (the Gel's, 25 October), and a foe getting back up
 	# stands again in its slot (26 October), in once the deaths have landed.
 	if ok:
@@ -5217,8 +5212,8 @@ func _shoot_trail(mi: int, target: UnitView, cid: String, lands: float) -> void:
 	var db := ContentDB.load_default()
 	var c: Dictionary = db.components.get(cid, {})
 	var k := maxi(ShotTrail.kind_for(c), ShotTrail.TRACER)   # fired as a gun though its own tags lunge (the drum's shot): a tracer
-	if not is_inside_tree():
-		return
+	if not is_inside_tree() or (_enforcers != null and _enforcers.draws_shot(mi, cid)):
+		return   # the field's beam is its shot (EnforcerLayer.fire)
 	var v := _mech_views[mi]
 	var from := v.anchor_global()
 	if mi < _mech_3d.size() and _mech_3d[mi] != null and v.sprite_at.size.x > 0.0:

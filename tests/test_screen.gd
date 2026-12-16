@@ -2958,11 +2958,11 @@ func test_a_mustering_machines_die_shows_its_charged_form_when_a_charge_is_up() 
 	var bars: Array = s._mech_views[0].bars
 	assert_eq(bars.size(), 4, "the Muster's gauge under the heat")
 	assert_eq(int(bars[3][4]), 3, "a notch a charge")
-	assert_false(s._dice[0].charged, "no charge: the plain form")
+	assert_false(s._dice[0].glow, "no charge: the plain form, no glow")
 	assert_false(s._dice[0].face.has(Face.Keyword.SUPPRESS), "without its Suppress")
 	Effects.stack(ms.unit, Effects.STATUS["muster"], Effects.SKIRMISH, "test", 3, Effects.DECAY_NONE)
 	s._refresh()
-	assert_true(s._dice[0].charged, "a charge up: the die says so")
+	assert_true(s._dice[0].glow, "a charge up: the die glows")
 	assert_true(s._dice[0].face.has(Face.Keyword.SUPPRESS), "and shows the charged form")
 	var foe: Foe = s.sk.targets_for(0)[0]
 	assert_true(s._use_die(0, foe), "dropped on a foe")
@@ -4305,8 +4305,6 @@ func test_every_status_the_team_lays_wears_its_chip_on_its_terms_mark() -> void:
 	var s := SkirmishScreen.new()
 	s.setup(sk)
 	for id in Effects.TEAM_MARKS:
-		if id == "rhino_drone":
-			continue   # the Enforcer's chip is its Frame's, drawn from the drone's own record, never a bare grant's (test_white_rhino)
 		foe.modifiers.clear()
 		Effects.stack(foe, Effects.STATUS[id], Effects.SKIRMISH, "mech", 2, Effects.DECAY_NONE)
 		var mark := Terms.glyph(Terms.of_status(id))

@@ -14810,3 +14810,233 @@ in it; read as bands, the yard and the air station are level or lighter, the ran
 the rail head heavier by one to two hundred in every view, its air view the heaviest of all at
 3,018, past the 2,294 the Pixel held at 60 fps, with the yard's air view at that figure. The
 phone itself is not measured, and which kind the calls are was not split out.
+
+## 9 December: the White Rhino in two squads beside the tier's other tanks, a direction
+
+`tools/balance.gd -- --seeds 30 --policies greedy --team <tank>,cassowary,prairie_dog --team
+<tank>,macaque,cottonmouth --rows team:<tank>+cassowary+prairie_dog,team:<tank>+macaque+cottonmouth`
+at `8198f4b7`, for the White Rhino, the Storm Petrel and the Wild Boar: each tank in the same two
+squads against the 101 packs, its kit as tier one with no branch. The White Rhino's ran in four
+parts and merged (`--part`, `--merge`): its fights run about a fifth slower than the others', past
+two hours on one core.
+
+Row means, a direction at 30 seeds a cell (about 2 points of band on a row's mean), the Cassowary's
+squad first. Win rate: the White Rhino's squads 82.2 and 82.9, the Storm Petrel's 79.1 and 80.7, the
+Wild Boar's 78.9 and 79.2. Hull lost a fight: 22.7 and 23.5 against 25.5 to 27.3. Over the 21
+bosses: 76.7 and 70.5 against 66.4 and 62.4 (the Storm Petrel) and 60.2 and 59.4 (the Wild Boar).
+Over the 34 lone packs (x1): all three at 94 to 95. Packs under half: 18 and 17 against 21 to 23.
+The White Rhino's squads run 20 points or more over both others' on the Fiend of Fire, the Matador
+and Mandrake x4, and in one squad or both on the Vampire Lord, the Marsh Serpent and the Obsidian
+Tyrant. They trail by 20 or more on the Grave Giant x1 (0 of 30 in both squads; the others' 7 to
+37) and in one squad each on Dread Knight x2 (60 against the Storm Petrel's 90) and the Marsh
+formation with Revenants (13 against the Wild Boar's 33). The Polarity Inversion Field is 12 and
+13 per cent of each squad's spends, about a third of the White Rhino's own.
+
+The Grave Giant's thirty are stalls, not wipes (its trace, seed 1, the Cassowary's squad: 60
+rounds, the squad ending at 32/36, 15/24 and 20/20 hull). The field holds the lone Sprite two
+rounds and no other Frame may target it, so both allies give those rounds to a reboot; the bot
+lays it twelve times in the sixty, and the Giant knits and rises faster than the White Rhino alone
+wears it down. `Policy.invert_score` prices what the field keeps off the team and never the damage
+it keeps the team from dealing, so against a lone Sprite the bot spends it where a player would
+weigh the allies' two lost turns: a blind spot in the bot, not the kit's number. Both Giants stall
+for every tank's squads (the Charnel Giant x1 at 0 to 7 for all three), which is the foes' line's
+question, not the tank's.
+
+## 11 December: the White Rhino's rework in the duel model, his two ideas and his flip, a direction
+
+`python3 tools/lure_duel_model.py --rework --trials 4000` (seed 11) at the branch's `0abc0862`
+plus the model's rework rows: every row the built field's numbers (two rounds, sealed, half,
+Armour 1, the hook firing the Drone's Suppress, hooked whenever the lock shows) unless it says
+otherwise, against tier one's model packs. The model has no riders, so his idea 1 (damage in,
+nothing else) and his idea 2 (everything in) part here only on two at once. Each cell: the
+squad's whole hull lost a fight, the tank wrecked, and the allies' turns a fight with nothing to
+aim at.
+
+| | The Nob alone | The Fell Rider alone | The Old Man, two Needlers |
+|---|---|---|---|
+| As built: the squad barred | 29.3, 4%, 5.4 | 23.7, 1%, 2.8 | 38.0, 2%, 3.8 |
+| His idea 1: the squad's damage gets in | 26.2, 2%, 0.3 | 23.1, 1%, 0.2 | 39.9, 2%, 0.3 |
+| Idea 1, the reboot breaking it | 28.4, 4%, 0.3 | 27.0, 3%, 0.2 | 43.5, 4%, 0.2 |
+| His idea 2: open, no cooldown, two at once | 26.2, 2%, 0.3 | 22.9, 1%, 0.2 | 40.3, 2%, 0.2 |
+| Idea 2 without the half | 44.6, 30%, 0.2 | 31.0, 10%, 0.2 | 48.8, 15%, 0.3 |
+| Idea 2 as Invert 3 on Cooldown 1 | 22.5, 1%, 0.4 | 17.9, 0%, 0.2 | 30.4, 1%, 0.3 |
+| Idea 2, the Drone's stun on the reboot | 19.4, 0%, 0.3 | 22.6, 0%, 0.3 | 41.1, 2%, 0.3 |
+| The same, the reboot breaking the field | 19.4, 0%, 0.3 | 25.6, 1%, 0.3 | 41.7, 3%, 0.3 |
+| The flip: the Drone's lure, held until the reboot | 38.4, 21%, 0.2 | 39.5, 9%, 0.3 | 62.8, 33%, 0.2 |
+| The flip: every weapon's target held its round | 17.5, 0%, 0.0 | 16.0, 0%, 0.3 | 18.6, 0%, 0.0 |
+| The same tank, no field and no Drone | 48.5, 9%, 0.0 | 44.7, 6%, 0.3 | 70.5, 44%, 0.0 |
+
+Read against each other: opening the field to the squad takes the dead turns from five a fight to
+none against a lone elite and keeps what the field keeps off the squad; two at once changes
+nothing in tier one's packs, which hold one big hitter; the half is what makes the field remove
+damage rather than move it; a reboot that breaks the field costs the tank about 2 hull a fight,
+and nearly nothing once the Drone's Suppress rides the reboot; the flip reads as the free lure of
+26 November when every weapon holds (the strongest row, no choice of whom to hold left) and as
+the tank's ruin when the Drone's hold lasts to the reboot with no stun.
+
+## 14 December: the White Rhino's new direction in the duel model, its numbers, a direction
+
+`python3 tools/lure_duel_model.py --enforcer --trials 4000` (seed 11): Ryan's kit of 14 December
+(`fight_enforcer`: the Drone to the highest damage intent as the round opens, Enforced 1 a hit,
+the passive's Lure on an Enforced Sprite hit, the field Lure, Sapped 2 and a Suppress on an
+Enforced target, Cooldown 1, Heat 3, Armour 1), one number moved a row, beside the built field
+and the last round's lean. The tank fields the Enforced Sprite when its stun lands and otherwise
+lures it with a gun; the last rows field it whenever the field is up. Each cell: the tank's hull
+lost, the others', and the tank wrecked.
+
+| | The Nob alone | The Fell Rider alone | The Old Man, two Needlers | The Treant's grove |
+|---|---|---|---|---|
+| As built (the barred field) | 17.6, 11.7, 4% | 11.6, 12.1, 1% | 16.9, 21.2, 2% | 3.6, 6.0, 0% |
+| His kit as written | 23.9, 8.9, 11% | 13.8, 9.8, 2% | 18.0, 23.3, 1% | 2.9, 3.2, 0% |
+| Enforced 2 | 19.2, 7.3, 4% | 11.4, 7.6, 1% | 12.3, 18.0, 0% | 2.2, 2.9, 0% |
+| Sapped 1 or 3, Heat 1 (each) | as written | as written | as written | as written |
+| Cooldown 2 | 23.7, 9.0, 11% | 14.0, 9.5, 2% | 17.8, 23.0, 1% | 2.9, 3.2, 0% |
+| No Suppress on the field | 27.7, 10.8, 22% | 19.3, 12.8, 7% | 23.4, 28.6, 10% | 4.1, 2.7, 0% |
+| No lure from the passive | 11.0, 23.3, 1% | 7.6, 17.3, 0% | 14.1, 32.0, 1% | 1.6, 4.6, 0% |
+| Armour 2 | 20.5, 8.5, 4% | 11.6, 9.8, 1% | 13.2, 23.2, 0% | 1.8, 3.2, 0% |
+| Armour 3 | 16.8, 8.3, 1% | 9.6, 9.7, 0% | 10.4, 23.2, 0% | 1.0, 3.2, 0% |
+| The same tank, no kit | 16.5, 32.0, 9% | 15.5, 29.2, 6% | 27.4, 42.5, 43% | 2.5, 7.2, 0% |
+| The field whenever it is up | 23.3, 9.2, 10% | 15.2, 11.8, 2% | 17.6, 22.3, 1% | 2.8, 3.4, 0% |
+| The same, Sapped 1 | 24.1, 9.3, 13% | 15.5, 12.2, 3% | 18.0, 23.1, 1% | 2.8, 3.4, 0% |
+| The same, Sapped 3 | 22.3, 9.0, 7% | 15.0, 11.2, 2% | 17.6, 21.6, 1% | 2.8, 3.4, 0% |
+| The same, Enforced 2 | 18.2, 7.4, 2% | 12.5, 9.0, 1% | 12.9, 16.6, 0% | 2.1, 2.9, 0% |
+
+Read against each other: as written the kit keeps more off the others than the built field did
+and the Rhino pays for it, the lure moving the biggest hit onto it nearly every round with only
+Enforced's 1 and its Armour 1 taking any off; Enforced is the strongest dial (2 a hit brings the
+wrecks to the built field's), Armour next, Sapped a small one, and Heat and the Cooldown do not
+bind, the shield bringing the reboot first and Numbed being the field's real clock. A stun that
+lands spends the field's Sap with it (the engine clears Sapped as a stunned Sprite's lost turn
+ends), so the Sap counts only where Numbed takes the stun. The model has no ranks, so it cannot
+see a direct gun that cannot reach a back-rank Sprite.
+
+## 14 December: a gun's shape and a big gun's cooldown, in two models apart from content
+
+`python3 tools/shapes_model.py` (three machines, one gun each a round, a formation of two ranks
+and four columns, heat under the reboot, no dice; the model's head says what it plays), at this
+entry's commit, which fixed its reboot: until then a reboot cost a machine two rounds where the
+rules give it one, so every fight read a round or two long and heat read dearer than it is. Run
+again, every cell moved and no comparison the basics proposal draws from it did. At a gauge of
+12, one machine carrying the gun beside two vanillas, the blows offered on eight standard 4s (the
+earlier read in brackets): the vanilla 92 (108), the Carbine 60 (72), a 2 with Spread 1 at 4 heat
+56 (64), a 1 with Spread 1 at 3 heat 56 (64), an Indirect 2 with Spread 1 at 5 heat 76 (92), an
+Indirect 1 three times at 5 heat 92 (108), as the Mortar. On eight plated 4s a Direct 5 at 7 heat
+54 (69), the best of the plain guns. Cited by `docs/basics_proposal.md` (Ryan's calls of 10 to 12
+December).
+
+`python3 tools/cooldown_model.py --fights 2000` (the shapes model's formations, aim and damage on
+a die: three dice of five entries, the gun once among vanillas on the carrier's, two rerolls a
+round, each landing off the entry showing). The blows offered on eight standard 4s, in plain play
+/ with the carrier spending the rerolls to fish for the gun / with two copies on its die: the
+all-vanilla die 92; the Carbine 86 / 77 / 81; 6 for 9 heat 90 / 84 / 87; 6 with no heat at a
+cooldown of 1, 2 and 3: 81, 82, 82 / 72, 75, 77 / 73, 74, 75; 6 for 4 heat at a cooldown of 2
+84 / 77 / 78, and with none 84 / 73 / 77; 6 for 5 heat at a cooldown of 1 87 / 80 / 82. In plain
+play the carrier fired the gun 0.4 to 1.1 times a fight, and its die landed on it dark 0.1 to 0.2
+times (to 0.6 with two copies). Dice of four and of six move each row a blow or two and keep the
+plain play's order. Cited by the proposal's draft for the twelfth basic.
+
+## 14 December: a big gun on a cooldown of 1, in the model apart from content
+
+`python3 tools/cooldown_model.py --fights 2000`, as the entry above, its rows for a cooldown of
+1 (the formations hold no body of 7, so a 7 shows only against the big one). The blows offered on
+eight standard 4s, in plain play / fishing / two copies, on dice of five: the Carbine 86 / 77 /
+81; 6 for 4 heat at a cooldown of 1 84 / 76 / 78 (3 heat the same, beside vanillas of 4); 6 for 5
+heat at a cooldown of 1 87 / 80 / 82, with none 86 / 77 / 81; 7 for 5 heat at a cooldown of 1 87
+/ 80 / 82. On eight plated 4s the Carbine 69 and the 6 or 7 for 5 heat 65; on six thick 6s 48
+against 46; on the big one 63 against 61 for the 7. Dice of four and of six move each row a blow
+or two and keep the order. Tier one's bodies in content (51 compositions, 176 bodies): a 4 or a
+5 kills 121 in one shot, a 6 132, a 7 138, an 8 138, a 9 141. Cited by the proposal's draft for
+the twelfth basic.
+
+## 14 December: a big gun on a cooldown, on dice of tier-one basics and against tier one's elites
+
+`python3 tools/cooldown_model.py --fights 2000` at this entry's commit, which gave the model dice
+of tier-one basics and tier one's own formations; the two entries above ran it on dice all
+vanilla and read it off eight standard 4s. The dice (`--die mixed`, the default), at the lines of
+the list of 14 December: the carrier's Rivet Gun, Laser Carbine, Scattershot Coilgun and Vulcan
+Beam beside the gun; the others' Rivet Gun, Laser Carbine, Twin Autoguns, Ankle Mortar and
+Airburst Rocket, and Rivet Gun, Scattershot Coilgun, Vulcan Beam, Positron Refractor and Twin
+Autoguns. A die showing a gun that can hurt nothing standing rerolls as one it cannot spend. The
+formations: eight standard 4s, six thick 6s and eight plated 4s of the shapes model, and seven of
+tier one's as content has them (hit points, armour as plate, attack as the blow, no moves): the
+treant grove, the wild hunt, the shaman's warband, the old man's rising, the cinder tortoise's
+brood, the Nob, the reaper. `--die vanilla` reproduces the entries above on eight standard 4s
+(the Carbine 86 / 77 / 81).
+
+Each line's mean change in blows offered against the vanilla in its place, over the ten
+formations weighed alike, in plain play / fishing / two copies, on dice of five: the Carbine
+−2 / −4 / −4 per cent; the ladder's 5 for 7 −4 / −8 / −7, 6 for 9 −2 / −6 / −5, 7 for 11
+−3 / −8 / −6. On a cooldown of 1: 4 for 3 −4 / −7 / −8; 5 for 3 −7 / −12 / −13 (with no
+cooldown −8 / −16 / −14, on a cooldown of 2 −7 / −10 / −12); 5 for 4 −6 / −10 / −11; 5 for 5
+−4 / −8 / −8; 5 for 6 −4 / −7 / −8; 6 for 3 −10 / −16 / −17; 6 for 4 −8 / −15 / −15 (on a
+cooldown of 2 −7 / −12 / −14); 6 for 5 and for 6 −6 / −12 / −12, for 7 −6 / −12 / −10; 7 for 4
+−9 / −18 / −17; 7 for 5 −7 / −15 / −15 (with no cooldown −8 / −19 / −16, on a cooldown of 2
+−7 / −14 / −14); 7 for 6 −7 / −15 / −14; 7 for 7 −7 / −15 / −13; 7 for 8 −6 / −12 / −10; 7 for
+9 −3 / −9 / −7. Fishing, the Nob (60) falls in 10.2 rounds beside the vanilla, 9.7 beside the
+Carbine, 9.2 beside 5 for 3 on a cooldown of 1 and 8.8 beside 7 for 5. The carrier fires the
+gun 0.7 to 1.7 times a fight in plain play and 2.1 to 3.9 fishing. Dice of four keep the order,
+each gain a point to three larger (the Carbine −3 / −5 / −5, 5 for 3 on a cooldown of 1
+−9 / −13 / −15, 7 for 5 −9 / −16 / −18). On the vanilla dice heat counts in steps of 4 (5 for 3
+and for 4 read alike, 6 for 3 and for 4, and 7 for 5 to 8 in plain play and fished), the 6 for 4
+on a cooldown of 1 reads a point past the 7 for 5 in each column, and on eight standard 4s alone
+the 7 for 5 reads level with the Carbine in plain play (87 against 86), its hit wasted on 4s.
+Cited by the basics proposal's read of the twelfth basic and of Ryan's 5-3-1 (14 December),
+which withdraws the draft the two entries above stood under.
+
+## 14 December: the twelfth basic as a 5, on a cooldown of 1 to 3
+
+`python3 tools/cooldown_model.py --fights 2000` at this entry's commit, as the entry above, its
+rows for a Direct 5 (Ryan's calls of the day: the basics' level, no 7); the commit prints the
+change to a tenth and deals a die of more entries than the model's lists hold by going round
+them again (until then its dice of six held five; no run cited before used them). Each line's
+mean change in blows against the vanilla in its place, in plain play / fishing / two copies, on
+dice of five: the Carbine −1.9 / −4.3 / −4.2 per cent; the ladder's 5 for 7 −3.8 / −7.5 / −6.8;
+5 for 5 on a cooldown of 1 −4.0 / −7.5 / −8.4, on 2 −3.8 / −7.1 / −8.1; 5 for 4 with no
+cooldown −6.5 / −14.0 / −12.0, on 1 −5.6 / −10.3 / −10.9, on 2 −5.0 / −8.2 / −10.0, on 3
+−4.6 / −7.3 / −9.4; 5 for 3 on 2 −6.6 / −9.6 / −11.9, on 3 −6.2 / −9.0 / −11.2; 4 for 3 on 1
+−4.4 / −6.7 / −7.9. On eight plated 4s, a line of 4s under a point of Armoured, every 5 reads 78
+to 82 blows in plain play, the Carbine 88 and the vanilla 89. The die lands on a dark copy 0.3
+times a fight in plain play and 0.6 fishing for 5 for 4 on 2, 0.1 and 0.3 for 5 for 5 on 1. Dice
+of four (to whole points: 5 for 4 on 2 −6 / −9 / −12, 5 for 5 on 1 −5 / −8 / −10, the Carbine
+−3 / −5 / −5) and of six (−4 / −7 / −9, −3 / −6 / −7, −1 / −3 / −3) keep the order. Cited by
+the basics proposal's read of 5-5-1 and 5-4-2 (Ryan, 14 December).
+
+## 14 December: what a point of heat costs on a die, and the basics in the gun's place
+
+`python3 tools/cooldown_model.py --bench heat --fights 2000` and `--bench basics --fights 2000` at
+this entry's commit, with `--fights 2000` for the five rows it adds to the default bench and
+`--seed 2000` and `--seed 4000` for two more samples of that bench; the dice, the formations and the
+reading as the two entries above. Those entries call two heat a point past the Carbine the ladder:
+it is the initial pass's price, the Transonic Rifle's 5 for 7 and the Thermal Ray's 6 for 9 (Ryan,
+14 December: "That's not my ladder. That's the initial pass as set."), and the commit names its rows
+for the rule. Each line's mean change in blows against the vanilla in its place, in plain play /
+fishing / two copies, on dice of five. With no cooldown: 4 for 4 heat −3.5 / −7.3 / −6.8, for 5 (the
+Carbine) −1.9 / −4.3 / −4.2, for 6 −1.7 / −4.1 / −3.9; 5 for 5 −4.5 / −10.7 / −9.1, for 6 −4.3 /
+−10.6 / −8.8, for 7 −3.8 / −7.5 / −6.8, for 8 −2.6 / −5.0 / −4.2, for 9 −0.6 / −2.1 / −2.0, for 10
+−0.4 / −1.8 / −1.7; 6 for 7 −5.8 / −11.7 / −10.2, for 8 −4.4 / −9.2 / −7.4, for 9 −2.0 / −5.9 /
+−5.0, for 10 and 11 −1.7 / −5.5 / −4.4; 7 for 9 −3.1 / −8.6 / −7.1, for 10, 11 and 12 −2.7 / −8.1 /
+−6.4. The 6s for 10 and 11 read alike in every cell, as do the 7s for 10 to 12: beside entries of 3
+to 5 heat nothing goes before or after a shot of 10 or more. On a cooldown, the rows added: 5 for 6
+on 2 −3.5 / −6.9 / −7.8; 5 for 7 on 1 −3.8 / −7.5 / −6.8, as with none, on 2 −3.5 / −6.9 / −6.6; 5
+for 8 on 1 −2.6 / −5.0 / −4.2, as with none, on 2 −2.3 / −4.7 / −4.0. The bench's 7 for 9 on a
+cooldown of 1 reads as with none too. On eight plated 4s the 5s at 8 heat read 83 and 84 blows in
+plain play. In the gun's place: the Scattershot Coilgun +2.8 / +6.4 / +5.7, the Vulcan Beam +2.0 /
++7.0 / +4.1, the Twin Autoguns −0.7 / −1.2 / −1.7, the Ankle Mortar +1.4 / +4.2 / +2.2, the Airburst
+Rocket +3.1 / +9.2 / +6.1, the Positron Refractor +1.5 / +2.0 / +2.7. On seeds from 2,000 and from
+4,000 a line's change moves by 0.3 at most in plain play and 0.5 in any column (in plain play the
+Carbine −2.0 and −2.0, 5 for 7 −3.7 and −3.8, 6 for 9 −2.2 and −2.2, 7 for 11 −3.0 and −2.9, 5 for 5
+on a cooldown of 1 −4.0 and −4.0, 5 for 4 on 2 −5.1 and −5.0). Cited by the basics proposal's read
+of heat's price on a die, of the initial pass's two heat a point and of the twelfth's line (Ryan's
+5-5-1 and 5-4-2, and Claude's lean of 5-5-1, 14 December), and by the status's note on the tier-one
+bench's par.
+
+## 16 December: the briefing room's table and the bay, what they cost to draw, in a cloud session
+
+For scale beside the staging ground (the entry above; Ryan, 16 December: "what does the hanger
+and mission select screens and, well, anything else that isn't the actual outdoor scenes cost in
+terms of draws?"): each place alone, a still after three seconds' play at 540 by 960 on the
+Compatibility renderer under llvmpipe, its HUD's own panels not counted. The briefing room's
+table (mission select), a run's opening fronts on it: 149 draw calls, 33 k triangles. The bay
+(the hangar) with one Frame stood in it: 314 draw calls and 14 k triangles with the render
+tool's first Frame, 465 and 24 k with the Giant Petrel. Against the staging ground's 870 to
+3,018, the battle's whole map at 1,578 and the 2,294 the Pixel held at 60 fps.

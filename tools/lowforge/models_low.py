@@ -696,8 +696,8 @@ def clydesdale(b):
         ports.append((k + 1, px, py, True))
     for k, (px, py) in enumerate(BATTERY_PORTS):
         ports.append((k + 5, -px, py, False))
-    stock = {1: ("barrel", "maxigun"), 2: ("twin_barrel", "twin_autoguns"), 3: ("barrel", "enfilade_beam"), 4: None,
-             5: ("rack", "ankle_mortar"), 6: ("barrel", "howitzer"), 7: ("rack", "airburst_shell"), 8: ("rack", "incendiary_shells")}   # the stock's in pin order, the Shoring Jack showing nowhere (hp_4 bare)
+    stock = {1: ("barrel", "maxigun"), 2: ("twin_barrel", "twin_autoguns"), 3: ("barrel", "vulcan_beam"), 4: None,
+             5: ("rack", "ankle_mortar"), 6: ("barrel", "howitzer"), 7: ("rack", "airburst_rocket"), 8: ("rack", "incendiary_shells")}   # the stock's in pin order, the Shoring Jack showing nowhere (hp_4 bare)
     rest_fwd = (0.0, math.cos(math.radians(BATTERY_ELEVATION)), math.sin(math.radians(BATTERY_ELEVATION)))
     hatches = {}   # pin number -> [(leaf joint, its swing in the form)]
     for n, px, py, up in ports:
@@ -876,7 +876,11 @@ def clydesdale(b):
                        {"limbs": gallop, "duty": 0.34, "stride": stride, "tracks": tracks, "body": body}, steps=1)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear", start=("trot", 0.5, 0.95, hand))
     b.gait_option("trot", stride=tstride, tracks=ttracks, body=tbody, ease="linear")
-    b.move(accel=1.4, heft=0.24, plan=True)   # its footfalls planned, as the Polar Bear's (Ryan, 11 December: "Then yes we can go to the other walkers")
+    # Its footfalls planned, as the Polar Bear's (Ryan, 11 December: "Then yes we can go to the other walkers"),
+    # and a sharp corner turning it no faster than the walkers at move 3 turn through theirs: at its move 4 a
+    # third of a turn swung it round at 4 radians a second, trotting at two and a half steps (14 December:
+    # "Still hot steps really fast through the corner"; 1.9 a session's number for his eye).
+    b.move(accel=1.4, heft=0.24, plan=True, turn=1.9)
     # The changeover (the form changed_over, held while the second battery is up): the first
     # battery pivots upright and sinks as the second's trapdoors drop open, the second rises as the
     # first is down, the first's trapdoors swing up shut and the second pivots down to rest;
@@ -2837,7 +2841,7 @@ echidna.maker = "minerva"
 # are that module's, ported here as _rhino_*; the look module keeps its own, so every round it
 # records still rebuilds as Ryan saw it.
 
-RHINO_FIELD = "amber.tesla"   # the Polarity Inversion Field's lit cores, strips and focus slot (the look's FIELD)
+RHINO_FIELD = "amber.tesla"   # the Magnetic Inversion Field's lit cores, strips and focus slot (the look's FIELD)
 RHINO_LENS = "amber.lit"      # the Enforcer's lens
 RHINO_PORT_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.7), "twin_barrel": ("twin_barrel_round", 0.7), "dish": ("dish_port", 0.7)}
 RHINO_HOOD_FITS = {"barrel": "barrel_port", "rack": ("rack_port", 0.6), "twin_barrel": ("twin_barrel_round", 0.6), "dish": ("dish_port", 0.6, -2.0)}   # the Kite's nose mount's
@@ -3164,7 +3168,7 @@ def _rhino_bay(b, turret):
 
 
 def _rhino_prongs(b):
-    """The Polarity Inversion Field's emitter, the turret's gun, as round sixteen drew it (Q's prongs set in
+    """The Magnetic Inversion Field's emitter, the turret's gun, as round sixteen drew it (Q's prongs set in
     toward the turret's middle and eight and a half into it, the barrel two longer than round eight's):
     two square prongs, each buried at its root under the roof and rising to meet it at its front edge,
     wound with two coils, drawn down over its last length to a dark shoe with a lit core in a plate ring,
@@ -3216,7 +3220,7 @@ def _rhino_prongs(b):
     b.box(-fw / 2.0 + 1.5, fw / 2.0 - 1.5, yf, yf + 0.3, zc - 0.5, zc + 0.5, RHINO_FIELD, "focus_slot")
     # The field's business end, between the two cores ahead of the focus, riding the turret: the game
     # flares the field there in its beam's look and kicks the turret as it fires (it plays no act).
-    b.fx("polarity_inversion_field", (0.0, yp + 3.0, (zs0 + zs1) / 2.0), (0.0, 1.0, 0.0), size=12.0)
+    b.fx("magnetic_inversion_field", (0.0, yp + 3.0, (zs0 + zs1) / 2.0), (0.0, 1.0, 0.0), size=12.0)
     return lit + ["focus_slot"]
 
 
@@ -3233,7 +3237,7 @@ def white_rhino(b):
     it; the head carried low between the shoulders, its slit under a heavy brow, the snout's two
     Minervan vents sunk flush and K's lip across its tip the vehicle's whole width; two Minervan vents
     across the rear wall. The heavy turret on its barbette (turret, a yaw joint at its ring), level over its bustle, has
-    for its gun the Polarity Inversion Field's emitter (_rhino_prongs), which it aims (aims); the Enforcer
+    for its gun the Magnetic Inversion Field's emitter (_rhino_prongs), which it aims (aims); the Enforcer
     docks in a bay in its bustle under two pocket doors and rises on a lift to launch (_rhino_bay, the form
     "drone_out"); two Minervan vents in the bustle's rear face, a hatch, comms at its left rear corner and
     a searchlight at its right front on a mount that pans (spot).
@@ -3292,7 +3296,7 @@ def white_rhino(b):
                 b.prism("y", sx, sy + 2.8, sz + 3.4, 1.5, 0.4, "amber.light", 8, "spot_face", phase=ph)
             field = _rhino_prongs(b)
         vents += nostrils
-    b.aims = {"polarity_inversion_field": "turret"}   # the Integrated emitter turns with the turret onto its mark
+    b.aims = {"magnetic_inversion_field": "turret"}   # the Integrated emitter turns with the turret onto its mark
     run = lambda t, d, s=1.0: (round(t, 3), 0.0, 0.0, 0.0, round(s * d, 3), 0.0, 0.0)   # a door run back d along its line (s its side)
     rise = lambda t, d: (round(t, 3), 0.0, 0.0, 0.0, 0.0, 0.0, round(d, 3))             # a slide d up
 
@@ -4411,7 +4415,7 @@ def dingo(b):
             b.box(min(GX + s * 4.2, GX + s * 5.0), max(GX + s * 4.2, GX + s * 5.0), GY - 1.6, GY + 1.6, 21.4, GZ + 1.4, "steel.panel", "gimbal_yoke")
             b.prism("x", GX + s * 5.3, GY, GZ, 1.0, 0.6, "steel.plate", 8, "trunnion")
         with b.joint("elev_rack", (GX, GY, GZ), limits=(-8.0, 30.0)):   # the launcher elevates in the yoke
-            b.stock("hp_1", (GX, GY, GZ), "rack", forward=(0.0, 0.940, 0.342), scale=0.5, carries="airburst_shell")
+            b.stock("hp_1", (GX, GY, GZ), "rack", forward=(0.0, 0.940, 0.342), scale=0.5, carries="airburst_rocket")
     # The Combat Translocator on the rear-right deck where the tube stood (fixed, no pin):
     # a riveted cabinet bolted behind the drum, two prongs raised forward off its top and a
     # stack of lit coil rings between them, threaded on a core out of the cabinet (Ryan, 29
@@ -5161,7 +5165,7 @@ def funnel_web(b):
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
     b.fires = {"web_bomb": ("sight_in", 2.0, 3.8)}   # its fixed weapon fires with a slice of its act: the web tube lit (Ryan, 31 October: "go for ones that are cheapest to do first")
     b.aims = {"web_bomb": "head"}   # the Web Bomb rides the head with the rest of its guns, so the head turns to aim it
-    b.move(accel=0.9, heft=0.16)
+    b.move(accel=0.9, heft=0.16, plan=True)   # its footfalls planned, its splayed legs held to their own bearings round their hips (MechRig._leg_reach; Ryan, 14 December: "Funnel pivot has some really strange leg extensions")
     # Its death: its legs buckle and splay as it drops, its body coming down onto its four low hip
     # hinges, nose a touch down, every foot left on the floor, the hind ones too (Ryan, 17 November: "its
     # back legs come off the ground at the end" with its nose further down) (Ryan, 16 November, the fourth notes:
@@ -5697,7 +5701,7 @@ def whip_scorpion(b):
     tracks, body, stride = _plant(walk, sweep=34.0, duty=DUTY, lift=4.5, crouch=0.3, dip=1.0, nod=0.5, reach=0.96, airborne=0.97, smooth=0.02, n=120)
     tracks["abdomen"] = ([(i / 40.0, round(0.8 * math.sin(4.0 * math.pi * i / 40.0), 3), round(2.5 * math.sin(2.0 * math.pi * i / 40.0), 3), 0.0) for i in range(41)], 0.0)
     b.gait(stride=stride, tracks=tracks, body=body, ease="linear")
-    b.move(accel=1.4, heft=0.22)
+    b.move(accel=1.4, heft=0.22, plan=True)   # its footfalls planned, as the Funnel-web's (Ryan, 14 December: "The Scorpion does it too")
     # Its Heliographic Death Ray fires with a slice of its ray: the collector's last flash, the
     # light down the relays, the blow as the lens fires, the gun kicked back and running out. The
     # broadside act fired its reboot's blast on every foe until the blast was cut (23 November).
@@ -6904,7 +6908,7 @@ def musk_ox(b):
         gx = s * 40.0
         with b.joint("turret_" + side, (gx, 10.0, 38.5), limits=(-15.0, 50.0) if s < 0 else (-50.0, 15.0)):
             b.box(gx - 4.0, gx + 4.0, 8.0, 12.6, 33.5, 43.5, "steel.plate", "mantlet")
-            b.stock("hp_%d" % (1 if s < 0 else 2), (gx, 12.6, 38.5), "barrel", scale=0.85, carries="thermal_ray" if s < 0 else "enfilade_beam")
+            b.stock("hp_%d" % (1 if s < 0 else 2), (gx, 12.6, 38.5), "barrel", scale=0.85, carries="thermal_ray" if s < 0 else "vulcan_beam")
         ax = s * 39.5
         b.prism("z", ax, -4.0, 46.6, 4.6, 1.2, "steel.dark", 8, "aft_ring", phase=math.pi / 8)
         with b.joint("turret_%s_aft" % side, (ax, -4.0, 47.2), limits=(-20.0, 45.0) if s < 0 else (-45.0, 20.0)):
@@ -7313,13 +7317,13 @@ def ammit(b):
         toe = (cx + s * 2.0, 6.0, 3.0)
         legs[side] = (hip, knee, ankle)
         b.prism("x", hip[0], hip[1], hip[2], 5.0, 9.0, "steel.dark", 6, "hip")
-        with b.joint("hip_%s" % side, hip, limits=(-60.0, 60.0)):
+        with b.joint("hip_%s" % side, hip, limits=(-75.0, 60.0)):   # back as far as a corner's outside foot stands (at -60 it lifted early or stepped again, its other foot in the air)
             _beam(b, hip, knee, _sq(10.0, 10.0), _sq(8.6, 8.6), "steel.plate", "thigh")
             b.prism("x", knee[0], knee[1], knee[2], 4.8, 10.0, "steel.dark", 6, "knee")
             with b.joint("knee_%s" % side, knee, limits=(-50.0, 65.0)):   # opens far enough to stand it up on two legs (Ryan, 5 October)
                 _beam(b, knee, ankle, _sq(8.0, 8.0), _sq(6.8, 6.8), "steel.panel", "shin")
                 b.prism("x", ankle[0], ankle[1], ankle[2], 3.8, 9.0, "steel.dark", 6, "ankle")
-                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-60.0, 75.0), "yaw": (-25.0, 25.0), "roll": (-35.0, 35.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, the tilt as wide as its circle asks (30°), Ryan's go of 7 December ("Go ahead")
+                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-60.0, 75.0), "yaw": (-45.0, 45.0), "roll": (-35.0, 35.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, the tilt as wide as its circle asks (30°), Ryan's go of 7 December ("Go ahead"); the turn as wide as a sharp corner's stance asks (at 25 a foot stood through half of one)
                     # A foot that could carry it (Ryan, 5 October: the hind legs could not
                     # support it; heel spurs, a parallel to the three-taloned hands with one
                     # turned back, every claw bigger, the foot flat on the ground): a heavy
@@ -7434,7 +7438,7 @@ def ammit(b):
             with b.joint("elbow_low_%s" % side, elbow, limits=(-110.0, 35.0)):
                 _beam(b, elbow, wrist, _sq(7.6, 7.6), _sq(6.8, 6.8), "steel.panel", "lower_forearm")
                 b.prism("x", wrist[0], wrist[1], wrist[2], 3.4, 8.0, "steel.dark", 6, "lower_wrist")
-                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-25.0, 25.0), "roll": (-15.0, 15.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-40.0, 40.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead"); as wide as a corner's stance asks of a hand whose forearm leans (at 25 and 15 it stepped again in a sharp one)
                     # Each talon on a joint of its own, as the upper hands' (Ryan, 5 October, the
                     # sixth notes: do the middle fingers waggle too?); flat on the ground at rest.
                     for tx, which in ((-4.0 * s, "in"), (0.0, "mid"), (4.0 * s, "out")):
@@ -10950,7 +10954,7 @@ def lammergeier(b):
     # drums (x 32, where the drum at 20 reaches 25.8 and the rack's class at its scale 27.1), the
     # outer pair on the outer wing past the outer drums (x 57, where the drum at 44 reaches 49.8
     # and the dish's class 51.9); the drone tubes end at y 31 and more, the inner mounts at 10.
-    for s, pin, kind, cid in ((-1.0, "hp_1", "rack", "incendiary_shells"), (1.0, "hp_2", "barrel", "enfilade_beam")):
+    for s, pin, kind, cid in ((-1.0, "hp_1", "rack", "incendiary_shells"), (1.0, "hp_2", "barrel", "vulcan_beam")):
         tx, ty = s * 32.0, 10.0
         tz = Z + thick(tx) * 0.5
         b.box(tx - 1.8, tx + 1.8, ty - 3.0, ty + 1.0, tz - 0.4, tz + 1.0, "steel.panel", "mount")

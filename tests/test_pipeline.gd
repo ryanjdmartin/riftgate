@@ -113,6 +113,10 @@ func test_the_die_and_the_bot_read_what_lands() -> void:
 						for foe in sk.ridden_by(used, target, ms):
 							if foe != target:
 								past[foe] = [foe.hp, float(_mean(bot.damage_outcomes(sk, ms, used, foe, int(shapes.get(foe, Skirmish.AREA_ALL)))))]
+								# The Rifle's blow on the Sprite to the right is its own beside an area's (the
+								# Macaque's offhand on a Spread gun): the bot reads it as a second blow there.
+								if used.reach != Face.Reach.EVERY_FOE and foe == sk.right_of(target, ms) and Effects.side_strike(ms.unit, used, target) > 0:
+									past[foe][1] = float(past[foe][1]) + float(_mean(bot.damage_outcomes(sk, ms, used, foe, Skirmish.AREA_SIDE)))
 						var before := target.hp
 						sk.assign(0, target)
 						var lost := before - target.hp

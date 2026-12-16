@@ -387,16 +387,18 @@ func _apply_pose() -> void:
 					ms.ammo = maxi(0, ms.ammo_max - 2)
 			s._refresh()
 		"rhino":
-			# The White Rhino's kit on the field (RIFTGATE_TEAM=white_rhino,...): its Enforcer on the
-			# second front foe and its field on the first, the first's pick turned to it, so both
-			# chips show; a later RIFTGATE_SHOT_FRAME catches the Enforcer out and round its Sprite.
+			# The White Rhino's kit on the field (RIFTGATE_TEAM=white_rhino,...): its Enforcer moved onto
+			# the second front foe, which carries Enforced, and the first's pick turned to the Rhino as
+			# its field's Lure turns it, so both chips show; a later RIFTGATE_SHOT_FRAME catches the
+			# Enforcer out and round its Sprite.
 			var rms: Skirmish.MechState = s.sk.mechs[0]
 			var held: Foe = s.sk.front[0]
 			var marked: Foe = s.sk.front[1]
-			var dm := Effects.make(Effects.STATUS["rhino_drone"], Effects.SKIRMISH, Skirmish.drone_source(rms))
+			s.sk._recall_drone(rms)
+			var dm := Effects.make(Effects.STATUS["enforced"], Effects.SKIRMISH, Skirmish.drone_source(rms))
+			dm.stacks = 1
 			dm.decay = Effects.DECAY_NONE
 			Effects.grant(marked, dm)
-			Effects.lay_timer(held, Effects.STATUS["inverted_polarity"], Skirmish.invert_source(rms), 2)
 			held.target = rms
 			s._refresh()
 			# RIFTGATE_RHINO_TAP=mech opens the Rhino's readout, =foe the marked Sprite's.

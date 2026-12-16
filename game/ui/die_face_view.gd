@@ -110,7 +110,7 @@ var upgrades: int = 0        # the branch's steps its machine has taken on this 
 var locked: bool = false
 var held_over: bool = false    # locked in by a commander's power (Lock In): locked this round, used or not, its entry kept for the next; doubled brackets and LOCKED IN
 var aimed: bool = false        # a commander's power in hand may land on it: heavy corners round it, breathing
-var charged: bool = false      # armed for its charged form, a muster paid at the spend (the Swallowtail's): a double frame and the word above
+var glow: bool = false         # a condition that enhances or changes it is met (Skirmish.condition_met): a second frame outside the first, breathing
 var form_mark: String = ""     # "seal" or "unseal": spending the entry shuts its machine's shell or opens it (the Polar Bear's Lockdown), a chip on the rail
 var shut: Array[int] = []      # keywords whose gate is shut over the foe in hand (the gated stuns, 22 October): their chips struck through and dimmed
 var spent: bool = false
@@ -275,6 +275,26 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## RIFTGATE_GLOW_DEBUG=1: every die glows, to judge the glow running.
+static var GLOW_DEBUG := OS.get_environment("RIFTGATE_GLOW_DEBUG") == "1"
+const GLOW_PERIOD := 1.1
+
+func _glows() -> bool:
+	return glow or (GLOW_DEBUG and face != null and face.kind != Face.Kind.BLANK)
+
+
+## The glow of a condition met (Ryan, 14 December: "it should pulse or glow"), on any canvas: a
+## heavy second frame outside the entry's own and a halo past it, breathing together, so it reads
+## by its structure and its motion as well as its light.
+## `scale` sizes it for a smaller tile (the whole die's rows).
+static func draw_glow(ci: CanvasItem, rect: Rect2, hud: Color, t: float, cut: float = CUT, scale: float = 1.0) -> void:
+	var beat := 0.5 + 0.5 * sin(t * TAU / GLOW_PERIOD)
+	var out := (3.0 + 2.0 * beat) * scale
+	for i in 3:
+		Hud.stroke_poly(ci, Hud.cut(rect.grow(out + (3.0 + i * 3.0) * scale), cut + 2.0), Color(hud, (0.34 - i * 0.1) * (0.4 + 0.6 * beat)), 3.0 * scale)
+	Hud.stroke_poly(ci, Hud.cut(rect.grow(out), cut + 2.0), Color(hud, 0.6 + 0.4 * beat), 3.5 * scale)
+
+
 ## A tap waiting out the double-tap window lands now, if one is waiting.
 func _land_tap() -> void:
 	if _tap_due < 0.0:
@@ -373,7 +393,7 @@ func _draw_face() -> void:
 	# A soft shadow under the object, so the bob reads as height.
 	Hud.fill_poly(self, Hud.cut(Rect2(Vector2(4, 8 + bob * 0.4), Vector2(FACE, FACE)), CUT), Color(0, 0, 0, 0.4))
 	Hud.box(self, rect, CUT, fill, border, 3.0 if (locked and not spent) else 1.5)
-	_dress(rect, border, not ((locked or charged) and not spent and not dead))
+	_dress(rect, border, not ((locked or _glows()) and not spent and not dead))
 	if _lit() and not dead:
 		Hud.fill_poly(self, Hud.cut(rect.grow(-1.5), CUT), Color(hud, 0.24))
 		Hud.stroke_poly(self, Hud.cut(rect, CUT), hud, 3.0)
@@ -385,11 +405,8 @@ func _draw_face() -> void:
 		draw_string(Hud.mono(), Vector2(0, FACE + 12.0), "LOCKED IN", HORIZONTAL_ALIGNMENT_CENTER, FACE, 11, Color(hud, alpha))   # used or not: the entry it keeps into next round
 	elif locked and not spent and not dead:
 		draw_string(Hud.mono(), Vector2(0, FACE + 12.0), "LOCKED", HORIZONTAL_ALIGNMENT_CENTER, FACE, 10, hud)
-	if charged and not spent and not dead:
-		# Armed (the Swallowtail's muster): a second frame outside the first and the word, so the
-		# charged die reads by its structure as well as the colour.
-		Hud.stroke_poly(self, Hud.cut(rect.grow(4.0), CUT + 2.0), Palette.SELECT, 3.0)
-		draw_string(Hud.mono(), Vector2(0, bob - 6.0), "CHARGED", HORIZONTAL_ALIGNMENT_CENTER, FACE, 10, Palette.SELECT)
+	if _glows() and not spent and not dead:
+		draw_glow(self, rect, hud, _t)
 	if face != null and slot > 0:
 		# Which entry of the die this is, as a grey Roman numeral in the quotes' condensed
 		# italic: quiet by its colour and its face rather than its size, and never a stat
@@ -551,7 +568,7 @@ func _draw_face() -> void:
 ## read cheap line drawing"): a lining inside its border, its chamfers kept, as every main mark
 ## wears one; accents standing outside its four corners (the accents inside "look a little like a
 ## mistake. Maybe they're accents on the outside"), an L off each square corner and a stroke off
-## each cut one. A locked or a charged die wears its own frame outside instead (`accents` false).
+## each cut one. A locked or a glowing die wears its own frame outside instead (`accents` false).
 func _dress(rect: Rect2, border: Color, accents: bool) -> void:
 	Hud.stroke_poly(self, Hud.cut(rect.grow(-LINING), CUT - LINING * 0.42), Color(border, border.a * 0.3), 1.0)
 	if not accents:
@@ -648,7 +665,7 @@ const RULE_MARKS := {
 	"spends_shield": "shieldbreak", "fills_shield": "shield",
 	"power_per_missing": "per_missing", "finisher": "finisher",
 	"ignores_armour": "ignores_armour", "ignores_ward": "ignores_ward", "ignores_barrier": "ignores_barrier",
-	"swaps": "swap", "webs": "web", "lights": "lights", "drone_suppress": "drone", "spills": "spill",
+	"swaps": "swap", "webs": "web", "lights": "lights", "suppress_enforced": "drone", "spills": "spill",
 	"self_ablate": "self_ablate", "empties_hopper": "hopper", "braces": "armoured",
 	"gathers_mines": "mine", "detonates": "blast",
 	"spends_magazine": "ammo", "ammo_per_foe_hit": "ammo",
@@ -657,6 +674,11 @@ const RULE_MARKS := {
 	"advances_by": "advance", "charged": "muster", "levels": "levels", "gates": "gated", "holds_all": "hold",
 	"reboots": "shield_vent", "spends": "", "extra_lines": "",
 }
+## The rules that are conditions, an if-then the die shows by its glow once it is true (Ryan, 14
+## December: "we remove all the icons that are acting as condition reminders and put them only in
+## the die readout text"): no chip on the rail, their marks the readout's alone. A rule that is
+## always on (Ignores Armour) or is what the piece does (a vent, a spend) keeps its chip.
+const CONDITION_KINDS := ["finisher", "power_per_missing", "charged", "levels", "kill_rerolls", "gates", "consumes", "spills"]
 ## The rules' ink on the die, a printed rule's chip and its mark in a gear (Terms: "plain ink: a
 ## shape, a reach, a rule").
 static func rule_ink() -> Color:
@@ -738,6 +760,8 @@ func rail_chips() -> Array:
 		if name != inside:
 			out.append(_rail_chip(name, chip_glyph(name), str(face.keyword_from.get(k, "")), Glyphs.colour_for(name)))
 	for kind in face.rule_kinds():
+		if CONDITION_KINDS.has(kind):
+			continue   # a condition's reminder: the die glows when it is met, and the readout says it
 		var m := rule_mark(face, kind)
 		if m.is_empty() or held.has(m) or out.any(func(c: Dictionary) -> bool: return str(c["glyph"]) == chip_glyph(m)):
 			continue   # a mark the gear holds or the rail shows already
