@@ -313,9 +313,11 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      stock dice dealt from the twelve as a table for his pass, then content, the kit row and the
      rules' paragraph, read with the bench over tier one's second battle.
    - The tier-one bench (`docs/tier_one_bench_proposal.md`, 14 December, on his frame of the
-     tiers): his marks on its page, where his three of 15 December stand settled (the Blast Door
+     tiers, redrafted 16 December on his word: each trade named by its kind of cost, the tier-one
+     chassis's own piece beside a row, a cooldown on the two paints that add to every hit, six
+     pairs): his marks on its page, where his three of 15 December stand settled (the Blast Door
      and the Shoring Jack cut, the Slugthrower's name and entry made the twelfth basic) and
-     Claude's leans on the overlaps ride their cards; then its survivors to the hangar as
+     Claude's leans ride their cards, a piece's or a module's; then its survivors to the hangar as
      placeholders, content and a read. It supersedes the bench of 23 November (the brief's section
      6, in git), whose par, two heat a point past the Carbine, is the initial pass's price and not
      his ("That's not my ladder. That's the initial pass as set") and reads uneven on a die
@@ -395,7 +397,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
   `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
   the five from tier two, the finds leaving the tier and those settled, the modules, the frame's
-  leans and holes, Claude's leans on the overlaps on their pieces' cards, and a tally by maker.
+  leans and holes, Claude's leans on their cards, and a tally by maker. The page is the draft of
+  15 December until the redraft of 16 December is published on his go (no mark stood on it that day).
   His marks are its `marks` collection, a document an item keyed by its id (the
   script's docstring gives the fields): read them before the fold; republish from the script when
   the proposal moves, never while he is on the page.

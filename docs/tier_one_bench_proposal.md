@@ -9,6 +9,13 @@ content: the names are working names, the numbers placeholders, every piece his 
 the place of the bench of 23 November (the foes' line brief's section 6, now in git), which was
 priced on the initial pass's ladder.
 
+Redrafted 16 December on his "Redraft the bench", after a read of it cold. The 23 pieces all stand
+for his marks, since broad and redundant was the ask. What changed: each row's trade says what
+kind of cost it is, and says so where it is only a price; a row names the tier-one chassis whose
+own piece does the job beside it; the two paints whose mark adds to every hit carry a cooldown;
+the Phase Lining pays in heat; and Claude's leans are one table, each on its piece's card. Two
+leans of 15 December are turned round, the Overbored Rifle's and the Stoker's.
+
 ## The frame
 
 His, the same day, "based on decisions in the formation pass session" (that pass's brief, section
@@ -29,19 +36,47 @@ to keep true riders to T1 pieces. So ablate, shock, empowered, etc."
 
 How the bench reads it, each Claude's lean and never a rule:
 
-- **Cool is 1 to 6 heat.** At a tier-one maximum of 12 a piece of 6 or less fits twice in a gauge
-  and one of 7 or more once (`docs/measurements.md`, 14 December: on a die, heat is priced by the
-  room left that nothing else can use). So "runs hot" is 7 or more on a tier-one Frame, tier two's,
-  and a hot gun's home is a higher tier's larger gauge.
+- **Cool is 1 to 6 heat, in three steps.** At a tier-one maximum of 12 a piece of 6 or less fits
+  twice in a gauge and one of 7 or more once (`docs/measurements.md`, 14 December: on a die, heat
+  is priced by the room left that nothing else can use). So "runs hot" is 7 or more on a tier-one
+  Frame, tier two's, and a hot gun's home is a higher tier's larger gauge. Under 7 the gauge holds
+  a 3 four times, a 4 three times and a 5 or a 6 twice, so a point of heat is a price only across
+  a step: from 4 to 5 it is a shot in three, from 5 to 6 nothing (the Baboon's and the Macaque's
+  gauges of 14 hold a 7 twice).
 - **The twelve basics are the yardstick.** A find is a basic's shape with one trick at about a
   basic's efficiency, the trick priced in its rider's points (the brief's section 5: Shock 0.9,
-  Expose 0.6, Brittle 1 0.5, a stack of Sap a point of hull, Cryo a fifth whatever its number).
+  Expose 0.6, Brittle 1 0.5, Ablate 1 0.9 and its second stack a point more, a stack of Sap a
+  point of hull, Cryo a fifth whatever its number).
 - **Layers and cashers.** A layer puts a mark down; a casher hits many times (strikes) or hard (a
   big single hit) and is what a mark multiplies. At tier one no piece is both: a piece that lays
   and cashes is an engine, tier two's ask or three's build-around.
 - **A mark comes in two forms.** A gun that hits and marks, its floor its damage; and a paint that
   only marks, 2 heat, Indirect where the mark is worth most on the back rank, its floor the mark.
-  A die short of damage takes the gun; a squad with cashers takes the paint.
+  A die short of damage takes the gun; a squad with cashers takes the paint. A paint's price is
+  its entry and its Frame's turn, never its heat (the rules' "a debuff device its one or two").
+- **A paint is worth the squad's hits, and no run has read one.** The brief's points are a rider
+  on one gun. Shocked spends on one hit, 4 or 5 at tier one; Brittle and Aftershock add to every
+  hit the squad lands on the body that round, 6 from one Positron Refractor alone. So the two
+  paints that add to every hit carry a cooldown of 1, the lever the Flakshot Spreader and the Halo
+  Projector carry and the one that gates fishing for an entry (the basics proposal's model), until
+  a model reads a paint on a squad.
+- **A trade is a cost of another kind.** "A point under the Carbine" is a price. The costs of
+  another kind this bench holds: a paint's turn, a cooldown, hull, a debuff on its own Frame,
+  damage that lands late, heat moved to another Frame, a rider that is nothing on some bodies, and
+  on a module a stat sold for another. A row whose cost is only a price says so, and with a twin
+  that pays another way it is the side to cut.
+- **Beside a chassis's own.** Four tier-one chassis carry a mark as an Integrated piece: the
+  Prairie Dog (the Flakshot Spreader, Brittle 2 on a rank), the Baboon (the Redshift Emitter,
+  Purge 1 and 1 Sapped), the Echidna and the White Rhino (a Lure with Sapped) and the Storm Petrel
+  (the Hardlight Pulse, an Indirect Lure). His line keeps a rank of Lure a chassis's; the bench
+  reads the same of each: a find that does a chassis's job is narrower than it or costs more, and
+  its row says which chassis under Beside.
+- **Pays seldom is read one way.** A rider that is nothing on most bodies has its floor in its
+  gun's damage, so it rides a gun and never a paint, and the tier holds one of it. By content's
+  tier-one foe types (80; a count of 16 December by type, never by formation slot): base plate on
+  27, nearly all big bodies and elites, a tenth of slots by the brief; a buff a Purge can take on
+  about 14 (Armoured about 10, Empowered 4, no Barrier and no Ward); a second move for a Disrupt
+  on 10 of the 21 small Sprites and on nearly every big one.
 
 ## The map: which marks ride which shapes at tier one
 
@@ -77,8 +112,12 @@ The holes, each with its reason and where it lives instead:
   the chassis engines (Paradox, the Web Bomb) and the gated stuns planned at tier two.
 - **Chain, and the holders (Seared, Pinned), read a mark**: tier two's one ask.
 - **Volatile Gas is chance**, and "a rider carries no chance" (the bible's row on the die).
-- **Ignores Armour.** Armour is rare at tier one, so the property pays seldom and its floor sits
-  under the vanilla's; the tier's answers to plate are Exposed, and Purge for a buff's armour.
+- **Ignores Armour.** Plate stands on a tenth of tier one's slots, so the property pays seldom and
+  its floor sits under the vanilla's; the tier's answers to plate are Exposed, and Purge for a
+  buff's armour. Purge pays more seldom still by the same count (the frame's last lean), so the two
+  are his to read by one test: this hole lifted, or Purge held to one gun. The Honey Badger's
+  Chainsaw Claw is the tier's Ignores Armour as built (his, 20 November: "the armour pen from the
+  claw is valuable").
 - **Rapid, Instant and a granted reroll.** The action economy is gated (the bible's action-economy
   row) and a gate is an ask; own rerolls live in modules and passives.
 - **A buff on every Frame.** Four Frames' worth from one entry is a bigger number, and a Barrier
@@ -90,87 +129,88 @@ The holes, each with its reason and where it lives instead:
 ## The components
 
 Every mark feeds the Baboon's Paradox (a rank's three times), and every rank piece the Badger's Ore
-and the Echidna's needles; "For" names what else a piece feeds.
+and the Echidna's needles; "For" names what else a piece feeds. "The trade" opens with the kind of
+cost, and "Beside" names a tier-one chassis's own piece that does the job.
 
 **Marks the squad cashes**
 
-| Piece | Maker | Shape | Heat | Mark | For | The trade |
-|---|---|---|---|---|---|---|
-| Ion Carbine | Kestrel | Direct 3 | 5 | Shocked | a hit now, and the next targeted hit on it doubled: the Slugthrower's 5 is 10 | a point under the Carbine at its heat, and it never cashes its own |
-| Polarity Projector, as built | Aphelion | Direct, none | 2 | Shocked | the doubling from a Frame whose die has nothing better | no damage |
-| Lidar Painter | Kestrel | Indirect, none | 2 | 2 Exposed | one back-rank body opened to every Direct gun and its plate gone, this round and the next; the to-do's slottable Exposed, Kestrel's lean | no damage |
-| Ranging Round | W&S | Indirect 1 | 3 | 2 Exposed | the artillery's spotting shot, a point with it | the Painter's twin: cut one |
-| Phonon Emitter | Aphelion | Indirect, none | 2 | 2 Brittle | one body made soft for strikes: +2 a hit this round, +1 the next | no damage |
-| Enfilade Battery | W&S | Direct 1, Spread 1 | 4 | 1 Brittle | the front rank softened for every hit after it (the Airburst Shell's Brittle, kept on a rank) | the Scattershot Coilgun and a point of heat |
-| Tremor Stake | Minerva | Indirect, none | 2 | 1 Aftershock | every weapon hit on one body this round brings a hit of 2: the focus mark for many strikes | the Phonon's twin, weaker behind plate and gone at the Sprite's turn end: cut one |
+| Piece | Maker | Shape | Heat | Mark | For | The trade | Beside |
+|---|---|---|---|---|---|---|---|
+| Ion Carbine | Kestrel | Direct 3 | 5 | Shocked | a hit now, and the next targeted hit on it doubled: the Slugthrower's 5 is 10 | a price, a point under the Carbine at its heat; and it never cashes its own, its riders landing after its hits | |
+| Polarity Projector, as built | Aphelion | Direct, none | 2 | Shocked | the doubling from a Frame whose die has nothing better | its turn: no damage | |
+| Lidar Painter | Kestrel | Indirect, none | 2 | 2 Exposed | one back-rank body opened to every Direct gun and its plate gone, this round and the next; the to-do's slottable Exposed, Kestrel's lean | its turn: no damage, and nothing where the body stands in front and bare | |
+| Ranging Round | W&S | Indirect 1 | 3 | 2 Exposed | the artillery's spotting shot, a point with it | a price alone, a point of damage for a point of heat over the Painter; the Painter's twin: cut one | |
+| Phonon Emitter | Aphelion | Indirect, none, cooldown 1 | 2 | 2 Brittle | one body made soft for strikes: +2 a hit this round, +1 the next | its turn and a cooldown: no damage, and dark the round after | |
+| Enfilade Battery | W&S | Direct 1, Spread 1 | 4 | 1 Brittle | the front rank softened for every hit after it (the Airburst Shell's Brittle, kept on a rank) | a price, the Scattershot Coilgun and a point of heat | the Prairie Dog's Flakshot Spreader: 2 Brittle on a rank for 3 heat, a cooldown of 1, no damage |
+| Tremor Stake | Minerva | Indirect, none, cooldown 1 | 2 | 1 Aftershock | every weapon hit on one body this round brings a hit of 2: the focus mark for many strikes | its turn and a cooldown; the Phonon's twin, weaker behind plate and gone at the Sprite's turn end: cut one | |
 
 **Damage over time**
 
-| Piece | Maker | Shape | Heat | Mark | For | The trade |
-|---|---|---|---|---|---|---|
-| Blazethrower, as built | Arsenal | Direct 3 | 6 | 2 Ablate | a front body burned past its plate | its heat |
-| Incendiary Shells | W&S | Indirect 2 | 5, from 4 | 2 Ablate | the same from the back | Indirect's point of heat |
-| Pyre Mortar | Arsenal | Indirect 1, Spread 1 | 5 | 1 Ablate | a rank burned: each body takes 2 by its turn's end | little now, nothing to a big body |
+| Piece | Maker | Shape | Heat | Mark | For | The trade | Beside |
+|---|---|---|---|---|---|---|---|
+| Blazethrower, as built | Arsenal | Direct 3 | 6 | 2 Ablate | a front body burned past its plate | late damage: 3 of its 6 land as the Sprite's turns end, after its blows, and are lost on a body that falls first | |
+| Incendiary Shells | W&S | Indirect 2 | 5, from 4 | 2 Ablate | the same from the back | late damage, and a price: a point under the Blazethrower for the reach | |
+| Pyre Mortar | Arsenal | Indirect 1, Spread 1 | 5 | 1 Ablate | a rank burned: each body takes 2 by its turn's end | late damage: little now, nothing to a big body | |
 
 **Defence by a debuff**
 
-| Piece | Maker | Shape | Heat | Mark | For | The trade |
-|---|---|---|---|---|---|---|
-| Shotfire Rack, reshaped | Minerva | Indirect 1, Spread 1 | 5 | 1 Sapped | a rank's volley blunted before it lands | almost no damage |
-| Inertial Damper | Aphelion | Indirect, none | 2 | 2 Sapped | one heavy hitter's blows cut by 2 whichever Frame they strike: the squad's guard from one entry, where a Barrier covers one Frame from one blow | no damage |
-| Dazzler Pod | Kestrel | Direct 2 | 4 | 2 Sapped | the front's heavy hitter hit and blunted | a point under the Rivet Gun; the Damper's twin: cut one |
-| Concussion Shell | W&S | Indirect 2 | 5 | Disrupt | a telegraphed move knocked to the next, from either rank: the answer at the striker to a blow on every Frame (the bible's row on such blows) | a point under the Ankle Mortar, and nothing on a Sprite of one move |
-| Grapnel Beacon | Minerva | Indirect 1 | 4 | Lure | a back-rank Sprite's blows dragged onto the tank, where the basic's Lure reaches the front | three heat over the Tomography Laser, and no Armoured |
+| Piece | Maker | Shape | Heat | Mark | For | The trade | Beside |
+|---|---|---|---|---|---|---|---|
+| Shotfire Rack, reshaped | Minerva | Indirect 1, Spread 1 | 5 | 1 Sapped | a rank's volley blunted before it lands: a third off three standard blows of 3 | almost no damage: it kills nothing, and a point off a big body's blow is little | the Baboon's Redshift Emitter: 1 Sapped and Purge 1 on one body for 1 heat |
+| Inertial Damper | Aphelion | Indirect, none | 2 | 2 Sapped | a blow on every Frame cut by 2 on each: the squad's guard from one entry, where a Barrier covers one Frame from one blow | its turn: no damage; and against a blow on one Frame the Halo Projector takes the blow whole where this takes 2 of a big body's 10 to 16 | the Redshift Emitter, the same guard at half the stacks with a Purge |
+| Dazzler Pod | Kestrel | Direct 2 | 4 | 2 Sapped | the front's heavy standard hit and its blow of 4 halved | a price, a point under the Rivet Gun; the Damper's twin: cut one | the Redshift Emitter |
+| Concussion Shell | W&S | Indirect 2 | 5 | Disrupt | a telegraphed move knocked to the next, from either rank: the answer at the striker to a blow on every Frame (the bible's row on such blows) | a rider nothing on some bodies: the Ankle Mortar a point down on a Sprite of one move, and the next move is the Sprite's list's, sometimes the worse one | |
+| Grapnel Beacon | Minerva | Indirect 1 | 4 | Lure | a back-rank Sprite's blows dragged onto the tank, where the basic's Lure reaches the front | a price, three heat over the Tomography Laser, and no Armoured to take the blow it draws | the Storm Petrel's Hardlight Pulse: an Indirect Lure for 3 heat that Hardens its Frame |
 
 **Heat: cooling a hit pays for**
 
-| Piece | Maker | Shape | Heat | Mark | For | The trade |
-|---|---|---|---|---|---|---|
-| Condensate Beam | Aphelion | Direct 2 | 3 | 2 Cryo | the next Frame to hit it sheds 2 heat, so a hot gun fires for less; the to-do's slottable Cryo, Aphelion's lean | a point under the Rivet Gun |
-| Rime Array | Aphelion | Indirect 1, Spread 1 | 5 | 1 Cryo | a rank whose every body cools its hitter: a squad's gauges stretched | little damage; the Beam's twin: cut one |
+| Piece | Maker | Shape | Heat | Mark | For | The trade | Beside |
+|---|---|---|---|---|---|---|---|
+| Condensate Beam | Aphelion | Direct 2 | 3 | 2 Cryo | the next Frame to hit it sheds 2 heat, so a hot gun fires for less; the to-do's slottable Cryo, Aphelion's lean | heat moved, never made: 3 on its own Frame for 2 off another's, and never its own | |
+| Rime Array | Aphelion | Indirect 1, Spread 1 | 5 | 1 Cryo | a rank whose every body cools its hitter: a squad's gauges stretched | heat moved at a loss: 5 on its Frame for 3 off the squad's at the most; the Beam's twin: cut one | |
 
 **Answers to a guard**
 
-| Piece | Maker | Shape | Heat | Mark | For | The trade |
-|---|---|---|---|---|---|---|
-| Anathema Lance | Arsenal | Direct 3 | 5 | Purge 2 | a guarded body's buffs stripped as it is hit: a Shield Wall's Armoured, a regrowth; the to-do's Purge | a point of heat over the Rivet Gun, and the Purge is nothing where no buff stands |
-| Breacher Charge | Minerva | Direct 1, Spread 1 | 4 | Purge 1 | a front rank's shared guard stripped | the Scattershot and a point of heat; the Lance's twin: cut one |
+| Piece | Maker | Shape | Heat | Mark | For | The trade | Beside |
+|---|---|---|---|---|---|---|---|
+| Anathema Lance | Arsenal | Direct 3 | 5 | Purge 2 | a guarded body's buffs stripped as it is hit: a Shield Wall's Armoured, a rally's Empowered; the to-do's Purge | a rider nothing on most bodies: the Rivet Gun a point of heat up wherever no buff stands, about a dozen of tier one's 80 foe types holding one | the Redshift Emitter's Purge 1 |
+| Breacher Charge | Minerva | Direct 1, Spread 1 | 4 | Purge 1 | a front rank's shared guard stripped | the same rider on a gun with no floor; the Lance's twin: cut one | the Redshift Emitter's Purge 1 |
 
 **Buffs, one Frame at a time**
 
-| Piece | Maker | Shape | Heat | Mark | For | The trade |
-|---|---|---|---|---|---|---|
-| Decoherence Veil, as built | Aphelion | itself or another | 0 | Ward | a telegraphed rider blocked before it lands, where the Microbot Swarm cleans after | nothing against damage |
+| Piece | Maker | Shape | Heat | Mark | For | The trade | Beside |
+|---|---|---|---|---|---|---|---|
+| Decoherence Veil, as built | Aphelion | itself or another | 0 | Ward | a telegraphed rider blocked before it lands, where the Microbot Swarm cleans after | its turn, and nothing against damage | |
 
 **Hits paid another way**
 
-| Piece | Maker | Shape | Heat | Cost | For | The trade |
-|---|---|---|---|---|---|---|
-| Plasma Arquebus, reshaped | Arsenal | Direct 5 | 3 | Volatile 2 | a big hit when heat is the fight's clock, paid from the battle's hull | hull, which no reboot restores |
-| Overbored Rifle | Kestrel | Direct 4 | 3 | 2 Brittle on its own Frame | the Carbine two heat cooler, fragile and over-tuned | every blow on it this round +2 and the next +1, unless a Barrier or a Lure covers it |
+| Piece | Maker | Shape | Heat | Cost | For | The trade | Beside |
+|---|---|---|---|---|---|---|---|
+| Plasma Arquebus, reshaped | Arsenal | Direct 5 | 3 | Volatile 2 | a big hit when heat is the fight's clock, paid from the battle's hull; the hit a Shocked body doubles | hull, which no reboot restores | |
+| Overbored Rifle | Kestrel | Direct 4 | 3 | 2 Brittle on its own Frame | the Carbine two heat cooler, fragile and over-tuned | exposure: every blow on it this round +2 and the next +1, unless a Barrier or a Lure covers it, so it pays nothing behind cover and dearly in front | |
 
 **The casher**
 
-| Piece | Maker | Shape | Heat | For | The trade |
-|---|---|---|---|---|---|
-| Flechette Pod, as built | Kestrel | Direct 1 four times | 4 | four hits for every mark and passive that counts them (the Cassowary's Recoil, the Funnel-web's Vitriol, Brittle, Aftershock) | a point of plate stops it |
+| Piece | Maker | Shape | Heat | For | The trade | Beside |
+|---|---|---|---|---|---|---|
+| Flechette Pod, as built | Kestrel | Direct 1 four times | 4 | four hits for every mark and passive that counts them (the Cassowary's Recoil, the Funnel-web's Vitriol, Brittle, Aftershock) | a point of plate stops it | |
 
-Every component here runs on today's engine: its keywords are all built, and a weapon laying a
-status on its own Frame is the face's `self_statuses` (the Stoker's Ablate on itself the same
-idea).
+Every component here runs on today's engine: its keywords are all built, a cooldown on a debuff
+is the Flakshot Spreader's, and a weapon laying a status on its own Frame is the face's
+`self_statuses` (the Stoker's Ablate on itself the same idea).
 
 ## From tier two, by his frame
 
 Five pieces at tier two lay a mark and ask nothing, which his frame places at tier one. The bench
-drafts no twin of them; each is his call.
+drafts no twin of them; each is his call, with Claude's lean on three.
 
 | Piece | As built | What it is at tier one |
 |---|---|---|
-| Flak Cannon | W&S, Direct 3, 2 Brittle, 5 heat | the Brittle gun |
-| Stoker | W&S, Direct 3, 2 Ablate, 4 heat, 1 Ablate on its own Frame | the Blazethrower's cooler twin, its cost a cost and no ask: cut one |
+| Flak Cannon | W&S, Direct 3, 2 Brittle, 5 heat | the Brittle gun, as the Ion Carbine is the Shock gun |
+| Stoker | W&S, Direct 3, 2 Ablate, 4 heat, 1 Ablate on its own Frame | the Blazethrower's burn paid in its own shield and hull where the Blazethrower pays in heat: a choice of two, no twin |
 | Differentiation Probe | Aphelion, Indirect, Disrupt, 2 heat | the Disrupt paint |
 | Aurora Lattice | Aphelion, 1 Primed on itself or another | the Ablate's buff form |
-| Overcharge Coil | Kestrel, 2 Empowered on a Frame | sent up on his word (19 November: "send Coil to T2"), where his line of 10 December names Empowered a tier-one rider: the one question here |
+| Overcharge Coil | Kestrel, 2 Empowered on a Frame | sent up on his word (19 November: "send Coil to T2"), where his line of 10 December names Empowered a tier-one rider: his two lines give two answers, so the one question here |
 
 ## Today's tier-one finds
 
@@ -190,27 +230,37 @@ drafts no twin of them; each is his call.
 | Enfilade Beam, Airburst Shell | | the Vulcan Beam and the Airburst Rocket | his basics |
 | Retribution Thurible | Arsenal, planned | untouched | back in design on his word (15 November) |
 
-## Overlaps since the draft
+## Claude's leans
 
-Claude's leans of 15 December, read over the bench once the Microbot Swarm took 1 Armoured
-beside its Cleanse (his call that day). Each names a piece that does another's job, a basic's or
-a drafted piece's, and which of the two goes. He took three the same day ("Cut blast door and
-jack, and move slugthrower"), now settled in Today's tier-one finds; the rest are his to mark.
+Claude's, of 16 December, each on its piece's card and each his to mark against. With the cuts
+the drafted 23 come to 14 (Minerva 2, Kestrel 4, W&S 1, Aphelion 4, Arsenal 3), one pair still
+open, the Ion Carbine and the Polarity Projector; the leans on the five bring two down, the Stoker
+for W&S and the Coil for Kestrel.
 
 | Piece | Lean | Why |
 |---|---|---|
-| Pyre Mortar | cut | one of five pieces that are a 1 with Spread 1 and a mark, and one of four that lay Ablate; the rank form stays on Brittle and Sapped (the Enfilade Battery, the Shotfire Rack) |
-| Rime Array | cut | one of the same five; its pair keeps the single body, the Condensate Beam |
-| Breacher Charge | cut | one of the same five; its pair keeps the single body, the Anathema Lance |
-| Incendiary Shells | cut | the Blazethrower from the back; Ablate keeps one shape at tier one, the front's |
-| Stoker | stays at tier two | the Blazethrower's cooler twin, so its pair keeps the Blazethrower |
+| Ranging Round | cut | a price alone beside the Lidar Painter, which is the to-do's slottable Exposed |
+| Tremor Stake | cut | the Phonon Emitter's job, a point a hit weaker behind plate and gone a round sooner; Brittle keeps the one body |
+| Enfilade Battery | cut | the Prairie Dog's Flakshot Spreader on any die, with damage; Brittle on a rank stays the Prairie Dog's and the tier keeps the paint, and the Flak Cannon if it comes down |
+| Phonon Emitter | keep, on its cooldown of 1 | the strongest paint here by the squad's hits, so the one a player fishes for; the cooldown is its price until a model reads it |
+| Pyre Mortar | cut | one of five pieces that are a 1 with Spread 1 and a mark, and one of four that lay Ablate |
+| Incendiary Shells | cut | the Blazethrower from the back at a price; Ablate keeps the front's gun, and the Stoker beside it |
+| Stoker | down to tier one | its cost is a cost and no ask, and of another kind than the Blazethrower's: the same burn for 4 heat and its own shield, or for 6 heat and nothing. Turned round from 15 December, which read the two as twins |
+| Inertial Damper | cut | its pair keeps the Dazzler Pod, which has a floor; 2 Sapped is half a standard blow and an eighth of a big body's, so the paint's turn is better spent on a Barrier |
+| Shotfire Rack | keep | Sapped at its best: three standard blows a point lighter each, the guard against a horde that no Barrier is |
+| Concussion Shell | keep | the one Disrupt, on a gun, its floor the Ankle Mortar a point down |
+| Differentiation Probe | stays at tier two | a paint with no floor on the eleven small Sprites of one move: an ask |
+| Rime Array | cut | one of the five; its pair keeps the single body, the Condensate Beam |
+| Breacher Charge | cut | one of the five, and a seldom rider on a gun with no floor; its pair keeps the Anathema Lance |
+| Anathema Lance | keep, the tier's one Purge | a gun with a floor is the form a seldom rider takes |
 | Flechette Pod | cut | the basics own strikes now, the Twin Autoguns and the Positron Refractor |
-| Overbored Rifle | cut | the Plasma Arquebus's twin, a big hit for 3 heat paid another way; the Arquebus stays, the Arsenal being the thinnest maker |
+| Overbored Rifle | keep | a cost of another kind than the Arquebus's: hull that is gone, or exposure a Barrier, a Lure or the back of the line covers. Turned round from 15 December, which read the two as twins |
+| Plasma Arquebus | keep | with the Rifle the tier's big hits, what a Shocked body wants, at no hot price |
+| Overcharge Coil | down to tier one | his line of 10 December is the later one and names Empowered, and the Ignition Primer is the tier's only Empowered without it |
 | Decoherence Veil | keep | it blocks a rider before it lands and the Swarm cleans after: an overlap of two jobs |
-
-With these the drafted 23 come to 17 before the four pairs still open (Minerva 3, Kestrel 3, W&S 3,
-Aphelion 5, Arsenal 3), and every Kestrel piece left sits in one of those pairs, so which side of
-each goes is still what evens the makers.
+| Fording Kit | up to tier two, or cut | it pays only on a battlefield with water in the way: one thing true, his frame's ask |
+| Phase Lining | keep, as reshaped | drafted shield 6 for hull −4, a gain every fight for a cost paid once a battle, the shield being the fight's and the hull the battle's; heat −2 is a cost every fight, the gauge holding two 5s and no third 4 |
+| Reactive Plates | keep | the shield sold for plate is a trade of kind: armour does nothing while a shield takes the blow whole. What it stacks to is the open question below |
 
 ## The modules
 
@@ -221,7 +271,7 @@ a draft to `docs/text_standard.md`.
 | Module | Maker | Stats | Rule | For |
 |---|---|---|---|---|
 | Ablative Plating, as built | Minerva | hull 8, armour 1, move −1 | | the swarm's answer, slowly |
-| Reactive Plates | Minerva | armour 1, shield −4 | | the swarm's answer bought with the big blow's |
+| Reactive Plates | Minerva | armour 1, shield −4 | | the swarm's answer bought with the big blow's: a shield two blows thinner, and plate under every blow past it |
 | Bulkhead Seals | Minerva | hull 4 | Shield Broken: Gain 2 Armoured. | a broken shield's next blows met with armour |
 | Boundary-layer Bleed, as built | Kestrel | | When {self} gains Heat: Gain 1 Shield. | the shield fed by its guns |
 | Stripped Airframe | Kestrel | move +1, hull −6 | | the map's reach, fragile |
@@ -229,8 +279,8 @@ a draft to `docs/text_standard.md`.
 | Flak Skirt, as built | W&S | hull 6 | | staying power |
 | Field Radiators, as built | W&S | heat 4 | | a shot more a gauge |
 | Fording Kit | W&S | hull 4 | Water costs {self} 1 Move per hex. | a walker or a wheeled Frame through the water at a flyer's pace |
-| Phase Lining | Aphelion | shield 6, hull −4 | | the big blow's answer over a light hull |
-| Refractive Skin | Aphelion | shield −2 | When Hit: If Shield is up, −1 damage received. | the swarm's answer on the shield's side, so a shield lasts longer before a reboot |
+| Phase Lining, reshaped | Aphelion | shield 6, heat −2 | | the big blow's answer over a short gauge |
+| Refractive Skin | Aphelion | shield −2 | When Hit: If Shield is up, −1 damage received. | the swarm's answer on the shield's side, so a shield lasts longer before a reboot; it bends "a shield takes no armour off" for one Frame, which is the trick |
 | Coherence Buffer | Aphelion | shield 2 | Shield Broken: Cleanse {self}. | the riders a broken shield let through, shed |
 
 Of the five new rules, the Ignition Primer's runs today (`on_skirmish_start`); a Shield Broken
@@ -246,20 +296,27 @@ regeneration (the reboot's).
 Components: 23 drafted, 28 with the five from tier two, since his calls of 15 December took the
 Blast Door and the Slugthrower off the bench. By maker, the five counted where they sit: Minerva 4, Kestrel 6,
 W&S 6, Aphelion 8, Arsenal 4. Without them: 4, 5, 4, 6 and 4.
-Seven pairs are redundant on purpose, one of each to cut: the Lidar Painter and the Ranging Round,
+Six pairs are redundant on purpose, one of each to cut: the Lidar Painter and the Ranging Round,
 the Phonon Emitter and the Tremor Stake, the Inertial Damper and the Dazzler Pod, the Condensate
-Beam and the Rime Array, the Anathema Lance and the Breacher Charge, the Blazethrower and the
-Stoker, the Ion Carbine and the Polarity Projector. One from each leaves 21 of the 28, so which
-side of each pair goes is also what evens the makers.
+Beam and the Rime Array, the Anathema Lance and the Breacher Charge, the Ion Carbine and the
+Polarity Projector. One from each leaves 22 of the 28. The Blazethrower and the Stoker, and the
+Plasma Arquebus and the Overbored Rifle, are no pairs: each two is one job at two kinds of cost.
 
 Modules: 12, three a maker, four of them as built.
 
 ## Open, his
 
-1. The cuts, and which of each pair, with Claude's leans of 15 December on the overlaps since the
-   draft.
+1. The cuts, and which of each pair, with Claude's leans on the cards.
 2. The five from tier two, the Coil first.
 3. "Runs hot" read as 7 heat or more on a tier-one Frame, which sends five of today's finds up.
 4. The names, every one a working name; Enfilade is free for W&S since the Vulcan Beam.
-5. Then the survivors as placeholders on the hangar's Components and Modules tabs, content with
+5. Purge and the hole on Ignores Armour, read by one test: each pays on few of tier one's bodies,
+   and the bench holds two Purge pieces where it drafts no Ignores Armour.
+6. Standing armour past 2. The same module twice stacks (the rules' modules line), so the Ablative
+   Plating twice is armour 3 on a heavy worker today, and the Reactive Plates reach it with no
+   move lost, the standard blow being 3 and his ceiling for tier one's base armour 2 (the brief's
+   section 5). Whether tier one's plates want a limit is his; the bench drafts none.
+7. The paints' price: a cooldown of 1 on the two that add to every hit, placed without a run. A
+   paint on a squad wants a model's read before its number is trusted.
+8. Then the survivors as placeholders on the hangar's Components and Modules tabs, content with
    `"status": "planned"` where the engine lacks the rule, and a read over tier one's second battle.
