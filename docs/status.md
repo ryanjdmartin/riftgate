@@ -407,13 +407,13 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow's
    holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build
-   follows in the order there; open are a module's blueprint and the showroom's lean.
+   follows in the order there; open is the showroom's lean (a module has no blueprint, his call of 16 December).
    Engineering's design session; procurement after the economy pass.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price. Its
    first shape is a proposal for his read (16 December, `docs/economy_proposal.md`, with
    `tools/economy_model.py`; nothing decided, no number moved): salvage spent at every visit, a
-   win buying two or three things of its tier, Favour saved for, a module one item with no
-   blueprint (Claude's leans), and seven questions that are his (the bible's section 12).
+   win buying two or three things of its tier, Favour saved for (Claude's leans), and six questions that are his (the bible's section 12).
+   Settled from it, 16 December: a module has no blueprint, each one item, sold or looted.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.

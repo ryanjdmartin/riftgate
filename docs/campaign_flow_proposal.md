@@ -46,10 +46,10 @@ And the same day: "I want the procurement scene to look like a dealers showroom,
 displays of components and chassis for sale. It's the tongue in cheek moment."
 
 Nothing here is built. The holes below went to him in chat on 14 December, and he answered on the
-15th: "Your leans for holes 1-7 are all good." So each lean below stands as the answer. One
-question is open, his of the same day: "We should decide if modules have blueprints. Modules are
-a critical part of the build, but we've barely put any work into them, so there's still a lot of
-questions. Partly economy, obviously." The showroom's lean has no answer yet.
+15th: "Your leans for holes 1-7 are all good." So each lean below stands as the answer. His
+question of the same day, whether modules have blueprints, he settled on 16 December: "No module
+blueprints, each one a single item, sold or looted" (the bible's section 7). The showroom's lean
+has no answer yet.
 
 ## What stands today
 
@@ -98,8 +98,7 @@ No questions; each is built with the flow and named in its report.
   already decided as hangar" in the bible's powers row (section 8). Powers can then be picked for
   each front, against its boss.
 - **A module slot** shows the stores, and the shelf once procurement runs. No blueprint makes a
-  module today; whether one should is open (above), with the modules' own design and the economy
-  pass, so the slot's craft button waits on it.
+  module (16 December), so the slot has no craft button.
 - **The bill.** The Frame page keeps a running total against the purse; a pick the purse cannot
   cover is refused as it is made, so Save never fails; Back asks Save, Discard or Stay, and so
   does the phone's own back; undoing a pending upgrade that added a module slot sends that slot's

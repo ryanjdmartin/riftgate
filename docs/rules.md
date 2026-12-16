@@ -2636,7 +2636,9 @@ Campaign), in the places CARE works in: Its screens, below.
   stripping are instant, a hardpoint taking a piece from the stores and what it held going back
   to them, and a module slot the same with the modules (a chassis's slots, and what its picks
   add). A blueprint the run holds builds one copy into the stores for salvage, without limit:
-  30, 60 or 120 by the component's tier (placeholders), a basic at tier one's. A machine is
+  30, 60 or 120 by the component's tier (placeholders), a basic at tier one's. No blueprint
+  makes a module: each is one item, the maker's offer, a cache's or the shelf's, and a second of
+  one is another found. A machine is
   bought up a tier for 60 salvage, its branch's pick with it, never past the tier the
   Convergence stands in. The squad is the ready machines the player has not
   benched, four at most. The capital's gate repairs at 5 salvage a point, from its sheet.
@@ -2789,7 +2791,8 @@ Campaign), in the places CARE works in: Its screens, below.
   them in any order (`rail,night,busy,foot`), and `RIFTGATE_TABLE_DEBUG=1` shows every state
   of the table at once, to judge each running. The screens' words are
   furniture, drafts until the flow settles.
-- Not built: procurement (the shelf, bought with Favour), a domain's theme for its token, the
+- Not built: procurement (the shelf, bought with Favour, modules among its stock), a cache's
+  modules, a domain's theme for its token, the
   commander's unlocks, Sponsorship's offer at a run's end, livery.
 
 ## The quick campaign

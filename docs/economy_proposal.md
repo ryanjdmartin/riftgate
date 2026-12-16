@@ -76,7 +76,8 @@ starting stock, what a boss pays, what makes a Sponsorship piece rare.
    built already holds thirty-six before a thing is priced: twelve fronts, twelve tokens, twelve
    offers. Either the row counted before the picks existed, or it counts only what is spent.
 2. **Whether the shelf sells modules.** The offers row has procurement selling "components and
-   chassis". The flow has a module slot showing "the shelf once procurement runs".
+   chassis". The flow has a module slot showing "the shelf once procurement runs". Closed 16
+   December by his "sold or looted": it does.
 3. **"Cheap"**, of the upgrade: against a build, or against a win. Both fit his words.
 4. **Selling or scrapping.** Nothing says a piece or a chassis can be turned back into anything.
    His "do I just buy the chassis to strip it?" needs only the stripping.
@@ -250,6 +251,11 @@ of its own invention), three in five becomes one to four wins and three or four 
 
 ## 6. Whether a module has a blueprint, both ways
 
+**Settled, 16 December.** Ryan: "No module blueprints, each one a single item, sold or looted."
+It is the bible's row (section 7) and the rules' line (The campaign, The hangar). So the shelf
+sells modules, a cache holds them, and section 1's second silence is closed. What follows stays
+as it was weighed.
+
 His question (15 December): "We should decide if modules have blueprints. Modules are a critical
 part of the build, but we've barely put any work into them, so there's still a lot of questions.
 Partly economy, obviously."
@@ -328,8 +334,7 @@ to a half of it, and a faucet near one a battle by tier two.
 Put for the bible's section 12, which points here. None repeats what that section or the pass's
 brief already holds.
 
-1. **Does a module have a blueprint?** Section 6; the lean is no, one item each, sold on the
-   shelf.
+1. ~~Does a module have a blueprint?~~ Settled, 16 December: none (section 6).
 2. **What do the fifteen to twenty-five decisions count**, now that a win brings two picks and a
    run holds thirty-six before a price? If they count purchases, the shape's forty is well over it
    and a win should buy one or two things, never two or three.
