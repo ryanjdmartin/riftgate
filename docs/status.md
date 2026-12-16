@@ -372,22 +372,19 @@ it, and every file the publish replaces, again); an agent can read and publish i
   and 60 KB elsewhere), so the publish goes to an agent whose first act is the read: a context
   compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 443 (15
-  December, from main at `b04e04b`: the Ammit keeping a foot down setting off and cornering, a limb
-  its pivot stance lets go coming down with a step of its own gait, and a spider's pad keeping the
-  heading it lands with) is the last publish; a spider's pad landing turned into the turn (16
-  December) is not on it. Outside viewers do not
-  matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
-  outside the organization cannot open the page needs no action. A publish names the
-  page as well (`file_path`: the service refuses supporting files alone): where the page
-  has not moved, the live page's saved file from the read, copied byte for byte. The service wants
-  the page read whole before it goes (a plain read of the url, then every line of its saved copy:
-  about 160,000 tokens; a read by `paths` does not count), so a publish goes to an agent. Read
-  `edits`, `designs` and `text` first; a publish sends only the files that moved, each checked
-  against the live copy by hash (the files listing's first 32 hex of its sha256; the page is
-  stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A file
-  another context published is read by its path before it is replaced: a files listing does not
-  count as seeing it. It runs contract 0.2.63 with the `db` and `user` capabilities. The
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 444 (16
+  December, from main at `0126629`: a spider's pad landing turned into the turn) is the last
+  publish. Outside viewers do not matter (Ryan, 5 December: "Outside viewers don't matter"), so the
+  service's warning that people outside the organization cannot open the page needs no action. A
+  publish names the page as well (`file_path`: the service refuses supporting files alone): where
+  the page has not moved, the live page's saved file from the read, copied byte for byte. The
+  service wants the page read whole before it goes (a plain read of the url, then every line of its
+  saved copy: about 160,000 tokens; a read by `paths` does not count), so a publish goes to an
+  agent. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
+  checked against the live copy by hash (the files listing's first 32 hex of its sha256; the page
+  is stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A
+  file another context published is read by its path before it is replaced: a files listing does
+  not count as seeing it. It runs contract 0.2.63 with the `db` and `user` capabilities. The
   `candidates` collection (his names, 106 rows) stays unread; `docs/name_candidates.md` holds them.
   `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it. It
   and `build/hangar/text.json` carry the commit they were built at, so both move at every commit.
