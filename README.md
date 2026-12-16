@@ -569,6 +569,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_PEAK_DEBUG       Rift Pressure peaking every enemy turn (battle)
 #   RIFTGATE_ROUND_DEBUG      the round's view over and over while the map rests: the glide out to the whole field, ROUND N with the rift's gauge a tick from where it stands, the seam growing a round's worth, the glide home (battle)
 #   RIFTGATE_OVERHEAT_DEBUG   every machine whose shield stands wears the pulsing Broken an overheat would bring, its shield shattering every 2.5 s (skirmish)
+#   RIFTGATE_GLOW_DEBUG       every die glowing as it does when a condition on it is met, on the tray and in the whole die's view (skirmish)
 #   RIFTGATE_ROUND_CUE_DEBUG  the round's turn on the fight's header every three seconds: the tag swelling white, its rings, the sweep along the bar's foot (skirmish)
 #   RIFTGATE_STALL_DEBUG      one foe after another losing its action to a stun every two seconds: the lurch caught short, its Suppressed chip flaring, the name rising, the refusal (skirmish)
 #   RIFTGATE_GAUGE_DEBUG      the top bar's gauges moved in turn every 2.2 s, each flashing as a change does, the gate's as a loss (battle)

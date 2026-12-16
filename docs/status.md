@@ -45,9 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1834 tests, 439,355 checks, green on 4.8-beta4 (12 December, the foes' plates at their own size, their
-  padding narrowed where two would touch, the bottom row's gaps given to the eye, and main's planned
-  footfalls merged in). Read the checks' count, never
+- Tests: 1841 tests, 439,403 checks, green on 4.8-beta4 (16 December, the die's glow of a condition met). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -149,7 +147,10 @@ play line in the to-do's Ryan list.
   down to it (6 December, his notes on the merge's layout; 11 December, his "make sure you're using
   the tallest possible frame when sizing": a live test holds every runnable chassis under the band). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
   (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
-  stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
+  stacks, a jammed one dark), its tether leaving from under the die (5 December), a die glows while a
+  condition on its entry is met, in the tray, over a Sprite and in its whole view, and a condition's
+  reminder chip has left the die for the readout (16 December, his "it should pulse or glow":
+  `Skirmish.condition_met`, the bible's glow row; a first cut for his eye, `RIFTGATE_GLOW_DEBUG=1`), and a double-tap locks, the one tap
   that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
   other tap lands at once). The
   console is one pane of dark glass: the two power slots at the row's ends with Reroll between,

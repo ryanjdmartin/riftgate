@@ -428,12 +428,27 @@ whole. A second one renews to the larger count, never adds.
   hex cells for an entry spent on a machine, the middle its own, a lit one a machine it may be
   spent on, and for Every Frame and Every Other Frame the three cells under one low arch, the middle
   lit for the whole team and dark for every other ally. Its costs run along the foot (Costs, below), and its keywords
-  and its rules down the edge, a rule by a mark of its own (a status's where it names one), each
+  and its rules down the edge, a rule by a mark of its own (a status's where it names one), but
+  a rule that is a condition, which wears no chip (the glow, below), each
   chip in the colour of what put it there: what the piece prints its own colour in a box (a
   keyword its term's, a rule the ink), what a buff adds or raises the buff's green (Primed's
   Ablate, a printed Ablate it adds to turned green as well), what a Sprite did the debuff's red
   (a corruption), and what its machine's passive, form or module adds the Ability's white in the
-  Ability's hexagon (a granted Rapid, the Polar Bear's seal, a module's spill). What the machine's passive adds sits in its passive box at the foot of the
+  Ability's hexagon (a granted Rapid, the Polar Bear's seal). A die glows, a heavy second frame
+  outside its own and a halo past it, breathing, in the HUD colour, while a condition on its entry
+  is met: an if-then that enhances or changes it being true, whatever wrote it (the piece, its
+  machine's passive, a branch's step, a module). In the tray it glows by what its machine holds (a
+  Muster that will be paid, a Charge held, a full Sustained Recoil, the shield a zap needs,
+  Juggernaut, a status its own machine must carry); held over a Sprite, by what the blow finds
+  there too (half its HP for a finisher, HP missing for a bonus a step of it, a status a bonus or
+  a gate names, its Max HP for an opener, no intent on the machine, the rank a bonus names, a kill
+  for a reroll, a refill or a spill with a Sprite behind). The whole die's view glows each entry's
+  tile the same way, by what its machine holds. A rule that is always on never glows (Ignores
+  Armour, Empowered, a primer, a bonus one of whose two ranks always holds), nor one that is what
+  the piece does (a vent of all its heat, a spend of its shield), nor a form with a mark of its
+  own (Sealed, Rage). A condition's reminder is the readout's alone: the finisher, Missing HP, the
+  Muster's form, the levels, a reroll on a kill, a gate, what a blow consumes and the spill wear no
+  chip on the die, and their lines stand in the hold's readout with their marks. What the machine's passive adds sits in its passive box at the foot of the
   edge, never joined to the blow: the strikes a Ricochet adds after each shot (the Skua's), a
   stepping die's next entry by its mark and the
   number it will show (the Cassowary's), the shield a zap will pay by the shield's mark ("-2",
@@ -1243,13 +1258,13 @@ On a machine:
   form of the Charges it holds, unasked: at none the Neutron Flash, a Penetrate shot; at one the
   Tritium Slug, Disrupt and Sap; at two the Gamma Burst, the lights. Every use spends every Charge
   it holds, the Power toward the next kept, and the die shows the form that will go out, by its
-  name, under a double frame while a Charge is held.
+  name, glowing while a Charge is held.
 - **Muster** (store, the Swallowtail's): its charges. Every die that rolls fills
   it a sliver, thirty rolls a charge, a kill by its own guns five rolls' worth, up to three
   charges; it starts each fight empty and never decays. It shows as a smooth bar under the
   heat, a segment a charge. Each of its locked
   pieces has a plain form and a charged one that spends a muster. With a charge up, a locked
-  piece goes out charged, unasked, and its die shows the charged form under a double frame;
+  piece goes out charged, unasked, and its die shows the charged form, glowing;
   when the charged form has nowhere to land (Phased once any ally has acted, the act again
   with no ally spent), the plain form goes out and the charge waits. The
   Mooring Screens shield every ally but the carrier (Every Other Frame), or queue Phased on every ally, only
