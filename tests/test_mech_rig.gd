@@ -4183,48 +4183,74 @@ func test_a_splayed_walker_turning_on_the_spot_reaches_no_further_than_it_walks(
 	assert_true(splayed > 0, "a walker stands on splayed legs")
 
 
-## The hangar's Route's first move as the map drives a walker through it (Map3D._corner and _way_ahead, over
-## a curve of BattleMapView._curve_for's): two hexes north, two north-east, two north and two south-east, a
+const WalkFloor = preload("res://tools/walk_floor.gd")
+
+
+## The hangar's Route's first move as the map drives a walker through it (tools/walk_floor.gd's Route, which
+## the walk tool reads every walker over): two hexes north, two north-east, two north and two south-east, a
 ## sixth of a turn either way and then a third, on hexes fitted to the machine as the map fits them, its
-## facing chasing its path's heading from a stand facing north. For a walker, which neither slides, oversteers
-## nor strafes. Sets the rig's top speed to the map's; each frame's [speed, aim, turn, the travel left, the
-## way ahead] is MechRig.drive's.
+## facing chasing its path's heading from a stand facing north. Sets the rig's top speed to the map's; each
+## frame's [speed, aim, turn, the travel left, the way ahead] is MechRig.drive's.
 func _route_move(rig: MechRig, model: Node3D, id: String) -> Array:
 	var c: Dictionary = ContentDB.load_default().chassis.get(id, {})
-	var fit := Map3D.fit_for(str(c.get("size", "")))
-	var widest := _widest(model)
-	var step := sqrt(3.0) * widest / (2.0 * fit)
-	rig.top_speed = MechRig.map_speed(widest, int(c.get("movespeed", Unit.MECH_MOVE)), fit)
-	var centres: Array = [Vector2.ZERO]
-	for deg in [90.0, 90.0, 30.0, 30.0, 90.0, 90.0, -30.0, -30.0]:   # 0 east, 90 north
-		centres.append((centres[-1] as Vector2) + Vector2(cos(deg_to_rad(deg)), -sin(deg_to_rad(deg))) * step)
-	var path := MovePath.build(centres, rig.top_speed, float(rig.move.get("accel", MovePath.ACCEL_DEFAULT)), true, float(rig.move.get("decel", -1.0)), float(rig.move.get("turn", 0.0)))
-	var facing := 0.0   # north: -z
-	var vel := 0.0
+	var route := WalkFloor.Route.new(_widest(model), str(c.get("size", "")), int(c.get("movespeed", Unit.MECH_MOVE)), rig.move)
+	rig.top_speed = route.top
 	var out: Array = []
-	var t := 0.0
-	while t + 1.0 / 60.0 < path.duration:
-		t += 1.0 / 60.0
-		var a: Array = path.at(t)
-		var tan: Vector2 = a[1]
-		var heading := atan2(-tan.x, -tan.y) if tan.length_squared() > 1e-6 else facing
-		var turned := Map3D.turn_toward(facing, vel, Map3D.setoff_aim([0.0, t, Map3D.SETOFF_S, 0.0], heading), Map3D.SLIDE_RATE_SNAP, 1.0 / 60.0)
-		facing = turned.x
-		vel = turned.y
-		var ahead: Array = []
-		var inv := Basis(Vector3.UP, -facing)
-		var hd := heading
-		var on := turned
-		for i in range(1, Map3D.AHEAD_STEPS + 1):
-			var b: Array = path.at(t + i * MechRig.AHEAD_STEP)
-			if (b[1] as Vector2).length_squared() > 1e-6:
-				hd = atan2(-(b[1] as Vector2).x, -(b[1] as Vector2).y)
-			on = Map3D.turn_toward(on.x, on.y, Map3D.setoff_aim([0.0, t + i * MechRig.AHEAD_STEP, Map3D.SETOFF_S, 0.0], hd), Map3D.SLIDE_RATE_SNAP, MechRig.AHEAD_STEP)
-			var way: Vector2 = (b[0] as Vector2) - (a[0] as Vector2)
-			var l := inv * Vector3(way.x, 0.0, way.y)
-			ahead.append(Vector3(l.x, l.z, on.x - facing))
-		out.append([float(a[2]), wrapf(heading - facing, -PI, PI), vel, path.length() - float(a[3]), ahead])
+	while route.played < 1:
+		var d := route.advance(1.0 / 60.0, rig.reads_ahead())
+		if route.moving() and not is_inf(float(d["left"])):
+			out.append([d["speed"], d["aim"], d["turn"], d["left"], d["ahead"]])
 	return out
+
+
+func test_the_walk_tool_walks_reads_and_logs_a_walker() -> void:
+	# tools/walk_floor.gd reads how every walker's feet meet the floor over the hangar's Route, and writes the log
+	# tools/walk_port.js drives the hangar's port by: a new walker goes through both before Ryan judges it running.
+	# Neither runs in the suite, so this holds the tool to the rig it reads: a walker that plans its footfalls,
+	# over the Route's first move, walked, read, reported and logged.
+	var db := ContentDB.load_default()
+	var id := ""
+	for m in _machines:
+		if id.is_empty() and bool((MechRig.load_sidecar(m).get("move", {}) as Dictionary).get("plan", false)):
+			id = m
+	assert_false(id.is_empty(), "a machine plans its footfalls")
+	var w: Dictionary = WalkFloor.walk(id, db, "hangar", true, 1)
+	var frames: Array = w.get("frames", [])
+	var limbs: Array = w.get("limbs", [])
+	assert_true(frames.size() > 120 and limbs.size() >= 2, "%s: it is walked on its limbs (%d frames, %d limbs)" % [id, frames.size(), limbs.size()])
+	var kinds := {}
+	for fr in frames:
+		kinds[str(fr["stretch"])] = true
+	for k in kinds.keys():
+		assert_true(WalkFloor.STRETCHES.has(k), "%s: a frame's stretch is one the tool names (%s)" % [id, k])
+	assert_true(kinds.has("stand") and kinds.has("setoff") and kinds.has("stop"), "%s: it stands, sets off and stops in its first move (%s)" % [id, ", ".join(kinds.keys())])
+	var r: Dictionary = WalkFloor.scan(w)
+	var counted := 0
+	for k in WalkFloor.STRETCHES:
+		counted += int(r["by"][k]["frames"])
+	assert_eq(counted, frames.size(), "%s: every frame is read in one stretch" % id)
+	assert_eq((r["feet"] as Array).size(), limbs.size(), "%s: every limb is read" % id)
+	for i in range((r["feet"] as Array).size()):
+		var foot: Dictionary = r["feet"][i]
+		assert_true(int(foot["falls"]) >= 2, "%s: its %s comes down more than once in a move (%d footfalls)" % [id, limbs[i], int(foot["falls"])])
+		# A reading that lost the foot would have it cross the machine: a foot the rig plants strays a few hundredths.
+		assert_true(float(foot["slide"]) < 0.25 and float(foot["sunk"]) < 0.1, "%s: its %s is read on the floor it lands on (strays %.3f of its size, sinks %.3f)" % [id, limbs[i], float(foot["slide"]), float(foot["sunk"])])
+	# The log tools/walk_port.js reads: a row a frame, a turn and a place for every joint and the body, a state and a sole's middle for every limb.
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(WalkFloor.log_of(w)))
+	var joints: Array = kept["joints"]
+	var pair := _rig_for(id)
+	assert_eq(joints.size(), (pair[0] as MechRig).joints.size(), "%s: every joint is logged" % id)
+	(pair[1] as Node3D).free()
+	for key in ["drive", "pose", "feet"]:
+		assert_eq((kept[key] as Array).size(), frames.size(), "%s: the log's %s has a row a frame" % [id, key])
+	assert_eq((kept["drive"][0] as Array).size(), 8, "%s: a frame's drive is its speed, aim, turn, the way left, its place, its facing and the way ahead" % id)
+	assert_eq((kept["pose"][0] as Array).size(), 7 * (joints.size() + 1), "%s: a frame's pose is seven numbers a joint, and the body's" % id)
+	assert_eq((kept["feet"][0] as Array).size(), 4 * limbs.size(), "%s: a frame's feet are a state and a place a limb" % id)
+	# Read again as the map seats it, and reported: a line a limb under its head, the machine's own, and its stretches.
+	var text: String = WalkFloor.report(WalkFloor.read(id, db, "map", false, 1), true, 2)
+	for limb in limbs:
+		assert_true(text.contains("\n  %s " % limb), "%s: its report has a line for its %s" % [id, limb])
+	assert_true(text.begins_with(id + ":") and text.contains("seated map") and text.contains("by stretch"), "%s: its report names it, its seat and its stretches" % id)
 
 
 func test_a_planned_walker_steps_no_foot_out_of_its_gait_on_a_move_of_the_maps() -> void:

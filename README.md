@@ -113,7 +113,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning), `front_model.gd` (the
     choice of front on the campaign's own engine, every battle won)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
-    `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
+    `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies),
+    `walk_floor.gd` (how a walker's feet meet the floor) with `walk_port.js` (the hangar's port against the game's rig)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `shapes_model.py`, `cooldown_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`, `corner_model.py` (fed by `corner_drive.gd`)
@@ -654,6 +655,17 @@ tools/spriter/.venv/bin/python tools/lowforge/glbcmp.py art/models/badger.glb /t
 # Where each lost machine lies and whether it rests; --slide how far its standing feet move along the
 # floor, --clip the parts that cross as it lies, --try pose variants over its death without a rebuild
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/death_floor.gd -- [badger,nemesis] [--joints] [--slide] [--clip] [--try variants.json]
+# How a walker's feet meet the floor over the hangar's Route, driven as the map drives a machine (every chassis on legs, about
+# half a minute): a line a foot (how far a footfall strays, how far its sole turns on the ground, its leg's twist, a joint that
+# jumps, a foot stepped out of its gait or lifted early) and one for the machine (thin, or off its feet). No reading is a pass
+# or a failure: a new walker is read beside the ones Ryan has passed, at the page's seat and the map's (--seat map), before he
+# judges it running. --stretch reads by stretch of the Route, --list N names the worst footfalls and snaps with their frames
+perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- [nemesis,polar_bear] [--seat map] [--stretch] [--list 5] [--log]
+# The hangar's port of the rig (tools/hangar_motion.js) driven by the logs --log wrote (build/walk), a frame at a time: where a
+# joint, a sole or a foot's planting parts from the game's rig, and the page's Route from the tool's; exit 0 when every walker
+# agrees. Run both after any change to the rig's walk or its port. Needs node; three is fetched once into build/walk (npm), or
+# THREE_DIR names a copy
+node tools/walk_port.js [nemesis polar_bear] [--list 5]
 
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/hero_shot.gd -- badger minerva hero.png front 480 480   # one unit large: front, rear, or a yaw in degrees
 RIFTGATE_FIT="1:photosphere_lance,4:blazethrower" godot --path . --resolution 360x640 --position 2000,2000 -s tools/hero_shot.gd -- badger minerva fit.png front 480 480   # wearing swapped components on its mounts ("2:" bares one); RIFTGATE_FORM=<form> holds a form the model has

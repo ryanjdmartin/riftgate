@@ -574,6 +574,37 @@ class Rig {
     this.setupBeams(side);
     this.setupStanding(side);
     this.setupPlumes(side);
+    this.setupAjar(side.ajar || {});
+    this.pose();   // the rest it stands in, ajar included, before anything moves (MechRig.setup)
+  }
+  // The pose a machine stands in while a form is not held (MechRig._setup_ajar: the Polar Bear's vents ajar while its shell
+  // is open): each joint's offset from the rest it was built at, {joint: [pitch, yaw, roll(, x, y, z)]}, and how far the acts
+  // swing each, which the offset gives way to.
+  setupAjar(aj) {
+    this.ajar = {}; this.ajarSpan = {}; this.ajarUnless = String(aj.unless || "");
+    for (const [jn, v] of Object.entries(aj.joints || {})) {
+      if (!this.joints[jn] || !Array.isArray(v) || v.length < 3) continue;
+      this.ajar[jn] = [v3(+v[0], +v[1], +v[2]), v.length >= 6 ? v3(+v[3], +v[4], +v[5]) : v3()];
+      const rot = [0, 0, 0], sl = [0, 0, 0];
+      for (const a of this.acts) for (const row of ((a.tracks || {})[jn] || [])) for (let i = 0; i < 3; i++) {
+        if (row.length > 1 + i && Math.abs(+row[1 + i]) > Math.abs(rot[i])) rot[i] = +row[1 + i];
+        if (row.length > 4 + i && Math.abs(+row[4 + i]) > Math.abs(sl[i])) sl[i] = +row[4 + i];
+      }
+      this.ajarSpan[jn] = [v3(...rot), v3(...sl)];
+    }
+  }
+  // The ajar offset `off` on a joint whose acts swing it `span` and swing it `now` (MechRig.ajar_share): whole at rest, nil
+  // once an act has it at its furthest.
+  static ajarShare(off, span, now) {
+    const out = {...off};
+    for (const k of ["x", "y", "z"]) if (span[k] !== 0) out[k] *= clamp(1 - now[k] / span[k], 0, 1);
+    return out;
+  }
+  // How far the ajar pose stands in, 1 open to 0 shut (MechRig.ajar_open): the form it waits on, turned in, shuts it.
+  ajarOpen() {
+    if (!Object.keys(this.ajar).length) return 0;
+    if (!this.ajarUnless || !this.forms[this.ajarUnless]) return 1;
+    return 1 - clamp(this.formT[this.ajarUnless] / this.forms[this.ajarUnless].duration, 0, 1);
   }
   // Each booster's plume (MechView3D.setup_plumes): a flame at its plume node, lit with its part.
   setupPlumes(side) {
@@ -1715,15 +1746,21 @@ class Rig {
     return 1 - g * g * (3 - 2 * g);
   }
   pose() {
+    const openK = this.ajarOpen();
     for (const [name, j] of Object.entries(this.joints)) {
-      let deg = add3(add3(this.actRot[name] || v3(), this.gaitRot[name] || v3()), this.formRot[name] || v3()), kick = v3();
+      let deg = add3(add3(this.actRot[name] || v3(), this.gaitRot[name] || v3()), this.formRot[name] || v3()), kick = v3(), ajarSlide = v3();
+      if (openK > 0 && this.ajar[name]) {   // the ajar pose, giving way to an act's own swing (MechRig._pose)
+        const span = this.ajarSpan[name];
+        deg = add3(deg, Rig.ajarShare(mul3(this.ajar[name][0], openK), span[0], this.actRot[name] || v3()));
+        ajarSlide = Rig.ajarShare(mul3(this.ajar[name][1], openK), span[1], this.actSlide[name] || v3());
+      }
       for (const st of this.strikes) if (st.joint === name) { deg = add3(deg, mul3(st.vec, Rig.envelope(st))); if (st.slide) kick = add3(kick, mul3(st.slide, Rig.envelope(st))); }
       if (this.aimAt && this.aimAt.joint === name) deg = add3(deg, v3(0, this.aimAt.deg * this.aimEnvelope(), 0));
       deg = clampDegrees(deg, this.meta[name].limits);
       if (name in this.spun) { const k = ["x", "y", "z"][AXES.indexOf(this.meta[name].axis)]; deg = {...deg, [k]: deg[k] + this.spun[name]}; }
       const r = this.rest[name], e = eulerOf(deg);
       j.rotation.set(r.x + e.x, r.y + e.y, r.z + e.z, "YXZ");
-      const o = offsetOf(add3(add3(add3(this.actSlide[name] || v3(), this.gaitSlide[name] || v3()), this.formSlide[name] || v3()), kick)), p = this.restPos[name];
+      const o = offsetOf(add3(add3(add3(add3(this.actSlide[name] || v3(), this.gaitSlide[name] || v3()), this.formSlide[name] || v3()), kick), ajarSlide)), p = this.restPos[name];
       j.position.set(p.x + o.x, p.y + o.y, p.z + o.z);
     }
     const turn = this.aimAt && this.aimAt.joint === "@body" ? v3(0, this.aimAt.deg * this.aimEnvelope(), 0) : v3();
