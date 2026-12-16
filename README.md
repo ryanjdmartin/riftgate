@@ -447,7 +447,7 @@ python3 tools/tide_model.py                        # what the tide asks of four 
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
 python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns; --rework sets Ryan's two ideas of 11 December beside the built field, --enforcer the control kit of 14 December (docs/measurements.md)
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/corner_drive.gd -- polar_bear,clydesdale,ammit   # a walker's legs and one of the map's cornering moves into build/corner/ (--fit for another hex size)
-python3 tools/corner_model.py polar_bear clydesdale ammit   # can a walker's feet stay planted through that corner at its own cadence: today's landing against a planned one, and what longer legs, a freer hip or a shorter stance buy (docs/walker_rig_proposal.md, section 5)
+python3 tools/corner_model.py polar_bear clydesdale ammit   # can a walker's feet stay planted through that corner at its own cadence: the walk's own landing against a planned one, and what longer legs, a freer hip or a shorter stance buy (A new walker, step 6)
 perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/siege_charge_sim.gd -- --seeds 10   # the Giant Sloth's Charge tuning (Ryan, 1 December): the bot's tier-three fights record its rolls, buffs and gun uses, replayed under each Power a buff (--buffs 1,2) and Power a Charge (--steps 2,3,4,5,6): the first Charge, the first lights, the gun's uses by level (--squads plain,support, --out)
 
 # how often each foe special fires: every third starter trio against each domain's formation,
@@ -712,6 +712,86 @@ python3 tools/foeforge/forge.py boss                              # each boss's 
 tools/foeforge/.venv/bin/python tools/foeforge/forge.py rift --n 4                                   # the rift's vortex
 tools/foeforge/.venv/bin/python tools/foeforge/forge.py cut-rift tools/foeforge/out/rift/rift_3.png  # three frames into art/terrain/rift.png
 ```
+
+### A new walker
+
+Nine chassis stand on legs, and Ryan's reads have passed eight of them walking as they stand (16
+December; the Macaque's rework is his to judge running, the to-do). What they taught lives in the rig
+(`game/ui/mech_rig.gd`), its port (`tools/hangar_motion.js`) and the forge; neither the rig nor the
+port names a chassis, so a new walker gets all of it from what its recipe in
+`tools/lowforge/models_low.py` writes. The decisions and his words are the bible's walker rows
+(section 7, Motion). Every number below is a session's lean on a walker he has passed, and the
+recipe a session's account of how those were built: a guide, never a limit, and a walker whose
+fantasy wants otherwise says so in chat first.
+
+1. **Name the limbs it stands on.** A leg is `hip_<x>`, `knee_<x>` and `ankle_<x>`; an arm it walks
+   on is `shoulder_<x>`, `elbow_<x>` and `wrist_<x>` or `hand_<x>` (the Baboon's fists, the Ammit's
+   low hands). The rig plants every such limb whose end carries something on the floor
+   (`MechRig._planted_limbs`).
+2. **Give each foot a turn and a tilt.** The ankle's `limits` name `pitch`, `yaw` (the turn) and
+   `roll` (the tilt). A foot down then keeps the heading it landed with while the body turns over
+   it, lands turned into the turn, and is stepped where a joint of its limb would pass its limit.
+   The passed walkers, turn and tilt: the Nemesis ±55° and ±30°, the Polar Bear ±45° and ±30°, the
+   Ammit ±45° and ±35° (its hands ±40° and ±30°), the Macaque ±45° and ±20°, the Clydesdale ±40° and
+   ±10°, the Baboon ±30° and ±20°, the Cassowary ±30° and ±15°. A wider turn stands a foot through
+   more of a corner: at ±25° the Nemesis's and the Ammit's feet were stepped again in the middle of
+   a sharp one.
+3. **Put the foot's pivot low and near the middle of its sole.** A turned foot swings its pivot
+   aside, and the whole leg leans to follow: by the angle whose tangent is the pivot's distance from
+   the sole's middle, times the sine of the turn, over the drop from the hip to the pivot. The
+   passed walkers ask 14° at the most (the Baboon's feet). The Ammit's hock, 12 units up and 19
+   behind its sole's middle under a hip 34 up, asked 31°, which Ryan read as "the whole leg twists
+   into the turn". Where the last hinge of a leg is that high, leave it a hinge (pitch alone) and
+   give the foot a joint of its own under it, `foot_<x>`, with the turn and the tilt there
+   (`MechRig._foot_joint`).
+4. **Lay a splayed leg radially.** A leg that reaches out to the side has every joint in one upright
+   plane through its root, the joints given that plane's `heading=`, and its root's yaw swings the
+   whole leg (`_radial`). Its end is keyed about every axis and needs no limits of its own: its pad
+   keeps the heading it landed with, lands turned into the turn and is picked up to turn square as
+   the machine stops.
+5. **Work the gait out foot by foot.** `_plant` builds a walk from the limbs, a sweep and a duty,
+   and `b.gait(stride=, tracks=, body=, ease="linear")` takes what it returns. A run is a gait with
+   a flight (`_gallop`, the Cassowary's own lope); the rig reads the flight from the gait and keeps
+   a run's cadence up as it slows. A gait may set off and pull up in another (`gait_option`,
+   `start=`: the Clydesdale's trot under its gallop).
+6. **Plan its footfalls.** `b.move(plan=True, accel=, heft=)` lands each foot for the corner to
+   come, the cadence unchanged. Every walk takes it; a run does not (the Cassowary was measured and
+   left). `turn=` holds a quick machine's sharp corners to a turn rate of its own (the Clydesdale's
+   1.9 radians a second). Where a planned foot is still stepped out of its gait in corners,
+   `tools/corner_drive.gd` and `tools/corner_model.py` say whether longer legs, a shorter stance or
+   a freer hip would hold it.
+7. **Say how it turns on the spot, where the rig's own answer is not it.** Two feet on turning
+   ankles step round a foot at a time, and four or six planned legs walk their gait in place: both
+   need nothing. A walker on four that can rear names a pivot stance, `b.gait(pivot={joint: (pitch,
+   yaw, roll), "body": ...})`: the limbs it lifts stand on nothing and it steps round on the rest
+   (the Baboon, the Ammit). A gait that steps no foot names a gait option to turn in (`turn=`: the
+   Macaque's walk under its dash).
+8. **Plant its feet through its acts and its death.** `_planted` moves the body over standing feet,
+   `_steps` and `_footwork` step some of them (a limb with a `foot_<x>` joint names it, `"ball"`),
+   and `b.death(..., plant=)` holds the feet it falls on; `tools/death_floor.gd --slide` reads how
+   far they move.
+9. **Read it before he does.** Build and import, then:
+
+   ```sh
+   perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- --stretch --list 5 --log
+   perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- --seat map
+   node tools/walk_port.js
+   ```
+
+   The first two read every walker over the hangar's Route, at the page's seat and the map's (a
+   model turns about another point on each, and its feet step differently about them). No reading
+   is a pass or a failure; read the new walker beside the passed ones and look where it stands
+   apart. `step` (a foot stepped out of its gait) says a leg's reach or a joint's limit ran out: an
+   ankle's turn too small, a hip or a knee at its limit, legs short for the corner. `turned` says a
+   foot's pivot does not hold its heading. `twist` is the knee's swing against the body, not the
+   lean of step 3. `aloft` on a walk is a foot still up as the stride lifts the next. `snap` is a
+   joint thrown in one frame. The third command holds the port to the rig on the logs `--log`
+   wrote. The suite walks every chassis in content whose model is built (`tests/test_mech_rig.gd`),
+   so the rig's own guarantees (a planted foot holds, a hinge over a foot's joint stays on its
+   axle, no planned walker is stepped out of its gait on the Route's first move) cover it with no
+   list to add it to.
+10. **Then the hangar.** Republish it and Ryan judges the walk running on its Chassis sheet (Show:
+    Walk and Route), never from a still or a number.
 
 ### Sound
 

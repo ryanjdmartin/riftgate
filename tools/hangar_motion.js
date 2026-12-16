@@ -2814,7 +2814,7 @@ class Rig {
       let held = false, yawFrom = 0, still = 1, lead = 0;   // a foot down, holding its heading; off the floor, the turn it lifted with, the share of it left and the turn it lands with
       const yawWas = st.yaw || 0;   // the turn its foot was set to last frame
       if (turning) {
-        // MechRig._planting: a turning ankle (the walkers' rig proposal): a foot down keeps the heading it landed at, carried with the
+        // MechRig._planting: a turning ankle (the bible's walker row): a foot down keeps the heading it landed at, carried with the
         // ground, whatever the body turns over it; off the floor, it turns from the heading it lifted with, early in its swing or over its
         // step, to the way the body will face as it lifts again, so the foot leads the turn (headingLead). A radial limb's pad too
         // (Ryan, 14 December, of the spiders: "really weird rotations with their ankles during sharp turns and pivots"): carried round
@@ -3000,7 +3000,7 @@ class Rig {
       if (st.lock && till > PLAN.late && Math.hypot(real.x - st.lock.x, real.z - st.lock.z) > (till <= PLAN.early ? PLAN.earlyMiss : PLANTING.miss) * this.size) st.short = true;
     }
   }
-  // MechRig._ankle_turns: whether a limb's end is a turning ankle (the walkers' rig proposal): one its sidecar limits about the floor's up as
+  // MechRig._ankle_turns: whether a limb's end is a turning ankle (the bible's walker row): one its sidecar limits about the floor's up as
   // well as bending, which keeps a planted foot's heading (planting)
   ankleTurns(jn) { return !!((this.meta[jn] || {}).limits || {}).yaw; }
   // MechRig._ankle_tilt: how far a turning ankle tilts its foot either way, in degrees: an upright leg's hip rolls no further than its

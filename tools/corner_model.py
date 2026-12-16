@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """A walker through one of the map's corners, apart from the rig: can its feet stay planted?
 
-The walkers' rig proposal, section 4b. One body goes along the move tools/corner_drive.gd wrote out (three
-hexes straight, then two 60 degree corners, a frame at a time as the map drives the rig), stepping at the
+The model behind planned footfalls (the bible's cadence row; the README's A new walker). One body goes
+along the move tools/corner_drive.gd wrote out (three hexes straight, then two 60 degree corners, a frame
+at a time as the map drives the rig), stepping at the
 walk's own cadence: a cycle to a stride of ground, each foot down for its share of it. A planted foot stays
 where it landed, and the model asks how far the body's travel carries it out of the leg's reach before it
 lifts. A leg's reach is what its bones allow, or what its own straight walk already uses where that is

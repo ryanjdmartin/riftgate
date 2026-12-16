@@ -664,7 +664,7 @@ def clydesdale(b):
                 b.prism("x", knee[0], knee[1], knee[2], 5.5, 12.0, "steel.dark", 6, "knee")
                 with b.joint("knee_%s" % leg, knee, limits=(-115.0, 20.0)):
                     _beam(b, knee, ankle, _sq(9.0, 10.0), _sq(9.0, 9.0), "steel.panel", "shin")
-                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-45.0, 115.0), "yaw": (-40.0, 40.0), "roll": (-10.0, 10.0)}):   # pitch -30 until the gallop's fores reached out ahead (the eighteenth notes); turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-45.0, 115.0), "yaw": (-40.0, 40.0), "roll": (-10.0, 10.0)}):   # pitch -30 until the gallop's fores reached out ahead (the eighteenth notes); turn and tilt: Claude's lean for it (the bible's walker row), Ryan's go of 7 December ("Go ahead")
                         _rings(b, [[(ankle[0] + u, ankle[1] + v, 12.0) for u, v in _sq(9.0, 9.0)],
                                    [(ankle[0] + u, ankle[1] + v, 3.0) for u, v in _sq(16.0, 16.0)]], "bone.bone", "feather")
                         b.box(ankle[0] - 7.0, ankle[0] + 7.0, ankle[1] - 8.0, ankle[1] + 8.0, 0.0, 5.0, "steel.dark", "hoof")
@@ -985,7 +985,7 @@ def baboon(b):
                 _beam(b, ankle, knee, OCT(5.4), OCT(4.8), "steel.panel", "shin")
                 b.box(cx - 5.0, cx + 5.0, 12.5, 15.5, 14.5, 23.5, "livery.livery2", "knee_pad")   # on the knee, not hung under it (Ryan, 30 September)
                 b.prism("x", ankle[0], ankle[1], ankle[2], 4.4, 13.0, "steel.dark", 6, "ankle")
-                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-70.0, 70.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-70.0, 70.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)}):  # turn and tilt: Claude's lean for it (the bible's walker row), Ryan's go of 7 December ("Go ahead")
                     b.loft([(-13.0, rect(cx, 15.0, 0.0, 7.0)), (2.0, rect(cx, 17.0, 0.0, 8.5)), (17.0, rect(cx, 15.0, 0.0, 4.0))], "steel.plate", "foot")
                     b.box(cx - 8.0, cx + 8.0, 14.0, 18.0, 0.0, 3.0, "steel.dark", "toe_cap")
     # The waist: a drum.
@@ -1038,7 +1038,7 @@ def baboon(b):
         # A wrist at the drum (Ryan, 5 October: it definitely needs them): the fist and its
         # mounts pitch on the forearm, so a planted fist stays flat on its knuckles and a
         # raised one turns over.
-        wr = b.joint("wrist_%s" % side, wrist, limits={"pitch": (-60.0, 60.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)})  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+        wr = b.joint("wrist_%s" % side, wrist, limits={"pitch": (-60.0, 60.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)})  # turn and tilt: Claude's lean for it (the bible's walker row), Ryan's go of 7 December ("Go ahead")
         wr.__enter__()
         _fist(b, wrist[0], wrist[1] - 7.0, wrist[1] + 7.0, wrist[2] - 16.5, wrist[2] - 3.5, 14.0, -s)   # the inner side faces the body
         # A mount a hand, on the fist's top (Ryan, 11 November: the outer hand mounts go, "they
@@ -1289,7 +1289,7 @@ def polar_bear(b):
                 b.prism("x", knee[0], knee[1], knee[2], 6.0, 13.0, "steel.dark", 6, "knee")
                 with b.joint("knee_%s" % leg, knee, limits=(-115.0, 70.0)):   # straightens a long stride out of its bent rest (about 60 degrees)
                     _beam(b, knee, ankle, _sq(10.0, 11.0), _sq(10.0, 10.0), "steel.panel", "shin")
-                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-80.0, 115.0), "yaw": (-45.0, 45.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean, widened as its feet took their own landings (a hind foot held through a corner met ±30 and ±20, and one landed well ahead of its hip a pitch of 55)
+                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-80.0, 115.0), "yaw": (-45.0, 45.0), "roll": (-30.0, 30.0)}):  # turn and tilt: Claude's lean (the bible's walker row), widened as its feet took their own landings (a hind foot held through a corner met ±30 and ±20, and one landed well ahead of its hip a pitch of 55)
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] - 10.0, ankle[1] + 10.0, 0.0, 6.0, "steel.dark", "foot")
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] + (10.0 if yh > 0 else -13.0), ankle[1] + (13.0 if yh > 0 else -10.0), 0.0, 4.0, "steel.stripe", "toe_plate")
     # The rear ports: a hollow cut right through the shell (b.cut: a boolean on the bands),
@@ -7448,7 +7448,7 @@ def ammit(b):
             with b.joint("elbow_low_%s" % side, elbow, limits=(-110.0, 35.0)):
                 _beam(b, elbow, wrist, _sq(7.6, 7.6), _sq(6.8, 6.8), "steel.panel", "lower_forearm")
                 b.prism("x", wrist[0], wrist[1], wrist[2], 3.4, 8.0, "steel.dark", 6, "lower_wrist")
-                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-40.0, 40.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead"); as wide as a corner's stance asks of a hand whose forearm leans (at 25 and 15 it stepped again in a sharp one)
+                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-40.0, 40.0), "roll": (-30.0, 30.0)}):  # turn and tilt: Claude's lean for it (the bible's walker row), Ryan's go of 7 December ("Go ahead"); as wide as a corner's stance asks of a hand whose forearm leans (at 25 and 15 it stepped again in a sharp one)
                     # Each talon on a joint of its own, as the upper hands' (Ryan, 5 October, the
                     # sixth notes: do the middle fingers waggle too?); flat on the ground at rest.
                     for tx, which in ((-4.0 * s, "in"), (0.0, "mid"), (4.0 * s, "out")):

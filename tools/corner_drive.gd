@@ -1,10 +1,10 @@
 extends SceneTree
 ## What a walker's legs are and what one of the map's cornering moves asks of them, for tools/corner_model.py
-## (the walkers' rig proposal, section 4b): each upright leg's hip, knee, ankle and the middle of its sole's
-## cycle in the body's own frame, its ankle's limits, its gait's stride and the share of a cycle each foot
-## stands, and the move itself a frame at a time (speed, aim and turn as Map3D drives MechRig.drive): three
-## steps north, then north-east and south-east, the hangar's Route's first move, on hexes fitted to the
-## machine as the map fits them.
+## (the model behind planned footfalls: the bible's cadence row): each upright leg's hip, knee, ankle and
+## the middle of its sole's cycle in the body's own frame, its ankle's limits, its gait's stride and the
+## share of a cycle each foot stands, and the move itself a frame at a time (speed, aim and turn as Map3D
+## drives MechRig.drive): three steps north, then north-east and south-east, the hangar's Route's first
+## move, on hexes fitted to the machine as the map fits them.
 ##   perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/corner_drive.gd -- polar_bear,clydesdale [--fit 1.2]
 ## Writes build/corner/<id>.json. --fit overrides the map's fit for the machine's class (Map3D.SIZE_FIT).
 

@@ -291,26 +291,22 @@ play line in the to-do's Ryan list.
   lines since 4 December. Walkers plod, never rolling, save the Nemesis, which swaggers: the feet
   plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), each leaving and
   meeting the floor moving with it (lowforge's `PLANT_GLIDE`), and a run never steps slower than
-  at full speed (the bible's walker row). Every upright walker stands on turning ankles, the
-  Ammit's at the ball of its foot, on a joint of the foot's own under a hock that only hinges (16
-  December, on his "Go ahead on the Ammit's wrist joint", of "the whole leg twists into the turn":
-  a model names such a joint "foot" and the leg's suffix, `MechRig._foot_joint`,
-  `docs/walker_rig_proposal.md` section 5e), and
-  every walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on
-  the spot to come (sections 4 to 5c). The spiders' legs are radial
-  (each knee folds along its own leg's line and the root turns the whole leg about up, lowforge's
-  `_radial`), and a spider's pad keeps the heading it landed with, lands turned into the turn as a
-  foot does and is picked up to turn square as the machine stops (15 December, section 5d, of his
-  "really weird rotations with their ankles during sharp turns and pivots" and "So I say land it
-  into the turn"). A biped turning on the spot steps round a foot at a time, and the Macaque sets
-  off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
-  `decel`, a sidecar's). His reads on the hangar have passed the Clydesdale, the Nemesis, the
-  Baboon, the Polar Bear, the Cassowary, the spiders (16 December: "Spiders look good now") and
-  the Ammit, whose circle act is solved at its foot's joint too (lowforge's `_leg_ball`: the hip
-  leans and never twists, the hock only bends; of Version 446, asked whether its hands should turn
-  at their wrists as well: "No, I think it's all good as is", read by the session as passing it
-  whole). The proposal is due to retire into the bible's walker row; what is left open in it is
-  his numbers to set (its section 8).
+  at full speed. Every upright walker stands on turning ankles (the Ammit's at the ball of its
+  foot, on a joint of the foot's own under a hock that only hinges: `MechRig._foot_joint`), every
+  walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on the
+  spot to come, and the spiders' legs are radial (lowforge's `_radial`), a pad keeping the heading
+  it landed with. A biped turning on the spot steps round a foot at a time, the Baboon and the
+  Ammit stand up on two to do it, and the Macaque sets off out of its turn and into its dash eased
+  and brakes over a time of its own (MovePath's `decel`, a sidecar's). His reads on the hangar
+  have passed the Clydesdale, the Nemesis, the Baboon, the Polar Bear, the Cassowary, the spiders
+  and the Ammit as they stand (the Ammit on "No, I think it's all good as is", 16 December, read by
+  the session as passing it whole). The decisions are the bible's walker rows (the walk, its
+  cadence in a turn, the turn on the spot) and its two move rows beside them; the walkers' rig
+  proposal is retired into them (`git show d107be4:docs/walker_rig_proposal.md`), and the numbers
+  still his to set are section 12's. A new walker is built by the README's recipe (A new walker)
+  and read before he judges it: `tools/walk_floor.gd` reads how each walker's feet meet the floor
+  over the hangar's Route, at the page's seat or the map's, and `tools/walk_port.js` holds the
+  hangar's port to the rig on the same frames (all nine agree within arithmetic).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A

@@ -4449,7 +4449,7 @@ static func _stance_share(p: Dictionary) -> float:
 	return float(downs.count(true)) / maxf(1.0, float(downs.size())) / maxf(1.0, float((p.get("lifts", []) as Array).size()))
 
 
-## A planned footfall (a sidecar's `move.plan`; the walkers' rig proposal, section 5): how far from where its
+## A planned footfall (a sidecar's `move.plan`; the bible's cadence row): how far from where its
 ## gait lands it a foot comes down, in the body's own axes as it lands, `dphi` of a cycle from now, and in y
 ## the turn the body makes while it stands. A gait lands every foot a half stance ahead of the middle of its
 ## cycle (the plan's `mid`), which is the middle of that point's way over the ground while the foot stands
@@ -4914,7 +4914,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		var lead := 0.0       # and the turn it lands with
 		var yaw_was := float(st.get("yaw", 0.0))   # the turn its foot was set to last frame
 		if turning:
-			# A turning ankle (the walkers' rig proposal): a foot down keeps the heading it landed at, carried
+			# A turning ankle (the bible's walker row): a foot down keeps the heading it landed at, carried
 			# with the ground, whatever the body turns over it; off the floor, it turns from the heading it
 			# lifted with, early in its swing or over its step, to the way the body will face as it lifts again,
 			# so the foot leads the turn and the body turns into it (Ryan, 5 December, of the Nemesis: "pivoting
@@ -5187,7 +5187,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				st["short"] = true
 
 
-## Whether a limb's end is a turning ankle (the walkers' rig proposal): one its sidecar limits about the
+## Whether a limb's end is a turning ankle (the bible's walker row): one its sidecar limits about the
 ## floor's up as well as bending, which keeps a planted foot's heading (_planting).
 func _ankle_turns(jn: String) -> bool:
 	return ((meta.get(jn, {}) as Dictionary).get("limits", {}) as Dictionary).has("yaw")

@@ -1671,12 +1671,13 @@ func test_a_plan_has_a_foot_down_from_where_its_gait_lands_it_to_where_it_lifts_
 
 
 func test_every_upright_walking_leg_stands_on_a_turning_ankle() -> void:
-	# The walkers' rig proposal (Ryan, 5 December: "give the walkers ankle pivots, then unwind a lot of this
-	# walk complexity"; of its rollout, 7 December: "Go ahead"): an upright planted leg's foot keeps its
-	# heading and lies flat by its ankle's turn and tilt, so the planting has no other way to hold one. A
-	# splayed leg's (a spider's) root yaws round to keep its tip, and its end is a radial limb's, keyed about
-	# every axis, which holds its pad's heading as a turning ankle does (_planting): the planting has no other
-	# way to hold one of those either, since its root's turn is read for its end alone (_square_roll).
+	# The turning ankle (the bible's walker row; Ryan, 5 December: "give the walkers ankle pivots, then
+	# unwind a lot of this walk complexity"; of its rollout, 7 December: "Go ahead"): an upright planted
+	# leg's foot keeps its heading and lies flat by its ankle's turn and tilt, so the planting has no other
+	# way to hold one. A splayed leg's (a spider's) root yaws round to keep its tip, and its end is a radial
+	# limb's, keyed about every axis, which holds its pad's heading as a turning ankle does (_planting): the
+	# planting has no other way to hold one of those either, since its root's turn is read for its end alone
+	# (_square_roll).
 	var legs := 0
 	var splayed := 0
 	for id in _machines:
@@ -3846,11 +3847,11 @@ func test_a_death_that_cannot_stand_tips_until_it_rests() -> void:
 
 
 func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_way_ahead() -> void:
-	# The walkers' rig proposal, section 5 (Ryan, 8 December: "go ahead with the build"): a machine whose
-	# sidecar plans its footfalls (move.plan) lands each foot for the stance to come. Going straight that is
-	# where its gait lands it; through a turn it knows the turn its body makes while the foot stands, by the
-	# way ahead its driver gave it or, with none, by the turn it has; and the stance it lands for stays
-	# within its leg's reach.
+	# Planned footfalls (the bible's cadence row; Ryan, 8 December: "go ahead with the build"): a machine
+	# whose sidecar plans its footfalls (move.plan) lands each foot for the stance to come. Going straight
+	# that is where its gait lands it; through a turn it knows the turn its body makes while the foot
+	# stands, by the way ahead its driver gave it or, with none, by the turn it has; and the stance it lands
+	# for stays within its leg's reach.
 	var planned := 0
 	for id in _machines:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
