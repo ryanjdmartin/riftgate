@@ -389,10 +389,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 13, 5 December):
-  the five intent, debuff and heat looks he chose 20 / 60 from, now the game's. It retires once he
-  has tried them in the game.
-- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 19, 16
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 20, 16
   December; it was the chip marks' page, its ten passed rounds cut): the die's every part with the
   glow, the rule marks drafted on 9 December, the whole mark sheet and the 2D hard and smoothed, each
   rendered that day (`tools/die_sheet.gd`, `tools/mark_sheet.gd`). It retires once he has judged
