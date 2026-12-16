@@ -548,6 +548,7 @@
       "effect": "grant_keyword",
       "value": "penetrate",
       "number": 2,
+      "adds": true,
       "weapon_only": true
      }
     ]

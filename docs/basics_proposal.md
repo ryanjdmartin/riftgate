@@ -153,7 +153,7 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    | Chassis | Stock | What it leans on |
    |---|---|---|
    | Badger | Scattershot Coilgun, Vulcan Beam, Tomography Laser | an Ore a Sprite damaged, so a rank and a column; armour under a Lure |
-   | Wild Boar | Rivet Gun, Slugthrower, Twin Autoguns, Scattershot Coilgun, Tomography Laser | every gun Direct with Penetrate 2 under Juggernaut: a 5 through a column, two strikes through it, a rank and what stands behind it; the Lure's Armoured holds Juggernaut beside the Plow. No Vulcan Beam: the higher Penetrate stands, so its own adds nothing here |
+   | Wild Boar | Rivet Gun, Slugthrower, Vulcan Beam, Scattershot Coilgun, Tomography Laser | every gun Direct and Penetrate 2 more under Juggernaut, added to its own (his, 16 December: "Boar should stack penetrate, same as other spread and penetrate granters"): a 5 through a column, the Beam's 2 with 4 behind it, a rank and what stands behind each; the Lure's Armoured holds Juggernaut beside the Plow |
    | Echidna | Scattershot Coilgun, Airburst Rocket, Slugthrower, Halo Projector | a Sonic Needle in each Sprite a use hits, so two wide guns, one at either rank; the Slugthrower the hit its chip lacks; a blow its Barrier takes whole still lays its needle; no Lure piece (his, 12 December) |
    | White Rhino | Ankle Mortar, Vulcan Beam, Microbot Swarm | a weapon that hits the Enforced Sprite Lures it, and it stands in either rank: Indirect reaches it anywhere and the Beam through its column; the Swarm for the riders the blows it draws carry, its Armoured on top of its plate; no Lure piece, as the Echidna |
    | Clydesdale | Alpha: Twin Autoguns, Laser Carbine, Ankle Mortar, Airburst Rocket. Bravo: Tomography Laser, Microbot Swarm, Halo Projector twice | offence against cover, two Direct and two Indirect; Bravo one of each utility basic, the Barrier twice so its cooldown takes turns |
@@ -169,7 +169,7 @@ formations big bodies, so the Carbine is the basics' top here as in his play. (T
    Cassowary), to be seen in context, a doubled 10 on the Cassowary among them; the Microbot
    Swarm on two alone (the White Rhino, the Clydesdale's Bravo), his worry of riders tuned
    around Cleanse kept; the Halo Projector on five, the Tomography Laser on three, the Rivet Gun
-   on two where it filled five. Thinly reasoned still: the Baboon, and the Skua's Rivet Gun.
+   on two where it filled five, the Vulcan Beam on five. Thinly reasoned still: the Baboon, and the Skua's Rivet Gun.
 
 4. The finds the list overlaps (the Howitzer beside the Airburst Rocket, the Proximity Klaxon
    beside the Tomography Laser, the Flechette Pod beside the Positron Refractor, the Decoherence

@@ -1056,7 +1056,7 @@ carries into the foe behind it as plain damage, the killing strike's excess and 
 strike of the spend whole, aimed at nobody, so Shocked behind neither doubles it nor is
 spent, and as a hit no use makes, its number alone, no bonus of its machine's riding it; it is the module's own rule and no keyword, so each weapon wears the
 spill's mark in the Ability's hexagon, the die's readout reading the module's line.
-**The Juggernaut Drive** (the Wild Boar's): every weapon it fires is Direct and Penetrate 2, and
+**The Juggernaut Drive** (the Wild Boar's): every weapon it fires is Direct and gains Penetrate 2, added to any the weapon carries, and
 while it has a Barrier or Armoured it holds Juggernaut (Buffs, below), its weapons ignoring
 armour, Penetrate's hits among them. Its Breaching Plow is a Rapid buff on itself, Armoured 2, so
 it can take Juggernaut and strike in one turn; an ally's Barrier or Armoured gives it too.
