@@ -7304,9 +7304,10 @@ def ammit(b):
     on the back's slope with the shoulder cannons on it pointing up the slope, the spines
     rooted in it down its centre (Ryan, 30 September)."""
     OCT = lambda r: _poly(r, 8, math.pi / 8)
-    # Legs: digitigrade. Hip high and back, knee forward, ankle back and low, a long foot
-    # forward onto two toes; a heel spur growing back out of the ankle joint itself.
-    # Hip, knee and ankle on both legs (the joint pass, 2 October).
+    # Legs: digitigrade. Hip high and back, knee forward, ankle (a hock) back and low, a long
+    # foot forward onto a pad at the ball, two toes ahead of it and a heel spur back from it.
+    # Hip, knee and ankle on both legs (the joint pass, 2 October), and the foot's own joint
+    # at the ball (16 December).
     legs, arms = {}, {}
     for s in (-1.0, 1.0):
         cx = s * 12.0
@@ -7323,20 +7324,28 @@ def ammit(b):
             with b.joint("knee_%s" % side, knee, limits=(-50.0, 65.0)):   # opens far enough to stand it up on two legs (Ryan, 5 October)
                 _beam(b, knee, ankle, _sq(8.0, 8.0), _sq(6.8, 6.8), "steel.panel", "shin")
                 b.prism("x", ankle[0], ankle[1], ankle[2], 3.8, 9.0, "steel.dark", 6, "ankle")
-                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-60.0, 75.0), "yaw": (-45.0, 45.0), "roll": (-35.0, 35.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, the tilt as wide as its circle asks (30°), Ryan's go of 7 December ("Go ahead"); the turn as wide as a sharp corner's stance asks (at 25 a foot stood through half of one)
+                with b.joint("ankle_%s" % side, ankle, limits=(-60.0, 75.0)):   # a hock, a third of the way up the leg: a hinge, which keeps the foot's beam at its slope
                     # A foot that could carry it (Ryan, 5 October: the hind legs could not
                     # support it; heel spurs, a parallel to the three-taloned hands with one
                     # turned back, every claw bigger, the foot flat on the ground): a heavy
                     # pad at the ball, two long toes forward and a spur back, all three lying
                     # on the ground and hooking into it at the tips.
                     _beam(b, ankle, toe, _sq(7.0, 6.0), _sq(9.0, 4.0), "steel.plate", "foot")
-                    b.box(toe[0] - 5.0, toe[0] + 5.0, toe[1] - 4.0, toe[1] + 3.0, 0.0, 4.5, "steel.dark", "foot_pad")
-                    for tx in (-3.0, 3.0):
-                        # Splayed apart a little at the root (Ryan, 5 October, the fifth notes).
-                        root = Vector((toe[0] + tx, toe[1] + 2.0, 1.7))
-                        ob = _tine(b, tuple(root), 0.0, 4.0, -16.0, 15.0, 4.2, 3.4, "steel.dark", "toe", n=3)
-                        ob.matrix_world = Matrix.Translation(root) @ Matrix.Rotation(math.radians(-12.0 if tx > 0 else 12.0), 4, "Z") @ Matrix.Translation(-root) @ ob.matrix_world
-                    _tine(b, (toe[0], toe[1] - 3.0, 1.7), 0.0, 176.0, 16.0, 14.0, 4.6, 3.4, "steel.dark", "heel_spur", n=3)
+                    # The pad and its three claws turn and tilt at the ball, a wrist for the foot as
+                    # the hands have theirs (Ryan, 15 December, of the foot turning at the hock: "the
+                    # whole leg twists into the turn"; his go of 16 December): the turn as wide as a
+                    # sharp corner's stance asks (at 25 a foot stood through half of one), the tilt
+                    # as far as the leg above it leans, and a bend to lie flat under a body its
+                    # stance has tipped. The engine plants a leg's foot at a joint named for it
+                    # (MechRig._foot_joint).
+                    with b.joint("foot_%s" % side, toe, limits={"pitch": (-40.0, 40.0), "yaw": (-45.0, 45.0), "roll": (-35.0, 35.0)}):
+                        b.box(toe[0] - 5.0, toe[0] + 5.0, toe[1] - 4.0, toe[1] + 3.0, 0.0, 4.5, "steel.dark", "foot_pad")
+                        for tx in (-3.0, 3.0):
+                            # Splayed apart a little at the root (Ryan, 5 October, the fifth notes).
+                            root = Vector((toe[0] + tx, toe[1] + 2.0, 1.7))
+                            ob = _tine(b, tuple(root), 0.0, 4.0, -16.0, 15.0, 4.2, 3.4, "steel.dark", "toe", n=3)
+                            ob.matrix_world = Matrix.Translation(root) @ Matrix.Rotation(math.radians(-12.0 if tx > 0 else 12.0), 4, "Z") @ Matrix.Translation(-root) @ ob.matrix_world
+                        _tine(b, (toe[0], toe[1] - 3.0, 1.7), 0.0, 176.0, 16.0, 14.0, 4.6, 3.4, "steel.dark", "heel_spur", n=3)
     # The pelvis runs back to carry the Entropy Condenser's twin, the exhaust, and the torso
     # leans forward and low above it.
     b.prism("x", 0.0, -12.0, 36.0, 6.5, 26.0, "steel.panel", 8, "pelvis", phase=math.pi / 8)
