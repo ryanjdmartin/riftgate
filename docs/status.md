@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1801 tests, 437,879 checks, green on 4.8-beta4 (9 December, the Polar Bear's hind foot landing clear
-  of the fore foot ahead of it, a trial, merged with the Death Ray's own reboot rule). Read the checks' count, never
+- Tests: 1843 tests, 443,152 checks, green on 4.8-beta4 (16 December, the basics reshaped and
+  tier one's stock dice dealt from the twelve). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -90,7 +90,7 @@ play line in the to-do's Ryan list.
   forms), thirteen bosses, two moves planned (the Warrior's Cover, the Martial Artist's Counter).
   The rules' Foes; the bible's rows on the foes' rule set, targeting, Exposed and Phased.
 - **The machines.** Five makers and 29 chassis, 28 dealt (twelve at tier one, eleven at two, five
-  at three), the Swallowtail back in design (`"status": "planned"`). 87 components, 10 of them
+  at three), the Swallowtail back in design (`"status": "planned"`). 91 components, 10 of them
   planned drafts nothing deals (the slottable shields and vents, and the Backdraft Charge, the
   Suppression Battery and the Null Field Emitter back in design on Ryan's word); 20 modules, 3
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
@@ -98,13 +98,20 @@ play line in the to-do's Ryan list.
   placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the quick campaign,
   and no screen buys one yet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
   standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
-  play of every one built passed on 2 December. Newest: Minerva's White Rhino (tier one) and Giant
-  Sloth (tier three), the Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and
-  the Puffin's rework with its Heatsink and Afterburner (7 December).
+  play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
+  on his direction that day after his play of 11 December: its Drone attaching as each round starts
+  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; Warden
+  back in design), the Giant Sloth (tier three), the Clydesdale's redesign (2 December), the Wild
+  Boar's kit (3 December) and the Puffin's rework with its Heatsink and Afterburner (7 December).
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
-  content, the Wild Boar and the Clydesdale at their tier two's numbers. The designs still to come
-  are briefs (`docs/briefs/README.md`).
+  content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
+  are briefs (`docs/briefs/README.md`). The basics are twelve since 16 December, his list of 9
+  to 15 December, three a maker, and every tier-one stock die is dealt from them on his pass of the
+  table (the bible's kit row; the proposal in git, `git show a07af354:docs/basics_proposal.md`); the
+  Wild Boar's Penetrate 2 adds to a gun's own. Unread in play: the Slugthrower's 5-5-2 and the
+  deal itself. One proposal waits on him: the tier-one bench on his frame of the tiers of 14
+  December (`docs/tier_one_bench_proposal.md`).
 - **The numbers.** Tier one alone is tuned (Ryan, 11 November), on the baseline: the second
   battle, four tier ones against a tier-one rift, a fight read at its rating. The hull budget is a
   formation's fight a twentieth of a squad's hull, a flanker's a thirtieth, a hunter's a tenth, an
@@ -137,23 +144,26 @@ play line in the to-do's Ryan list.
   Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
   settings are built; the hangar, the mission map and the draft are not. In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
-  plate under its feet, its lines running to its targets (`ChipLayer`). The rows fit every glass
+  plate under its feet at its own size, the padding inside two side by side narrowed where they would
+  touch (12 December, `_fit_plates`), its lines running to its targets (`ChipLayer`). The rows fit every glass
   from 16:9 up (`_lay_rows`, the bible's rows row): the foes take their stacks' room from the top,
-  and on a short glass the gaps round the console give way first, then a foe's second row of chips
-  and its plate's size; a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
+  and on a short glass the gaps round the console give way first, then a foe's second row of chips;
+  a foe's drawing keeps its size on every glass but the dense 16:9 (1440 by
   2560), a size down there on his word (7 December). The console's glass is padded and stands clear
-  of the front rank, the floor under it keeps the eye's room, and the Ammit was brought down to the
-  Nemesis's height so the eye may float into the band no machine reaches (6 December, his notes on
-  the merge's layout). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
+  of the front rank, and the floor under it, like Bottom's gap over the machines, keeps the room of
+  two rows of the Frames' numbers over the tallest Frame, the Nemesis since the Ammit was brought
+  down to it (6 December, his notes on the merge's layout; 11 December, his "make sure you're using
+  the tallest possible frame when sizing": a live test holds every runnable chassis under the band). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
   (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
   stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
   that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
   other tap lands at once). The
   console is one pane of dark glass: the two power slots at the row's ends with Reroll between,
   each aimed by a drag as a die is, Recalibrate by a tap, LOG beside MENU in the header with the
-  round and the fight's clock, and the intent eye floating between the fields (3 and 4 December,
-  first cuts for his eye: the bible's controls and powers' rows, the to-do's line on playing
-  them). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
+  round and the fight's clock (3 and 4 December, first cuts for his eye: the bible's controls and
+  powers' rows, the to-do's line on playing them), and the intent eye at the bottom row's end, past
+  a narrowed UNDO and slanted as the row's buttons are (11 December, his "we'll put it in the bottom
+  row like you said" and "Same shape as the others"), 66 wide with the row's gaps at 12 (12 December). On the map a fight a machine may engage wears its own red (`Palette.ENGAGE`) and the
   crossed-swords badge (`Hud.engage_badge`); a pack's threat is bare chevrons pointing down over
   its picture's top right, one a machine it is intended for (an elite's one larger, a gem in its
   notch, the chevrons centred on that corner at every zoom), and the warning sits on the picture
@@ -179,7 +189,34 @@ play line in the to-do's Ryan list.
   (`art/glyphs/`, built by `tools/marks.py`, the folder's README), rasterised smooth and tinted
   (`Glyphs.draw`); the die's grammar and the HUD buttons stay lines. The marks passed on 6
   December after ten rounds ("Let's ship them"); SMOOTH on COLOURS (`Hud.smooth_2d`) shows the
-  window's 2D under MSAA 4x.
+  window's 2D under MSAA 4x. A unit's readout on a tap (his notes of 9 December): each gauge
+  with the round's change (a pulsing overlay, the change bracketed after its numbers), armour
+  only above nothing and there its total with the codex's number and the fight's sources by
+  mark (`EntryReadout.chain_parts`), no attack on a Sprite and no copy of its intent chip, and
+  no kind word before a chip's name, each line framed as its chip; the White Rhino's Drone docked a
+  chip by its passive's name (an Ability), out its Sprite's Enforced, and a chassis's passive no chip.
+  His answers of 9 and 10 December are built: a Sprite's plate reads one strike's blow as it leaves
+  it, its hits past one a strikes mark after it, and what its blows take off a Frame's shield and
+  hull stands on a plate over that Frame's gauges all the player's turn, at its line's end, line
+  drawn or not, left to right as the Sprites stand, a row of up to four and past four a row a rank
+  (his "two rows of 4"), laid again once the machines frame their models (a fight set up out of
+  the tree had laid them over the whole frame); the die reads its strike's blow with the mark, and held over a Sprite what
+  the spend takes off it (Shocked and Barrier in), the mark dropped; the readouts read per hit,
+  {blow} ({base} + {modifiers}); every change a held die makes to a plate pulses, and a line whose
+  number it changes shows unasked, pulsing; the target closes the Sprite's readout; the hangar's
+  attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
+  die chip wears the colour of what put it there, each rule a mark of its own, the star gone
+  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`). The strikes mark and the
+  fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
+  cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
+  first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
+  with its numbers (`Skirmish.rider_numbers`), a new round played on the fight's header
+  (`RoundCue`), the battle's gauges flashing at every move, a fight's summary over its outcome
+  (`FightSummary`, read from `Battle.fight_pay`) and the rift's gauge on the round's overlay
+  (`RoundRift`); then a stunned foe's lost action played at its place in the foes' turn
+  (`Skirmish.turn_skips`, `UnitView.stall`), a move with no blow wearing the mark of what it lays
+  (the Half-Gel's Engulf, its Ablate 1 on the mark) and the Changeover's roll never landing back on
+  it (the rules' The folded die).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
@@ -206,26 +243,23 @@ play line in the to-do's Ryan list.
   lines since 4 December. Walkers plod, never rolling, save the Nemesis, which swaggers: the feet
   plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), each leaving and
   meeting the floor moving with it (lowforge's `PLANT_GLIDE`), and a run never steps slower than
-  at full speed (the bible's walker row). The spiders' legs are radial since 4 December,
-  on his question of that day: each knee folds along its own leg's line and the root turns the
-  whole leg about up (lowforge's `_radial`). His read of 5 December passed the walks and the legs
-  ("The walks look really good") but the Whip Scorpion's turn on the spot ("the rear inner legs
-  jump into place"): a foot its limb cannot keep now steps at its stride's own pace and stands
-  where it lands, and a plan reads a foot's landing and lift to an eighth of a sample
-  (`MechRig.PLANT_REFINE`). Of his other notes that day, a run turning on the spot steps round a
-  foot at a time (the Cassowary's lope had flung its inner thigh up and hopped), the Macaque sets
+  at full speed (the bible's walker row). Every upright walker stands on turning ankles, and
+  every walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on
+  the spot to come (`docs/walker_rig_proposal.md`, sections 4 to 5c). The spiders' legs are radial
+  (each knee folds along its own leg's line and the root turns the whole leg about up, lowforge's
+  `_radial`), and a spider's pad keeps the heading it landed with, lands turned into the turn as a
+  foot does and is picked up to turn square as the machine stops (15 December, section 5d, of his
+  "really weird rotations with their ankles during sharp turns and pivots" and "So I say land it
+  into the turn"). A biped turning on the spot steps round a foot at a time, and the Macaque sets
   off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
-  `decel`, a sidecar's, twice its acceleration's). Of his notes on Version 410: the Nemesis's and
-  the Baboon's knees and ankles ("kind of weird unnatural looking things") land and lift with the
-  floor and the Nemesis's hip rolls no further for its swagger's own roll (`_square_roll`'s
-  `base`), the Cassowary's last hops are gone (a run's only foot down steps quick and low), and the
-  Macaque's landing is spaced by its time. Since 7 December every upright walker stands on
-  turning ankles (`docs/walker_rig_proposal.md` section 4: the spiders kept on pitch alone, the
-  old patches and the Polar Bear's crouch retired); two engine fixes for the feet turning on the floor and the Nemesis's
-  straight knee in its corners wait on his go (the to-do).
+  `decel`, a sidecar's). His reads on the hangar's Route have passed the Clydesdale, the Nemesis,
+  the Baboon, the Polar Bear, the Cassowary and the Ammit's pivot; the Ammit's set-off and corners
+  (section 5c) and the spiders' pads wait on his next read (the to-do), and a wrist for the
+  Ammit's foot, proposed of his "the whole leg twists into the turn", waits on his go (section 5e:
+  its ankle is its hock, 12 units up and 19 behind the middle of its sole).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
-  (lowforge's `gait(takeoff=, landing=, turn=)`), planting its own feet (`MechRig._plants_feet`). A
+  (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
   sidecar may name the parts a status its machine lays leaves from (`emitters`, `MechRig.emit`): the
   Echidna's spine beads flare as each needle goes in, the needle drawn on its Sprite a beat after
   the hit. A spend's Chain ping, needles and bolt land after its strikes and fire no shot. The
@@ -246,9 +280,9 @@ play line in the to-do's Ryan list.
   swallow, a purge and a merge it still counts as nothing. It prices each commander's power in the
   same terms (`Policy.power_worth`) and uses one worth half a reroll a round of its cooldown;
   `balance.gd --powers` plays its rungs again with a pair a seed and reads each power's lift. The
-  small models apart from content are `tools/budget_model.py`, `basics_model.py` and
-  `tide_model.py`; `tools/behaviour_trace.gd` with `tools/trace_compare.py` proves a refactor
-  changes no fight.
+  small models apart from content are `tools/budget_model.py`, `basics_model.py`,
+  `shapes_model.py`, `cooldown_model.py` and `tide_model.py`; `tools/behaviour_trace.gd` with
+  `tools/trace_compare.py` proves a refactor changes no fight.
 - **The phone.** A Pixel 9 on a debug build at MSAA 4X (the README's phone commands; `CLAUDE.md`
   says how to work his screenshots). The frame is the CPU's, about 17.2 ms against 60 Hz's 16.7,
   the map's draw pass 5 of it: the map holds 56 to 60 fps cool and 49 to 54 warm, and the phone
@@ -278,8 +312,19 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      as it settles (the sends by the Convergence first) with its dial cut, his marks on the
      Meadow's table, the other domains a table at a time, then the leaders' and the bosses' blocks.
    - His play of a second battle, which says whether the budget's shares stand (section 11).
-   - The tier-one bench (section 6): his marks on its grid, its survivors to the hangar as
-     placeholders, then content, bringing tier one's slottable numbers down to the basics'.
+   - The basics reshaped, landed 16 December (the bible's kit row): a read of the twelve and the
+     new stock dice over tier one's second battle (`sim/refit.gd`'s spec), with the bench, then his
+     play.
+   - The tier-one bench (`docs/tier_one_bench_proposal.md`, 14 December, on his frame of the
+     tiers, redrafted 16 December on his word: each trade named by its kind of cost, the tier-one
+     chassis's own piece beside a row, a cooldown on the two paints that add to every hit, six
+     pairs): his marks on its page, where his three of 15 December stand settled (the Blast Door
+     and the Shoring Jack cut, the Slugthrower's name and entry made the twelfth basic) and
+     Claude's leans ride their cards, a piece's or a module's; then its survivors to the hangar as
+     placeholders, content and a read. It supersedes the bench of 23 November (the brief's section
+     6, in git), whose par, two heat a point past the Carbine, is the initial pass's price and not
+     his ("That's not my ladder. That's the initial pass as set") and reads uneven on a die
+     (`docs/measurements.md`, 14 December, the fifth entry).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
 2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
@@ -320,39 +365,46 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.715, the page's Version 544, from this
-  file at `4f296cb` (2 December): the next merge's BASE. The file is at v0.752 since, unpublished
-  (`git log 4f296cb.. -- docs/design-bible.html`). If another session moved the live page, publish
-  `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages), BASE
-  checked against the live page byte for byte first. After main merges in, check the tables
+  rows in the summary form its first row gives. Live at v0.761, the page's Version 545, from this
+  file at `84c16600` (15 December): the next merge's BASE. If another session moved the live page,
+  publish `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages),
+  BASE checked against the live page byte for byte first. After main merges in, check the tables
   script's run before keeping it: a row it reverts belongs to a branch not yet landed. The page is
-  about 200,000 tokens to read (about 30 KB a chunk in the tables, 60 KB elsewhere), so a session
-  near its end leaves the publish to a fresh one.
+  about 320,000 tokens to read (v0.715 took about 290,000, in chunks of about 30 KB in the tables
+  and 60 KB elsewhere), so the publish goes to an agent whose first act is the read: a context
+  compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 428 (9
-  December, from main at `898c751`: a move slows for a sharp corner, and a set-off turns at the
-  standing turn's pace) is the last publish. Outside viewers do not
-  matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
-  outside the organization cannot open the page needs no action. A publish names the
-  page as well (`file_path`: the service refuses supporting files alone): where the page
-  has not moved, the live page's saved file from the read, copied byte for byte. The service wants
-  the page read whole before it goes (a plain read of the url, then every line of its saved copy:
-  about 160,000 tokens; a read by `paths` does not count), so a publish goes to an agent. Read
-  `edits`, `designs` and `text` first; a publish sends only the files that moved, each checked
-  against the live copy by hash (the files listing's first 32 hex of its sha256; the page is
-  stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A file
-  another context published is read by its path before it is replaced: a files listing does not
-  count as seeing it. It runs contract 0.2.63 with the `db` and `user` capabilities. The
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 444 (16
+  December, from main at `0126629`: a spider's pad landing turned into the turn) is the last
+  publish. Outside viewers do not matter (Ryan, 5 December: "Outside viewers don't matter"), so the
+  service's warning that people outside the organization cannot open the page needs no action. A
+  publish names the page as well (`file_path`: the service refuses supporting files alone): where
+  the page has not moved, the live page's saved file from the read, copied byte for byte. The
+  service wants the page read whole before it goes (a plain read of the url, then every line of its
+  saved copy: about 160,000 tokens; a read by `paths` does not count), so a publish goes to an
+  agent. Read `edits`, `designs` and `text` first; a publish sends only the files that moved, each
+  checked against the live copy by hash (the files listing's first 32 hex of its sha256; the page
+  is stored wrapped in the service's skeleton, so its hash never matches `tools/hangar.html`). A
+  file another context published is read by its path before it is replaced: a files listing does
+  not count as seeing it. It runs contract 0.2.63 with the `db` and `user` capabilities. The
   `candidates` collection (his names, 106 rows) stays unread; `docs/name_candidates.md` holds them.
   `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it. It
   and `build/hangar/text.json` carry the commit they were built at, so both move at every commit.
-- The tide and bench marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 2, 30
-  November), built by `tools/pages/tide_bench_marks_page.py` (`db` and `user`) from the foes'
-  brief's sections 2, 3, 6 and 8 and content: the Meadow's packs, its earlier formations and
-  patrols no battle deals, the tide's ten numbers and the bench's fourteen finds. His marks are its
-  `marks` collection, a document an item keyed by its id (the script's docstring gives the fields):
-  read them before the fold; republish from the script when the brief moves, never while he is on
-  the page.
+- The tide marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 3, 15 December),
+  built by `tools/pages/tide_marks_page.py` (`db` and `user`) from the foes' brief's sections 2, 3
+  and 8 and content: the Meadow's packs, its earlier formations and patrols no battle deals, and
+  the tide's ten numbers. His marks are its `marks` collection, a document an item keyed by its
+  id (the script's docstring gives the fields): read them before the fold; republish from the
+  script when the brief moves, never while he is on the page.
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 7, 16 December, the redraft),
+  built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
+  `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
+  the five from tier two, the finds leaving the tier and those settled, the modules, the frame's
+  leans and holes, Claude's leans on their cards, and a tally by maker. No mark stood on
+  the page when the redraft replaced the draft of 15 December.
+  His marks are its `marks` collection, a document an item keyed by its id (the
+  script's docstring gives the fields): read them before the fold; republish from the script when
+  the proposal moves, never while he is on the page.
 - The rules sweep: https://claude.ai/artifact/LUUwdjFtsqGsVv3NYWzxpN (Version 2, 20 November),
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):

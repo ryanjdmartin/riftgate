@@ -7,7 +7,7 @@ extends RefCounted
 ## engine at the size and density it is drawn at, smoothed, cached and tinted. The die's grammar (a
 ## weapon's sight, equipment's gear, the shield and the vent that hold a number, the reach marks)
 ## and the HUD buttons' marks are drawn with lines (draw_lines), as the chrome is.
-## Ids match Face kind, reach, and keyword names, plus "heat" and "star".
+## Ids match Face kind, reach, and keyword names, plus "heat" and each rule's mark (DieFaceView.rule_mark).
 
 const MARK_DIR := "res://art/glyphs/"
 const MARK_GRID := 24.0   # the standard's grid: a mark's viewBox is 24 units square
@@ -295,8 +295,8 @@ static func draw_lines(ci: CanvasItem, id: String, c: Vector2, size: float, colo
 ## 30 October: "Stay away from HUD colour"; 4 December: "I think die marks and readouts should
 ## follow the same colours, yes"); a mark that is no term takes its term's where it stands for one
 ## (the Polar Bear's seal, a shield broken), heat's for heat, the red-red for a death, white for a
-## rule written on its piece (the star, the Combat Translocator's swap), and the HUD colour for the
-## chrome's own marks (a lock).
+## rule written on its piece (the Combat Translocator's swap; every rule's chip wears the rules' ink,
+## DieFaceView.rule_ink), and the HUD colour for the chrome's own marks (a lock).
 static func colour_for(id: String) -> Color:
 	if Terms.has(id):
 		return Terms.colour(id)
@@ -315,7 +315,7 @@ static func colour_for(id: String) -> Color:
 			return Palette.HEAT
 		"skull":
 			return Palette.LOSS
-		"star", "swap":
+		"swap":
 			return Palette.SELECT   # a rule of its own: the swap the Combat Translocator's, written on it, no term since 30 November
 		_:
 			return Palette.HUD

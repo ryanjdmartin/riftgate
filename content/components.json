@@ -6,7 +6,6 @@
    "name": "Chainsaw Claw",
    "maker": "minerva",
    "shape": "none",
-   "sound": "blade",
    "codex": "",
    "flavour": "",
    "design": {
@@ -27,7 +26,8 @@
    "tags": [
     "blade",
     "melee"
-   ]
+   ],
+   "sound": "blade"
   },
   {
    "id": "shotfire_rack",
@@ -86,24 +86,55 @@
    "name": "Slugthrower",
    "maker": "minerva",
    "tier": 1,
+   "basic": true,
    "shape": "barrel",
    "codex": "Minerva's standard gun. It throws a slug.",
    "flavour": "",
    "design": {
     "stage": "draft",
     "fantasy": "The basic Minervan line weapon: a play on flamethrower under Minerva's trope that things have to physically hit other things.",
-    "niche": "Minerva's rolled line gun, a step above the basics."
+    "niche": "The cooldown gun, the twelfth basic (Ryan, 14 December: \"The one shape we don't have is a big hitter gated by cooldown instead of heat\"; \"Let's go with 5-5-2 and see how it feels in context\"; \"5 kills an armoured goblin, that gives it a role\"): Direct 5 for 5 heat on a cooldown of 2, the one weapon that pays heat and a cooldown both. It was a tier-one find at 4 for 4, its name and entry made the basic's (15 December: \"move slugthrower\")."
    },
    "face": {
     "kind": "attack",
     "reach": "direct",
-    "power": 4,
+    "power": 5,
     "keywords": [],
-    "heat": 4
+    "heat": 5,
+    "cooldown": 2
    },
    "passive": null,
    "tags": [
     "ballistic"
+   ]
+  },
+  {
+   "id": "tomography_laser",
+   "name": "Tomography Laser",
+   "maker": "minerva",
+   "tier": 1,
+   "basic": true,
+   "shape": "dish",
+   "codex": "",
+   "flavour": "",
+   "design": {
+    "stage": "draft",
+    "fantasy": "A survey laser that reads the rock ahead of the cut, turned on whatever stands in front. It hurts nothing; the thing it sweeps comes for the machine that swept it.",
+    "niche": "The Lure basic, in the Shoring Jack's place (Ryan's list of 9 to 15 December; the name his, 12 December): Direct, one Sprite, Lure and 1 Armoured on its machine, 1 heat, no cooldown (\"Yes to no Cooldown, and it should be a single target. Very few pieces currently grant multi target lure and that makes it a chassis specialty\"; \"Yup lock it\"). Direct, so the basic moves the front rank's damage and an Indirect Lure stays a chassis's or a find's."
+   },
+   "face": {
+    "kind": "attack",
+    "reach": "direct",
+    "power": 0,
+    "keywords": [
+     "lure"
+    ],
+    "heat": 1,
+    "braces": 1
+   },
+   "passive": null,
+   "tags": [
+    "beam"
    ]
   },
   {
@@ -118,14 +149,15 @@
    "design": {
     "stage": "draft",
     "fantasy": "Reliable, unremarkable, always there.",
-    "niche": ""
+    "niche": "W&S's starter gun, the split: 2 twice for 5 heat, a point of heat over a plain 3 for its second strike (the bench's price), so it counts twice for whatever counts hits and a point of plate takes two off it. It was 3 for 4, the Rivet Gun's twin, until the basics were reshaped (Ryan's list of 9 to 15 December)."
    },
    "face": {
     "kind": "attack",
     "reach": "direct",
-    "power": 3,
+    "power": 2,
+    "strikes": 2,
     "keywords": [],
-    "heat": 4
+    "heat": 5
    },
    "passive": null,
    "tags": [
@@ -133,27 +165,57 @@
    ]
   },
   {
-   "id": "enfilade_beam",
-   "name": "Enfilade Beam",
+   "id": "scattershot_coilgun",
+   "name": "Scattershot Coilgun",
    "maker": "wainwright_sutler",
    "tier": 1,
+   "basic": true,
+   "shape": "barrel",
+   "codex": "",
+   "flavour": "",
+   "design": {
+    "stage": "draft",
+    "fantasy": "A coil that throws a fistful of shot across a rank. It kills nothing and softens everything.",
+    "niche": "The set-up gun, a basic since the basics were reshaped (Ryan's list of 9 to 15 December; the name his, 12 December): Direct 1 with Spread 1 for 3 heat, the coolest gun in the kit. Beside plain guns it turns a rank of 4s into one-shots; a point of plate stops it whole (his: \"that chip damage is very efficient against swarms\")."
+   },
+   "face": {
+    "kind": "attack",
+    "reach": "direct",
+    "power": 1,
+    "keywords": [
+     "cleave"
+    ],
+    "cleave": 1,
+    "heat": 3
+   },
+   "passive": null,
+   "tags": [
+    "ballistic"
+   ]
+  },
+  {
+   "id": "vulcan_beam",
+   "name": "Vulcan Beam",
+   "maker": "kestrel",
+   "tier": 1,
+   "basic": true,
    "shape": "barrel",
    "codex": "",
    "flavour": "",
    "design": {
     "stage": "draft",
     "fantasy": "A beam that goes through the wall and the thing hiding behind it.",
-    "niche": ""
+    "niche": "Kestrel's column gun, a basic since the basics were reshaped: 2 and Penetrate 2 for 4 heat, the Sprite behind taking what the target takes. It was Wainwright & Sutler's Enfilade Beam, a tier-one find at 4 for 5 with Penetrate 3, renamed for Kestrel (Ryan, 14 December: \"Give Kestrel the beam, renamed to the Vulcan Beam (enfilade being a W&S term)\"; \"Enfilade at 4\"), so the name Enfilade is free for a W&S piece."
    },
    "face": {
     "kind": "attack",
     "reach": "direct",
-    "power": 4,
+    "power": 2,
     "keywords": [
      "penetrate"
     ],
-    "penetrate": 3,
-    "heat": 5
+    "penetrate": 2,
+    "heat": 4
    },
    "passive": null,
    "tags": [
@@ -247,10 +309,10 @@
   },
   {
    "id": "suppression_battery",
-   "status": "planned",
    "name": "Suppression Battery",
    "maker": "wainwright_sutler",
    "tier": 2,
+   "status": "planned",
    "shape": "rack",
    "codex": "",
    "flavour": "",
@@ -667,7 +729,7 @@
    "design": {
     "stage": "draft",
     "fantasy": "A spike on a line, fired supersonic into a foe and left ringing in it, so the foe comes at the machine that tethered it (Ryan, 20 November: \"Locked Piece: Supersonic Spike Tether - Indirect, Sap 1, Lure, 1 Heat\").",
-    "niche": "The echidna's locked piece, equipment: Indirect, Sap 1 and Lure, heat 1. Its hit lays a Sonic Needle, and the foe it lures strikes it for a second (his note that day: \"theoretically this should result in 2 stacks on that foe\"), the Sap taking 1 off that blow. The Spiker's first step makes it the Hypersonic Spike Tether, Instant at heat 2 (\"Instant allowed since its a Lure, getting hit is the point and the cost\"). The shape and the tag are the session's."
+    "niche": "The echidna's locked piece, equipment: Indirect, Sap 1 and Lure, heat 1. Its hit lays a Sonic Needle, and the foe it lures strikes it for a second (his note that day: \"theoretically this should result in 2 stacks on that foe\"), the Sap taking 1 off that blow. The Spiker's first step makes it the Hypersonic Spike Tether, Instant at heat 2 (\"Instant allowed since its a Lure, getting hit is the point and the cost\"). The shape and the tag are the session's. It Armours its machine 2 as it is spent, until its side's next turn (Ryan, 13 December: \"Make the tether give armor 2 as a buff\"), his answer to a tank that played \"pretty soft for something that wants to take a hit\": the armour is on the turn it lures, never on the chassis."
    },
    "face": {
     "kind": "attack",
@@ -678,7 +740,8 @@
      "sap"
     ],
     "sap": 1,
-    "heat": 1
+    "heat": 1,
+    "braces": 2
    },
    "passive": null,
    "tags": [
@@ -686,29 +749,30 @@
    ]
   },
   {
-   "id": "polarity_inversion_field",
-   "name": "Polarity Inversion Field",
+   "id": "magnetic_inversion_field",
+   "name": "Magnetic Inversion Field",
    "maker": "minerva",
    "shape": "dish",
    "codex": "",
    "flavour": "",
    "design": {
     "stage": "draft",
-    "fantasy": "A field thrown from the White Rhino's projector, its horn such as it is, that isolates it and one Sprite while they are joined, magnetism or resonance, never a line and never quantum (Ryan, 27 November: \"The lock is referencing quantum entanglement not physical. Shouldn't be a winch, this isn't W&S. More, I dunno, tractor beam. And it can be the 'horn' such as it is on the model.\" Then: \"Entanglement itself is a little too high tech for Minerva, they sit more at the Kestrel range of pseudo-science. Something like Polarity Enforcer, magnetism related, harmonics or resonance related. Anything that would cause the field to isolate the two while they're connected. Whether that's physically or through some shared attribute that would make them, I guess, unaffected by others.\"). The field inverts the pair's polarity against the world, so nothing else reaches either while they are joined.",
-    "niche": "The White Rhino's lock, its Integrated equipment (Ryan's split of 27 November: \"split the entanglement onto a component, but put the drone onto the passive\"): Indirect, so it reaches a backliner, Invert 2, laying Inverted Polarity, and as it resolves the Sprite the Drone is on is Suppressed (his pick of 27 November, \"suppress the drone's target\"). Cooldown 1, so it is dark while its lock runs (his \"Presumably that means the lock goes on cooldown then, too\"). Not Rapid (his: \"I would rather it not have rapid\"); its own safety is Inverted Polarity's half damage.",
-    "notes": "Its name and its status's are his (27 November: \"Let's go with Polarity Inversion Field, applies Inverted Polarity.\"); a component audit follows the chassis texts' first pick (his: \"We'll audit the components after, since the chassis texts should get first pick\"). Heat 1, the Echidna's Tether's, a placeholder. The Suppress is a new face field the engine lacks (drone_suppress), so the piece is planned. Its shape (dish, an emitter) and its tag (Beam) are the session's."
+    "fantasy": "A field thrown from the White Rhino's projector, its horn such as it is, magnetism or resonance, never a line and never quantum (Ryan, 27 November: \"The lock is referencing quantum entanglement not physical. Shouldn't be a winch, this isn't W&S. More, I dunno, tractor beam. And it can be the 'horn' such as it is on the model.\" Then: \"Entanglement itself is a little too high tech for Minerva, they sit more at the Kestrel range of pseudo-science. Something like Polarity Enforcer, magnetism related, harmonics or resonance related.\"). Its name is his of 14 December, the field's second form: it no longer isolates a pair, it drags a Sprite's aim onto the Rhino and pins down the one its Enforcer marks.",
+    "niche": "The White Rhino's Integrated equipment in Ryan's new direction of 14 December (\"The rhino is the premier control tank in the game ... the player wants it when they really need reliable target redirection or suppression\"): \"Debuff, Indirect, Cooldown 1, Heat 3. Lure. Sapped 2. If the target has Enforced, it gains Suppressed.\" Indirect, so it reaches a backliner. On the Sprite its Enforcer is on it is the stun, and the Sapped goes with the stun as the stunned turn ends (his \"Your read is correct with my intent\"; \"I considered writing it as an 'else,' and maybe we still can if the sapped+enforced ends up being too much mitigation\"); anywhere else, or on a Numbed Sprite, it is a Lure and a Sap. Numbed is its real clock (the duel model, docs/measurements.md, 14 December).",
+    "notes": "His numbers, placeholders (\"Numbers need a look, obviously they're a guess\"). The Polarity Inversion Field it replaces held one Sprite to the Rhino for two rounds, sealed both ways at half damage; its play test (11 December: \"It creates awkward scenarios where I'm just rebooting my other units to waste time\") retired it, git keeps it. Its shape (dish, an emitter) and its tag (Beam) are the session's, kept from the field before."
    },
    "face": {
     "kind": "attack",
     "reach": "indirect",
     "power": 0,
     "keywords": [
-     "invert"
+     "lure",
+     "sap"
     ],
+    "sap": 2,
     "cooldown": 1,
-    "heat": 1,
-    "drone_suppress": true,
-    "invert": 2
+    "heat": 3,
+    "suppress_enforced": true
    },
    "passive": null,
    "tags": [
@@ -780,7 +844,6 @@
    "name": "Breaching Plow",
    "maker": "minerva",
    "shape": "none",
-   "sound": "blunt",
    "codex": "",
    "flavour": "",
    "design": {
@@ -802,7 +865,8 @@
    "tags": [
     "blade",
     "melee"
-   ]
+   ],
+   "sound": "blunt"
   },
   {
    "id": "flakshot_repeater",
@@ -946,10 +1010,6 @@
    "name": "Knuckles of Fury",
    "maker": "arsenal",
    "shape": "none",
-   "sound": [
-    "blunt",
-    "plasma"
-   ],
    "codex": "During Rage, gain Instant.",
    "flavour": "",
    "design": {
@@ -969,6 +1029,10 @@
    "tags": [
     "melee",
     "plasma"
+   ],
+   "sound": [
+    "blunt",
+    "plasma"
    ]
   },
   {
@@ -978,10 +1042,6 @@
    "tier": 3,
    "status": "planned",
    "shape": "barrel",
-   "sound": [
-    "blunt",
-    "plasma"
-   ],
    "codex": "",
    "flavour": "",
    "design": {
@@ -1004,6 +1064,10 @@
    "tags": [
     "plasma",
     "melee"
+   ],
+   "sound": [
+    "blunt",
+    "plasma"
    ]
   },
   {
@@ -1011,7 +1075,6 @@
    "name": "Soulcutter Talons",
    "maker": "arsenal",
    "shape": "none",
-   "sound": "blade",
    "codex": "",
    "flavour": "",
    "design": {
@@ -1032,7 +1095,8 @@
    "tags": [
     "blade",
     "melee"
-   ]
+   ],
+   "sound": "blade"
   },
   {
    "id": "quintessence_tap",
@@ -1130,6 +1194,59 @@
     "stacks": 1,
     "rounds": 1,
     "cooldown": 1
+   },
+   "passive": null,
+   "tags": []
+  },
+  {
+   "id": "positron_refractor",
+   "name": "Positron Refractor",
+   "maker": "aphelion",
+   "tier": 1,
+   "basic": true,
+   "shape": "barrel",
+   "codex": "",
+   "flavour": "",
+   "design": {
+    "stage": "draft",
+    "fantasy": "Aphelion's laser artillery: one beam bent over the front rank and split into three as it comes down.",
+    "niche": "The hit counter's basic (Ryan, 12 December: \"I think it's worth it, let's build it. Maybe a kind of laser artillery for Aphelion?\"; the name his, 14 December): Indirect, 1 three times for 5 heat. The Ankle Mortar where nothing is plated and nothing behind a point of plate, so its worth is in what counts hits: a Brittle, an add a hit, a passive that reads each one."
+   },
+   "face": {
+    "kind": "attack",
+    "reach": "indirect",
+    "power": 1,
+    "strikes": 3,
+    "keywords": [],
+    "heat": 5
+   },
+   "passive": null,
+   "tags": [
+    "beam"
+   ]
+  },
+  {
+   "id": "microbot_swarm",
+   "name": "Microbot Swarm",
+   "maker": "aphelion",
+   "tier": 1,
+   "basic": true,
+   "shape": "none",
+   "codex": "",
+   "flavour": "",
+   "design": {
+    "stage": "draft",
+    "fantasy": "A cloud of machines too small to see, let loose over a hull to eat whatever does not belong on it and knit over what does.",
+    "niche": "The Cleanse basic (Ryan, 13 December: \"I think a cleanse piece is appropriate\"; 15 December: \"Add armoured 1 to the cleanse, your shape works\"; the name his, 14 December): on itself or an ally, Cleanse and 1 Armoured, no heat, no cooldown. The Armoured is its floor where no rider stands to lift, so the entry is never dead; a reboot lifts Jammed and Corrupted already, so it is one cure of two and no rider is sized against it."
+   },
+   "face": {
+    "kind": "buff",
+    "status": "braced",
+    "stacks": 1,
+    "rounds": 1,
+    "keywords": [
+     "cleanse"
+    ]
    },
    "passive": null,
    "tags": []
@@ -1418,14 +1535,13 @@
    "name": "Shoring Jack",
    "maker": "minerva",
    "tier": 1,
-   "basic": true,
    "shape": "none",
    "codex": "",
    "flavour": "",
    "design": {
     "stage": "draft",
     "fantasy": "A hydraulic pit prop jammed under a machine's plating. It holds the roof up in the mine; it holds the armour on out here.",
-    "niche": "Armoured for the round on itself or an ally: the answer to volume (swarms, multi-strikes, a storm of small blows), nothing against a breach. The Armoured basic since the refit pass landed (10 November), in the Canopy's place."
+    "niche": "Armoured for the round on itself or an ally: the answer to volume (swarms, multi-strikes, a storm of small blows), nothing against a breach. The Armoured basic from the refit pass (10 November) until the basics were reshaped, then retired (Ryan, 15 December: \"Cut blast door and jack\"): off tier one's dice and out of the basics, its entry kept for the dice above tier one that still carry it, and gone once none does."
    },
    "face": {
     "kind": "buff",
@@ -1573,7 +1689,7 @@
    "design": {
     "stage": "draft",
     "fantasy": "The Clydesdale's carriage lever. Ryan, 11 November: four of its hardpoints stand on the deck and four ride below, and the lever swaps them, the four up pivoting upright and sinking as the four below rise. His Carriages of 2 December name them: Alpha and Bravo, the racks of Omni-Functional Carriage Racks.",
-    "niche": "The Clydesdale's locked piece: no damage, Instant since 2 December (Ryan: \"Changeover: Instant. Resolve: Swap Carriages.\"). Used on itself it swaps the die to its other Carriage, which stays active from fight to fight, and Instant's roll lands among the Carriage it swapped to, the Changeover included, so it may swap again. One entry live on both Carriages. It was Rapid until then (11 November, his \"the same piece with one cooldown\"): once a round, Rapid's free reroll never back on it. It prints no limiter, a turner's exception to the Rapid row's on his design: a chain onto itself swaps back and rolls again, its use dealing and granting nothing."
+    "niche": "The Clydesdale's locked piece: no damage, Instant since 2 December (Ryan: \"Changeover: Instant. Resolve: Swap Carriages.\"). Used on itself it swaps the die to its other Carriage, which stays active from fight to fight, and Instant's roll lands among the Carriage it swapped to, never on the Changeover (Ryan, 9 December: \"Clydesdale switchover shouldn't be able to roll switchover\"), so only another roll brings it round. One entry live on both Carriages. It was Rapid until 2 December (11 November, his \"the same piece with one cooldown\"): once a round, Rapid's free reroll never back on it. It prints no limiter, a turner's exception to the Rapid row's on his design: its use deals and grants nothing, and its roll never finds it again. From 2 to 9 December the roll could, and a chain onto itself paid Workhorse I's buff at every swap."
    },
    "face": {
     "kind": "buff",
@@ -2115,33 +2231,32 @@
    ]
   },
   {
-   "id": "airburst_shell",
-   "name": "Airburst Shell",
-   "maker": "wainwright_sutler",
+   "id": "airburst_rocket",
+   "name": "Airburst Rocket",
+   "maker": "kestrel",
    "tier": 1,
+   "basic": true,
    "shape": "rack",
    "codex": "",
    "flavour": "",
    "design": {
     "stage": "draft",
-    "fantasy": "A shell fused to burst over a rank, peppering every foe under it with fragments that leave each one easier to hit.",
-    "niche": "The Brittle family's slot-in above the basics: a rolled Indirect spray laying Brittle 1 on a foe and its neighbours, for the team's many small blows to cash."
+    "fantasy": "A rocket fused to burst over a rank, peppering every foe under it with fragments.",
+    "niche": "Kestrel's Indirect area gun, a basic since the basics were reshaped (Ryan: \"AoE is a primary part of our game and it isn't represented as a core piece\"): 2 and Spread 1 for 5 heat, at either rank. It was Wainwright & Sutler's Airburst Shell, a tier-one find at 2 for 4 with Brittle 1 (\"Give W&S the scattergun and kestrel the airburst shell\"; \"Airburst at 5\"); its Brittle went with the move, a rider being a find's."
    },
    "face": {
     "kind": "attack",
     "reach": "indirect",
     "power": 2,
     "keywords": [
-     "cleave",
-     "brittle"
+     "cleave"
     ],
     "cleave": 1,
-    "brittle": 1,
-    "heat": 4
+    "heat": 5
    },
    "passive": null,
    "tags": [
-    "ballistic"
+    "missile"
    ]
   },
   {
@@ -2230,10 +2345,10 @@
   },
   {
    "id": "backdraft_charge",
-   "status": "planned",
    "name": "Backdraft Charge",
    "maker": "arsenal",
    "tier": 2,
+   "status": "planned",
    "shape": "barrel",
    "codex": "",
    "flavour": "",
@@ -2337,14 +2452,17 @@
   },
   {
    "id": "null_field_emitter",
-   "status": "planned",
    "name": "Null Field Emitter",
    "maker": "aphelion",
    "tier": 2,
+   "status": "planned",
    "shape": "dish",
-   "tags": [
-    "arc"
-   ],
+   "codex": "A debuff. Every buff the foe carries loses two stacks: a brace, a rally's Empowered, a readied return, a primed claw, a barrier, a regrowth, a stun's Numbed. Its abilities stay, a core's guard and a golden rage among them, and a Ward turns it away.",
+   "flavour": "Decoherence is not destruction. The field simply declines to remember what the subject was doing.",
+   "design": {
+    "fantasy": "The Science Vessel's EMP, slottable: Aphelion's physics nonsense unwriting the enemy's state. The jellyfish's EMP, when it lands, carries the same keyword on a blow with Disrupt (the bible's Aphelion row).",
+    "niche": "The strip-it-or-shoot decision at tier two, Indirect so it reaches the commander in the back; stocked by nobody, a blueprint found."
+   },
    "face": {
     "kind": "attack",
     "reach": "indirect",
@@ -2354,12 +2472,9 @@
     ],
     "dispel": 2
    },
-   "codex": "A debuff. Every buff the foe carries loses two stacks: a brace, a rally's Empowered, a readied return, a primed claw, a barrier, a regrowth, a stun's Numbed. Its abilities stay, a core's guard and a golden rage among them, and a Ward turns it away.",
-   "flavour": "Decoherence is not destruction. The field simply declines to remember what the subject was doing.",
-   "design": {
-    "fantasy": "The Science Vessel's EMP, slottable: Aphelion's physics nonsense unwriting the enemy's state. The jellyfish's EMP, when it lands, carries the same keyword on a blow with Disrupt (the bible's Aphelion row).",
-    "niche": "The strip-it-or-shoot decision at tier two, Indirect so it reaches the commander in the back; stocked by nobody, a blueprint found."
-   }
+   "tags": [
+    "arc"
+   ]
   }
  ]
 }

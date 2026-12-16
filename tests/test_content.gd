@@ -387,7 +387,7 @@ func test_content_mech_survives_a_skirmish_round() -> void:
 func test_keyword_cap_is_enforced() -> void:
 	var db := ContentDB.new()
 	db.load_dir(ContentDB.DIR)
-	var comp: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var comp: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	comp["face"]["keywords"] = ["penetrate", "ablate", "chain", "shock"]
 	comp["face"]["chain"] = 1   # Chain says its number (the conductor, 28 October)
 	comp["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
@@ -886,7 +886,7 @@ func test_planned_component_may_carry_a_planned_keyword() -> void:
 func test_crits_are_refused_in_content() -> void:
 	var db := ContentDB.new()
 	db.load_dir(ContentDB.DIR)
-	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var gun: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	gun["face"]["crit"] = 10
 	gun["tier"] = 1
 	db.components["old_gun"] = gun
@@ -909,7 +909,7 @@ func test_crits_are_refused_in_content() -> void:
 func test_melee_is_a_tag_and_never_a_reach() -> void:
 	var db := ContentDB.new()
 	db.load_dir(ContentDB.DIR)
-	var claw: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var claw: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	claw["face"]["reach"] = "melee"
 	claw["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
 	db.components["fist"] = claw
@@ -933,7 +933,7 @@ func test_melee_is_a_tag_and_never_a_reach() -> void:
 ## content, melee kept where the content had it.
 func test_a_component_wears_only_the_working_set_of_tags() -> void:
 	var db := _fresh()
-	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var gun: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	gun["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
 	db.components["tagged"] = gun
 	gun["tags"] = ["kinetic"]
@@ -966,12 +966,12 @@ func test_breach_is_gone_and_ignoring_armour_is_a_rule_written_on_a_weapon() -> 
 	assert_false(db.vocabulary.has("breach"), "no vocabulary word")
 	assert_eq(str(db.vocabulary["ignores_armour"]["category"]), "component_property", "the rule that took its place on our side, printed on the piece")
 	assert_false(Foe.ATTACK_KEYWORDS.has("breach"), "and no foe's rider")
-	var old: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var old: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	old["tier"] = 1
 	old["face"]["keywords"] = ["breach"]
 	old["face"].erase("penetrate")   # the beam's Penetrate number goes with its keyword
 	db.components["breacher"] = old
-	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var gun: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	gun["tier"] = 1
 	gun["face"]["ignores_armour"] = true
 	db.components["piercer"] = gun
@@ -979,7 +979,7 @@ func test_breach_is_gone_and_ignoring_armour_is_a_rule_written_on_a_weapon() -> 
 	plate["tier"] = 1
 	plate["face"]["ignores_armour"] = true
 	db.components["piercing_plate"] = plate
-	var wordy: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var wordy: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	wordy["tier"] = 1
 	wordy["face"]["ignores_armour"] = "yes"
 	db.components["wordy"] = wordy
@@ -1006,7 +1006,7 @@ func test_swap_web_and_spillover_are_rules_written_on_their_pieces() -> void:
 		assert_false(db.vocabulary.has(gone), "%s is no vocabulary word" % gone)   # the swap's rule in line on its piece, no term since 30 November
 	assert_eq(str(Effects.status_name("webbed")), "Web Bomb", "the web's mark is named for its piece")
 	assert_eq(str(db.vocabulary["webbed"]["name"]), "Web Bomb", "in the list too")
-	var base: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var base: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	base["tier"] = 1
 	base["face"].erase("penetrate")
 	base["face"]["keywords"] = []
@@ -1487,7 +1487,7 @@ func test_support_keywords_ride_on_shields_and_vents_only() -> void:
 	scrubber["face"]["keywords"] = ["cleanse"]
 	scrubber["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
 	db.components["scrubber"] = scrubber
-	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var gun: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	gun["face"]["keywords"] = ["cleanse"]
 	gun["face"].erase("penetrate")   # the beam's Penetrate number goes with its keyword
 	gun["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
@@ -1577,7 +1577,7 @@ func test_a_spend_keyword_rides_on_any_kind_of_component() -> void:
 	plate["face"]["volatile"] = 3
 	plate["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
 	db.components["hot_plate"] = plate
-	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var gun: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	gun["face"]["volatile"] = 3
 	gun["face"]["shield_cost"] = 2
 	gun["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
@@ -1598,7 +1598,7 @@ func test_a_spend_keyword_rides_on_any_kind_of_component() -> void:
 ## foe it strikes, an area one each foe's own (the blow's order, 28 October).
 func test_gates_and_consumers_validate() -> void:
 	var db := _fresh()
-	var base: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var base: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	base["tier"] = 1
 	base["face"].erase("keywords")
 	base["face"].erase("penetrate")   # the beam's Penetrate number goes with its keyword
@@ -1642,7 +1642,7 @@ func test_gates_and_consumers_validate() -> void:
 ## number of stacks of Ablating on an attack's own machine, kept through a save.
 func test_a_weapon_that_burns_its_firer_validates() -> void:
 	var db := _fresh()
-	var base: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var base: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	base["tier"] = 1
 	base["face"]["keywords"] = []
 	base["face"].erase("penetrate")   # the beam's Penetrate number goes with its keyword
@@ -1742,7 +1742,7 @@ func test_the_rule_numbers_are_fields_on_their_keyword_their_face_or_their_statu
 func test_lure_and_disrupt_ride_on_attacks_and_never_on_a_shield() -> void:
 	var db := ContentDB.new()
 	db.load_dir(ContentDB.DIR)
-	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var gun: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	gun["face"]["keywords"] = ["lure", "disrupt"]
 	gun["face"].erase("penetrate")   # the beam's Penetrate number goes with its keyword
 	gun["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
@@ -1805,7 +1805,7 @@ func test_the_vent_on_fire_fields_belong_to_an_attack() -> void:
 	plate["face"]["vents_all"] = true
 	plate["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
 	db.components["hot_plate"] = plate
-	var gun: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var gun: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	gun["face"]["power_per_heat"] = 10
 	gun["tier"] = 1   # a synthetic component no chassis stocks carries its own tier (7 October)
 	db.components["half_gun"] = gun
@@ -1927,7 +1927,11 @@ func test_the_foe_actions_run_and_the_validator_knows_their_shape() -> void:
 		if str(a.get("effect", "")) == "recover":
 			mend = a
 	assert_false(mend.is_empty(), "the foe read here carries a defend that recovers")
-	assert_true(said.contains("%s\nBuff · Target: Self" % str(mend.get("name", "")).to_upper()), "the codex lists the defend as a Buff, as a Frame's equipment is, aimed at itself: %s" % said)
+	# Whom it lands on closes its row (Ryan, 9 December: "target closes the popup yes").
+	var rows := said.split("\n")
+	var at := rows.find(str(mend.get("name", "")).to_upper())
+	var row := rows[at + 1] if at >= 0 and at + 1 < rows.size() else ""
+	assert_true(row.begins_with("Buff · ") and row.ends_with("Target: Self"), "the codex lists the defend as a Buff, as a Frame's equipment is, aimed at itself, its target last: %s" % said)
 	assert_true(said.contains(str(mend.get("text", "")).replace("{value}", str(int(mend.get("value", 0))))), "with its number filled in")
 
 
@@ -1986,17 +1990,17 @@ func test_every_component_names_a_silhouette_class() -> void:
 			assert_true(shape != ContentDB.SHAPE_NONE, "%s is a weapon and takes a mount" % id)
 		if c0["face"].get("kind") == "vent":
 			assert_eq(shape, ContentDB.SHAPE_NONE, "%s is a vent and shows nowhere" % id)
-	var c: Dictionary = db.components["enfilade_beam"]
+	var c: Dictionary = db.components["vulcan_beam"]
 	c["shape"] = "teapot"
 	var hit := false
 	for e in db.validate():
-		if e.begins_with("component enfilade_beam") and e.contains("silhouette class"):
+		if e.begins_with("component vulcan_beam") and e.contains("silhouette class"):
 			hit = true
 	assert_true(hit, "an unknown class is refused")
 	c.erase("shape")
 	hit = false
 	for e in db.validate():
-		if e.begins_with("component enfilade_beam") and e.contains("missing shape"):
+		if e.begins_with("component vulcan_beam") and e.contains("missing shape"):
 			hit = true
 	assert_true(hit, "and a component without one")
 
@@ -2976,9 +2980,9 @@ func test_a_cooldown_is_whole_rounds_and_every_instant_entry_carries_a_limiter()
 
 
 ## A piece that only swaps its folded die's Carriages prints no limiter (the Clydesdale's Changeover,
-## Ryan, 2 December: "Changeover: Instant. Resolve: Swap Carriages."): its chain onto itself swaps
-## back and rolls again. One that grants beside the swap needs a limiter like any Instant piece, and
-## a turner gives the turn back, Rapid or Instant.
+## Ryan, 2 December: "Changeover: Instant. Resolve: Swap Carriages."): its roll never lands back on it
+## (9 December), so only another roll brings it round. One that grants beside the swap needs a limiter
+## like any Instant piece, and a turner gives the turn back, Rapid or Instant.
 func test_a_turner_alone_needs_no_printed_limiter() -> void:
 	var db := _fresh()
 	var cases := {
@@ -3147,7 +3151,7 @@ func test_a_passive_one_off_lifts_the_effect_cap_by_one() -> void:
 ## debuff's (2 November: a targeting mode given a keyword).
 func test_the_area_keywords_say_their_number() -> void:
 	var db := _fresh()
-	var base: Dictionary = db.components["enfilade_beam"].duplicate(true)
+	var base: Dictionary = db.components["vulcan_beam"].duplicate(true)
 	base["tier"] = 1
 	base["face"]["keywords"] = []
 	base["face"].erase("penetrate")

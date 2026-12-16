@@ -92,13 +92,13 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
 - `tools/`: each script carries its own usage notes at its head; the commands are below.
   - Generated documents: `export_vocabulary.gd`, `pages/bible_tables.py`,
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
-    `pages/tide_bench_marks_page.py`, `synergy_map.py`
+    `pages/tide_marks_page.py`, `pages/tier_one_bench_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
     `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
     `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
-  - Models apart from content: `turn_loop.py`, `basics_model.py`, `budget_model.py`, `tide_model.py`,
+  - Models apart from content: `turn_loop.py`, `basics_model.py`, `shapes_model.py`, `cooldown_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`, `corner_model.py` (fed by `corner_drive.gd`)
   - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
@@ -154,6 +154,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     bosses as fixed entries, what is open and the order; the refit pass and the numbers pass
     it folded are in git, its head says where); `economy_pass.md`;
     `locked_pieces_proposal.md`;
+    `tier_one_bench_proposal.md` (the tier-one components and modules on his frame of the tiers);
     `rules_sweep_proposal.md` (the
     rules sweep's limits on design space, for his marks); `bosses_proposal.md` (the
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
@@ -261,10 +262,13 @@ python3 tools/pages/roster_analysis_page.py > /tmp/roster_analysis.html
 # has rules for his marks), from docs/text_standard.md's section 2 (and a docs/terminology_proposal.md's section 4, its calls, when one stands again); publish
 # with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/terminology_marks_page.py > build/terminology_marks.html
-# the graded tide's numbers, the Meadow's packs and the tier-one bench as the page Ryan marks on (status has the link),
-# from docs/briefs/foes_line.md's sections 2, 3, 6 and 8 and content; publish
+# the graded tide's numbers and the Meadow's packs as the page Ryan marks on (status has the link),
+# from docs/briefs/foes_line.md's sections 2, 3 and 8 and content; publish
 # with capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
-python3 tools/pages/tide_bench_marks_page.py > build/tide_bench_marks.html
+python3 tools/pages/tide_marks_page.py > build/tide_marks.html
+# the tier-one bench as the page Ryan marks on (status has the link), from docs/tier_one_bench_proposal.md alone, failing
+# when its tables and its counts part; publish, then declare capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
+python3 tools/pages/tier_one_bench_page.py > build/tier_one_bench.html
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
 
 # the hangar page (https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH)
@@ -418,9 +422,11 @@ python3 tools/pricing_run.py run vanilla --parts vanilla,vanillaheat,ladders --b
 python3 tools/turn_loop.py --seeds 2000            # the campaign's turn loop from sim/campaign.gd's constants, every battle won: the pressure the fronts put on the cities
 python3 tools/turn_loop.py --seeds 2000 --widen 3  # with a rift that steps a tier up once it has bled its city three times
 python3 tools/basics_model.py                      # the stock guns against rank and file: shots to kill, the gun that deals one more by its heat, the rider ladder, a bench of guns by its spends to kill five marks
+python3 tools/shapes_model.py                      # a gun's shape against a formation of two ranks: Spread, Penetrate, a split and Indirect beside the vanilla, by its heat
+python3 tools/cooldown_model.py                    # a big gun on a die among tier-one basics, priced in heat and a cooldown, against tier one's elites and big bodies: plain play, rerolls fishing for it, two copies (--bench heat: what a point of heat costs on a die; --bench basics: the list's guns in the gun's place; --seed: a second sample; --die vanilla: the vanillas the first runs had)
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
-python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns
+python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns; --rework sets Ryan's two ideas of 11 December beside the built field, --enforcer the control kit of 14 December (docs/measurements.md)
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/corner_drive.gd -- polar_bear,clydesdale,ammit   # a walker's legs and one of the map's cornering moves into build/corner/ (--fit for another hex size)
 python3 tools/corner_model.py polar_bear clydesdale ammit   # can a walker's feet stay planted through that corner at its own cadence: today's landing against a planned one, and what longer legs, a freer hip or a shorter stance buy (docs/walker_rig_proposal.md, section 5)
 perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/siege_charge_sim.gd -- --seeds 10   # the Giant Sloth's Charge tuning (Ryan, 1 December): the bot's tier-three fights record its rolls, buffs and gun uses, replayed under each Power a buff (--buffs 1,2) and Power a Charge (--steps 2,3,4,5,6): the first Charge, the first lights, the gun's uses by level (--squads plain,support, --out)
@@ -470,10 +476,12 @@ godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/battle/
 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/quick/quick_run_screen.tscn shot.png hangar
 RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/battle/battle_screen.tscn phone.png
 # Skirmish poses: codex, mechcodex, dieview, termtip, hold (the second die's readout), mechhold, foehold,
+# mechtap, foetap (a machine's and a foe's readout, as a tap opens them),
 # confirm, lock, touch, pair, pair_spread (RIFTGATE_FOES=gel:2,goblin:3), swaphome, acquire,
 # strike, enemyturn, plaque, lure_all, rage, repick (RIFTGATE_FOES=wolf:3), columns
 # (RIFTGATE_FOES=goblin:4,mandragora:4), chips, essence (RIFTGATE_TEAM=ammit,badger), stores
-# (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger), swallowed, undo, reboot,
+# (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger; RIFTGATE_RHINO_TAP=mech or foe opens the Rhino's
+# readout or its Sprite's), swallowed, undo, reboot,
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
 # colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
 # feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal; the commander's powers: powers
@@ -551,7 +559,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_SEAL_DEBUG       a model's form held and let go in turn: the Polar Bear's seal, the Clydesdale's batteries, the Macaque's stances one at a time (any run; =<seconds> past 1 holds each that long)
 #   RIFTGATE_ACT_DEBUG        one foe after another lit as the acting foe (skirmish)
 #   RIFTGATE_DRONE_DEBUG      every White Rhino's Enforcer kept busy: out of the bay, round one Sprite after another with a zap each lap, home every fourth hop (skirmish)
-#   RIFTGATE_FIELD_DEBUG      the first White Rhino's field held on one Sprite after another, a few seconds each, its beam reaching out and fading, its hull swung halfway through each hold under the held turret (skirmish)
+#   RIFTGATE_FIELD_DEBUG      the first White Rhino's field fired at one Sprite after another, its turret turned onto each as a use turns it, the beam reaching from its prongs, its ring held a beat and let go (skirmish)
 #   RIFTGATE_RAGE_DEBUG       every machine with a rage form (the Nemesis) opens each turn at its heat maximum, so it rages every turn (skirmish)
 #   RIFTGATE_PREY_DEBUG       the predator sense kept on (skirmish)
 #   RIFTGATE_PLAQUE_DEBUG     the plaque with one move name after another (skirmish)
@@ -565,7 +573,12 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_MINE_DEBUG       a Mine of 3 on every foe as the fight opens (skirmish)
 #   RIFTGATE_ESSENCE_DEBUG=12 that much Essence on every machine that banks it (skirmish)
 #   RIFTGATE_PEAK_DEBUG       Rift Pressure peaking every enemy turn (battle)
-#   RIFTGATE_ROUND_DEBUG      the round's view over and over while the map rests: the glide out to the whole field, ROUND N, the seam growing a round's worth, the glide home (battle)
+#   RIFTGATE_ROUND_DEBUG      the round's view over and over while the map rests: the glide out to the whole field, ROUND N with the rift's gauge a tick from where it stands, the seam growing a round's worth, the glide home (battle)
+#   RIFTGATE_OVERHEAT_DEBUG   every machine whose shield stands wears the pulsing Broken an overheat would bring, its shield shattering every 2.5 s (skirmish)
+#   RIFTGATE_ROUND_CUE_DEBUG  the round's turn on the fight's header every three seconds: the tag swelling white, its rings, the sweep along the bar's foot (skirmish)
+#   RIFTGATE_STALL_DEBUG      one foe after another losing its action to a stun every two seconds: the lurch caught short, its Suppressed chip flaring, the name rising, the refusal (skirmish)
+#   RIFTGATE_GAUGE_DEBUG      the top bar's gauges moved in turn every 2.2 s, each flashing as a change does, the gate's as a loss (battle)
+#   RIFTGATE_SUMMARY_DEBUG    a fight's summary over its outcome played again every four seconds, a formation's fall standing in where the fight paid nothing (battle)
 #   RIFTGATE_CACHE_DEBUG      a cache of every kind beside the team and by the rift (a new battle)
 #   RIFTGATE_WRECK_DEBUG      a wreck of each of the team's chassis beside it, let go every four seconds (a new battle)
 #   RIFTGATE_SHELL_DEBUG      the rift's shell cracking a stretch every 1.2 s through all seven, then bursting (battle)
@@ -583,7 +596,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_OUTLINE=<n>      the battle map's machine outline width in design pixels
 #   RIFTGATE_INK=dark|light|pulse   the map's trace lines' mode (the map tuner switches it live)
 #   RIFTGATE_INTENT_EDGE=1    a pack's intent line with its edge put back
-#   RIFTGATE_MECH3D=pixel|off the machines in the pixel look, or as 2D sprites
+#   RIFTGATE_MECH3D=off|clean the machines as 2D sprites; clean draws the models even headless
 #   RIFTGATE_MECH3D_MODEL=<id>      another exported model in every slot, to preview it
 #   RIFTGATE_MECH3D_FLAT=1, RIFTGATE_MECH3D_WIRE=1   no outline pass; wireframe
 # Measured

@@ -38,3 +38,7 @@ Claude's draft, his to change.
   undying are both death related, so they should modify the skull icon"): Last Gasp the skull
   roaring on the diagonals, and a foe that rises again (Undying, a kill it rises from) the skull
   on wings. Knell is a bell.
+- A rule written on one piece wears a mark of its own on the die, never a star shared by every
+  rule (Ryan, 9 December: "I think it's worth trying to replace all stars"): its status's where
+  the rule names one, a mark already drawn where one fits (a defence struck through for a rule that
+  ignores it, the reroll for a rule that rerolls), else its own. `DieFaceView.RULE_MARKS` maps each.

@@ -25,7 +25,7 @@ enum Reach { NONE, DIRECT, INDIRECT, EVERY_FOE }   # Every Foe (4 November), bel
 ## Execute and Steady are retired (10 October): a threshold doubling is a hard sum hidden in
 ## a keyword, and a rolled weapon dealing its average is simply a flat one.
 ## Three rules that were keywords are rules written on their one piece since 15 November
-## (Ryan's marks: "unique text, not a keyworded rider"), each a field below and the die's star:
+## (Ryan's marks: "unique text, not a keyworded rider"), each a field below and its own mark on the die:
 ## the Web Bomb's web (`webs`, 18 October: the foe hit wears the Web Bomb's mark, and as the
 ## round ends the web bursts into a Suppress on it and the foe beside it, each for its next
 ## turn, Skirmish._burst_webs); the Combat Translocator's swap (`swaps`, Ryan's go of 19 October: the
@@ -53,7 +53,7 @@ enum Reach { NONE, DIRECT, INDIRECT, EVERY_FOE }   # Every Foe (4 November), bel
 ## team, its own machine among them, or every machine but its own, the Mooring Screens'; Ryan:
 ## "the difference is whether the center one is lit or not, its two modes"). `reaches_all` reads
 ## any of them.
-enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP, VOLATILE_GAS, INVERT, AFTERSHOCK }
+enum Keyword { NONE, CLEAVE, PENETRATE, ABLATE, SUPPRESS, CHAIN, RAPID, CLEANSE, LURE, DISRUPT, SHOCK, CRYO, BRITTLE, EXPOSE, DISPEL, INSTANT, SAP, VOLATILE_GAS, AFTERSHOCK }
 ## Whom a component may be spent on (Ryan, 26 September): an attack (a weapon or a debuff)
 ## targets foes; a buff (a shield and a vent alike, the Integrated kinds) targets self and allies by default, and content may
 ## narrow one to self only or allies only, so the design space stays open; Every Ally and Every
@@ -76,7 +76,6 @@ const KEYWORD_NAMES := {
 	Keyword.EXPOSE: "expose",
 	Keyword.DISPEL: "dispel", Keyword.INSTANT: "instant", Keyword.SAP: "sap",
 	Keyword.VOLATILE_GAS: "volatile_gas",
-	Keyword.INVERT: "invert",
 	Keyword.AFTERSHOCK: "aftershock",
 }
 ## What the player reads where it differs from the content id (the vocabulary's name).
@@ -87,7 +86,6 @@ const KEYWORD_STATUS := {
 	Keyword.ABLATE: "ablating", Keyword.CRYO: "cryoed", Keyword.BRITTLE: "brittled", Keyword.SHOCK: "shocked",
 	Keyword.SUPPRESS: "suppressed", Keyword.EXPOSE: "exposure", Keyword.SAP: "sapped",
 	Keyword.VOLATILE_GAS: "gassed",
-	Keyword.INVERT: "inverted_polarity",
 	Keyword.AFTERSHOCK: "aftershocked",
 }
 ## The keywords that carry a number, each in the field of its name on the entry: the stacks a
@@ -99,7 +97,6 @@ const NUMBER_FIELDS := {
 	Keyword.CLEAVE: "cleave", Keyword.PENETRATE: "penetrate",
 	Keyword.CHAIN: "chain", Keyword.DISPEL: "dispel", Keyword.SAP: "sap",
 	Keyword.VOLATILE_GAS: "volatile_gas",
-	Keyword.INVERT: "invert",
 	Keyword.AFTERSHOCK: "aftershock",
 }
 ## The area keywords (Ryan, 11 and 12 October; numbered 28 October; two since Splash's cut).
@@ -144,9 +141,8 @@ var ablate: int = 0             # an attack with Ablate: the stacks of Ablating 
 var cryo: int = 0             # an attack with Cryo: the stacks of Cryo each foe it reaches gains (the Cryo Flinger, 20 October; a numbered keyword like Ablate)
 var sap: int = 0              # an attack with Sap: the stacks of Sapped each foe hit gains (the Baboon's Redshift Emitter, 11 November; numbered like Brittle)
 var volatile_gas: int = 0     # an attack with Volatile Gas: the stacks of it each Sprite hit gains, each turning into a random debuff as the round ends (the Cottonmouth's Volatile Gas Canister, Ryan, 27 November; numbered like Sap)
-var invert: int = 0           # an attack with Invert: the stacks of Inverted Polarity its target gains, laid by its machine (the White Rhino's Polarity Inversion Field, 27 November)
 var aftershock: int = 0       # an attack with Aftershock: the stacks of it each Sprite hit gains a hit (the Giant Sloth's lights, Ryan, 30 November: "its a normal rider"; numbered like Sap)
-var drone_suppress: bool = false   # an attack that Suppresses the Sprite its machine's Enforcer is on as it resolves (the Polarity Inversion Field's, Ryan, 27 November: "suppress the drone's target")
+var suppress_enforced: bool = false   # an attack whose target gains Suppressed as it resolves where it carries Enforced (the White Rhino's Magnetic Inversion Field, Ryan, 14 December: "If the target has Enforced, it gains Suppressed")
 var reboots: bool = false     # spent, its machine reboots at once, its use done (the Heliographic Death Ray's, Ryan, 23 November: "The death ray does it's thing when used, then the Scorpion reboots"; the piece's own rule since 7 December, where the passive granted it)
 var disrupts_attackers: bool = false   # a buff: every foe aiming at the machine it lands on is Disrupted (the Baboon's Retrocausal Shroud, 11 November)
 var brittle: int = 0             # an attack with Brittle: the stacks of Brittle each foe hit gains (the Flakshot Repeater, 21 October; numbered like Ablate)
@@ -163,6 +159,8 @@ var volatile: int = 0         # a cost (Ryan, 26 October, a keyword with a chip 
 var gates: Dictionary = {}    # an attack: keyword name -> the condition it lands under, read against each foe at the spend before its own riders (the Suppression Battery's Suppress on a foe carrying Brittle; the stock pass's engine, 22 October)
 var printed: Face = null      # an entry in use (Skirmish.entry_in_use, Effects.effective_face): the printed entry it was made from, which a second reading starts from; null on a printed entry
 var extra_lines: Array = []   # the effective entry only, a merge's (the Cottonmouth's Spitter I): a further line of a keyword it carries, under a condition its own line lacks, each {keyword, number, gate}; a keyword lands where any of its lines would (Effects.gate_holds)
+var keyword_from: Dictionary = {}   # the effective entry only, never printed: whence a keyword its machine gave it or raised came, keyword -> "ability" or "buff" (Effects.source_of), the colour its chip on the die wears (Ryan, 9 December: "So Primed would add a green ablate to a component, or colour an existing ablate green since its adding to it"); a keyword the piece prints has none
+var rule_from: Dictionary = {}      # the effective entry only, never printed: the same for its rules, a rule's kind (rule_kinds) -> its source
 var holds: String = ""        # an attack: the status its target keeps through this round's end, its halving skipped (the Hollow-point Harpoon's pin on Brittle)
 var consumes: String = ""     # an attack: the status it consumes on its target, every stack, a point more a stack before the multiplies (the Backdraft Charge's Ablating, 22 October)...
 var per_consumed: int = 1     # ...the damage a stack consumed adds
@@ -210,7 +208,7 @@ var empties_hopper: bool = false   # an attack: spent, it empties its machine's 
 var braces: int = 0           # any entry: spending it Armours its owner, this many stacks, until its side's next turn begins (the Breaching Plow, 12 October)
 var cooldown: int = -1        # any entry: the rounds it sits out once spent, after the round of the spend (Ryan, 14 October; counted so since 12 November: "change the count so 1 is how I intended"), printed on it; -1 or 0, none (Rapid's own switch-off is the keyword's, never printed)
 var team_rerolls: int = 0     # equipment: spending it gives the team this many rerolls this round, at once and past the round's two (the Reveille Horn, the Immelmann Booster; Ryan, 15 November, in the place of the Rallied buff: "This doesn't need to be a temporary buff or a keyword")
-var turns_die: bool = false   # a buff on itself that swaps a folded die's Carriages and gives the turn back, its roll landing among the Carriage it swapped to (the Clydesdale's Changeover: Ryan, 11 November; Instant since 2 December)
+var turns_die: bool = false   # a buff on itself that swaps a folded die's Carriages and gives the turn back, its roll landing among the Carriage it swapped to and never on itself (the Clydesdale's Changeover: Ryan, 11 November; Instant since 2 December, its roll leaving it out since 9 December)
 ## Reaches every foe in the fight (an attack: the Shift Whistle's lure-all), or the whole team or every machine but its own (a shield or a buff: the
 ## Swallowtail's Mooring Screens the latter): its targeting mode, Every Foe, Every Ally or Every
 ## Other Ally (4 November). Setting it on
@@ -416,9 +414,8 @@ static func from_dict(d: Dictionary) -> Face:
 		f.brittle = maxi(0, int(d.get("brittle", 0)))
 		f.sap = maxi(0, int(d.get("sap", 0)))
 		f.volatile_gas = maxi(0, int(d.get("volatile_gas", 0)))
-		f.invert = maxi(0, int(d.get("invert", 0)))
 		f.aftershock = maxi(0, int(d.get("aftershock", 0)))
-		f.drone_suppress = d.get("drone_suppress", false) is bool and d.get("drone_suppress", false)
+		f.suppress_enforced = d.get("suppress_enforced", false) is bool and d.get("suppress_enforced", false)
 		f.cleave = maxi(0, int(d.get("cleave", 0)))   # add_keyword gives an area keyword a number of one when it says none
 		f.penetrate = maxi(0, int(d.get("penetrate", 0)))
 		f.chain = maxi(0, int(d.get("chain", 0)))   # add_keyword gives Chain a number of one when it says none
@@ -530,12 +527,10 @@ func to_dict() -> Dictionary:
 		d["sap"] = sap
 	if volatile_gas > 0 and has(Keyword.VOLATILE_GAS):
 		d["volatile_gas"] = volatile_gas
-	if invert > 0 and has(Keyword.INVERT):
-		d["invert"] = invert
 	if aftershock > 0 and has(Keyword.AFTERSHOCK):
 		d["aftershock"] = aftershock
-	if drone_suppress:
-		d["drone_suppress"] = true
+	if suppress_enforced:
+		d["suppress_enforced"] = true
 	if disrupts_attackers:
 		d["disrupts_attackers"] = true
 	if not is_debuff():
@@ -639,8 +634,6 @@ func add_keyword(kw: int) -> void:
 		sap = 1
 	if kw == Keyword.VOLATILE_GAS and volatile_gas <= 0:
 		volatile_gas = 1
-	if kw == Keyword.INVERT and invert <= 0:
-		invert = 1
 	if kw == Keyword.AFTERSHOCK and aftershock <= 0:
 		aftershock = 1
 	if kw == Keyword.DISPEL and dispel <= 0:
@@ -653,15 +646,15 @@ func has(kw: int) -> bool:
 	return keywords.has(kw)
 
 
-## The rules an entry prints beside its keywords, each a field (the die's star: has_unique_rule reads
-## them, with a gate, a finish past one and the two below). A spill is the effective entry's alone and
+## The rules an entry prints beside its keywords, each a field (each its own mark on the die,
+## DieFaceView.rule_mark: has_unique_rule reads them, with a gate, a finish past one and the two below). A spill is the effective entry's alone and
 ## a charged form is what a muster buys, so neither is merged.
 const RULE_FIELDS := ["vents_all", "spends_shield", "power_per_missing", "finisher", "consumes", "holds",
 	"front_status", "disrupts_attackers", "self_ablate", "self_vent", "ignores_armour", "ignores_ward",
 	"ignores_barrier", "swaps", "webs", "lights", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
 	"gathers_mines", "detonates", "fills_shield", "cools_all", "act_again", "ammo_per_foe_hit", "spends_magazine",
 	"self_statuses", "action_price", "rolls_target", "kill_rerolls", "spends", "holds_all", "passes_heat",
-	"drone_suppress", "reboots"]
+	"suppress_enforced", "reboots"]
 ## A rule read with more than its own field: its count, what a match adds, and its terms, what two
 ## lines of it must share to be one. Any other rule is a flag, a count or a named status alone.
 const RULE_PARTS := {
@@ -675,10 +668,10 @@ const RULE_PARTS := {
 	"spends_magazine": {"count": "", "terms": ["magazine_min"]},
 }
 ## The entry's stages, by their fields (the header above): the entry in use alone carries these,
-## never printed, never saved (the printed entry it was made from, a merge's further lines, Caustic
-## Coating's pierce and bite, a module's spill, a split's count, a step's name for the piece and the
-## Maximum Overdrive its machine carries)...
-const EFFECTIVE_ONLY := ["printed", "extra_lines", "pierces", "bare_bonus", "spills", "split", "renamed", "overdrive"]
+## never printed, never saved (the printed entry it was made from, a merge's further lines, whence
+## what its machine gave it came, Caustic Coating's pierce and bite, a module's spill, a split's
+## count, a step's name for the piece and the Maximum Overdrive its machine carries)...
+const EFFECTIVE_ONLY := ["printed", "extra_lines", "keyword_from", "rule_from", "pierces", "bare_bonus", "spills", "split", "renamed", "overdrive"]
 ## ...the entry as shown alone these (a price its machine cannot pay, a forging gun's ammo and
 ## whether it is dry, a stepping die's move now)...
 const SHOWN_ONLY := ["short", "ammo", "dry", "advance_now", "advance_onto"]
@@ -840,21 +833,17 @@ func acts_again() -> bool:
 	return has(Keyword.RAPID) or has(Keyword.INSTANT)
 
 
-## A rule printed on the entry rather than a keyword (bible section 6: the die's star chip), any
-## field of RULE_FIELDS, so a rule that shows the star is one Spitter I carries (merge_from), or a
-## gate, a keyword's line under a condition (one that a merge appends among them):
-## Vents all, the missing-hull bonus, the hopper, the brace, a count it spends for its stacks or
-## a status it holds on every unit (the Quintessence Tap's), the heat it passes (the Puffin's dump). A roll that may land on itself is Instant's, a
-## keyword since 12 November, never the star. A cooldown is a cost the die prints with its clock, a reload the ammo the die
-## prints with its shells (Ryan, 2 November), and a shield's cooling the number under its steam
-## (3 November), so none of them is.
+## A rule printed on the entry rather than a keyword (bible section 6: the die marks each by its
+## kind, rule_kinds), any field of RULE_FIELDS, so a rule is also one Spitter I carries
+## (merge_from), or a gate, a keyword's line under a condition (one that a merge appends among
+## them): Vents all, the missing-hull bonus, the hopper, the brace, a count it spends for its stacks
+## or a status it holds on every unit (the Quintessence Tap's), the heat it passes (the Puffin's
+## dump). A roll that may land on itself is Instant's, a keyword since 12 November, never a rule. A
+## cooldown is a cost the die prints with its clock, a reload the ammo the die prints with its shells
+## (Ryan, 2 November), and a shield's cooling the number under its steam (3 November), so none of
+## them is.
 func has_unique_rule() -> bool:
-	if finisher > 1 or not gates.is_empty() or not extra_lines.is_empty() or spills or not charged.is_empty() or not levels.is_empty():
-		return true
-	for field in RULE_FIELDS:
-		if field != "finisher" and not _blank(get(field)):
-			return true
-	return false
+	return not rule_kinds().is_empty()
 
 
 ## Whether the entry prints a cooldown: one round or more.
@@ -979,9 +968,8 @@ func duplicate_face() -> Face:
 	f.brittle = brittle
 	f.sap = sap
 	f.volatile_gas = volatile_gas
-	f.invert = invert
 	f.aftershock = aftershock
-	f.drone_suppress = drone_suppress
+	f.suppress_enforced = suppress_enforced
 	f.disrupts_attackers = disrupts_attackers
 	f.cleave = cleave
 	f.penetrate = penetrate
@@ -994,6 +982,8 @@ func duplicate_face() -> Face:
 	f.form_name = form_name
 	f.gates = gates.duplicate(true)
 	f.extra_lines = extra_lines.duplicate(true)
+	f.keyword_from = keyword_from.duplicate()
+	f.rule_from = rule_from.duplicate()
 	f.printed = printed
 	f.consumes = consumes
 	f.holds = holds
@@ -1121,92 +1111,134 @@ func cost_text() -> String:
 
 
 ## The rules an entry prints past its number, its reach, whom it is spent on and its keywords,
-## one phrase each in describe()'s own words (a test holds every phrase to describe()): the
-## die's hold lists them a line each, last (Ryan, 25 October: "unique effects last"). A reload
-## with no vent of its own is that vent's number, and a shield's cooling a number the die prints
-## beside its shield's (3 November), so neither is a rule.
-func rule_phrases() -> Array[String]:
-	var out: Array[String] = []
+## one phrase each in describe()'s own words (a test holds every phrase to describe()), each as
+## [its kind, its line]: the die's hold lists them a line each, last (Ryan, 25 October: "unique
+## effects last"), each by its kind's mark (a RULE_FIELDS name, "charged" or "levels";
+## DieFaceView.rule_mark; Ryan, 9 December, of the one star every rule wore: "I think it's worth
+## trying to replace all stars"). A reload with no vent of its own is that vent's number, and a
+## shield's cooling a number the die prints beside its shield's (3 November), so neither is a rule.
+func rule_lines() -> Array:
+	var out: Array = []
 	if kind == Kind.BLANK:
 		return out
 	if kind == Kind.ATTACK:
 		if vents_all:
-			out.append(Templates.say("rule.vents_all_per_heat", {"n": power_per_heat, "per": per_heat}) if power_per_heat > 0 else Templates.say("rule.vents_all"))
+			out.append(["vents_all", Templates.say("rule.vents_all_per_heat", {"n": power_per_heat, "per": per_heat}) if power_per_heat > 0 else Templates.say("rule.vents_all")])
 		if spends_shield:
-			out.append(Templates.say("rule.fires_shield_per_shield", {"n": power_per_shield, "per": per_shield}) if power_per_shield > 0 else Templates.say("rule.fires_shield"))   # its term's name, so the readout links it
+			out.append(["spends_shield", Templates.say("rule.fires_shield_per_shield", {"n": power_per_shield, "per": per_shield}) if power_per_shield > 0 else Templates.say("rule.fires_shield")])   # its term's name, so the readout links it
 		if power_per_missing > 0:
-			out.append(Templates.say("rule.per_missing", {"n": power_per_missing, "per": per_missing}))
+			out.append(["power_per_missing", Templates.say("rule.per_missing", {"n": power_per_missing, "per": per_missing})])
 		if finisher > 1:
-			out.append(Templates.say("rule.finisher", {"n": finisher}))
+			out.append(["finisher", Templates.say("rule.finisher", {"n": finisher})])
 		if not consumes.is_empty():
-			out.append(Templates.say("rule.consumes", {"status": status_name(consumes), "n": per_consumed}))
+			out.append(["consumes", Templates.say("rule.consumes", {"status": status_name(consumes), "n": per_consumed})])
 		if not holds.is_empty():
-			out.append(Templates.say("rule.holds", {"status": status_name(holds)}))
+			out.append(["holds", Templates.say("rule.holds", {"status": status_name(holds)})])
 		if ignores_armour:
-			out.append(Templates.say("rule.ignores_armour"))
+			out.append(["ignores_armour", Templates.say("rule.ignores_armour")])
 		if ignores_ward:
-			out.append(Templates.say("rule.ignores_ward"))
+			out.append(["ignores_ward", Templates.say("rule.ignores_ward")])
 		if ignores_barrier:
-			out.append(Templates.say("rule.ignores_barrier"))
+			out.append(["ignores_barrier", Templates.say("rule.ignores_barrier")])
 		if swaps:
-			out.append(Templates.say("rule.second_target"))   # whom it takes up beside the target, then what it does (the Combat Translocator's)
-			out.append(Templates.say("rule.swaps"))
+			out.append(["swaps", Templates.say("rule.second_target")])   # whom it takes up beside the target, then what it does (the Combat Translocator's)
+			out.append(["swaps", Templates.say("rule.swaps")])
 		if webs:
-			out.append(Templates.say("rule.webs", {"status": status_name("webbed")}))
+			out.append(["webs", Templates.say("rule.webs", {"status": status_name("webbed")})])
 		if lights:
-			out.append(Templates.say("rule.lights"))   # where its lights stand, then what each does as the round ends (the Giant Sloth's gun at two Charges)
-			out.append(Templates.say("rule.lights_burst"))
-		if drone_suppress:
-			out.append(Templates.say("rule.drone_suppress"))
+			out.append(["lights", Templates.say("rule.lights")])   # where its lights stand, then what each does as the round ends (the Giant Sloth's gun at two Charges)
+			out.append(["lights", Templates.say("rule.lights_burst")])
+		if suppress_enforced:
+			out.append(["suppress_enforced", Templates.say("rule.suppress_enforced", {"status": status_name("enforced"), "stun": status_name("suppressed")})])
 		if self_ablate > 0:
-			out.append(Templates.say("rule.self_ablate", {"status": status_name("ablating_mech"), "n": self_ablate}))
+			out.append(["self_ablate", Templates.say("rule.self_ablate", {"status": status_name("ablating_mech"), "n": self_ablate})])
 		if self_vent > 0:
-			out.append(Templates.say("rule.self_vent", {"n": self_vent}))
+			out.append(["self_vent", Templates.say("rule.self_vent", {"n": self_vent})])
 		if empties_hopper:
-			out.append(Templates.say("rule.empties_hopper"))
+			out.append(["empties_hopper", Templates.say("rule.empties_hopper")])
 	elif cools_all:
-		out.append(Templates.say("rule.cools_all"))
+		out.append(["cools_all", Templates.say("rule.cools_all")])
 	if braces > 0:
-		out.append(Templates.say("rule.braces", {"n": braces}))
+		out.append(["braces", Templates.say("rule.braces", {"n": braces})])
 	if kind == Kind.ATTACK:
 		if gathers_mines:
-			out.append(Templates.say("rule.gathers_mines"))
+			out.append(["gathers_mines", Templates.say("rule.gathers_mines")])
 		if detonates:
-			out.append(Templates.say("rule.detonates"))
+			out.append(["detonates", Templates.say("rule.detonates")])
 		if spends_magazine:
-			out.append(Templates.say("rule.empties_magazine_min", {"n": magazine_min}) if magazine_min > 1 else Templates.say("rule.empties_magazine"))
+			out.append(["spends_magazine", Templates.say("rule.empties_magazine_min", {"n": magazine_min}) if magazine_min > 1 else Templates.say("rule.empties_magazine")])
 		if ammo_per_foe_hit > 0:
-			out.append(Templates.say("rule.ammo_per_foe_hit", {"n": ammo_per_foe_hit}))
+			out.append(["ammo_per_foe_hit", Templates.say("rule.ammo_per_foe_hit", {"n": ammo_per_foe_hit})])
 		if kill_rerolls > 0:
-			out.append(Templates.say("rule.kill_rerolls", {"n": kill_rerolls}))
+			out.append(["kill_rerolls", Templates.say("rule.kill_rerolls", {"n": kill_rerolls})])
 		if not self_statuses.is_empty():
-			out.append_array(_self_texts())
+			for t in _self_texts():
+				out.append(["self_statuses", t])
 	else:
 		if not advances_by.is_empty():
-			out.append(advance_text())
+			out.append(["advances_by", advance_text()])
+		if not turner_roll_text().is_empty():
+			out.append(["turns_die", turner_roll_text()])
 		if team_rerolls > 0:
-			out.append(Templates.say("rule.team_rerolls", {"n": team_rerolls}))
+			out.append(["team_rerolls", Templates.say("rule.team_rerolls", {"n": team_rerolls})])
 		if action_price > 0:
-			out.append(Templates.say("rule.action_price", {"n": action_price}))
+			out.append(["action_price", Templates.say("rule.action_price", {"n": action_price})])
 		if rolls_target:
-			out.append(Templates.say("rule.rolls_target"))
+			out.append(["rolls_target", Templates.say("rule.rolls_target")])
 		if not front_status.is_empty():
-			out.append(front_text())
+			out.append(["front_status", front_text()])
 		if disrupts_attackers:
-			out.append(Templates.say("rule.disrupts"))
+			out.append(["disrupts_attackers", Templates.say("rule.disrupts")])
 		if not spends.is_empty():
-			out.append(_spends_text())
+			out.append(["spends", _spends_text()])
 		if passes_heat:
-			out.append_array(passes_lines())
+			for t in passes_lines():
+				out.append(["passes_heat", t])
 	if not holds_all.is_empty():
-		out.append(_holds_all_text())
+		out.append(["holds_all", _holds_all_text()])
 	if reboots:
-		out.append(Templates.say("rule.reboots"))   # the reboot ends the use: its last line
+		out.append(["reboots", Templates.say("rule.reboots")])   # the reboot ends the use: its last line
 	if not charged.is_empty():
-		out.append(Templates.say("rule.charged", {"cost": charge_cost_text(), "form": charged_form().describe()}))
+		out.append(["charged", Templates.say("rule.charged", {"cost": charge_cost_text(), "form": charged_form().describe()})])
 	for n in range(1, levels.size() + 1):
-		out.append(Templates.say("rule.level", {"n": n, "form": level_form(n).describe()}))   # each form by its Charges, last (the Giant Sloth's gun)
+		out.append(["levels", Templates.say("rule.level", {"n": n, "form": level_form(n).describe()})])   # each form by its Charges, last (the Giant Sloth's gun)
 	return out
+
+
+## The rules' lines alone, in their order (rule_lines).
+func rule_phrases() -> Array[String]:
+	var out: Array[String] = []
+	for l in rule_lines():
+		out.append(str(l[1]))
+	return out
+
+
+## The kinds of rule the entry carries, once each, in its readout's order (rule_lines), then any whose
+## line its readout writes otherwise (a charged form's act again or full shield, the piece's own form
+## of a reload) and, on the entry in use, what its machine writes on it (a module's spill, a merge's
+## further lines). An entry with any carries a rule of its own (has_unique_rule).
+func rule_kinds() -> Array[String]:
+	var out: Array[String] = []
+	if kind == Kind.BLANK:
+		return out
+	for l in rule_lines():
+		if not out.has(str(l[0])):
+			out.append(str(l[0]))
+	for field in RULE_FIELDS:
+		if not out.has(field) and not _blank(get(field)) and not (field == "finisher" and finisher <= 1):
+			out.append(field)
+	for k in ["gates", "spills", "extra_lines", "charged", "levels"]:
+		if not out.has(k) and not _blank(get(k)):
+			out.append(k)
+	return out
+
+
+## The Changeover's roll (Ryan, 9 December: "Clydesdale switchover shouldn't be able to roll
+## switchover"): an Instant piece that swaps its die's Carriages never lands back on itself, said
+## beside Instant's own tip, which says the die may. Empty for any other entry (a Rapid turner's
+## roll never lands on it by Rapid's own rule).
+func turner_roll_text() -> String:
+	return Templates.say("rule.turns_die_roll") if turns_die and has(Keyword.INSTANT) else ""
 
 
 ## The Negentropy Spinner's rule: by its store's count, at least 1, and in a fight the places it
@@ -1317,6 +1349,8 @@ func describe() -> String:
 				rules.append(Templates.say("rule.act_again"))
 			elif kind == Kind.BUFF and turns_die:
 				rules.append(Templates.say("rule.turns_die"))   # the Changeover's: a buff that grants nothing, its turn its whole effect
+				if not turner_roll_text().is_empty():
+					rules.append(turner_roll_text())
 			elif kind == Kind.BUFF and team_rerolls > 0:
 				rules.append(Templates.say("rule.team_rerolls", {"n": team_rerolls}))   # the Horn's and the Booster's: no status, the reroll its whole effect
 			elif kind == Kind.BUFF and not spends.is_empty():
@@ -1374,12 +1408,12 @@ func describe() -> String:
 				s += " " + Templates.say("count.strikes", {"n": strikes})
 			for line in keyword_lines():
 				# A numbered keyword with its number: the stacks each hit leaves (Ablate, Cryo, Brittle,
-				# Sap, Volatile Gas, Invert, Aftershock), Purge N's stacks off each buff (the audit's thirteenth bug, 8
+				# Sap, Volatile Gas, Aftershock), Purge N's stacks off each buff (the audit's thirteenth bug, 8
 				# November), what each Sprite past the target or each conductor takes (area by shape and
 				# Chain; a debuff's deals nothing). Each line of it, under its own condition.
 				var k := int(line["keyword"])
 				var n := -1
-				if k in [Keyword.ABLATE, Keyword.CRYO, Keyword.BRITTLE, Keyword.SAP, Keyword.VOLATILE_GAS, Keyword.INVERT, Keyword.AFTERSHOCK]:
+				if k in [Keyword.ABLATE, Keyword.CRYO, Keyword.BRITTLE, Keyword.SAP, Keyword.VOLATILE_GAS, Keyword.AFTERSHOCK]:
 					n = int(line["number"])
 				elif k == Keyword.DISPEL:
 					n = maxi(1, int(line["number"]))
