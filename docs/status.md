@@ -369,11 +369,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   and 60 KB elsewhere), so the publish goes to an agent whose first act is the read: a context
   compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
-  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 443 (15
-  December, from main at `b04e04b`: the Ammit keeping a foot down setting off and cornering, a limb
-  its pivot stance lets go coming down with a step of its own gait, and a spider's pad keeping the
-  heading it lands with) is the last publish; a spider's pad landing turned into the turn (16
-  December) is not on it. Outside viewers do not
+  from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 444 (16
+  December, from main at `0126629`: a spider's pad landing turned into the turn) is the last
+  publish. Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page
