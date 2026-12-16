@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1842 tests, 442,893 checks, green on 4.8-beta4 (15 December, the walkers' branch with
-  the spiders' pads). Read the checks' count, never
+- Tests: 1843 tests, 443,062 checks, green on 4.8-beta4 (16 December, the walkers' branch with
+  the spiders' pads landing into the turn). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -244,14 +244,16 @@ play line in the to-do's Ryan list.
   every walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on
   the spot to come (`docs/walker_rig_proposal.md`, sections 4 to 5c). The spiders' legs are radial
   (each knee folds along its own leg's line and the root turns the whole leg about up, lowforge's
-  `_radial`), and a spider's pad keeps the heading it landed with, lands square to the body and is
-  picked up to turn square as the machine stops (15 December, section 5d, of his "really weird
-  rotations with their ankles during sharp turns and pivots"). A biped turning on the spot steps
-  round a foot at a time, and the Macaque sets off out of its turn and into its dash eased and
-  brakes over a time of its own (MovePath's `decel`, a sidecar's). His reads on the hangar's Route
-  have passed the Clydesdale, the Nemesis, the Baboon, the Polar Bear, the Cassowary and the
-  Ammit's pivot; the Ammit's set-off and corners (section 5c) and the spiders' pads wait on his
-  next read (the to-do).
+  `_radial`), and a spider's pad keeps the heading it landed with, lands turned into the turn as a
+  foot does and is picked up to turn square as the machine stops (15 December, section 5d, of his
+  "really weird rotations with their ankles during sharp turns and pivots" and "So I say land it
+  into the turn"). A biped turning on the spot steps round a foot at a time, and the Macaque sets
+  off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
+  `decel`, a sidecar's). His reads on the hangar's Route have passed the Clydesdale, the Nemesis,
+  the Baboon, the Polar Bear, the Cassowary and the Ammit's pivot; the Ammit's set-off and corners
+  (section 5c) and the spiders' pads wait on his next read (the to-do), and a wrist for the
+  Ammit's foot, proposed of his "the whole leg twists into the turn", waits on his go (section 5e:
+  its ankle is its hock, 12 units up and 19 behind the middle of its sole).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
@@ -370,7 +372,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk. Version 443 (15
   December, from main at `b04e04b`: the Ammit keeping a foot down setting off and cornering, a limb
   its pivot stance lets go coming down with a step of its own gait, and a spider's pad keeping the
-  heading it lands with) is the last publish. Outside viewers do not
+  heading it lands with) is the last publish; a spider's pad landing turned into the turn (16
+  December) is not on it. Outside viewers do not
   matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's warning that people
   outside the organization cannot open the page needs no action. A publish names the
   page as well (`file_path`: the service refuses supporting files alone): where the page

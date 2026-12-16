@@ -212,6 +212,7 @@ const SQUARE_YAW := 40.0      # degrees a splayed planted limb's root (a spider'
 const SQUARE_SWAY := 360.0    # degrees a second a limb's root turn (_square_roll's) changes by at the most from frame to frame
 const ANKLE_LEAD := 0.5      # the share of its swing a turning ankle's foot takes to turn to the way it lands (_planting),
 const ANKLE_LEAD_MOST := 0.75 # and the share of its ankle's turn that is at the most (_heading_lead)
+const RADIAL_LEAD_MOST := 90.0 # degrees a radial limb's pad lands turned into the turn at the most (_heading_lead): its ankle turns every way, so its sidecar limits none
 const ANKLE_LEAD_EASE := 0.1  # seconds that turn eases toward a change of turn over (_planting)
 const ANKLE_UPRIGHT := 40.0    # degrees a shin leans from upright before its foot off the floor takes less than its whole turn (_planting)
 const GIMBAL_NEAR := [50.0, 75.0]   # degrees off level a turning ankle's pitch, from the first to the second, slides its yaw and roll together to fit (_degrees_kept)
@@ -4860,8 +4861,8 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 			# straight to as far the other way: "it looks to me like it's actually toeing OUTWARD"). A radial
 			# limb's pad too (Ryan, 14 December, of the spiders: "really weird rotations with their ankles during
 			# sharp turns and pivots"): carried round with its leg, a pad down turned on the floor up to 11° a
-			# frame in a corner. Its sidecar limits no turn about the floor's up, so it leads none
-			# (_heading_lead): it comes down square to the body, as its gait has it.
+			# frame in a corner. It leads the turn as a foot does (_heading_lead): landed square to the body, it
+			# stood behind the turn by all the body turned over it.
 			var gh := heading_of(body.transform.basis * stood)
 			held = st.has("lock") and not st.has("step")
 			if held:
@@ -5139,10 +5140,14 @@ func _step_time(p: Dictionary, stride: float) -> float:
 ## Never past ANKLE_LEAD_MOST of its ankle's limit, so its leg's own set of the ankle as it lands leaves it
 ## room: at the whole of it, that carried it past the limit and it stepped again at once. A run's too (Ryan,
 ## 6 December, of the Cassowary: "the foot planting the turn direction at the ankle"): its held feet slid a
-## twentieth of what they did landing straight in its corners, though more in a slow turn.
+## twentieth of what they did landing straight in its corners, though more in a slow turn. A radial limb's
+## pad leads the turn too (Ryan, 15 December, of the spiders' pads landing square to the body: "Turns in the
+## air aren't noticeable, turns on the ground are. So I say land it into the turn"): by the whole turn its
+## stance stands through, since its ankle turns every way, and never past RADIAL_LEAD_MOST.
 func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, grow: float, jn: String, speed := 0.0, aim := 0.0, twist := NAN) -> float:
+	var radial := bool((meta[jn] as Dictionary)["radial"])
 	var y: Array = ((meta[jn] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [0.0, 0.0])
-	var most := deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * ANKLE_LEAD_MOST
+	var most := deg_to_rad(RADIAL_LEAD_MOST) if radial else deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * ANKLE_LEAD_MOST
 	if _rounding:
 		# Never past the turn still to come where its driver says (drive's `ahead`): a foot put down as the
 		# turn ended stood turned past the way the body came to face (Ryan, 9 December, of the Nemesis: "after
@@ -5167,11 +5172,12 @@ func _heading_lead(p: Dictionary, n: int, stride: float, turn: float, grow: floa
 		# the Nemesis setting off: "a counter clockwise turn into a right corner, the toe goes the wrong way").
 		var come := (_ahead[clampi(roundi(stands / AHEAD_STEP) - 1, 0, _ahead.size() - 1)] as Vector4).z
 		lead = clampf(lead, minf(0.0, come), maxf(0.0, come))
-	if bool(move.get("plan", false)) and speed > 0.5:
+	if bool(move.get("plan", false)) and speed > 0.5 and not radial:
 		# A planned foot faces the way the ground under it goes where that is further into the turn: a long
 		# body's inner fore foot steps in across the corner (Ryan, 7 December, of the Polar Bear: "the inner feet
 		# aren't pointing in ... point the feet in the direction of the destinations"); a hind foot's path, swung
-		# out as the body turns, never toes it out.
+		# out as the body turns, never toes it out. A foot with toes: a pad under a plumb post goes no way of its
+		# own, and far out at the side of a tight corner the ground under it goes sideways or back.
 		var way := _path_way(p["mid"], speed, aim, turn)
 		var along := atan2(-way.x, -way.z)
 		if along * turn > 0.0 and absf(along) > absf(lead):

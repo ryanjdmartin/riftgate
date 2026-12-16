@@ -128,12 +128,12 @@ a ball-jointed mech foot or a paw can take more.
 |---|---|---|---|
 | Nemesis | ±55° | ±30° | trial, on Ryan's "Let's try the increased angle just to see" (6 December); ±25° and ±15° landed a foot only about 20° into a sharp corner |
 | Baboon | ±30° | ±20° | a knuckle-walker's foot and hands, ape-loose |
-| Macaque | — | — | not on the planting: it dashes on its boosters |
+| Macaque | ±45° | ±20° | for its turn on the spot alone, its feet stepping round as the Nemesis's do (10 December, on Ryan's "Go ahead on the macaque"); it dashes on its boosters |
 | Cassowary | ±30° | ±15° | a bird's foot; its toe joint keeps its own pitch |
-| Polar Bear | ±30° | ±20° | broad paws under short legs: the most slack to give |
+| Polar Bear | ±45° | ±30° | broad paws under short legs: the most slack to give; from ±30° and ±20° as its feet took their own landings (section 5a: a hind foot held through a corner met both) |
 | Clydesdale | ±40° | ±10° | a round hoof hides a turn; a horse's leg barely tilts |
 | Ammit | ±45° | ±35° | its tilt as wide as its circle act asks (30°); its turn from ±25° on 15 December, its hands' from ±25° and ±15° to ±40° and ±30° and its hip's reach back from 60° to 75° (section 5c): at ±25° a foot stood through half of a sharp corner's stance and was stepped again, and at 60° its outside foot lifted early or stepped again with its other foot in the air |
-| Funnel-web, Whip Scorpion | — | — | no limits of their own: a radial limb's end is keyed about every axis, so its pad holds the heading it landed with and leads no turn (15 December, section 5d). The trial of 7 December that kept them on pitch alone slid a foot 1.28 of its size a second, 0.013 before; its root's yaw was then read for the middle of its sole, as if the pad still swung round with the leg (Claude's reading of why, not measured again) |
+| Funnel-web, Whip Scorpion | — | — | no limits of their own: a radial limb's end is keyed about every axis, so its pad holds the heading it landed with and leads the turn by all its stance spans, a quarter turn at the most (15 December, section 5d). The trial of 7 December that kept them on pitch alone slid a foot 1.28 of its size a second, 0.013 before; its root's yaw was then read for the middle of its sole, as if the pad still swung round with the leg (Claude's reading of why, not measured again) |
 
 The forge writes them as each ankle's `limits` (`{"pitch": ..., "yaw": ..., "roll": ...}`). Each
 model is rebuilt with its geometry unchanged, as in every rebuild this week.
@@ -525,9 +525,16 @@ frames. What the rig and the port now run:
 - **A radial limb's pad keeps the heading it landed with**, carried with the ground, as a turning ankle's
   foot does. It stands on the forge's own line for a pivot ("the ankle holds the foot pointing as it landed,
   so nothing slides or turns on the ground") and on the walkers' rule of section 2; it takes back this
-  proposal's lean of 7 December (section 3's row). Its sidecar limits no turn about the floor's up, so it
-  leads none: it comes down square to the body, as its gait has it. That is Claude's choice; landing it
-  turned into the turn, as an upright leg's foot is, would want a limit to lead by, and is his call.
+  proposal's lean of 7 December (section 3's row).
+- **It lands turned into the turn**, as an upright leg's foot does (Ryan, 15 December, of a pad landed
+  square to the body: "Turns in the air aren't noticeable, turns on the ground are. So I say land it into
+  the turn"): by the whole turn the body makes while it stands, so the body turns onto it and it lifts
+  square. Its sidecar limits no turn about the floor's up, so the lead has no ankle's limit to stop at:
+  `RADIAL_LEAD_MOST`, a quarter turn, is Claude's guard, and nothing on the Route comes nearer it than 53
+  degrees; it is the number to bring down if a pad leads too far for his eye. A pad does not take the rule
+  that faces a planned foot the way the ground under it goes (section 5's inner feet): under a plumb post
+  it goes no way of its own, and far out at the side of a tight corner the ground under it goes sideways
+  or back. Claude's reading.
 - **Its root's yaw is read for its end's mark**, as an upright leg's roll is: the reading for the middle of
   its sole (`_square_roll`'s `sole`) went with the pad that swung round with its leg.
 - **A splayed leg's root follows its mark round its hip**: it swings as far in a frame as its mark swung
@@ -539,9 +546,8 @@ frames. What the rig and the port now run:
 - **As it stops, a pad left turned where it stands is picked up and turned square in the air**, flat all
   the way: the furthest any point of its sole has to go counts as its way (`_square_up`), and its end is
   set as it rests, turned about the floor's up across its step (`_squaring`). Claude's rule, for a radial
-  limb alone. For every walker's foot it would change six other walkers' stops (30 to 100 frames of the
-  Route each), whose feet turn at most 4.4 degrees on the floor in a stand (the Nemesis's; the others'
-  under 1): his call.
+  limb alone, and it stays the spiders' (Ryan, 15 December, asked whether every walker's foot should be:
+  "I don't see other walkers's feet ever left turned").
 
 On the Route, the committed port against this, a pad on the floor turns at most 1.2 degrees a frame on the
 spot where it turned 4.7 (the Funnel-web) and 0.9 where 3.4 (the Whip Scorpion), and 7.4 and 4.2 in a sharp
@@ -553,9 +559,86 @@ Funnel-web's two early lifts to none, and no frame of a corner has fewer than tw
 other walkers' Routes are the same frame for frame. Held by `test_mech_rig.gd`: a pad down keeps its
 heading and is picked up to turn as it stops, every splayed leg's end is a radial limb's, and no planned
 walker steps a foot out of its gait on the Route's first move driven as the map drives it (`_route_move`).
-Still open, for his eye: a pad lifts off as it stood, up to about 60 degrees off square in a sharp corner,
-and turns back in the air at 300 degrees a second, touching down as much as 9 degrees off once; and the
-slide turning on the spot is as it was (86 and 53 units over the Route).
+
+Leading the turn, on the Route against landing square: through a turn under way a pad lands 29 degrees
+into it on the Funnel-web and 23 on the Whip Scorpion, on average, and 53 and 36 at the most, where it
+landed square; it lifts 4 and 3 behind the body, and 10 and 9 at the most, where it lifted 35 and 27
+behind and 64 and 41. Turning on the spot it lands 22 and 17 in and lifts 4 and 3 behind. As a turn on the
+spot ends the pads stand within 6 degrees of square, where up to 30 were left turned and picked up to
+turn. Nothing else moves: the same stances, the same slide (the spot's 86 and 53 units over the Route as
+they were), a pad down turning no more through its whole stance (1.2 and 0.6 degrees) and no faster in
+the air (9.2 and 6.8 a frame), and the seven other walkers' Routes the same frame for frame. Held by the
+rig's test of a pad landing turned into the turn and lifting square, on the spot and in a corner, and
+never past its most in a corner three times as tight.
+
+## 5e. The Ammit's foot (proposed, 16 December)
+
+Ryan, 15 December, of Version 443: "it doesn't appear to have ankle pivots, does it? It uses rotation at
+the hips and knees to turn? That's part of why it looks weird still, since the whole leg twists into the
+turn." It has them, and where they stand is why. Its sidecar turns each ankle 45 degrees either way and
+tilts it 35, and on the Route they turn up to 44 and tilt up to 35; its knee is a hinge, its hip never
+turns about up, and the rig leans the leg from the hip, sideways, to reach where the foot stands
+(`_square_roll`), up to 29 degrees on the Route. But the joint the rig calls its ankle is its hock: 12
+units off the floor and 19 behind the middle of its sole, the whole foot rigid under it (the beam down to
+the pad, the two toes and the spur: 35 units long, where the hip stands 34 high). The hands it walks on
+turn at wrists 6 units up, their talons rooted there. No other walker's pivot stands so far from its sole
+(at rest, in the model's units; the lean is what the foot's turn alone asks of the leg at the ankle's
+limit, the ankle swung aside by its turn over the drop from the hip):
+
+| Walker | Ankle up | Ankle to the sole's middle | Hip up | Turn | Lean it asks |
+|---|---|---|---|---|---|
+| Ammit, feet | 12 | 19 | 34 | ±45° | 31° |
+| Baboon, feet | 8 | 9 | 25 | ±30° | 14° |
+| Cassowary | 24 | 14 | 56 | ±30° | 12° |
+| Ammit, hands | 6 | 8 | 40 | ±40° | 9° |
+| Polar Bear | 6 | 6 | 36 | ±45° | 8° |
+| Nemesis | 8 | 4 | 46 | ±55° | 5° |
+| Clydesdale; Baboon, fists | 6; 17 | 0 | 51; 49 | ±40°; ±30° | none |
+
+Two things follow on the Ammit:
+
+- **The twist shows a third of the way up the leg.** A foot down holds still and everything above its hock
+  turns over it; in the air the whole foot swings from the hock, its toe tips up to 22 units across. The
+  piece that turns is as long as the leg is tall, and its walk is slow enough to watch it.
+- **The leg leans after the foot's turn.** A planted foot holds the heading it landed with, so a turned
+  foot stands its hock up to 13 units aside of its sole's middle, and the hip leans the whole leg over to
+  reach it. Through the sharp corner the inside leg leans 11 degrees one way with its foot 30 into the
+  turn and 11 the other with it 27 out, each time away from the side its sole stands to. Worked out from
+  where the hock stands, the lean agrees with the rig's own to 1.2 degrees on nine frames in ten of the
+  Route.
+
+**Proposed: a wrist for the foot.** A fourth joint at the ball, with the pad, the two toes and the spur on
+it, turning and tilting as the hands do; the hock a hinge again, keeping the foot's pitch as its gait has
+it now. The model stands as it does. A planted talon then holds its heading on the floor, turning about
+its own middle, and the leg above it, beam and all, stays in its own plane, leaning only for where the
+foot stands. Worked out from the Route's log: turning on the spot the lean falls from 14 degrees at the
+most to 6, and from 5 to 2 on average; under way from 27 to 29 at the most to 20 to 22, its average the
+same, since most of the lean there is where the feet land (a stance 24 units wide and a step of 75 put
+the outside foot down on the body's centre line in a turn), and what is left is in the band the Polar
+Bear's legs lean by, passed (30 at the most under way). So the wrist moves the twist down to the floor
+and takes the foot's turn out of the lean; it does not stand the legs up through a corner. It costs the
+forge one joint a foot, with no gait solved again, and the rig and the port a limb whose end is two joints
+(the reach to the hock, the foot's heading and tilt at the ball: its planting, its squaring, the pivot
+stance and the deaths' planted feet), with the Ammit's pivot, passed on Version 441, to be read again. It
+waits on his go: it changes a model and a walk he has passed part of.
+
+The bench, each with what kills it, his to overrule:
+
+- A smaller turn at the hock (under 45 degrees): the foot stands through less of a corner and steps again
+  in the middle of it ("there shouldn't be any cadence changes when turning"; at 25 it stood through half
+  of a sharp one).
+- Landing the foot less far into the turn: "it looks to me like it's actually toeing OUTWARD" (5 December,
+  of the Nemesis's landed turned by half), and the hock then stands further aside by the stance's end, not
+  less.
+- A shorter step, so each stance spans less of a turn: its limbs then step faster, against his note of
+  3 December that they moved far too fast.
+- The hock rigid and the ankle at the ball, three joints still: the leg from knee to ball is then one link
+  of 22 units on a thigh of 18, 36 of their 40 at a stand, with nothing left to stride with.
+- A hip that turns about up in place of leaning: the hock stands 4 units from under the hip, where a turn
+  about up swings far for a small step aside (`_square_roll`'s note, of the Cassowary's lifting leg).
+- The leg reshaped, its hock low over its sole as the Nemesis's ankle is: the same end by changing its
+  look, the long foot gone. No rule kills it; the look is his, and Claude's lean is the wrist, which
+  keeps it.
 
 ## 6. Order of work
 
@@ -570,7 +653,7 @@ slide turning on the spot is as it was (86 and 53 units over the Route).
 6. Planned footfalls (section 5a) and the planned pivot (section 5b): the Polar Bear first (its
    corners and its pivot passed), then the Nemesis, the Baboon, the Ammit, the Clydesdale and the
    spiders, each with what its legs need (the spiders a splayed leg's own reach, 14 December, and a
-   pad that keeps its heading, 15 December: section 5d), and
+   pad that keeps its heading and lands turned into the turn, 15 December: section 5d), and
    the Macaque's pivot on turning ankles: all built, the walkers with Ryan to judge on the hangar.
 
 ## 7. The bench (ideas the direction kills, one line each)
@@ -597,10 +680,9 @@ slide turning on the spot is as it was (86 and 53 units over the Route).
 - The Baboon's pivot stance (section 5b): the pose, a session's, for his eye; and whether a small turn
   should stay on all fours.
 - The ankle limits, per walker (section 3).
-- Whether a spider's pad lands turned into the turn, as an upright leg's foot does, or square to the body
-  as now (section 5d): leading wants a limit to lead by, a number for his eye.
-- Whether every walker's foot left turned as it stops is picked up to turn, as a spider's pad is (section
-  5d): it would change six other walkers' stops, whose feet turn under 5 degrees on the floor there.
+- How far a spider's pad leads a turn (section 5d): the whole turn its stance spans, 53 degrees at the
+  most on the Route, for his eye; `RADIAL_LEAD_MOST` is the number to bring down.
+- A wrist for the Ammit's foot (section 5e): his go, or one of the bench.
 - Whether last round's lift-off and landing stays.
 - Whether the Cassowary's last change comes out now, ahead of the rebuild (a clean revert of the
   quick step and the cadence change, back to the lope he read as good), or with it.

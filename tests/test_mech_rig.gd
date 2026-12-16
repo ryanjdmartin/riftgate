@@ -1854,6 +1854,62 @@ func test_a_radial_limbs_pad_keeps_the_heading_it_lands_with_and_is_picked_up_to
 	assert_true(read >= 16, "the walkers on radial limbs were read (%d)" % read)
 
 
+func test_a_radial_limbs_pad_lands_turned_into_the_turn_and_lifts_square_to_the_body() -> void:
+	# Ryan, 15 December, of a pad that landed square to the body and stood behind the turn by all the body
+	# turned over it: "Turns in the air aren't noticeable, turns on the ground are. So I say land it into the
+	# turn". A radial limb's pad lands turned into the turn by what the body turns while it stands, as a foot on
+	# a turning ankle does, so the body turns onto it and it lifts square to the body: in a steady turn, on the
+	# spot and under way, once its swing has had the turn to lead (a pad down as the turn began stands behind
+	# it). Never past RADIAL_LEAD_MOST, in a turn three times as fast, where its stance spans more.
+	var read := 0
+	for id in MACHINES:
+		for mode in [["on the spot", 0.0, 1.2, true], ["on the spot the other way", 0.0, -1.2, true], ["in a corner", 80.0, 1.0, true], ["in a corner three times as tight", 80.0, 3.0, false]]:
+			var pair := _rig_for(id, 2)
+			var rig: MechRig = pair[0]
+			var model: Node3D = pair[1]
+			var pads: Array = rig._square_plan("main").filter(func(p: Dictionary) -> bool: return bool((rig.meta[p["trio"][2]] as Dictionary)["radial"]))
+			if pads.is_empty():
+				model.free()
+				break
+			read += 1
+			rig.top_speed = 80.0
+			_drive(rig, 0.0, 1.0)
+			var rest := {}   # each pad's heading as it stands at rest, in the machine's own frame
+			for p in pads:
+				rest[p["trio"][2]] = MechRig.heading_of(rig.body.transform.basis * rig._in_model(rig.joints[p["trio"][2]]).basis)
+			var down := {}   # a pad down: [the frame it landed, its turn from square to the body then, and now]
+			var stances := 0
+			var most := 0.0
+			for f in range(240):
+				rig.drive(float(mode[1]), 0.0, float(mode[2]), 1.0 / 60.0)
+				for p in pads:
+					var en = p["trio"][2]
+					var st: Dictionary = _limb_state(rig, p)
+					# Its turn from square to the body, the way the body turns.
+					var led := rad_to_deg(wrapf(MechRig.heading_of(rig.body.transform.basis * rig._in_model(rig.joints[en]).basis) - float(rest[en]), -PI, PI)) * signf(float(mode[2]))
+					if st.has("lock") and not st.has("step"):
+						if not down.has(en):
+							down[en] = [f, led, led]
+							most = maxf(most, led)
+						down[en][2] = led
+					elif down.has(en):
+						var at: Array = down[en]
+						down.erase(en)
+						if not bool(mode[3]) or int(at[0]) < 60:
+							continue   # landed before its swing had the turn to lead
+						stances += 1
+						var turned := rad_to_deg(absf(float(mode[2]))) * float(f - int(at[0])) / 60.0   # what the body turned over it
+						assert_true(float(at[1]) > 0.5 * turned, "%s %s, %s: its pad lands turned into the turn (%.1f degrees, the body turning %.1f over it)" % [id, en, mode[0], at[1], turned])
+						assert_true(absf(float(at[2])) < 5.0, "%s %s, %s: and lifts square to the body (%.1f degrees off)" % [id, en, mode[0], at[2]])
+			if bool(mode[3]):
+				assert_true(stances >= pads.size(), "%s, %s: every pad's stance was read (%d)" % [id, mode[0], stances])
+			else:
+				assert_true(most > 0.75 * MechRig.RADIAL_LEAD_MOST, "%s, %s: a turn its pads lead as far as they may (%.1f degrees)" % [id, mode[0], most])
+				assert_true(most <= MechRig.RADIAL_LEAD_MOST + 0.5, "%s, %s: a pad lands turned no further than its most (%.1f degrees)" % [id, mode[0], most])
+			model.free()
+	assert_true(read >= 8, "the walkers on radial limbs were read (%d)" % read)
+
+
 func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_own_roll() -> void:
 	# Ryan, 5 December: "weird unnatural looking things with their ankles and knees". An upright leg's
 	# hip rolls to keep its foot in the plane its leg folds in as the machine turns over it, and its ankle

@@ -280,6 +280,7 @@ const TOPPLE = {steps: 6, touch: 0.005, hold: 0.01, beat: 15};   // MechRig.TOPP
 const SQUARE = {samples: 36, touch: 0.12, stepMin: 0.18, stepMax: 0.4, reach: 0.5, lift: 0.6, liftMin: 0.15, still: 0.005, peel: 0.2, land: 0.85, hold: 0.55, cut: 0.15, yaw: 40, sway: 360, trial: 60};
 const ANKLE_LEAD = 0.5;   // MechRig.ANKLE_LEAD: the share of its swing a turning ankle's foot takes to turn to the way it lands
 const ANKLE_LEAD_MOST = 0.75;   // MechRig.ANKLE_LEAD_MOST: and the share of its ankle's turn that is at the most
+const RADIAL_LEAD_MOST = 90;   // MechRig.RADIAL_LEAD_MOST: the most degrees a radial limb's pad lands turned into the turn (headingLead)
 const ANKLE_LEAD_EASE = 0.1;   // MechRig.ANKLE_LEAD_EASE: seconds that turn eases toward a change of turn over
 const STOP_PLAN = 1.5;   // MechRig.STOP_PLAN: strides of travel left over which a walker brings its stride to a phase it stops at (drive)
 const STOP_NEAR = 1.25;  // MechRig.STOP_NEAR: how near the nearest of all a phase's feet are to where they stand, at the most, for it to stop at
@@ -2756,8 +2757,8 @@ class Rig {
         // ground, whatever the body turns over it; off the floor, it turns from the heading it lifted with, early in its swing or over its
         // step, to the way the body will face as it lifts again, so the foot leads the turn (headingLead). A radial limb's pad too
         // (Ryan, 14 December, of the spiders: "really weird rotations with their ankles during sharp turns and pivots"): carried round
-        // with its leg, a pad down turned on the floor up to 11 degrees a frame in a corner. Its sidecar limits no turn about the
-        // floor's up, so it leads none: it comes down square to the body, as its gait has it
+        // with its leg, a pad down turned on the floor up to 11 degrees a frame in a corner. It leads the turn as a foot does
+        // (headingLead): landed square to the body, it stood behind the turn by all the body turned over it
         const gh = Rig.headingOf(flat ? new T.Matrix4().makeRotationFromQuaternion(flat).multiply(this.inParent(this.joints[trio[2]])) : this.inParent(this.joints[trio[2]]));   // as it would turn it but for its pivot stance
         held = !!st.lock && !st.step;
         if (held) {
@@ -2974,9 +2975,11 @@ class Rig {
   }
   // MechRig._heading_lead: the turn about the floor's up a turning ankle lands its foot with (planting), in radians: what the body turns
   // while it stands, the turn carried on as it is growing (`grow`) and never past its end, so the body turns into it; stepping round on the spot, twice as far round as the step puts it down (roundLead). Never
-  // past ANKLE_LEAD_MOST of its ankle's limit; a run's too
+  // past ANKLE_LEAD_MOST of its ankle's limit; a run's too. A radial limb's pad leads by the whole turn its stance stands through
+  // (Ryan, 15 December: "land it into the turn"), never past RADIAL_LEAD_MOST
   headingLead(p, n, stride, turn, grow, jn, speed = 0, aim = 0, twist = NaN) {
-    const y = ((this.meta[jn] || {}).limits || {}).yaw || [0, 0], most = Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST;
+    const radial = !!(this.meta[jn] || {}).radial;   // a pad its ankle turns every way: its sidecar limits no turn about the floor's up
+    const y = ((this.meta[jn] || {}).limits || {}).yaw || [0, 0], most = radial ? RADIAL_LEAD_MOST * D2R : Math.min(Math.abs(y[0]), Math.abs(y[1])) * D2R * ANKLE_LEAD_MOST;
     if (this.rounding) {   // never past the turn still to come, where its driver says (MechRig._heading_lead)
       let round = 2 * this.roundLead(p, n, stride, turn);
       if (this.ahead.length) { const come = this.ahead[this.ahead.length - 1][2]; round = clamp(round, Math.min(0, come), Math.max(0, come)); }
@@ -2990,7 +2993,7 @@ class Rig {
       const come = this.ahead[clamp(Math.round(stands / AHEAD_STEP) - 1, 0, this.ahead.length - 1)][2];
       lead = clamp(lead, Math.min(0, come), Math.max(0, come));
     }
-    if (this.move.plan && speed > 0.5) {   // MechRig._heading_lead: a planned foot faces the way the ground under it goes where that is further into the turn
+    if (this.move.plan && speed > 0.5 && !radial) {   // MechRig._heading_lead: a planned foot faces the way the ground under it goes where that is further into the turn; a pad faces no way
       const way = this.pathWay(p.mid, speed, aim, turn), along = Math.atan2(-way.x, -way.z);
       if (along * turn > 0 && Math.abs(along) > Math.abs(lead)) lead = along;
     }
