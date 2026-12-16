@@ -76,6 +76,9 @@ func _apply_pose() -> void:
 	if _node is QuickRunScreen:
 		_apply_quick_pose()
 		return
+	if _node is CampaignScreen:
+		_apply_campaign_pose()
+		return
 	if not (_node is SkirmishScreen):
 		return
 	var s: SkirmishScreen = _node
@@ -893,6 +896,120 @@ func _apply_battle_pose() -> void:
 ## picked), hangar (the first battle ahead, a stored piece and module: RIFTGATE_SHOT_H=3000 shows
 ## the stores at its foot), chooser (a hardpoint's pieces), fight (the first fight open), track
 ## (between fights, one won), rewards (the boss down, a card chosen), over.
+## The campaign's poses (RIFTGATE_SEED picks the run): draft (the tender's first Frame on the bay's
+## pad), picked (three taken), hub (the menu over the staging ground, the first battle ahead), map
+## (mission select, no city chosen), chosen (a front's sheet), convergence (the band's sheet),
+## battle (its battle opened), report, token and offer (the first battle won: its boss's token,
+## then the fourth Frame's choice), hangar, stores and command (the bay's three tabs after it, a
+## piece in the stores and a Frame in the shop), chooser (a hardpoint's pieces), upgrade (a branch's
+## picks), standdown (the question), lateoffer (a later win's offer), late (some of the Convergence
+## gone: a city fallen, a final set, a front chosen), capital (its sheet then), latehub (the menu
+## then) and over. RIFTGATE_TEAM=nemesis,skua,baboon starts the run on those Frames in place of the
+## tender's first three (a layout is checked against the tallest).
+func _apply_campaign_pose() -> void:
+	var s: CampaignScreen = _node
+	if _pose == "draft":
+		return
+	var team: Array = Campaign.tender(s._db, s.seed_value).slice(0, Campaign.START_MACHINES)
+	var named := OS.get_environment("RIFTGATE_TEAM")
+	if not named.is_empty():
+		team = Array(named.split(",", false)).slice(0, Campaign.START_MACHINES)
+	for id in team:
+		s._toggle_pick(str(id))
+	if _pose == "picked":
+		return
+	s._on_primary()
+	var r := s.run
+	if _pose == "hub":
+		return
+	s._show_view("map")
+	if _pose == "map":
+		return
+	if _pose == "convergence":
+		s._explain_convergence()
+		return
+	s._choose_front(str(r.fronts()[0]))
+	if _pose == "chosen":
+		return
+	if _pose == "battle":
+		s._deploy()   # the battle screen, hosted over the run's
+		return
+	# The first battle won, as a battle ends it, with a cache claimed and a Frame wrecked.
+	var b := r.start_battle(s._front, s._squad)
+	b.menace_killed = 900
+	b.loot = [{"kind": "derelict", "tier": 1, "salvage": 15, "components": ["laser_carbine"], "blueprint": "", "by": 1}]
+	b.field.gate_hp -= 30
+	b.field.units[0].hull = 0
+	b.outcome = Battle.Outcome.VICTORY
+	b.state = Battle.State.DONE
+	s._on_battle_back()
+	if _pose == "report":
+		return
+	s._on_primary()
+	if _pose == "token":
+		return
+	if _pose == "offer":
+		while str(r.reward().get("kind", "offer")) != "offer":
+			s._select_reward(0)
+			s._on_primary()
+		s._select_reward(1)
+		return
+	while not r.rewards.is_empty():
+		s._select_reward(0)
+		s._on_primary()
+	var draw := RandomNumberGenerator.new()
+	draw.seed = 5
+	match _pose:
+		"hangar":
+			s._show_view("hangar")
+		"stores":
+			r.modules[str(r.db.modules.keys()[0])] = 1
+			s._tab = "stores"
+			s._show_view("hangar")
+		"command":
+			s._tab = "command"
+			s._show_view("hangar")
+		"chooser":
+			s._show_view("hangar")
+			var m: Campaign.Machine = r.roster[0]
+			s._open_hardpoint(m.uid, 0)
+		"upgrade":
+			r.convergence = Campaign.TIER_EVERY
+			r.salvage = 200
+			s._show_view("hangar")
+			for i in range(r.roster.size()):
+				var m: Campaign.Machine = r.roster[i]
+				if not r.db.upgrade_picks(m.chassis, m.branches).is_empty():
+					s._show_frame(i)
+					s._open_upgrade(m.uid)
+					break
+		"standdown":
+			s._show_view("map")
+			s._ask_pass()
+		"lateoffer":
+			var maker := str(r.db.city_makers()[0])
+			r.rewards = [{"kind": "offer", "maker": maker, "choices": Campaign.offer_of(r.db, maker, 2, r.held_chassis(), draw)}]
+			s._refresh()
+			s._select_reward(0)
+		"late", "capital", "latehub", "over":
+			var fid := str(r.db.opening_faction())
+			r.bosses_beaten[fid] = Campaign.FINAL_AFTER
+			var around: Array = r.cities.keys().filter(func(id) -> bool: return not r.cities[id].capital)
+			r._fall(r.cities[around[3]])
+			r.cities[around[0]].rift = r._rift(fid, "", true, str(around[0]))
+			r.cities[around[0]].gate = 50
+			r.convergence = 6
+			r.capital().gate = 180
+			if _pose == "over":
+				r.state = Campaign.OVER
+				s._refresh()
+			elif _pose == "latehub":
+				s._refresh()
+			else:
+				s._front = r.capital().id if _pose == "capital" else str(around[0])
+				s._show_view("map")
+
+
 func _apply_quick_pose() -> void:
 	var s: QuickRunScreen = _node
 	var r := s.run

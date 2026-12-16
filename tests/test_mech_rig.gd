@@ -2941,6 +2941,39 @@ func test_a_spinner_turns_without_end_and_faster_under_way() -> void:
 	pair[1].free()
 
 
+## A machine stood down between operations (a campaign's place) plays none of its own acts and
+## its fans stand still once they have run down; set back, both return.
+func test_a_machine_stood_down_plays_no_act_and_its_fans_run_down() -> void:
+	var pair := _rig_for("stingray", 3)
+	var rig: MechRig = pair[0]
+	assert_false(rig.act_set().is_empty(), "it has acts to play")
+	var fan: Node3D = rig.joints["fan_r"]
+	var dt := 1.0 / 30.0
+	var run := func(seconds: float) -> Array:   # [whether an act played, how far the fan turned]
+		var acted := false
+		var total := 0.0
+		var t := 0.0
+		while t < seconds:
+			var before := fan.rotation.y
+			rig.tick(dt)
+			acted = acted or rig.in_act()
+			total += absf(wrapf(fan.rotation.y - before, -PI, PI))
+			t += dt
+		return [acted, total]
+	rig.idles = false
+	rig.running = false
+	run.call(MechRig.SPIN_STOP + 0.2)
+	var down: Array = run.call(40.0)
+	assert_false(down[0], "stood down, no act starts")
+	assert_true(float(down[1]) < 0.001, "and its fans stand still (%f)" % float(down[1]))
+	rig.idles = true
+	rig.running = true
+	var up: Array = run.call(40.0)
+	assert_true(up[0], "set back, it plays its acts again")
+	assert_true(float(up[1]) > 1.0, "and its fans turn")
+	pair[1].free()
+
+
 ## The Polar Bear's vents stand ajar while its shell is open (Ryan, 2 November: "When unsealed, the
 ## vents should be open, and then more open during the vent animation"): at rest each louvre stands
 ## its ajar share open, the seal turning in shuts it, and a vent act's swing takes the share's place

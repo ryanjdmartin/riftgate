@@ -138,7 +138,7 @@ def template_kind(tid):
 NOT_LISTED = [
     "An entry's own name (a machine, a component, a foe, a term): a rename moves ids, models and records, so it is asked for in chat (docs/naming.md says what each maker's names are like; tools/check_name.py checks one).",
     "Words the code composes on its own: none a screen shows since 2 December (the compact line, the chips, the map's readout, the log and the battle screen's own words are templates; a status's and a reach's name are the vocabulary's, Effects.status_name and Face.reach_word, the engine's own Swallowing alone named in the code); a passive's generic wording (Effects.effect_text) is the tests' alone. A unit's initial where no picture is drawn is the first letter of its name.",
-    "Screen furniture: buttons, headings, the pause menu, the harness and the quick campaign's screens.",
+    "Screen furniture: buttons, headings, the pause menu, the harness, and the quick campaign's and the campaign's screens (the campaign's a first cut whose words move into templates once its flow settles).",
     "Jenny's lines (art/audio/voice/lines.json): each is a rendered sound, so a new line is a soundforge run.",
     "A maker's voice (content/chassis.json's makers, design.voice): the brief for that maker's own messages to the player, the Sponsorship notice, an acknowledgement or an offer, none drawn yet; codex and flavour are in Ryan's voice whoever made the piece (1 December: \"Codex entries and flavour are in my voice\").",
 ]

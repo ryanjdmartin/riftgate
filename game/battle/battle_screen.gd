@@ -47,6 +47,9 @@ var battle: Battle
 ## tests, which must never overwrite a real one.
 var autosave_enabled := false
 var save_path: String = SaveGame.PATH   # where the autosave goes; the tests point it elsewhere
+## A host that keeps the battle inside a save of its own (the campaign's run) saves here in place
+## of the battle's file, at every point the battle would have saved itself.
+var autosave: Callable = Callable()
 
 var _top: TopBar
 var _map: BattleMapView
@@ -192,6 +195,9 @@ func _resume_where_it_was() -> void:
 
 ## The battle as it stands, to the save, when saving is on; a decided battle clears it.
 func _autosave() -> void:
+	if autosave.is_valid():
+		autosave.call()
+		return
 	if not autosave_enabled or battle == null:
 		return
 	if battle.state == Battle.State.DONE:

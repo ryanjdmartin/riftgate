@@ -66,7 +66,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `harness.tscn` the main scene, four tabs over launch buttons: TEAM (the commander's powers,
     who deploys, each machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
     FIGHT (a composition fought alone, or one unit built by hand) and SETUP (seed, map
-    shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign.
+    shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign
+    (TEAM's powers brought to every fight) and a campaign (its draft on SETUP's seed, its
+    powers chosen in its own hangar).
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
     dials (below)
   - `battle/` the battle screen (`battle_screen.gd`: the map with the turn around it, the
@@ -77,6 +79,20 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
   - `quick/quick_run_screen.gd` the quick campaign's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
+  - `campaign/campaign_screen.gd` the campaign between its battles, over three places built in
+    code: the staging ground behind the menu (`staging_ground.gd` conducts a scene of a
+    setting, an hour, a bustle and a view: the setting is a `staging_set.gd`, the capital's
+    yard in `staging_yard.gd`, the rail head in `staging_rail.gd`, the firing range in
+    `staging_range.gd`, the air station in `staging_airfield.gd`; the run's Frames stand in it stood down, each a `frame_actor.gd` on a
+    site of its own with the crew's work about it built by `staging_works.gd` from
+    `tech.gd`'s helmeted techs, and `yard_wheels.gd` is what drives and rolls through it),
+    mission select on the briefing room's projection table (`holo_table.gd` and its light,
+    `holo.gdshader`; `mission_map.gd` lays the cities' plates and reads the taps) with the
+    Convergence's band over it (`convergence_band.gd`), and the bay, the hangar as a mechlab
+    (`mech_bay.gd`), where the draft and a win's choices are taken too; `yard_kit.gd` is what
+    the places are built from. A battle's report and the run's end stand over the yard, and
+    the battle screen is hosted over them all; `ui/run_cards.gd` holds the cards and the
+    chooser both runs' screens share
   - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box and the
     pause menu; `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
     joints and acts from the model's sidecar, its parts welded at load); `colour_tuner.gd` (a
@@ -94,13 +110,14 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
     `pages/tide_marks_page.py`, `pages/tier_one_bench_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
-    `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning)
+    `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning), `front_model.gd` (the
+    choice of front on the campaign's own engine, every battle won)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
     `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `shapes_model.py`, `cooldown_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`, `corner_model.py` (fed by `corner_drive.gd`)
-  - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
+  - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`, `yard_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
   - Art: `lowforge/` builds the machines, the gate, the wall and the caches by code
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
@@ -234,7 +251,7 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd -- loot rig   # only the files whose names hold one of those words
 
-# the harness: a battle, a lone fight, a saved battle and the quick campaign
+# the harness: a battle, a lone fight, a saved battle, the quick campaign and the campaign
 godot --path .
 ```
 
@@ -421,6 +438,7 @@ python3 tools/pricing_run.py run vanilla --parts vanilla,vanillaheat,ladders --b
 # models apart from content, seconds each
 python3 tools/turn_loop.py --seeds 2000            # the campaign's turn loop from sim/campaign.gd's constants, every battle won: the pressure the fronts put on the cities
 python3 tools/turn_loop.py --seeds 2000 --widen 3  # with a rift that steps a tier up once it has bled its city three times
+perl -e 'alarm 2700; exec @ARGV' godot --headless --path . -s tools/front_model.gd -- --seeds 200   # the choice of front on the campaign's own engine, every battle won: the fronts a gate chooses, the cities fallen and the domains beaten, by the player's guard and pick, and a domain aimed at against a front picked at random (about twenty minutes; --trace SEED --guard N --pick any|oldest|chase|<domain> prints one run)
 python3 tools/basics_model.py                      # the stock guns against rank and file: shots to kill, the gun that deals one more by its heat, the rider ladder, a bench of guns by its spends to kill five marks
 python3 tools/shapes_model.py                      # a gun's shape against a formation of two ranks: Spread, Penetrate, a split and Indirect beside the vanilla, by its heat
 python3 tools/cooldown_model.py                    # a big gun on a die among tier-one basics, priced in heat and a cooldown, against tier one's elites and big bodies: plain play, rerolls fishing for it, two copies (--bench heat: what a point of heat costs on a die; --bench basics: the list's guns in the gun's place; --seed: a second sample; --die vanilla: the vanillas the first runs had)
@@ -495,6 +513,11 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # onprops, logfull, engage, contact, bosscontact, menu, settings, trials, tune.
 # Quick campaign poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
+# Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run,
+# RIFTGATE_TEAM its three Frames): draft, picked, hub (the menu over the yard), map, convergence
+# (the band's sheet), chosen, battle, report, token, offer, hangar, stores, command, chooser (a
+# hardpoint's pieces), upgrade, standdown, lateoffer (a later maker's three kinds), late (a city
+# fallen, a final set), capital, latehub, over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
 # mid-flight; RIFTGATE_SHOT_H=<design height> renders a taller glass (a 1080x2424 phone is 1616)
 # and RIFTGATE_SHOT_SCALE=1.5 at its pixel density (the PNG comes out 1080 wide);
@@ -590,6 +613,9 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_COUNT_DEBUG      every count display counting up a part a second until it falls
 #   RIFTGATE_SPIN_DEBUG       every status's spin held in turn, then let go
 #   RIFTGATE_HEAT_GLOW_DEBUG  every heat glow (the Puffin's shield-lit parts) run from no heat to past its maximum and back, every 12 s
+#   RIFTGATE_YARD_DEBUG       the campaign's staging ground with no waiting: a Frame called out or back the moment the last has stood down, the pad's flyer kept flying, and its wheels, crane and trains never held (the campaign's menu)
+#   RIFTGATE_YARD_SCENE=rail,night,busy,foot   the staging ground's scene by its parts, any of them in any order: yard, rail or camp; dawn, day, dusk or night; quiet, steady or busy; foot, mast, roof or air (unnamed, a part is the run's step's own)
+#   RIFTGATE_TABLE_DEBUG      the campaign's projection table showing every state at once: a rift of each tier, one of them a final, a gate half down, a city fallen and its horde on the road (mission select)
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part
 #   RIFTGATE_PLUME=off        a booster's ring in place of its plume
@@ -634,6 +660,7 @@ RIFTGATE_FIT="1:photosphere_lance,4:blazethrower" godot --path . --resolution 36
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/act_shot.gd -- badger minerva test_claw 1.4 claw.png front   # one act frozen 1.4 s in; "gait 0.5" a stride, "lose 3" its slump, "fire:spotting_flare 2.9" that weapon after it fires; RIFTGATE_HEAT=1 its heat glow at its maximum
 godot --path . --resolution 360x640 -s tools/gait_clip.gd -- clydesdale wainwright_sutler clip/clydesdale 8 front 480x400 trot   # a machine walking at its map pace, every frame a PNG; then ffmpeg -framerate 30 -i clip/clydesdale_%04d.png -pix_fmt yuv420p clydesdale.mp4
 RIFTGATE_TEAM=white_rhino,badger RIFTGATE_DRONE_DEBUG=1 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 360x640 -s tools/skirmish_clip.gd -- clip/drone 12 0,60,720,900   # the skirmish screen played, every frame a JPG (cropped to a design rect); then ffmpeg -framerate 30 -i clip/drone_%04d.jpg -pix_fmt yuv420p drone.mp4
+RIFTGATE_YARD_SCENE=rail,dusk,quiet,foot RIFTGATE_SHOT_SCALE=0.75 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 270x480 -s tools/yard_clip.gd -- clip/rail 36 61 giant_sloth,stingray,cassowary,lammergeier,macaque 7   # the campaign's staging ground alone, 36 s of it from 61 s in, every frame a JPG (those Frames, that seed; with no seconds one still, clip/rail.png); then ffmpeg -framerate 30 -i clip/rail_%04d.jpg -pix_fmt yuv420p rail.mp4
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/fit_sheet.gd -- fit_sheet.png [polar_bear buzzard] [--cell 220]   # every machine's stock, then each class on all its mounts; run it after a model's mounts change
 # a proposal's look test (tools/lowforge/looks/, never content): built like a unit, rendered at a
 # set yaw and pitch, then its art/models/ files deleted again

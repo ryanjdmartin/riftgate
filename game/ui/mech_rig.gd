@@ -375,6 +375,8 @@ var _standing: Dictionary = {}     # a lit material -> the multiple of its rest 
 var _halo_grow := 0.0              # how far a halo stands out on this model (_setup_halos), for hot parts hung later (wear_hot)
 var _flashes: Array = []           # [{mats, base, t, peak}] a weapon's fire flaring (flash), a bead as its needle leaves (emit)
 var dead := false                  # the machine is lost: no acts, its lit parts dark (kill)
+var idles := true                  # whether it plays its own acts as it stands: a machine stood down between operations plays none (a campaign's place)
+var running := true                # whether its fans and rotors turn: stood down they run down over SPIN_STOP, and run up again as fast
 var halo_skip: Array = []          # lit parts that wear no halo, set before setup: a booster burning as a plume (MechView3D)
 var _gutter := -1.0                # seconds into its lit parts guttering out (kill); negative when not
 var _gutter_mats: Array = []       # [material, its light as its gutter starts, its paint at rest, when its gutter starts, whether it has] for every lit part, as the kill found them
@@ -393,6 +395,8 @@ var _spin_k := 1.0                 # how much of its turn every spinner keeps: r
 var _fire_turn: Dictionary = {}    # a fixed component -> how many times it has fired, so its slices take turns (fire_slice)
 var _flares: Array = []            # [{node, mat, look, t}] a muzzle flare on its look's beat (fire_flare)
 var _aim: Dictionary = {}          # {joint (or BODY), deg, hold, t}: the turn onto a target (aim)
+var _held_aim: Dictionary = {}     # joint -> {deg, cur, k, on}: a joint held on a bearing for as long as it is asked (hold_aim)
+const HOLD_EASE := 5.0             # how fast a held aim comes on, follows its bearing and lets go, a share a second
 var fires: Dictionary = {}         # a fixed component -> {act, from, to[, blow]} or a list of them taking turns: the slices of acts that are its firing (the sidecar's `fires`)
 var hidden_fire: Dictionary = {}   # {act, from, to[, blow]}: the slice every weapon on a hidden mount fires with (the sidecar's `hidden_fire`: the Cottonmouth's drum, fire_hidden)
 var aims: Dictionary = {}          # a fixed component -> the joint that turns to aim it, when no waist does (the sidecar's `aims`)
@@ -1449,7 +1453,7 @@ func in_act() -> bool:
 
 
 func alive() -> bool:
-	return not acts.is_empty() or not forms.is_empty() or not _strikes.is_empty() or not _flares.is_empty() or not _aim.is_empty() or not _current.is_empty() or not _servo.is_empty() or _gutter >= 0.0 or (debug_move and not gait.is_empty()) \
+	return not acts.is_empty() or not forms.is_empty() or not _strikes.is_empty() or not _flares.is_empty() or not _aim.is_empty() or not _held_aim.is_empty() or not _current.is_empty() or not _servo.is_empty() or _gutter >= 0.0 or (debug_move and not gait.is_empty()) \
 		or not held_spins.is_empty() or not count_displays.is_empty()
 
 
@@ -1522,6 +1526,8 @@ func tick(delta: float) -> void:
 		var u := _heat_debug_t / HEAT_GLOW_DEBUG_PERIOD
 		_heat_want = HEAT_GLOW_DEBUG_TOP * (1.0 - absf(2.0 * u - 1.0))   # up, then down again
 	_heat_glow_step(delta)
+	if not dead:
+		_spin_k = move_toward(_spin_k, 1.0 if running else 0.0, delta / SPIN_STOP)
 	# What turns without end turns whatever else is happening, faster as the move blends in,
 	# unless the act playing locks it: then it eases onto its step and holds there.
 	for name in spinners.keys():
@@ -1550,7 +1556,7 @@ func _step(dt: float) -> bool:
 		moved = true
 		if _t >= (_until if _until >= 0.0 else float(_current.get("duration", 0.0))):
 			_end_act()
-	elif not dead and not act_set().is_empty() and not moving and _square.is_empty():   # a pilot on the move, or squaring up, has no hands free for an act, a lost one none at all
+	elif idles and not dead and not act_set().is_empty() and not moving and _square.is_empty():   # a pilot on the move, or squaring up, has no hands free for an act, a lost one none at all
 		var spent := minf(dt, _wait_budget)
 		_wait_budget -= spent
 		_wait -= spent
@@ -1567,6 +1573,15 @@ func _step(dt: float) -> bool:
 		for st in _strikes:
 			st["t"] = float(st["t"]) + dt
 		_strikes = _strikes.filter(func(st): return float(st["t"]) < float(st["up"]) + float(st["down"]))
+		moved = true
+	if not _held_aim.is_empty():
+		var ease := minf(1.0, dt * HOLD_EASE)
+		for jn in _held_aim.keys():
+			var h: Dictionary = _held_aim[jn]
+			h["cur"] = float(h["cur"]) + wrapf(float(h["deg"]) - float(h["cur"]), -180.0, 180.0) * ease
+			h["k"] = lerpf(float(h["k"]), 1.0 if bool(h.get("on", false)) else 0.0, ease)
+			if not bool(h.get("on", false)) and float(h["k"]) < 0.01:
+				_held_aim.erase(jn)
 		moved = true
 	if not _flares.is_empty():
 		var lit: Array = []
@@ -3140,6 +3155,9 @@ func _pose() -> void:
 				kick += (st.get("slide", Vector3.ZERO) as Vector3) * _strike_envelope(st)
 		if not _aim.is_empty() and _aim["joint"] == name:
 			deg.y += float(_aim["deg"]) * aim_envelope()
+		if _held_aim.has(name):
+			var h: Dictionary = _held_aim[name]
+			deg.y = lerpf(deg.y, float(h["cur"]) - body_yaw(), float(h["k"]))   # its line on the field, the body's turn taken off it
 		var m: Dictionary = meta.get(name, {})
 		deg = clamp_degrees(deg, m.get("limits", {}))
 		if _spun.has(name):
@@ -6046,6 +6064,39 @@ func aim(joint: String, deg: float, hold: float) -> void:
 	if joint != BODY and not joints.has(joint):
 		return
 	_aim = {"joint": joint, "deg": deg, "hold": maxf(0.0, hold), "t": 0.0}
+
+
+## Keep a joint on a bearing, `deg` to the machine's left as aim takes it, for as long as it is asked,
+## over what its acts would do with its yaw and with the body's own turn taken off it, so it holds its
+## line on the field while the body turns under it: a Frame's guns on the staging ground's range,
+## swept in a check or laid on a target (StagingWorks). It comes on, follows a moving bearing and lets
+## go (release_aim) over HOLD_EASE; its limits still clamp it.
+func hold_aim(joint: String, deg: float) -> void:
+	if not joints.has(joint) or dead:
+		return
+	var h: Dictionary = _held_aim.get(joint, {"cur": deg, "k": 0.0})
+	h["deg"] = deg
+	h["on"] = true
+	_held_aim[joint] = h
+
+
+func release_aim(joint: String) -> void:
+	if _held_aim.has(joint):
+		_held_aim[joint]["on"] = false
+
+
+## Whether a joint is held on a bearing now (hold_aim).
+func aim_held(joint: String) -> bool:
+	return _held_aim.has(joint) and bool(_held_aim[joint].get("on", false))
+
+
+## The body's own turn from its rest now, degrees to its left: its act's, its gait's, its form's and a
+## turn onto a target (aim on BODY). A held aim takes it off its joint (hold_aim).
+func body_yaw() -> float:
+	var y := _body_act_rot.y + _body_move_rot.y + _form_body_rot.y
+	if not _aim.is_empty() and _aim["joint"] == BODY:
+		y += float(_aim["deg"]) * aim_envelope()
+	return y
 
 
 func aim_envelope() -> float:
