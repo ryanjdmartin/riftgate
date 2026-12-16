@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1881 tests, 442,844 checks, green on 4.8-beta4 (15 December, the staging ground's four
-  settings made again). Read the
+- Tests: 1881 tests, 442,840 checks, green on 4.8-beta4 (16 December, the staging ground's
+  compound walls, hologram targets and passing scars). Read the
   checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
@@ -134,11 +134,11 @@ play line in the to-do's Ryan list.
   what I envisioned. The UI flow needs work but the direction is solid"; the bible's section 1,
   the places row): the staging ground behind the menu, the time between operations in one of
   four settings, each a permanent installation inside its city with the city built to its
-  edge, the wall in sight and everything in it of the Frames' own future (his read of 15
-  December, the same row: the capital's yard, a rail head, a range under the wall where the
-  Frames fire down their lanes, and the air station, the flyers' place, where the roster's
-  flyers take their turns in the air and CARE's other squadrons fly beside them), scars on its
-  sky and never a rift, its hour, bustle and view
+  edge past a compound wall of its own and everything in it of the Frames' own future (his reads
+  of 15 and 16 December, the same row: the capital's yard, a rail head, a range at the city's
+  edge under the city's towering wall, where the Frames fire down their lanes at holograms, and the air station, the flyers' place, where the roster's
+  flyers take their turns in the air and CARE's other squadrons fly beside them), a faint scar
+  on its sky now and then and never a rift, its hour, bustle and view
   changing with each step of the Convergence, busy at the least (his 14 December: the rail head's roof busy at night "is the
   minimum level of activity I want in all scenes") and the person's lens on a work stand's deck
   to see the work spread out: the run's own Frames stood down on sites of
@@ -385,7 +385,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 8. **The screens**: the campaign's stand in their places (the staging ground's four settings,
    the briefing room's table, the bay) and a run plays end to end, the art direction his since
    13 December; next his read of the staging ground's seventh cut running (every setting made
-   again on his read of 15 December: inside its city, the wall in sight, of the Frames' future,
+   again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow's
    holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build

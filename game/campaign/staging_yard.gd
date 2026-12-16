@@ -1,7 +1,7 @@
 class_name StagingYard
 extends StagingSet
 
-## The yard inside the capital's wall. A taxi line runs up its middle to the Arsenal's gate, and
+## The yard inside the capital, the city on past its own wall. A taxi line runs up its middle to its gatehouse, and
 ## the Frames stand out of doors on painted sites either side of it: the hangars along the rows
 ## were built for the light ones and take nothing heavier. The great hall on the west takes any of
 ## them through its door, and is where a Frame goes when it leaves the scene. The pad is at the
@@ -280,6 +280,7 @@ func _build_city() -> void:
 	var energy := ground.light("window_energy")
 	var east := VIADUCT.x + 12.0
 	for region in [Rect2(east, STREET_Z + 8.0, 200.0, 334.0), Rect2(-300.0, WALL_Z + 10.0, 194.0, 340.0), Rect2(-104.0, -36.0, 24.0, 132.0),
+			Rect2(-300.0, VIADUCT.y - 150.0, 288.0, 136.0), Rect2(12.0, VIADUCT.y - 150.0, 288.0, 136.0),
 			Rect2(-104.0, SOUTH_STORE.end.y + 2.0, VIADUCT.x - 8.0 + 104.0, 160.0)]:
 		var r: Rect2 = region
 		var z := r.position.y
@@ -304,26 +305,12 @@ func _build_city() -> void:
 	b.build(ground)
 
 
-## The wall across the yard's north end and the gate in it, the Arsenal's own models at a
-## building's size, and the open ground past it.
+## The yard's own wall across its north end and the gatehouse in it, and the city's ground past it.
 func _build_wall() -> void:
-	if MechView3D.has_model("gate"):
-		var g := ground.structure("gate")
-		g.position = Vector3(0.0, 0.0, WALL_Z)
-		g.rotation.y = PI   # its portcullis toward the yard
-		ground.add_child(g)
-	if MechView3D.has_model("wall"):
-		var step := 62.0 * StagingGround.STRUCTURE_M
-		var first := 104.0 * StagingGround.STRUCTURE_M + step * 0.5
-		for k in range(15):
-			for side in [-1.0, 1.0]:
-				var w := ground.structure("wall")
-				w.position = Vector3(side * (first + k * step), 0.0, WALL_Z)
-				w.rotation.y = PI
-				ground.add_child(w)
+	ground.rampart(Vector3(0.0, 0.0, WALL_Z), PI, 15, true)
 	var b := YardKit.Batch.new()
-	b.box(Vector3(1000.0, 0.04, 372.0), Vector3(0.0, 0.0, WALL_Z - 194.0), YardKit.skin("dirt", Color(0.7, 0.68, 0.64), 6.0))
-	b.box(Vector3(9.0, 0.04, 372.0), Vector3(0.0, 0.01, WALL_Z - 194.0), YardKit.skin("gravel", Color(0.3, 0.31, 0.34), 5.0))
+	b.box(Vector3(1000.0, 0.04, 372.0), Vector3(0.0, 0.0, WALL_Z - 194.0), YardKit.skin("concrete", Color(0.34, 0.34, 0.36), 6.0))
+	b.box(Vector3(14.0, 0.04, 372.0), Vector3(0.0, 0.01, WALL_Z - 194.0), YardKit.skin("concrete", Color(0.25, 0.26, 0.29), 5.0))   # the avenue on from the gate
 	b.build(ground, false)
 
 

@@ -1,7 +1,7 @@
 class_name StagingAirfield
 extends StagingSet
 
-## The air station: CARE's flyers' own ground, inside its city and under the city's wall (Ryan, 15
+## The air station: CARE's flyers' own ground, inside its city, the city on past its own high north wall (Ryan, 15
 ## December: "The airfield is intended to be for the players flyers to get their chance to shine,
 ## with runways and VTOL pads"; "these are permanent, built-up military installations built for
 ## rapid defense to the wall and gate"). All of it is paved and plated. The Frames stand on the
@@ -11,7 +11,7 @@ extends StagingSet
 ## the air at a time; north of the pads the short runway runs west and east, strips of light set
 ## along its edges and its middle, the squadron's hangar closing its east end and the flightway, an
 ## avenue kept clear between the city's towers, running on from its west end; and north of the
-## runway the city's wall stands across the whole of the background. CARE's other squadrons fly
+## runway the station's north wall stands across the whole of the background, the city's towers over it. CARE's other squadrons fly
 ## from the runway in a plain livery: one slides out of the hangar and runs west down the runway to
 ## climb out along the flightway, one comes in down the flightway and settles along the runway into
 ## the hangar, one on the runway at a time, and a pair of the heaviest passes low over the station
@@ -25,7 +25,7 @@ extends StagingSet
 ## road before the pads; tank haulers run between the cells and the pads and a cargo hauler along
 ## the service road; and outside the station's own low wall the city's towers stand hard against
 ## it, its line on a viaduct and its street along the south side. A flyer passing over comes and
-## goes over the wall and the burnt ground north of it, never between the towers.
+## goes over the north wall at its corners, never between the towers.
 
 const PITCH := 32.0          # one site's middle from the next's, along the flight line
 const LANE_Z := -36.0        # the line the Frames taxi on before their sites, east to the great hall's door
@@ -47,8 +47,8 @@ const SQUAD := Vector3(64.0, 24.0, 60.0)
 const SQUAD_DOOR := Vector2(52.0, 19.0)
 const INSIDE := Vector3(332.0, 0.0, RWY_Z)     # where a flyer stands in it
 const FLIGHTWAY := 56.0      # how wide the avenue off the runway's west end is kept clear between the towers
-const WALL_Z := -196.0       # the city's wall, across the north
-const BOUNDS := Rect2(-250.0, -190.0, 620.0, 274.0)   # the station's own ground, x and z: the city stands against it on three sides and the wall on the fourth
+const WALL_Z := -196.0       # the station's high north wall
+const BOUNDS := Rect2(-250.0, -190.0, 620.0, 274.0)   # the station's own ground, x and z: the city stands against it on every side, past the high wall on the north
 const MIDDLE := Vector3(60.0, 0.0, -50.0)      # its middle, which the city rises away from
 const STREET_Z := 92.0       # the city's street along the south side, its line on a viaduct over it
 const VIADUCT_Y := 14.0
@@ -155,7 +155,7 @@ func build() -> void:
 	ground.clouds(18)
 
 
-## The paving the station is laid in, the plates of its aprons, its roads, and the open ground
+## The paving the station is laid in, the plates of its aprons, its roads, and the city's ground
 ## past the wall.
 func _build_ground() -> void:
 	var b := YardKit.Batch.new()
@@ -166,12 +166,7 @@ func _build_ground() -> void:
 	var line := YardKit.flat(Color("e8b820"))
 	var white := YardKit.flat(Color("d8d8d0"))
 	b.box(Vector3(1600.0, 1.0, 800.0 - WALL_Z), Vector3(MIDDLE.x, -0.51, (800.0 + WALL_Z) * 0.5), paved)
-	b.box(Vector3(1600.0, 1.0, 800.0), Vector3(MIDDLE.x, -0.51, WALL_Z - 400.0), YardKit.skin("dirt", Color(0.4, 0.38, 0.37), 6.0))   # the killing ground past the wall, burnt dark,
-	for row in range(3):   # and the rows of teeth across it
-		var x0 := MIDDLE.x - 520.0 + row * 4.0
-		while x0 < MIDDLE.x + 520.0:
-			b.prism(Vector3(3.4, 2.6, 3.4), Vector3(x0, 1.3, WALL_Z - 34.0 - row * 16.0), seam, Vector3(0.0, PI * 0.25, 0.0))
-			x0 += 8.0
+	b.box(Vector3(1600.0, 1.0, 800.0), Vector3(MIDDLE.x, -0.51, WALL_Z - 400.0), YardKit.skin("concrete", Color(0.34, 0.34, 0.36), 6.0))   # the city's ground past the wall
 	# The apron: the flight line, the lane, the pads and the great hall's front in one field of plates,
 	# a dark seam between one plate and the next.
 	var west := BOUNDS.position.x + 26.0
@@ -394,7 +389,7 @@ func _build_west() -> void:
 
 ## What the station is inside of: its own low wall round its ground, the city's towers hard
 ## against it on the west, the south and the east with the flightway kept clear between them, the
-## city's street along the south side with its line on a viaduct over it, the city's wall across
+## city's street along the south side with its line on a viaduct over it, the station's high wall across
 ## the north, and the city along the sky.
 func _build_city() -> void:
 	var b := YardKit.Batch.new()
@@ -447,6 +442,7 @@ func _build_city() -> void:
 		Rect2(w - 190.0, clear + 4.0, 184.0, s - clear),
 		Rect2(w - 190.0, WALL_Z + 8.0, 184.0, RWY_Z - FLIGHTWAY * 0.5 - WALL_Z - 12.0),
 		Rect2(e + 8.0, WALL_Z + 8.0, 150.0, s - WALL_Z - 4.0),
+		Rect2(-170.0, WALL_Z - 150.0, 380.0, 136.0),   # past the north wall, between the ways the passes come and go by
 	], MIDDLE, 20.0, 42.0)
 	ground.skyline(b, 640.0, 780.0, MIDDLE)
 	b.build(ground, false)

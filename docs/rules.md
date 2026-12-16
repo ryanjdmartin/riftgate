@@ -2680,16 +2680,18 @@ Campaign), in the places CARE works in: Its screens, below.
 - **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
   HUD's own panels:
   - **The staging ground**, behind the menu between battles: one of four settings, each a permanent
-    installation of CARE's built up inside its city, the city's towers hard against its edge
-    and the wall in sight (a yard inside the capital's wall, a taxi line up its middle to the
-    Arsenal's gate and a great hall on its west; a rail head, the city's goods station under
-    the wall, its guideways, platform, great crane and loading hall, trains through on the
-    far line and the wall's gate across the lines; a firing range, its firing line facing up
-    plated lanes to butts built against the wall's inner face, blast walls down both sides,
-    range control's stand and a hall behind the line; an air station, the flyers' ground, a
-    flight line facing north over the lane, VTOL pads and a short runway under the wall,
-    where CARE's other squadrons fly the game's own flyers in a plain livery, one on the
-    runway at a time), at dawn, by day, at dusk or at
+    installation of CARE's built up inside its city, a reinforced compound wall of its own
+    about it and the city's towers on past that (a yard inside the capital, a taxi line up
+    its middle to the gatehouse in its wall and a great hall on its west; a rail head, the
+    city's goods station, its guideways, platform, great crane and loading hall, trains
+    through on the far line and its wall's gatehouse over against the crane; a firing range
+    at the city's edge, its firing line facing up plated lanes of hologram targets to the
+    butts before its own wall, blast walls down both sides, range control's stand and a hall
+    behind the line, and past its wall and the cleared ground there the city's wall itself,
+    towering over everything; an air station, the flyers' ground, a flight line facing north
+    over the lane, VTOL pads and a short runway under its high north wall, where CARE's
+    other squadrons fly the game's own flyers in a plain livery, one on the runway at a
+    time), at dawn, by day, at dusk or at
     night, busy or at a rush, and seen from one of four views: a person's height among the
     Frames, standing on the deck of a work stand so that the work before it spreads out down
     the picture, a mast, a roof or the air. The setting, the hour and the view change with
@@ -2719,8 +2721,9 @@ Campaign), in the places CARE works in: Its screens, below.
     lifts off for a test flight, passes over and comes back down; at the air station every
     flyer out of the shop stands on a pad of its own while a Frame is left for the first
     site, and they fly in turn, one in the air at a time. No rift stands in any sky (one
-    there would be a battle under way): cracks of pale light with dark shards about them
-    hang in it. What drives is of the Frames' own technology: it hovers, runs on tracks or
+    there would be a battle under way): now and then a hairline crack of pale light comes up
+    faint in it, a few dark shards by it, stays some seconds and goes, and most of the time
+    the sky has none. What drives is of the Frames' own technology: it hovers, runs on tracks or
     rides a guide beam. A hovercraft taxis on its
     cushion and settles onto the ground where it stands down. A busier scene has more of the
     crew on foot, more vehicles about and more of the Frames worked on, never more Frames

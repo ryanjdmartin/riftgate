@@ -1,8 +1,8 @@
 class_name StagingRail
 extends StagingSet
 
-## The rail head: where the city's lines bring what the wall needs, inside the city and under the
-## wall itself. Two guideways run down its east side past a platform; a rake stands on the siding
+## The rail head: where the city's lines bring what the wall needs, inside the city, the city on past
+## its own wall. Two guideways run down its east side past a platform; a rake stands on the siding
 ## behind its locomotive, and over the rake, the platform and the first site stands the great
 ## crane, whose trolley lifts cases off the wagons when there is work: the heaviest Frame is
 ## worked on under it. One more stands north of the crane and the rest down the west of the taxi
@@ -11,7 +11,7 @@ extends StagingSet
 ## The pad and the control spire are at the south-west, the cells past the lines, the goods yard
 ## at the south-east, the motor pool inside the perimeter's north-west behind its own gate, and
 ## trains run through on the far line at a yard's pace. East of the lines the road runs along the
-## foot of the city's wall, its gate over against the crane. Past the perimeter to the north the
+## foot of the rail head's east wall, its gatehouse over against the crane. Past the perimeter to the north the
 ## marshalling yard's guideways leave the through line, a shunter working a rake up and down them,
 ## and the depot quarter stands west of them, its works' stack venting; the city's towers stand
 ## against the place on the west and the south too, and haulers and pods run on the roads round it
@@ -46,7 +46,7 @@ const TRAIN_SPEED := 7.0     # metres a second a train runs through at
 const TRAIN_FROM := -600.0   # where one comes out of the haze, and where it is gone past the place
 const TRAIN_PAST := 190.0
 const ROAD_EAST := 84.0      # the road along the lines, past the cells, under the wall
-const WALL_X := 118.0        # the city's wall's line, east of that road, its gate over against the crane
+const WALL_X := 118.0        # the rail head's east wall's line, past that road, its gatehouse over against the crane
 const OUTSIDE := -204.0      # the road along the perimeter's outside, from the west to the quarter's road north
 const QUARTER_ROAD := -8.0      # and that road, north between the depot quarter and the marshalling yard
 const YARD_TRACKS := [40.0, 34.0, 28.0, 22.0, 16.0, 10.0]   # the marshalling yard's tracks, east to west
@@ -145,7 +145,7 @@ func _build_ground() -> void:
 	var white := YardKit.flat(Color("d8d8d0"))
 	var yellow := YardKit.flat(Color("e8b820"))
 	b.box(Vector3(WALL_X + 550.0, 1.0, 1100.0), Vector3((WALL_X - 550.0) * 0.5, -0.51, -80.0), paved)
-	b.box(Vector3(550.0 - WALL_X, 1.0, 1100.0), Vector3((WALL_X + 550.0) * 0.5, -0.51, -80.0), YardKit.skin("dirt", Color(0.7, 0.68, 0.64), 6.0))   # the open ground past the wall
+	b.box(Vector3(550.0 - WALL_X, 1.0, 1100.0), Vector3((WALL_X + 550.0) * 0.5, -0.51, -80.0), YardKit.skin("concrete", Color(0.34, 0.34, 0.36), 6.0))   # the city's ground past the wall
 	b.box(Vector3(PLAT - GOODS_X, 0.04, SOUTH - HALL_AT.z), Vector3((PLAT + GOODS_X) * 0.5, -0.02, (SOUTH + HALL_AT.z) * 0.5), slab)   # the apron between the goods hall and the platform
 	var run := SOUTH - HALL_AT.z
 	var mid := (SOUTH + HALL_AT.z) * 0.5
@@ -484,7 +484,7 @@ func _build_north() -> void:
 
 
 ## What lies past the perimeter and round the place: more cells and the works' stack off to the
-## north-west, the roads in, the city's wall along the east with its gate over against the crane,
+## north-west, the roads in, the rail head's wall along the east with its gatehouse over against the crane,
 ## the city's towers against the place on the west, and the city along the sky.
 func _build_far() -> void:
 	var b := YardKit.Batch.new()
@@ -702,7 +702,7 @@ func _build_south() -> void:
 	b.box(Vector3(7.0, 0.04, 440.0 - SOUTH_ST), Vector3(STATION_RD, 0.012, (440.0 + SOUTH_ST) * 0.5), tar)
 	b.box(Vector3(SOUTH_QUARTER.size.x + 8.0, 0.04, 6.0), Vector3(SOUTH_QUARTER.get_center().x, 0.012, across), tar)
 	_district(b, SOUTH_QUARTER, Vector2(-1.0, 1.0), [], [across])
-	ground.city(b, [Rect2(58.0, 150.0, 20.0, 290.0), Rect2(90.0, 150.0, 21.0, 290.0), Rect2(90.0, -540.0, 21.0, 330.0)], Vector3(0.0, 0.0, -30.0), 34.0, 70.0)
+	ground.city(b, [Rect2(58.0, 150.0, 20.0, 290.0), Rect2(90.0, 150.0, 21.0, 290.0), Rect2(90.0, -540.0, 21.0, 330.0), Rect2(WALL_X + 14.0, -330.0, 190.0, 600.0)], Vector3(0.0, 0.0, -30.0), 34.0, 70.0)
 	b.build(ground)
 	var west := -520.0
 	var south := 440.0
@@ -881,8 +881,9 @@ func crew() -> void:
 	var rows := (nw.y + se.y) * 0.5 - 0.5
 	ground.walker("mechanic", Vector3(nw.x + 8.0, 0.0, rows), [Vector3(se.x - 10.0, 0.0, rows), Vector3(nw.x + 8.0, 0.0, rows)])
 	ground.tech("officer", Vector3(GATE_X + 7.0, 0.0, FENCE_Z + 5.2)).stand("slate", PI * 0.5)
-	# The tug's train, up one edge of the line and down the other.
-	var edges := [Vector3(LINE - 3.0, 0.0, SOUTH - 14.0), Vector3(LINE - 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 3.0, 0.0, SOUTH - 14.0)]
+	# The tug's train, up one edge of the line and down the other: the west lane further in, clear
+	# of where the one who goes out from the person's lens stands between errands.
+	var edges := [Vector3(LINE - 3.0, 0.0, SOUTH - 14.0), Vector3(LINE - 3.0, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 4.5, 0.0, HALL_AT.z + 12.0), Vector3(-LINE + 4.5, 0.0, SOUTH - 14.0)]
 	ground.drive(ground.motor("tug"), edges, 3.0, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums"), YardWheels.make("sled_cases")])
 	# The loader, between the stacks and the goods hall's open door, along their faces and off the road.
 	var fl := GOODS_X + 1.8

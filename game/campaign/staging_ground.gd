@@ -43,9 +43,10 @@ const HOURS := ["dawn", "day", "dusk", "night"]
 const BUSTLES := ["busy", "rush"]
 const VIEWS := ["foot", "mast", "roof", "air"]
 
-const STRUCTURE_M := 0.28    # metres a unit of the gate's and the wall's models
-const WALL_STEP := 62.0 * STRUCTURE_M   # a length of the wall along its line,
-const WALL_TOP := 20.7       # and its top over the ground
+const STRUCTURE_M := 0.28    # metres a unit of the Arsenal's wall's model at a building's size
+const WALL_STEP := 17.36     # a length of an installation's wall along its line (`rampart`),
+const WALL_TOP := 20.7       # its pylons' tops over the ground,
+const GATE_HALF := 29.0      # and half its gatehouse's width
 const LEAD := 9.0            # a route's corner is rounded within this of it
 const ROAD_CLEAR := 16.0     # metres what runs on a road keeps behind the tail of what went before it on its lane, its own length within it
 const MAX_FRAMES := 5        # the Frames a place shows at the most
@@ -141,7 +142,7 @@ var _marshals: Array = []    # each {"tech", "home", "busy"}
 var _frames: Array = []      # each {"actor", "site", "shop", "job", "works", "trailer": a flyer's, "rest": its lowest point over the ground}
 var _techs: Array = []
 var _blinks: Array = []      # [a light's material, its period, its phase, its energy lit, its mesh]
-var _scars: Array = []       # the sky's scars' lights, each its material (`_build_scars`)
+var _scars: Array = []       # the sky's scars, each its materials and its round of coming and going (`_build_scars`)
 var _wheels: Array = []      # what drives about: each {"node", "route", "leg", "wait", "speed", "stops", "tows", "hitch", "trail", "heading": the way it last drove, "prints": its footprint and each tow's (`_footprint`)}
 var _traffic: Array = []     # what runs past the place out of everything's way (`traffic`): each {"nodes", "curve", "long", "speed", "gap", "behind": each node's metres behind the first, "both", "hides", "lane": the route's, for those that share it, "way", "run", "wait"}
 var _porters: Array = []     # who go out along a route and back by it: each {"tech", "route", "wait", "out", "carries": a case on the way out, "job" and "toward": what it does at the route's end and what it looks at there, "idle": what it does back at its start, "stays" and "rests": seconds at the end and at the start, least and most}
@@ -270,9 +271,12 @@ func _build_air() -> void:
 
 ## What the sky carries of the world's harm (Ryan, 15 December: "Some artifacts in the sky to
 ## play up the \"world is not ok\" vibe couldn't hurt"; and no rift, since "if it was there then a
-## battle would be underway"): scars high on the far sky, each a crack of pale light that
-## branches, a faint glow behind it and dark shards hanging by it that nothing holds up. Where
-## each stands and how large are the setting's (StagingSet.scars); their light wavers (tick).
+## battle would be underway"; 16 December: "way more subtle, and transient, so they come and
+## go"): scars high on the far sky, each a hairline crack of pale light that branches, a breath
+## of glow behind it and a few dark shards by it that nothing holds up. Where each stands and how
+## large are the setting's (StagingSet.scars). Most of the time the sky has none: each comes up
+## faint over some seconds, stays a few and goes, a long while between (tick; under
+## RIFTGATE_YARD_DEBUG one follows another with no wait, to judge them running).
 func _build_scars() -> void:
 	var reach := place.far() / FAR_M   # out where the setting's lens draws to
 	var marks := RandomNumberGenerator.new()
@@ -306,8 +310,8 @@ func _build_scars() -> void:
 				var a: Vector2 = run[k]
 				var b: Vector2 = run[k + 1]
 				var side := Vector2(-(b - a).y, (b - a).x).normalized()
-				var wide_a := (2.6 if n == 0 else 1.3) * sin(PI * (k + 0.15) / float(run.size())) + 0.25
-				var wide_b := (2.6 if n == 0 else 1.3) * sin(PI * (k + 1.15) / float(run.size())) + 0.25
+				var wide_a := (1.1 if n == 0 else 0.55) * sin(PI * (k + 0.15) / float(run.size())) + 0.12
+				var wide_b := (1.1 if n == 0 else 0.55) * sin(PI * (k + 1.15) / float(run.size())) + 0.12
 				var quad := [a - side * wide_a, a + side * wide_a, b + side * wide_b, b - side * wide_b]
 				for q in [0, 1, 2, 0, 2, 3]:
 					var on: Vector2 = quad[q]
@@ -323,28 +327,39 @@ func _build_scars() -> void:
 		crack.disable_fog = true
 		YardKit.part(self, st.commit(), crack, Vector3.ZERO, false).sorting_offset = -120.0
 		var halo := QuadMesh.new()
-		halo.size = Vector2(110.0, 190.0) * big
-		var soft := YardKit.own(YardKit.glow(Color(0.62, 0.44, 1.0, 0.14), 1.0, true))
+		halo.size = Vector2(70.0, 150.0) * big
+		var soft := YardKit.own(YardKit.glow(Color(0.62, 0.44, 1.0, 0.05), 1.0, true))
 		soft.albedo_texture = YardKit.falloff()
 		soft.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 		soft.disable_fog = true
 		var mi := YardKit.part(self, halo, soft, middle * 1.01, false)
 		mi.basis = Basis(across, up, -d)
 		mi.sorting_offset = -130.0
-		_scars.append([crack, soft, marks.randf_range(0.0, TAU), strength])
 		var sh := SurfaceTool.new()   # the shards: flakes of something dark, still in the air about the crack
 		sh.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for k in range(9):
-			var at := Vector2(marks.randf_range(-34.0, 34.0), marks.randf_range(-58.0, 50.0))
-			var size := marks.randf_range(1.6, 5.0)
+		for k in range(5):
+			var at := Vector2(marks.randf_range(-22.0, 22.0), marks.randf_range(-50.0, 44.0))
+			var size := marks.randf_range(1.0, 2.6)
 			var spin := marks.randf_range(0.0, TAU)
 			for q in range(3):
 				var on := at + Vector2(cos(spin + q * 2.3), sin(spin + q * 2.3)) * size * (1.0 if q < 2 else 1.7)
 				sh.add_vertex(middle * 0.99 + (across * on.x + up * on.y) * big)
-		var dark := YardKit.own(YardKit.glow(Color(str(LIGHT[hour]["top"])).darkened(0.55), 0.0))
-		dark.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var dark := YardKit.own(YardKit.glow(Color(Color(str(LIGHT[hour]["top"])).darkened(0.45), 0.0), 0.0))
 		dark.disable_fog = true
 		YardKit.part(self, sh.commit(), dark, Vector3.ZERO, false).sorting_offset = -110.0
+		var stay := marks.randf_range(7.0, 11.0)
+		var every := stay * 1.5 if debug else marks.randf_range(38.0, 64.0)
+		_scars.append({"crack": crack, "glow": soft, "shards": dark, "stay": stay, "every": every, "from": marks.randf_range(0.0, every), "strength": strength})
+
+
+## How far a scar shows at `clock`, 0 none of it to 1 all it ever does: nothing for most of its
+## round, then up, held and away over its stay.
+static func scar_shown(scar: Dictionary, clock: float) -> float:
+	var t := fmod(clock + float(scar["from"]), float(scar["every"]))
+	var stay := float(scar["stay"])
+	if t >= stay:
+		return 0.0
+	return smoothstep(0.0, 1.0, minf(1.0, minf(t, stay - t) / (stay * 0.4)))
 
 
 ## The stars: points of light all round the sky's far side, as bright as the hour has them.
@@ -402,11 +417,11 @@ func painted(colour: Color) -> Color:
 
 ## One of the Arsenal's own structures (the gate, a length of the wall) at a building's size,
 ## its parts welded a material: nothing of it moves here, and a phone pays a draw call a part.
-func structure(id: String) -> Node3D:
+func structure(id: String, metres: float = STRUCTURE_M) -> Node3D:
 	var node: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
 	MechView3D.toon(node, "arsenal", "clean", {}, false)
 	MechWeld.weld(node)
-	node.scale = Vector3.ONE * STRUCTURE_M
+	node.scale = Vector3.ONE * metres
 	return node
 
 
@@ -656,26 +671,65 @@ func city(b: YardKit.Batch, regions: Array, middle: Vector3 = Vector3.ZERO, low:
 			z += deep + rng.randf_range(8.0, 14.0)
 
 
-## The city's wall along a line through `at`, its inner face turned `yaw` (0 faces north): the
-## Arsenal's own lengths of it at a building's size, `each_side` of them either way, about the
-## gate where `gate` has one there. A length is WALL_STEP long and WALL_TOP high.
+## An installation's own wall along a line through `at`, its inner face turned `yaw` (0 faces
+## north): a reinforced compound wall of plate on a battered foot, a pylon at every joint with a
+## slot of light, a walk along its top behind a parapet and a watch post with its mast every
+## fourth joint (Ryan, 16 December: "not using the wall asset verbatim, and more of a compound
+## wall"; the city goes on past it). `each_side` lengths of it run either way, each WALL_STEP long
+## and WALL_TOP high, about a gatehouse where `gate` has one: two towers, a lintel and its doors
+## shut.
 func rampart(at: Vector3, yaw: float, each_side: int, gate: bool = false) -> void:
-	var along := Basis(Vector3.UP, yaw) * Vector3.RIGHT
-	var first := WALL_STEP * 0.5
-	if gate and MechView3D.has_model("gate"):
-		var g := structure("gate")
-		g.position = at
-		g.rotation.y = yaw
-		add_child(g)
-		first += 104.0 * STRUCTURE_M
-	if not MechView3D.has_model("wall"):
-		return
-	for k in range(each_side):
+	var holder := Node3D.new()
+	holder.position = at
+	holder.rotation.y = yaw
+	add_child(holder)
+	var b := YardKit.Batch.new()
+	var plate := YardKit.skin("gate_plate", Color(0.6, 0.63, 0.7), 5.0)
+	var heavy := YardKit.skin("badger_plate", Color(0.42, 0.44, 0.5), 3.2, 0.85, 0.25)
+	var dark := YardKit.skin("gate_dark")
+	var strip := lit(Color("bfe9ff"), 2.6)
+	var body := WALL_TOP - 3.2
+	var first := GATE_HALF if gate else 0.0
+	for side in [-1.0, 1.0]:
+		for k in range(each_side):
+			var x: float = side * (first + (k + 0.5) * WALL_STEP)
+			b.box(Vector3(WALL_STEP, body, 3.6), Vector3(x, body * 0.5, 0.0), plate)
+			b.box(Vector3(WALL_STEP, 3.0, 6.4), Vector3(x, 1.5, 0.0), heavy)                 # its foot
+			b.box(Vector3(WALL_STEP, 0.5, 5.0), Vector3(x, body + 0.25, 0.0), dark)          # the walk
+			for face in [-1.0, 1.0]:
+				b.box(Vector3(WALL_STEP, 1.3, 0.4), Vector3(x, body + 1.15, face * 2.3), heavy)   # the parapet
+				b.box(Vector3(WALL_STEP - 3.4, 0.22, 0.12), Vector3(x, body - 1.4, face * 1.84), strip)
+				b.box(Vector3(WALL_STEP - 3.4, 2.4, 0.3), Vector3(x, body * 0.5, face * 1.9), heavy)   # a band of heavier plate across its face
+			var joint: float = side * (first + (k + 1) * WALL_STEP)
+			var post := (k + 1) % 4 == 0
+			var top := WALL_TOP + (7.0 if post else 0.0)
+			b.box(Vector3(3.0, top, 7.4), Vector3(joint, top * 0.5, 0.0), heavy)
+			b.prism(Vector3(3.0, 1.6, 7.4), Vector3(joint, top + 0.8, 0.0), dark, Vector3(0.0, PI * 0.5, 0.0))
+			for face in [-1.0, 1.0]:
+				b.box(Vector3(0.5, top * 0.5, 0.12), Vector3(joint, top * 0.56, face * 3.74), strip)
+			if post:
+				b.box(Vector3(5.0, 3.2, 9.0), Vector3(joint, top - 3.4, 0.0), dark)          # the post's gallery
+				b.box(Vector3(4.2, 0.5, 9.1), Vector3(joint, top - 3.2, 0.0), strip)
+				b.box(Vector3(0.3, 9.0, 0.3), Vector3(joint, top + 6.0, 0.0), dark)
+				blink(Vector3(joint, top + 10.8, 0.0), Color("ff2a1a"), rng.randf_range(1.6, 2.8), holder, 0.5)
+	if gate:
+		var tall := WALL_TOP * 1.75
 		for side in [-1.0, 1.0]:
-			var w := structure("wall")
-			w.position = at + along * side * (first + k * WALL_STEP)
-			w.rotation.y = yaw
-			add_child(w)
+			b.box(Vector3(10.0, tall, 13.0), Vector3(side * (GATE_HALF - 5.0), tall * 0.5, 0.0), heavy)
+			b.box(Vector3(11.0, 2.4, 14.0), Vector3(side * (GATE_HALF - 5.0), tall + 1.2, 0.0), dark)
+			b.box(Vector3(10.2, 4.0, 13.2), Vector3(side * (GATE_HALF - 5.0), 2.0, 0.0), dark)
+			for face in [-1.0, 1.0]:
+				b.box(Vector3(0.7, tall * 0.6, 0.12), Vector3(side * (GATE_HALF - 5.0), tall * 0.55, face * 6.56), strip)
+			blink(Vector3(side * (GATE_HALF - 5.0), tall + 3.4, 0.0), Color("ff2a1a"), 2.2, holder, 0.6)
+			b.box(Vector3(GATE_HALF - 10.2, tall - 9.0, 2.4), Vector3(side * (GATE_HALF - 10.0) * 0.5, (tall - 9.0) * 0.5, 0.0), plate)   # a door's leaf
+			for face in [-1.0, 1.0]:
+				for band in range(3):
+					b.box(Vector3(GATE_HALF - 12.0, 1.4, 0.2), Vector3(side * (GATE_HALF - 10.0) * 0.5, 3.0 + band * (tall - 15.0) * 0.5, face * 1.3), YardKit.hazard(2.4) if band == 0 else heavy)
+		b.box(Vector3(2.0 * GATE_HALF - 18.0, 8.0, 10.0), Vector3(0.0, tall - 4.0, 0.0), heavy)   # the lintel
+		for face in [-1.0, 1.0]:
+			b.box(Vector3(2.0 * GATE_HALF - 24.0, 0.5, 0.12), Vector3(0.0, tall - 7.0, face * 5.06), strip)
+			b.box(Vector3(0.3, tall - 9.4, 0.12), Vector3(0.0, (tall - 9.0) * 0.5, face * 1.26), strip)   # the seam where the leaves meet
+	b.build(holder)
 
 
 ## Cloud along the far sky all round: long soft bars low over the horizon, in the hour's colour,
@@ -1947,8 +2001,10 @@ func tick(delta: float) -> void:
 		var on := fmod(_clock + float(bl[2]), float(bl[1])) < float(bl[1]) * 0.35
 		(bl[0] as StandardMaterial3D).emission_energy_multiplier = float(bl[3]) if on else 0.15
 	for scar in _scars:
-		var beat := 0.72 + 0.2 * sin(_clock * 0.9 + float(scar[2])) + 0.08 * sin(_clock * 6.3 + float(scar[2]) * 2.0)
-		(scar[0] as StandardMaterial3D).albedo_color = Color(1.0, 1.0, 1.0, minf(1.0, beat * float(scar[3])))
-		(scar[1] as StandardMaterial3D).emission_energy_multiplier = beat * float(scar[3])
+		var shown := scar_shown(scar, _clock)
+		var waver := 0.85 + 0.15 * sin(_clock * 5.1 + float(scar["from"]))
+		(scar["crack"] as StandardMaterial3D).albedo_color = Color(1.0, 1.0, 1.0, minf(1.0, 0.3 * shown * waver * float(scar["strength"])))
+		(scar["glow"] as StandardMaterial3D).emission_energy_multiplier = shown * float(scar["strength"])
+		(scar["shards"] as StandardMaterial3D).albedo_color.a = 0.5 * shown
 	if _camera != null:
 		_place_lens()

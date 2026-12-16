@@ -5,13 +5,15 @@ extends StagingSet
 ## by firing them (Ryan, 13 December: "weapons checks"; 15 December, of every setting: "These
 ## aren't forward deployment bases, these are permanent, built-up military installations built for
 ## rapid defense to the wall and gate"). It is a plated yard inside its city, the city's towers
-## hard against its perimeter on three sides and the wall across its north. The firing line runs
+## hard against its perimeter on three sides: it lies at the city's edge, under the city's wall. The firing line runs
 ## east and west with the Frames on it side by side, each on its firing point facing north up its
 ## own lane, plated baffles between the lanes at its front and a blast wall down either side of
-## them. Up the lanes stand what they fire at, nearest first: pop-up plates that fall when hit and
-## come up again, plates hung from gantries that swing, a running target drawn along its guide
-## beam across every lane, and armoured blocks to be shot to pieces; and behind them all the
-## butts, a stepped backstop of plate built against the wall's inner face, the wall over it.
+## them. Up the lanes stand what they fire at, nearest first, every one a hologram: panels thrown
+## up from projectors, which wink out when hit and come up again, larger ones thrown down from
+## gantries, a running target on its sled along a guide beam across every lane, and solid forms
+## of light the size of a block of armour; and behind them all the butts, a stepped backstop of
+## plate that takes the rounds, the range's own wall behind it. Past that wall lies the cleared
+## ground at the city's edge, and over it, far larger than anything here, the city's wall.
 ## Behind the line runs the road the Frames leave by, west into the range's hall. Off the line's
 ## east end stand range control's stand, its officers watching the lanes with a medics' pod and a
 ## tender by them, the work stand that a person's lens looks from, and the control tower behind
@@ -31,7 +33,9 @@ const RUN_Z := -98.0         # the running target's beam,
 const FAR_Z := -124.0        # the blocks,
 const BUTTS_Z := -148.0      # and the butts' face behind them all
 const BUTTS := Vector3(5.0 * LANE + 44.0, 12.0, 22.0)   # the butts' length, their top and their depth, back to the wall
-const WALL_Z := -178.0       # the wall's line
+const WALL_Z := -178.0       # the range's own wall's line, behind the butts
+const CITY_WALL_Z := -470.0  # the city's wall, past the cleared ground
+const CITY_WALL_M := 1.5     # metres a unit of the Arsenal's wall's model there: a length of it 93 m long and 111 m high
 const SIDE_X := 2.5 * LANE + 8.0   # the blast walls down the lanes' sides, from the range's middle,
 const SIDE_H := 11.0         # and their top
 const EDGE := Rect2(-206.0, -172.0, 402.0, 348.0)   # the installation inside its perimeter, the wall its north side
@@ -72,7 +76,7 @@ const MAST := Vector3(86.0, 0.0, -34.0)    # the lamp mast at the east blast wal
 const FOOT := Vector3(90.0, 0.0, 18.0)     # the work stand that a person's lens stands on: off the line's east end behind range control's stand, clear of the road and of every Frame's way off
 
 var _clock := 0.0
-var _targets: Array = []     # each {"kind": "popup", "plate" or "block", "lane", "node": what moves when it is hit, "at": where a round is aimed, "down": seconds a pop-up lies, "swing": a plate's [angle, rate]}
+var _targets: Array = []     # each {"kind": "popup", "plate" or "block", "lane", "node": what moves when it is hit, "at": where a round is aimed, "down": seconds a near panel stays out, "swing": a gantry panel's shiver, [how far, its rate]}
 var _runner: Node3D = null   # the running target
 var _run := {"x": -RUN_SPAN, "way": 1.0, "wait": 0.0}
 var _shots: Array = []       # each {"mesh", "from", "to", "kind", "t", "flight", "aim", "colour"}
@@ -149,7 +153,7 @@ func _paving(k: float, local: bool = false) -> StandardMaterial3D:
 
 func _build_ground() -> void:
 	var b := YardKit.Batch.new()
-	b.box(Vector3(3000.0, 1.0, 1500.0), Vector3(0.0, -0.51, WALL_Z - 750.0), YardKit.skin("dirt", Color(0.5, 0.46, 0.44), 6.0))   # outside the wall
+	b.box(Vector3(3000.0, 1.0, 1500.0), Vector3(0.0, -0.51, WALL_Z - 750.0), YardKit.skin("dirt", Color(0.5, 0.46, 0.44), 6.0))   # the cleared ground between the range and the city's wall, and the country past that
 	b.box(Vector3(3000.0, 1.0, 1500.0), Vector3(0.0, -0.51, WALL_Z + 750.0), _paving(0.34))                                      # the city's own ground
 	b.box(Vector3(EDGE.size.x, 0.04, EDGE.size.y), Vector3(EDGE.get_center().x, 0.0, EDGE.get_center().y), _paving(0.56))        # the installation's
 	# The lanes' floor between the blast walls, a line down each lane's edge and a band across at
@@ -254,55 +258,56 @@ func _build_lanes() -> void:
 	b.build(ground)
 
 
-## What the lanes fire at: two pop-ups at the near line of each, hinged at their feet in their
-## housings; a plate hung from a gantry at the middle line; an armoured block at the far line;
-## and the running target on its beam across them all. Each is kept with where a round is aimed
-## at it.
+## What the lanes fire at, every one a hologram thrown by a projector (Ryan, 16 December: "Range
+## targets should be holograms, not wooden or whatever"): two panels at the near line of each,
+## each over the projector at its foot; a larger one thrown down from a gantry at the middle
+## line; a solid form the size of a block of armour over a projector plinth at the far line; and
+## the running target on its sled across them all. Each is kept with where a round is aimed at it.
 func _build_targets() -> void:
 	var b := YardKit.Batch.new()
 	var dark := YardKit.skin("gate_dark")
 	var steel := YardKit.skin("badger_plate", Color(0.8, 0.8, 0.82), 2.0, 0.7, 0.3)
-	var face := YardKit.flat(Color("e8e4d8"))
-	var mark := YardKit.flat(Color("c23a2a"))
+	var lens := YardKit.glow(Color("7fe0ff"), 3.0)
 	var rng := ground.rng
 	for k in range(5):
 		var x := (k - 2) * LANE
-		for side in [-1.0, 1.0]:   # the pop-ups, behind the housing that keeps their hinges
+		for side in [-1.0, 1.0]:   # the near panels, each over its projector
 			var at := Vector3(x + side * 8.0, 0.0, NEAR_Z)
-			b.box(Vector3(5.0, 1.0, 1.4), at + Vector3(0.0, 0.5, 1.4), dark)
-			b.box(Vector3(5.2, 0.3, 0.3), at + Vector3(0.0, 1.0, 2.0), YardKit.hazard(0.8))
-			var hinge := Node3D.new()
-			hinge.position = at
-			ground.add_child(hinge)
-			var p := YardKit.Batch.new()
-			p.box(Vector3(3.4, 4.8, 0.16), Vector3(0.0, 2.6, 0.0), steel)
-			p.box(Vector3(3.0, 4.4, 0.04), Vector3(0.0, 2.6, 0.1), face)
-			p.cyl(0.8, 0.8, 0.03, 12, Vector3(0.0, 3.4, 0.13), mark, Vector3(PI * 0.5, 0.0, 0.0))
-			p.build(hinge)
-			_targets.append({"kind": "popup", "lane": k - 2, "node": hinge, "at": at + Vector3(0.0, 2.8, 0.0), "down": 0.0})
-		# The plate: a gantry of two pylons and a beam, the plate hung from the beam.
+			b.box(Vector3(5.0, 0.8, 1.6), at + Vector3(0.0, 0.4, 0.0), dark)
+			b.box(Vector3(3.6, 0.1, 0.3), at + Vector3(0.0, 0.85, 0.0), lens)
+			var thrown := Node3D.new()
+			thrown.position = at + Vector3(0.0, 0.9, 0.0)
+			ground.add_child(thrown)
+			_holo(thrown, Vector2(3.4, 4.6), Vector3(0.0, 2.5, 0.0), 0.9)
+			_targets.append({"kind": "popup", "lane": k - 2, "node": thrown, "at": at + Vector3(0.0, 3.4, 0.0), "down": 0.0})
+		# The gantry: two pylons and a beam, the projector under the beam and its panel thrown down.
 		var mid := Vector3(x, 0.0, MID_Z)
 		for side in [-1.0, 1.0]:
 			b.cyl(0.3, 0.7, 10.0, 4, mid + Vector3(side * 4.8, 5.0, 0.0), dark, Vector3(0.0, PI * 0.25, 0.0))
 			b.box(Vector3(1.6, 0.5, 3.0), mid + Vector3(side * 4.8, 0.25, 0.0), dark)
 		b.box(Vector3(10.6, 0.7, 0.7), mid + Vector3(0.0, 10.0, 0.0), dark)
+		b.box(Vector3(6.4, 0.12, 0.3), mid + Vector3(0.0, 9.6, 0.0), lens)
 		var hang := Node3D.new()
-		hang.position = mid + Vector3(0.0, 9.7, 0.0)
+		hang.position = mid + Vector3(0.0, 9.5, 0.0)
 		ground.add_child(hang)
-		var q := YardKit.Batch.new()
-		for side in [-1.0, 1.0]:
-			q.box(Vector3(0.12, 1.2, 0.12), Vector3(side * 2.6, -0.6, 0.0), dark)
-		q.box(Vector3(7.2, 7.6, 0.24), Vector3(0.0, -5.0, 0.0), steel)
-		q.box(Vector3(6.6, 7.0, 0.04), Vector3(0.0, -5.0, 0.14), face)
-		q.cyl(1.4, 1.4, 0.03, 14, Vector3(0.0, -4.6, 0.17), mark, Vector3(PI * 0.5, 0.0, 0.0))
-		q.build(hang)
-		_targets.append({"kind": "plate", "lane": k - 2, "node": hang, "at": mid + Vector3(0.0, 4.8, 0.0), "swing": [0.0, 0.0]})
-		# The block: armour set up on a plinth to be shot at.
+		_holo(hang, Vector2(7.0, 7.4), Vector3(0.0, -4.4, 0.0), 1.5)
+		_targets.append({"kind": "plate", "lane": k - 2, "node": hang, "at": mid + Vector3(0.0, 5.1, 0.0), "swing": [0.0, 0.0]})
+		# The far form: a plinth with its projectors at the corners and a block of light over it.
 		var far := Vector3(x + rng.randf_range(-4.0, 4.0), 0.0, FAR_Z + rng.randf_range(-4.0, 4.0))
-		_block(b, far, rng.randf_range(-0.4, 0.4), rng)
-		_targets.append({"kind": "block", "lane": k - 2, "node": null, "at": far + Vector3(0.0, 3.6, 0.0)})
+		var yaw := rng.randf_range(-0.4, 0.4)
+		var on := Basis(Vector3.UP, yaw)
+		b.box(Vector3(9.0, 1.0, 6.0), far + Vector3(0.0, 0.5, 0.0), dark, Vector3(0.0, yaw, 0.0))
+		for cx in [-1.0, 1.0]:
+			for cz in [-1.0, 1.0]:
+				b.box(Vector3(0.6, 0.3, 0.6), far + on * Vector3(cx * 3.8, 1.15, cz * 2.2), lens, Vector3(0.0, yaw, 0.0))
+		var form := Node3D.new()
+		form.position = far + Vector3(0.0, 1.3, 0.0)
+		form.rotation.y = yaw
+		ground.add_child(form)
+		_holo(form, Vector2(7.4, 6.2), Vector3(0.0, 3.3, 1.9), 1.3, 3.8)
+		_targets.append({"kind": "block", "lane": k - 2, "node": null, "at": far + Vector3(0.0, 4.6, 0.0)})
 	# The running target's guide beam across every lane on its feet, the housings at its ends
-	# inside the blast walls, and the target on its sled.
+	# inside the blast walls, and the sled that carries its projector.
 	b.box(Vector3(2.0 * RUN_SPAN + 14.0, 0.5, 0.9), Vector3(0.0, 0.55, RUN_Z), steel)
 	var x0 := -RUN_SPAN - 6.0
 	while x0 <= RUN_SPAN + 6.0:
@@ -316,34 +321,51 @@ func _build_targets() -> void:
 	ground.add_child(_runner)
 	var r := YardKit.Batch.new()
 	r.box(Vector3(3.6, 0.7, 2.6), Vector3(0.0, 1.0, 0.0), YardKit.skin("badger_plate", Color(1.9, 1.45, 0.35), 2.4, 0.92, 0.0, true))
-	r.box(Vector3(3.0, 0.12, 0.5), Vector3(0.0, 0.6, 1.2), YardKit.glow(Color("7fe0ff"), 2.0))   # the light under its sled
-	r.box(Vector3(0.3, 7.0, 0.3), Vector3(0.0, 4.6, 0.3), dark)
-	r.box(Vector3(5.2, 6.0, 0.16), Vector3(0.0, 4.8, 0.0), steel)
-	r.box(Vector3(4.8, 5.6, 0.04), Vector3(0.0, 4.8, 0.1), face)
-	r.cyl(1.1, 1.1, 0.03, 14, Vector3(0.0, 5.1, 0.13), mark, Vector3(PI * 0.5, 0.0, 0.0))
+	r.box(Vector3(3.0, 0.12, 0.5), Vector3(0.0, 0.6, 1.2), lens)   # the light under its sled
+	r.box(Vector3(3.0, 0.12, 0.3), Vector3(0.0, 1.4, 0.0), lens)   # and its projector
 	r.build(_runner)
-	ground.blink(Vector3(0.0, 8.4, 0.3), Color("ff2a1a"), 0.8, _runner, 0.3)
+	_holo(_runner, Vector2(5.0, 5.8), Vector3(0.0, 4.6, 0.0), 1.1)
+	ground.blink(Vector3(1.6, 1.7, 0.0), Color("ff2a1a"), 0.8, _runner, 0.3)
 
 
-## An armoured block at `at`, turned `yaw`: a plinth, slabs of plate leaned on it face to the
-## line, scorched where rounds have gone in, and one slab shot off and lying by it.
-func _block(b: YardKit.Batch, at: Vector3, yaw: float, rng: RandomNumberGenerator) -> void:
-	var burnt := YardKit.flat(Color("2a2624"), 0.95)
-	var plate := YardKit.skin("badger_plate", Color(0.5, 0.48, 0.5), 2.4, 0.8, 0.3)
-	var on := Basis(Vector3.UP, yaw)
-	b.box(Vector3(9.0, 1.2, 6.0), at + Vector3(0.0, 0.6, 0.0), YardKit.skin("gate_dark"), Vector3(0.0, yaw, 0.0))
-	b.box(Vector3(7.6, 6.4, 1.0), at + on * Vector3(0.0, 4.2, 0.6), plate, Vector3(-0.28, yaw, 0.0))
-	b.box(Vector3(6.4, 4.4, 0.8), at + on * Vector3(0.6, 3.4, -1.6), plate, Vector3(0.3, yaw, 0.0))
-	b.prism(Vector3(7.6, 2.2, 3.4), at + on * Vector3(0.0, 2.3, -0.4), burnt, Vector3(0.0, yaw, 0.0))
-	for k in range(3):
-		b.cyl(0.7, 0.7, 0.06, 8, at + on * Vector3(rng.randf_range(-2.6, 2.6), rng.randf_range(2.6, 6.0), 1.5), burnt, Vector3(PI * 0.5 - 0.28, yaw, 0.0))
-	b.box(Vector3(3.4, 0.6, 2.6), at + on * Vector3(rng.randf_range(-7.0, -5.6), 0.3, rng.randf_range(1.0, 3.0)), plate, Vector3(0.0, yaw + rng.randf(), 0.12))
+## A target of light under `parent`: a pale pane `size` across and high with its middle at `at`,
+## bright along its edges, lines across it as a projector draws them, and the rings to aim at,
+## `ring` their radius. With `deep` it is a solid form that far back, a pane on every side of it.
+func _holo(parent: Node3D, size: Vector2, at: Vector3, ring: float, deep: float = 0.0) -> void:
+	var h := YardKit.Batch.new()
+	var pane := YardKit.glow(Color(0.35, 0.8, 1.0, 0.2), 1.2)
+	var edge := YardKit.glow(Color(0.6, 0.93, 1.0, 0.9), 2.6)
+	var hot := YardKit.glow(Color(1.0, 0.36, 0.16, 0.85), 2.4)
+	var faces: Array = [[at, 0.0, size.x]]
+	if deep > 0.0:
+		faces.append([at + Vector3(0.0, 0.0, -deep), 0.0, size.x])
+		for side in [-1.0, 1.0]:
+			faces.append([at + Vector3(side * size.x * 0.5, 0.0, -deep * 0.5), PI * 0.5, deep])
+		h.box(Vector3(size.x, 0.03, deep), at + Vector3(0.0, size.y * 0.5, -deep * 0.5), pane)
+		for side in [-1.0, 1.0]:
+			h.box(Vector3(0.1, 0.1, deep), at + Vector3(side * size.x * 0.5, size.y * 0.5, -deep * 0.5), edge)
+	for f in faces:
+		var mid: Vector3 = f[0]
+		var rot := Vector3(0.0, float(f[1]), 0.0)
+		var on := Basis(Vector3.UP, float(f[1]))
+		var wide := float(f[2])
+		h.box(Vector3(wide, size.y, 0.02), mid, pane, rot)
+		for side in [-1.0, 1.0]:
+			h.box(Vector3(0.1, size.y, 0.06), mid + on * Vector3(side * wide * 0.5, 0.0, 0.0), edge, rot)
+			h.box(Vector3(wide, 0.1, 0.06), mid + Vector3(0.0, side * size.y * 0.5, 0.0), edge, rot)
+		for n in range(1, 6):
+			h.box(Vector3(wide - 0.3, 0.03, 0.04), mid + Vector3(0.0, (n / 6.0 - 0.5) * size.y, 0.0), edge, rot)
+	for n in range(3):   # the rings: bands of the hot colour with the pane's own between
+		var r := ring * (1.0 - n * 0.36)
+		h.cyl(r, r, 0.02, 20, at + Vector3(0.0, size.y * 0.08, 0.05 + n * 0.02), hot if n != 1 else pane, Vector3(PI * 0.5, 0.0, 0.0))
+	h.build(parent, false)
 
 
-## The butts: a backstop of plate in three steps built against the wall's inner face, a slab
+## The butts: a backstop of plate in three steps before the range's own wall, a slab
 ## leaned to the line over each lane with the lane's number above it, the housing of the
 ## targets' machinery along its foot and a pylon at either end with a red light while the range
-## fires; and the wall itself across the north behind it, with the ground outside past that.
+## fires; the range's wall across the north behind it; and past the cleared ground the city's
+## wall, the Arsenal's own lengths of it at the size the city built them, over everything.
 func _build_butts() -> void:
 	var b := YardKit.Batch.new()
 	var dark := YardKit.skin("gate_dark")
@@ -375,6 +397,13 @@ func _build_butts() -> void:
 		ground.blink(at + Vector3(0.0, 26.6, 0.0), Color("ff2a1a"), 1.1, null, 0.5)
 	b.build(ground)
 	ground.rampart(Vector3(0.0, 0.0, WALL_Z), PI, 18)
+	if MechView3D.has_model("wall"):
+		var step := 62.0 * CITY_WALL_M
+		for k in range(-9, 10):
+			var w := ground.structure("wall", CITY_WALL_M)
+			w.position = Vector3(k * step, 0.0, CITY_WALL_Z)
+			w.rotation.y = PI
+			ground.add_child(w)
 
 
 ## A point in the hall: `v` across its door and up from the middle of its threshold, `deep` back
@@ -901,7 +930,7 @@ func _paint(mi: MeshInstance3D, colour: Color, k: float) -> void:
 
 
 ## A round landing at `at`: a flash in its colour, a burst of dust, and what it hits answering: a
-## pop-up falls, a plate swings on its hangers, the running target shakes on its sled.
+## near panel winks out, a gantry's panel shivers, the running target's sled shakes.
 func _land(s: Dictionary) -> void:
 	var at: Vector3 = s["to"]
 	var big := int(s["kind"]) == ShotTrail.ARC
@@ -965,24 +994,26 @@ func _tick_runner(delta: float) -> void:
 	_runner.position.x = x
 
 
-## The pop-ups falling and coming up again, and the plates swinging back to rest on their hangers.
+## A near panel that was hit winking out into its projector and thrown up again, and a gantry's
+## panel shivering from a hit and settling.
 func _tick_targets(delta: float) -> void:
 	for t in _targets:
 		match str(t["kind"]):
 			"popup":
-				var hinge: Node3D = t["node"]
+				var thrown: Node3D = t["node"]
 				var down := float(t["down"])
 				if down > 0.0:
 					t["down"] = down - delta
-					hinge.rotation.x = move_toward(hinge.rotation.x, -PI * 0.5, delta * 5.0)
+					thrown.scale.y = move_toward(thrown.scale.y, 0.01, delta * 9.0)
 				else:
-					hinge.rotation.x = move_toward(hinge.rotation.x, 0.0, delta * 1.8)
+					thrown.scale.y = move_toward(thrown.scale.y, 1.0, delta * 2.4)
+				thrown.visible = thrown.scale.y > 0.02
 			"plate":
 				var swing: Array = t["swing"]
 				var rate := float(swing[1]) - (float(swing[0]) * 9.0 + float(swing[1]) * 1.1) * delta
 				swing[1] = rate
 				swing[0] = float(swing[0]) + rate * delta
-				(t["node"] as Node3D).rotation.x = float(swing[0])
+				(t["node"] as Node3D).scale = Vector3(1.0 + float(swing[0]) * 0.5, 1.0 - float(swing[0]) * 0.3, 1.0)
 
 
 ## The rounds in flight: each streaks, holds or arcs on to where it lands.
