@@ -1,0 +1,365 @@
+# The campaign's economy: a first shape (proposal)
+
+Ryan, 16 December: a first look at the campaign's economy, to "at least form a shape of how it's
+going to look"; "our component and module benches and such aren't actually done, so it would be
+really rough". This is that look. It decides nothing, writes no rule and moves no number in
+content or in `sim/campaign.gd`. Every lean below is Claude's and is marked so; the pricing itself
+stays the economy pass's (`docs/economy_pass.md`, its brief), which this hands a shape to cut
+prices from.
+
+Its model is `tools/economy_model.py`, apart from content, the benches its parameters; its read
+is in `docs/measurements.md` (16 December). Everything is said in one unit, **a win**: what a won
+battle pays at its tier, in the currency named.
+
+## 1. What the records already settle
+
+Each with its source. A number here is the engine's placeholder (`sim/campaign.gd`), the bible's
+section 10 saying so of all of them ("placeholders until the economy pass").
+
+**The clock.** Twelve points of the Convergence before the finale, a tier every four; a point is
+a battle or a stand-down, and a city that falls takes one more. So a run fights twelve battles at
+most before the finale, four a tier, and the finale's rift pays neither token nor offer (rules,
+The campaign).
+
+**Two currencies, split by what earns them** (bible, section 10, Decided). Salvage, "from kills
+and loot, makes things". Favour, "from won battles docked for gate damage, buys services and
+stock". "A loot detour earns salvage but risks Favour." No resource a domain.
+
+**The faucets.**
+
+| What | Brings | When | Source |
+|---|---|---|---|
+| A run's start | 0 salvage, 100 Favour ("enough for one rush"), a blueprint for each of the twelve basics, three machines in stock, four squad slots | once | rules, Start |
+| Kills | 18 salvage a pip of menace, the boss's four pips included, tallied at the battle's end | a battle won, or wiped and held; never a fall | rules, Won and Fell; bible 10, "A kill is a kill" |
+| Caches on the field | salvage (10 to 40 each), one or two component copies of the battle's tier, the rarest kind a chance at a blueprint; five a battle | claimed by standing on one; banked as the kills are | `content/loot.json`; bible 10, the loot row ("a first cut, unsettled by his own word") |
+| The Council's fee | 100 Favour less a point a gate point the city lost | a win alone | rules, Won |
+| The boss's token | one blueprint of three the run lacks, the rift's tier | a win | rules, Won; bible 10, the offers row |
+| The maker's offer | one taken free of a chassis, a component copy and a module | a win; the first battle's is the fourth machine | the same |
+| A won final | "You probably get paid extra for beating a domain final" | a final won | bible 3, the beaten domain's row: the amount "the economy pass's number" |
+| A stand-down | nothing | | rules; bible 3 ("skip battling and suffer the consequences") |
+| A run's end | a Sponsorship piece for the next run; the pool, never power | between runs | bible 10 |
+
+**The sinks.**
+
+| What | Costs | Built | Source |
+|---|---|---|---|
+| A copy from a blueprint | salvage: 30, 60, 120 by tier, a basic at tier one's, "without limit" | yes | rules, The hangar; bible 10, "Only a blueprint builds" |
+| A machine up a tier | salvage: 60, with its branch's pick, never past the Convergence's tier; "cheap" (Ryan, 10 November) | yes | bible 10, the tiers row |
+| The capital's gate | salvage: 5 a point, "the one priced repair, so it weighs survival against the team" | yes | bible 3 |
+| A rush | Favour: 100, spent at once | yes | rules; the flow proposal |
+| The shelf | Favour: components and chassis, "refreshed each turn, a chassis on the shelf more often than not", a blueprint "rare and dear", the Arsenal's trickle at the capital; a besieged maker's stock "dearer and then rarer", gone at the fall | no | bible 10, the offers row; bible 3, the row on rifts that never close |
+| Engineering | city defences, "Not designed yet, just conceptual" | no | the flow proposal; its own session |
+
+**Free, and staying free** (bible 3, "The hangar has no chores"): hull repair, refits, a won
+city's gate, a token unpacked, the offer. Module slots are "a chassis number, never bought".
+Components are never modified, as the game stands. A chassis is never a blueprint, a locked piece
+never, and a bought chassis brings one copy of each piece it stocks and none of their blueprints.
+A tier-three component "is only ever found", dealt as a chance.
+
+**A loss.** A wipe: the horde strikes the gate once (a quarter and 5 more a point of the
+Convergence); held, the salvage is kept and no Favour is paid; fallen, the battle's salvage goes
+with the city, with its maker's "future blueprints, research and stock, never the player's kit".
+A wreck sits out one point unless rushed, its kit with it (the flow: a wreck is viewed, never
+refitted). Wrecks are recoverable; permadeath is refused.
+
+**The aim** (bible 10): "fifteen to twenty-five real decisions over twelve battles, none a chore".
+And the flow (14 December): craft or buy from a slot, nothing spent until the Frame's Save, the
+rush at once.
+
+**What the economy pass's brief already asks** and this does not repeat: whether a held battle
+pays any Favour, the dock's rate, the shelf's size and refresh, the capital's repair price,
+starting stock, what a boss pays, what makes a Sponsorship piece rare.
+
+### Where the records are silent, or give two answers
+
+1. **The decisions' count.** The row aims at fifteen to twenty-five over twelve battles. A run as
+   built already holds thirty-six before a thing is priced: twelve fronts, twelve tokens, twelve
+   offers. Either the row counted before the picks existed, or it counts only what is spent.
+2. **Whether the shelf sells modules.** The offers row has procurement selling "components and
+   chassis". The flow has a module slot showing "the shelf once procurement runs".
+3. **"Cheap"**, of the upgrade: against a build, or against a win. Both fit his words.
+4. **Selling or scrapping.** Nothing says a piece or a chassis can be turned back into anything.
+   His "do I just buy the chassis to strip it?" needs only the stripping.
+5. **Engineering's currency**, and whether the capital's repair moves there (the flow's hole 5
+   asked; its lean answered only whether the room shows).
+6. **Measured income.** There is none to read. The runner's plain player wins no battle on
+   today's foes (`docs/campaign_run.md`, 12 December: 0 of 40 runs, 0 of 299 battles), and the
+   economy pass's figures are 7 October's, before the domains. So the model reads the engine's
+   arithmetic and a coin, never a played run.
+
+## 2. The system, before any price
+
+**Who earns what.** Salvage is paid for killing, whoever wins the battle. Favour is paid for
+winning, less what the gate took. So salvage is the currency a struggling run still has and
+Favour the one it lacks, and a detour for a cache is the one place a battle trades one for the
+other. That trade is the pair's whole reason, and it bites only if the dock does.
+
+**What a won battle pays** (the model's table 1). The kills are the Rupture's size and the boss:
+about 19 pips at tier one, 26 at tier two, 32 at tier three. So a win's salvage already grows by
+tier, about 1 to 1.3 to 1.6, before any rate is set on it. His "only salvage needs to scale" has
+a start in the meter itself.
+
+**What the placeholders do with that** (tables 2 and 3). A tier-one win buys about thirteen
+builds; one win and a bit rebuilds every hardpoint in the squad; a clean run could build about a
+hundred pieces for sixteen hardpoints, and the eight upgrades take under a tenth of its salvage.
+With the capital whole, which it is until a city falls, salvage has nothing to decide. Favour is
+worse off: about eleven wins' worth a run and one thing to spend it on.
+
+**What bounds a build is the blueprint, never the price.** A run holds the basics and one new
+blueprint a win. A new blueprint wants one to three copies. So a run *wants* some twenty to
+thirty builds whatever they cost, and at the placeholders it can afford several times that. A
+price makes a decision only where a win buys about as many builds as the run wants that visit, or
+fewer.
+
+**Copies come free faster than they are built.** A battle's caches hold one or two component
+copies each; two caches claimed is about three copies, every battle, beside the offer's. That is
+the breadth he asked for ("breadth, not quantity", 24 October). It leaves the blueprint one job:
+*more of a piece I have chosen*. Loot is what the run happens on; a build is what it commits to.
+
+**Slice and Dice has no currency.** Its run is picks. Ours already has the picks (the token, the
+offer, the front). So each currency has to earn its place by a choice the picks cannot hold:
+salvage by *how much of what I hold do I make, against the wall*; Favour by *what do I reach for
+that the fronts did not bring me, against the rush I may need*. A currency that only says yes is
+a chore with a number on it.
+
+## 3. The shape proposed (Claude's leans, each his to turn)
+
+**Salvage is spent at every visit; Favour is saved for.** Two rhythms, so the two never feel like
+one purse in two colours.
+
+### Salvage: a win buys two or three things of its tier
+
+A thing is a build, an upgrade or a wall's step. Not thirteen, and not one.
+
+- **A build** at about two fifths of a win of its tier. A clean run then makes about twenty-five
+  over twelve visits, two a visit, against sixteen hardpoints and a dozen blueprints: enough to
+  commit to four or five pieces in depth, never to all of them.
+- **An upgrade** stays cheap, as he said: about a quarter of a win of the tier the machine
+  leaves, so the four together cost one battle's pay at the step. The eight take about a seventh
+  of a run's salvage or less. The reason it must stay cheap is in section 5.
+- **The wall** is salvage's third sink: the capital's gate today, Engineering when it is
+  designed. A win mends a quarter to two fifths of the capital at today's price.
+
+Two ways to hold "two or three" across the tiers, and the model runs both (table 2):
+
+- *The pay as it is, a gentle ladder*: prices rise as the meter does, about 1, 1.3, 1.6. No rate
+  by tier is needed. Last tier's pieces stay nearly as dear as this tier's.
+- *A ladder of 1, 2, 4, the pay lifted to match*: a pip pays more by tier (his "only salvage needs
+  to scale"). Last tier's pieces fall to half price, so a chassis taken late is dressed cheaply
+  in the tier under. Lean: this one. It answers his "Last thing you want is to get a chassis you
+  really wanted in the 11th battle and not have the resources to field it properly", and it makes
+  a tier's first win feel like a raise.
+
+### Favour: a win is the unit, and most things cost more than one
+
+About eleven wins' worth a run, less what the gates dock and the rushes take.
+
+| Thing | In wins' Favour | Why there |
+|---|---|---|
+| A rush | 1, as today | the seat's price for a battle |
+| A module on the shelf | about a half | Favour's small, steady purchase (section 6) |
+| A component copy | a half to one, by tier | a piece the fronts did not bring; a blueprint's copy costs salvage instead |
+| A chassis | two to three | the spare, or the swap; several wins' fees, as the pass's brief has it |
+| A blueprint | three to four | "rare and dear" |
+
+So a run buys six to ten things with Favour, under one a visit: a chassis and a blueprint and a
+few small pieces, or two chassis, or neither and a run of rushes. Buying means going without the
+rush in the pocket, and that is its decision.
+
+### What a run buys, and when
+
+| Visit | Free picks | Salvage | Favour |
+|---|---|---|---|
+| After the first battle | the fourth machine; a blueprint | two builds: copies of the first find, or of a basic the fourth wants | 100 to 200: hold the rush |
+| Tier one's rest | a blueprint and an offer each | two or three a visit: depth in a find, or saving for the step | the first small piece, or save toward a chassis |
+| The step to a tier | the same, the offer's chassis now arriving at the new tier | the four upgrades, a battle's pay, each with its branch | the chassis at tier against buying an old one up |
+| Tiers two and three | the same | builds of the tier, last tier's at half; the wall where a city has fallen | the chassis, the blueprint, the Arsenal's piece |
+| After a wipe | none | the capital | the rush, or a stand-down |
+
+About forty priced purchases a run beside the thirty-six picks, twenty-five builds, eight
+upgrades and six to ten of Favour's: about three at a visit, none forced but the four upgrades
+at each step.
+
+## 4. What each currency decides, and where it does not
+
+| | Has a decision when | Has none when |
+|---|---|---|
+| Salvage: a build | a win buys fewer builds than the blueprints want | a win buys every copy wanted (the placeholders) |
+| Salvage: an upgrade | a fifth machine exists to leave behind; the branch is the choice, never the price | four machines, four upgrades: a tax, so it is kept small |
+| Salvage: the wall | a city has fallen, or Engineering gives a standing run something to build | every city stands and Engineering is not built: the capital is whole and takes nothing |
+| Favour: the rush | Favour is also wanted on the shelf | nothing else to buy (today) |
+| Favour: the shelf | prices sit near the rush's | everything is cheap, or nothing is stocked |
+| The pair | a cache costs gate, and the gate costs Favour | the dock never bites |
+
+The thin one is **the wall in a run that is winning**. Until Engineering is designed, a clean
+run's salvage has only builds and upgrades, and it is the wall that makes a build a trade. That
+is the strongest thing the economy asks of Engineering's session: that it gives a standing run
+something worth a build. What it is stays that session's.
+
+## 5. A loss, a fallen city, and whether it spirals
+
+**What one wipe costs** (table 7). The battle's pay and both its picks. A strike on the gate, a
+quarter and rising, so a whole gate stands three or four wipes. Four wrecks: four wins' Favour to
+rush, which no run holds, so in practice a stand-down, a second point of the Convergence gone
+with every open front bleeding twice. **What one fallen city costs**: its maker's offers and
+shelf for good, a point off the run, and a drain on the capital that takes about a third of a
+tier-one win's salvage, every point, to mend.
+
+**It does spiral, on income alone** (table 6; a full squad's chance at a battle is a coin, and a
+squad a machine short pays steeply for it). Against a run that wins all twelve:
+
+| A full squad wins | Wins | Cities fallen | Salvage left for the team | Favour earned |
+|---|---|---|---|---|
+| nine in ten | 8 to 12 | 0 to 1 | two thirds to all of it | two thirds to all |
+| three in four | 5 to 9 | 1 to 2 | a third to two thirds | two fifths to three quarters |
+| three in five | 3 to 6 | 2 to 3 | a sixth to a half | a quarter to a half |
+
+A run that loses one battle in four is left about half the clean run's salvage for its team. A
+loss costs about twice its own pay: the stand-down after it, the point a fallen city takes, the
+salvage the capital then eats (up to a quarter of it at three in four, up to half at three in
+five). And where being behind also makes the next battle harder (the model's last rows, a slope
+of its own invention), three in five becomes one to four wins and three or four cities gone.
+
+**What already stands against it**, in the records:
+
+- Salvage is paid on a held battle, so a struggling run still earns the currency the wall takes.
+- The gate carries: three or four wipes before a whole city falls.
+- A hangar larger than the squad (bible 3: "the answer to a battle that goes badly"). In the
+  model a fifth and a sixth machine lift the worst quarter of three-in-four runs from about a
+  third of the clean run's salvage to two fifths, and cut a nine-in-ten run's rushes from three
+  to five down to none to two. Spares turn Favour from repair bills into purchases.
+- The rush. With no spare and no rush, a nine-in-ten run keeps a half to two thirds of its
+  salvage, where with the rush it keeps two thirds to all. On a roster of four the rush is
+  carrying the run, and it takes three to five wins' Favour to do it.
+
+**Leans.**
+
+- **The tier is the floor, the kit is the ceiling.** A front is tuned against machines of its
+  tier (bible 10). So the upgrade is what a run that is behind must still afford, and that is why
+  it stays cheap: a losing run fields machines at tier in last tier's kit, weaker, never
+  outclassed. A dear upgrade would make the spiral the economy's own.
+- **Salvage is the loser's currency and the wall its sink**; kit is the winner's. A run in
+  trouble spends on the capital and has little left, which is the Into the Breach trade the row
+  asks for. Nothing more is needed to punish a loss.
+- **The spare machine is the insurance, and it should arrive early.** Both its sources pay on a
+  win (the offer's chassis, the shelf's). The first battle already sends the fourth machine win
+  or lose, which is the precedent. Whether a second or third battle's loss should still leave a
+  way to a fifth machine is his (section 8).
+- **A rush is a single wreck's tool.** After a wipe the answer is the stand-down. That reads
+  right as it stands and wants no change.
+
+## 6. Whether a module has a blueprint, both ways
+
+His question (15 December): "We should decide if modules have blueprints. Modules are a critical
+part of the build, but we've barely put any work into them, so there's still a lot of questions.
+Partly economy, obviously."
+
+What is settled around it: two module slots a machine, eight in a squad, never bought; modules
+"flat, their worth in fit and their count capped by slots"; "no universal must-pick (every
+chassis fitting the same module flattens the game)"; a module is kept through a wreck. Today a
+module is one item: the offer's third kind, and the loot's once the caches hold them.
+
+**If a module has a blueprint.**
+
+- *Supply.* Eight slots are full from the first blueprint and the salvage for eight copies.
+- *The economy.* Salvage gains a sink, eight slots' worth, small beside sixteen hardpoints. The
+  blueprints must come from somewhere: in the tokens they take four or five of the twelve from the
+  components' (table 5, whatever the benches' sizes), or they need a faucet of their own. The offer's module, one copy of a thing a blueprint makes without
+  limit, becomes the pick nobody takes.
+- *The decision.* Which blueprint, once; then every machine it suits wears it. The must-pick the
+  modules' own row forbids is what a blueprint manufactures: one good find becomes four copies.
+  The Ram Frame already measures best on every machine (bible 7, the catalogue's open row).
+- *Favour* gains nothing.
+
+**If each module is one item.**
+
+- *Supply.* Bounded by what is found. The offer alone, taken a win in three, fills four slots of
+  eight in a run; with a module on the shelf every third visit, eight; at one a battle from all
+  sources, twelve for eight slots, which is where choosing begins (table 5).
+- *The economy.* Favour gains its small, steady purchase, the thing that makes the shelf worth
+  opening every visit and the rush worth weighing. Salvage gains nothing, so the wall carries
+  more (section 4). The offer's three kinds stay comparable: a machine, a piece, an item.
+- *The decision.* Who wears the one I found. It repeats at every find and every refit, it cannot
+  flatten (there is one), and it is Slice and Dice's item layer exactly.
+- *The cost.* Module slots stand empty through tier one unless the faucets are generous early. An
+  empty module slot is a missing bonus, never a missing entry on the die.
+
+**Lean: no blueprint; each module is one item, and the shelf sells them.** Components are the
+layer the player manufactures, modules the layer the player finds and places. It gives each
+currency its own half of a Frame in the flow he drew: a hardpoint offers the stores, a craft for
+salvage and the shelf; a module slot offers the stores and the shelf. It keeps his open idea of a
+rolled stat line alive (bible 10's open row: a blueprint would farm the lucky roll). The sizes it
+needs are a modules' bench of about one and a half times what a run finds, so a run holds a third
+to a half of it, and a faucet near one a battle by tier two.
+
+**The bench**, a line each:
+
+- A blueprint for every module (above): manufactures the must-pick; starves Favour.
+- A blueprint only for a maker's signature module: two rules for one kind of thing, and which is
+  the signature is content not yet written.
+- No blueprint, but a second copy can be found or bought: this is the lean with repeats allowed
+  on the shelf; whether repeats are wanted is the shelf's number.
+- Built for salvage straight from the catalogue, no blueprint needed: every module always in
+  reach, so nothing is found and the build is solved in the first hangar.
+- A rolled stat line on an authored rule (his, 12 October): fits one-item modules only; waits on
+  the modules' own design.
+- A module slot bought: refused by the slots' row ("a chassis number, never bought"), which an
+  upgrade's step already bends for the Clydesdale.
+
+## 7. What cannot be said until the benches exist
+
+- **Any price.** The shape is ratios to a win; a win's own worth waits on the foes' line.
+- **How many copies a blueprint wants**, which is the demand every build price is cut against.
+  It is one where pieces are situational and three where one is a staple.
+- **What a run comes to hold.** Twelve tokens against a bench of fifty is a quarter of it, of
+  seventy-five a sixth, of today's twenty-eight over two fifths (table 4). Whether a quarter
+  feels like a build path or a lottery is the bench's variety, never its count.
+- **Tier three.** Today it holds two blueprints, so half its tokens fall to tier two. "Dealt as a
+  chance" has no faucet to measure yet.
+- **A build against an upgrade against a module**, in power. The model counts purchases and
+  values none.
+- **The win rate**, and so the whole of section 5's scale. The bands say how steeply income
+  falls with losses, never how often a player loses.
+- **The spending policy** for the runner, which the pass's brief puts first. This shape is what
+  it would be written to.
+
+## 8. Questions that are his
+
+Put for the bible's section 12, which points here. None repeats what that section or the pass's
+brief already holds.
+
+1. **Does a module have a blueprint?** Section 6; the lean is no, one item each, sold on the
+   shelf.
+2. **What do the fifteen to twenty-five decisions count**, now that a win brings two picks and a
+   run holds thirty-six before a price? If they count purchases, the shape's forty is well over it
+   and a win should buy one or two things, never two or three.
+3. **Is "cheap" a quarter of a win?** The upgrade as a small tax every run can pay, its choice in
+   the branch and in the machine left behind (section 5), or a price that makes buying a machine
+   up a real spend.
+4. **What does a run that is losing still reach for?** The spare machine and the rush are both
+   bought with a win's pay. Whether that is the point (a loss should cost) or the hole (the tool
+   for a bad battle needs a good one).
+5. **Is there any selling or scrapping?** Lean: none. The stores fill with free copies and
+   nothing is lost by it; a price on a piece handed back is a chore, and a way to turn a free
+   offer into a currency.
+6. **Engineering's currency.** Lean: salvage, with the capital's repair moved into it, so the
+   wall is one sink in one room. What it builds is its session's.
+7. **What a won final pays.** Lean: a pick, never a sum, since a lump of currency at a moment the
+   run is already ahead buys the least. Which pick is content's, proposed in chat with the
+   domains' themes.
+
+## Bench: what a lean above keeps out
+
+Each his to overrule; none is a rule.
+
+- A win that buys one thing (the lean of two or three): fewer, heavier purchases, nearer the
+  row's fifteen to twenty-five if it counts them.
+- A dear upgrade (the lean that the tier is the floor): investment in a machine felt in the
+  purse as well as the branch.
+- Favour on a held battle (the records' "only a win pays unless that proves terrible"): softens
+  the spiral at its root, and is already the pass's question.
+- A rush priced in salvage (the split by what earns them): gives the loser's currency the
+  loser's tool, and blurs the two.
+- One currency (the bible's two): Slice and Dice's answer, and the pair's one trade, the cache
+  against the gate, goes with it.
+- Modules built for salvage (section 6).

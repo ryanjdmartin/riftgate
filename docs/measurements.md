@@ -15040,3 +15040,50 @@ table (mission select), a run's opening fronts on it: 149 draw calls, 33 k trian
 (the hangar) with one Frame stood in it: 314 draw calls and 14 k triangles with the render
 tool's first Frame, 465 and 24 k with the Giant Petrel. Against the staging ground's 870 to
 3,018, the battle's whole map at 1,578 and the 2,294 the Pixel held at 60 fps.
+
+## 16 December: the economy's shape, in a model apart from content
+
+**The question** (Ryan, 16 December: a first look at the campaign's economy, to "at least form a
+shape of how it's going to look"; "our component and module benches and such aren't actually
+done, so it would be really rough"). `python3 tools/economy_model.py`, 4,000 runs a cell, seed 1:
+the campaign's own arithmetic (the Convergence, the gates, the bleed and the drain, what a won
+and a held battle pay, the engine's prices, every one a placeholder) with a battle a coin and
+the benches as parameters. No piece, chassis or fight is in it, and a purchase is counted, never
+valued. The runner has no income to read: its plain player wins no battle on today's foes
+(`docs/campaign_run.md`, 12 December).
+
+- **A won battle's salvage grows by tier before any rate is set**: the Rupture's size and the
+  boss's four are about 19, 26 and 32 pips, so about 390, 520 and 630 salvage with two caches
+  claimed, 1 to 1.3 to 1.6.
+- **At the placeholders salvage decides nothing**: a tier-one win buys about 13 builds, a
+  tier-three win 5; one win and a bit builds every hardpoint of a squad anew at tier one, three
+  at tier three; a run that wins all twelve could make about a hundred builds for sixteen
+  hardpoints, and its eight upgrades take under a tenth of its salvage. Its Favour, about eleven
+  wins' worth, has the rush alone to go to.
+- **A shape where a win buys two or three things of its tier** (a build about two fifths of a
+  win, an upgrade a quarter of a win of the tier left) gives about 25 builds a run, two a visit,
+  the upgrades a seventh of the salvage or less. Held across the tiers either by prices that
+  rise as the meter does or by a ladder of 1, 2, 4 with a pip's pay lifted to match (about 18,
+  29 and 48), where last tier's builds cost half.
+- **The benches.** Twelve tokens hold over two fifths of today's 28 blueprints past the basics
+  (16, 10, 2), a quarter of fifty, a sixth of seventy-five; tier three's two leave half its
+  tokens to tier two. Eight module slots: the offer's module taken a win in three fills four in
+  a run, eight found fills them with none to spare, twelve leaves four to choose among; as
+  blueprints in the tokens they take four or five tokens of twelve from the components'.
+- **A losing run falls behind about twice as fast as it loses** (the middle half of the runs,
+  against the run that wins all twelve, no spare machine): a full squad winning nine in ten
+  keeps two thirds to all of the salvage left for its team; three in four, a third to two
+  thirds, with one or two cities fallen and up to a quarter of its salvage into the capital's
+  gate; three in five, a sixth to a half, two or three cities, up to half into the gate. A fifth
+  and a sixth machine lift the worst quarter at three in four from about a third to two fifths
+  and cut a nine-in-ten run's rushes from three to five to none to two; with no rush and no
+  spare, nine in ten keeps a half to two thirds. Where a run behind also fights the worse for it
+  (a slope of the model's own), three in five is one to four wins and three or four cities gone.
+- **One wipe**: the gate's strike 55 of 200 early and 95 late, so a whole gate stands three or
+  four; four wrecks are four wins' Favour or a stand-down. **One city fallen** early drains 225
+  of the capital's 300 by the finale, about a third of a tier-one win's salvage a point to mend.
+
+Seed 7 reads every band the same within a point or two. The short squad's price (a squad of
+three wins at nine sixteenths of its chance), a wreck in ten on a win and the half of a win's
+salvage a held battle keeps are the model's guesses, each a parameter. Cited by
+`docs/economy_proposal.md`: a direction and a shape, no price.

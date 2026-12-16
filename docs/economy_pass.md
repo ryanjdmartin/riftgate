@@ -9,6 +9,11 @@ gets a session of its own. These notes are its starting brief. The ledger is in 
 section 10 (the ledger row, the loop row, the numbers row). Every constant named here is in
 `sim/campaign.gd` and is a placeholder.
 
+The economy's first shape (16 December, on Ryan's ask for one) is `docs/economy_proposal.md`,
+with its model, `tools/economy_model.py`: what the records settle, a shape in ratios to a win,
+what a loss costs, a module's blueprint both ways, and the questions that are his. It prices
+nothing; this pass does, on his answers there.
+
 ## What the run pays in today (measured)
 
 `docs/campaign_run.md`, 7 October: 40 runs, greedy rung, the tier-one start (Badger,
