@@ -14794,3 +14794,19 @@ map on the same container (1,578), and the rail head's and the yard's air views 
 2,294 the Pixel held at 60 fps. The phone itself is not measured; the remedy of 13 December
 (the crew drawn in fewer parts from far off) stands untried, and which kind the new calls are
 (the crew, the vehicles or the city) was not split out.
+
+## 16 December: the staging ground's draw calls again, after the compound walls and the hologram targets, in a cloud session
+
+As on 15 December (a busy scene at night, the render tool's own five Frames, a still after three
+seconds' play at 540 by 960 on the Compatibility renderer under llvmpipe), after each
+installation's wall became one built in code, city blocks were stood past the walls, the range
+got the city's wall behind it and its targets became holograms with Sprites' pictures. Draw
+calls, person's view / mast / roof / air, with 15 December's in brackets: the yard 880 / 948 /
+872 / 2,294 (978 / 963 / 1,024 / 2,386); the rail head 965 / 1,813 / 1,968 / 3,018 (861 / 1,610 /
+1,891 / 2,869); the range 1,351 / 1,712 / 1,488 / 2,071 (1,309 / 1,730 / 1,444 / 2,106); the air
+station 1,598 / 1,629 / 1,285 / 2,034 (1,866 / 1,542 / 1,429 / 2,242). Triangles run
+47 k to 197 k. A still is one moment, so a view's count moves by a hundred or two with what is
+in it; read as bands, the yard and the air station are level or lighter, the range level, and
+the rail head heavier by one to two hundred in every view, its air view the heaviest of all at
+3,018, past the 2,294 the Pixel held at 60 fps, with the yard's air view at that figure. The
+phone itself is not measured, and which kind the calls are was not split out.
