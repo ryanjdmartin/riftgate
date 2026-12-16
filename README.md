@@ -153,7 +153,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     bench as tables for his marks, tier one sized against the reboot, the leaders and the
     bosses as fixed entries, what is open and the order; the refit pass and the numbers pass
     it folded are in git, its head says where); `economy_pass.md`;
-    `locked_pieces_proposal.md`; `basics_proposal.md` (the basics reshaped, twelve on his list);
+    `locked_pieces_proposal.md`;
     `tier_one_bench_proposal.md` (the tier-one components and modules on his frame of the tiers);
     `rules_sweep_proposal.md` (the
     rules sweep's limits on design space, for his marks); `bosses_proposal.md` (the
@@ -575,6 +575,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_PEAK_DEBUG       Rift Pressure peaking every enemy turn (battle)
 #   RIFTGATE_ROUND_DEBUG      the round's view over and over while the map rests: the glide out to the whole field, ROUND N with the rift's gauge a tick from where it stands, the seam growing a round's worth, the glide home (battle)
 #   RIFTGATE_OVERHEAT_DEBUG   every machine whose shield stands wears the pulsing Broken an overheat would bring, its shield shattering every 2.5 s (skirmish)
+#   RIFTGATE_GLOW_DEBUG       every die glowing as it does when a condition on it is met, on the tray and in the whole die's view (skirmish)
 #   RIFTGATE_ROUND_CUE_DEBUG  the round's turn on the fight's header every three seconds: the tag swelling white, its rings, the sweep along the bar's foot (skirmish)
 #   RIFTGATE_STALL_DEBUG      one foe after another losing its action to a stun every two seconds: the lurch caught short, its Suppressed chip flaring, the name rising, the refusal (skirmish)
 #   RIFTGATE_GAUGE_DEBUG      the top bar's gauges moved in turn every 2.2 s, each flashing as a change does, the gate's as a loss (battle)

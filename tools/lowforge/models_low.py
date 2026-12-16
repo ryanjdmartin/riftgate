@@ -696,8 +696,8 @@ def clydesdale(b):
         ports.append((k + 1, px, py, True))
     for k, (px, py) in enumerate(BATTERY_PORTS):
         ports.append((k + 5, -px, py, False))
-    stock = {1: ("barrel", "maxigun"), 2: ("twin_barrel", "twin_autoguns"), 3: ("barrel", "enfilade_beam"), 4: None,
-             5: ("rack", "ankle_mortar"), 6: ("barrel", "howitzer"), 7: ("rack", "airburst_shell"), 8: ("rack", "incendiary_shells")}   # the stock's in pin order, the Shoring Jack showing nowhere (hp_4 bare)
+    stock = {1: ("barrel", "maxigun"), 2: ("twin_barrel", "twin_autoguns"), 3: ("barrel", "vulcan_beam"), 4: None,
+             5: ("rack", "ankle_mortar"), 6: ("barrel", "howitzer"), 7: ("rack", "airburst_rocket"), 8: ("rack", "incendiary_shells")}   # the stock's in pin order, the Shoring Jack showing nowhere (hp_4 bare)
     rest_fwd = (0.0, math.cos(math.radians(BATTERY_ELEVATION)), math.sin(math.radians(BATTERY_ELEVATION)))
     hatches = {}   # pin number -> [(leaf joint, its swing in the form)]
     for n, px, py, up in ports:
@@ -4415,7 +4415,7 @@ def dingo(b):
             b.box(min(GX + s * 4.2, GX + s * 5.0), max(GX + s * 4.2, GX + s * 5.0), GY - 1.6, GY + 1.6, 21.4, GZ + 1.4, "steel.panel", "gimbal_yoke")
             b.prism("x", GX + s * 5.3, GY, GZ, 1.0, 0.6, "steel.plate", 8, "trunnion")
         with b.joint("elev_rack", (GX, GY, GZ), limits=(-8.0, 30.0)):   # the launcher elevates in the yoke
-            b.stock("hp_1", (GX, GY, GZ), "rack", forward=(0.0, 0.940, 0.342), scale=0.5, carries="airburst_shell")
+            b.stock("hp_1", (GX, GY, GZ), "rack", forward=(0.0, 0.940, 0.342), scale=0.5, carries="airburst_rocket")
     # The Combat Translocator on the rear-right deck where the tube stood (fixed, no pin):
     # a riveted cabinet bolted behind the drum, two prongs raised forward off its top and a
     # stack of lit coil rings between them, threaded on a core out of the cabinet (Ryan, 29
@@ -6908,7 +6908,7 @@ def musk_ox(b):
         gx = s * 40.0
         with b.joint("turret_" + side, (gx, 10.0, 38.5), limits=(-15.0, 50.0) if s < 0 else (-50.0, 15.0)):
             b.box(gx - 4.0, gx + 4.0, 8.0, 12.6, 33.5, 43.5, "steel.plate", "mantlet")
-            b.stock("hp_%d" % (1 if s < 0 else 2), (gx, 12.6, 38.5), "barrel", scale=0.85, carries="thermal_ray" if s < 0 else "enfilade_beam")
+            b.stock("hp_%d" % (1 if s < 0 else 2), (gx, 12.6, 38.5), "barrel", scale=0.85, carries="thermal_ray" if s < 0 else "vulcan_beam")
         ax = s * 39.5
         b.prism("z", ax, -4.0, 46.6, 4.6, 1.2, "steel.dark", 8, "aft_ring", phase=math.pi / 8)
         with b.joint("turret_%s_aft" % side, (ax, -4.0, 47.2), limits=(-20.0, 45.0) if s < 0 else (-45.0, 20.0)):
@@ -10954,7 +10954,7 @@ def lammergeier(b):
     # drums (x 32, where the drum at 20 reaches 25.8 and the rack's class at its scale 27.1), the
     # outer pair on the outer wing past the outer drums (x 57, where the drum at 44 reaches 49.8
     # and the dish's class 51.9); the drone tubes end at y 31 and more, the inner mounts at 10.
-    for s, pin, kind, cid in ((-1.0, "hp_1", "rack", "incendiary_shells"), (1.0, "hp_2", "barrel", "enfilade_beam")):
+    for s, pin, kind, cid in ((-1.0, "hp_1", "rack", "incendiary_shells"), (1.0, "hp_2", "barrel", "vulcan_beam")):
         tx, ty = s * 32.0, 10.0
         tz = Z + thick(tx) * 0.5
         b.box(tx - 1.8, tx + 1.8, ty - 3.0, ty + 1.0, tz - 0.4, tz + 1.0, "steel.panel", "mount")

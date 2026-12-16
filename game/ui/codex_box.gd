@@ -304,6 +304,7 @@ func _face_row(f: Face, i: int, showing: bool, rules: Array, db: ContentDB, upgr
 		tile.numbers = [str(live.get("number", ""))]
 		tile.corrupted = [int(live.get("corrupted", 0))]
 		tile.darks = [int(live.get("dark", 0))]
+		tile.glows = [bool(live.get("glow", false))]
 	tile.set_faces([f], 0 if showing else -1)
 	tile.custom_minimum_size = Vector2(TILE, FaceListView.ROW)
 	tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

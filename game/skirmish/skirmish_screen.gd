@@ -1682,15 +1682,16 @@ func _refresh(save: bool = true) -> void:
 			v.statuses.append([r[0], r[1], r[3], r[4] if r.size() > 4 else "status", r[5] if r.size() > 5 else ""])
 		v.queue_refresh()
 		var d := _dice[i]
-		# A locked piece goes out charged whenever a muster pays and it has somewhere to land
-		# (the Swallowtail's, Ryan, 22 October): the die shows the form that will happen.
-		d.charged = not ms.assigned and (sk.charge_lands(ms) or Skirmish.charges_held(ms, ms.face()) > 0)   # a piece at a level of its Charges too (the Giant Sloth's gun)
 		# The die in hand stays in its tray and shows what it will deal where it is aimed (22
 		# November: the finger covered a die carried under it): over a foe it may strike, its
 		# missing hull, a status on it, its armour and the keywords its rank grants (10 October),
 		# a gated keyword's chip struck where it will not land; over a machine a shield may land
 		# on, what it gives there (21 October); anywhere else, the plain entry and number.
 		var over_foe: Foe = _drag_over if _drag_from == i and _drag_over is Foe else null
+		# A condition met glows (Ryan, 14 December), in the tray by what its machine holds and over
+		# a Sprite by what the blow previewed there finds.
+		var blow: Dictionary = _round.get("spend", {}).get(over_foe, {}) if over_foe != null else {}
+		d.glow = not ms.assigned and sk.condition_met(ms, ms.face(), over_foe, int(blow.get("taken", -1)))
 		var sf := sk.shown_face(ms, sk.spend_face(ms), over_foe)   # reach as the passive reads it now, the charged form when it goes out charged
 		# Over REBOOT, the die of a machine whose reboot fires a piece first shows what the drop
 		# brings up (the Whip Scorpion's Death Ray, at the number its heat makes now), or over
@@ -3672,7 +3673,7 @@ func _open_die_view(i: int) -> void:
 ## it now (`shown`, -1 for an entry with none) and the number its tile prints, the piece as built
 ## each number is read against (`base`), its cooldown as its machine has it, what holds on it (a
 ## cooldown, a jam, its corruption, each with the mark the die shows for it), and its corruption's
-## stacks and dark rounds for its tile.
+## stacks and dark rounds for its tile, and whether a condition on it is met (its tile's glow).
 func _live_faces(ms: Skirmish.MechState) -> Array:
 	var out: Array = []
 	for k in range(ms.die.faces.size()):
@@ -3682,6 +3683,7 @@ func _live_faces(ms: Skirmish.MechState) -> Array:
 		states.append_array(_entry_marks(ms, k, -1))
 		out.append({"shown": sk.shown_number(ms, sf) if sf.is_attack() and not sf.is_debuff() else -1, "number": sk.shown_number_text(ms, sf),
 			"base": f, "cooldown": sf.cooldown_rounds(), "states": states, "corrupted": Effects.corrupt_stacks(ms.unit, k),
+			"glow": not Effects.is_entry_disabled(ms.unit, k) and sk.condition_met(ms, f),
 			"dark": Effects.dark_rounds(ms.unit, k, sk.round) if Effects.is_entry_disabled(ms.unit, k) else 0})
 	return out
 

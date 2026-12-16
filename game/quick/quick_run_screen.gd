@@ -324,7 +324,7 @@ func _stores() -> Control:
 	var ids: Array = run.components.keys()
 	ids.sort_custom(func(a, b) -> bool: return _db.component_tier(a) > _db.component_tier(b) or (_db.component_tier(a) == _db.component_tier(b) and _db.component_name(a) < _db.component_name(b)))
 	if ids.is_empty() and run.modules.is_empty():
-		box.add_child(_hint("Nothing yet: the loot, the token and the offer come when a boss falls. The eight basics are always free."))
+		box.add_child(_hint("Nothing yet: the loot, the token and the offer come when a boss falls. The basics are always free."))
 		return box
 	var faces: Array = []
 	var labels: Array = []

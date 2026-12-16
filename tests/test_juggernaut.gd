@@ -10,7 +10,7 @@ const L := Face.Reach.DIRECT
 const FORM := {"id": "test_form", "name": "Form", "description": "", "effects": [
 	{"trigger": "static", "effect": "juggernaut_form"},
 	{"trigger": "static", "effect": "set_reach", "value": "direct", "when": "weapon"},
-	{"trigger": "static", "effect": "grant_keyword", "value": "penetrate", "number": 2, "weapon_only": true}]}
+	{"trigger": "static", "effect": "grant_keyword", "value": "penetrate", "number": 2, "adds": true, "weapon_only": true}]}
 const CLEANSING := {"id": "test_cleansing", "name": "Cleansing", "description": "", "effects": [
 	{"trigger": "on_juggernaut", "effect": "cleanse_self"},
 	{"trigger": "static", "effect": "immune", "value": "debuffs", "when": "juggernaut"}]}
@@ -69,7 +69,9 @@ func test_juggernaut_holds_while_a_barrier_or_armoured_stands() -> void:
 func test_its_weapons_are_direct_with_penetrate_two() -> void:
 	var mortar := Face.from_dict({"kind": "attack", "reach": "indirect", "power": 3, "heat": 5})
 	var probe := Face.from_dict({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["lure"]})
-	var u := _boar([mortar, probe])
+	var beam := Face.from_dict({"kind": "attack", "reach": "direct", "power": 2, "keywords": ["penetrate"], "penetrate": 2, "heat": 4})
+	var u := _boar([mortar, probe, beam])
+	assert_eq(Effects.effective_face(u, beam, null).number_of(Face.Keyword.PENETRATE), 4, "added to a gun's own Penetrate (Ryan, 16 December)")
 	assert_eq(Effects.effective_reach(u, mortar), Face.Reach.DIRECT, "an Indirect gun turned Direct")
 	assert_eq(Effects.effective_reach(u, probe), Face.Reach.INDIRECT, "a debuff keeps its reach")
 	assert_eq(Effects.effective_face(u, mortar, null).number_of(Face.Keyword.PENETRATE), 2, "its weapons Penetrate 2")

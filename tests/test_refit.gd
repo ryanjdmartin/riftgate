@@ -127,13 +127,15 @@ func test_a_spec_parses_its_parts() -> void:
 
 
 ## The top basic's what-if (Ryan, 14 November: the gun that deals one more paid in heat): more
-## heat on the basic guns that deal more than the plainest alone, nothing else moved. The pieces
-## are found by what they are, tier zero and a weapon that deals damage, never by id. The
+## heat on the plain basic guns that deal more than the plainest alone, nothing else moved. The
+## pieces are found by what they are, a basic weapon of one number and nothing else (no second
+## strike, no keyword, no cooldown: a shaped basic's number is its shape's), never by id. The
 ## vanilla's own point is content since 15 November: the plainest basic gun deals 3.
 func test_the_top_basic_runs_hotter_and_the_plain_basics_deal_three() -> void:
 	var db := _own()
-	var guns := Refit.basic_guns(db)
-	assert_true(guns.size() >= 2, "content has basic guns to read: %s" % str(guns))
+	var guns := Refit.plain_basic_guns(db)
+	assert_true(guns.size() >= 2, "content has plain basic guns to read: %s" % str(guns))
+	assert_true(Refit.basic_guns(db).size() > guns.size(), "and shaped ones the what-if leaves alone")
 	var before := {}
 	for cid in db.components.keys():
 		before[cid] = (db.components[cid].get("face", {}) as Dictionary).duplicate(true)

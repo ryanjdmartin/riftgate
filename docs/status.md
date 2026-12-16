@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1850 tests, 443,195 checks, green on 4.8-beta4 (16 December, the White Rhino's
-  branches). Read the checks' count, never
+- Tests: 1857 tests, 443,333 checks, green on 4.8-beta4 (16 December, the White Rhino's
+  branches merged with the basics reshaped). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -90,7 +90,7 @@ play line in the to-do's Ryan list.
   forms), thirteen bosses, two moves planned (the Warrior's Cover, the Martial Artist's Counter).
   The rules' Foes; the bible's rows on the foes' rule set, targeting, Exposed and Phased.
 - **The machines.** Five makers and 29 chassis, 28 dealt (twelve at tier one, eleven at two, five
-  at three), the Swallowtail back in design (`"status": "planned"`). 87 components, 10 of them
+  at three), the Swallowtail back in design (`"status": "planned"`). 91 components, 10 of them
   planned drafts nothing deals (the slottable shields and vents, and the Backdraft Charge, the
   Suppression Battery and the Null Field Emitter back in design on Ryan's word); 20 modules, 3
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
@@ -107,9 +107,12 @@ play line in the to-do's Ryan list.
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
-  are briefs (`docs/briefs/README.md`). Two proposals wait on him: the basics reshaped, twelve
-  pieces on his list of 9 to 15 December (`docs/basics_proposal.md`), and the tier-one bench on
-  his frame of the tiers of 14 December (`docs/tier_one_bench_proposal.md`).
+  are briefs (`docs/briefs/README.md`). The basics are twelve since 16 December, his list of 9
+  to 15 December, three a maker, and every tier-one stock die is dealt from them on his pass of the
+  table (the bible's kit row; the proposal in git, `git show a07af354:docs/basics_proposal.md`); the
+  Wild Boar's Penetrate 2 adds to a gun's own. Unread in play: the Slugthrower's 5-5-2 and the
+  deal itself. One proposal waits on him: the tier-one bench on his frame of the tiers of 14
+  December (`docs/tier_one_bench_proposal.md`).
 - **The numbers.** Tier one alone is tuned (Ryan, 11 November), on the baseline: the second
   battle, four tier ones against a tier-one rift, a fight read at its rating. The hull budget is a
   formation's fight a twentieth of a squad's hull, a flanker's a thirtieth, a hunter's a tenth, an
@@ -153,7 +156,10 @@ play line in the to-do's Ryan list.
   down to it (6 December, his notes on the merge's layout; 11 December, his "make sure you're using
   the tallest possible frame when sizing": a live test holds every runnable chassis under the band). A status chip is a square tile with its number at its corner; a die is spent by dragging a crosshair from it
   (`AimLayer`), a hold shows it whole as the fight has it (its live numbers, a corrupted entry's
-  stacks, a jammed one dark), its tether leaving from under the die (5 December), and a double-tap locks, the one tap
+  stacks, a jammed one dark), its tether leaving from under the die (5 December), a die glows while a
+  condition on its entry is met, in the tray, over a Sprite and in its whole view, and a condition's
+  reminder chip has left the die for the readout (16 December, his "it should pulse or glow":
+  `Skirmish.condition_met`, the bible's glow row; a first cut for his eye, `RIFTGATE_GLOW_DEBUG=1`), and a double-tap locks, the one tap
   that waits (5 December: every other hold opens a codex, keeping the readout under it, and every
   other tap lands at once). The
   console is one pane of dark glass: the two power slots at the row's ends with Reroll between,
@@ -310,13 +316,15 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      as it settles (the sends by the Convergence first) with its dial cut, his marks on the
      Meadow's table, the other domains a table at a time, then the leaders' and the bosses' blocks.
    - His play of a second battle, which says whether the budget's shares stand (section 11).
-   - The basics reshaped (`docs/basics_proposal.md`, his twelve of 9 to 15 December): tier one's
-     stock dice dealt from the twelve as a table for his pass, then content, the kit row and the
-     rules' paragraph, read with the bench over tier one's second battle.
+   - The basics reshaped, landed 16 December (the bible's kit row): a read of the twelve and the
+     new stock dice over tier one's second battle (`sim/refit.gd`'s spec), with the bench, then his
+     play.
    - The tier-one bench (`docs/tier_one_bench_proposal.md`, 14 December, on his frame of the
-     tiers): his marks on its page, where his three of 15 December stand settled (the Blast Door
+     tiers, redrafted 16 December on his word: each trade named by its kind of cost, the tier-one
+     chassis's own piece beside a row, a cooldown on the two paints that add to every hit, six
+     pairs): his marks on its page, where his three of 15 December stand settled (the Blast Door
      and the Shoring Jack cut, the Slugthrower's name and entry made the twelfth basic) and
-     Claude's leans on the overlaps ride their cards; then its survivors to the hangar as
+     Claude's leans ride their cards, a piece's or a module's; then its survivors to the hangar as
      placeholders, content and a read. It supersedes the bench of 23 November (the brief's section
      6, in git), whose par, two heat a point past the Carbine, is the initial pass's price and not
      his ("That's not my ladder. That's the initial pass as set") and reads uneven on a die
@@ -392,11 +400,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   the tide's ten numbers. His marks are its `marks` collection, a document an item keyed by its
   id (the script's docstring gives the fields): read them before the fold; republish from the
   script when the brief moves, never while he is on the page.
-- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 5, 15 December),
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 7, 16 December, the redraft),
   built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
   `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
   the five from tier two, the finds leaving the tier and those settled, the modules, the frame's
-  leans and holes, Claude's leans on the overlaps on their pieces' cards, and a tally by maker.
+  leans and holes, Claude's leans on their cards, and a tally by maker. No mark stood on
+  the page when the redraft replaced the draft of 15 December.
   His marks are its `marks` collection, a document an item keyed by its id (the
   script's docstring gives the fields): read them before the fold; republish from the script when
   the proposal moves, never while he is on the page.
@@ -404,13 +413,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The role colours: https://claude.ai/artifact/Db9h8poZemVuWw6xDh97qR (Version 13, 5 December):
-  the five intent, debuff and heat looks he chose 20 / 60 from, now the game's. It retires once he
-  has tried them in the game.
-- The chip marks: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 18, 6 December): every mark at a chip's size on the
-  phone, the first round and the lines beside it, the marks his notes changed, and the 2D hard and
-  smoothed. It retires once he has
-  judged them (the to-do).
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 20, 16
+  December; it was the chip marks' page, its ten passed rounds cut): the die's every part with the
+  glow, the rule marks drafted on 9 December, the whole mark sheet and the 2D hard and smoothed, each
+  rendered that day (`tools/die_sheet.gd`, `tools/mark_sheet.gd`). It retires once he has judged
+  them (the to-do).
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV

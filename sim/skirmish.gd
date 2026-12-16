@@ -1664,6 +1664,77 @@ func spend_face(ms: MechState) -> Face:
 	return f
 
 
+## The conditions a live effect may carry that are an if-then on the fight, true or not as it stands
+## (`when`): one of these holding on an entry lights it (condition_met). The others say only what an
+## effect is on (a weapon, one piece), or name a form with a mark of its own (sealed, juggernaut, a
+## carriage).
+const CONDITION_WHENS := ["target_status", "target_unhurt", "target_no_intent", "target_rank", "self_status"]
+
+
+## Is an if-then on entry `f` true as the fight stands, `target` the Sprite its die is held over
+## (none in the tray) and `taken` what the spend would take off it (the round preview's, -1
+## unknown)? The die glows while one is (Ryan, 14 December: "If a face has a condition that is met
+## that enhances or changes it, regardless of the origin of that condition, it should pulse or
+## glow"; 15 December: "Anything you might consider a gate, an if-then being true"), each case his
+## or read against his: the entry's own finish, its blow for the hull its target is missing, the
+## stacks it consumes, a gate that opens, a reroll or a refill its kill would bring, a spill past
+## that kill, its muster paid or its Charges held; and what its machine writes on it, a store full
+## for the next hit (the Cassowary's), a shield to pay a zap with (the Buzzard's), Juggernaut held
+## (the Wild Boar's), and any live effect whose condition holds there (CONDITION_WHENS). Never
+## what is simply on: a rule with no if (Ignores Armour), a buff on everything (Empowered: "It's
+## also just on, affecting everything"), a number that scales all the time (the Stingray's, the
+## Whip Scorpion's), what the piece does at every use (the Death Ray's vent, the Shield-burner's
+## spend: "burning the shield is what it does, every time"), or a pair of conditions one of which
+## always holds (the Cottonmouth's ranks).
+func condition_met(ms: MechState, f: Face, target: Foe = null, taken: int = -1) -> bool:
+	if ms == null or f == null or f.kind == Face.Kind.BLANK or not ms.alive():
+		return false
+	var u = ms.unit
+	if f == ms.face() and charge_lands(ms):
+		return true
+	if charges_held(ms, f) > 0:
+		return true
+	if f.is_weapon() and (Effects.charge_full(u) or Effects.juggernaut(u)):
+		return true
+	if zap_ready(ms, f) > 0:
+		return true
+	if target != null:
+		if f.finishes(target) or f.missing_bonus(target) > 0 or f.consume_bonus(target) > 0:
+			return true
+		for k in f.keywords:
+			if f.gates.has(Face.KEYWORD_NAMES[k]) and Effects.gate_holds(u, f, k, target):
+				return true
+		if f.is_weapon() and taken >= 0 and taken >= target.hp:
+			if f.kill_rerolls > 0 or Effects.any_of(u, "on_kill", "refill_shield", f, target):
+				return true
+			var behind: Foe = back[target.column] if target.rank == 0 and target.column >= 0 and target.column < columns else null
+			if (f.spills or Effects.grants_spill(u, f, target)) and behind != null and behind.alive() and not out_of_reach(behind, ms):
+				return true
+	for trigger in ["static", "on_attack"]:
+		for pair in Effects._taking_part(u, trigger, f, target):
+			var eff: Dictionary = pair[0]
+			var when := str(eff.get("when", ""))
+			if not CONDITION_WHENS.has(when):
+				continue
+			if when == "target_rank" and _either_rank(pair[1], eff):
+				continue
+			if trigger == "on_attack" and not (f.is_weapon() if bool(eff.get("damaging", false)) else f.is_attack()):
+				continue   # a rider on a blow, never equipment's
+			return true
+	return false
+
+
+## Whether a condition on the rank aimed at stands beside its mirror on the other rank in the same
+## source, so one of the two always holds (the Cottonmouth's drum: Penetrate at the back, Spread at
+## the front).
+static func _either_rank(m: Effects.Modifier, eff: Dictionary) -> bool:
+	for other in m.effects:
+		if other != eff and str(other.get("when", "")) == "target_rank" and str(other.get("trigger", "")) == str(eff.get("trigger", "")) \
+				and str(other.get("rank", "front")) != str(eff.get("rank", "front")) and str(other.get("reach", "")) == str(eff.get("reach", "")):
+			return true
+	return false
+
+
 ## The Charges that pick a piece's form and that its use spends: every whole Charge its store holds
 ## (Ryan, 30 November: "Each charge level fundamentally changes the gun and consumes all charge"),
 ## nought for a piece with no levels.
