@@ -2003,7 +2003,7 @@ func tick(delta: float) -> void:
 	for scar in _scars:
 		var shown := scar_shown(scar, _clock)
 		var waver := 0.85 + 0.15 * sin(_clock * 5.1 + float(scar["from"]))
-		(scar["crack"] as StandardMaterial3D).albedo_color = Color(1.0, 1.0, 1.0, minf(1.0, 0.3 * shown * waver * float(scar["strength"])))
+		(scar["crack"] as StandardMaterial3D).albedo_color = Color(1.0, 1.0, 1.0, minf(1.0, 0.16 * shown * waver * float(scar["strength"])))
 		(scar["glow"] as StandardMaterial3D).emission_energy_multiplier = shown * float(scar["strength"])
 		(scar["shards"] as StandardMaterial3D).albedo_color.a = 0.5 * shown
 	if _camera != null:
