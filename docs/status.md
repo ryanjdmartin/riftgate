@@ -397,6 +397,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   `candidates` collection (his names, 106 rows) stays unread; `docs/name_candidates.md` holds them.
   `build/hangar/designs.json` is one line of about 600 KB: write it indented before reading it. It
   and `build/hangar/text.json` carry the commit they were built at, so both move at every commit.
+  No tool shows a version's label, so whether another session has published since is told by
+  content: the live files' hashes against the repo at the last publish's commit, and that stamp.
 - The tide marks: https://claude.ai/artifact/EShv1rffs72iQUqNjBEq7k (Version 3, 15 December),
   built by `tools/pages/tide_marks_page.py` (`db` and `user`) from the foes' brief's sections 2, 3
   and 8 and content: the Meadow's packs, its earlier formations and patrols no battle deals, and
