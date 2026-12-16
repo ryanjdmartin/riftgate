@@ -172,10 +172,18 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   holds Juggernaut.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). The White Rhino's, a tier one's: Peacekeeper, on its
-  Drone: its reboot Suppresses the Sprite its Enforcer is on, as any Suppress lands; then, as each
-  round ends, its Enforcer hits that Sprite for 2, a hit no use makes, and lays exactly 1 Exposed,
-  which holds through the next player turn (a Ward turning the Exposed and never the hit). Its other
-  direction, Warden, is back in design and never offered, so every upgrade takes Peacekeeper. The Puffin's, a tier two's single pick, each on its Overdrive
+  Drone: its Enforced keeps off every Buff another Sprite would lay on its carrier (Armoured,
+  Empowered, Undying, Ward, Primed), read as each would land, a Sprite's own still landing on
+  itself, a heal and a cleanse, which are no Buff, landing, and what the Sprite carried before
+  staying; then its Enforced lands at 2 stacks, its clock, back to 2 each round start its Enforcer
+  stays on its Sprite, a stack going as each round ends, and it stays on a Sprite its Enforcer leaves,
+  or on its Sprite when its machine is wrecked, until the stacks run out, so two Sprites carry it for
+  a round; a Sprite the Enforcer comes back to is at 2 again, never more. Warden, on its turns: each
+  Sprite whose intended target changes onto the Rhino, by any cause (a Lure, the commander's Decoy, a
+  pick drawn again because its Frame fell, was Swallowed or Phased, a Disrupt that left it none, the
+  strike's own), gives it 1 Armoured, never the pick a Sprite announces as the round opens nor one
+  already on it; then a weapon's or a debuff's use whose Lure turned a Sprite onto it is Rapid from
+  its Resolve, so its die rolls again for free and the component goes dark for the round. The Puffin's, a tier two's single pick, each on its Overdrive
   Injector: Heatsink, its pull taking all of an ally's heat in place of up to 6, its overheat's burn
   halved, rounded down, its shield breaking as ever, and the Injector aimed at every other Frame,
   splitting its heat evenly over them (Passes heat, below); Afterburner, the Injector granting
@@ -270,9 +278,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
 6. The round's end: round-timed effects end (Phased and the wait for it, Essence Flare), a
    Swallowed machine's Swallowed loses a stack, then a swallow taken this round lands as
    Swallowed, a web on a foe bursts (the Web Bomb, below), the Giant Sloth's lights burst (the
-   lights, below), a Peacekeeper's Enforcer hits its Sprite and lays its Exposed (Branches,
-   above), and a machine whose own attack killed in the round fires what its passive grants for
-   it (the Ammit's flare). Nothing ticks or halves here.
+   lights, below), a Peacekeeper's Enforced loses a stack (Branches, above), and a machine whose
+   own attack killed in the round fires what its passive grants for it (the Ammit's flare).
+   Nothing else ticks or halves here.
 7. A part due to grow back does, in its corpse's slot (below). Next round. The header's tag
    says the round, and a new one plays on it as it opens: the tag swells white and settles, two
    rings go out from it and a sweep runs the bar's foot. The fight's first round and a resumed
@@ -295,7 +303,7 @@ landed, lost to a stun or skipped.
   stack, and a foe that went gold this turn gains it after.
 - **The round ends**: Phased is granted or lost, Essence Flare goes, Swallowed loses a
   stack and a swallow taken this round lands after, a web bursts, the lights burst, a
-  Peacekeeper's Enforcer strikes, and last Volatile Gas turns
+  Peacekeeper's Enforced loses a stack, and last Volatile Gas turns
   into what it draws. A stun laid as the round ends costs the foe its next turn.
 - **It is spent**: the primers by a weapon fired, Spun Up, Maximum Overdrive, the Aile buffs
   and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
@@ -1182,17 +1190,21 @@ On a machine:
   (Indirect, Lure, Sap 2, Cooldown 1, Heat 3) whose Resolve gives its target Suppressed where the
   target carries Enforced, after its hits and riders, as any Suppress lands (an immunity, a Ward and
   a Numbed stack each stop it), so a stun that lands spends the field's Sapped with the turn it
-  costs. Its machine's Peacekeeper steps add its reboot's Suppress and its round end's hit and
-  Exposed (Branches, above). On the screen the drone flies from its machine's bay to its Sprite and
+  costs. Its machine's Peacekeeper steps keep other Sprites' Buffs off its Enforced Sprite and give
+  its Enforced 2 stacks that run down, and its Warden steps Armour it for each Sprite turned onto it
+  and make a use that Lures one Rapid (Branches, above). On the screen the drone flies from its machine's bay to its Sprite and
   rings it, and sparks across as a Suppress it brings lands; the field's shot is a beam of light from
   the machine's prongs, an arm from each joining ahead of it and one beam on to the Sprite, a ring
   round the Sprite as it arrives, held a beat and let go. Its chip says where the drone is: docked,
   its machine wears it as an Ability by its passive's name ("Askari Enforcement Drone: Docked."); out,
-  its Sprite wears Enforced and its machine none. The passive itself wears no chip: a chassis's
-  passive is its codex's.
+  its Sprite wears Enforced and its machine none; under Peacekeeper II the chip counts its stacks,
+  at one too, on a Sprite its Enforcer has left as well, and its tip says what the steps give it.
+  The passive itself wears no chip: a chassis's passive is its codex's.
 - **Enforced** (an Ability, the Enforcer's): every blow of its Sprite deals 2 less, read with its
   other additions; one a machine, so a Sprite two Enforcers are on carries two. As an Ability no Ward
-  turns it, no Cleanse lifts it and no Paradox counts it. It goes when its Enforcer leaves.
+  turns it, no Cleanse lifts it and no Paradox counts it. It goes when its Enforcer leaves, but
+  under Peacekeeper II (Branches, above) its stacks are its clock, never its strength, and it goes
+  as they run out.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as

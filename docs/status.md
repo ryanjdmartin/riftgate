@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1843 tests, 443,062 checks, green on 4.8-beta4 (16 December, the walkers' branch with
-  the spiders' pads landing into the turn). Read the checks' count, never
+- Tests: 1850 tests, 443,195 checks, green on 4.8-beta4 (16 December, the White Rhino's
+  branches). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -100,9 +100,10 @@ play line in the to-do's Ryan list.
   standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
   play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
   on his direction that day after his play of 11 December: its Drone attaching as each round starts
-  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; Warden
-  back in design), the Giant Sloth (tier three), the Clydesdale's redesign (2 December), the Wild
-  Boar's kit (3 December) and the Puffin's rework with its Heatsink and Afterburner (7 December).
+  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; its
+  branches, Peacekeeper and Warden, on his steps of 16 December), the Giant Sloth (tier three), the
+  Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and the Puffin's rework with
+  its Heatsink and Afterburner (7 December).
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
