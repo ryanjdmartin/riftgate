@@ -308,20 +308,26 @@ decides the turn. Each Frame takes the kind its kit asks for. Four dice change a
 gun entries at 5 heat come to 21 of 39 and the Rivet Gun to six entries on five dice. A gun's heat
 is in brackets; equipment costs 0 or 1.
 
-| Frame | Maker | Kind | Today | Proposed | Why |
-|---|---|---|---|---|---|
-| Cassowary | W&S | Steady | Laser Carbine (5), Twin Autoguns (5), Halo Projector, Twin Autoguns (5), Slugthrower (5) | Rivet Gun (4), Twin Autoguns (5), Rivet Gun (4), Halo Projector, Slugthrower (5) | the revolver is the even-heat die: every chamber at 5 is a reboot every third shot on a die that never rolls. The chambers' order is open, the pieces swapped in place |
-| Macaque | Aphelion | Steady | Laser Carbine (5), Positron Refractor (5), Twin Autoguns (5), Scattershot Coilgun (3) | Laser Carbine (5), Vulcan Beam (4), Vulcan Beam (4), Positron Refractor (5) | all beams, its theme; more weapon uses a gauge turn its offhand more often, and its gauge of 14 holds 5, 5 and 4 |
-| Echidna | Minerva | Hot and cold | Scattershot Coilgun (3), Airburst Rocket (5), Slugthrower (5), Halo Projector | Scattershot Coilgun (3), Airburst Rocket (5), Rivet Gun (4), Halo Projector | its needles count Sprites hit, and one big hit on a cooldown does the least for them |
-| Baboon | Aphelion | Hot and cold | Laser Carbine (5), Positron Refractor (5), Airburst Rocket (5), Halo Projector | Rivet Gun (4), Positron Refractor (5), Airburst Rocket (5), Halo Projector | its own pieces cost 0 and 1, so it is hot and cold already; 5, 5 and 4 fill its gauge of 14 |
-| Wild Boar | Minerva | Steady | Rivet Gun (4), Slugthrower (5), Vulcan Beam (4), Scattershot Coilgun (3), Tomography Laser | no change | the steady die already |
-| Skua | Kestrel | Steady | Vulcan Beam (4), Rivet Gun (4), Laser Carbine (5) | no change | a long fight's ramper wants many shots a gauge |
-| Honey Badger | Minerva | Steady | Scattershot Coilgun (3), Vulcan Beam (4), Tomography Laser, beside its Claw (3) and Fragmenter (5) | no change | its Ore counts Sprites damaged, and both guns hit several |
-| White Rhino | Minerva | Steady | Ankle Mortar (5), Vulcan Beam (4), Microbot Swarm, beside its Field (3) | no change | a control tank with little to fire |
-| Storm Petrel | Kestrel | Burst | Laser Carbine (5), Airburst Rocket (5), Twin Autoguns (5), Vulcan Beam (4) | no change | heat is its shield: the Frame that wants hot pieces |
-| Funnel-web | W&S | Burst | Twin Autoguns (5), Positron Refractor (5), Scattershot Coilgun (3), Ankle Mortar (5) | no change | it waits, then strikes; its Vitriol counts hits and these are the pieces of many |
-| Clydesdale | W&S | Burst | one carriage Twin Autoguns (5), Laser Carbine (5), Ankle Mortar (5), Airburst Rocket (5); the other Tomography Laser, Microbot Swarm and two Halo Projectors | no change | the swap is its heat: a hot carriage and one that costs nothing |
-| Prairie Dog | W&S | Hot and cold | Scattershot Coilgun (3), Positron Refractor (5), Halo Projector, beside its Flakshot (3) | no change | Brittle on a rank, then three strikes into it |
+The heat maximum is the other half of a die's kind and is his to move with it ("we could change max
+heat per chassis, as it's kind of randomly set right now"): ten Frames hold 12 and the Baboon and
+the Macaque 14, no pass having set them. What a gauge holds before a shot overheats: 12 holds three
+4s or two 5s; 13 a 5 and two 4s; 14 two 5s and a 4; 15 three 5s. So a point or two on a burst die's
+maximum is a third shot, and a steady die at 12 gains nothing short of 16.
+
+| Frame | Maker | Kind | Heat maximum | Today | Proposed | Why |
+|---|---|---|---|---|---|---|
+| Cassowary | W&S | Steady | 12 | Laser Carbine (5), Twin Autoguns (5), Halo Projector, Twin Autoguns (5), Slugthrower (5) | Rivet Gun (4), Twin Autoguns (5), Rivet Gun (4), Halo Projector, Slugthrower (5) | the revolver is the even-heat die: every chamber at 5 is a reboot every third shot on a die that never rolls. The chambers' order is open, the pieces swapped in place |
+| Macaque | Aphelion | Steady | 14 | Laser Carbine (5), Positron Refractor (5), Twin Autoguns (5), Scattershot Coilgun (3) | Laser Carbine (5), Vulcan Beam (4), Vulcan Beam (4), Positron Refractor (5) | all beams, its theme; more weapon uses a gauge turn its offhand more often, and its gauge of 14 holds 5, 5 and 4 |
+| Echidna | Minerva | Hot and cold | 12 | Scattershot Coilgun (3), Airburst Rocket (5), Slugthrower (5), Halo Projector | Scattershot Coilgun (3), Airburst Rocket (5), Rivet Gun (4), Halo Projector | its needles count Sprites hit, and one big hit on a cooldown does the least for them |
+| Baboon | Aphelion | Hot and cold | 14 | Laser Carbine (5), Positron Refractor (5), Airburst Rocket (5), Halo Projector | Rivet Gun (4), Positron Refractor (5), Airburst Rocket (5), Halo Projector | its own pieces cost 0 and 1, so it is hot and cold already; 5, 5 and 4 fill its gauge of 14 |
+| Wild Boar | Minerva | Steady | 12 | Rivet Gun (4), Slugthrower (5), Vulcan Beam (4), Scattershot Coilgun (3), Tomography Laser | no change | the steady die already |
+| Skua | Kestrel | Steady | 12 | Vulcan Beam (4), Rivet Gun (4), Laser Carbine (5) | no change | a long fight's ramper wants many shots a gauge |
+| Honey Badger | Minerva | Steady | 12 | Scattershot Coilgun (3), Vulcan Beam (4), Tomography Laser, beside its Claw (3) and Fragmenter (5) | no change | its Ore counts Sprites damaged, and both guns hit several |
+| White Rhino | Minerva | Steady | 12 | Ankle Mortar (5), Vulcan Beam (4), Microbot Swarm, beside its Field (3) | no change | a control tank with little to fire |
+| Storm Petrel | Kestrel | Burst | 12 | Laser Carbine (5), Airburst Rocket (5), Twin Autoguns (5), Vulcan Beam (4) | no change | heat is its shield: the Frame that wants hot pieces |
+| Funnel-web | W&S | Burst | 12 | Twin Autoguns (5), Positron Refractor (5), Scattershot Coilgun (3), Ankle Mortar (5) | no change | it waits, then strikes; its Vitriol counts hits and these are the pieces of many |
+| Clydesdale | W&S | Burst | 12 | one carriage Twin Autoguns (5), Laser Carbine (5), Ankle Mortar (5), Airburst Rocket (5); the other Tomography Laser, Microbot Swarm and two Halo Projectors | no change | the swap is its heat: a hot carriage and one that costs nothing |
+| Prairie Dog | W&S | Hot and cold | 12 | Scattershot Coilgun (3), Positron Refractor (5), Halo Projector, beside its Flakshot (3) | no change | Brittle on a rank, then three strikes into it |
 
 Against plate the deal changes nothing. Five of the nine basic guns hit for 2 or less, so by the
 entries dealt armour 1 makes a body about 1.9 times its hit points to a stock squad, on this deal as
@@ -357,7 +363,7 @@ Modules: 12, three a maker, four of them as built.
    section 5). Whether tier one's plates want a limit is his; the bench drafts none.
 7. The paints' price: a cooldown of 1 on the two that add to every hit, placed without a run. A
    paint on a squad wants a model's read before its number is trusted.
-8. The stock dice: each Frame's kind and its die, the Cassowary's chambers' order, and whether
-   every die holds a hit of 3 or more against plate.
+8. The stock dice: each Frame's kind, its die and its heat maximum, the Cassowary's chambers'
+   order, and whether every die holds a hit of 3 or more against plate.
 9. Then the survivors as placeholders on the hangar's Components and Modules tabs, content with
    `"status": "planned"` where the engine lacks the rule, and a read over tier one's second battle.

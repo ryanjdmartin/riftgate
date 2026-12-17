@@ -256,7 +256,8 @@ def dice_items(rows: list) -> list:
     items = []
     for row in rows:
         same = row["Proposed"] == "no change"
-        spec = [("Maker", inline(row["Maker"])), ("Today", inline(row["Today"]))]
+        spec = [("Maker", inline(row["Maker"])), ("Heat maximum", inline(row["Heat maximum"])),
+                ("Today", inline(row["Today"]))]
         if not same:
             spec.append(("Proposed", inline(row["Proposed"])))
         items.append({"id": "d-" + slug(row["Frame"]), "sec": "dice", "group": "As dealt" if same else "Re-dealt",
