@@ -404,19 +404,28 @@ func _tech(role: String, at: Vector3) -> Tech:
 	return t
 
 
+const VIEWS := ["doors", "aisle", "hall", "wall"]
+
+
 ## The eye: just inside the doors at a tall buyer's height, looking down the hall at the turntable.
-## RIFTGATE_SHOWROOM_VIEW=aisle stands it among the plinths, =hall looks across to the open
-## side, =wall stands it before the components' cases.
-func _build_camera(view_size: Vector2) -> void:
+## RIFTGATE_SHOWROOM_VIEW=<one of VIEWS> stands it elsewhere as the room opens.
+func _build_camera(_view_size: Vector2) -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 74.0
 	_camera.near = 0.3
 	_camera.far = 260.0
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	add_child(_camera)
+	_camera.current = true
+	look(OS.get_environment("RIFTGATE_SHOWROOM_VIEW"))
+
+
+## Stand the eye at one of VIEWS: the doors, among the plinths, looking across to the open side,
+## or before the components' cases; anything else is the doors.
+func look(view: String) -> void:
 	var eye := Vector3(3.2, 4.2, FRONT + 1.5)
 	var aim := Vector3(-1.6, 2.0, STAGE_Z)
-	match OS.get_environment("RIFTGATE_SHOWROOM_VIEW"):
+	match view:
 		"aisle":
 			eye = Vector3(-1.0, 1.8, FRONT - 0.8)
 			aim = Vector3(-3.9, 1.45, FRONT - 9.0)
@@ -427,4 +436,3 @@ func _build_camera(view_size: Vector2) -> void:
 			eye = Vector3(1.5, 2.4, 6.0)
 			aim = Vector3(HALF, 3.0, -2.0)
 	_camera.transform = Transform3D(Basis.looking_at(aim - eye, Vector3.UP), eye)
-	_camera.current = true

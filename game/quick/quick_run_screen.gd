@@ -8,7 +8,7 @@ extends Control
 ## skirmish screen's. Built in code, 720 wide like the other screens; the
 ## run saves after every change and resumes where it stood, a fight under way included.
 
-signal back_requested   # BACK from the run, or at its end: the host goes back; the run stays saved
+signal back_requested   # the MENU's QUIT, or BACK at the run's end: the host goes back; the run stays saved
 signal quit_requested   # QUIT from a fight's menu: the same
 
 const SKIRMISH_SCENE := preload("res://game/skirmish/skirmish_screen.tscn")
@@ -55,9 +55,24 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- the frame
 
+var _menu: PauseMenu = null
+
+## The menu, from the head's MENU: the keywords, the settings, and QUIT, the way out of the run.
+func _open_menu() -> void:
+	if _menu == null:
+		_menu = PauseMenu.new()
+		_menu.hud_changed.connect(func() -> void:
+			_build()
+			_refresh())
+		_menu.quit_requested.connect(func() -> void: back_requested.emit())
+		add_child(_menu)
+	_menu.move_to_front()
+	_menu.open()
+
+
 func _build() -> void:
 	for c in get_children():
-		if not c is FramePace:   # the screen's pace outlives a rebuild
+		if c != _menu and not c is FramePace:   # the menu outlives a rebuild it asked for, the screen's pace every one
 			c.queue_free()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_db = run.db
@@ -89,13 +104,12 @@ func _build() -> void:
 	_sub = Hud.label("", 15, Palette.HUD, Hud.mono())
 	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	titles.add_child(_sub)
-	var back := HudButton.new("BACK", func() -> void: back_requested.emit())
-	back.ghost = true
-	back.font_size = 18
-	back.custom_minimum_size = Vector2(120, 52)
-	back.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	back.tooltip_text = "Back to the harness; the run is kept where it stands."
-	head.add_child(back)
+	var menu := HudButton.new("MENU", _open_menu)   # the way out of the run is its QUIT, as the campaign's is
+	menu.ghost = true
+	menu.font_size = 18
+	menu.custom_minimum_size = Vector2(120, 52)
+	menu.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	head.add_child(menu)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_deadzone = 16   # a finger's tap on a card is not a scroll

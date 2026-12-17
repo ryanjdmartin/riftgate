@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1904 tests, 449,507 checks, green on 4.8-beta4 (17 December, the 3D's frame rate a setting
-  for each kind of screen, the campaign's MENU and the showroom's direction prototype). Read the checks' count, never
+- Tests: 1905 tests, 449,565 checks, green on 4.8-beta4 (17 December, the campaign's flow of five
+  rooms, a Frame's page with its bill, and the showroom to look at). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -173,8 +173,8 @@ play line in the to-do's Ryan list.
   acts, at the bay's own smaller sizes (the to-do's call); a busy scene seen from the air draws
   about what the battle's whole map does, three fifths of it the crew, and its frame rate on
   the phone is unmeasured (the measurements' entry of 13 December, with the remedy not built);
-  his take on the flow (14 December) is unbuilt, its holes answered
-  (`docs/campaign_flow_proposal.md`), and the screens' words are drafts. Not built:
+  his take on the flow (14 December) is built and unread (`docs/campaign_flow_proposal.md`
+  says what stands in for the table's zoom and the hangar floor), and the screens' words are drafts. Not built:
   procurement, a domain's theme for its token (a content session's: the to-do) and the powers'
   unlocks (every power open until he decides them). The bible's section 12 holds what unlocks a
   power and whether which domain to chase is a plan or the moment's call. The
@@ -407,9 +407,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    13 December; next his read of the staging ground's seventh cut running (every setting made
    again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
    the air station for the flyers, no rift, no transport until one is designed) and
-   the rounds of tweaks that follow. The flow's
-   holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build
-   follows in the order there; open is a module's blueprint; the showroom plays it straight (17 December, the bible's makers row).
+   the rounds of tweaks that follow. The flow is built on the proposal's leans
+   (`docs/campaign_flow_proposal.md`, What is left), his read of it running next; open is a module's blueprint; the showroom plays it straight (17 December, the bible's makers row).
    Engineering's design session; procurement after the economy pass.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the

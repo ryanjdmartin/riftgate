@@ -2567,7 +2567,7 @@ Campaign), in the places CARE works in: Its screens, below.
   squad slots; the first battle is fought by those three and brings the fourth machine (The
   first battle, below). 0 salvage, 100 Favour, a blueprint for every basic, the twelve the
   game deals, and the commander's two powers, content's first two until others are chosen
-  in the hangar.
+  at a battle's briefing.
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
   name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
   battle's pick and every offer deal only a chassis the roster lacks, the quick campaign's draft
@@ -2682,7 +2682,7 @@ Campaign), in the places CARE works in: Its screens, below.
   standing domain's boss, each standing boss drawn in turn before any comes twice. Winning
   it wins the run. (Not built: the party card, the reserve of elites and bosses behind the
   line.)
-- **The commander's powers** a run brings are chosen in its hangar, two (The commander's
+- **The commander's powers** a run brings are chosen at a battle's briefing, before DEPLOY, two (The commander's
   powers, above), and ride every fight of every battle. Every power the engine runs is open to
   every run; what unlocks one between runs is not decided, so nothing is locked.
 - **Between runs**: a finished run adds its blueprints to the pool and its chassis and beaten

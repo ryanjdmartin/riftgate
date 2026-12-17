@@ -3,7 +3,7 @@ extends TestCase
 ## Drives the campaign's screens through their handlers without a window: the draft's three
 ## picks, the menu, mission select's fronts and their sheets, the Convergence as the player reads
 ## it, a battle ended as the battle screen ends it and its report, the choices a win owes, the
-## hangar's verbs, a stand-down, and the run's end. The battle itself is the battle screen's, so
+## briefing, the hangar and a Frame's page with its bill, the other rooms, a stand-down, and the run's end. The battle itself is the battle screen's, so
 ## a battle here is opened on the run and ended by hand. The places are built by one test alone:
 ## every other drives a screen with no scenery.
 
@@ -93,19 +93,26 @@ func test_the_draft_takes_three_of_the_tender_and_makes_the_run() -> void:
 	s.free()
 
 
-func test_the_menu_leads_to_mission_select_and_the_hangar() -> void:
+func test_the_menu_has_five_rooms_and_back_leads_out_of_each() -> void:
 	var s := _drafted()
-	assert_true(has_button(s, "MISSION SELECT"), "mission select")
-	assert_true(has_button(s, "HANGAR"), "and the hangar")
+	for word in ["MISSION", "HANGAR", "INTEL", "ENGINEERING", "PROCUREMENT"]:
+		assert_true(has_button(s, word), "the menu offers %s" % word)
 	assert_true(s._band.visible, "under the Convergence")
-	s._show_view("map")
-	assert_eq(s._phase(), "map", "mission select")
-	s._on_corner()
-	assert_eq(s._phase(), "hub", "BACK is the menu")
-	s._show_view("hangar")
-	assert_eq(s._phase(), "hangar", "the hangar")
-	s._on_corner()
 	assert_false(s._corner.visible, "the menu has no BACK of its own")
+	for view in ["map", "hangar", "intel", "engineering", "procurement"]:
+		s._show_view(view)
+		assert_eq(s._phase(), view, "the room opens")
+		assert_true(s._corner.visible, "with its BACK")
+		s._on_corner()
+		assert_eq(s._phase(), "hub", "which is the menu")
+	s._show_view("intel")
+	var said := _words(s._panel)
+	assert_true(said.contains("THE PARTY") and said.contains("ANATHEMA") and said.contains("BATTLES 0") and said.contains("CODEX"), "Intel reads the party, Anathema, the run and the codex")
+	for view in ["inventory", "blueprints"]:
+		s._show_view(view)
+		assert_false(has_button(s._list, "BUILD") or has_button(s._list, "FIT"), "the hangar's lists are read, never spent from")
+		s._on_corner()
+		assert_eq(s._phase(), "hangar", "and BACK is the hangar")
 	var went := [false]
 	s.back_requested.connect(func() -> void: went[0] = true)
 	s._open_menu()
@@ -125,7 +132,7 @@ func test_the_first_battle_is_a_choice_of_front_with_no_stand_down() -> void:
 	s._choose_front(front)
 	assert_eq(s._front, front, "a front chosen")
 	assert_true(s._primary.visible and not s._primary.disabled, "its battle is open")
-	assert_eq(s._primary.text, "DEPLOY", "by DEPLOY")
+	assert_eq(s._primary.text, "BRIEFING", "by its briefing")
 	assert_eq(s._squad.size(), Campaign.START_MACHINES, "every ready Frame deploys")
 	s._choose_front(front)
 	assert_eq(s._front, "", "chosen again, let go")
@@ -338,31 +345,58 @@ func test_a_wipe_reports_the_strike_and_sends_the_wrecks_to_the_shop() -> void:
 	s._on_primary()
 	assert_eq(s._phase(), "hub", "no choice is owed for a battle not won")
 	assert_true(_words(s._panel).contains("IN THE SHOP"), "the menu counts the wrecks")
-	s._show_view("hangar")
-	assert_eq(s._squad.size(), 1, "the one Frame ready deploys")
-	assert_true(_words(s._panel).contains("WRECKED: IN THE SHOP"), "the wreck on the pad says so")
 	var wreck: Campaign.Machine = s.run.roster[0]
+	s._open_frame(wreck.uid)
+	assert_eq(s._squad.size(), 1, "the one Frame ready deploys")
+	assert_true(_words(s._panel).contains("WRECKED: IN THE SHOP"), "the wreck's page says so")
+	assert_false(has_button(s._list, "SWAP") or has_button(s._list, "FIT") or has_button(s._list, "UPGRADE"), "and nothing on it can be changed")
+	assert_false(s._primary.visible, "so it has nothing to save")
 	s._rush(wreck.uid)
 	assert_eq(wreck.shop, 0, "a rush brings one out")
 	assert_eq(s.run.favour, Campaign.START_FAVOUR - Campaign.RUSH_PRICE, "for its Favour")
+	assert_false(s._dirty(), "spent at once, never on a bill")
+	assert_true(has_button(s._list, "SWAP") or has_button(s._list, "FIT"), "and its page opens to change")
 	s.free()
 
 
-## The hangar is a mechlab: a hardpoint's pieces are chosen in the bay's panel, under the Frame,
-## and the picker stays open from one fit to the next.
-func test_the_hangar_refits_in_its_panel_and_picks_the_squad() -> void:
+## A blueprint that builds, and the run's salvage set to `copies` of it.
+func _print_for(s: CampaignScreen, copies: int) -> String:
+	for cid in s.run.blueprints:
+		if s.run.build_price(str(cid)) > 0:
+			s.run.salvage = s.run.build_price(str(cid)) * copies
+			return str(cid)
+	return ""
+
+
+## The hangar's floor lists the roster, and a Frame opened is a mechlab: a hardpoint's pieces are
+## chosen in the bay's panel, under the Frame, and the picker stays open from one fit to the next.
+func test_a_frames_page_refits_in_its_panel() -> void:
 	var s := _past_the_first()
-	s.run.components["laser_carbine"] = 1
-	s._show_view("hangar")
 	var m: Campaign.Machine = s.run.roster[0]
 	var held := str(m.loadout[0])
+	var spare := ""
+	for cid in s.run.blueprints:
+		if str(cid) != held:
+			spare = str(cid)
+			break
+	s.run.components[spare] = int(s.run.components.get(spare, 0)) + 1
+	s._show_view("hangar")
+	assert_true(has_button(s._list, "OPEN"), "the floor lists the Frames to open")
+	assert_true(has_button(s, "INVENTORY") and has_button(s, "BLUEPRINTS"), "with the stores and the blueprints to read")
+	s._open_frame(m.uid)
+	assert_eq(s._phase(), "frame", "a Frame's page")
+	assert_false(s._bay != null and s._bay.idles, "its Frame turned by the player alone")
+	s._toggle_stats()
+	assert_true(_words(s._list).contains("HULL"), "its stats unfold")
 	s._open_hardpoint(m.uid, 0)
 	assert_eq(str(s._pick.get("kind", "")), "hardpoint", "the hardpoint opens in the panel")
 	assert_true(s._info == null, "and nothing covers the pad")
-	assert_true(_words(s._list).contains("FITTED"), "what it holds is shown")
-	s._fit(m.uid, 0, "laser_carbine")
-	assert_eq(str(m.loadout[0]), "laser_carbine", "the stored piece is fitted")
-	assert_eq(int(s.run.components.get(held, 0)), 1, "what the hardpoint held is in the stores")
+	var said := _words(s._list)
+	assert_true(said.contains("FITTED") and said.contains("IN THE STORES") and said.contains("ON OTHER FRAMES") and said.contains("BLUEPRINTS"), "what it holds, the stores, the other Frames' pieces and the blueprints")
+	var stored := int(s.run.components.get(held, 0))
+	s._fit(m.uid, 0, spare)
+	assert_eq(str(m.loadout[0]), spare, "the stored piece is fitted")
+	assert_eq(int(s.run.components.get(held, 0)), stored + 1, "what the hardpoint held is in the stores")
 	assert_eq(str(s._pick.get("kind", "")), "hardpoint", "and the picker stays for the next")
 	var fitted := m.loadout.size()
 	s._fit(m.uid, 0, "")
@@ -370,48 +404,80 @@ func test_the_hangar_refits_in_its_panel_and_picks_the_squad() -> void:
 	assert_eq(int(s._pick["slot"]), m.loadout.size(), "the picker stands on the hardpoint left free")
 	s._close_pick()
 	assert_true(s._pick.is_empty(), "DONE closes it")
-	assert_eq(s._squad.size(), Campaign.SQUAD, "four deploy")
-	s._toggle_squad(m.uid)
-	assert_false(s._squad.has(m.uid), "one benched")
-	s._toggle_squad(m.uid)
-	assert_eq(s._squad.back(), m.uid, "and back, last to deploy")
 	s.free()
 
 
-func test_the_hangar_builds_a_piece_from_a_blueprint() -> void:
+## Nothing is spent until SAVE: the page keeps a bill, BACK asks, DISCARD puts the run back.
+func test_a_frames_page_keeps_a_bill_until_it_is_saved() -> void:
 	var s := _past_the_first()
-	var print_id := ""
-	for cid in s.run.blueprints:
-		if s.run.build_price(str(cid)) > 0:
-			print_id = str(cid)
-			break
+	var print_id := _print_for(s, 2)
 	assert_false(print_id.is_empty(), "a blueprint that builds")
 	var price := s.run.build_price(print_id)
-	var owned := int(s.run.components.get(print_id, 0))
-	s.run.salvage = price
-	s._tab = "stores"
-	s._show_view("hangar")
-	assert_true(has_button(s._list, "BUILD"), "the stores list what the blueprints build")
-	s._build_piece(print_id)
-	assert_eq(int(s.run.components.get(print_id, 0)), owned + 1, "a copy built into the stores")
-	assert_eq(s.run.salvage, 0, "for its salvage")
-	s._build_piece(print_id)
-	assert_eq(int(s.run.components.get(print_id, 0)), owned + 1, "and none without it")
+	var m: Campaign.Machine = s.run.roster[0]
+	var was := m.loadout.duplicate()
+	var owned := s.run.components.duplicate()
+	s._open_frame(m.uid)
+	assert_false(s._dirty(), "nothing changed on opening")
+	assert_true(s._primary.disabled, "so nothing to save")
+	s._on_corner()
+	assert_eq(s._phase(), "hangar", "and BACK leaves unasked")
+	s._open_frame(m.uid)
+	s._open_hardpoint(m.uid, 0)
+	assert_true(has_button(s._list, "CRAFT"), "a blueprint crafts into the hardpoint")
+	s._craft(m.uid, 0, print_id)
+	assert_eq(str(m.loadout[0]), print_id, "crafted and fitted in one press")
+	assert_eq(s._bill(), price, "on the bill")
+	assert_true(s._dirty() and not s._primary.disabled, "to be saved")
+	s._fit(m.uid, 0, str(was[0]))
+	assert_eq(s._bill(), 0, "a crafted piece taken off again drops off the bill")
+	assert_eq(s.run.components.hash(), owned.hash(), "and out of the stores")
+	s._craft(m.uid, 0, print_id)
+	s._close_pick()
+	s._on_corner()
+	assert_eq(s._phase(), "frame", "BACK with changes stays")
+	assert_true(has_button(s, "DISCARD") and has_button(s, "STAY"), "and asks")
+	s._discard_frame()
+	assert_eq(s._phase(), "hangar", "DISCARD leaves")
+	assert_eq(m.loadout, was, "the Frame as it was")
+	assert_eq(s.run.salvage, price * 2, "and the purse")
+	s._open_frame(m.uid)
+	s._craft(m.uid, 0, print_id)
+	s._on_primary()
+	assert_eq(s._phase(), "hangar", "SAVE leaves")
+	assert_eq(str(m.loadout[0]), print_id, "the piece kept")
+	assert_eq(s.run.salvage, price, "and paid for")
 	s.free()
 
 
-func test_the_hangar_fits_a_module_in_a_slot() -> void:
+func test_a_piece_is_taken_off_another_frame() -> void:
+	var s := _past_the_first()
+	var m: Campaign.Machine = s.run.roster[0]
+	var other: Campaign.Machine = s.run.roster[1]
+	var cid := str(other.loadout[0])
+	var worn := other.loadout.size()
+	s._open_frame(m.uid)
+	s._open_hardpoint(m.uid, m.loadout.size())
+	assert_true(has_button(s._list, "TAKE"), "the other Frames' pieces are offered")
+	s._take_piece(m.uid, 0, other.uid, 0)
+	assert_eq(other.loadout.size(), worn - 1, "off the other Frame")
+	assert_eq(str(m.loadout[0]), cid, "onto this one")
+	assert_true(s._dirty(), "and both wait on SAVE")
+	s._discard_frame()
+	assert_eq(other.loadout.size(), worn, "DISCARD gives it back")
+	s.free()
+
+
+func test_a_frames_page_fits_a_module_in_a_slot() -> void:
 	var s := _past_the_first()
 	var mid := str(s._db.modules.keys()[0])
 	s.run.modules[mid] = 1
 	var m: Campaign.Machine = null
-	for i in range(s.run.roster.size()):
-		if s.run.module_slots(s.run.roster[i]) > 0:
-			m = s.run.roster[i]
-			s._shown = i
+	for x in s.run.roster:
+		if s.run.module_slots(x) > 0:
+			m = x
 			break
 	assert_true(m != null, "a Frame with a module slot in the roster")
-	s._show_view("hangar")
+	s._open_frame(m.uid)
 	s._open_module(m.uid, 0)
 	assert_eq(str(s._pick.get("kind", "")), "module", "the slot opens in the panel")
 	assert_true(_words(s._list).contains(s._db.module_name(mid).to_upper()), "listing the stores' modules")
@@ -421,37 +487,52 @@ func test_the_hangar_fits_a_module_in_a_slot() -> void:
 	s.free()
 
 
-func test_the_hangar_buys_a_frame_up_by_its_branchs_pick() -> void:
+func test_a_frames_page_buys_it_up_by_its_branchs_pick_and_undoes_it() -> void:
 	var s := _past_the_first()
 	s.run.convergence = Campaign.TIER_EVERY
 	s.run.salvage = Campaign.UPGRADE_PRICE
 	var m: Campaign.Machine = null
-	for i in range(s.run.roster.size()):
-		var x: Campaign.Machine = s.run.roster[i]
+	for x in s.run.roster:
 		if not s._db.upgrade_picks(x.chassis, x.branches).is_empty():
 			m = x
-			s._shown = i
 			break
 	assert_true(m != null, "a Frame with branches in the roster")
-	s._show_view("hangar")
+	s._open_frame(m.uid)
 	s._open_upgrade(m.uid)
 	assert_eq(str(s._pick.get("kind", "")), "upgrade", "its picks are shown in the panel")
 	var pick := str(s._db.upgrade_picks(m.chassis, m.branches)[0])
 	s._upgrade(m.uid, pick)
 	assert_eq(m.branches, [pick], "the pick taken")
 	assert_eq(s.run.machine_tier(m), 2, "a tier up")
-	assert_eq(s.run.salvage, 0, "for its salvage")
+	assert_eq(s._bill(), Campaign.UPGRADE_PRICE, "on the bill")
 	assert_true(s._pick.is_empty(), "and the picker closed")
+	assert_true(has_button(s._list, "UNDO"), "to be undone before the save")
+	s._undo_upgrade(m.uid)
+	assert_eq(s.run.machine_tier(m), 1, "the tier given back")
+	assert_eq(m.branches, [], "with its pick")
+	assert_false(s._dirty(), "and the bill clear")
 	s.free()
 
 
-## The commander's powers are the hangar's to choose: every power the engine runs, in two slots.
-func test_the_hangar_changes_the_commanders_powers() -> void:
+## The squad and the commander's powers are the briefing's to choose, and DEPLOY is there.
+func test_the_briefing_picks_the_squad_and_the_powers_and_deploys() -> void:
 	var s := _past_the_first()
-	s._tab = "command"
-	s._show_view("hangar")
+	s._show_view("map")
+	var front := str(s.run.fronts()[0])
+	s._choose_front(front)
+	s._on_primary()
+	assert_eq(s._phase(), "brief", "a front's briefing")
+	assert_eq(s._primary.text, "DEPLOY", "with DEPLOY")
+	var said := _words(s._list)
+	assert_true(said.contains("THE SQUAD") and said.contains("THE COMMANDER'S POWERS"), "the squad and the powers")
+	var m: Campaign.Machine = s.run.roster[0]
+	assert_eq(s._squad.size(), Campaign.SQUAD, "four deploy")
+	s._toggle_squad(m.uid)
+	assert_false(s._squad.has(m.uid), "one benched")
+	s._toggle_squad(m.uid)
+	assert_eq(s._squad.back(), m.uid, "and back, last to deploy")
 	var brought: Array = Commander.legal(s.run.powers, s._db)
-	assert_true(_words(s._list).contains(Commander.name_of(str(brought[0]), s._db).to_upper()), "the powers brought are named")
+	assert_true(said.contains(Commander.name_of(str(brought[0]), s._db).to_upper()), "the powers brought are named")
 	var other := ""
 	for id in Commander.ids(s._db):
 		if not brought.has(id):
@@ -464,6 +545,8 @@ func test_the_hangar_changes_the_commanders_powers() -> void:
 	s._set_power(0, other)
 	assert_eq(str(s.run.powers[0]), other, "the power brought in that slot")
 	assert_true(s._pick.is_empty(), "and the picker closed")
+	s._on_corner()
+	assert_eq(s._phase(), "map", "BACK is mission select")
 	s.free()
 
 
@@ -614,14 +697,20 @@ func test_the_places_build_and_show_the_run() -> void:
 	assert_eq(s._placed, "bay", "the hangar is the bay")
 	var m: Campaign.Machine = s.run.roster[0]
 	assert_eq(s._bay_of, s._fit_key(m), "the roster's first Frame on the pad")
-	s._show_frame(1)
-	assert_eq(s._bay_of, s._fit_key(s.run.roster[1]), "and each of the others as it is shown")
+	s._open_frame(s.run.roster[1].uid)
+	assert_eq(s._bay_of, s._fit_key(s.run.roster[1]), "and each of the others as it is opened")
+	s._show_view("procurement")
+	assert_eq(s._placed, "room", "Procurement is the showroom")
+	assert_true(s._room != null and s._room.render_target_update_mode != SubViewport.UPDATE_DISABLED, "drawn")
+	var eye := s._room._camera.position
+	s._look_at(1)
+	assert_ne(s._room._camera.position, eye, "and its eye moves to another view")
 	s.free()
 
 
 ## The glass as a finger meets it: a tap on a city on the table chooses its front, a tap on the
-## band opens the Convergence's sheet, and in the hangar a drag over the bay turns the pad while
-## a tap on a Frame's chip puts that Frame on it.
+## band opens the Convergence's sheet, and in the hangar a tap on a Frame's OPEN opens it, where a
+## drag over the bay turns the pad.
 func live_test_a_finger_chooses_a_city_reads_the_band_and_turns_the_pad() -> void:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(720, 1280)
@@ -650,22 +739,23 @@ func live_test_a_finger_chooses_a_city_reads_the_band_and_turns_the_pad() -> voi
 	s._show_view("hangar")
 	_lay_out(vp)
 	s._cover()
+	var open: HudButton = null
+	for b in s._list.find_children("*", "HudButton", true, false):
+		if (b as HudButton).text == "OPEN":
+			open = b
+			break
+	assert_true(open != null and open.is_visible_in_tree(), "a Frame's OPEN on the glass")
+	var on_open := open.get_global_rect().get_center()
+	_finger(vp, on_open, true)
+	_finger(vp, on_open, false)
+	assert_eq(s._phase(), "frame", "a tap on it opens that Frame")
+	assert_eq(s._bay_of, s._fit_key(s.run.roster[0]), "on the pad")
+	_lay_out(vp)
+	s._cover()
 	var turned := s._bay._yaw
 	var top := s._head.get_global_rect().end.y
 	var mid := Vector2(360.0, (top + s._panel.get_global_rect().position.y) * 0.5)
 	_drag(vp, mid, Vector2(140.0, 0.0))
 	assert_true(absf(angle_difference(turned, s._bay._yaw)) > 0.5, "a drag over the bay turns the pad")
-	_lay_out(vp)
-	var chip: HudButton = null
-	for b in s._fixed.find_children("*", "HudButton", true, false):
-		if (b as HudButton).text == str(s._db.chassis[s.run.roster[1].chassis]["name"]).to_upper():
-			chip = b
-			break
-	assert_true(chip != null and chip.is_visible_in_tree(), "the second Frame's chip on the glass")
-	var on_chip := chip.get_global_rect().get_center()
-	_finger(vp, on_chip, true)
-	_finger(vp, on_chip, false)
-	assert_eq(s._shown, 1, "a tap on a chip shows that Frame")
-	assert_eq(s._bay_of, s._fit_key(s.run.roster[1]), "on the pad")
 	vp.queue_free()
 

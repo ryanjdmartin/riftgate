@@ -53,12 +53,21 @@ questions. Partly economy, obviously."
 
 ## What stands today
 
-The menu over the staging ground offers MISSION SELECT and HANGAR. Mission select is the five
-cities on the briefing room's table, a front's sheet under a plate, and STAND DOWN to pass. The
-hangar is the bay, one Frame on the pad turning by itself, with FRAME, STORES and COMMAND tabs:
-the commander's powers are picked there, the squad is ticked there, and every pick spends at
-once. A wreck can be refitted. The draft and a win's choices are taken in the bay, reached from
-the battle's report.
+The flow is built (17 December, `game/campaign/campaign_screen.gd`), each hole on its lean. The
+menu over the staging ground has the five rooms. MISSION is the table, a front's sheet, then its
+BRIEFING: the battle's intel, the squad, a wreck's rush, the commander's powers, DEPLOY. HANGAR
+lists the roster with INVENTORY and BLUEPRINTS to read; a Frame opened stands in the bay, turned
+by a drag alone, with its stats, codex, slots (the stores to FIT, another Frame's piece to TAKE, a
+blueprint to CRAFT) and its upgrade with UNDO, a bill kept until SAVE and BACK asking to save,
+discard or stay. A wreck's page changes nothing but by its rush, which spends at once. INTEL reads
+the party, Anathema, the run's numbers and the codex. ENGINEERING says it is not built.
+PROCUREMENT shows the showroom from four views and sells nothing. The draft and a win's choices
+stay in the bay.
+
+Standing in for what is not built: the briefing is a list under the table as it stands (the
+table does not zoom on the city); the hangar's floor is the bay with a Frame on the pad (no
+hangar scene of engineers at work); the codex in Intel shows everything (nothing records what a
+player has met); a wreck is read-only on the screen alone (the engine's verbs still accept one).
 
 ## Holes: where his words gave two answers or none, each lean taken (15 December)
 
@@ -94,8 +103,7 @@ No questions; each is built with the flow and named in its report.
   early.
 - **The squad is chosen at deploy.** The Frame page loses its squad toggle. Lean: the last
   battle's squad comes ticked.
-- **The commander's powers move to the city zoom.** That retires his 12 December "Hangar, was
-  already decided as hangar" in the bible's powers row (section 8). Powers can then be picked for
+- **The commander's powers move to the city zoom.** The bible's powers row (section 8) and the rules say so now. Powers can then be picked for
   each front, against its boss.
 - **A module slot** shows the stores, and the shelf once procurement runs. No blueprint makes a
   module today; whether one should is open (above), with the modules' own design and the economy
@@ -140,15 +148,12 @@ shows it yet and it has no music; `RIFTGATE_SHOWROOM_STOCK=16,36` stands it at a
 - The bay at the staging ground's sizes (his "the chassis scales will need to be closer to each
   other").
 
-## Order, once he answers
+## What is left
 
-1. The menu of five, Engineering and Procurement as rooms not yet built (or off it, on 5).
-2. The city zoom on the table: the battle's intel, the powers, the squad, the rush, DEPLOY.
-3. The hangar floor and its lists, then the bay's Frame page: slots that show, craft and (later)
-   buy, the running bill, Save and Back, the stats readout, the codex, the upgrades, a wreck read
-   only with the rush.
-4. Intel.
-5. The showroom, with procurement after the economy pass.
+1. The table's zoom on a city for the briefing.
+2. The hangar floor as a place of its own.
+3. The showroom's detail, with procurement (and BUY at a slot) after the economy pass.
+4. What Intel's codex has met, once progress is kept.
 
 Engineering waits on its own design session (his "Not designed yet, just conceptual"; the
 bible's city defences row: wall segment upgrades, how they work open).
