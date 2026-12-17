@@ -738,12 +738,12 @@ def m_chambers():
     # beside it (Ryan, 17 December: "The spinner icon should be revolver chambers, not a..propeller?",
     # then "just the solid scalloped chamber, without the actual holes in it? That would help split it
     # from barrier. The line could have an arrowhead on it to make it clear as well", then "Make the
-    # arrow one sided so it doesn't touch the chambers. Can we exaggerate the flutes any more?"). Barrier
-    # is a buff in the same green on the same Frame (the Cassowary's Halo Projector). Each flute is 2
-    # deep and 5.2 wide: any deeper and the cylinder reads as a six-pointed star. The head's barb is on
-    # the outside alone, its inner edge the arc's own.
+    # arrow one sided so it doesn't touch the chambers. Can we exaggerate the flutes any more?", and of
+    # the trial's shallowest flutes, "set it back to row 1"). Barrier is a buff in the same green on the
+    # same Frame (the Cassowary's Halo Projector). Each flute is 1.3 deep and 4.3 wide. The head's barb
+    # is on the outside alone, its inner edge the arc's own.
     cx, cy, r = 10.0, 12.0, 10.6
-    flutes = U([disc(cx + 8.75 * math.cos(math.radians(a)), cy + 8.75 * math.sin(math.radians(a)), 2.95) for a in range(-60, 300, 60)])
+    flutes = U([disc(cx + 9.3 * math.cos(math.radians(a)), cy + 9.3 * math.sin(math.radians(a)), 2.8) for a in range(-60, 300, 60)])
     cylinder = disc(cx, cy, 7.8).difference(flutes)
     base, tip, out = 40.0, 72.0, r + BAR / 2.0 + 2.8
     barb = (cx + out * math.cos(math.radians(base)), cy + out * math.sin(math.radians(base)))
