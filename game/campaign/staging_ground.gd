@@ -207,7 +207,7 @@ func setup(content: ContentDB, frames: Array, view_size: Vector2, density: float
 	hour = str(parts["hour"]) if HOURS.has(str(parts["hour"])) else "dusk"
 	bustle = str(parts["bustle"]) if BUSTLES.has(str(parts["bustle"])) else BUSTLES[0]
 	view = str(parts["view"]) if VIEWS.has(str(parts["view"])) else "mast"
-	YardKit.stage(self, view_size, density)
+	YardKit.stage(self, view_size, density, Settings.yard_scale())
 	place = _set_of(setting)
 	_build_air()
 	place.build()

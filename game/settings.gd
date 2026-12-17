@@ -36,6 +36,8 @@ const DISPLAY_DEFAULTS := {
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
 	"pack_bonus": "50",   # PACK_BONUSES: a debug build's trial of what a pack pays the Rupture meter as it falls, on top of its rating, in hundredths of a pip (Battle.pack_bonus_trial), read as a battle starts
 	"phased_form": "round_end",   # PHASED_FORMS: a debug build's trial of when a machine's Phased lands, as the round ends or as its entry is spent (Skirmish.phase_at_once), read as a battle starts
+	"fps_menu": "max", "fps_map": "max", "fps_skirmish": "max",   # FRAME_RATES: the frames a second of each kind of screen (FramePace)
+	"yard_scale": "100",   # YARD_SCALES: a debug build's trial of the staging ground's picture, drawn smaller and stretched (YardKit.stage)
 	"smooth_2d": "off",   # SMOOTH_2D: a debug build's trial of the 2D's smoothing (Hud.smooth_2d)
 }
 const DISPLAY_RANGES := {
@@ -64,6 +66,16 @@ const MAP_VIEWS := ["wall_left", "wall_bottom"]
 ## smoothing look like elsewhere? I think I'd need to see it"): the screens' lines and edges drawn
 ## hard, as built, or MSAA 4x on the window's 2D (Hud.smooth_2d); RIFTGATE_SMOOTH_2D=<one> forces
 ## one for a run.
+## The frames a second of each kind of screen, the player's (Ryan, 17 December: "30fps should be
+## a setting, not a force. Can we give different settings for fps on menu, map, and skirmish?"):
+## the menus, the campaign's places among them, the battle map and the skirmish, each at 30, 60 or
+## the glass's own rate, the default (FramePace puts the one on top on the engine).
+const PACE_KINDS := ["menu", "map", "skirmish"]
+const FRAME_RATES := ["30", "60", "max"]
+## A debug build's trial of the staging ground's picture (Ryan, 17 December: "I'd like to see what
+## 2 looks like for sure"): drawn at this many hundredths of the glass's size each way and
+## stretched to it, behind the menu's panels; RIFTGATE_YARD_SCALE=<one> forces one for a run.
+const YARD_SCALES := ["100", "75", "50"]
 const SMOOTH_2D := ["off", "msaa4"]
 const SMOOTH_2D_LABELS := {"off": "HARD", "msaa4": "MSAA 4X"}
 const MAP_VIEW_LABELS := {"wall_left": "WALL LEFT", "wall_bottom": "WALL BOTTOM"}
@@ -158,6 +170,17 @@ static func look(env: String, key: String, options: Array) -> String:
 	return st if options.has(st) else str(options[0])
 
 
+## The cap on a kind of screen's frames a second, none (0) the glass's own rate.
+static func frame_cap(kind: String) -> int:
+	var rate := str(display.get("fps_" + kind, "max"))
+	return int(rate) if FRAME_RATES.has(rate) and rate.is_valid_int() else 0
+
+
+## The staging ground's picture against the glass, each way: 1.0 its full size.
+static func yard_scale() -> float:
+	return float(look("RIFTGATE_YARD_SCALE", "yard_scale", YARD_SCALES)) / 100.0
+
+
 ## Load once and push the choices into the palette. Safe to call repeatedly.
 static func apply() -> void:
 	if not _loaded:
@@ -177,6 +200,7 @@ static func apply() -> void:
 		hud = forced
 	Palette.HUD = HUD_OPTIONS.get(hud, HUD_OPTIONS[DEFAULT_HUD])
 	Hud.apply_smooth_2d()
+	FramePace.apply()
 
 
 static func set_hud(id: String) -> void:
@@ -202,6 +226,8 @@ static func set_display(key: String, value: Variant) -> void:
 	cf.save(PATH)
 	if key == "smooth_2d":
 		Hud.apply_smooth_2d()
+	if key.begins_with("fps_"):
+		FramePace.apply()
 
 
 ## Set several of a debug build's dials at once and keep them (the trials' page's sets).

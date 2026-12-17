@@ -170,6 +170,7 @@ func _debug_caches(b: Battle) -> void:
 
 func _ready() -> void:
 	Settings.apply()
+	add_child(FramePace.new("map"))   # this screen's frames a second, the player's setting
 	Hud.oversample(get_window())   # standalone runs too: text at the glass's density
 	if battle == null:
 		setup(_default_battle())

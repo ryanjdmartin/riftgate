@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1900 tests, 449,169 checks, green on 4.8-beta4 (16 December, the walk tool held to the
-  rig, over the models' tests walking every machine content holds). Read the checks' count, never
+- Tests: 1902 tests, 449,181 checks, green on 4.8-beta4 (17 December, the frame rate a setting for
+  each kind of screen and the staging ground's scale a debug build's trial). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -409,7 +409,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow's
    holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build
-   follows in the order there; open are a module's blueprint and the showroom's lean.
+   follows in the order there; open is a module's blueprint; the showroom plays it straight (17 December, the bible's makers row).
    Engineering's design session; procurement after the economy pass.
 9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the

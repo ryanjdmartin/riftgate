@@ -485,6 +485,7 @@ func setup(skirmish: Skirmish) -> void:
 
 func _ready() -> void:
 	Settings.apply()
+	add_child(FramePace.new("skirmish"))   # this screen's frames a second, the player's setting
 	Hud.oversample(get_window())   # standalone runs too: text at the glass's density
 	if sk == null:
 		Settings.field_trial()   # RIFTGATE_REBOOT and the other trials, for a shot or a scene run alone

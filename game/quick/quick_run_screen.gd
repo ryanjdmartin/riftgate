@@ -41,6 +41,7 @@ func setup(r: QuickRun) -> void:
 
 func _ready() -> void:
 	Settings.apply()
+	add_child(FramePace.new("menu"))   # this screen's frames a second, the player's setting
 	Hud.oversample(get_window())
 	if run == null:
 		run = QuickRun.new(1 + randi() % 99999)

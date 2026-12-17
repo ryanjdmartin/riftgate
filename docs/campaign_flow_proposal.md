@@ -49,7 +49,7 @@ Nothing here is built. The holes below went to him in chat on 14 December, and h
 15th: "Your leans for holes 1-7 are all good." So each lean below stands as the answer. One
 question is open, his of the same day: "We should decide if modules have blueprints. Modules are
 a critical part of the build, but we've barely put any work into them, so there's still a lot of
-questions. Partly economy, obviously." The showroom's lean has no answer yet.
+questions. Partly economy, obviously."
 
 ## What stands today
 
@@ -117,15 +117,13 @@ No questions; each is built with the flow and named in its report.
 ## The showroom
 
 His words set the tone: a dealer's showroom, holographic displays of components and chassis for
-sale, "the tongue in cheek moment". The records hold one row it meets (the bible's section 1:
-"The makers are provenance, a livery and a voice, never advertising"; "In-your-face advertising
-turns the tone to black comedy"). Lean: the room is the joke, never the copy. A showroom's
-furniture (the turntables, the holo plinths, the polished floor, the lit stands, a price on a
-card) carries the wink, and no slogan or banner speaks for a maker; a maker speaks only in its
-own messages to the player (its offer, an acknowledgement), as the row has it, so the row
-stands. The room waits with the flow, its stock with the economy pass (`docs/economy_pass.md`).
-If he means the wink to reach the words too (a salesman's line on a card), that is the row's
-reopening, his to make.
+sale, "the tongue in cheek moment". He settled its lean on 17 December (the bible's makers row,
+section 1, has his words): the jokes are in the presentation, never the lore. The room is clean
+and shiny with catchy elevator music, as if this were the accepted way to buy weapons of war in
+the face of the apocalypse, and nothing in it pitches: "So no, no sales pitches. Text, dialogue,
+codex entries, flavour text, component names - everything needs to remain straight, grim,
+serious." The room waits with the flow, its stock with the economy pass
+(`docs/economy_pass.md`).
 
 ## Bench: what a rule above keeps out
 

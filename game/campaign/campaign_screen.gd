@@ -91,6 +91,7 @@ func setup(r: Campaign, seed_arg: int = 1) -> void:
 
 func _ready() -> void:
 	Settings.apply()
+	add_child(FramePace.new("menu"))   # this screen's frames a second, the player's setting
 	Hud.oversample(get_window())
 	if run == null and seed_value == 1 and OS.get_environment("RIFTGATE_SEED").is_valid_int():
 		seed_value = int(OS.get_environment("RIFTGATE_SEED"))
@@ -381,7 +382,7 @@ func _stand_yard() -> void:
 		frames.append({"chassis": m.chassis, "plan": MechView3D.plan_for(u, _db), "paint": u.paint, "uid": m.uid, "shop": m.shop > 0})
 		key += "%s:%s|" % [_fit_key(m), m.shop > 0]
 	var scene := StagingGround.scene_of(run.seed_value, run.turn)
-	var scene_key := "%s,%s,%s,%s" % [scene["setting"], scene["hour"], scene["bustle"], scene["view"]]
+	var scene_key := "%s,%s,%s,%s,%s" % [scene["setting"], scene["hour"], scene["bustle"], scene["view"], Settings.yard_scale()]   # the picture's scale with it: a new pick builds the place again
 	if _yard != null and scene_key != _yard_scene:
 		_yard_tex.queue_free()
 		_yard.queue_free()
@@ -422,6 +423,7 @@ func _picture(place: SubViewport) -> TextureRect:
 	tex.texture = place.get_texture()
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_SCALE
+	tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # a picture drawn smaller than the glass is smoothed as it is stretched (Settings.yard_scale)
 	tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.add_child(tex)
