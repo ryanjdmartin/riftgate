@@ -1734,6 +1734,15 @@ func buys_action(ms: MechState, f: Face, ally: MechState) -> bool:
 	return ally != null and f != null and f.action_price > 0 and ally != ms and machine_targets_for(ms, f).has(ally)
 
 
+## Whether an entry may buy any ally's action now (buys_action on one of its targets): the Immelmann
+## Booster's act again, which its gear holds in the tray while a turn is for sale.
+func buys_any_action(ms: MechState, f: Face) -> bool:
+	for who in machine_targets_for(ms, f):
+		if buys_action(ms, f, who):
+			return true
+	return false
+
+
 ## Whether a condition on the rank aimed at stands beside its mirror on the other rank in the same
 ## source, so one of the two always holds (the Cottonmouth's drum: Penetrate at the back, Spread at
 ## the front).
@@ -1919,6 +1928,13 @@ func shown_face(ms: MechState, f: Face, target: Foe = null) -> Face:
 			ms.face_index = was
 			sf.advance_now = maxi(1, count)
 			sf.advance_onto = entry_name(ms, onto)
+	if sf != null and (sf.vents_all or sf.self_vent > 0):
+		# A piece that cools its own machine (the Knuckles of Fury's Lose 3, the Heliographic Death
+		# Ray's all): the heat its use would take off now (Ryan, 17 December: "is it possible to
+		# dynamically show the cooling to zero as a number like the knuckles does?").
+		if sf == f:
+			sf = f.duplicate_face()
+		sf.cools_now = use_cooling(ms, sf)
 	if sf == null or not sf.is_attack():
 		return sf
 	var heat := int(Effects.attack(ms.unit, sf, 0, sf.heat)["heat"])
@@ -2765,7 +2781,41 @@ func next_index(ms: MechState) -> int:
 func next_face(ms: MechState) -> Face:
 	if ms.face_index < 0 or not Effects.steps_die(ms.unit) or ms.die.faces.is_empty():
 		return null
-	var at := _step(ms)
+	return _chamber_face(ms, _step(ms))
+
+
+## Where spending the entry showing moves a stepping die, as the die would show it there: the
+## Negentropy Spinner's jump by its count (advance_index), which the screen's next-chamber box shows
+## while the die is held over a target it may be spent on (Ryan, 17 December: "spinner should keep
+## the next, but change to the jump when its being hovered"). Null for an entry that moves no count,
+## or a die that rolls.
+func jump_face(ms: MechState) -> Face:
+	if ms.face_index < 0 or not Effects.steps_die(ms.unit) or ms.die.faces.is_empty():
+		return null
+	var f := ms.face()
+	if f == null or f.advances_by.is_empty():
+		return null
+	return _chamber_face(ms, advance_index(ms, Effects.stacks_of(ms.unit, f.advances_by)))
+
+
+## The heat a use of `f` would take off its own machine now, as the spend takes it: a gun that vents
+## it all, what the gauge holds as it fires (h.vented_all), its own heat landing after; one that
+## cools its firer once its heat has landed, as much of its count as the gauge then holds
+## (self_vent); 0 for any other.
+func use_cooling(ms: MechState, f: Face) -> int:
+	if f == null:
+		return 0
+	if f.vents_all:
+		return ms.heat
+	if f.self_vent > 0:
+		var added := int(Effects.attack(ms.unit, f, 0, f.heat)["heat"]) if f.is_attack() else 0
+		return mini(ms.heat + added, f.self_vent)
+	return 0
+
+
+## A stepping die's entry `at` as the die would show it on landing there (a dark entry's stand-in,
+## the passives' reach and heat).
+func _chamber_face(ms: MechState, at: int) -> Face:
 	if Effects.is_entry_disabled(ms.unit, at):
 		return Face.disabled_stand_in(ms.die.faces[at])
 	return shown_face(ms, ms.die.faces[at])

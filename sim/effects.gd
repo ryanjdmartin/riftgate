@@ -133,8 +133,9 @@ const STATUS := {
 	# zero, at which point it immediately reboots, regardless of how it got there"): its own
 	# mechanic, an ability nothing strips, laid and lifted by the engine (Skirmish._rage_opens,
 	# _rage_cooled) on a machine whose passive has a rage form (rage_piece). While it stands the
-	# machine is immune to every cleansable status (immune_to), its die rolls only among its rage
-	# piece's entries (live_entries), and the piece fires Instant (effective_face).
+	# machine is immune to every cleansable status (immune_to) and its die rolls only among its rage
+	# piece's entries (live_entries); what the piece gains in it is the piece's own rule (Face.during:
+	# the Knuckles of Fury's "During Rage, gain Instant.").
 	"rage": {"id": "rage", "decay": "none", "stacking": "renew", "single": true,
 		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "immune", "value": "debuffs"}]},
 	# Ablating on a machine, the same rule on the other body (Ryan, 15 November: "hits shield
@@ -2573,8 +2574,10 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 	var base := rewritten(u, face, carried)
 	var r := effective_reach(u, face)
 	var granted := granted_keywords(u, base, target)
-	if raging(u) and base.component == rage_piece(u) and not base.has(Face.Keyword.INSTANT) and not granted.has(Face.Keyword.INSTANT):
-		granted.append(Face.Keyword.INSTANT)   # the Nemesis's Knuckles of Fury, Instant while it rages (Ryan, 23 November: "When in Rage, it has Instant")
+	if not base.during.is_empty() and has(u, base.during):
+		for kw in base.during_keywords:
+			if not base.has(kw) and not granted.has(kw):
+				granted.append(kw)   # what the piece gains while its machine carries a status, its own rule (Face.during: the Knuckles of Fury's Instant during Rage)
 	var numbers := granted_numbers(u, base, target)
 	# A numbered grant on a keyword the entry already carries sets its number (a step's Chain 3 over its Chain 2).
 	var raised := {}
@@ -4166,7 +4169,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"step_die": body = "its die never rolls: each fight opens on a random entry, and every roll steps it to the next in order"
 		"fold_die": body = "its die is two Carriages of %s hardpoints, Alpha and Bravo, one active at a time beside its Integrated pieces; a swap stays from fight to fight, and a battle opens on Alpha" % vs
 		"rewrite_weapon": body = "every weapon and equipment it aims at a foe fires as one %s %s blow, heat %s, its keywords and rules kept" % [str(eff.get("reach", "direct")), vs, str(eff.get("heat", 0))]
-		"rage_form": body = "starting its turn at its heat maximum or past it, it rages: its debuffs lifted and none lands on it, its %s all its die shows, Instant; at no heat it reboots at once" % str(eff.get("piece", "")).replace("_", " ")
+		"rage_form": body = "starting its turn at its heat maximum or past it, it rages: its debuffs lifted and none lands on it, its %s all its die shows; at no heat it reboots at once" % str(eff.get("piece", "")).replace("_", " ")
 		"heat_scale": body = "its damage ×%s at no heat to ×%s at its heat maximum, by its heat" % [str(float(eff.get("cold", 100)) / 100.0), str(float(eff.get("hot", 100)) / 100.0)]
 		"hot_hits": body = "past half its heat maximum, a hit on it ×%s" % vs
 		"reboot_piece": body = "its reboot brings up its %s in its place" % str(eff.get("piece", "")).replace("_", " ")

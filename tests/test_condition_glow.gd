@@ -155,7 +155,7 @@ func test_the_rail_drops_a_conditions_reminder_and_keeps_an_always_on_rule() -> 
 	d.set_face(salvo)
 	assert_eq(d.rail_chips().size(), 0, "a reroll on a kill: no chip")
 	for kind in DieFaceView.CONDITION_KINDS:
-		assert_true(DieFaceView.RULE_MARKS.has(kind) or kind == "consumes", "%s is a rule the readout marks" % kind)
+		assert_true(DieFaceView.RULE_MARKS.has(kind) or DieFaceView.STATUS_MARKED.has(kind), "%s is a rule the readout marks" % kind)
 	d.free()
 
 

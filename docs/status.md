@@ -45,11 +45,11 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1915 tests, 449,362 checks, green on 4.8-beta4 (17 December, Ryan's notes on the dice:
-  a rule's status colour, the cooling's blue, the Booster's act again). Read the checks' count, never
-  the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
-  log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
-  past 400 seconds), ten and a half on the desk.
+- Tests: 1920 tests, 449,455 checks, green on 4.8-beta4 (17 December, Ryan's second notes on the
+  dice: a piece's rule during a status, the live cooling, the Booster's gear, the Spinner's jump).
+  Read the checks' count, never the exit code alone (the runner fails a run whose tests never ran);
+  the one SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four
+  minutes in a cloud session (at times past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
@@ -257,9 +257,13 @@ play line in the to-do's Ryan list.
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
   (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in
   that status's colour and mark (17 December: Pinned and Sapped red, the Tap's hold Essence
-  Flare's), no vent chip beside a reboot, the Knuckles' cooling a blue number at the foot
-  (`Palette.COOL`) and the Booster's act again shown while it buys an ally a turn, its readout's
-  reroll said for itself alone. The strikes mark and the
+  Flare's), no vent chip beside a reboot, a cooling piece's foot a live blue number, the heat its
+  use would take off now (`Face.cools_now`, `Palette.COOL`: the Knuckles' and the Death Ray's), the
+  Booster's gear holding its act again while an ally's turn is for sale and its reroll over itself
+  or while none is, glowing over the ally it buys, its readout's reroll said for itself alone, the
+  Spinner's box its next step and, held over its Frame, where the jump lands (`Skirmish.jump_face`),
+  and Spun Up's mark a revolver's chambers (his word). A rule is a piece's gameplay text, never its
+  codex (17 December: the Knuckles' Instant during Rage is `Face.during` now). The strikes mark and the
   fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
   cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
   first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
@@ -478,9 +482,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 22, 17
-  December; it was the chip marks' page, its ten passed rounds cut): his 17 December notes on the
-  dice as they draw now, the die's every part with the
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 23, 17
+  December; it was the chip marks' page, its ten passed rounds cut): his two rounds of 17 December
+  notes on the dice as they draw now, the die's every part with the
   glow, the rule marks drafted on 9 December and every die that uses one (an edge mark in the tray
   on its own Frame, a condition where it fails and where it holds beside its readout), the whole
   mark sheet and the 2D hard and smoothed (`tools/die_sheet.gd`, `tools/mark_sheet.gd`; the dice

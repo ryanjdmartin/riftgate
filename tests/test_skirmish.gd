@@ -8676,6 +8676,8 @@ func test_the_negentropy_spinner_moves_a_stepping_die_by_its_count() -> void:
 		assert_eq(shown.advance_now, moves, "the readout's count, %d stacks" % count)
 		assert_eq(shown.advance_onto, "test gun %d" % moves, "and the component it lands on")
 		assert_true(" ".join(shown.rule_phrases()).contains("(%d): test gun %d" % [moves, moves]), "the line names both: %s" % str(shown.rule_phrases()))
+		assert_eq(sk.jump_face(ms).component, "test_gun_%d" % moves, "the jump's landing, as the die would show it there")
+		assert_eq(sk.next_face(ms).component, "test_gun_1", "its next chamber still the step's")
 		assert_true(sk.assign(0, ms), "spent")
 		assert_eq(ms.face_index, moves, "%d stacks move it %d" % [count, moves])
 		assert_false(ms.assigned, "and the machine acts again")

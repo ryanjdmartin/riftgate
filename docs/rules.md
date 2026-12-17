@@ -357,7 +357,8 @@ whole. A second one renews to the larger count, never adds.
 - **A stepping die** (the Cassowary's Syntropy Cylinder): it never rolls. Each fight opens on a
   random entry, and every roll or reroll steps it to the next entry in order, Rapid's free
   reroll and Instant's too; a lock holds it. The die shows its next entry in its passive box, its
-  mark and the number it will show, and its readout and codex show its entries as a
+  mark and the number it will show, and while it is held over a target the entry showing may be
+  spent on, where that entry's move lands it (the Negentropy Spinner's); its readout and codex show its entries as a
   cylinder, in order (the one showing lit and an arrow to the next, in the readout). Its
   Negentropy Spinner, Instant, grants Spun Up 1 and moves the cylinder on by the machine's
   Sustained Recoil as it is spent, at least one entry, in place of Instant's step, and never back
@@ -469,9 +470,10 @@ whole. A second one renews to the larger count, never adds.
   own (Sealed, Rage). A condition's reminder is the readout's alone: the finisher, Missing HP, the
   Muster's form, the levels, a reroll on a kill, a gate, what a blow consumes and the spill wear no
   chip on the die, and their lines stand in the hold's readout with their marks. One whose
-  condition changes what the piece does wears its chip while it holds: the Immelmann Booster,
-  held over an ally it buys a turn, wears its act again; in the tray or over itself it shows the
-  reroll it gains. What the machine's passive adds sits in its passive box at the foot of the
+  condition changes what the piece does holds its gear while it holds, in place of what the piece
+  does otherwise: the Immelmann Booster's gear holds its act again while an ally's turn is for sale,
+  in the tray and held over the ally it buys, and the reroll it gains held over itself or while
+  none is. What the machine's passive adds sits in its passive box at the foot of the
   edge, never joined to the blow: the strikes a Ricochet adds after each shot (the Skua's), a
   stepping die's next entry by its mark and the
   number it will show (the Cassowary's), the shield a zap will pay by the shield's mark ("-2",
@@ -783,7 +785,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   Equipment for a buff or a debuff, and its tags, then the readout's marks joined into three
   lines: its number, heat and target; its keywords; its own rules; then its passive and the
   steps taken on it), at the component's own numbers; a foe's moves the same way, at its own
-  numbers, its last act last; then its lore and its quote. Every title stands on a line of its
+  numbers, its last act last; then its lore and its quote, neither of which says a rule: what a
+  piece does is its own lines' (what it gains during a status among them). Every title stands on a line of its
   own over the text it heads: a passive's name, a step's direction and numeral, an active
   effect's name and source.
 - **Every gauge wears its scale**, on the field and in the readouts: a tick a point, every fifth
@@ -1008,9 +1011,12 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   to land, and END TURN pulses as if the die were spent. It is the first entry with a
   condition on its play, and the pattern for any to come; the second is a **count it spends**
   (the Quintessence Tap's Essence, by its mark, the number what it would take now), unplayable and
-  struck the same way while its machine holds none. A piece that cools its own machine prints the
-  cooling beside its heat, by coolant's mark with its number in the cooling's blue, lighter than
-  the shield's (the Knuckles of Fury's 3): a mark, not a cost, since nothing is paid.
+  struck the same way while its machine holds none. A piece that cools its own machine prints,
+  beside its heat, the heat its use would take off now, by coolant's mark with its number in the
+  cooling's blue, lighter than the shield's, a nought included: as much of its count as the gauge
+  holds once the use's own heat has landed (the Knuckles of Fury's 3), or the whole gauge for a gun
+  that vents it all (the Heliographic Death Ray's); off a fight, the count it prints. It is a mark,
+  not a cost, since nothing is paid.
 - **Cleanse** (on a buff or a shield: the Retrocausal Shroud, the Sutler's Hoist
   Charged): the machine it lands on loses Ablate, Scorched, Brittle, Sapped, Exposed, a foe's
   Jammed and Corrupted (never a cooldown).
@@ -1377,8 +1383,8 @@ On a machine:
   it rages it is immune to every Debuff, none landing on it, a foe's riders and its moves that lay
   one turned away with a line in the log, a swallow among them; a purge and a take lay none, and
   land as on any machine; its die rolls
-  among its Knuckles of Fury alone, no reroll moving it, and they are Instant, so it swings
-  again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
+  among its Knuckles of Fury alone, no reroll moving it, and they gain Instant during Rage, a rule
+  of their own, so it swings again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
   granted or an ally's pull, its Rage ends and it reboots at once, whatever it has spent, and
   acts no more that turn. Ending the turn leaves it raging, its die still the fists, and what
   stands past its maximum burns as any machine's. It never reboots by choice while it rages, nor

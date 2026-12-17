@@ -111,7 +111,7 @@ var locked: bool = false
 var held_over: bool = false    # locked in by a commander's power (Lock In): locked this round, used or not, its entry kept for the next; doubled brackets and LOCKED IN
 var aimed: bool = false        # a commander's power in hand may land on it: heavy corners round it, breathing
 var glow: bool = false         # a condition that enhances or changes it is met (Skirmish.condition_met): a second frame outside the first, breathing
-var met: Array[String] = []    # the conditions met here that change what it does, their chips on the rail while they hold (CONDITION_KINDS: the Booster's act again over an ally it buys a turn)
+var met: Array[String] = []    # the conditions met here that change what it does, their marks in the gear while they hold (CONDITION_KINDS, gear: the Booster's act again while it buys a turn)
 var form_mark: String = ""     # "seal" or "unseal": spending the entry shuts its machine's shell or opens it (the Polar Bear's Lockdown), a chip on the rail
 var shut: Array[int] = []      # keywords whose gate is shut over the foe in hand (the gated stuns, 22 October): their chips struck through and dimmed
 var spent: bool = false
@@ -473,9 +473,10 @@ func _draw_face() -> void:
 	var beside: Array = []   # [mark, text, colour]: what else a spend does, small beside the main mark
 	match mark:
 		"equipment":
-			var inside := inside_effect(face)
+			var held := gear()
+			var inside := str(held[0])
 			if not inside.is_empty() and not dark_now:
-				var col: Color = inside_ink(face, inside)
+				var col: Color = held_ink(face, held)
 				Glyphs.draw(self, chip_glyph(inside), mc, 22, faded.call(col), 2.2)
 				if face.kind == Face.Kind.BUFF and face.buff_stacks > 1:
 					beside.append(["", str(face.buff_stacks), faded.call(col)])   # its stacks a plain number, "×" only times (the text standard's rules 16 and 17)
@@ -654,7 +655,29 @@ static func _inside(f: Face) -> Array:
 ## as it wears on the rail (rule_colour), anything else its term's.
 static func inside_ink(f: Face, inside: String) -> Color:
 	var held := _inside(f)
-	return rule_colour(f, str(held[1])) if not str(held[1]).is_empty() and str(held[0]) == inside else Glyphs.colour_for(inside)
+	return held_ink(f, held) if str(held[0]) == inside else Glyphs.colour_for(inside)
+
+
+## The colour a gear's [mark, rule kind] wears (_inside's, gear's): a rule's mark its rule's
+## (rule_colour), anything else its term's.
+static func held_ink(f: Face, held: Array) -> Color:
+	return rule_colour(f, str(held[1])) if not str(held[1]).is_empty() else Glyphs.colour_for(str(held[0]))
+
+
+## What this die's gear holds as it stands, [mark, rule kind] (_inside's): a condition met that
+## changes what the piece does holds it in place of what the piece does otherwise (`met`: the
+## Immelmann Booster's act again while it buys a turn, in the tray while one is for sale and over the
+## ally it buys, and its reroll over itself; Ryan, 17 December: "The immelman should change its icon
+## when hovered to the appropriate one. When empowered, the default should be to show the extra action
+## one, and change back to reroll when hovered over self").
+func gear() -> Array:
+	if face != null and face.is_equipment():
+		var kinds := face.rule_kinds()
+		for kind in met:
+			var m := rule_mark(face, kind) if kinds.has(kind) else ""
+			if not m.is_empty():
+				return [m, kind]
+	return _inside(face)
 
 
 ## Each kind of rule's mark (Face.rule_kinds; Ryan, 9 December, of the one star every rule wore: "I
@@ -682,10 +705,13 @@ const RULE_MARKS := {
 ## December: "we remove all the icons that are acting as condition reminders and put them only in
 ## the die readout text"): no chip on the rail, their marks the readout's alone. A rule that is
 ## always on (Ignores Armour) or is what the piece does (a vent, a spend) keeps its chip. One whose
-## condition changes what the piece does shows its chip while it holds (`met`: the Immelmann
-## Booster's act again over an ally it buys a turn; Ryan, 17 December: "needs to show the 'act
-## again' chip on hover - and glow - if its condition is met").
-const CONDITION_KINDS := ["finisher", "power_per_missing", "charged", "levels", "kill_rerolls", "gates", "consumes", "spills", "action_price"]
+## condition changes what the piece does shows its mark while it holds, in the gear in place of what
+## the piece does otherwise (`met`, gear: the Immelmann Booster's act again where its reroll stood;
+## Ryan, 17 December: "needs to show the 'act again' chip on hover - and glow - if its condition is
+## met", then "The immelman should change its icon when hovered to the appropriate one"). What a piece gains during a status
+## (`during`) is one too, and while it holds its machine's form marks it (the Knuckles of Fury's
+## Instant in the Ability's hexagon during Rage), so it never glows.
+const CONDITION_KINDS := ["finisher", "power_per_missing", "charged", "levels", "kill_rerolls", "gates", "consumes", "spills", "action_price", "during"]
 ## The rules' ink on the die, a printed rule's chip and its mark in a gear (Terms: "plain ink: a
 ## shape, a reach, a rule").
 static func rule_ink() -> Color:
@@ -696,7 +722,8 @@ static func rule_ink() -> Color:
 ## what it holds (Effects.HOLDERS: Pinned on Brittle, Seared on Ablate), the buff its machine gains
 ## for a round's hold (Effects.ROUND_HOLDERS: Essence Flare on Empowered), what it lays in front of
 ## its target or on its own machine (Ablate on itself), the Armoured it braces with, the web it
-## leaves, what it grants its own machine or consumes; "" for a rule that names none.
+## leaves, what it grants its own machine or consumes, the status during which it gains a keyword;
+## "" for a rule that names none.
 static func rule_status(f: Face, kind: String) -> String:
 	match kind:
 		"holds":
@@ -715,14 +742,17 @@ static func rule_status(f: Face, kind: String) -> String:
 			return "braced"
 		"webs":
 			return "webbed"
+		"during":
+			return f.during
 	return ""
 
 
 ## The rules whose mark is the mark of the status they name (rule_status), the rule's own mark only
 ## where that status has none: what a rule holds, lays in front of its target, grants its own
-## machine or consumes. Any other rule keeps its own mark (RULE_MARKS: Ablate on itself is the
-## flame turned back, never the plain Ablate a keyword prints).
-const STATUS_MARKED := ["holds", "holds_all", "consumes", "front_status", "self_statuses"]
+## machine or consumes, and the status during which it gains a keyword (Rage's, on the Knuckles of
+## Fury's line). Any other rule keeps its own mark (RULE_MARKS: Ablate on itself is the flame
+## turned back, never the plain Ablate a keyword prints).
+const STATUS_MARKED := ["holds", "holds_all", "consumes", "front_status", "self_statuses", "during"]
 
 
 ## A rule's mark (RULE_MARKS), or for one naming a status by that status's term's mark
@@ -783,10 +813,11 @@ func rail_chips() -> Array:
 	if face == null:
 		return out
 	var inside := inside_effect(face)
-	var held := [inside, chip_glyph(inside)]
+	var shown := str(gear()[0])
+	var held := [inside, chip_glyph(inside), shown, chip_glyph(shown)]   # the gear's mark, and the one a met condition took its place from: the piece does one or the other
 	for k in face.keywords:
 		var name: String = Face.KEYWORD_NAMES[k]
-		if name != inside:
+		if not held.has(name):
 			out.append(_rail_chip(name, chip_glyph(name), str(face.keyword_from.get(k, "")), Glyphs.colour_for(name)))
 	for kind in face.rule_kinds():
 		if CONDITION_KINDS.has(kind) and not met.has(kind):
@@ -865,8 +896,10 @@ func cost_marks() -> Array:
 		costs.append(["ammo", face.ammo, Palette.LOSS if face.dry else Palette.SELECT, face.dry])
 	if face.heat > 0:
 		costs.append(["heat", face.heat, Palette.HEAT, false])
-	if face.self_vent > 0:
-		costs.append(["coolant", face.self_vent, Palette.COOL, false])   # the heat it sheds from its own machine, beside the heat it would add (the Knuckles of Fury's)
+	if face.cools_now >= 0:
+		costs.append(["coolant", face.cools_now, Palette.COOL, false])   # the heat its use would take off its own machine now, beside the heat it would add, a nought included (the Knuckles of Fury's, the Heliographic Death Ray's; Ryan, 17 December: "dynamically show the cooling to zero as a number like the knuckles does")
+	elif face.self_vent > 0:
+		costs.append(["coolant", face.self_vent, Palette.COOL, false])   # off a fight, the count it prints
 	if face.volatile > 0:
 		costs.append(["hull", face.volatile, Palette.HULL, false])
 	if face.shield_cost > 0:

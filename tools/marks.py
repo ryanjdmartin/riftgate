@@ -733,8 +733,20 @@ def m_last_gasp():
     return U([skull(0.6), roar]).intersection(box(2, 2, 22, 22))
 
 
+def m_chambers():
+    # Spun Up: a revolver's cylinder end on, its six chambers round the arbor and a flute between each
+    # two, and the whirr of its spin beside it (Ryan, 17 December: "The spinner icon should be revolver
+    # chambers, not a..propeller?"). The whirr parts its outline from Barrier's cluster of cells, a buff
+    # in the same green on the same Frame (the Cassowary's Halo Projector).
+    cx, cy = 10.4, 12.0
+    holes = U([disc(cx + 4.9 * math.cos(math.radians(a)), cy + 4.9 * math.sin(math.radians(a)), 1.45) for a in range(-90, 270, 60)])
+    flutes = U([disc(cx + 9.0 * math.cos(math.radians(a)), cy + 9.0 * math.sin(math.radians(a)), 1.8) for a in range(-60, 300, 60)])
+    cylinder = disc(cx, cy, 8.4).difference(U([holes, flutes, disc(cx, cy, 1.0)]))
+    return U([cylinder, arc(cx, cy, 11.0, -55, 55, w=BAR_MIN)])
+
+
 def m_spin():
-    # Spun Up and its kind: turning, three blades.
+    # The Mole's drill and its momentum, turning: three blades.
     blade = Polygon(arc_pts(12, 12, 9.8, -100, -40) + arc_pts(12, 12, 4.0, -10, -100))
     return U([turn(blade, a) for a in (0, 120, 240)] + [disc(12, 12, 3.6)]).difference(disc(12, 12, 1.4))
 

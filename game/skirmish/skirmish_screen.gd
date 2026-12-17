@@ -1690,12 +1690,16 @@ func _refresh(save: bool = true) -> void:
 		var over_foe: Foe = _drag_over if _drag_from == i and _drag_over is Foe else null
 		var over_ally: Skirmish.MechState = _drag_over if _drag_from == i and _drag_over is Skirmish.MechState else null
 		# A condition met glows (Ryan, 14 December), in the tray by what its machine holds, over a
-		# Sprite by what the blow previewed there finds, and over a Frame by what it does there: an
-		# ally's turn bought shows its act again on the rail while it holds (17 December).
+		# Sprite by what the blow previewed there finds, and over a Frame by what it does there. One that
+		# changes what the piece does holds its gear (17 December): the Booster's act again over an
+		# ally it buys a turn, and anywhere but over a Frame while any ally's turn is for sale; over
+		# itself, its reroll ("When empowered, the default should be to show the extra action one, and
+		# change back to reroll when hovered over self").
 		var blow: Dictionary = _round.get("spend", {}).get(over_foe, {}) if over_foe != null else {}
 		d.glow = not ms.assigned and sk.condition_met(ms, ms.face(), over_foe, int(blow.get("taken", -1)), over_ally)
 		d.met.clear()
-		if not ms.assigned and sk.buys_action(ms, ms.face(), over_ally):
+		var buys := sk.buys_action(ms, ms.face(), over_ally) if over_ally != null else sk.buys_any_action(ms, ms.face())
+		if not ms.assigned and buys:
 			d.met.append("action_price")
 		var sf := sk.shown_face(ms, sk.spend_face(ms), over_foe)   # reach as the passive reads it now, the charged form when it goes out charged
 		# Over REBOOT, the die of a machine whose reboot fires a piece first shows what the drop
@@ -1728,7 +1732,11 @@ func _refresh(save: bool = true) -> void:
 		d.under = sk.shown_face(ms, ms.die.faces[ms.face_index]) if sf != null and sf.disabled and ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else null
 		d.jammed = d.under != null and Effects.cleansable_disable(ms.unit, ms.face_index)
 		d.cooldown = sf.cooldown_rounds() if sf != null else 0   # the rounds a spend darkens it: a cost along its foot
-		d.next_face = sk.next_face(ms) if ms.alive() else null   # a stepping die's next chamber
+		# A stepping die's next chamber; held over a target it may be spent on, where the entry's
+		# jump lands it instead (the Negentropy Spinner's, Ryan, 17 December: "spinner should keep the
+		# next, but change to the jump when its being hovered").
+		var jump: Face = sk.jump_face(ms) if _drag_from == i and _drag_over != null and not ms.assigned else null
+		d.next_face = jump if jump != null else (sk.next_face(ms) if ms.alive() else null)
 		if d.next_face == null and ms.alive():
 			d.next_face = sk.turn_face(ms)   # the entry a one-of-each die turns to once this is spent (the Swift's), when one stands
 		d.next_number = sk.shown_number_text(ms, d.next_face) if d.next_face != null and d.next_face.is_weapon() else ""   # its blow as it would deal it now
@@ -2769,7 +2777,7 @@ static func status_glyph(id: String) -> String:
 		"parry":
 			return "parry"
 		"spun_up":
-			return "spin"
+			return "chambers"   # a revolver's chambers (Ryan, 17 December: "The spinner icon should be revolver chambers, not a..propeller?")
 		"aile_boost", "aile_blitz", "aile_assault":
 			return "rapid"   # the Aile Booster's dash
 		"ricochet":

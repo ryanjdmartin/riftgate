@@ -69,6 +69,7 @@
   {"id": "rule.lights_burst", "text": "Round End: Each light hits its slot, with Spread and Penetrate round it. No hit is Targeted.", "fills": []},
   {"id": "rule.suppress_enforced", "text": "Resolve: If the target carries {status}, it gains {stun}.", "fills": ["status", "stun"]},
   {"id": "rule.reboots", "text": "Resolve: Reboot immediately.", "fills": []},
+  {"id": "rule.during", "text": "During {status}, gain {keywords}.", "fills": ["status", "keywords"]},
   {"id": "rule.spills", "text": "Damage past a kill in the front rank spills into the Sprite behind.", "fills": []},
   {"id": "rule.self_ablate", "text": "Resolve: Gain {n} {status}.", "fills": ["status", "n"]},
   {"id": "rule.self_vent", "text": "Resolve: Lose {n} Heat.", "fills": ["n"]},
