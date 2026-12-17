@@ -474,11 +474,12 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 20, 16
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 21, 17
   December; it was the chip marks' page, its ten passed rounds cut): the die's every part with the
-  glow, the rule marks drafted on 9 December, the whole mark sheet and the 2D hard and smoothed, each
-  rendered that day (`tools/die_sheet.gd`, `tools/mark_sheet.gd`). It retires once he has judged
-  them (the to-do).
+  glow, the rule marks drafted on 9 December and every die that uses one (an edge mark in the tray
+  on its own Frame, a condition where it fails and where it holds beside its readout), the whole
+  mark sheet and the 2D hard and smoothed (`tools/die_sheet.gd`, `tools/mark_sheet.gd`; the dice
+  from a scratch render). It retires once he has judged them (the to-do).
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV
