@@ -5,8 +5,11 @@ extends SubViewport
 ## look like a dealers showroom, with holographic displays of components and chassis for sale. It's
 ## the tongue in cheek moment"; 17 December: "if the 'accepted' way in our society to purchase
 ## weapons of war in the face of the apocalypse is to browse a clean, shiny showroom? ... That's
-## kind of funny. So no, no sales pitches"). A dark, polished hall under pools of lamplight, as a
-## dealer's is after hours, so that light for sale reads against it: every chassis for sale stands
+## kind of funny. So no, no sales pitches"). A dark, polished hall, glossy black under pools of
+## lamplight, each maker's livery colour its stock's highlight (17 December: "dark hall, polished
+## floors, lots of glossy black. Makers livery colours for highlights where they make sense"),
+## open down one side between columns onto more of itself ("implying a much larger, more grand
+## room"): every chassis for sale stands
 ## as a small figure of light on a plinth down its aisle, its name on a card; every component has a
 ## lit case on the wall; and the one being looked at is thrown full size over the turntable in the
 ## middle, behind a rope. The room is the joke: nothing in it speaks for a maker.
@@ -18,6 +21,7 @@ const HALF := 10.0           # the hall's half width,
 const FRONT := 21.0          # its doors' end, where the eye stands,
 const BACK := -23.0          # and its far wall
 const TALL := 9.0
+const WING := 64.0           # how far the hall runs on past its columns, into the dark
 const STAGE_Z := -7.0        # the turntable's middle
 const STAGE_R := 4.4
 const PLINTH_H := 1.0
@@ -116,10 +120,16 @@ func _show_feature(index: int) -> void:
 		(_rings[i] as MeshInstance3D).visible = i == _featured
 
 
+## A maker's highlight: its livery's brightest tone, as a light.
+func _livery(maker: String) -> StandardMaterial3D:
+	var tones: Array = MechView3D.LIVERY.get(maker, MechView3D.LIVERY.values()[0])
+	return YardKit.glow(Color(str(tones[tones.size() - 1])).lightened(0.15), 2.6)
+
+
 # ---------------------------------------------------------------- the room
 
 func _build_air() -> void:
-	YardKit.air(self, Color("8a94a8"), 0.55, null, Color("0b0d12"), 0.003)
+	YardKit.air(self, Color("8a94a8"), 0.5, null, Color("050608"), 0.012)
 	var key := YardKit.sun(self, Vector2(-68.0, 18.0), Color("fff0dc"), 0.55, 70.0)
 	key.shadow_normal_bias = 0.8
 	for side in [-1.0, 1.0]:
@@ -133,20 +143,20 @@ func _build_air() -> void:
 		add_child(spot)
 
 
-## The hall: a dark polished floor with its inlaid guide lines, walls on a dark skirting with no
-## window in them (Ryan, 17 December: "Maybe no windows, actually"), the lamps' tracks overhead
-## and the doors at the far end.
+## The hall: a black polished floor with its inlaid guide lines, black walls with no window in
+## them (Ryan, 17 December: "Maybe no windows, actually"), the lamps' tracks overhead, the doors
+## at the far end, and the left side open between columns onto the rest of it.
 func _build_hall() -> void:
 	var b := YardKit.Batch.new()
-	var floor_m := YardKit.flat(Color("16181d"), 0.08, 0.55)
+	var floor_m := YardKit.flat(Color("07080a"), 0.12, 0.15)
 	var inlay := YardKit.flat(Color("c9a24a"), 0.3, 0.9)
-	var white := YardKit.flat(Color("3a3e47"), 0.6)
+	var white := YardKit.flat(Color("101216"), 0.1, 0.6)   # the walls: black panels, polished
 	var dark := YardKit.flat(Color("23262c"), 0.5, 0.3)
 	var brass := YardKit.flat(Color("c9a24a"), 0.3, 0.9)
 	var lamp := YardKit.glow(Color("fff4e0"), 2.4)
 	var deep := FRONT - BACK
 	var mid := (FRONT + BACK) * 0.5
-	b.box(Vector3(2.0 * HALF + 20.0, 0.4, deep + 20.0), Vector3(0.0, -0.2, mid), floor_m)
+	b.box(Vector3(2.0 * HALF + 20.0 + WING, 0.4, deep + 20.0), Vector3(-WING * 0.5, -0.2, mid), floor_m)
 	for k in range(5):   # the floor's inlay: lines down the hall and a ring about the turntable
 		b.box(Vector3(0.08, 0.012, deep), Vector3((k - 2) * 3.4, 0.006, mid), inlay)
 	b.cyl(STAGE_R + 2.3, STAGE_R + 2.3, 0.012, 48, Vector3(0.0, 0.007, STAGE_Z), inlay)
@@ -161,10 +171,37 @@ func _build_hall() -> void:
 		b.box(Vector3(0.12, 4.6, 0.26), Vector3(side * 2.66, 2.3, BACK + 0.08), brass)
 		b.box(Vector3(0.08, 1.2, 0.3), Vector3(side * 0.3, 2.2, BACK + 0.12), brass)
 	b.box(Vector3(5.5, 0.12, 0.26), Vector3(0.0, 4.66, BACK + 0.08), brass)
-	# The left wall, plain, a strip of lamplight washing down it.
-	b.box(Vector3(0.6, TALL, deep), Vector3(-HALF - 0.3, TALL * 0.5, mid), white)
-	b.box(Vector3(0.7, 0.5, deep), Vector3(-HALF - 0.28, 0.25, mid), dark)
-	b.box(Vector3(0.08, 0.08, deep - 6.0), Vector3(-HALF + 0.06, TALL - 1.2, mid), lamp)
+	# The left side is open: a row of black columns, and past them the hall goes on, its own
+	# plinths under their lights, a further turntable's ring, and its far wall lost in the dark.
+	var cols := 6
+	for k in range(cols + 1):
+		var z := BACK + deep * k / cols
+		b.box(Vector3(1.1, TALL, 1.1), Vector3(-HALF - 0.4, TALL * 0.5, z), white)
+		b.box(Vector3(1.3, 0.3, 1.3), Vector3(-HALF - 0.4, 0.15, z), brass)
+		b.box(Vector3(1.3, 0.2, 1.3), Vector3(-HALF - 0.4, TALL - 0.5, z), brass)
+	b.box(Vector3(WING, TALL, 0.6), Vector3(-HALF - WING * 0.5, TALL * 0.5, BACK - 0.3), white)
+	b.box(Vector3(0.6, TALL, deep), Vector3(-HALF - WING, TALL * 0.5, mid), white)
+	b.box(Vector3(WING, 0.4, deep + 12.0), Vector3(-HALF - WING * 0.5, TALL + 0.2, mid), dark)
+	var far_ring := YardKit.glow(Color("9fe6ff"), 3.0)
+	var drum := YardKit.flat(Color("0d0e12"), 0.08, 0.6)
+	for file in range(7):
+		var x := -HALF - 5.0 - file * 8.0
+		b.box(Vector3(0.14, 0.1, deep - 4.0), Vector3(x, TALL - 0.12, mid), dark)
+		for n in range(6):
+			var z := FRONT - 4.0 - n * 7.2
+			b.cyl(0.24, 0.24, 0.04, 10, Vector3(x, TALL - 0.49, z + 2.0), lamp)
+			if file == 3 and (n == 2 or n == 3):
+				continue   # where the further turntable stands
+			b.cyl(PLINTH_R, PLINTH_R, PLINTH_H, 16, Vector3(x, PLINTH_H * 0.5, z), drum)
+			b.cyl(PLINTH_R + 0.02, PLINTH_R + 0.02, 0.05, 16, Vector3(x, PLINTH_H - 0.08, z), far_ring)
+			b.cyl(0.05, 0.5, 1.3, 8, Vector3(x, PLINTH_H + 0.75, z), YardKit.glow(Color(0.5, 0.88, 1.0, 0.22), 1.6, true))   # what stands on it, from here a shape of light
+	var far := Vector3(-HALF - 29.0, 0.0, FRONT - 4.0 - 2.5 * 7.2)
+	b.cyl(STAGE_R + 0.5, STAGE_R + 0.7, 0.3, 32, far + Vector3(0.0, 0.15, 0.0), dark)
+	b.cyl(STAGE_R + 0.52, STAGE_R + 0.52, 0.06, 32, far + Vector3(0.0, 0.33, 0.0), far_ring)
+	b.cyl(STAGE_R, STAGE_R, 0.45, 32, far + Vector3(0.0, 0.5, 0.0), drum)
+	b.cyl(STAGE_R + 1.2, STAGE_R + 1.2, 0.5, 32, far + Vector3(0.0, TALL - 0.6, 0.0), dark)
+	b.cyl(STAGE_R + 0.9, STAGE_R + 0.9, 0.06, 32, far + Vector3(0.0, TALL - 0.88, 0.0), far_ring)
+	b.cyl(0.6, STAGE_R * 0.8, 5.5, 12, far + Vector3(0.0, 3.5, 0.0), YardKit.glow(Color(0.5, 0.88, 1.0, 0.14), 1.6, true))
 	# The roof and its tracks of lamps.
 	b.box(Vector3(2.0 * HALF + 1.2, 0.4, deep + 12.0), Vector3(0.0, TALL + 0.2, mid), dark)
 	for k in range(4):
@@ -181,7 +218,7 @@ func _build_hall() -> void:
 ## it, and brass posts with a rope about it.
 func _build_stage() -> void:
 	var b := YardKit.Batch.new()
-	var white := YardKit.flat(Color("f4f5f7"), 0.25, 0.1)
+	var white := YardKit.flat(Color("0d0e12"), 0.06, 0.7)   # the dais: black, polished
 	var dark := YardKit.flat(Color("23262c"), 0.5, 0.3)
 	var brass := YardKit.flat(Color("c9a24a"), 0.3, 0.9)
 	var rope := YardKit.flat(Color("8e1622"), 0.9)
@@ -219,8 +256,8 @@ func _build_stage() -> void:
 
 
 ## The aisle: the chassis in stock, a plinth each in two ranks either side of the hall's middle,
-## and further ranks behind them once two are full. A plinth is a white drum with a ring of light
-## about its top, the chassis turning over it as a figure of light, and its name on a card before it.
+## and further ranks behind them once two are full. A plinth is a black drum with a ring about its
+## top and a band at its foot in its maker's livery colour, the chassis turning over it as a figure of light, and its name on a card before it.
 func _build_aisle(count: int) -> void:
 	for id in _db.chassis.keys():
 		if _chassis.size() >= count:
@@ -230,9 +267,8 @@ func _build_aisle(count: int) -> void:
 		if MechView3D.has_model(MechView3D.model_for(str(id))):
 			_chassis.append(str(id))
 	var b := YardKit.Batch.new()
-	var white := YardKit.flat(Color("f4f5f7"), 0.25, 0.1)
+	var white := YardKit.flat(Color("0d0e12"), 0.06, 0.7)   # a plinth: black, polished
 	var dark := YardKit.flat(Color("23262c"), 0.5, 0.3)
-	var ring := YardKit.glow(Color("9fe6ff"), 2.2)
 	var card := YardKit.flat(Color("fbfbf8"), 0.6)
 	var hot := YardKit.glow(Color("ffffff"), 4.0)
 	var per_rank := int(ceil(_chassis.size() / 2.0))
@@ -249,7 +285,10 @@ func _build_aisle(count: int) -> void:
 		var at := Vector3(x, 0.0, z)
 		b.cyl(PLINTH_R + 0.12, PLINTH_R + 0.16, 0.1, 24, at + Vector3(0.0, 0.05, 0.0), dark)
 		b.cyl(PLINTH_R, PLINTH_R, PLINTH_H, 24, at + Vector3(0.0, PLINTH_H * 0.5, 0.0), white)
-		b.cyl(PLINTH_R + 0.02, PLINTH_R + 0.02, 0.05, 24, at + Vector3(0.0, PLINTH_H - 0.08, 0.0), ring)
+		var ring := _livery(_db.maker_of(str(_chassis[i])))
+		b.cyl(PLINTH_R + 0.02, PLINTH_R + 0.02, 0.06, 24, at + Vector3(0.0, PLINTH_H - 0.08, 0.0), ring)
+		b.cyl(PLINTH_R + 0.14, PLINTH_R + 0.14, 0.03, 24, at + Vector3(0.0, 0.115, 0.0), ring)
+		b.box(Vector3(0.62, 0.025, 0.05), at + Vector3(-side * 0.55, 0.875, 1.335), ring, Vector3(0.6, 0.0, 0.0))   # the card's foot, in the same colour
 		# The card: a stand before the plinth, turned up to the buyer and toward the hall's middle.
 		var stand := at + Vector3(-side * 0.55, 0.0, 1.15)
 		b.cyl(0.03, 0.03, 0.95, 6, stand + Vector3(0.0, 0.475, 0.0), dark)
@@ -291,7 +330,7 @@ func _build_wall(count: int) -> void:
 		return
 	var b := YardKit.Batch.new()
 	var dark := YardKit.flat(Color("1b1e24"), 0.6, 0.2)
-	var edge := YardKit.glow(Color("9fe6ff"), 2.4)
+	var line := YardKit.glow(Color("9fe6ff"), 2.4)
 	var pane := YardKit.glow(Color(0.45, 0.85, 1.0, 0.28), 1.4)
 	var rows := 3
 	var cols := int(ceil(ids.size() / float(rows)))
@@ -303,20 +342,21 @@ func _build_wall(count: int) -> void:
 		var row := i % rows
 		var at := Vector3(HALF - 0.02, 1.9 + row * (CASE.y + 0.75), first - col * pitch)
 		b.box(Vector3(0.3, CASE.y, wide), at, dark)
+		var edge := _livery(str(_db.components[ids[i]].get("maker", "")))   # a case's frame in its maker's livery colour
 		for s in [-1.0, 1.0]:
 			b.box(Vector3(0.06, 0.05, wide + 0.1), at + Vector3(-0.16, s * CASE.y * 0.5, 0.0), edge)
 			b.box(Vector3(0.06, CASE.y + 0.1, 0.05), at + Vector3(-0.16, 0.0, s * wide * 0.5), edge)
 		b.box(Vector3(0.02, CASE.y * 0.62, wide * 0.62), at + Vector3(-0.3, 0.06, 0.0), pane)
 		for n in range(1, 5):
-			b.box(Vector3(0.03, 0.02, wide * 0.62), at + Vector3(-0.31, 0.06 + (n / 5.0 - 0.5) * CASE.y * 0.62, 0.0), edge)
+			b.box(Vector3(0.03, 0.02, wide * 0.62), at + Vector3(-0.31, 0.06 + (n / 5.0 - 0.5) * CASE.y * 0.62, 0.0), line)
 		YardKit.words(self, _db.component_name(ids[i]).to_upper(), at + Vector3(-0.2, -CASE.y * 0.5 - 0.22, 0.0), 0.13, Color("f4f5f7"), Vector3(0.0, -PI * 0.5, 0.0), Hud.mono())
 	b.build(self, false)
 
 
-## What makes it a showroom: the desk by the doors, benches down the left wall, and plants in tubs.
+## What makes it a showroom: the desk by the doors, benches between the columns, and plants in tubs.
 func _build_furniture() -> void:
 	var b := YardKit.Batch.new()
-	var white := YardKit.flat(Color("f4f5f7"), 0.25, 0.1)
+	var white := YardKit.flat(Color("0d0e12"), 0.06, 0.7)
 	var dark := YardKit.flat(Color("23262c"), 0.5, 0.3)
 	var brass := YardKit.flat(Color("c9a24a"), 0.3, 0.9)
 	var leather := YardKit.flat(Color("3a2a22"), 0.7)
@@ -328,8 +368,8 @@ func _build_furniture() -> void:
 	b.box(Vector3(4.4, 0.06, 0.04), desk + Vector3(0.0, 0.3, 0.57), strip)
 	b.cyl(0.05, 0.07, 0.34, 8, desk + Vector3(1.7, 1.35, 0.0), brass)   # the desk's lamp
 	b.cyl(0.2, 0.3, 0.22, 12, desk + Vector3(1.7, 1.6, 0.0), brass)
-	for k in range(3):   # benches along the left wall
-		var at := Vector3(-HALF + 1.5, 0.0, FRONT - 9.0 - k * 11.0)
+	for k in range(3):   # benches between the columns
+		var at := Vector3(-HALF - 0.4, 0.0, FRONT - 3.7 - k * 14.7)
 		b.box(Vector3(0.9, 0.16, 3.2), at + Vector3(0.0, 0.5, 0.0), leather)
 		for s in [-1.0, 1.0]:
 			b.box(Vector3(0.8, 0.42, 0.08), at + Vector3(0.0, 0.21, s * 1.4), brass)
@@ -365,20 +405,24 @@ func _tech(role: String, at: Vector3) -> Tech:
 
 
 ## The eye: just inside the doors at a tall buyer's height, looking down the hall at the turntable.
-## RIFTGATE_SHOWROOM_VIEW=aisle stands it among the plinths, =wall before the components' cases.
+## RIFTGATE_SHOWROOM_VIEW=aisle stands it among the plinths, =hall looks across to the open
+## side, =wall stands it before the components' cases.
 func _build_camera(view_size: Vector2) -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 74.0
 	_camera.near = 0.3
-	_camera.far = 200.0
+	_camera.far = 260.0
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	add_child(_camera)
-	var eye := Vector3(-0.5, 4.2, FRONT + 1.5)
-	var aim := Vector3(0.2, 2.0, STAGE_Z)
+	var eye := Vector3(3.2, 4.2, FRONT + 1.5)
+	var aim := Vector3(-1.6, 2.0, STAGE_Z)
 	match OS.get_environment("RIFTGATE_SHOWROOM_VIEW"):
 		"aisle":
 			eye = Vector3(-1.0, 1.8, FRONT - 0.8)
 			aim = Vector3(-3.9, 1.45, FRONT - 9.0)
+		"hall":
+			eye = Vector3(6.5, 3.0, FRONT - 2.0)
+			aim = Vector3(-HALF - 20.0, 1.6, STAGE_Z - 4.0)
 		"wall":
 			eye = Vector3(1.5, 2.4, 6.0)
 			aim = Vector3(HALF, 3.0, -2.0)
