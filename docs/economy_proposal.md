@@ -443,9 +443,10 @@ about collapsing."
   no basic today (the Transonic Rifle, the Shoring Jack, the Plasma Arquebus and others). Their
   stock is re-dealt once a tier's basics exist; that is the stock re-deal's and each chassis's
   own session's, and nothing here proposes a piece.
-- **Two answers:** "their tier or below" has a tier three stocking tier-three basics. The tiers
-  row has a chassis stocking "up to its own tier, a tier three to tier two", so that tier three
-  is only ever found. Whether tier three has basics at all is his.
+- **Tier three is found-only** (Ryan, 17 December: "Tier three found-only"). His "their tier or
+  below" met the tiers row, a chassis stocking "up to its own tier, a tier three to tier two";
+  the row stands. So basics exist at tiers one and two, a tier-three chassis stocks tier two's
+  and under, and the shelf's always-in-stock basics stop at tier two.
 
 **A basic's price** has three fences, whatever the number: under a find's price on the shelf, or
 nobody buys a find; over what a basic trades in for, or the shelf is a pump (simplest, a basic
