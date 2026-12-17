@@ -305,8 +305,9 @@ play line in the to-do's Ryan list.
   proposal is retired into them (`git show d107be4:docs/walker_rig_proposal.md`), and the numbers
   still his to set are section 12's. A new walker is built by the README's recipe (A new walker)
   and read before he judges it: `tools/walk_floor.gd` reads how each walker's feet meet the floor
-  over the hangar's Route, at the page's seat or the map's, and `tools/walk_port.js` holds the
-  hangar's port to the rig on the same frames (all nine agree within arithmetic).
+  over the hangar's Route, seated as the map and the page's Route seat it, and
+  `tools/walk_port.js` holds the hangar's port to the rig on the same frames (all nine agree
+  within arithmetic).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A

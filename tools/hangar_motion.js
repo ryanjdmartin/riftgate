@@ -3710,15 +3710,23 @@ class Stage {
     const [gltf, sidecar] = await Promise.all([this.loadModel(id), side]);
     if (this.id !== id) return;
     const T = window.THREE;
-    if (this.modelRoot) this.pivot.remove(this.modelRoot);
+    if (this.seat) this.pivot.remove(this.seat);
     const root = gltf.scene;   // a fresh parse each time, so materials are never shared between visits
     prepareMaterials(root);
     // A part made of light is out at rest, and the bounds never take it in (MechView3D.hide_beams).
     for (const part of sidecar.beams || []) root.traverse(n => { if (n.isMesh && labelled(n.name, part)) n.visible = false; });
     // Hang the model off the pivot centred by its bounds, the ground at its own y = 0 (a class
     // sits on the ground by its lowest point, since it has no ground of its own).
+    // The model itself sits where the map seats it (Map3D._machine_model: across by the middle of its
+    // bounds, every part's, and halfway there along, so a long reach ahead leans over its hex's front
+    // edge), which is the point its rig turns it about; the seat over it moves it to the middle of what
+    // it shows for every mode but the route, where the skirmish stands it (placeSeat).
     const box = shownBox(root), c = box.getCenter(new T.Vector3()), s = box.getSize(new T.Vector3());
-    root.position.set(-c.x, shape ? -box.min.y : 0, -c.z);
+    const all = new T.Box3().setFromObject(root).getCenter(new T.Vector3());
+    if (shape) root.position.set(-c.x, -box.min.y, -c.z);
+    else root.position.set(-all.x, 0, -all.z * 0.5);
+    this.seatOff = shape ? [0, 0] : [all.x - c.x, all.z * 0.5 - c.z];
+    this.seat = new T.Group(); this.seat.add(root);
     this.sizeClass = typeof this.size === "string" ? this.size : (this.sizeClass || "heavy");   // the page sets its class by mass as size; the numbers take the name below
     this.size = Math.max(s.x, s.y, s.z);
     this.widest = Math.max(s.x, s.z);
@@ -3728,7 +3736,8 @@ class Stage {
     this.top = box.max.y;
     this.landT = -1; this.landK = 0; this.swayK = 1; this.landAt = -1;
     this.modelRoot = root;
-    this.pivot.add(root);
+    this.pivot.add(this.seat);
+    this.placeSeat();
     this.rig = new Rig(root, sidecar, 7);
     this.burns = []; this.flares = []; this.shot = 0; this.aimSide = 1;
     // What a fixed weapon fires out of the machine (MechView3D.launches_of: the Lammergeier's drones,
@@ -3882,9 +3891,17 @@ class Stage {
     loader.register(parser => { parser.textureLoader = new T.TextureLoader(parser.options.manager); return {name: "riftgate_image_element_textures"}; });
     return new Promise((ok, bad) => loader.parse(text, "", ok, bad));
   }
+  // Where the model stands on its pivot: on the map's seat along the route, which the map draws, and
+  // on the middle of what it shows everywhere else, as the skirmish stands it.
+  placeSeat() {
+    if (!this.seat) return;
+    const route = this.mode === "route", off = this.seatOff || [0, 0];
+    this.seat.position.set(route ? 0 : off[0], 0, route ? 0 : off[1]);
+  }
   setMode(mode) {
     if (this.isShape) mode = "acts";
     this.mode = mode;
+    this.placeSeat();
     if (this.rig) { this.rig.endAct(true); this.rig.settle(); this.rig.strikes = []; this.rig.drive(0, 0, 0, 10); this.rig.pose(); }
     this.route.reset();
     if (this.pivot) { this.pivot.position.set(0, 0, 0); this.pivot.rotation.set(0, this.route.facing, 0); }

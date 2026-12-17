@@ -37,14 +37,15 @@ extends SceneTree
 ## with their ankles", the Ammit's "weird slides and jitters") a spider's pad read 56 degrees turned
 ## on the ground where it reads 1, and the Ammit's feet 8 hundredths of slide, 6 steps forced and 27
 ## frames aloft where they read under 1, none and 2.
-##   perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- [ids,comma,separated] [--seat map] [--stretch] [--list N] [--log]
+##   perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- [ids,comma,separated] [--seat skirmish] [--stretch] [--list N] [--log]
 ## With no ids, every chassis in content whose model stands on legs (about half a minute). A
 ## machine whose gait steps no foot (a dash) is read where it stands and turns alone.
-##   --seat     where the machine sits on its pivot, the point it turns about: as the hangar's page
-##              and the skirmish seat it (the default: the middle of its shown parts both ways,
-##              where Ryan judges a walk), as the map does (map: Map3D._machine_model, across by
-##              the middle and halfway there along it) or bare (none, as the rig's tests hold it).
-##              A walker's feet step differently about each, so a new one is read at both.
+##   --seat     where the machine sits on its pivot, the point it turns about: as the map seats
+##              it (the default, map: Map3D._machine_model, across by the middle and halfway there
+##              along it, and where the hangar's Route stands it for Ryan to judge), as the
+##              skirmish and the hangar's other modes do (skirmish: the middle of its shown parts
+##              both ways) or bare (none, as the rig's tests hold it). A walker's feet step
+##              differently about each.
 ##   --stretch  the readings by stretch of the Route (stand; spot, turning where it stands;
 ##              turn-on, turning onto its way with its move held; setoff; straight; corner; stop),
 ##              a footfall counted where it strays furthest
@@ -77,7 +78,7 @@ const STRETCHES := ["stand", "spot", "turn-on", "setoff", "straight", "corner", 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var ids: Array = []
-	var seat_as := "hangar"
+	var seat_as := "map"
 	var by_stretch := false
 	var listed := 0
 	var logs := false
@@ -258,15 +259,15 @@ static func bounds_of(model: Node3D, hidden_too: bool = false) -> AABB:
 	return out
 
 
-## A model on a pivot of its own at the point it turns about, in its own units: "hangar" as the
-## hangar's page and the skirmish seat it (MechView3D: the middle of its shown parts both ways),
-## "map" as the map does (Map3D._machine_model: across by the middle of its bounds, every part's,
+## A model on a pivot of its own at the point it turns about, in its own units: "skirmish" as the
+## skirmish seats it and the hangar's page outside its Route (MechView3D: the middle of its shown parts both ways),
+## "map" as the map and the hangar's Route do (Map3D._machine_model: across by the middle of its bounds, every part's,
 ## and halfway there along it, so a long reach ahead leans over its hex's front edge; the map takes
 ## a machine's fitted components in too, and this model is bare), anything else where it was built.
 ## Seat it before its rig is set up, which plants its feet about its body's parent. Returns the pivot.
 static func seat(model: Node3D, how: String) -> Node3D:
 	var pivot := Node3D.new()
-	if how == "hangar":
+	if how == "skirmish":
 		var c := bounds_of(model).get_center()
 		model.position = Vector3(-c.x, 0.0, -c.z)
 	elif how == "map":
@@ -297,7 +298,7 @@ static func limbs_of(rig: MechRig) -> Array:
 ## of the Route's moves. What the rig is told is rounded to a hundred-thousandth first, so a log
 ## drives the hangar's port by the very numbers. Empty for a machine with no model, on no legs, or
 ## whose turn is not its path's.
-static func walk(id: String, db: ContentDB, seat_as: String = "hangar", keep: bool = false, passes: int = PASSES) -> Dictionary:
+static func walk(id: String, db: ContentDB, seat_as: String = "map", keep: bool = false, passes: int = PASSES) -> Dictionary:
 	if not ResourceLoader.exists("res://art/models/%s.glb" % id):
 		return {}
 	var c: Dictionary = db.chassis.get(id, {})
@@ -615,7 +616,7 @@ static func log_of(w: Dictionary) -> Dictionary:
 
 
 ## A machine walked and read: its walk's head with its scan, and its log written when `logs` asks.
-static func read(id: String, db: ContentDB, seat_as: String = "hangar", logs: bool = false, passes: int = PASSES) -> Dictionary:
+static func read(id: String, db: ContentDB, seat_as: String = "map", logs: bool = false, passes: int = PASSES) -> Dictionary:
 	var w := walk(id, db, seat_as, logs, passes)
 	if w.is_empty():
 		return {}

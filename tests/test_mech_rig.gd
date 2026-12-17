@@ -4215,7 +4215,7 @@ func test_the_walk_tool_walks_reads_and_logs_a_walker() -> void:
 		if id.is_empty() and bool((MechRig.load_sidecar(m).get("move", {}) as Dictionary).get("plan", false)):
 			id = m
 	assert_false(id.is_empty(), "a machine plans its footfalls")
-	var w: Dictionary = WalkFloor.walk(id, db, "hangar", true, 1)
+	var w: Dictionary = WalkFloor.walk(id, db, "skirmish", true, 1)
 	var frames: Array = w.get("frames", [])
 	var limbs: Array = w.get("limbs", [])
 	assert_true(frames.size() > 120 and limbs.size() >= 2, "%s: it is walked on its limbs (%d frames, %d limbs)" % [id, frames.size(), limbs.size()])
@@ -4247,7 +4247,7 @@ func test_the_walk_tool_walks_reads_and_logs_a_walker() -> void:
 	assert_eq((kept["drive"][0] as Array).size(), 8, "%s: a frame's drive is its speed, aim, turn, the way left, its place, its facing and the way ahead" % id)
 	assert_eq((kept["pose"][0] as Array).size(), 7 * (joints.size() + 1), "%s: a frame's pose is seven numbers a joint, and the body's" % id)
 	assert_eq((kept["feet"][0] as Array).size(), 4 * limbs.size(), "%s: a frame's feet are a state and a place a limb" % id)
-	# Read again as the map seats it, and reported: a line a limb under its head, the machine's own, and its stretches.
+	# Read again as the map seats it, the tool's own seat, and reported: a line a limb under its head, the machine's own, and its stretches.
 	var text: String = WalkFloor.report(WalkFloor.read(id, db, "map", false, 1), true, 2)
 	for limb in limbs:
 		assert_true(text.contains("\n  %s " % limb), "%s: its report has a line for its %s" % [id, limb])

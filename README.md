@@ -658,9 +658,9 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/death_floor.g
 # How a walker's feet meet the floor over the hangar's Route, driven as the map drives a machine (every chassis on legs, about
 # half a minute): a line a foot (how far a footfall strays, how far its sole turns on the ground, its leg's twist, a joint that
 # jumps, a foot stepped out of its gait or lifted early) and one for the machine (thin, or off its feet). No reading is a pass
-# or a failure: a new walker is read beside the ones Ryan has passed, at the page's seat and the map's (--seat map), before he
+# or a failure: a new walker is read beside the ones Ryan has passed, seated as the map and the hangar's Route seat it (--seat skirmish for the skirmish's), before he
 # judges it running. --stretch reads by stretch of the Route, --list N names the worst footfalls and snaps with their frames
-perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- [nemesis,polar_bear] [--seat map] [--stretch] [--list 5] [--log]
+perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- [nemesis,polar_bear] [--seat skirmish] [--stretch] [--list 5] [--log]
 # The hangar's port of the rig (tools/hangar_motion.js) driven by the logs --log wrote (build/walk), a frame at a time: where a
 # joint, a sole or a foot's planting parts from the game's rig, and the page's Route from the tool's; exit 0 when every walker
 # agrees. Run both after any change to the rig's walk or its port. Needs node; three is fetched once into build/walk (npm), or
@@ -774,18 +774,17 @@ fantasy wants otherwise says so in chat first.
 
    ```sh
    perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- --stretch --list 5 --log
-   perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- --seat map
    node tools/walk_port.js
    ```
 
-   The first two read every walker over the hangar's Route, at the page's seat and the map's (a
-   model turns about another point on each, and its feet step differently about them). No reading
+   The first reads every walker over the hangar's Route, seated as the map seats a machine and the
+   hangar's Route with it (the point it turns about, which its feet step round). No reading
    is a pass or a failure; read the new walker beside the passed ones and look where it stands
    apart. `step` (a foot stepped out of its gait) says a leg's reach or a joint's limit ran out: an
    ankle's turn too small, a hip or a knee at its limit, legs short for the corner. `turned` says a
    foot's pivot does not hold its heading. `twist` is the knee's swing against the body, not the
    lean of step 3. `aloft` on a walk is a foot still up as the stride lifts the next. `snap` is a
-   joint thrown in one frame. The third command holds the port to the rig on the logs `--log`
+   joint thrown in one frame. The second command holds the port to the rig on the logs `--log`
    wrote. The suite walks every chassis in content whose model is built (`tests/test_mech_rig.gd`),
    so the rig's own guarantees (a planted foot holds, a hinge over a foot's joint stays on its
    axle, no planned walker is stepped out of its gait on the Route's first move) cover it with no
