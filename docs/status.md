@@ -469,10 +469,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   the tide's ten numbers. His marks are its `marks` collection, a document an item keyed by its
   id (the script's docstring gives the fields): read them before the fold; republish from the
   script when the brief moves, never while he is on the page.
-- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 7, 16 December, the redraft),
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 8, 17 December, the stock dice tab),
   built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
   `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
-  the five from tier two, the finds leaving the tier and those settled, the modules, the frame's
+  the five from tier two, the finds leaving the tier and those settled, the modules, the stock dice
+  (the foes' line's re-deal of 17 December, a card a Frame: steady, burst or hot and cold), the frame's
   leans and holes, Claude's leans on their cards, and a tally by maker. No mark stood on
   the page when the redraft replaced the draft of 15 December.
   His marks are its `marks` collection, a document an item keyed by its id (the

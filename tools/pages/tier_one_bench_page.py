@@ -3,12 +3,12 @@
 to evaluate", of docs/tier_one_bench_proposal.md).
 
 Reads the proposal and nothing else: its components a card each by family, each pair of twins
-side by side; the five from tier two; today's finds that leave the tier; the modules; the frame's
-leans and the map's holes; Claude's lean on a piece or a module on its card, and the chassis's own
+side by side; the five from tier two; today's finds that leave the tier; the modules; the stock
+dice, a card a Frame; the frame's leans and the map's holes; Claude's lean on a piece or a module on its card, and the chassis's own
 piece a row names under Beside. A tally counts what stays at tier one by maker as he marks, and the
 builder fails when the tables and the proposal's own counts part. Prints the page. The marks
 live in the page's database, collection `marks`, a document an item keyed by its id
-(`c-ion-carbine`, `t2-flak-cannon`, `f-arc-fault-cannon`, `m-reactive-plates`,
+(`c-ion-carbine`, `t2-flak-cannon`, `f-arc-fault-cannon`, `m-reactive-plates`, `d-cassowary`,
 `hole-strikes-carry-no-mark`): `title`, `group`, `mark`, `note` and `at`. A session reads them
 back with the artifacts server's db_list before it folds them into the proposal and content.
 
@@ -251,6 +251,22 @@ def module_items(rows: list, tail: str) -> tuple:
     return items, " ".join(s for s in said if s not in (up, aside))
 
 
+def dice_items(rows: list) -> list:
+    """The stock dice: a card a Frame, the re-dealt ones first."""
+    items = []
+    for row in rows:
+        same = row["Proposed"] == "no change"
+        spec = [("Maker", inline(row["Maker"])), ("Today", inline(row["Today"]))]
+        if not same:
+            spec.append(("Proposed", inline(row["Proposed"])))
+        items.append({"id": "d-" + slug(row["Frame"]), "sec": "dice", "group": "As dealt" if same else "Re-dealt",
+                      "name": row["Frame"], "title": plain(row["Frame"]), "tag": plain(row["Kind"]), "kind": "rule",
+                      "spec": facts(spec), "lines": lines_html([("Why", cap(row["Why"]) + ".")]),
+                      "marks": [KEEP if same else AGREE, CHANGE, ASK]})
+    items.sort(key=lambda it: it["group"] == "As dealt")
+    return items
+
+
 def frame_items(leans: list, holes: list, names: str) -> list:
     items = []
     for group, prefix, bullets, marks in (("How the bench reads it", "lean-", leans, [AGREE, CHANGE, ASK]),
@@ -294,6 +310,7 @@ def main() -> None:
     found, mods = blocks(section(lines, "Today's tier-one finds")), blocks(section(lines, "The modules"))
     count, open_ = blocks(section(lines, "Counts")), blocks(section(lines, "Open, his"))
     over = blocks(section(lines, "Claude's leans"))
+    deal = blocks(section(lines, "The stock dice"))
 
     room = int(re.search(r"tier-one maximum of (\d+)", para(frame, "How the bench") + " ".join(
         i for k, t in frame if k == "ul" for i in t)).group(1))
@@ -306,6 +323,7 @@ def main() -> None:
     opens = next(t for k, t in open_ if k == "ul")
     names = next(o for o in opens if o.startswith("The names"))
     then = next(o for o in opens if o.startswith("Then "))
+    dice = dice_items(tables(deal, "Frame")[0])
     rules = frame_items(uls[1], next(t for k, t in mapb if k == "ul"), names)
 
     # The twins, from the counts: each pair's second card after its first, in the first's family.
@@ -342,7 +360,7 @@ def main() -> None:
             raise SystemExit("a lean names a piece the bench lacks: %s" % row["Piece"])
         named[row["Piece"]]["lean"] = lines_html([("Claude’s lean", cap(row["Lean"]) + ". " + cap(row["Why"]) + ".")])
 
-    items = comp_items + modules + leaving + rules
+    items = comp_items + modules + dice + leaving + rules
     ids = [i["id"] for i in items]
     if len(ids) != len(set(ids)):
         raise SystemExit("two items share an id: %s" % sorted({i for i in ids if ids.count(i) > 1}))
@@ -360,6 +378,8 @@ def main() -> None:
                                            '<div class="lean">%s</div>' % "".join("<p>%s</p>" % inline(t) for k, t in over if k == "p"))},
         {"id": "modules", "name": "The modules", "tab": "Modules", "bulk": KEEP,
          "lede": "<p>%s</p><p>%s</p>" % (inline(para(mods, "A tier-one module")), inline(engine))},
+        {"id": "dice", "name": "The stock dice", "tab": "Dice", "bulk": KEEP,
+         "lede": "".join("<p>%s</p>" % inline(t) for k, t in deal if k == "p")},
         {"id": "finds", "name": "Today\u2019s tier-one finds", "tab": "Finds", "bulk": AGREE,
          "lede": "<p>The finds the bench reshapes or keeps as built ride their cards on the Components tab. These are the rest.</p>"},
         {"id": "frame", "name": "The frame", "tab": "Frame", "bulk": AGREE,
@@ -386,7 +406,7 @@ PAGE = r"""<!DOCTYPE html>
 <meta name="claude:search" content="A marking sheet for a tactical game's draft bench of tier-one components and modules. Each piece is a card with its maker, shape, heat on a small gauge, the mark it lays and its trade-off, with Keep, Change, Cut and Ask marks and a note. Twin pieces sit side by side to pick one, and a tally counts what stays by maker as you mark. Like a draft board or a review checklist.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@600&family=Share+Tech+Mono&display=swap">
 <style>
-/* layout: the open calls and the tally over a sticky strip (four tabs, the filters), then one
+/* layout: the open calls and the tally over a sticky strip (five tabs, the filters), then one
    ruled list a tab; a card's words on the left and its marks on the right on a desk, its marks
    under it on a phone. The look is the other marks pages', so his marking pages read as one set. */
 :root {
