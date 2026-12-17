@@ -111,6 +111,7 @@ var locked: bool = false
 var held_over: bool = false    # locked in by a commander's power (Lock In): locked this round, used or not, its entry kept for the next; doubled brackets and LOCKED IN
 var aimed: bool = false        # a commander's power in hand may land on it: heavy corners round it, breathing
 var glow: bool = false         # a condition that enhances or changes it is met (Skirmish.condition_met): a second frame outside the first, breathing
+var met: Array[String] = []    # the conditions met here that change what it does, their chips on the rail while they hold (CONDITION_KINDS: the Booster's act again over an ally it buys a turn)
 var form_mark: String = ""     # "seal" or "unseal": spending the entry shuts its machine's shell or opens it (the Polar Bear's Lockdown), a chip on the rail
 var shut: Array[int] = []      # keywords whose gate is shut over the foe in hand (the gated stuns, 22 October): their chips struck through and dimmed
 var spent: bool = false
@@ -625,32 +626,35 @@ static func inside_effect(f: Face) -> String:
 	return str(_inside(f)[0])
 
 
-## inside_effect's mark, and whether it is a rule's: [id, from a rule].
+## inside_effect's mark, and the kind of rule it is the mark of ("" for none): [id, rule kind].
 static func _inside(f: Face) -> Array:
 	if f == null or not f.is_equipment():
-		return ["", false]
+		return ["", ""]
 	if f.kind == Face.Kind.BUFF:
 		var granted := status_chip(f)
 		if not granted.is_empty():
-			return [granted, false]
+			return [granted, ""]
 	else:
 		if f.swaps:
-			return ["swap", true]
+			return ["swap", "swaps"]
 		if f.webs:
-			return ["webbed", false]   # the mark it leaves on a foe, a debuff's
+			return ["webbed", ""]   # the mark it leaves on a foe, a debuff's
 		for k in f.keywords:
 			var name: String = Face.KEYWORD_NAMES[k]
 			if Terms.has(name) and not Terms.SHAPES.has(name) and not Terms.glyph(name).is_empty():
-				return [name, false]
-	var marks := rule_marks(f)
-	return [marks[0], true] if not marks.is_empty() else ["", false]
+				return [name, ""]
+	for kind in f.rule_kinds():
+		var m := rule_mark(f, kind)
+		if not m.is_empty():
+			return [m, kind]
+	return ["", ""]
 
 
-## The colour what equipment holds inside its gear wears (inside_effect): a rule's mark the rules'
-## ink, as it wears on the rail (Terms: a rule is plain), anything else its term's.
+## The colour what equipment holds inside its gear wears (inside_effect): a rule's mark its rule's,
+## as it wears on the rail (rule_colour), anything else its term's.
 static func inside_ink(f: Face, inside: String) -> Color:
 	var held := _inside(f)
-	return rule_ink() if bool(held[1]) and str(held[0]) == inside else Glyphs.colour_for(inside)
+	return rule_colour(f, str(held[1])) if not str(held[1]).is_empty() and str(held[0]) == inside else Glyphs.colour_for(inside)
 
 
 ## Each kind of rule's mark (Face.rule_kinds; Ryan, 9 December, of the one star every rule wore: "I
@@ -669,37 +673,75 @@ const RULE_MARKS := {
 	"self_ablate": "self_ablate", "empties_hopper": "hopper", "braces": "armoured",
 	"gathers_mines": "mine", "detonates": "blast",
 	"spends_magazine": "ammo", "ammo_per_foe_hit": "ammo",
-	"kill_rerolls": "reroll", "team_rerolls": "reroll", "action_price": "reroll", "rolls_target": "reroll",
+	"kill_rerolls": "reroll", "team_rerolls": "reroll", "action_price": "act_again", "rolls_target": "reroll",
 	"disrupts_attackers": "disrupt", "passes_heat": "heat", "act_again": "act_again", "turns_die": "changeover",
-	"advances_by": "advance", "charged": "muster", "levels": "levels", "gates": "gated", "holds_all": "hold",
+	"advances_by": "advance", "charged": "muster", "levels": "levels", "gates": "gated", "holds": "hold", "holds_all": "hold",
 	"reboots": "shield_vent", "spends": "", "extra_lines": "",
 }
 ## The rules that are conditions, an if-then the die shows by its glow once it is true (Ryan, 14
 ## December: "we remove all the icons that are acting as condition reminders and put them only in
 ## the die readout text"): no chip on the rail, their marks the readout's alone. A rule that is
-## always on (Ignores Armour) or is what the piece does (a vent, a spend) keeps its chip.
-const CONDITION_KINDS := ["finisher", "power_per_missing", "charged", "levels", "kill_rerolls", "gates", "consumes", "spills"]
+## always on (Ignores Armour) or is what the piece does (a vent, a spend) keeps its chip. One whose
+## condition changes what the piece does shows its chip while it holds (`met`: the Immelmann
+## Booster's act again over an ally it buys a turn; Ryan, 17 December: "needs to show the 'act
+## again' chip on hover - and glow - if its condition is met").
+const CONDITION_KINDS := ["finisher", "power_per_missing", "charged", "levels", "kill_rerolls", "gates", "consumes", "spills", "action_price"]
 ## The rules' ink on the die, a printed rule's chip and its mark in a gear (Terms: "plain ink: a
 ## shape, a reach, a rule").
 static func rule_ink() -> Color:
 	return Terms.group_colour("plain")
 
 
-## A rule's mark (RULE_MARKS), a rule naming a status by that status's: what it holds (the status's
-## pin where it has one, Pinned's for Brittle; else the hold's own), lays in front of its target,
-## grants its own machine or consumes, each by its term's mark.
-static func rule_mark(f: Face, kind: String) -> String:
+## The status a rule lays, grants, holds or consumes, by the engine's own maps: the pin that holds
+## what it holds (Effects.HOLDERS: Pinned on Brittle, Seared on Ablate), the buff its machine gains
+## for a round's hold (Effects.ROUND_HOLDERS: Essence Flare on Empowered), what it lays in front of
+## its target or on its own machine (Ablate on itself), the Armoured it braces with, the web it
+## leaves, what it grants its own machine or consumes; "" for a rule that names none.
+static func rule_status(f: Face, kind: String) -> String:
 	match kind:
 		"holds":
-			var pin := pin_of(f.holds)
-			return pin if not pin.is_empty() else "hold"
+			return str(Effects.HOLDERS.get(f.holds, ""))
+		"holds_all":
+			return str(Effects.ROUND_HOLDERS.get(f.holds_all, ""))
 		"consumes":
-			return status_mark(f.consumes)
+			return f.consumes
 		"front_status":
-			return status_mark(f.front_status)
+			return f.front_status
 		"self_statuses":
-			return status_mark(str((f.self_statuses[0] as Dictionary).get("status", ""))) if not f.self_statuses.is_empty() else ""
-	return str(RULE_MARKS.get(kind, ""))
+			return str((f.self_statuses[0] as Dictionary).get("status", "")) if not f.self_statuses.is_empty() else ""
+		"self_ablate":
+			return "ablating_mech"
+		"braces":
+			return "braced"
+		"webs":
+			return "webbed"
+	return ""
+
+
+## The rules whose mark is the mark of the status they name (rule_status), the rule's own mark only
+## where that status has none: what a rule holds, lays in front of its target, grants its own
+## machine or consumes. Any other rule keeps its own mark (RULE_MARKS: Ablate on itself is the
+## flame turned back, never the plain Ablate a keyword prints).
+const STATUS_MARKED := ["holds", "holds_all", "consumes", "front_status", "self_statuses"]
+
+
+## A rule's mark (RULE_MARKS), or for one naming a status by that status's term's mark
+## (STATUS_MARKED: Pinned's on the Hollow-Point Harpoon, Essence Flare's on the Quintessence Tap,
+## Ryan, 17 December: "it gives itself a unique buff, which should have an icon that should be the
+## same as on the chip").
+static func rule_mark(f: Face, kind: String) -> String:
+	var m := status_mark(rule_status(f, kind)) if STATUS_MARKED.has(kind) else ""
+	return m if not m.is_empty() else str(RULE_MARKS.get(kind, ""))
+
+
+## A printed rule's colour, on the rail, in a gear and at its readout line's head: a rule that lays,
+## grants, holds or consumes a status in that status's colour, the buff's green or the debuff's red
+## as its chip on a unit wears it (Ryan, 17 December: "The pinned on harpoon should be red,
+## shouldn't it? It's a debuff that's getting applied? Same with the sapped on the Lance?"), any
+## other the rules' ink.
+static func rule_colour(f: Face, kind: String) -> Color:
+	var status := rule_status(f, kind)
+	return Terms.status_colour(status) if not Terms.of_status(status).is_empty() else rule_ink()
 
 
 ## Every rule's mark on the entry, once each, in its readout's order (rule_mark).
@@ -717,19 +759,6 @@ static func rule_marks(f: Face) -> Array[String]:
 ## A status's mark, its term's ("" where its term names none).
 static func status_mark(id: String) -> String:
 	return Terms.glyph(Terms.of_status(id))
-
-
-## The mark of the pin that holds a status (a pin status holding it: Pinned on Brittle, Seared on
-## Ablate), "" where none does.
-static func pin_of(held: String) -> String:
-	for id in Effects.STATUS.keys():
-		var def: Dictionary = Effects.STATUS[id]
-		if not (def.get("tags", []) as Array).has("pin"):
-			continue
-		for eff in def.get("effects", []):
-			if str(eff.get("effect", "")) == "hold_status" and str(eff.get("value", "")) == held:
-				return status_mark(str(id))
-	return ""
 
 
 ## The status a piece of equipment spent on a machine grants, as its mark inside the gear and
@@ -760,12 +789,14 @@ func rail_chips() -> Array:
 		if name != inside:
 			out.append(_rail_chip(name, chip_glyph(name), str(face.keyword_from.get(k, "")), Glyphs.colour_for(name)))
 	for kind in face.rule_kinds():
-		if CONDITION_KINDS.has(kind):
+		if CONDITION_KINDS.has(kind) and not met.has(kind):
 			continue   # a condition's reminder: the die glows when it is met, and the readout says it
+		if kind == "self_vent" or (kind == "vents_all" and face.reboots):
+			continue   # its cooling at its foot (cost_marks), or a vent its reboot says already (the Death Ray's)
 		var m := rule_mark(face, kind)
 		if m.is_empty() or held.has(m) or out.any(func(c: Dictionary) -> bool: return str(c["glyph"]) == chip_glyph(m)):
 			continue   # a mark the gear holds or the rail shows already
-		out.append(_rail_chip(m, chip_glyph(m), str(face.rule_from.get(kind, "")), rule_ink()))   # a rule printed on the entry: the hold reads it out
+		out.append(_rail_chip(m, chip_glyph(m), str(face.rule_from.get(kind, "")), rule_colour(face, kind)))   # a rule printed on the entry: the hold reads it out
 	if not form_mark.is_empty():
 		out.append(_rail_chip(form_mark, form_mark, "ability", Glyphs.colour_for(form_mark)))   # it seals its machine, or opens it (the Polar Bear's passive, 2 November)
 	if corrupted > 0 and face.kind != Face.Kind.BLANK:
@@ -834,6 +865,8 @@ func cost_marks() -> Array:
 		costs.append(["ammo", face.ammo, Palette.LOSS if face.dry else Palette.SELECT, face.dry])
 	if face.heat > 0:
 		costs.append(["heat", face.heat, Palette.HEAT, false])
+	if face.self_vent > 0:
+		costs.append(["coolant", face.self_vent, Palette.COOL, false])   # the heat it sheds from its own machine, beside the heat it would add (the Knuckles of Fury's)
 	if face.volatile > 0:
 		costs.append(["hull", face.volatile, Palette.HULL, false])
 	if face.shield_cost > 0:

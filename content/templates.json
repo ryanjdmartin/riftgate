@@ -88,6 +88,7 @@
   {"id": "rule.self_status_cap", "text": "Resolve: Gain {status}, up to {cap}.", "fills": ["status", "cap"]},
   {"id": "rule.self_status_per_foe_cap", "text": "Resolve: Gain {status} per Sprite hit, up to {cap}.", "fills": ["status", "cap"]},
   {"id": "rule.team_rerolls", "text": {"one": "Resolve: Gain 1 reroll.", "other": "Resolve: Gain {n} rerolls."}, "fills": ["n"], "count": "n"},
+  {"id": "rule.team_rerolls_self", "text": {"one": "Resolve: If the target is {self}, gain 1 reroll.", "other": "Resolve: If the target is {self}, gain {n} rerolls."}, "fills": ["n", "self"], "count": "n"},
   {"id": "rule.action_price", "text": {"one": "Resolve: If the target is another Frame whose die is used, spend 1 reroll to reroll it onto a different component. The target can act again.", "other": "Resolve: If the target is another Frame whose die is used, spend {n} rerolls to reroll it onto a different component. The target can act again."}, "fills": ["n"], "count": "n"},
   {"id": "rule.rolls_target", "text": "Resolve: The target's die rerolls onto a different component. A used die cannot reroll.", "fills": []},
   {"id": "rule.front_status", "text": "Resolve: The Sprite in front of the target gains {n} {status}.", "fills": ["status", "n"]},

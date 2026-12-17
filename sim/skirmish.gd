@@ -1672,13 +1672,15 @@ const CONDITION_WHENS := ["target_status", "target_unhurt", "target_no_intent", 
 
 
 ## Is an if-then on entry `f` true as the fight stands, `target` the Sprite its die is held over
-## (none in the tray) and `taken` what the spend would take off it (the round preview's, -1
-## unknown)? The die glows while one is (Ryan, 14 December: "If a face has a condition that is met
+## (none in the tray), `taken` what the spend would take off it (the round preview's, -1
+## unknown) and `ally` the Frame it is held over (none in the tray)? The die glows while one is (Ryan, 14 December: "If a face has a condition that is met
 ## that enhances or changes it, regardless of the origin of that condition, it should pulse or
 ## glow"; 15 December: "Anything you might consider a gate, an if-then being true"), each case his
 ## or read against his: the entry's own finish, its blow for the hull its target is missing, the
 ## stacks it consumes, a gate that opens, a reroll or a refill its kill would bring, a spill past
-## that kill, its muster paid or its Charges held; and what its machine writes on it, a store full
+## that kill, its muster paid or its Charges held, an ally's turn it buys (the Immelmann Booster's,
+## 17 December: "needs to show the 'act again' chip on hover - and glow - if its condition is met");
+## and what its machine writes on it, a store full
 ## for the next hit (the Cassowary's), a shield to pay a zap with (the Buzzard's), Juggernaut held
 ## (the Wild Boar's), and any live effect whose condition holds there (CONDITION_WHENS). Never
 ## what is simply on: a rule with no if (Ignores Armour), a buff on everything (Empowered: "It's
@@ -1686,9 +1688,11 @@ const CONDITION_WHENS := ["target_status", "target_unhurt", "target_no_intent", 
 ## Whip Scorpion's), what the piece does at every use (the Death Ray's vent, the Shield-burner's
 ## spend: "burning the shield is what it does, every time"), or a pair of conditions one of which
 ## always holds (the Cottonmouth's ranks).
-func condition_met(ms: MechState, f: Face, target: Foe = null, taken: int = -1) -> bool:
+func condition_met(ms: MechState, f: Face, target: Foe = null, taken: int = -1, ally: MechState = null) -> bool:
 	if ms == null or f == null or f.kind == Face.Kind.BLANK or not ms.alive():
 		return false
+	if buys_action(ms, f, ally):
+		return true
 	var u = ms.unit
 	if f == ms.face() and charge_lands(ms):
 		return true
@@ -1722,6 +1726,12 @@ func condition_met(ms: MechState, f: Face, target: Foe = null, taken: int = -1) 
 				continue   # a rider on a blow, never equipment's
 			return true
 	return false
+
+
+## Whether entry `f` spent on `ally` buys it a turn (the Immelmann Booster's: another Frame whose
+## die is used, while the team's rerolls pay its price; machine_targets_for).
+func buys_action(ms: MechState, f: Face, ally: MechState) -> bool:
+	return ally != null and f != null and f.action_price > 0 and ally != ms and machine_targets_for(ms, f).has(ally)
 
 
 ## Whether a condition on the rank aimed at stands beside its mirror on the other rank in the same

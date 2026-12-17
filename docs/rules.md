@@ -439,10 +439,17 @@ whole. A second one renews to the larger count, never adds.
   hex cells for an entry spent on a machine, the middle its own, a lit one a machine it may be
   spent on, and for Every Frame and Every Other Frame the three cells under one low arch, the middle
   lit for the whole team and dark for every other ally. Its costs run along the foot (Costs, below), and its keywords
-  and its rules down the edge, a rule by a mark of its own (a status's where it names one), but
-  a rule that is a condition, which wears no chip (the glow, below), each
+  and its rules down the edge, a rule by a mark of its own (a status's where it names one: the
+  pin that holds what it holds, what it lays in front of its target or grants its own machine,
+  and the buff its machine gains for a round's hold, the Quintessence Tap's Essence Flare; Ablate
+  on itself, a brace and a web keep marks of their own), but
+  a rule that is a condition, which wears no chip (the glow, below), a vent of all its heat on a
+  piece that also reboots (the reboot's mark says it), and a cooling of its own machine, which is
+  printed at its foot (Costs, below), each
   chip in the colour of what put it there: what the piece prints its own colour in a box (a
-  keyword its term's, a rule the ink), what a buff adds or raises the buff's green (Primed's
+  keyword its term's, a rule that lays, grants, holds or consumes a status that status's, the
+  debuff's red for Pinned, Sapped, Ablate on itself and a web and the buff's green for Essence
+  Flare and a brace's Armoured, any other rule the ink), what a buff adds or raises the buff's green (Primed's
   Ablate, a printed Ablate it adds to turned green as well), what a Sprite did the debuff's red
   (a corruption), and what its machine's passive, form or module adds the Ability's white in the
   Ability's hexagon (a granted Rapid, the Polar Bear's seal). A die glows, a heavy second frame
@@ -453,13 +460,18 @@ whole. A second one renews to the larger count, never adds.
   Juggernaut, a status its own machine must carry); held over a Sprite, by what the blow finds
   there too (half its HP for a finisher, HP missing for a bonus a step of it, a status a bonus or
   a gate names, its Max HP for an opener, no intent on the machine, the rank a bonus names, a kill
-  for a reroll, a refill or a spill with a Sprite behind). The whole die's view glows each entry's
+  for a reroll, a refill or a spill with a Sprite behind); held over a Frame, by what it does
+  there (another Frame whose die is used, the team holding the price, for a piece that buys it a
+  turn). The whole die's view glows each entry's
   tile the same way, by what its machine holds. A rule that is always on never glows (Ignores
   Armour, Empowered, a primer, a bonus one of whose two ranks always holds), nor one that is what
   the piece does (a vent of all its heat, a spend of its shield), nor a form with a mark of its
   own (Sealed, Rage). A condition's reminder is the readout's alone: the finisher, Missing HP, the
   Muster's form, the levels, a reroll on a kill, a gate, what a blow consumes and the spill wear no
-  chip on the die, and their lines stand in the hold's readout with their marks. What the machine's passive adds sits in its passive box at the foot of the
+  chip on the die, and their lines stand in the hold's readout with their marks. One whose
+  condition changes what the piece does wears its chip while it holds: the Immelmann Booster,
+  held over an ally it buys a turn, wears its act again; in the tray or over itself it shows the
+  reroll it gains. What the machine's passive adds sits in its passive box at the foot of the
   edge, never joined to the blow: the strikes a Ricochet adds after each shot (the Skua's), a
   stepping die's next entry by its mark and the
   number it will show (the Cassowary's), the shield a zap will pay by the shield's mark ("-2",
@@ -996,7 +1008,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   to land, and END TURN pulses as if the die were spent. It is the first entry with a
   condition on its play, and the pattern for any to come; the second is a **count it spends**
   (the Quintessence Tap's Essence, by its mark, the number what it would take now), unplayable and
-  struck the same way while its machine holds none.
+  struck the same way while its machine holds none. A piece that cools its own machine prints the
+  cooling beside its heat, by coolant's mark with its number in the cooling's blue, lighter than
+  the shield's (the Knuckles of Fury's 3): a mark, not a cost, since nothing is paid.
 - **Cleanse** (on a buff or a shield: the Retrocausal Shroud, the Sutler's Hoist
   Charged): the machine it lands on loses Ablate, Scorched, Brittle, Sapped, Exposed, a foe's
   Jammed and Corrupted (never a cooldown).

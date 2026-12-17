@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1907 tests, 449,302 checks, green on 4.8-beta4 (17 December, the White Rhino's
-  branches merged with the walk tool held to the rig). Read the checks' count, never
+- Tests: 1915 tests, 449,362 checks, green on 4.8-beta4 (17 December, Ryan's notes on the dice:
+  a rule's status colour, the cooling's blue, the Booster's act again). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -255,7 +255,11 @@ play line in the to-do's Ryan list.
   number it changes shows unasked, pulsing; the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
-  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`). The strikes mark and the
+  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in
+  that status's colour and mark (17 December: Pinned and Sapped red, the Tap's hold Essence
+  Flare's), no vent chip beside a reboot, the Knuckles' cooling a blue number at the foot
+  (`Palette.COOL`) and the Booster's act again shown while it buys an ally a turn, its readout's
+  reroll said for itself alone. The strikes mark and the
   fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
   cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
   first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
@@ -474,8 +478,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 21, 17
-  December; it was the chip marks' page, its ten passed rounds cut): the die's every part with the
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 22, 17
+  December; it was the chip marks' page, its ten passed rounds cut): his 17 December notes on the
+  dice as they draw now, the die's every part with the
   glow, the rule marks drafted on 9 December and every die that uses one (an edge mark in the tray
   on its own Frame, a condition where it fails and where it holds beside its readout), the whole
   mark sheet and the 2D hard and smoothed (`tools/die_sheet.gd`, `tools/mark_sheet.gd`; the dice

@@ -1180,7 +1180,7 @@ func rule_lines() -> Array:
 		if not turner_roll_text().is_empty():
 			out.append(["turns_die", turner_roll_text()])
 		if team_rerolls > 0:
-			out.append(["team_rerolls", Templates.say("rule.team_rerolls", {"n": team_rerolls})])
+			out.append(["team_rerolls", team_rerolls_text()])
 		if action_price > 0:
 			out.append(["action_price", Templates.say("rule.action_price", {"n": action_price})])
 		if rolls_target:
@@ -1239,6 +1239,14 @@ func rule_kinds() -> Array[String]:
 ## roll never lands on it by Rapid's own rule).
 func turner_roll_text() -> String:
 	return Templates.say("rule.turns_die_roll") if turns_die and has(Keyword.INSTANT) else ""
+
+
+## The reroll a team grant gives (the Reveille Horn's, the Immelmann Booster's), on itself alone
+## where the piece also buys an ally's turn: the Booster does one or the other by its target, never
+## both (Ryan, 17 December: "I thought it was coded as either gain a reroll or spend to act again,
+## but the text implies both happen?").
+func team_rerolls_text() -> String:
+	return Templates.say("rule.team_rerolls_self" if action_price > 0 else "rule.team_rerolls", {"n": team_rerolls})
 
 
 ## The Negentropy Spinner's rule: by its store's count, at least 1, and in a fight the places it
@@ -1352,7 +1360,7 @@ func describe() -> String:
 				if not turner_roll_text().is_empty():
 					rules.append(turner_roll_text())
 			elif kind == Kind.BUFF and team_rerolls > 0:
-				rules.append(Templates.say("rule.team_rerolls", {"n": team_rerolls}))   # the Horn's and the Booster's: no status, the reroll its whole effect
+				rules.append(team_rerolls_text())   # the Horn's and the Booster's: no status, the reroll its whole effect
 			elif kind == Kind.BUFF and not spends.is_empty():
 				rules.append(_spends_text())   # the Quintessence Tap's: what it grants is what it consumes, said once
 			elif kind == Kind.BUFF and passes_heat:

@@ -1688,10 +1688,15 @@ func _refresh(save: bool = true) -> void:
 		# a gated keyword's chip struck where it will not land; over a machine a shield may land
 		# on, what it gives there (21 October); anywhere else, the plain entry and number.
 		var over_foe: Foe = _drag_over if _drag_from == i and _drag_over is Foe else null
-		# A condition met glows (Ryan, 14 December), in the tray by what its machine holds and over
-		# a Sprite by what the blow previewed there finds.
+		var over_ally: Skirmish.MechState = _drag_over if _drag_from == i and _drag_over is Skirmish.MechState else null
+		# A condition met glows (Ryan, 14 December), in the tray by what its machine holds, over a
+		# Sprite by what the blow previewed there finds, and over a Frame by what it does there: an
+		# ally's turn bought shows its act again on the rail while it holds (17 December).
 		var blow: Dictionary = _round.get("spend", {}).get(over_foe, {}) if over_foe != null else {}
-		d.glow = not ms.assigned and sk.condition_met(ms, ms.face(), over_foe, int(blow.get("taken", -1)))
+		d.glow = not ms.assigned and sk.condition_met(ms, ms.face(), over_foe, int(blow.get("taken", -1)), over_ally)
+		d.met.clear()
+		if not ms.assigned and sk.buys_action(ms, ms.face(), over_ally):
+			d.met.append("action_price")
 		var sf := sk.shown_face(ms, sk.spend_face(ms), over_foe)   # reach as the passive reads it now, the charged form when it goes out charged
 		# Over REBOOT, the die of a machine whose reboot fires a piece first shows what the drop
 		# brings up (the Whip Scorpion's Death Ray, at the number its heat makes now), or over
