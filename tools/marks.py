@@ -737,18 +737,18 @@ def m_chambers():
     # Spun Up: a revolver's cylinder end on, solid, six flutes round its rim, and the arrow of its spin
     # beside it (Ryan, 17 December: "The spinner icon should be revolver chambers, not a..propeller?",
     # then "just the solid scalloped chamber, without the actual holes in it? That would help split it
-    # from barrier. The line could have an arrowhead on it to make it clear as well"). Barrier is a buff
-    # in the same green on the same Frame (the Cassowary's Halo Projector). The flutes are broad and
-    # shallow: deep ones read as a gear, the equipment die's own picture.
-    cx, cy, r, head = 10.0, 12.0, 10.6, 6.0
-    flutes = U([disc(cx + 9.3 * math.cos(math.radians(a)), cy + 9.3 * math.sin(math.radians(a)), 2.8) for a in range(-60, 300, 60)])
+    # from barrier. The line could have an arrowhead on it to make it clear as well", then "Make the
+    # arrow one sided so it doesn't touch the chambers. Can we exaggerate the flutes any more?"). Barrier
+    # is a buff in the same green on the same Frame (the Cassowary's Halo Projector). Each flute is 2
+    # deep and 5.2 wide: any deeper and the cylinder reads as a six-pointed star. The head's barb is on
+    # the outside alone, its inner edge the arc's own.
+    cx, cy, r = 10.0, 12.0, 10.6
+    flutes = U([disc(cx + 8.75 * math.cos(math.radians(a)), cy + 8.75 * math.sin(math.radians(a)), 2.95) for a in range(-60, 300, 60)])
     cylinder = disc(cx, cy, 7.8).difference(flutes)
-    base = 28.0
-    tip = base + 2.0 * math.degrees(math.asin(head / (2.0 * r)))   # the head's tip a chord of its length on from its base
-    b = (cx + r * math.cos(math.radians(base)), cy + r * math.sin(math.radians(base)))
-    t = (cx + r * math.cos(math.radians(tip)), cy + r * math.sin(math.radians(tip)))
-    spin = U([arc(cx, cy, r, -55, base + 2.0), arrowhead(t, math.degrees(math.atan2(t[1] - b[1], t[0] - b[0])), head)])
-    return U([cylinder, spin])
+    base, tip, out = 40.0, 72.0, r + BAR / 2.0 + 2.8
+    barb = (cx + out * math.cos(math.radians(base)), cy + out * math.sin(math.radians(base)))
+    head = Polygon([barb] + arc_pts(cx, cy, r - BAR / 2.0, tip, base))
+    return U([cylinder, arc(cx, cy, r, -55, base + 2.0), head])
 
 
 def m_spin():

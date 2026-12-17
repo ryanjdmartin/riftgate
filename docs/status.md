@@ -483,7 +483,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 24, 17
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 25, 17
   December; it was the chip marks' page, its ten passed rounds cut): his two rounds of 17 December
   notes on the dice as they draw now, the die's every part with the
   glow, the rule marks drafted on 9 December and every die that uses one (an edge mark in the tray
