@@ -734,15 +734,21 @@ def m_last_gasp():
 
 
 def m_chambers():
-    # Spun Up: a revolver's cylinder end on, its six chambers round the arbor and a flute between each
-    # two, and the whirr of its spin beside it (Ryan, 17 December: "The spinner icon should be revolver
-    # chambers, not a..propeller?"). The whirr parts its outline from Barrier's cluster of cells, a buff
-    # in the same green on the same Frame (the Cassowary's Halo Projector).
-    cx, cy = 10.4, 12.0
-    holes = U([disc(cx + 4.9 * math.cos(math.radians(a)), cy + 4.9 * math.sin(math.radians(a)), 1.45) for a in range(-90, 270, 60)])
-    flutes = U([disc(cx + 9.0 * math.cos(math.radians(a)), cy + 9.0 * math.sin(math.radians(a)), 1.8) for a in range(-60, 300, 60)])
-    cylinder = disc(cx, cy, 8.4).difference(U([holes, flutes, disc(cx, cy, 1.0)]))
-    return U([cylinder, arc(cx, cy, 11.0, -55, 55, w=BAR_MIN)])
+    # Spun Up: a revolver's cylinder end on, solid, six flutes round its rim, and the arrow of its spin
+    # beside it (Ryan, 17 December: "The spinner icon should be revolver chambers, not a..propeller?",
+    # then "just the solid scalloped chamber, without the actual holes in it? That would help split it
+    # from barrier. The line could have an arrowhead on it to make it clear as well"). Barrier is a buff
+    # in the same green on the same Frame (the Cassowary's Halo Projector). The flutes are broad and
+    # shallow: deep ones read as a gear, the equipment die's own picture.
+    cx, cy, r, head = 10.0, 12.0, 10.6, 6.0
+    flutes = U([disc(cx + 9.3 * math.cos(math.radians(a)), cy + 9.3 * math.sin(math.radians(a)), 2.8) for a in range(-60, 300, 60)])
+    cylinder = disc(cx, cy, 7.8).difference(flutes)
+    base = 28.0
+    tip = base + 2.0 * math.degrees(math.asin(head / (2.0 * r)))   # the head's tip a chord of its length on from its base
+    b = (cx + r * math.cos(math.radians(base)), cy + r * math.sin(math.radians(base)))
+    t = (cx + r * math.cos(math.radians(tip)), cy + r * math.sin(math.radians(tip)))
+    spin = U([arc(cx, cy, r, -55, base + 2.0), arrowhead(t, math.degrees(math.atan2(t[1] - b[1], t[0] - b[0])), head)])
+    return U([cylinder, spin])
 
 
 def m_spin():

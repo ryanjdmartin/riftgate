@@ -262,8 +262,9 @@ play line in the to-do's Ryan list.
   Booster's gear holding its act again while an ally's turn is for sale and its reroll over itself
   or while none is, glowing over the ally it buys, its readout's reroll said for itself alone, the
   Spinner's box its next step and, held over its Frame, where the jump lands (`Skirmish.jump_face`),
-  and Spun Up's mark a revolver's chambers (his word). A rule is a piece's gameplay text, never its
-  codex (17 December: the Knuckles' Instant during Rage is `Face.during` now). The strikes mark and the
+  and Spun Up's mark a revolver's cylinder, solid, its spin an arrow (his words). A rule is a
+  piece's gameplay text, never its codex (17 December: the Knuckles' Instant during Rage is
+  `Face.during` now). The strikes mark and the
   fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
   cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
   first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
@@ -482,7 +483,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 23, 17
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 24, 17
   December; it was the chip marks' page, its ten passed rounds cut): his two rounds of 17 December
   notes on the dice as they draw now, the die's every part with the
   glow, the rule marks drafted on 9 December and every die that uses one (an edge mark in the tray
