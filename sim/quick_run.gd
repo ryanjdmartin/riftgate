@@ -626,16 +626,10 @@ func take(index: int) -> bool:
 	return true
 
 
-## The pieces of a tier the run may find: unlocked components and modules the engine runs.
+## The pieces of a tier the run may find: the components and modules the game deals (the
+## campaign's pool, Campaign.pieces_of).
 func pool(item_tier: int) -> Array:
-	var out: Array = []
-	for cid in db.components.keys():
-		if db.component_tier(str(cid)) == item_tier and str(db.components[cid].get("status", "")) != "planned" and not db.is_basic(str(cid)):
-			out.append({"kind": "component", "id": str(cid)})
-	for mid in db.modules.keys():
-		if int(db.modules[mid].get("tier", 0)) == item_tier and db.module_dealt(str(mid)):
-			out.append({"kind": "module", "id": str(mid)})
-	return out
+	return Campaign.pieces_of(db, item_tier)
 
 
 ## A loot pick: CHOICES different pieces, each of a tier drawn by LOOT_TIERS at the battle's.
@@ -672,34 +666,10 @@ func _token_choices() -> Array:
 	return out
 
 
-## A maker's offer (the campaign's, with the maker drawn from all five: Ryan, 25 October, so
-## the Arsenal's chassis are seen too): a chassis the engine can field, at or under the battle's
-## tier and not one the roster holds; a component of the battle's tier, else the highest under
-## it the maker makes; a module at or under the tier.
+## A maker's offer (the campaign's, Campaign.offer_of, with the maker drawn from all five: Ryan,
+## 25 October, so the Arsenal's chassis are seen too): one of each kind it can put up.
 func _offer_choices(maker: String) -> Array:
-	var t := tier() + 1
-	var out: Array = []
-	var held: Array = roster.map(func(m) -> String: return m.chassis)
-	var bodies: Array = []
-	for id in db.chassis.keys():
-		var c: Dictionary = db.chassis[id]
-		if str(c.get("maker", "")) == maker and int(c.get("tier", 0)) <= t and db.chassis_runnable(str(id)) and not held.has(str(id)):
-			bodies.append(str(id))
-	if not bodies.is_empty():
-		out.append({"kind": "chassis", "id": bodies[rng.randi_range(0, bodies.size() - 1)]})
-	for item_tier in range(t, 0, -1):
-		var pieces: Array = pool(item_tier).filter(func(it) -> bool: return it["kind"] == "component" and str(db.components[it["id"]].get("maker", "")) == maker)
-		if not pieces.is_empty():
-			out.append(pieces[rng.randi_range(0, pieces.size() - 1)])
-			break
-	var mods: Array = []
-	for item_tier in range(t, 0, -1):
-		for it in pool(item_tier):
-			if it["kind"] == "module" and str(db.modules[it["id"]].get("maker", "")) == maker:
-				mods.append(it)
-	if not mods.is_empty():
-		out.append(mods[rng.randi_range(0, mods.size() - 1)])
-	return out
+	return Campaign.offer_of(db, maker, tier() + 1, roster.map(func(m) -> String: return m.chassis), rng)
 
 
 ## The first battle's offer (the campaign's rule; Ryan, 19 November: "a choice of 1 of 3

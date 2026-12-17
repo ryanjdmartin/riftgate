@@ -69,11 +69,13 @@ func test_the_page_holds_only_what_is_in_play() -> void:
 	# standard colour for Buff, Debuff, Ability, Intent, and Danger"), Danger Death alone since 4
 	# December ("So that just leaves Death"), with the darker red of its solid trial ("If filled it
 	# also probably wants to be a little darker, even"). The map's engage red joined on 5 December, its
-	# own once heat's colour went on trial.
+	# own once heat's colour went on trial. A piece's cooling of its own machine joined on 17 December, a
+	# blue number at the die's foot (Ryan: "show a blue heat number, to indicate it cools it instead of
+	# generating heat"), its blue a session's pick for him to tune.
 	var keys: Array = []
 	for s in ColourTuner.SLOTS:
 		keys.append(str(s[0]))
-	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "ENGAGE", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN", "FIELD", "LIGHTS",
+	assert_eq(keys, ["hud_green", "hud_amber", "hud_blue", "ENEMY", "ENEMY_HOT", "ENEMY_DEEP", "ENEMY_EDGE", "HEAT", "COOL", "ENGAGE", "LOSS", "LOSS_DIM", "SHIELD", "HULL", "GAIN", "FIELD", "LIGHTS",
 		"ROLE_BUFF", "ROLE_DEBUFF", "ROLE_ABILITY", "ROLE_INTENT", "ROLE_DEATH", "ROLE_DEATH_SOLID"], "the page's rows")
 
 

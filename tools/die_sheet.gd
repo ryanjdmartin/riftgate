@@ -185,8 +185,8 @@ func _rest() -> Array:
 	spender.buff_stacks = 3
 	var locked := _die(Face.attack(4))
 	locked.locked = true
-	var charged := _die(Face.shield(4))
-	charged.charged = true
+	var glowing := _die(Face.attack(4))
+	glowing.glow = true
 	var dark := _die(Face.disabled_stand_in(Face.attack(4)))
 	dark.dark = 2
 	dark.under = Face.attack(4)   # its own face under the veil (23 November)
@@ -225,7 +225,7 @@ func _rest() -> Array:
 		["Ammo, dry", "a forging gun's price;\nthe magazine cannot pay", _die(dry)],
 		["A count spent", "the Souls it would take\nnow, a stack each", _die(spender)],
 		["LOCKED", "a reroll skips it", locked],
-		["CHARGED", "armed for its charged\nform (the Swallowtail)", charged],
+		["Condition met", "an if-then on it holds:\na second frame, breathing", glowing],
 		["Dark", "a cooldown or a switch-\noff: veiled, its turns", dark],
 		["Jammed", "a foe's jam: veiled in\nred until it reboots", jam],
 		["Chips", "keywords, a rule's own\nmark, a corruption", chipped],

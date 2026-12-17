@@ -318,7 +318,7 @@ func test_every_rule_wears_a_mark_of_its_own() -> void:
 		if not m.is_empty():
 			assert_true(Glyphs.has_mark(m) or lined.has(m), "%s: its mark, %s, is drawn" % [kind, m])
 	for kind in Face.RULE_FIELDS:
-		assert_true(DieFaceView.RULE_MARKS.has(kind) or kind in ["holds", "consumes", "front_status", "self_statuses"], "%s: in the table, or a status's own mark" % kind)
+		assert_true(DieFaceView.RULE_MARKS.has(kind) or DieFaceView.STATUS_MARKED.has(kind), "%s: in the table, or a status's own mark" % kind)
 	var db := ContentDB.load_default()
 	var seen := {}
 	for cid in db.components.keys():
@@ -2958,11 +2958,11 @@ func test_a_mustering_machines_die_shows_its_charged_form_when_a_charge_is_up() 
 	var bars: Array = s._mech_views[0].bars
 	assert_eq(bars.size(), 4, "the Muster's gauge under the heat")
 	assert_eq(int(bars[3][4]), 3, "a notch a charge")
-	assert_false(s._dice[0].charged, "no charge: the plain form")
+	assert_false(s._dice[0].glow, "no charge: the plain form, no glow")
 	assert_false(s._dice[0].face.has(Face.Keyword.SUPPRESS), "without its Suppress")
 	Effects.stack(ms.unit, Effects.STATUS["muster"], Effects.SKIRMISH, "test", 3, Effects.DECAY_NONE)
 	s._refresh()
-	assert_true(s._dice[0].charged, "a charge up: the die says so")
+	assert_true(s._dice[0].glow, "a charge up: the die glows")
 	assert_true(s._dice[0].face.has(Face.Keyword.SUPPRESS), "and shows the charged form")
 	var foe: Foe = s.sk.targets_for(0)[0]
 	assert_true(s._use_die(0, foe), "dropped on a foe")

@@ -1010,7 +1010,7 @@
    "name": "Knuckles of Fury",
    "maker": "arsenal",
    "shape": "none",
-   "codex": "During Rage, gain Instant.",
+   "codex": "",
    "flavour": "",
    "design": {
     "stage": "draft",
@@ -1023,7 +1023,13 @@
     "power": 5,
     "keywords": [],
     "heat": 0,
-    "self_vent": 3
+    "self_vent": 3,
+    "during": {
+     "status": "rage",
+     "keywords": [
+      "instant"
+     ]
+    }
    },
    "passive": null,
    "tags": [
@@ -2457,11 +2463,12 @@
    "tier": 2,
    "status": "planned",
    "shape": "dish",
-   "codex": "A debuff. Every buff the foe carries loses two stacks: a brace, a rally's Empowered, a readied return, a primed claw, a barrier, a regrowth, a stun's Numbed. Its abilities stay, a core's guard and a golden rage among them, and a Ward turns it away.",
+   "codex": "",
    "flavour": "Decoherence is not destruction. The field simply declines to remember what the subject was doing.",
    "design": {
     "fantasy": "The Science Vessel's EMP, slottable: Aphelion's physics nonsense unwriting the enemy's state. The jellyfish's EMP, when it lands, carries the same keyword on a blow with Disrupt (the bible's Aphelion row).",
-    "niche": "The strip-it-or-shoot decision at tier two, Indirect so it reaches the commander in the back; stocked by nobody, a blueprint found."
+    "niche": "The strip-it-or-shoot decision at tier two, Indirect so it reaches the commander in the back; stocked by nobody, a blueprint found.",
+    "rule": "What it does, out of its codex on 17 December (a rule is gameplay text, never the codex): every buff the foe carries loses two stacks, a brace, a rally's Empowered, a readied return, a primed claw, a barrier, a regrowth, a stun's Numbed; its abilities stay, a core's guard and a golden rage among them, and a Ward turns it away. Its face says it as Purge 2."
    },
    "face": {
     "kind": "attack",

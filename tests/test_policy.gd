@@ -441,13 +441,15 @@ func test_greedy_values_a_gated_stun_where_it_lands_and_prices_what_a_consumer_e
 
 
 ## Instant (12 November): a spend that gives its machine its turn back, Rapid's or Instant's, is
-## worth about the die's own average blow more; a raging machine's rage piece is Instant while it
-## rages (the Nemesis's Knuckles of Fury, 23 November), read by the bot through the entry as its
+## worth about the die's own average blow more; a piece Instant during its machine's Rage (the
+## Nemesis's Knuckles of Fury, 23 November: Face.during) is read by the bot through the entry as its
 ## machine makes it (Effects.effective_face), so it counts only in the Rage, its die then the fist
-## alone. Synthetic passive.
+## alone. Synthetic passive and piece.
 func test_greedy_values_an_instant_spend_as_another_roll() -> void:
 	var fist := Face.attack(10, L)
 	fist.component = "test_fist"
+	fist.during = "rage"
+	fist.during_keywords = [Face.Keyword.INSTANT]
 	var gun := Face.attack(20, L)
 	var sk := Skirmish.new(3)
 	var m := _mech("A", Die.of([fist, gun]), 0, 200)

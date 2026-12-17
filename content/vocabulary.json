@@ -2670,12 +2670,12 @@
    "status": "implemented",
    "glossary": false,
    "design": {
-    "holes": "The White Rhino's Drone on a Sprite (Ryan, 14 December: \"Round start: The drone attaches to the Sprite with the highest damage intent this round. While the drone remains attached, that Sprite gains Enforced\"; \"Enforced: Attacks Gain: Hit: -1 damage dealt\", at 2 on his \"I'm ok with Enforced going to 2, but Enforce offers a lot of team safety as well, so increasing that also increases the overall team effect\"). An Ability, the Drone's aura and no debuff, on his lean (\"I might consider making Enforced not even a debuff, as it's an aura being applied by the drone... It could be tagged as ability?\"): no Ward turns it, no cleanse lifts it and no Paradox counts it; the Drone skips a Warded Sprite as it picks (his \"Skip\"). Its name is his; the Drone is the Enforcer in gameplay text (his of 27 November). Draft text, the session's.",
+    "holes": "The White Rhino's Drone on a Sprite (Ryan, 14 December: \"Round start: The drone attaches to the Sprite with the highest damage intent this round. While the drone remains attached, that Sprite gains Enforced\"; \"Enforced: Attacks Gain: Hit: -1 damage dealt\", at 2 on his \"I'm ok with Enforced going to 2, but Enforce offers a lot of team safety as well, so increasing that also increases the overall team effect\"). An Ability, the Drone's aura and no debuff, on his lean (\"I might consider making Enforced not even a debuff, as it's an aura being applied by the drone... It could be tagged as ability?\"): no Ward turns it, no cleanse lifts it and no Paradox counts it; the Drone skips a Warded Sprite as it picks (his \"Skip\"). Its name is his; the Drone is the Enforcer in gameplay text (his of 27 November). Draft text, the session's. The Peacekeeper steps (16 December) give it lines its tip then says (the templates' term.enforced_*): Peacekeeper I keeps other Sprites' Buffs off it; under Peacekeeper II it lands at 2 and its stacks are its clock (a timer, so its -2 holds at any count), a stack going as each round ends, back to 2 each round start its Enforcer stays, and it stays on a Sprite its Enforcer leaves until they run out.",
     "table": {
      "kind": "ability",
      "on": "foe",
-     "stacks": "No: one a Frame",
-     "lasts": "While the Enforcer is attached: until a round start moves it, its Sprite's fall, or its Frame's wreck"
+     "stacks": "No: one a Frame. Under Peacekeeper II its 2 stacks are its clock, never its strength",
+     "lasts": "While the Enforcer is attached: until a round start moves it, its Sprite's fall, or its Frame's wreck. Under Peacekeeper II until its stacks run out, a stack each round end"
     },
     "glossary": "Out of the keywords list: the White Rhino's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }

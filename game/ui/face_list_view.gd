@@ -24,14 +24,23 @@ var numerals: bool = true # each row's place on its die; off for a list of piece
 var upgrades: Array = []  # optional, one per face: the branch's steps its machine has taken on it, a chevron each under its place (the die's own)
 ## The die's view (the double-tap's), each optional and one per face: the number it prints as the fight
 ## has it ("" its own), its corruption's stacks (the die's chip at its corner, its count past one), and
-## the rounds it stays dark (dimmed, the clock at its foot; Effects.DARK_REBOOT a jam's vent mark).
+## the rounds it stays dark (dimmed, the clock at its foot; Effects.DARK_REBOOT a jam's vent mark),
+## and whether a condition on it is met (the die's glow round its tile, DieFaceView.draw_glow).
 var numbers: Array = []
 var corrupted: Array = []
 var darks: Array = []
+var glows: Array = []
+var _t := 0.0
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _process(delta: float) -> void:
+	if visible and (DieFaceView.GLOW_DEBUG or glows.has(true)):
+		_t += delta
+		queue_redraw()
 
 
 func set_faces(list: Array, cur: int) -> void:
@@ -99,6 +108,8 @@ func _draw() -> void:
 			Hud.box(self, rect, 8.0, Palette.PANEL_RAISED if cur else Palette.PANEL, col, 2.0 if cur else 1.0)
 		if cur:
 			Hud.brackets(self, rect.grow(5.0), 9.0, Palette.HUD, 1.0)
+		if not blank and dark <= 0 and (DieFaceView.GLOW_DEBUG or (i < glows.size() and bool(glows[i]))):
+			DieFaceView.draw_glow(self, rect, Palette.HUD, _t, 8.0, 0.5)
 		if not blank:
 			Glyphs.draw(self, Glyphs.primary_for(f), rect.position + Vector2(10.0, 10.0), 10.0, col, 1.4)
 			var num := str(numbers[i]) if i < numbers.size() and not str(numbers[i]).is_empty() else f.number_text()

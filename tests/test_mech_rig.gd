@@ -5,9 +5,8 @@ extends TestCase
 ## renderer, so the joints' nesting and the sidecars are checked against the real files;
 ## only the drawing needs a window.
 
-const MACHINES := ["badger", "kite", "clydesdale", "baboon", "polar_bear", "wild_boar", "prairie_dog", "dingo", "buzzard", "nemesis", "ammit", "stingray", "puffin", "funnel_web",
-	"skua", "swift", "storm_petrel", "giant_petrel", "lammergeier", "musk_ox",
-	"cassowary", "cottonmouth", "swallowtail", "whip_scorpion", "mole", "macaque", "echidna", "white_rhino", "giant_sloth"]
+## Every machine these tests walk: content's own, each whose model is built (TestCase.built_machines).
+var _machines: Array = built_machines()
 
 
 func _rig_for(model_id: String, seed_value: int = 1) -> Array:
@@ -62,7 +61,7 @@ func test_sampling_rests_at_both_ends_and_eases_between_keys() -> void:
 
 
 func test_every_sidecar_names_joints_the_model_has_and_several_acts() -> void:
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		assert_true(not side.is_empty(), "%s has a rig sidecar" % id)
 		var pair := _rig_for(id)
@@ -97,7 +96,7 @@ func test_every_sidecar_names_joints_the_model_has_and_several_acts() -> void:
 func test_the_glow_parts_name_lit_meshes_in_every_model() -> void:
 	# Headless, the materials are not applied, so the lit surfaces cannot be found by their
 	# emission; the names at least must be meshes in the model, or sockets and joints.
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var pair := _rig_for(id)
 		var rig: MechRig = pair[0]
@@ -131,7 +130,7 @@ func test_a_standing_glow_holds_its_light_and_a_flare_rises_past_it() -> void:
 func test_a_halo_names_only_parts_a_glow_lights() -> void:
 	# A part a glow lights, or a lit part a launch carries, which its flight lights (the Swallowtail's
 	# flare stars: lowforge's launch()).
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var halo = side.get("halo", [])
 		assert_true(halo is Array, "%s: the halo is a list of parts" % id)
@@ -285,7 +284,7 @@ func test_a_fixed_weapon_fires_with_a_slice_of_its_own_act() -> void:
 	# renamed component or act fails here until the model follows.
 	var db := ContentDB.load_default()
 	var named := 0
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var fires = side.get("fires", {})
 		var fixed: Array = db.chassis.get(id, {}).get("fixed", [])
@@ -324,7 +323,7 @@ func test_no_stock_gun_is_built_by_hand_and_every_aim_joint_turns() -> void:
 	# it, so it flares at its class's muzzles; a hidden mount shows nothing (the Cottonmouth's
 	# guns inside its drum). A fixed weapon's named aim joint turns about its up axis.
 	var db := ContentDB.load_default()
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var pins: Dictionary = side.get("pins", {})
 		var shapes: Dictionary = side.get("stock_shapes", {})
@@ -394,7 +393,7 @@ func test_a_form_is_held_while_set_and_let_go_after() -> void:
 	# starts while it turns, held it plays its own acts if it has any and otherwise none that
 	# moves a joint it holds, and letting it go brings them home.
 	var with_form := ""
-	for id in MACHINES:
+	for id in _machines:
 		if not (MechRig.load_sidecar(id).get("forms", {}) as Dictionary).is_empty():
 			with_form = id
 			break
@@ -610,7 +609,7 @@ func test_a_held_form_lets_go_the_forms_it_releases() -> void:
 	# holds none of them again.
 	var id := ""
 	var name := ""
-	for m in MACHINES:
+	for m in _machines:
 		var forms: Dictionary = MechRig.load_sidecar(m).get("forms", {})
 		for f in forms.keys():
 			if not (forms[f].get("releases", []) as Array).is_empty():
@@ -641,7 +640,7 @@ func test_a_held_form_may_move_the_body_and_its_own_acts_play_over_it() -> void:
 	# its own plays as an offset over that pose and ends back on it, never on the rest.
 	var id := ""
 	var name := ""
-	for m in MACHINES:
+	for m in _machines:
 		var forms: Dictionary = MechRig.load_sidecar(m).get("forms", {})
 		for f in forms.keys():
 			if not (forms[f].get("body", []) as Array).is_empty() and not (forms[f].get("acts", []) as Array).is_empty():
@@ -674,7 +673,7 @@ func test_a_gun_that_runs_in_its_port_kicks_back_along_its_line_and_never_turns(
 	# firing, in and out"): a joint given a line runs along it alone; every turn is held to
 	# nothing, and a shot kicks it back along the line instead of pitching it.
 	var checked := 0
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var lines := {}
 		for jn in (side.get("joints", {}) as Dictionary).keys():
@@ -805,7 +804,7 @@ func test_every_turret_turns_slowly_not_far_and_pauses_before_turning_back() -> 
 	# swing to dead astern; Ryan, 14 November) is held to that, its slew and pause still the rule's.
 	var slew := 35.0
 	var pause := 0.6
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		for a in side.get("acts", []):
 			for jn in a.get("tracks", {}).keys():
@@ -1087,7 +1086,7 @@ func test_a_walker_squares_up_as_it_stops() -> void:
 	# lifts, none sinks into the floor, and each steps home under it, so it stands at rest a moment
 	# later. The gait let go of slack had dragged its feet up to most of a stride, and into the floor.
 	var walkers := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1253,7 +1252,7 @@ func test_a_walker_sets_off_from_where_its_feet_stand() -> void:
 	# lifts swings up from its place on the floor. The walk coming in had dragged them along the floor
 	# by a twelfth to a quarter of the machine's size.
 	var walkers := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1287,7 +1286,7 @@ func test_a_run_keeps_its_cadence_setting_off_and_stopping() -> void:
 	# Played by its travel alone, it crouched over its first step and sprang from it, and stopping it hung
 	# in the air with its feet up and floated down onto them.
 	var runs := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1352,7 +1351,7 @@ func test_a_walker_turning_keeps_its_feet_or_steps_them() -> void:
 	# has it. The walk had dragged every foot round with the body: a third of the machine's size to
 	# more than its whole size turning on the spot, up to a third of it cornering.
 	var walkers := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1379,7 +1378,7 @@ func test_a_turn_on_the_spot_steps_at_its_strides_pace_and_stands_where_it_lands
 	# has it, which the turn carries round, so it skidded as it landed.
 	var walkers := 0
 	var steps := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1436,7 +1435,7 @@ func test_a_pivot_stance_stands_on_the_limbs_it_leaves_down() -> void:
 	# the floor and stand on nothing, it steps round on the rest a foot at a time, and standing again it comes
 	# back down onto every limb.
 	var stances := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1473,7 +1472,7 @@ func test_a_pivot_stance_that_carries_its_body_lifts_it_over_its_feet() -> void:
 	# air. And standing again, it stays on its feet as the stance eases out: let go sooner, they rose with the
 	# body, both at once.
 	var stances := 0
-	for id in MACHINES:
+	for id in _machines:
 		var probe := _rig_for(id, 2)
 		var carries := (probe[0] as MechRig)._pivot_body.size() == 6
 		(probe[1] as Node3D).free()
@@ -1525,7 +1524,7 @@ func test_a_run_steps_round_on_the_spot_a_foot_at_a_time() -> void:
 	# on the spot at its least cadence, both feet off the floor over half the turn, the body bobbing, and a
 	# foot its limb could not keep stepped as high as the lope lifts it, the thigh flung to its chest.
 	var runs := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1584,7 +1583,7 @@ func test_a_turn_option_on_turning_ankles_steps_round_on_its_feet() -> void:
 	# the spot, a foot at a time and each down where it stands, in place of the option played where it
 	# stands; let go, it squares up.
 	var stepped := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1633,7 +1632,7 @@ func test_a_plan_has_a_foot_down_from_where_its_gait_lands_it_to_where_it_lifts_
 	# plan reads that sample, and the one it lifts in, over PLANT_REFINE steps: down from the first step
 	# its gait has it on its floor from, and up from the first it has it off it.
 	var refined := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1672,22 +1671,23 @@ func test_a_plan_has_a_foot_down_from_where_its_gait_lands_it_to_where_it_lifts_
 
 
 func test_every_upright_walking_leg_stands_on_a_turning_ankle() -> void:
-	# The walkers' rig proposal (Ryan, 5 December: "give the walkers ankle pivots, then unwind a lot of this
-	# walk complexity"; of its rollout, 7 December: "Go ahead"): an upright planted leg's foot keeps its
-	# heading and lies flat by its ankle's turn and tilt, so the planting has no other way to hold one. A
-	# splayed leg's (a spider's) root yaws round to keep its tip, and its end is a radial limb's, keyed about
-	# every axis, which holds its pad's heading as a turning ankle does (_planting): the planting has no other
-	# way to hold one of those either, since its root's turn is read for its end alone (_square_roll).
+	# The turning ankle (the bible's walker row; Ryan, 5 December: "give the walkers ankle pivots, then
+	# unwind a lot of this walk complexity"; of its rollout, 7 December: "Go ahead"): an upright planted
+	# leg's foot keeps its heading and lies flat by its ankle's turn and tilt, so the planting has no other
+	# way to hold one. A splayed leg's (a spider's) root yaws round to keep its tip, and its end is a radial
+	# limb's, keyed about every axis, which holds its pad's heading as a turning ankle does (_planting): the
+	# planting has no other way to hold one of those either, since its root's turn is read for its end alone
+	# (_square_roll).
 	var legs := 0
 	var splayed := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		for p in rig._square_plan("main"):
 			if int(p["side"]) == 2:
 				legs += 1
-				var lim: Dictionary = (rig.meta[p["trio"][2]] as Dictionary).get("limits", {})
-				assert_true(lim.has("yaw") and lim.has("roll"), "%s %s: an upright walking leg's ankle turns and tilts (%s)" % [id, p["trio"][2], lim])
+				var lim: Dictionary = (rig.meta[p["foot"]] as Dictionary).get("limits", {})
+				assert_true(lim.has("yaw") and lim.has("roll"), "%s %s: an upright walking leg's foot turns and tilts (%s)" % [id, p["foot"], lim])
 			else:
 				splayed += 1
 				assert_true(bool((rig.meta[p["trio"][2]] as Dictionary)["radial"]), "%s %s: a splayed walking leg's end is a radial limb's" % [id, p["trio"][2]])
@@ -1696,14 +1696,15 @@ func test_every_upright_walking_leg_stands_on_a_turning_ankle() -> void:
 	assert_true(splayed >= 10, "and the splayed walkers' (%d)" % splayed)
 
 
-## A rig that keeps how each limb's end was turned before its root turned it this frame (_square_roll).
+## A rig that keeps how each limb's foot was turned (the joint it turns at, by its end's name) as its gait had it,
+## before its planting turned anything of the limb this frame (_end_lean is its first reading of one).
 class _Stood extends MechRig:
 	var stood := {}
 
-	func _square_roll(trio: Array, target: Vector3, side: int, near := 0.0, base := 0.0, most := 0.0) -> Vector3:
-		if not stood.has(trio[2]):   # its first reading of a frame: an upright leg's second (_planting) is with its limb folded
-			stood[trio[2]] = _in_model(joints[trio[2]]).basis
-		return super(trio, target, side, near, base, most)
+	func _end_lean(trio: Array, foot: String) -> Vector3:
+		if not stood.has(trio[2]):   # its first reading of a frame: a step round on the spot reads it again (_round_fit), its limb as its gait has it still
+			stood[trio[2]] = _in_model(joints[foot]).basis
+		return super(trio, foot)
 
 
 func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
@@ -1719,7 +1720,7 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 	# its mark swung round its hip where that is further: a foot down is where it stands and one in the air
 	# goes where it lands, so its leg follows it. A radial limb's pad lies as flat as an upright leg's foot.
 	var walkers := 0
-	for id in MACHINES:
+	for id in _machines:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
 		var rig := _Stood.new()
 		rig.setup(model, id, model, 2)
@@ -1757,7 +1758,7 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 					if st.has("bw"):
 						bw_was[en] = st["bw"]
 					var rise := float(p["rise"])
-					if (int(p["side"]) == 2 or bool((rig.meta[en] as Dictionary)["radial"])) and rig.stood.has(en) and rig._sole_low(p["sole"]) - float(rest[i]) < maxf(0.5, MechRig.SQUARE_TOUCH * rise):
+					if (int(p["side"]) == 2 or bool((rig.meta[p["foot"]] as Dictionary)["radial"])) and rig.stood.has(en) and rig._sole_low(p["sole"]) - float(rest[i]) < maxf(0.5, MechRig.SQUARE_TOUCH * rise):
 						var up_was := (rig.stood[en] as Basis).orthonormalized().y
 						# Its turning ankle holds a foot down to its heading, turned about the floor's up: flat as its gait
 						# has it, so turned, or it steps: a foot its ankle can hold no further lifts the frame after it
@@ -1767,7 +1768,7 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 							continue
 						var q := rig.body.transform.basis.get_rotation_quaternion()
 						up_was = q.inverse() * (Quaternion(Vector3.UP, float(st.get("yaw", 0.0))) * (q * (rig._lean * up_was)))
-						var up_now := rig._in_model(rig.joints[en]).basis.orthonormalized().y
+						var up_now := rig._in_model(rig.joints[p["foot"]]).basis.orthonormalized().y
 						tipped[en] = maxf(float(tipped.get(en, 0.0)), rad_to_deg(up_was.angle_to(up_now)))
 			for en in tipped.keys():
 				assert_true(float(tipped[en]) < 1.0, "%s %s, %s: a foot down stays as flat as its gait has it (tipped %.1f degrees)" % [id, en, turn[0], tipped[en]])
@@ -1776,6 +1777,122 @@ func test_a_walker_turning_keeps_its_feet_flat_and_swings_its_limbs() -> void:
 		model.free()
 	assert_true(walkers >= 8, "every walker turns (%d)" % walkers)
 
+
+func test_a_foot_that_turns_under_a_hinge_leaves_the_leg_above_it_untwisted() -> void:
+	# Ryan, 15 December, of the Ammit: "it doesn't appear to have ankle pivots, does it? It uses rotation at the
+	# hips and knees to turn? That's part of why it looks weird still, since the whole leg twists into the turn."
+	# Its ankle is a hock a third of the way up its leg, and its whole foot turned there, the beam from the hock
+	# down to the ball of the foot with it, so the leg above followed the foot round: 44 degrees of yaw at the hock
+	# and 35 of roll in a sharp corner. Where a model names a joint for the foot under a leg's ankle (_foot_joint)
+	# the ankle is a hinge and the foot turns and tilts at that joint: down, it keeps the heading it landed with
+	# there, and the hinge's axle stays square to the plane the leg folds in. A pivot stance that carries the body
+	# lifts it over the hinge as over the foot: the way down from the hinge to the foot's joint lies as it would
+	# but for the stance (_end_lean), so the hinge stands as high over the floor as it does at rest (tipped with
+	# the stance's body, the Ammit's hock stood eight tenths of a unit lower under a hip the stance carries up, and
+	# its knee, as straight as it goes, let each foot go a dozen frames before its stance on the spot ended).
+	var read := 0
+	for id in _machines:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var model: Node3D = pair[1]
+		var feet: Array = rig._square_plan("main").filter(func(p: Dictionary) -> bool: return str(p["foot"]) != str(p["trio"][2]))
+		if feet.is_empty():
+			model.free()
+			continue
+		for p in feet:
+			var end := str(p["trio"][2])
+			var lim: Dictionary = (rig.meta[end] as Dictionary).get("limits", {})
+			assert_true(lim.has("pitch") and not lim.has("yaw") and not lim.has("roll"), "%s %s: the ankle over a foot's own joint is a hinge (%s)" % [id, end, lim])
+			assert_true((rig.joints[p["foot"]] as Node3D).get_parent() == rig.joints[end], "%s %s: and the foot's joint hangs from it" % [id, p["foot"]])
+		rig.top_speed = 80.0
+		for mode in [["spot", 0.0, 1.2], ["corner", 80.0, 80.0 / (1.5 * float(rig.gait["stride"]))]]:
+			_drive(rig, 0.0, 1.0)
+			var high := {}   # how high each hinge stands over the floor at rest
+			for p in feet:
+				high[p["trio"][2]] = (rig.body.transform * rig._in_model(rig.joints[p["trio"][2]]).origin).y
+			if mode[0] == "corner":
+				_drive(rig, 80.0, 1.0)
+			var head := {}   # the heading each foot down landed with, carried with the ground
+			var stood := {}   # the frames each stood through, down
+			var askew := {}   # the most each hinge's axle lay off its knee's
+			var turned := {}   # the most each foot's heading left the one it landed with
+			var sunk := {}   # the furthest each hinge stood from its height at rest, its pivot stance whole
+			for k in range(180):
+				rig.drive(float(mode[1]), 0.0, float(mode[2]), 1.0 / 60.0)
+				for p in feet:
+					var end := str(p["trio"][2])
+					var st: Dictionary = _limb_state(rig, p)
+					var axle := (rig._in_model(rig.joints[end]).basis * MechRig.axis_vector("pitch")).normalized()
+					var knee := (rig._in_model(rig.joints[p["trio"][1]]).basis * MechRig.axis_vector("pitch")).normalized()
+					askew[end] = maxf(float(askew.get(end, 0.0)), rad_to_deg(acos(clampf(absf(axle.dot(knee)), 0.0, 1.0))))
+					if not st.has("lock") or st.has("step") or st.has("short"):
+						head.erase(end)
+						continue
+					stood[end] = int(stood.get(end, 0)) + 1
+					var h := MechRig.heading_of(rig.body.transform.basis * rig._in_model(rig.joints[p["foot"]]).basis)
+					head[end] = float(head[end]) - float(mode[2]) / 60.0 if head.has(end) else h
+					turned[end] = maxf(float(turned.get(end, 0.0)), rad_to_deg(absf(wrapf(h - float(head[end]), -PI, PI))))
+					if mode[0] == "spot" and rig._pivot_up >= 1.0:
+						sunk[end] = maxf(float(sunk.get(end, 0.0)), absf((rig.body.transform * rig._in_model(rig.joints[end]).origin).y - float(high[end])))
+			for p in feet:
+				var end := str(p["trio"][2])
+				read += 1
+				assert_true(int(stood.get(end, 0)) >= 30, "%s %s, %s: its foot stood through the turn (%d frames)" % [id, end, mode[0], int(stood.get(end, 0))])
+				assert_true(float(askew.get(end, 0.0)) < 0.1, "%s %s, %s: the hinge's axle stays square to the leg's plane (%.2f degrees off)" % [id, end, mode[0], float(askew.get(end, 0.0))])
+				assert_true(float(turned.get(end, 0.0)) < 1.0, "%s %s, %s: a foot down keeps the heading it landed with at its own joint (%.1f degrees)" % [id, p["foot"], mode[0], float(turned.get(end, 0.0))])
+				if sunk.has(end):
+					assert_true(float(sunk[end]) < 0.004 * rig._size, "%s %s: its pivot stance carries the body over the hinge, which stands as high as at rest (%.2f units off)" % [id, end, float(sunk[end])])
+				elif mode[0] == "spot" and rig._pivot_body.size() == 6:
+					assert_true(false, "%s %s: its pivot stance came whole with its foot down" % [id, end])
+		model.free()
+	assert_true(read >= 4, "a walker's feet turn under a hinge (%d readings)" % read)
+
+
+func test_a_hinge_over_a_foot_of_its_own_is_keyed_on_its_axle_alone() -> void:
+	# Ryan, 16 December: "Go ahead on the circle act at the ball". Where a model names a joint for the foot under a
+	# leg's ankle the ankle is a hinge (the test above), and whatever a pose asks between the leg and the floor is the
+	# foot's own joint's to take: no act, gait, death or form keys the hinge off its axle. Its limits name its pitch
+	# alone, so the rig would play such a key as it stands: solved before its feet had their joint, the Ammit's circle
+	# act tilted each hock 30 degrees to lay its foot flat, and turned each hip 9 about up to hold its heading.
+	var read := 0
+	for id in _machines:
+		var pair := _rig_for(id, 2)
+		var rig: MechRig = pair[0]
+		var hinges: Array = []
+		for p in rig._square_plan("main"):
+			if str(p["foot"]) != str(p["trio"][2]):
+				hinges.append(str(p["trio"][2]))
+		(pair[1] as Node3D).free()
+		if hinges.is_empty():
+			continue
+		var side: Dictionary = MechRig.load_sidecar(id)
+		var sets: Array = []   # [what it is, {joint: its keys}]
+		for a in side.get("acts", []):
+			sets.append(["its act %s" % a["name"], a.get("tracks", {})])
+		var gaits := {"its gait": side.get("gait", {})}
+		for k in (side.get("gait", {}) as Dictionary).keys():
+			if side["gait"][k] is Dictionary and (side["gait"][k] as Dictionary).has("tracks"):
+				gaits["its gait's %s" % k] = side["gait"][k]   # a takeoff, a landing or a turn of its own
+		for what in gaits.keys():
+			var walk := {}
+			var keyed: Dictionary = (gaits[what] as Dictionary).get("tracks", {})
+			for jn in keyed.keys():
+				walk[jn] = (keyed[jn] as Dictionary).get("keys", [])
+			sets.append([what, walk])
+		sets.append(["its death", (side.get("death", {}) as Dictionary).get("tracks", {})])
+		var forms: Dictionary = side.get("forms", {})
+		for form in forms.keys():
+			sets.append(["its form %s" % form, (forms[form] as Dictionary).get("tracks", {})])
+			for a in (forms[form] as Dictionary).get("acts", []):
+				sets.append(["its form %s's act %s" % [form, a["name"]], a.get("tracks", {})])
+		for s in sets:
+			for jn in hinges:
+				var off := 0.0
+				for row in (s[1] as Dictionary).get(jn, []):
+					off = maxf(off, maxf(absf(float(row[2])), absf(float(row[3]))))
+				read += 1
+				assert_true(off < 1e-6, "%s %s, %s: a hinge is keyed on its axle alone (%.1f degrees off it)" % [id, jn, s[0], off])
+	assert_true(read >= 8, "a walker's hinges over feet of their own are read (%d tracks)" % read)
 
 func test_a_radial_limbs_pad_keeps_the_heading_it_lands_with_and_is_picked_up_to_turn_as_it_stops() -> void:
 	# Ryan, 14 December, of the spiders: "they are doing really weird rotations with their ankles during sharp
@@ -1787,7 +1904,7 @@ func test_a_radial_limbs_pad_keeps_the_heading_it_lands_with_and_is_picked_up_to
 	# had anywhere to go, so it was not lifted and turned back on the floor (the Whip Scorpion's, 13 degrees),
 	# and its joints eased home each on its own tipped it off the floor (the Funnel-web's, 18 degrees).
 	var read := 0
-	for id in MACHINES:
+	for id in _machines:
 		for mode in [["spot", 0.0, 1.2], ["corner", 80.0, 1.0]]:
 			for turns_for in [44, 68, 92, 116]:   # frames it turns before it stops, its feet caught at other places in their stride
 				var pair := _rig_for(id, 2)
@@ -1862,7 +1979,7 @@ func test_a_radial_limbs_pad_lands_turned_into_the_turn_and_lifts_square_to_the_
 	# spot and under way, once its swing has had the turn to lead (a pad down as the turn began stands behind
 	# it). Never past RADIAL_LEAD_MOST, in a turn three times as fast, where its stance spans more.
 	var read := 0
-	for id in MACHINES:
+	for id in _machines:
 		for mode in [["on the spot", 0.0, 1.2, true], ["on the spot the other way", 0.0, -1.2, true], ["in a corner", 80.0, 1.0, true], ["in a corner three times as tight", 80.0, 3.0, false]]:
 			var pair := _rig_for(id, 2)
 			var rig: MechRig = pair[0]
@@ -1918,7 +2035,7 @@ func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_o
 	# its walk alone has it: the turn's alone held to it, the Nemesis's hip had rolled 16 degrees in its
 	# corners and its ankle bent 19 across.
 	var rolled := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -1945,7 +2062,7 @@ func test_a_walker_turning_rolls_a_hip_no_further_than_its_most_with_its_walks_o
 					own = maxf(own, absf(base))
 					# The turn swings to where it goes (SQUARE_SWAY), so it is past its most by no more than the
 					# walk's own roll moved in a frame.
-					assert_true(absf(whole) <= maxf(rig._ankle_tilt(p["trio"][2]), absf(base)) + 1.0,
+					assert_true(absf(whole) <= maxf(rig._ankle_tilt(str(p["foot"])), absf(base)) + 1.0,
 						"%s %s, %s: its hip rolls %.1f degrees with its walk's own %.1f, past its most" % [id, jn, turn[0], whole, base])
 		if own > 1.0:
 			rolled += 1
@@ -2093,7 +2210,7 @@ func test_held_offsets_rock_and_bank() -> void:
 
 
 func test_every_gait_names_joints_and_parts_the_model_has() -> void:
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var g: Dictionary = side.get("gait", {})
 		var pair := _rig_for(id)
@@ -2429,7 +2546,7 @@ func test_a_foot_a_takeoff_or_a_landing_plants_stays_where_it_stands() -> void:
 	# machine travels over it (the twentieth notes' sliding feet, the takeoff's and the landing's own: they
 	# are keyed to the travel for it), over a run from standing to standing.
 	var read := 0
-	for id in MACHINES:
+	for id in _machines:
 		var g: Dictionary = MechRig.load_sidecar(id).get("gait", {})
 		if not g.has("takeoff") and not g.has("landing"):
 			continue
@@ -2782,7 +2899,7 @@ func test_every_count_display_and_held_spin_names_what_the_game_passes() -> void
 	# A count display shows a number the skirmish passes (MechRig.COUNT_SOURCES, as
 	# MechView3D.count_values reads them) and a held spin lasts while a status in sim/effects.gd
 	# does, so a renamed source or status fails here rather than leaving a capacitor dark or still.
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		for c in side.get("counts", []):
 			assert_true(MechRig.COUNT_SOURCES.has(str(c.get("source", ""))), "%s: its count display shows %s, a number the game passes" % [id, c.get("source", "")])
@@ -2870,13 +2987,46 @@ func test_a_spinner_turns_without_end_and_faster_under_way() -> void:
 	pair[1].free()
 
 
+## A machine stood down between operations (a campaign's place) plays none of its own acts and
+## its fans stand still once they have run down; set back, both return.
+func test_a_machine_stood_down_plays_no_act_and_its_fans_run_down() -> void:
+	var pair := _rig_for("stingray", 3)
+	var rig: MechRig = pair[0]
+	assert_false(rig.act_set().is_empty(), "it has acts to play")
+	var fan: Node3D = rig.joints["fan_r"]
+	var dt := 1.0 / 30.0
+	var run := func(seconds: float) -> Array:   # [whether an act played, how far the fan turned]
+		var acted := false
+		var total := 0.0
+		var t := 0.0
+		while t < seconds:
+			var before := fan.rotation.y
+			rig.tick(dt)
+			acted = acted or rig.in_act()
+			total += absf(wrapf(fan.rotation.y - before, -PI, PI))
+			t += dt
+		return [acted, total]
+	rig.idles = false
+	rig.running = false
+	run.call(MechRig.SPIN_STOP + 0.2)
+	var down: Array = run.call(40.0)
+	assert_false(down[0], "stood down, no act starts")
+	assert_true(float(down[1]) < 0.001, "and its fans stand still (%f)" % float(down[1]))
+	rig.idles = true
+	rig.running = true
+	var up: Array = run.call(40.0)
+	assert_true(up[0], "set back, it plays its acts again")
+	assert_true(float(up[1]) > 1.0, "and its fans turn")
+	pair[1].free()
+
+
 ## The Polar Bear's vents stand ajar while its shell is open (Ryan, 2 November: "When unsealed, the
 ## vents should be open, and then more open during the vent animation"): at rest each louvre stands
 ## its ajar share open, the seal turning in shuts it, and a vent act's swing takes the share's place
 ## so the act still peaks where it was authored to.
 func test_the_vents_stand_ajar_while_open_and_shut_with_the_seal() -> void:
 	var with_ajar := ""
-	for id in MACHINES:
+	for id in _machines:
 		if not (MechRig.load_sidecar(id).get("ajar", {}) as Dictionary).is_empty():
 			with_ajar = id
 			break
@@ -2988,7 +3138,7 @@ func test_every_beam_names_lit_parts_a_glow_lights_and_is_out_as_its_model_loads
 	# parts are not all light), and MechView3D.hide_beams has them out as the model loads, before it
 	# is measured, framed or welded.
 	var found := 0
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var beams: Array = side.get("beams", [])
 		if beams.is_empty():
@@ -3057,7 +3207,7 @@ func test_a_locked_spin_parks_on_a_step_ahead_and_runs_on_from_there() -> void:
 	var act := ""
 	var jn := ""
 	var free := ""
-	for m in MACHINES:
+	for m in _machines:
 		var side := MechRig.load_sidecar(m)
 		for a in side.get("acts", []):
 			for j in a.get("locks", []):
@@ -3282,7 +3432,7 @@ func test_every_death_rests_on_what_touches_the_floor() -> void:
 	# lies on the floor, its lowest point on it, and rests on what touches it, its middle inside the
 	# outline of what lies there (MechRig.rest_of), never propped on a limb's tip.
 	var read := 0
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		if (side.get("death", {}) as Dictionary).is_empty():
 			continue
@@ -3306,7 +3456,7 @@ func test_a_deaths_seconds_end_as_it_has_played() -> void:
 	# the last of them; a slump's when it has come to rest, near enough.
 	var dt := 1.0 / 60.0
 	var read := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id)
 		var rig: MechRig = pair[0]
 		assert_eq(rig.death_seconds(), 0.0, "%s: standing, no death to play" % id)
@@ -3482,7 +3632,7 @@ func test_a_slide_joint_never_turns_as_it_slumps() -> void:
 	# risers) has no hinge, so the slump every model shares leaves it unturned. Each model with one
 	# slumps here with its own death taken off.
 	var read := 0
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var slides: Array = []
 		for jn in (side.get("joints", {}) as Dictionary).keys():
@@ -3509,7 +3659,7 @@ func test_a_limp_joint_hangs_where_its_weight_takes_it() -> void:
 	# weight takes them once the rest of the pose lies where it ends, above the floor, resting on it
 	# where they reach it.
 	var read := 0
-	for id in MACHINES:
+	for id in _machines:
 		var side := MechRig.load_sidecar(id)
 		var hang: Array = (side.get("death", {}) as Dictionary).get("hang", [])
 		if hang.is_empty():
@@ -3612,7 +3762,7 @@ func test_every_planted_death_keeps_its_feet() -> void:
 	# fifth notes; the next day, "pivot or slide in correct, plausible places": a foot let go as the body
 	# lands may slide then, and a foot stepping is in the air), each read over its own stretches.
 	var read := 0
-	for id in MACHINES:
+	for id in _machines:
 		var death: Dictionary = MechRig.load_sidecar(id).get("death", {})
 		var rows: Array = []
 		for p in death.get("plant", []):
@@ -3697,13 +3847,13 @@ func test_a_death_that_cannot_stand_tips_until_it_rests() -> void:
 
 
 func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_way_ahead() -> void:
-	# The walkers' rig proposal, section 5 (Ryan, 8 December: "go ahead with the build"): a machine whose
-	# sidecar plans its footfalls (move.plan) lands each foot for the stance to come. Going straight that is
-	# where its gait lands it; through a turn it knows the turn its body makes while the foot stands, by the
-	# way ahead its driver gave it or, with none, by the turn it has; and the stance it lands for stays
-	# within its leg's reach.
+	# Planned footfalls (the bible's cadence row; Ryan, 8 December: "go ahead with the build"): a machine
+	# whose sidecar plans its footfalls (move.plan) lands each foot for the stance to come. Going straight
+	# that is where its gait lands it; through a turn it knows the turn its body makes while the foot
+	# stands, by the way ahead its driver gave it or, with none, by the turn it has; and the stance it lands
+	# for stays within its leg's reach.
 	var planned := 0
-	for id in MACHINES:
+	for id in _machines:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
 		var rig := MechRig.new()
 		rig.setup(model, id, model, 2)
@@ -3735,7 +3885,7 @@ func test_a_planned_footfall_is_its_gaits_own_going_straight_and_turns_with_the_
 			# Within its reach, or, where a long stride's stance through the turn is longer than its leg (the Clydesdale's
 			# outer hind), as near as the stance comes, inside PLAN_MARGIN of it: that foot lifts early (its own test).
 			# Its foot turned as it lands: what the body turns while it stands, as far as its ankle leads.
-			var yl: Array = ((rig.meta.get(p["trio"][2], {}) as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
+			var yl: Array = ((rig.meta.get(p["foot"], {}) as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
 			var leads := deg_to_rad(minf(absf(float(yl[0])), absf(float(yl[1])))) * MechRig.ANKLE_LEAD_MOST if int(p["side"]) == 2 and yl.size() == 2 else 0.0
 			var lands_turned := clampf(known.y, -leads, leads)
 			assert_true(MechRig._reach_over(p, foot, lands_turned) < MechRig.PLAN_MARGIN * rig._size, "%s %s: it lands within its leg's reach (%.1f past it)" % [id, p["trio"][2], MechRig._reach_over(p, foot, lands_turned)])
@@ -3768,7 +3918,7 @@ func test_a_planned_foot_that_cannot_stay_lifts_early_into_its_swing() -> void:
 	# that swing there and then and comes down where its gait lands it, never stepping on the way; one whose
 	# lift is further off than that steps, as before.
 	var planned := 0
-	for id in MACHINES:
+	for id in _machines:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
 		var rig := MechRig.new()
 		rig.setup(model, id, model, 2)
@@ -3837,7 +3987,7 @@ func test_a_planned_landing_is_never_thrown_as_a_foot_beside_it_lifts() -> void:
 	# pace. Circling either way at pace with its way ahead, a walker that plans its footfalls moves a landing no more
 	# than a fiftieth of its size in a frame over the last third of its swing.
 	var planned := 0
-	for id in MACHINES:
+	for id in _machines:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
 		var rig := MechRig.new()
 		rig.setup(model, id, model, 2)
@@ -3886,7 +4036,7 @@ func test_a_planned_walker_steps_round_on_the_spot_with_its_feet_where_they_stan
 	# or on two turning ankles steps round on the feet it stands on, their own tests), and a foot down stays
 	# where it stands.
 	var planned := 0
-	for id in MACHINES:
+	for id in _machines:
 		var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
 		var rig := MechRig.new()
 		rig.setup(model, id, model, 2)
@@ -3968,7 +4118,7 @@ func test_a_splayed_walker_turning_on_the_spot_reaches_no_further_than_it_walks(
 	# stepped out of its gait's turn.
 	var db := ContentDB.load_default()
 	var splayed := 0
-	for id in MACHINES:
+	for id in _machines:
 		var c: Dictionary = db.chassis.get(id, {})
 		var move := int(c.get("movespeed", Unit.MECH_MOVE))
 		var most := {}
@@ -4034,48 +4184,74 @@ func test_a_splayed_walker_turning_on_the_spot_reaches_no_further_than_it_walks(
 	assert_true(splayed > 0, "a walker stands on splayed legs")
 
 
-## The hangar's Route's first move as the map drives a walker through it (Map3D._corner and _way_ahead, over
-## a curve of BattleMapView._curve_for's): two hexes north, two north-east, two north and two south-east, a
+const WalkFloor = preload("res://tools/walk_floor.gd")
+
+
+## The hangar's Route's first move as the map drives a walker through it (tools/walk_floor.gd's Route, which
+## the walk tool reads every walker over): two hexes north, two north-east, two north and two south-east, a
 ## sixth of a turn either way and then a third, on hexes fitted to the machine as the map fits them, its
-## facing chasing its path's heading from a stand facing north. For a walker, which neither slides, oversteers
-## nor strafes. Sets the rig's top speed to the map's; each frame's [speed, aim, turn, the travel left, the
-## way ahead] is MechRig.drive's.
+## facing chasing its path's heading from a stand facing north. Sets the rig's top speed to the map's; each
+## frame's [speed, aim, turn, the travel left, the way ahead] is MechRig.drive's.
 func _route_move(rig: MechRig, model: Node3D, id: String) -> Array:
 	var c: Dictionary = ContentDB.load_default().chassis.get(id, {})
-	var fit := Map3D.fit_for(str(c.get("size", "")))
-	var widest := _widest(model)
-	var step := sqrt(3.0) * widest / (2.0 * fit)
-	rig.top_speed = MechRig.map_speed(widest, int(c.get("movespeed", Unit.MECH_MOVE)), fit)
-	var centres: Array = [Vector2.ZERO]
-	for deg in [90.0, 90.0, 30.0, 30.0, 90.0, 90.0, -30.0, -30.0]:   # 0 east, 90 north
-		centres.append((centres[-1] as Vector2) + Vector2(cos(deg_to_rad(deg)), -sin(deg_to_rad(deg))) * step)
-	var path := MovePath.build(centres, rig.top_speed, float(rig.move.get("accel", MovePath.ACCEL_DEFAULT)), true, float(rig.move.get("decel", -1.0)), float(rig.move.get("turn", 0.0)))
-	var facing := 0.0   # north: -z
-	var vel := 0.0
+	var route := WalkFloor.Route.new(_widest(model), str(c.get("size", "")), int(c.get("movespeed", Unit.MECH_MOVE)), rig.move)
+	rig.top_speed = route.top
 	var out: Array = []
-	var t := 0.0
-	while t + 1.0 / 60.0 < path.duration:
-		t += 1.0 / 60.0
-		var a: Array = path.at(t)
-		var tan: Vector2 = a[1]
-		var heading := atan2(-tan.x, -tan.y) if tan.length_squared() > 1e-6 else facing
-		var turned := Map3D.turn_toward(facing, vel, Map3D.setoff_aim([0.0, t, Map3D.SETOFF_S, 0.0], heading), Map3D.SLIDE_RATE_SNAP, 1.0 / 60.0)
-		facing = turned.x
-		vel = turned.y
-		var ahead: Array = []
-		var inv := Basis(Vector3.UP, -facing)
-		var hd := heading
-		var on := turned
-		for i in range(1, Map3D.AHEAD_STEPS + 1):
-			var b: Array = path.at(t + i * MechRig.AHEAD_STEP)
-			if (b[1] as Vector2).length_squared() > 1e-6:
-				hd = atan2(-(b[1] as Vector2).x, -(b[1] as Vector2).y)
-			on = Map3D.turn_toward(on.x, on.y, Map3D.setoff_aim([0.0, t + i * MechRig.AHEAD_STEP, Map3D.SETOFF_S, 0.0], hd), Map3D.SLIDE_RATE_SNAP, MechRig.AHEAD_STEP)
-			var way: Vector2 = (b[0] as Vector2) - (a[0] as Vector2)
-			var l := inv * Vector3(way.x, 0.0, way.y)
-			ahead.append(Vector3(l.x, l.z, on.x - facing))
-		out.append([float(a[2]), wrapf(heading - facing, -PI, PI), vel, path.length() - float(a[3]), ahead])
+	while route.played < 1:
+		var d := route.advance(1.0 / 60.0, rig.reads_ahead())
+		if route.moving() and not is_inf(float(d["left"])):
+			out.append([d["speed"], d["aim"], d["turn"], d["left"], d["ahead"]])
 	return out
+
+
+func test_the_walk_tool_walks_reads_and_logs_a_walker() -> void:
+	# tools/walk_floor.gd reads how every walker's feet meet the floor over the hangar's Route, and writes the log
+	# tools/walk_port.js drives the hangar's port by: a new walker goes through both before Ryan judges it running.
+	# Neither runs in the suite, so this holds the tool to the rig it reads: a walker that plans its footfalls,
+	# over the Route's first move, walked, read, reported and logged.
+	var db := ContentDB.load_default()
+	var id := ""
+	for m in _machines:
+		if id.is_empty() and bool((MechRig.load_sidecar(m).get("move", {}) as Dictionary).get("plan", false)):
+			id = m
+	assert_false(id.is_empty(), "a machine plans its footfalls")
+	var w: Dictionary = WalkFloor.walk(id, db, "skirmish", true, 1)
+	var frames: Array = w.get("frames", [])
+	var limbs: Array = w.get("limbs", [])
+	assert_true(frames.size() > 120 and limbs.size() >= 2, "%s: it is walked on its limbs (%d frames, %d limbs)" % [id, frames.size(), limbs.size()])
+	var kinds := {}
+	for fr in frames:
+		kinds[str(fr["stretch"])] = true
+	for k in kinds.keys():
+		assert_true(WalkFloor.STRETCHES.has(k), "%s: a frame's stretch is one the tool names (%s)" % [id, k])
+	assert_true(kinds.has("stand") and kinds.has("setoff") and kinds.has("stop"), "%s: it stands, sets off and stops in its first move (%s)" % [id, ", ".join(kinds.keys())])
+	var r: Dictionary = WalkFloor.scan(w)
+	var counted := 0
+	for k in WalkFloor.STRETCHES:
+		counted += int(r["by"][k]["frames"])
+	assert_eq(counted, frames.size(), "%s: every frame is read in one stretch" % id)
+	assert_eq((r["feet"] as Array).size(), limbs.size(), "%s: every limb is read" % id)
+	for i in range((r["feet"] as Array).size()):
+		var foot: Dictionary = r["feet"][i]
+		assert_true(int(foot["falls"]) >= 2, "%s: its %s comes down more than once in a move (%d footfalls)" % [id, limbs[i], int(foot["falls"])])
+		# A reading that lost the foot would have it cross the machine: a foot the rig plants strays a few hundredths.
+		assert_true(float(foot["slide"]) < 0.25 and float(foot["sunk"]) < 0.1, "%s: its %s is read on the floor it lands on (strays %.3f of its size, sinks %.3f)" % [id, limbs[i], float(foot["slide"]), float(foot["sunk"])])
+	# The log tools/walk_port.js reads: a row a frame, a turn and a place for every joint and the body, a state and a sole's middle for every limb.
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(WalkFloor.log_of(w)))
+	var joints: Array = kept["joints"]
+	var pair := _rig_for(id)
+	assert_eq(joints.size(), (pair[0] as MechRig).joints.size(), "%s: every joint is logged" % id)
+	(pair[1] as Node3D).free()
+	for key in ["drive", "pose", "feet"]:
+		assert_eq((kept[key] as Array).size(), frames.size(), "%s: the log's %s has a row a frame" % [id, key])
+	assert_eq((kept["drive"][0] as Array).size(), 8, "%s: a frame's drive is its speed, aim, turn, the way left, its place, its facing and the way ahead" % id)
+	assert_eq((kept["pose"][0] as Array).size(), 7 * (joints.size() + 1), "%s: a frame's pose is seven numbers a joint, and the body's" % id)
+	assert_eq((kept["feet"][0] as Array).size(), 4 * limbs.size(), "%s: a frame's feet are a state and a place a limb" % id)
+	# Read again as the map seats it, the tool's own seat, and reported: a line a limb under its head, the machine's own, and its stretches.
+	var text: String = WalkFloor.report(WalkFloor.read(id, db, "map", false, 1), true, 2)
+	for limb in limbs:
+		assert_true(text.contains("\n  %s " % limb), "%s: its report has a line for its %s" % [id, limb])
+	assert_true(text.begins_with(id + ":") and text.contains("seated map") and text.contains("by stretch"), "%s: its report names it, its seat and its stretches" % id)
 
 
 func test_a_planned_walker_steps_no_foot_out_of_its_gait_on_a_move_of_the_maps() -> void:
@@ -4087,7 +4263,7 @@ func test_a_planned_walker_steps_no_foot_out_of_its_gait_on_a_move_of_the_maps()
 	# mark the frame before it landed (the Funnel-web's inside fore foot, 117 degrees of root from where it
 	# lifted), landed off it and was stepped again at once, as the Whip Scorpion's was.
 	var planned := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -4122,7 +4298,7 @@ func test_a_gait_it_starts_in_steps_round_a_turn_as_often_as_its_own_and_plans_i
 	# swings there lands for the stance to come, as its own gait's do: unplanned, its feet were carried out of
 	# reach and lifted early, all four at once. Setting off, its change of gait is worked out foot by foot.
 	var starts := 0
-	for id in MACHINES:
+	for id in _machines:
 		var rates: Array = []
 		for own in [true, false]:
 			var model: Node3D = (load("res://art/models/%s.glb" % id) as PackedScene).instantiate()
@@ -4183,7 +4359,7 @@ func test_a_limb_keeps_the_reach_it_stands_at_as_its_walk_comes_in() -> void:
 	var db := ContentDB.load_default()
 	var planned := 0
 	var drawn := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -4234,7 +4410,7 @@ func test_a_step_round_on_the_spot_lands_no_further_than_its_leg_sets_it_down() 
 	# round on turning ankles take their steps in turn, never one twice running, each one down on the floor, and
 	# each counts the turn it has stood through against the share it landed with (_round_turned).
 	var rounds := 0
-	for id in MACHINES:
+	for id in _machines:
 		var feet := 0
 		for rate in [-0.8, 0.8]:
 			var pair := _rig_for(id, 2)
@@ -4290,7 +4466,7 @@ func test_a_limb_its_pivot_stance_lets_go_comes_down_on_one_path() -> void:
 	# land. In its stance, a joint it holds is posed as the stance has it whatever its gait would turn it; and
 	# setting off out of it, a limb it held comes down from where it was held, moving off over the floor gently.
 	var stances := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -4339,7 +4515,7 @@ func test_a_planned_walker_under_way_steps_round_a_turn_no_slower_than_its_ankle
 	# the circle is its feet's own: the ankles' asks nothing of a turn on the spot.
 	var planned := 0
 	var ankled := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -4365,7 +4541,7 @@ func test_a_planned_walker_under_way_steps_round_a_turn_no_slower_than_its_ankle
 				continue   # its stride at its full speed's rate: no faster
 			var cycle := speed + rig._pivot_rate(float(w), speed, round, 1.0, stand)
 			for p in turning:
-				var y: Array = ((rig.meta[str(p["trio"][2])] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
+				var y: Array = ((rig.meta[str(p["foot"])] as Dictionary).get("limits", {}) as Dictionary).get("yaw", [])
 				var holds := 2.0 * deg_to_rad(minf(absf(float(y[0])), absf(float(y[1])))) * MechRig.ANKLE_LEAD_MOST
 				var stands := float(w) * MechRig._stance_share(p) * stride / cycle   # the turn its body makes while the foot stands
 				assert_true(stands <= holds + 1e-3, "%s %s: turning %.1f a second under way, a stance takes no more of the turn than its ankle holds (%.0f degrees of %.0f)" % [id, p["trio"][2], w, rad_to_deg(stands), rad_to_deg(holds)])
@@ -4381,7 +4557,7 @@ func test_a_walker_sets_off_mid_step_with_its_stride_where_that_foot_is_up() -> 
 	# the Ammit's left foot lifted with its right still stepping round, neither down for eleven frames. On its
 	# feet, it sets off at its start; and set off mid-step from a turn on the spot, a walk keeps a foot down.
 	var walks := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -4430,7 +4606,7 @@ func test_a_stop_is_planned_only_while_its_travel_alone_steps_its_stride() -> vo
 	# stop, the Ammit's stride went at under half the rate its feet's landings were planned by, and each stood
 	# through three times the turn it had landed for.
 	var planned := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]
@@ -4465,7 +4641,7 @@ func test_a_limb_its_pivot_stance_lets_go_comes_down_with_a_swing_of_its_gait() 
 	# stands on a limb only once the stance has let all of it go. Standing again instead, each limb goes with the
 	# stance, and one caught walking out goes back to it without a jump.
 	var stances := 0
-	for id in MACHINES:
+	for id in _machines:
 		var pair := _rig_for(id, 2)
 		var rig: MechRig = pair[0]
 		var model: Node3D = pair[1]

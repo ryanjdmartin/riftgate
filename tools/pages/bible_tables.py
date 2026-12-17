@@ -42,7 +42,8 @@ PASSIVE_EFFECTS = {"seal_form": ("sealed", "machine"),
                    "paradox": ("paradox", "foe"), "muster": ("muster", "machine"),
                    "fill_hopper": ("hopper", "machine"), "hopper_plate": ("ore_plate", "machine"),
                    "mine_on_spend": ("mine", "foe"), "drone_attach": ("enforced", "foe"),
-                   "rage_form": ("rage", "machine"), "fold_die": ("changed_over", "machine"), "juggernaut_form": ("juggernaut", "machine")}   # stack_status names its own, on the machine; the Reverberant Payload's Mine (9 November); the White Rhino's Drone, its Enforced an Ability on the Sprite (14 December); the Clydesdale's battery up, laid as a fight opens (2 December) (the Macaque's held form is no term since 2 December: its riders count below)
+                   "enforced_lingers": ("enforced", "foe"), "drawn_armour": ("braced", "machine"),
+                   "rage_form": ("rage", "machine"), "fold_die": ("changed_over", "machine"), "juggernaut_form": ("juggernaut", "machine")}   # stack_status names its own, on the machine; the Reverberant Payload's Mine (9 November); the White Rhino's Drone, its Enforced an Ability on the Sprite (14 December), Peacekeeper II's at 2 and Warden I's Armoured (16 December); the Clydesdale's battery up, laid as a fight opens (2 December) (the Macaque's held form is no term since 2 December: its riders count below)
 # The Mole's burrow (its passive): Burrowed and Drill Out on the Mole, its Momentum store, and the
 # Applied Momentum its drill leaves on a Sprite.
 BURROW = [("burrowed", "machine"), ("drill_out", "machine"), ("momentum", "machine"), ("applied_momentum", "foe")]

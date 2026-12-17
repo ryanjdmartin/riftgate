@@ -14617,6 +14617,200 @@ Read: nothing the game deals plays differently, since an Integrated piece is no 
 cycle through every component, and the harness's Team page, which lists it as built-in), its fire
 now reboots that machine, as the rule on the piece says.
 
+## 12 December: the choice of front with every battle won, on the campaign's own engine
+
+**The question** (12 December, a critical read of the campaign's flow as its mission select was
+built: the bible's section 3 has "which domains to chase is always a choice: one or two the
+goal, three a feat"; is the count the design's, and is which domain the player's?).
+`tools/front_model.gd`: the campaign's own engine (`Campaign`) with every battle it starts ended
+as a win and nothing fought, so what is read is the ceiling a squad that never loses plays
+under. A player is two rules. Its guard: a front whose gate holds that many points of the
+Convergence or fewer is fought first, the lowest gate among them (1 fights only what falls if
+left this once, 2 keeps every gate a point clear of that). Its pick past the guard: any front at
+random, the oldest (the lowest gate), the chase (the front whose lead domain stands nearest its
+final, a final first) or a domain aimed at (the fronts it leads before any other, the lowest
+gate where it leads none). 200 runs from seed 1 a row, on the content as at `d59654b`.
+
+| Guard | Pick | Cities fallen a run | Fronts a gate chose, by the Convergence's tier | Domains beaten: runs with 0, 1, 2, 3, 4 | Mean |
+|---|---|---|---|---|---|
+| 1 | any | 0.04 | 7%, 27%, 40% | 4, 70, 116, 10, 0 | 1.66 |
+| 1 | oldest | 0.00 | 0%, 0%, 0% | 3, 59, 127, 11, 0 | 1.73 |
+| 1 | chase | 0.05 | 0%, 25%, 34% | 0, 43, 138, 19, 0 | 1.88 |
+| 2 | any | 0.00 | 19%, 64%, 87% | 3, 68, 119, 10, 0 | 1.68 |
+| 2 | oldest | 0.00 | 0%, 43%, 81% | 3, 59, 127, 11, 0 | 1.73 |
+| 2 | chase | 0.00 | 5%, 63%, 87% | 3, 65, 118, 14, 0 | 1.72 |
+
+A domain aimed at, against the same seeds with the front picked at random:
+
+| Guard | Domain | Beaten when aimed at | Beaten when the front is any | Domains beaten a run when aimed at | Cities fallen a run |
+|---|---|---|---|---|---|
+| 1 | The Meadow | 90% | 80% | 1.68 | 0.01 |
+| 1 | The Waste | 37% | 23% | 1.69 | 0.03 |
+| 1 | The Marsh | 44% | 32% | 1.70 | 0.05 |
+| 1 | The Peak | 40% | 32% | 1.61 | 0.03 |
+| 2 | The Meadow | 84% | 83% | 1.70 | 0.00 |
+| 2 | The Waste | 25% | 22% | 1.71 | 0.00 |
+| 2 | The Marsh | 34% | 30% | 1.68 | 0.00 |
+| 2 | The Peak | 34% | 34% | 1.67 | 0.00 |
+
+Read: the count is the arithmetic's, and it is the row's goal. Twelve points of the Convergence
+against four wins a domain (three bosses and its final), each rift's lead rolled among the
+domains still standing, give a squad that never loses 1.7 domains a run whichever front it
+takes (1.66 to 1.73): one or two in nine runs of ten, three in one of twenty, four never. Taking
+the front nearest a final lifts that to 1.9 and three domains to one run of ten, and only where
+gates are let ride to their last point (a guard of 1); with every gate kept a point clear it
+buys nothing (1.72). Which domain is mostly the roll's. The Meadow, which leads both of a run's
+first rifts, is beaten in four runs of five however the front is picked (80 and 83%), nine of
+ten aimed at under a guard of 1. Each of the other three is beaten in 22 to 34% of runs unaimed;
+aimed at, in 37 to 44% under a guard of 1, a lift of 8 to 14 points, and in 25 to 34% under a
+guard of 2, a lift of 0 to 4, inside a cell's band at these seeds (about 7 points): a front can
+be taken only while it stands open, and four of one domain's must be. The gates agree with 24
+October's turn loop: the rotation (the oldest front) never lets a gate within a point of falling
+and loses no city, and no player with a guard of 2 loses one; a guard of 1 loses 0.01 to 0.05
+cities a run, where two gates stand a point from falling at once. A gate chooses the front more
+as the Convergence falls: under a guard of 2 with the front otherwise at random, 19% of the
+fronts fought in tier one, 64% in tier two and 87% in tier three; under a guard of 1, 7, 27 and
+40%. What this cannot read: a battle lost, a squad's strength (a real run also chooses between
+the front it wants and the one it can win) and what a win brings, since nothing here is fought.
+
+## 13 December: the staging ground's draw calls, in a cloud session
+
+**What the scene behind the menu costs to draw**, for the phone's sake (bible section 11: a
+phone pays per draw call far more than per vertex). The staging ground alone on the
+Compatibility renderer (the phone's) in a cloud container, whose renderer is Mesa's llvmpipe on
+the CPU: its frame times say nothing about a phone, its draw calls and triangles are the
+engine's own count of the visible pass (`Viewport.get_render_info`). A busy scene of each
+setting, five Frames (the Macaque, the Badger, the Kite, the White Rhino, the Clydesdale),
+36 to 38 of the crew and four or five vehicles, a still from each view after three seconds'
+play at 540 by 960. Draw calls / triangles:
+
+| Setting | A person's height | A mast | A roof | The air |
+|---|---|---|---|---|
+| The yard, dusk | 734 / 33 k | 1,278 / 49 k | 1,360 / 39 k | 2,310 / 115 k |
+| The rail head, day | 486 / 28 k | 871 / 51 k | 1,432 / 66 k | 2,191 / 129 k |
+| The camp, night | 698 / 59 k | 507 / 46 k | 1,497 / 83 k | 2,197 / 147 k |
+
+The sun's shadow pass draws 26 to 139 thousand triangles more. Every lit surface is drawn
+twice in the visible pass (the base pass, then the sun's own pass, since the sun casts a
+shadow), so a part costs two calls a material.
+
+The rail head from the air (2,191) with each kind hidden in turn: the crew 1,305 (36 of them,
+about 36 calls and 2,500 triangles each: thirteen moving parts and what it carries, up to
+three finishes a part), the five Frames 610, the vehicles 137 with their drivers, the place
+itself 255. The crew are three fifths of the heaviest view.
+
+Taken: the yard's gate and wall, the Arsenal's own models stood there as buildings, are welded
+a material as the machines are (`MechWeld`), since nothing of them moves: the yard from the air
+2,913 draw calls before and 2,310 after, the two stills differing in 19 pixels of 518,400.
+
+For scale, the battle on the same container the same day (`tools/perf_probe.gd`, its default
+team): 1,578 draw calls and 132 k triangles with the whole map in view, 1,380 and 92 k zoomed
+in. On the Pixel the still map held 60 fps at 2,294 draw calls (3 December), and the frame
+log's windows of 2,000 and more ran 17.4 ms (4 December). So the busy scene from the air draws about what the
+battle's whole map does, without the map's own 2D pass, and every other view half of it or
+less. Not measured: the phone. If the air's view reads under 60 there, the crew are where the
+calls are: a figure drawn in fewer parts from far off, or its finishes folded into one
+material (a third of its calls).
+
+## 14 December: the staging ground's activity against its least, the range and the airfield drawn, in a cloud session
+
+**How much goes on in a scene, as the eye sees it**, read against Ryan's least (14 December:
+"Rail roof busy night is by far the best. That's the minimum level of activity I want in all
+scenes"). A scratch probe plays a busy scene headless for four minutes after one of preroll and,
+each half second, projects through the lens whatever drawn has moved since the last look: the
+share of the picture those things cover, how many move in it at once (a thing is one node of
+the ground's: a tracer or a puff of smoke counts as one) and the share of the time a Frame moves
+in it. Five Frames (the Giant Sloth, the Stingray, the Cassowary, the Lammergeier, the Macaque).
+A direction for the eye to judge, never a target: the measure counts a tracer as it counts a tug.
+
+| Scene | Picture moving | Things moving | A Frame moving |
+|---|---|---|---|
+| The rail head's roof, busy (the least) | 3.56% | 9.7 | 36% |
+| The range's person's view, day / night | 6.63% / 10.89% | 21.6 / 24.1 | 80% / 85% |
+| The range's mast, day / night | 4.92% / 5.18% | 12.7 / 10.8 | 95% / 90% |
+| The range's roof, day / night | 3.05% / 3.93% | 17.6 / 20.2 | 78% / 82% |
+| The range's air, day / night | 2.75% / 9.22% | 35.9 / 34.5 | 97% / 89% |
+| The yard's person's view, from the ground / from the work stand | 2.87% / 4.15% | 4.9 / 9.5 | 22% / 17% |
+| The rail head's person's view, from the ground / from the work stand | 4.75% / 4.91% | 5.8 / 6.4 | 8% / 11% |
+| The airfield's person's view, from the work stand | 2.95% | 9.6 | 58% |
+| The airfield's mast | 2.69% | 8.8 | 30% |
+| The airfield's roof (the control tower's balcony) | 1.44% | 9.9 | 52% |
+| The airfield's air | 1.66% | 21.7 | 56% |
+
+The range's mast, roof and air were read before its person's view moved onto the work stand
+(the lens moved, the place did not); its person's view is read from the stand. The yard's and
+the rail head's readings from the ground were taken before the day's additions to both, so the
+step between their two columns is the stand and those additions together. A Frame at the range
+moves most of the time, since it turns its guns and fires.
+
+The airfield was read by day on its built layout, the control tower's beacon left out of the
+count (it turns in every look after dark); by night each view read as by day to the hundredth
+on the layout before the tugs' last route. It is an open field with its work far apart, so in
+every view less of the picture moves than in the least, while about as many things move as in
+it, or more, in every view but the mast's. The transports pass the mast one at a time: its picture
+fills as one taxis under it and stands bare between them. The person's view rose from 1.99% to
+2.95% (9.4 to 9.6 things) when the tugs' loop came up the first site's west flank, between the
+work stand and the Frame. The placings tried for the mast, the roof and the air read 0.3% to
+3.9% of the picture moving and 2 to 22 things. One mast tried lower and wider read more (3.89%,
+9.3 things); the one kept stands higher and is drawn in, the first site's Frame larger in its
+picture.
+
+**What the range and the raised lens cost to draw**, as on 13 December: a busy scene, five
+Frames (the Macaque, the Badger, the Kite, the White Rhino, the Clydesdale), a still after three
+seconds' play at 540 by 960 on the Compatibility renderer under llvmpipe. Draw calls /
+triangles: the range at night 972 / 77 k from a person's height, 1,310 / 74 k from the mast,
+1,419 / 96 k from the roof, 1,588 / 108 k from the air (46 to 50 of the crew, five vehicles);
+from the work stand the yard at dusk 1,052 / 43 k and the rail head by day 611 / 33 k (734 and
+486 from the ground on 13 December: the deck sees more of the ground's work). Every view stays
+at or under the battle's whole map on the same container (1,578), and under the 2,294 the Pixel
+held at 60 fps; the phone itself is not measured.
+
+## 15 December: the staging ground's four settings made again, their activity and what they cost to draw, in a cloud session
+
+**Activity**, by the scratch probe of 14 December against the same least (the rail head's roof as
+it stood that day, 3.56% of the picture moving and 9.7 things), a busy scene. The yard's places
+and lenses did not move, so it was not read again.
+
+| Scene | Picture moving | Things moving |
+|---|---|---|
+| The rail head's person's view / mast / roof / air, night | 5.51% / 2.38% / 3.60% / 3.89% | 6.1 / 16.3 / 12.8 / 36.8 |
+| The range's person's view / mast / roof / air, day | 8.23% / 5.23% / 6.33% / 2.94% | 25.1 / 17.3 / 27.5 / 36.6 |
+| The air station's person's view / mast / roof / air, night | 4.92% / 5.05% / 4.10% / 4.39% | 26.4 / 24.0 / 17.1 / 23.9 |
+
+Under the least in one figure: the rail head's person's view in things (6.1, as before the
+remake, 6.4) and its mast in picture (2.38%), and the range's air in picture (2.94%, with 36.6
+things moving). The air station's first build read 2.67% / 1.75% / 1.20% / 1.18% and 9.7 / 11.3 /
+6.8 / 11.1; the figures above are after CARE's squadron flyers were stood on cradles with their
+crews, arming and servicing runs were laid about the first site and the pads, the runway's
+waits were shortened and the mast's, the roof's and the air's lenses were drawn in.
+
+**What they cost to draw**, as on 13 and 14 December: a busy scene at night, the render tool's
+own five Frames, a still after three seconds' play at 540 by 960 on the Compatibility renderer
+under llvmpipe. Draw calls, person's view / mast / roof / air: the yard 978 / 963 / 1,024 / 2,386;
+the rail head 861 / 1,610 / 1,891 / 2,869; the range 1,309 / 1,730 / 1,444 / 2,106; the air
+station 1,866 / 1,542 / 1,429 / 2,242. Triangles run 38 k to 173 k. The city built to every
+edge and the fuller ground cost: every air view and several others are past the battle's whole
+map on the same container (1,578), and the rail head's and the yard's air views are past the
+2,294 the Pixel held at 60 fps. The phone itself is not measured; the remedy of 13 December
+(the crew drawn in fewer parts from far off) stands untried, and which kind the new calls are
+(the crew, the vehicles or the city) was not split out.
+
+## 16 December: the staging ground's draw calls again, after the compound walls and the hologram targets, in a cloud session
+
+As on 15 December (a busy scene at night, the render tool's own five Frames, a still after three
+seconds' play at 540 by 960 on the Compatibility renderer under llvmpipe), after each
+installation's wall became one built in code, city blocks were stood past the walls, the range
+got the city's wall behind it and its targets became holograms with Sprites' pictures. Draw
+calls, person's view / mast / roof / air, with 15 December's in brackets: the yard 880 / 948 /
+872 / 2,294 (978 / 963 / 1,024 / 2,386); the rail head 965 / 1,813 / 1,968 / 3,018 (861 / 1,610 /
+1,891 / 2,869); the range 1,351 / 1,712 / 1,488 / 2,071 (1,309 / 1,730 / 1,444 / 2,106); the air
+station 1,598 / 1,629 / 1,285 / 2,034 (1,866 / 1,542 / 1,429 / 2,242). Triangles run
+47 k to 197 k. A still is one moment, so a view's count moves by a hundred or two with what is
+in it; read as bands, the yard and the air station are level or lighter, the range level, and
+the rail head heavier by one to two hundred in every view, its air view the heaviest of all at
+3,018, past the 2,294 the Pixel held at 60 fps, with the yard's air view at that figure. The
+phone itself is not measured, and which kind the calls are was not split out.
+
 ## 9 December: the White Rhino in two squads beside the tier's other tanks, a direction
 
 `tools/balance.gd -- --seeds 30 --policies greedy --team <tank>,cassowary,prairie_dog --team
@@ -14835,6 +15029,26 @@ on a cooldown of 1 −4.0 and −4.0, 5 for 4 on 2 −5.1 and −5.0). Cited by 
 of heat's price on a die, of the initial pass's two heat a point and of the twelfth's line (Ryan's
 5-5-1 and 5-4-2, and Claude's lean of 5-5-1, 14 December), and by the status's note on the tier-one
 bench's par.
+
+## 16 December: the briefing room's table and the bay, what they cost to draw, in a cloud session
+
+For scale beside the staging ground (the entry above; Ryan, 16 December: "what does the hanger
+and mission select screens and, well, anything else that isn't the actual outdoor scenes cost in
+terms of draws?"): each place alone, a still after three seconds' play at 540 by 960 on the
+Compatibility renderer under llvmpipe, its HUD's own panels not counted. The briefing room's
+table (mission select), a run's opening fronts on it: 149 draw calls, 33 k triangles. The bay
+(the hangar) with one Frame stood in it: 314 draw calls and 14 k triangles with the render
+tool's first Frame, 465 and 24 k with the Giant Petrel. Against the staging ground's 870 to
+3,018, the battle's whole map at 1,578 and the 2,294 the Pixel held at 60 fps.
+
+## 17 December: the crew's shadows as dots from the far lenses, in a cloud session
+
+Whether a dot under each of the crew, in place of its cast shadow, helps (Ryan, 17 December: "Do
+the dot shadows if you think it will help"): the rail head by day, busy, 42 crew, a still at 540
+by 960 on the Compatibility renderer under llvmpipe, the cast shadows kept by
+`RIFTGATE_YARD_CREW_SHADOWS=real`. From the roof 1,847 draw calls cast and 1,377 dotted, the
+shadow pass's triangles 108 k and 42 k; from the air 3,105 and 2,327, and 200 k and 90 k. About a
+quarter of a far view's draw calls and over half its shadow pass. The phone's frame is unread.
 
 ## 16 December: tier one at its ratings on the twelve basics and the first stock deal, a direction
 

@@ -442,7 +442,7 @@ func test_each_weapon_turns_what_can_aim_it_and_a_quad_fires_where_it_points() -
 	# that turns on the spot (its sidecar's `pivots`: tracks, casters) turns its body for a gun on
 	# its hull; a quad with neither fires where it points (Ryan, 31 October: "don't bother").
 	var named := 0
-	for id in ["badger", "clydesdale", "baboon", "polar_bear", "wild_boar", "prairie_dog", "dingo", "nemesis", "ammit", "funnel_web"]:
+	for id in built_machines():
 		var view := MechView3D.make(id, "", "clean", "", MechView3D.YAW_FRONT, Vector2i(64, 64))
 		var side := MechRig.load_sidecar(id)
 		for cid in (side.get("aims", {}) as Dictionary).keys():

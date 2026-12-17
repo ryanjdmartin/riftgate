@@ -169,6 +169,16 @@ func lose_fight(sk: Skirmish) -> void:
 	sk.end_round()
 
 
+# ---------------------------------------------------------------- the machines' models
+
+## Every chassis in content whose model is built, in content's order, a draft back in design
+## among them (its model plays as any other's): what a test of the models walks. Read from
+## content, so a machine is walked by every such test the day its model lands, and one written
+## ahead of its model waits for it.
+func built_machines() -> Array:
+	return ContentDB.load_default().chassis.keys().filter(func(id: String) -> bool: return ResourceLoader.exists("res://art/models/%s.glb" % id))
+
+
 # ---------------------------------------------------------------- live input (live_test_*)
 
 ## The layout a frame would give, here and now: every control's minimum size read again (a

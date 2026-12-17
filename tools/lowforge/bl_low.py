@@ -1337,18 +1337,21 @@ class Build:
         October; MovePath) reads `accel`, the seconds from rest to full speed, and `decel`, from
         full speed to rest, the accel's where not given (the Macaque's, so its landing, played by its
         last stretch of travel, takes its time: Ryan, 5 December, "it wasn't the deceleration for the
-        macaque so much as the speed of the landing"); it holds full speed through corners
-        (the third pass), and `turn`, given, is the fastest a sharp corner turns it in radians a
-        second, where its speed would turn it faster (the Clydesdale's; Ryan, 14 December: "Still hot
-        steps really fast through the corner"). `heft` is the machine's weight in its acts
+        macaque so much as the speed of the landing"); it holds full speed through a corner of a sixth
+        of a turn and slows through a sharper one (Ryan, 9 December; MovePath.smooth), and `turn`,
+        given, is the fastest a sharp corner turns it in radians a second, where its speed would turn
+        it faster (the Clydesdale's; Ryan, 14 December: "Still hot steps really fast through the
+        corner"). `heft` is the machine's weight in its acts
         (Ryan, 4 October, the third pass: heavy, with inertia): the seconds a joint or the body
         takes to catch up with what an act asks, the servos' time constant (MechRig._follow);
         a light craft 0.08, a heavy walker 0.25. `oversteer` (Ryan, 5 October: the Dingo lagged
         through its turns where it should drift into them, and the hovercraft the same) turns
         the nose into a corner ahead of the path, the tail stepping out, and swings it back
         as the corner ends, 1 the most; the slide's lag is for what does not oversteer. `plan`
-        (a trial on the Polar Bear, Ryan, 8 December) lands each foot for the stance to come, the way
-        ahead known: within its leg's reach through a corner (MechRig._plan_land)."""
+        lands each foot for the stance to come, the way ahead known: within its leg's reach through a
+        corner, at the walk's own cadence (MechRig._plan_land; Ryan, 7 December: "there shouldn't be
+        any cadence changes when turning"). Every walk takes it; a run does not (the Cassowary's,
+        measured planned and left)."""
         self.tuning = {"slide": float(slide), "bank": float(bank), "strafe": float(strafe)}
         if oversteer:
             self.tuning["oversteer"] = float(oversteer)

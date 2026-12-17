@@ -904,37 +904,54 @@
     {
      "id": "warden",
      "name": "Warden",
-     "status": "planned",
      "design": {
-      "notes": "Back in design with the kit's new direction (14 December). Its two steps were Ryan's of 1 December, each riding the Polarity Inversion Field's hold (Warden I: \"When an Inverted Sprite attacks, it loses 2 HP\"; Warden II: \"All Frames can target and damage Inverted Sprites\"), and left the game with it; git keeps them (git show f9036a4d:content/chassis.json). A planned direction is kept and never offered, so a machine's upgrades take Peacekeeper's steps until a second direction is his. The direction's name is the session's of 30 November."
+      "notes": "Ryan, 16 December, the field's direction back with new steps: \"Warden 1: Weapons and Debuffs gain: Resolve: If any Sprite was Lured, gain 1 Armoured\", then, on the session's question of what Lured counts: \"Sure, lets change the mechanism entirely: Warden 1: When any Sprite changes its intended target to the White Rhino, the Rhino gains 1 Armoured. That way the commander power unambiguously works as well\"; \"Warden 2: Weapons and Debuffs gain: Resolve: If any Sprite was Lured, this gains Rapid.\" Lured is a Sprite's pick turned onto the Rhino by the use (his \"Sure\"): a Sprite already aimed at it, or one whose move holds no pick, is none. Warden I reads every change of a pick onto it, a Lure's, Decoy's and a pick drawn again, an Armoured a Sprite (Skirmish._drawn_onto), and never the pick a Sprite announces as the round opens (the session's reading); Warden II's Rapid is the use's own from its Resolve (Skirmish._rapid_by_lure). The direction's name is the session's of 30 November; its steps of 1 December rode the Polarity Inversion Field and left with it (git show f9036a4d:content/chassis.json)."
      },
-     "steps": []
+     "steps": [
+      {
+       "description": "When any Sprite changes its intended target to {self}: Gain 1 Armoured.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "drawn_armour",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "description": "Weapons and Debuffs Gain:\n  Resolve: If any Sprite was Lured, this component gains Rapid.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "rapid_on_lure"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "peacekeeper",
      "name": "Peacekeeper",
      "design": {
-      "notes": "Ryan, 1 December, for the session's Overwatch: \"Peacekeeper 1: Reboot: The Enforcer Suppresses its target. Peacekeeper 2: Round End: The Enforcer hits its target for 2 and applies 1 Exposed.\" Its name is his. Both read the Sprite its Enforcer is on, which the round start now picks (the kit of 14 December): the reboot's Suppress is Skirmish._enforcer_suppress, the round end's hit a hit no use makes and its Exposed laid at exactly 1, so it holds through the next player turn."
+      "notes": "Ryan, 16 December, new steps for the Drone's direction: \"Peacekeeper 1: Enforced gains: This Sprite is unaffected by Buffs from its allies.\" \"Peacekeeper 2: When the Enforcer attaches to a Sprite, it gains Enforced 2 instead. Enforced gains: Round end: Reduce Enforced by 1. At 0 stacks, remove Enforced.\" On the session's question: \"Yes it should re-up to 2 if it stays put. The spirit of the change is to allow 2 Enforced targets at once, and the stacks seemed like the easiest way to accomplish that.\" Its name is his (1 December). Peacekeeper I keeps off every Buff another Sprite would lay (Armoured, Empowered, Undying, Ward, Primed) as it lands; a heal and a cleanse are no Buff, and what the Sprite carried before stays on it (the session's readings, 16 December). Peacekeeper II's Enforced stays on a Sprite its Enforcer leaves, on its stacks, so two Sprites carry it for a round; a Sprite the Enforcer comes back to is at 2, never 3. Its steps of 1 December (the reboot's Suppress, the round end's hit and Exposed) left with these (git show 4345de48:content/chassis.json)."
      },
      "steps": [
       {
-       "description": "Reboot: The Enforcer's Sprite gains Suppressed.",
+       "description": "Enforced Gains:\n  This Sprite is unaffected by Buffs from other Sprites.",
        "effects": [
         {
          "trigger": "static",
-         "effect": "reboot_enforcer"
+         "effect": "enforced_shuts_buffs"
         }
        ]
       },
       {
-       "description": "Round End: The Enforcer hits its Sprite for 2, then that Sprite gains 1 Exposed.",
+       "description": "When the Enforcer attaches to a Sprite, it gains 2 Enforced instead.\nEnforced Gains:\n  Round End: Reduce stacks by 1.",
        "effects": [
         {
          "trigger": "static",
-         "effect": "enforcer_round_end",
-         "value": 2,
-         "status": "exposure",
-         "stacks": 1
+         "effect": "enforced_lingers",
+         "value": 2
         }
        ]
       }

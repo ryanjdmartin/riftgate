@@ -47,6 +47,9 @@ var battle: Battle
 ## tests, which must never overwrite a real one.
 var autosave_enabled := false
 var save_path: String = SaveGame.PATH   # where the autosave goes; the tests point it elsewhere
+## A host that keeps the battle inside a save of its own (the campaign's run) saves here in place
+## of the battle's file, at every point the battle would have saved itself.
+var autosave: Callable = Callable()
 
 var _top: TopBar
 var _map: BattleMapView
@@ -167,6 +170,7 @@ func _debug_caches(b: Battle) -> void:
 
 func _ready() -> void:
 	Settings.apply()
+	add_child(FramePace.new("map"))   # this screen's 3D at the pace the player set
 	Hud.oversample(get_window())   # standalone runs too: text at the glass's density
 	if battle == null:
 		setup(_default_battle())
@@ -192,6 +196,9 @@ func _resume_where_it_was() -> void:
 
 ## The battle as it stands, to the save, when saving is on; a decided battle clears it.
 func _autosave() -> void:
+	if autosave.is_valid():
+		autosave.call()
+		return
 	if not autosave_enabled or battle == null:
 		return
 	if battle.state == Battle.State.DONE:
@@ -242,7 +249,7 @@ var _formation: FormationBox = null   # a pack's grid, a hold on the pack (Forma
 
 func _build() -> void:
 	for c in get_children():
-		if c != _menu:   # the menu outlives a rebuild it asked for (a colour change)
+		if c != _menu and not c is FramePace:   # the menu outlives a rebuild it asked for (a colour change), the screen's pace every one
 			c.queue_free()
 	H = Hud.screen_height(self)
 	LOG_Y = 1076.0 + (H - BASE_H)   # the map takes the extra height; the strip and buttons keep to the bottom

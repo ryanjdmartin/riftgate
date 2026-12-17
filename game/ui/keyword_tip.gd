@@ -101,7 +101,7 @@ func _fill(ids: Array, near: Rect2) -> void:
 		if not str(e["heading"]).is_empty():
 			list.append({"style": "caption", "text": str(e["heading"]), "parts": [], "place": ""})
 		list.append(EntryReadout.term_line(str(id)))
-		# A tip a rule rewrites on the unit open (the White Rhino's Warden II field: its fills' codex)
+		# A tip a rule rewrites on the unit open (the White Rhino's Peacekeeper steps on Enforced: its fills' codex)
 		var codex := str((fills.get(str(id), {}) as Dictionary).get("codex", e["codex"]))
 		for line in filled(str(id), codex).split("\n"):
 			list.append(EntryReadout.prose_line(line, 17, Palette.INK))   # a line an effect (Ryan, 23 November)

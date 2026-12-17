@@ -180,10 +180,18 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   holds Juggernaut.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). The White Rhino's, a tier one's: Peacekeeper, on its
-  Drone: its reboot Suppresses the Sprite its Enforcer is on, as any Suppress lands; then, as each
-  round ends, its Enforcer hits that Sprite for 2, a hit no use makes, and lays exactly 1 Exposed,
-  which holds through the next player turn (a Ward turning the Exposed and never the hit). Its other
-  direction, Warden, is back in design and never offered, so every upgrade takes Peacekeeper. The Puffin's, a tier two's single pick, each on its Overdrive
+  Drone: its Enforced keeps off every Buff another Sprite would lay on its carrier (Armoured,
+  Empowered, Undying, Ward, Primed), read as each would land, a Sprite's own still landing on
+  itself, a heal and a cleanse, which are no Buff, landing, and what the Sprite carried before
+  staying; then its Enforced lands at 2 stacks, its clock, back to 2 each round start its Enforcer
+  stays on its Sprite, a stack going as each round ends, and it stays on a Sprite its Enforcer leaves,
+  or on its Sprite when its machine is wrecked, until the stacks run out, so two Sprites carry it for
+  a round; a Sprite the Enforcer comes back to is at 2 again, never more. Warden, on its turns: each
+  Sprite whose intended target changes onto the Rhino, by any cause (a Lure, the commander's Decoy, a
+  pick drawn again because its Frame fell, was Swallowed or Phased, a Disrupt that left it none, the
+  strike's own), gives it 1 Armoured, never the pick a Sprite announces as the round opens nor one
+  already on it; then a weapon's or a debuff's use whose Lure turned a Sprite onto it is Rapid from
+  its Resolve, so its die rolls again for free and the component goes dark for the round. The Puffin's, a tier two's single pick, each on its Overdrive
   Injector: Heatsink, its pull taking all of an ally's heat in place of up to 6, its overheat's burn
   halved, rounded down, its shield breaking as ever, and the Injector aimed at every other Frame,
   splitting its heat evenly over them (Passes heat, below); Afterburner, the Injector granting
@@ -278,9 +286,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
 6. The round's end: round-timed effects end (Phased and the wait for it, Essence Flare), a
    Swallowed machine's Swallowed loses a stack, then a swallow taken this round lands as
    Swallowed, a web on a foe bursts (the Web Bomb, below), the Giant Sloth's lights burst (the
-   lights, below), a Peacekeeper's Enforcer hits its Sprite and lays its Exposed (Branches,
-   above), and a machine whose own attack killed in the round fires what its passive grants for
-   it (the Ammit's flare). Nothing ticks or halves here.
+   lights, below), a Peacekeeper's Enforced loses a stack (Branches, above), and a machine whose
+   own attack killed in the round fires what its passive grants for it (the Ammit's flare).
+   Nothing else ticks or halves here.
 7. A part due to grow back does, in its corpse's slot (below). Next round. The header's tag
    says the round, and a new one plays on it as it opens: the tag swells white and settles, two
    rings go out from it and a sweep runs the bar's foot. The fight's first round and a resumed
@@ -303,7 +311,7 @@ landed, lost to a stun or skipped.
   stack, and a foe that went gold this turn gains it after.
 - **The round ends**: Phased is granted or lost, Essence Flare goes, Swallowed loses a
   stack and a swallow taken this round lands after, a web bursts, the lights burst, a
-  Peacekeeper's Enforcer strikes, and last Volatile Gas turns
+  Peacekeeper's Enforced loses a stack, and last Volatile Gas turns
   into what it draws. A stun laid as the round ends costs the foe its next turn.
 - **It is spent**: the primers by a weapon fired, Spun Up, Maximum Overdrive, the Aile buffs
   and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
@@ -349,7 +357,8 @@ whole. A second one renews to the larger count, never adds.
 - **A stepping die** (the Cassowary's Syntropy Cylinder): it never rolls. Each fight opens on a
   random entry, and every roll or reroll steps it to the next entry in order, Rapid's free
   reroll and Instant's too; a lock holds it. The die shows its next entry in its passive box, its
-  mark and the number it will show, and its readout and codex show its entries as a
+  mark and the number it will show, and while it is held over a target the entry showing may be
+  spent on, where that entry's move lands it (the Negentropy Spinner's); its readout and codex show its entries as a
   cylinder, in order (the one showing lit and an arrow to the next, in the readout). Its
   Negentropy Spinner, Instant, grants Spun Up 1 and moves the cylinder on by the machine's
   Sustained Recoil as it is spent, at least one entry, in place of Instant's step, and never back
@@ -431,12 +440,40 @@ whole. A second one renews to the larger count, never adds.
   hex cells for an entry spent on a machine, the middle its own, a lit one a machine it may be
   spent on, and for Every Frame and Every Other Frame the three cells under one low arch, the middle
   lit for the whole team and dark for every other ally. Its costs run along the foot (Costs, below), and its keywords
-  and its rules down the edge, a rule by a mark of its own (a status's where it names one), each
+  and its rules down the edge, a rule by a mark of its own (a status's where it names one: the
+  pin that holds what it holds, what it lays in front of its target or grants its own machine,
+  and the buff its machine gains for a round's hold, the Quintessence Tap's Essence Flare; Ablate
+  on itself, a brace and a web keep marks of their own), but
+  a rule that is a condition, which wears no chip (the glow, below), a vent of all its heat on a
+  piece that also reboots (the reboot's mark says it), and a cooling of its own machine, which is
+  printed at its foot (Costs, below), each
   chip in the colour of what put it there: what the piece prints its own colour in a box (a
-  keyword its term's, a rule the ink), what a buff adds or raises the buff's green (Primed's
+  keyword its term's, a rule that lays, grants, holds or consumes a status that status's, the
+  debuff's red for Pinned, Sapped, Ablate on itself and a web and the buff's green for Essence
+  Flare and a brace's Armoured, any other rule the ink), what a buff adds or raises the buff's green (Primed's
   Ablate, a printed Ablate it adds to turned green as well), what a Sprite did the debuff's red
   (a corruption), and what its machine's passive, form or module adds the Ability's white in the
-  Ability's hexagon (a granted Rapid, the Polar Bear's seal, a module's spill). What the machine's passive adds sits in its passive box at the foot of the
+  Ability's hexagon (a granted Rapid, the Polar Bear's seal). A die glows, a heavy second frame
+  outside its own and a halo past it, breathing, in the HUD colour, while a condition on its entry
+  is met: an if-then that enhances or changes it being true, whatever wrote it (the piece, its
+  machine's passive, a branch's step, a module). In the tray it glows by what its machine holds (a
+  Muster that will be paid, a Charge held, a full Sustained Recoil, the shield a zap needs,
+  Juggernaut, a status its own machine must carry); held over a Sprite, by what the blow finds
+  there too (half its HP for a finisher, HP missing for a bonus a step of it, a status a bonus or
+  a gate names, its Max HP for an opener, no intent on the machine, the rank a bonus names, a kill
+  for a reroll, a refill or a spill with a Sprite behind); held over a Frame, by what it does
+  there (another Frame whose die is used, the team holding the price, for a piece that buys it a
+  turn). The whole die's view glows each entry's
+  tile the same way, by what its machine holds. A rule that is always on never glows (Ignores
+  Armour, Empowered, a primer, a bonus one of whose two ranks always holds), nor one that is what
+  the piece does (a vent of all its heat, a spend of its shield), nor a form with a mark of its
+  own (Sealed, Rage). A condition's reminder is the readout's alone: the finisher, Missing HP, the
+  Muster's form, the levels, a reroll on a kill, a gate, what a blow consumes and the spill wear no
+  chip on the die, and their lines stand in the hold's readout with their marks. One whose
+  condition changes what the piece does holds its gear while it holds, in place of what the piece
+  does otherwise: the Immelmann Booster's gear holds its act again while an ally's turn is for sale,
+  in the tray and held over the ally it buys, and the reroll it gains held over itself or while
+  none is. What the machine's passive adds sits in its passive box at the foot of the
   edge, never joined to the blow: the strikes a Ricochet adds after each shot (the Skua's), a
   stepping die's next entry by its mark and the
   number it will show (the Cassowary's), the shield a zap will pay by the shield's mark ("-2",
@@ -450,8 +487,9 @@ whole. A second one renews to the larger count, never adds.
 
 ### The commander's powers
 - **The powers**: the squad brings two powers to every skirmish, the battle's and the quick
-  campaign's alike (`content/commander.json`'s `slots`), chosen on the harness's Team page;
-  content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
+  campaign's alike (`content/commander.json`'s `slots`), chosen in the campaign's hangar (its
+  COMMAND tab, every power open) and on the harness's Team page for a battle or a quick
+  campaign; content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
   as a component's cooldown does (Cooldown, above): the rest of the round it is used and its
   cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
   the last. No power deals damage, none is dealt as a reward, and none is saved: a cooldown is
@@ -699,8 +737,11 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   foe's move (Lure, Disrupt) and for the move's own words (Every Frame, Every Sprite,
   Countdown, Self-Destruct); heat's orange for Overheated, the shield's blue for a price in
   shield, the hull's colour for a price in hull, and ink for a shape, a reach, a rule or a
-  keyword that lays nothing (Chain, Purge, Cleanse); never the HUD colour. On the die, a chip its
-  piece does not print wears the colour of what put it there instead (The die's face, above).
+  keyword that lays nothing (Chain, Purge, Cleanse); never the HUD colour, which marks game
+  state, no role's: the free-reroll and Rebooting chips, a die's lock mark, the aim's crosshair
+  and tether and the gate's bar on the battle's top bar wear it, the word Rebooting in text the
+  ink. On the die, a chip its piece does not print wears the colour of what put it there
+  instead (The die's face, above).
   A piece that changes its machine's form wears that form's chip: on the Polar Bear, a buff it
   may spend on itself the seal's while its shell is open, and a weapon the opening's while it is
   sealed; the sealed machine wears a shell round it, a burst as it seals or opens.
@@ -744,7 +785,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   Equipment for a buff or a debuff, and its tags, then the readout's marks joined into three
   lines: its number, heat and target; its keywords; its own rules; then its passive and the
   steps taken on it), at the component's own numbers; a foe's moves the same way, at its own
-  numbers, its last act last; then its lore and its quote. Every title stands on a line of its
+  numbers, its last act last; then its lore and its quote, neither of which says a rule: what a
+  piece does is its own lines' (what it gains during a status among them). Every title stands on a line of its
   own over the text it heads: a passive's name, a step's direction and numeral, an active
   effect's name and source.
 - **Every gauge wears its scale**, on the field and in the readouts: a tick a point, every fifth
@@ -969,7 +1011,12 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   to land, and END TURN pulses as if the die were spent. It is the first entry with a
   condition on its play, and the pattern for any to come; the second is a **count it spends**
   (the Quintessence Tap's Essence, by its mark, the number what it would take now), unplayable and
-  struck the same way while its machine holds none.
+  struck the same way while its machine holds none. A piece that cools its own machine prints,
+  beside its heat, the heat its use would take off now, by coolant's mark with its number in the
+  cooling's blue, lighter than the shield's, a nought included: as much of its count as the gauge
+  holds once the use's own heat has landed (the Knuckles of Fury's 3), or the whole gauge for a gun
+  that vents it all (the Heliographic Death Ray's); off a fight, the count it prints. It is a mark,
+  not a cost, since nothing is paid.
 - **Cleanse** (on a buff or a shield: the Retrocausal Shroud, the Sutler's Hoist
   Charged): the machine it lands on loses Ablate, Scorched, Brittle, Sapped, Exposed, a foe's
   Jammed and Corrupted (never a cooldown).
@@ -1190,17 +1237,21 @@ On a machine:
   (Indirect, Lure, Sap 2, Cooldown 1, Heat 3) whose Resolve gives its target Suppressed where the
   target carries Enforced, after its hits and riders, as any Suppress lands (an immunity, a Ward and
   a Numbed stack each stop it), so a stun that lands spends the field's Sapped with the turn it
-  costs. Its machine's Peacekeeper steps add its reboot's Suppress and its round end's hit and
-  Exposed (Branches, above). On the screen the drone flies from its machine's bay to its Sprite and
+  costs. Its machine's Peacekeeper steps keep other Sprites' Buffs off its Enforced Sprite and give
+  its Enforced 2 stacks that run down, and its Warden steps Armour it for each Sprite turned onto it
+  and make a use that Lures one Rapid (Branches, above). On the screen the drone flies from its machine's bay to its Sprite and
   rings it, and sparks across as a Suppress it brings lands; the field's shot is a beam of light from
   the machine's prongs, an arm from each joining ahead of it and one beam on to the Sprite, a ring
   round the Sprite as it arrives, held a beat and let go. Its chip says where the drone is: docked,
   its machine wears it as an Ability by its passive's name ("Askari Enforcement Drone: Docked."); out,
-  its Sprite wears Enforced and its machine none. The passive itself wears no chip: a chassis's
-  passive is its codex's.
+  its Sprite wears Enforced and its machine none; under Peacekeeper II the chip counts its stacks,
+  at one too, on a Sprite its Enforcer has left as well, and its tip says what the steps give it.
+  The passive itself wears no chip: a chassis's passive is its codex's.
 - **Enforced** (an Ability, the Enforcer's): every blow of its Sprite deals 2 less, read with its
   other additions; one a machine, so a Sprite two Enforcers are on carries two. As an Ability no Ward
-  turns it, no Cleanse lifts it and no Paradox counts it. It goes when its Enforcer leaves.
+  turns it, no Cleanse lifts it and no Paradox counts it. It goes when its Enforcer leaves, but
+  under Peacekeeper II (Branches, above) its stacks are its clock, never its strength, and it goes
+  as they run out.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as
@@ -1233,13 +1284,13 @@ On a machine:
   form of the Charges it holds, unasked: at none the Neutron Flash, a Penetrate shot; at one the
   Tritium Slug, Disrupt and Sap; at two the Gamma Burst, the lights. Every use spends every Charge
   it holds, the Power toward the next kept, and the die shows the form that will go out, by its
-  name, under a double frame while a Charge is held.
+  name, glowing while a Charge is held.
 - **Muster** (store, the Swallowtail's): its charges. Every die that rolls fills
   it a sliver, thirty rolls a charge, a kill by its own guns five rolls' worth, up to three
   charges; it starts each fight empty and never decays. It shows as a smooth bar under the
   heat, a segment a charge. Each of its locked
   pieces has a plain form and a charged one that spends a muster. With a charge up, a locked
-  piece goes out charged, unasked, and its die shows the charged form under a double frame;
+  piece goes out charged, unasked, and its die shows the charged form, glowing;
   when the charged form has nowhere to land (Phased once any ally has acted, the act again
   with no ally spent), the plain form goes out and the charge waits. The
   Mooring Screens shield every ally but the carrier (Every Other Frame), or queue Phased on every ally, only
@@ -1332,8 +1383,8 @@ On a machine:
   it rages it is immune to every Debuff, none landing on it, a foe's riders and its moves that lay
   one turned away with a line in the log, a swallow among them; a purge and a take lay none, and
   land as on any machine; its die rolls
-  among its Knuckles of Fury alone, no reroll moving it, and they are Instant, so it swings
-  again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
+  among its Knuckles of Fury alone, no reroll moving it, and they gain Instant during Rage, a rule
+  of their own, so it swings again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
   granted or an ally's pull, its Rage ends and it reboots at once, whatever it has spent, and
   acts no more that turn. Ending the turn leaves it raging, its die still the fists, and what
   stands past its maximum burns as any machine's. It never reboots by choice while it rages, nor
@@ -2536,61 +2587,99 @@ a stat.
 
 ## The campaign
 
-Headless only (`sim/campaign.gd`); no screen drives a run yet.
+`sim/campaign.gd` runs it and `game/campaign/` shows it between its battles (the harness's
+Campaign), in the places CARE works in: Its screens, below.
 
 - **Cities**: the capital (the Council and the Arsenal) and four around it, one for each city
-  maker. A city's gate is 200, the capital's 300. The capital's gate is the run's life: the
-  run is lost at zero.
+  maker, and a city is named by its maker. A city's gate is 200, the capital's 300. The
+  capital's gate is the run's life: the run is lost at zero.
 - **Start**: a tender of one tier-one machine from each city maker (by seed, in stock
   loadout; a chassis whose passive or Integrated component is still planned is not dealt, so a maker
   whose only tier one is a draft offers nothing until it lands); the player takes three. Four
   squad slots; the first battle is fought by those three and brings the fourth machine (The
   first battle, below). 0 salvage, 100 Favour, a blueprint for every basic, the twelve the
-  game deals.
+  game deals, and the commander's two powers, content's first two until others are chosen
+  at a battle's briefing.
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
   name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
   battle's pick and every offer deal only a chassis the roster lacks, the quick campaign's draft
   and offers the same, and the harness fields none twice. Sprites come in any number. The
   balance runner may field a repeated chassis as a what-if, never by default.
-- **The first battle** is the Meadow's, and a run opens on it: a forced choice of city, no
-  turn passed before it is fought. The first rifts are the opening domain's, the one content
+- **The Convergence** is the run's clock, and the player reads it counting down to the finale:
+  12 as a run starts, 1 less for every battle fought and every stand-down, 1 less again for
+  each city that falls, and the finale due at 0. The engine counts it upward from 0
+  (`convergence`; the finale is due at 12 less the fallen cities, and `convergence_left()` is
+  the count shown). Its tier is the engine's count ÷ 4, rounded down: tier one's rifts at
+  first, tier two's from 4 and tier three's from 8, so a fallen city shortens the last tier
+  and moves no tier's start. It is shown wherever a front is chosen, and no word the player
+  reads says "turn": the clock is the Convergence, and a point of it is a battle fought or a
+  stand-down.
+- **The first battle** is the Meadow's, and a run opens on it: a forced choice of city, with no
+  stand-down before it is fought. The first rifts are the opening domain's, the one content
   marks (a domain's `opening`; with none marked they roll as any other), so the two first
   fronts differ by their city, and the city defended chooses the maker. Won, that maker puts up three of its machines and one is
   taken free: its chassis of the battle's tier or under that the engine fields and the roster
-  lacks, drawn by the seed, fewer when it has fewer; no battle starts and no turn passes until
-  one is taken. Not won, or a maker with none to put up, the draft's missing pick comes
+  lacks, drawn by the seed as the rift opens, fewer when it has fewer; no battle starts and
+  nothing stands down until one is taken. Not won, or a maker with none to put up, the draft's
+  missing pick comes
   unasked, the machine left on the tender (and with nothing left there, content's first
   tier-one machine the roster lacks). Either way it arrives ready, in its stock. Every battle
   after is fought with four.
-- **A turn** is one battle at a front, with one to four ready machines, or a pass; no turn is
-  passed before the run's first battle, and once the
-  finale is due no turn is passed (the Council demands the capital fought now), so the
+- **A front's sheet** names what the battle brings before it is chosen: its city, the rift's
+  tier, its ground (the map's shape), its lead domain and guest, its boss, how far the lead
+  domain stands from its final (its bosses beaten of the three that set it, the win that sets
+  it, a final's win that beats it), the city's gate and
+  how many points of Convergence it holds if left alone, and what a win there brings: the
+  boss's token, where the run still lacks a blueprint it could unpack into, and what the city's
+  maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
+  die's entry, a module with its words). So a rift deals its battle's seed, its boss and its
+  maker's offer as it opens, never as the battle starts. A front chosen, every other front
+  shows what the Convergence's next point leaves of its gate. The capital's sheet names its
+  gate, what the fallen cities' hordes take from it, its repair and the party's line.
+- **A battle or a stand-down**: the Convergence falls by one battle at a front, fought with one
+  to four ready machines, or by a stand-down, which fights nothing. There is no stand-down before
+  the run's first battle, none while a won battle's choice waits, and none once the
+  finale is due (the Council demands the capital fought now), so the
   Convergence never runs past the finale's. The whole
   roster goes to the one front; the open fronts left alone bleed (below). A battle is played
   to its end and a team wipe is the graded loss; a withdrawal from a battle is not built (open:
   the bible's section 4).
-- **Won** (the boss dies): the gate refills, the rift closes, no rift opens there next turn;
+- **Won** (the boss dies): the gate refills, the rift closes, no rift opens there at the
+  Convergence's next point;
   18 salvage a pip of menace killed, the boss's included; 100 Favour less 1 per gate
-  point the city lost, never below 0; a research
-  token of the lead domain and an offer from the host maker are owed (the token a choice of
-  three blueprints of the domain's theme at the Convergence's tier; the offer a chassis, a
-  component copy and a module from the maker's catalogue, one taken free; unpacking and that
-  offer not built). The first battle's offer is the fourth machine instead (The first battle,
-  above).
+  point the city lost, never below 0. Then the win's choices, each taken before anything else
+  is done. First the boss's research token: one of three blueprints the run lacks, of the
+  rift's tier while that tier has them and of the tiers under it after, and no token where the
+  run holds them all (a domain's theme has no content, so the token draws from every maker's
+  pieces). Then the host maker's offer, the one its sheet showed, one taken free: a chassis the
+  roster lacks at the rift's tier or under, a component copy of the rift's tier (the highest
+  under it where the maker makes none there) and a module at the rift's tier or under, fewer
+  where the maker has fewer, less a chassis the roster has come to hold since. The first
+  battle's offer is the fourth machine instead (The first battle,
+  above), and the finale's rift brings neither.
 - **Fell** (the gate reached 0): the city falls, the battle's salvage is lost, the rift stays
   open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the battle ends on its loss display, the gate's
   gauge up whole, and the horde strikes the gate once, unopposed, for a quarter of its full
-  integrity and 5 more a point of Convergence (placeholders), the strike falling off the gauge;
+  integrity and 5 more a point of Convergence the engine has counted (placeholders), the strike
+  falling off the gauge;
   the city falls at zero or holds wounded, keeping the salvage; no Favour.
-- **After a battle**: hull mends free; a wreck sits out the next turn unless rushed (100 Favour). Fitting and
-  stripping are instant; the capital's gate repairs at 5 salvage a point.
-- **Turn end**: each unfought open rift bleeds its city 50 (falling it at zero); each fallen
-  city drains the capital 25; the Convergence rises 1; rifts open at standing cities that are
-  not quiet, up to 2 + tier (tier = the Convergence ÷ 4, rounded down, so two rifts at first,
-  three from Convergence 4 and four from 8, before the finale at 12). A rift keeps the tier it
+- **The hangar**, between battles: hull mends free; a wreck sits out the next battle or
+  stand-down unless rushed (100 Favour). Fitting and
+  stripping are instant, a hardpoint taking a piece from the stores and what it held going back
+  to them, and a module slot the same with the modules (a chassis's slots, and what its picks
+  add). A blueprint the run holds builds one copy into the stores for salvage, without limit:
+  30, 60 or 120 by the component's tier (placeholders), a basic at tier one's. A machine is
+  bought up a tier for 60 salvage, its branch's pick with it, never past the tier the
+  Convergence stands in. The squad is the ready machines the player has not
+  benched, four at most. The capital's gate repairs at 5 salvage a point, from its sheet.
+- **As the Convergence falls** (a battle's end or a stand-down): each unfought open rift bleeds
+  its city 50 (falling it at zero); each fallen
+  city drains the capital 25; the engine's count rises 1; rifts open at standing cities that are
+  not quiet, up to 2 + tier (two rifts at first,
+  three from the engine's 4 and four from 8, before the finale at 12). A rift keeps the tier it
   opened at, whatever the Convergence does after (the finale's is the Convergence's), so an old
-  rift never hardens by waiting; the ramp a battle reads is the Convergence as it stands when
-  the battle starts, the same for every open front, never shown and never reset.
+  rift never hardens by waiting; the ramp a battle reads is the engine's count as it stands when
+  the battle starts, the same for every open front and never reset.
 - **Domains**: a rift rolls its lead domain (Meadow, Waste, Marsh, Peak; never a beaten one;
   a run's first rifts the Meadow's)
   and from tier 1 a guest, another domain not beaten, whose packs come in turn with the lead's on the field at the start and in
@@ -2598,8 +2687,9 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
 - **The party**: dealt as the run starts, one hero to each domain from its bench, the front
   jobs and the back as even as the benches allow (two and two), by the seed; no job changes
   after.
-- **A rift's boss**: each battle brings one of its domain's bosses that its battles have not
-  ended on this run, drawn by the seed; once every one has been, any of them. A domain's bosses
+- **A rift's boss**: each rift draws, as it opens, one of its domain's bosses that its battles
+  have not ended on this run and no other open rift of the domain shows, by the seed; once every
+  one is ended or shown, any of them. A final's rift shows the domain's dealt hero in its place. A domain's bosses
   are three of the slate's own; the massive foes that stood in for them stand in its ranks, each
   with a line of recolours at tiers two and three (its third move back as their twist), the
   Marsh with a massive line of its own (the Barrow Giant's), and the Bone Wyvern among the
@@ -2612,9 +2702,11 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   against the domain's dealt hero in its rank with the domain's wildlife beside it; it is won
   when the hero's fight is won, the hero and its escort down, and a won final beats the domain: it leads and guests no new rift (a
   rift it already guests keeps it), and every rift it leads at a standing city around the
-  capital closes at once, a free reprieve: that city opens no rift next turn, its gate stays as it stood (only a win
-  restores one) and nothing is paid. The finale is due at Convergence 12,
-  one sooner per fallen city; the capital, which holds no rift before then (a fallen city's horde
+  capital closes at once, a free reprieve: that city opens no rift at the Convergence's next
+  point, its gate stays as it stood (only a win
+  restores one) and nothing is paid. The finale is due when the Convergence the player reads
+  reaches 0, the engine's 12 less 1 per fallen city; the capital, which holds no rift before
+  then (a fallen city's horde
   drains its gate from the fallen city), opens the finale's and is then the only front. It is fought against the
   party promoted, a column a domain in the content's order: each hero's promoted form (its
   hero's kit, massive, armour 2, and one move more, built for the Cleric alone: Reraise on an
@@ -2622,12 +2714,115 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   standing domain's boss, each standing boss drawn in turn before any comes twice. Winning
   it wins the run. (Not built: the party card, the reserve of elites and bosses behind the
   line.)
+- **The commander's powers** a run brings are chosen at a battle's briefing, before DEPLOY, two (The commander's
+  powers, above), and ride every fight of every battle. Every power the engine runs is open to
+  every run; what unlocks one between runs is not decided, so nothing is locked.
 - **Between runs**: a finished run adds its blueprints to the pool and its chassis and beaten
   domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
   far).
-- Not built: building from blueprints, the offers after the first battle's, procurement, loot
-  on the map, modules in the run, Sponsorship, livery, the mission map, draft and hangar
-  screens.
+- **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
+  HUD's own panels:
+  - **The staging ground**, behind the menu between battles: one of four settings, each a permanent
+    installation of CARE's built up inside its city, a reinforced compound wall of its own
+    about it and the city's towers on past that (a yard inside the capital, a taxi line up
+    its middle to the gatehouse in its wall and a great hall on its west; a rail head, the
+    city's goods station, its guideways, platform, great crane and loading hall, trains
+    through on the far line and its wall's gatehouse over against the crane; a firing range
+    at the city's edge, its firing line facing up plated lanes of hologram targets, a Sprite's picture on each, to the
+    butts before its own wall, blast walls down both sides, range control's stand and a hall
+    behind the line, and past its wall and the cleared ground there the city's wall itself,
+    towering over everything; an air station, the flyers' ground, a flight line facing north
+    over the lane, VTOL pads and a short runway under its high north wall, where CARE's
+    other squadrons fly the game's own flyers in a plain livery, one on the runway at a
+    time), at dawn, by day, at dusk or at
+    night, busy or at a rush, and seen from one of four views: a person's height among the
+    Frames, standing on the deck of a work stand so that the work before it spreads out down
+    the picture, a mast, a roof or the air. The setting, the hour and the view change with
+    every step of the Convergence, so a run sees no setting twice at one hour until it has
+    seen it at every hour, nor twice from one view until it has seen it from each, and the
+    bustle is the step's own draw (`StagingGround.scene_of`).
+    Whatever the scene, it is the time between operations. The run's own Frames, as they are
+    fitted, stand in it stood down, playing none of their own acts, each on a site of its own
+    with the crew's work built about it (`StagingWorks`): a repair under a torch for one in
+    the shop, a check, an adjustment from a tower or a lift, a weapons check, fuelling, or
+    its cones alone; at the range every Frame's work is its weapons check, firing strings
+    down its own lane at what stands up it, a loader carrying cases out to it between them
+    and an officer behind it, and nobody goes past the line. They stand at sizes of the ground's own, the heavier classes scaled up
+    past what the map has room to draw (`YardKit.YARD_BULK_M`), and a site, a tower and a
+    great bay's door are sized on the largest chassis content has. A Frame moves only to
+    leave the scene and to come back: one at a time a marshal calls one, it comes up, its way
+    off its site and along the line into the setting's great bay is closed to whatever
+    drives or walks and cleared, and it taxis out; later it comes back, is halted on its
+    site, turns to face the way it stood and stands down. The one called next is another than
+    the one that went last, where another may go. The Frame on the first site, the
+    largest, never leaves: every view is taken of it and holds it whole whatever chassis it
+    is, through the slow look each lens keeps of its own (the lens at a person's height
+    drawn in or let out, taking in the crew's kit on its flank where it has the room; a
+    view that stands still turned no further than it needs), and a work light stands by it
+    after dark. A flyer has no gear to stand on, so it rests on a cradle sled, and the
+    first of them, where another Frame is left for the first site, stands on the pad and
+    lifts off for a test flight, passes over and comes back down; at the air station every
+    flyer out of the shop stands on a pad of its own while a Frame is left for the first
+    site, and they fly in turn, one in the air at a time. No rift stands in any sky (one
+    there would be a battle under way): now and then a hairline crack of pale light comes up
+    faint in it, a few dark shards by it, stays some seconds and goes, and most of the time
+    the sky has none. What drives is of the Frames' own technology: it hovers, runs on tracks or
+    rides a guide beam. A hovercraft taxis on its
+    cushion and settles onto the ground where it stands down. A busier scene has more of the
+    crew on foot, more vehicles about and more of the Frames worked on, never more Frames
+    moving: from a person's height, with hands to spare, one of the crew goes out from the two
+    by the lens to the first site's Frame, looks it over and comes back, and a loader carries
+    cases out to it from a stack beside them (at the range to its flank behind the line, not
+    past its nose). Nothing that walks, drives or taxis comes into the work stand. What goes along a Frame's closed
+    way keeps off all of it, and what crosses it waits only while the Frame is near. Nothing
+    goes through anything else: a vehicle keeps the ground before its nose clear of
+    any other vehicle or what that tows (where two face each other, the first goes), and
+    waits for one of the crew crossing before it; one of the crew whose way would run into it
+    from beside its path stops for it to pass. It is played for as long as it is looked at,
+    never looped (`StagingGround`,
+    `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
+    Over it the
+    Convergence's band, the purse (salvage and Favour), how many fronts stand open, the Frames
+    in the shop, and MISSION SELECT and HANGAR. A battle's report and the run's end are pages
+    over the staging ground: the battle's result, what it paid, and what the Convergence's fall did to
+    every other city.
+  - **The briefing room**, mission select: the country in light on a projection table seen
+    close, its officers moving about it half out of the frame (`HoloTable`, `MissionMap`),
+    the capital walled at its middle, a city at each corner and a
+    road from each to the capital. A city's gate is the ring about its wall; a rift stands
+    beside the city it besieges, taller a tier and a final's crowned, and its domain's ground
+    bleeds out from it over the table, further as the gate falls; a fallen city lies broken
+    under that ground and its horde marches its road on the capital; the Convergence is the
+    dial about the capital, a cell a point left. Each city wears a plate:
+    its maker's name, its gate, and under a rift the domain, the tier and how long it holds. A
+    tap on a city chooses it and opens its sheet under the table, DEPLOY under a front's.
+    STAND DOWN asks first: its sheet says what it costs and every plate shows what it leaves.
+  - **The Convergence's band** (`ConvergenceBand`) stands under the head on the menu, mission
+    select and a report: the count, a track of a cell for each point left closing on the
+    finale's mark, each tier's cells bracketed, a cell struck off the finale's end for each
+    fallen city, and a line saying what comes next (a tier's rifts opening, the finale). A tap
+    opens its sheet: what it counts and how it falls, the finale, and what a tier brings (the
+    rifts open at a time, the guest, the tier a machine can be bought up to).
+  - **The bay**, the hangar: a maintenance bay with one Frame on its turning pad, between two
+    gantries and under the crane (`MechBay`), turned by a drag and built again as each piece is
+    fitted. A row of the roster's Frames puts one on
+    the pad. Its panel's tabs are FRAME (its place in the squad or its rush, its plate, its die
+    an entry a row with FIT or SWAP on each hardpoint, its module slots the same, its
+    upgrade), STORES (the pieces and modules owned and not fitted, and every blueprint with
+    what one more copy costs and BUILD) and COMMAND (the two powers, CHANGE on each). What a
+    hardpoint, a module slot, an upgrade or a power's slot may take is listed in the panel,
+    under the Frame and never over it. The draft is taken in the bay, each maker's Frame on
+    the pad as it is looked at, and so are a win's choices: every choice a row, all on the
+    glass at once, a Frame put up standing on the pad and the one chosen showing its passive
+    and its die under the rows.
+  The run saves after every change and resumes where it stood, a battle under way included.
+  `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
+  keeps the pad's flyer flying, `RIFTGATE_YARD_SCENE` stands a scene by its parts, any of
+  them in any order (`rail,night,busy,foot`), and `RIFTGATE_TABLE_DEBUG=1` shows every state
+  of the table at once, to judge each running. The screens' words are
+  furniture, drafts until the flow settles.
+- Not built: procurement (the shelf, bought with Favour), a domain's theme for its token, the
+  commander's unlocks, Sponsorship's offer at a run's end, livery.
 
 ## The quick campaign
 

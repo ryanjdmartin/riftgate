@@ -143,6 +143,7 @@ func _show_page(page: String) -> void:
 			_choice_row("SKIRMISH CONTROLS", "skirmish_controls", Settings.SKIRMISH_CONTROLS)
 			_choice_row("AA MODE", "aa_mode", Settings.AA_MODES, Settings.AA_LABELS)   # the 3D's anti-aliasing (Hud.aa_mode)
 			_choice_row("MAP VIEW", "map_view", Settings.MAP_VIEWS, Settings.MAP_VIEW_LABELS)   # the battle map's orientation (MapOrient)
+			_button("FRAME RATE", func() -> void: _show_page("frame_rate"))   # a page of its own, so the settings fit every glass
 			_slider("MUSIC", "music")
 			_slider("EFFECTS", "effects")
 			_slider("VOICE", "voice")
@@ -152,6 +153,15 @@ func _show_page(page: String) -> void:
 				_button("TRIALS", func() -> void: _show_page("trials"))   # the trial dials, each a number still to be picked by play (the page's own note lists them), a page of their own so the settings fit every glass
 				_button("COLOURS", func() -> void: _show_page("colours"))   # the colours that carry a meaning and the HUD presets, by wheel or hex (ColourTuner)
 			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
+		"frame_rate":
+			# The 3D's frames a second on each kind of screen (FramePace): a lower one draws less
+			# and spares the battery, and the panels keep the glass's rate.
+			_title("FRAME RATE")
+			for kind in Settings.PACE_KINDS:
+				_choice_row(str(kind).to_upper(), "fps_" + str(kind), Settings.FRAME_RATES)
+			if OS.is_debug_build():
+				_choice_row("YARD SCALE", "yard_scale", Settings.YARD_SCALES)   # the staging ground's picture, drawn smaller and stretched; read as the campaign's screen comes back
+			_button("BACK", func() -> void: _show_page("settings"), false, "ui_back")
 		"trials":
 			# A debug build's dials for what is tried in person, the game's own until one is
 			# picked: the packs a mouth sends, the wall strike, the pack bonus and the field's depth
