@@ -237,6 +237,8 @@ const PLAN_NEAR := 6           # and the halvings that find how much of the way 
 const PLAN_SHARE := 0.85       # the share of what its bones span a planned footfall counts as its leg's reach (_leg_reach): at the whole of it a foot landed where its ankle could not lay it flat
 const PLAN_LATE := 0.08        # the share of a cycle before its gait lifts it in which a planned foot its limb leaves short goes short, never stepping (_planting)
 const PLAN_EARLY := 0.45       # the share of a cycle before its gait lifts it in which a planned foot its limb can keep no longer lifts into that swing early, never stepping first (_planting)
+const PLAN_EARLY_AHEAD := 0.1  # seconds: how far ahead a planned foot that would lift early reads its limb's joints against their limits, at the rate they turn now (_planting)
+const PLAN_EARLY_TURN := 0.5   # radians a second: the turn under which no foot reads ahead so, a leg running out being a corner's (_planting)
 const PLAN_EARLY_MISS := 0.002 # a share of the machine's size: a planned foot that would lift early does so once its limb leaves it this far from where it stands, before the eye has it sliding (PLANT_MISS for any other)
 const PLAN_LAND_EASE := 0.08   # seconds a planned landing takes to follow a change in where it lands (_planting)
 const PLAN_PEAKS := 16         # the samples that find where in its swing its gait has an early-lifted foot highest
@@ -5153,8 +5155,20 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				for jn in chain:
 					at.append(kept if jn == foot else (deg[jn] as Vector3) + (turns.get(jn, Vector3.ZERO) as Vector3))
 				var had_at: Array = st.get("kept", at)
+				# One that would lift early (within PLAN_EARLY of its gait's lift) reads PLAN_EARLY_AHEAD on, and lifts
+				# before the joint gets there (Ryan, 17 December, of the Polar Bear in a corner: "jerks a lot"): a leg
+				# running out turns its knee faster every frame, 22 degrees in the last before its limit, and the foot
+				# lifted from there threw it 40 back in one.
+				var ahead := 1.0
+				if bool(move.get("plan", false)) and speed > 0.5 and not _rounding and delta > 0.0 and absf(turn) > PLAN_EARLY_TURN:
+					var till := INF
+					for l in p["lifts"]:
+						till = minf(till, fposmod(float(l) - phase, 1.0))
+					till *= (p["lifts"] as Array).size()
+					if till > PLAN_LATE and till <= PLAN_EARLY:
+						ahead = maxf(1.0, PLAN_EARLY_AHEAD / delta)
 				for k in range(chain.size()):
-					var will: Vector3 = 2.0 * (at[k] as Vector3) - (had_at[k] as Vector3)
+					var will: Vector3 = (at[k] as Vector3) + ((at[k] as Vector3) - (had_at[k] as Vector3)) * (ahead if chain[k] == trio[1] else 1.0)
 					var over := (will - clamp_degrees(will, (meta[chain[k]] as Dictionary).get("limits", {}))).abs()
 					if maxf(over.x, maxf(over.y, over.z)) > LIMIT_SLACK:
 						st["short"] = true
