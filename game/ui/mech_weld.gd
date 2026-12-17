@@ -175,6 +175,7 @@ static func _plan(root: Node3D, parts: Array) -> Array:
 			(buckets[k]["members"] as Array).append([i, sfc])
 	var plan: Array = []
 	var carrier: Dictionary = {}   # group -> [its first welded mesh's entry, the parts in the group]
+	var boxed := {}   # the parts a welded mesh answers for already: a part of two materials is in two meshes, and its box is the first's alone (the Swift's fuselage stood twice in its framing's middle)
 	for b in buckets.values():
 		var unscale := Transform3D(Basis.from_scale(Vector3.ONE / float(b["scale"])), Vector3.ZERO)
 		var mesh := _bake(parts, b["members"], unscale)
@@ -185,6 +186,9 @@ static func _plan(root: Node3D, parts: Array) -> Array:
 		for m in b["members"]:
 			held[int(m[0])] = true
 		for i in held.keys():
+			if boxed.has(i):
+				continue
+			boxed[i] = true
 			var xf: Transform3D = unscale * (parts[i][2] as Transform3D)
 			var aabb := (parts[i][0] as MeshInstance3D).get_aabb()
 			for k in range(8):

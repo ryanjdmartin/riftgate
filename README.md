@@ -66,7 +66,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `harness.tscn` the main scene, four tabs over launch buttons: TEAM (the commander's powers,
     who deploys, each machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
     FIGHT (a composition fought alone, or one unit built by hand) and SETUP (seed, map
-    shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign.
+    shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign
+    (TEAM's powers brought to every fight) and a campaign (its draft on SETUP's seed, its
+    powers chosen in its own hangar).
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
     dials (below)
   - `battle/` the battle screen (`battle_screen.gd`: the map with the turn around it, the
@@ -77,6 +79,20 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
   - `quick/quick_run_screen.gd` the quick campaign's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
+  - `campaign/campaign_screen.gd` the campaign between its battles, over three places built in
+    code: the staging ground behind the menu (`staging_ground.gd` conducts a scene of a
+    setting, an hour, a bustle and a view: the setting is a `staging_set.gd`, the capital's
+    yard in `staging_yard.gd`, the rail head in `staging_rail.gd`, the firing range in
+    `staging_range.gd`, the air station in `staging_airfield.gd`; the run's Frames stand in it stood down, each a `frame_actor.gd` on a
+    site of its own with the crew's work about it built by `staging_works.gd` from
+    `tech.gd`'s helmeted techs, and `yard_wheels.gd` is what drives and rolls through it),
+    mission select on the briefing room's projection table (`holo_table.gd` and its light,
+    `holo.gdshader`; `mission_map.gd` lays the cities' plates and reads the taps) with the
+    Convergence's band over it (`convergence_band.gd`), and the bay, the hangar as a mechlab
+    (`mech_bay.gd`), where the draft and a win's choices are taken too; `yard_kit.gd` is what
+    the places are built from. A battle's report and the run's end stand over the yard, and
+    the battle screen is hosted over them all; `ui/run_cards.gd` holds the cards and the
+    chooser both runs' screens share
   - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box and the
     pause menu; `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
     joints and acts from the model's sidecar, its parts welded at load); `colour_tuner.gd` (a
@@ -94,13 +110,15 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
     `pages/tide_marks_page.py`, `pages/tier_one_bench_page.py`, `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
-    `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning)
+    `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning), `front_model.gd` (the
+    choice of front on the campaign's own engine, every battle won)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
-    `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies)
+    `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies),
+    `walk_floor.gd` (how a walker's feet meet the floor) with `walk_port.js` (the hangar's port against the game's rig)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `shapes_model.py`, `cooldown_model.py`, `budget_model.py`, `tide_model.py`,
     `lure_duel_model.py`, `corner_model.py` (fed by `corner_drive.gd`)
-  - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`,
+  - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`, `yard_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
   - Art: `lowforge/` builds the machines, the gate, the wall and the caches by code
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
@@ -234,7 +252,7 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd -- loot rig   # only the files whose names hold one of those words
 
-# the harness: a battle, a lone fight, a saved battle and the quick campaign
+# the harness: a battle, a lone fight, a saved battle, the quick campaign and the campaign
 godot --path .
 ```
 
@@ -421,6 +439,7 @@ python3 tools/pricing_run.py run vanilla --parts vanilla,vanillaheat,ladders --b
 # models apart from content, seconds each
 python3 tools/turn_loop.py --seeds 2000            # the campaign's turn loop from sim/campaign.gd's constants, every battle won: the pressure the fronts put on the cities
 python3 tools/turn_loop.py --seeds 2000 --widen 3  # with a rift that steps a tier up once it has bled its city three times
+perl -e 'alarm 2700; exec @ARGV' godot --headless --path . -s tools/front_model.gd -- --seeds 200   # the choice of front on the campaign's own engine, every battle won: the fronts a gate chooses, the cities fallen and the domains beaten, by the player's guard and pick, and a domain aimed at against a front picked at random (about twenty minutes; --trace SEED --guard N --pick any|oldest|chase|<domain> prints one run)
 python3 tools/basics_model.py                      # the stock guns against rank and file: shots to kill, the gun that deals one more by its heat, the rider ladder, a bench of guns by its spends to kill five marks
 python3 tools/shapes_model.py                      # a gun's shape against a formation of two ranks: Spread, Penetrate, a split and Indirect beside the vanilla, by its heat
 python3 tools/cooldown_model.py                    # a big gun on a die among tier-one basics, priced in heat and a cooldown, against tier one's elites and big bodies: plain play, rerolls fishing for it, two copies (--bench heat: what a point of heat costs on a die; --bench basics: the list's guns in the gun's place; --seed: a second sample; --die vanilla: the vanillas the first runs had)
@@ -428,7 +447,7 @@ python3 tools/tide_model.py                        # what the tide asks of four 
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
 python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns; --rework sets Ryan's two ideas of 11 December beside the built field, --enforcer the control kit of 14 December (docs/measurements.md)
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/corner_drive.gd -- polar_bear,clydesdale,ammit   # a walker's legs and one of the map's cornering moves into build/corner/ (--fit for another hex size)
-python3 tools/corner_model.py polar_bear clydesdale ammit   # can a walker's feet stay planted through that corner at its own cadence: today's landing against a planned one, and what longer legs, a freer hip or a shorter stance buy (docs/walker_rig_proposal.md, section 5)
+python3 tools/corner_model.py polar_bear clydesdale ammit   # can a walker's feet stay planted through that corner at its own cadence: the walk's own landing against a planned one, and what longer legs, a freer hip or a shorter stance buy (A new walker, step 6)
 perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/siege_charge_sim.gd -- --seeds 10   # the Giant Sloth's Charge tuning (Ryan, 1 December): the bot's tier-three fights record its rolls, buffs and gun uses, replayed under each Power a buff (--buffs 1,2) and Power a Charge (--steps 2,3,4,5,6): the first Charge, the first lights, the gun's uses by level (--squads plain,support, --out)
 
 # how often each foe special fires: every third starter trio against each domain's formation,
@@ -495,6 +514,11 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # onprops, logfull, engage, contact, bosscontact, menu, settings, trials, tune.
 # Quick campaign poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
+# Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run,
+# RIFTGATE_TEAM its three Frames): draft, picked, hub (the menu over the yard), map, convergence
+# (the band's sheet), chosen, battle, report, token, offer, hangar, stores, command, chooser (a
+# hardpoint's pieces), upgrade, standdown, lateoffer (a later maker's three kinds), late (a city
+# fallen, a final set), capital, latehub, over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
 # mid-flight; RIFTGATE_SHOT_H=<design height> renders a taller glass (a 1080x2424 phone is 1616)
 # and RIFTGATE_SHOT_SCALE=1.5 at its pixel density (the PNG comes out 1080 wide);
@@ -590,6 +614,9 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_COUNT_DEBUG      every count display counting up a part a second until it falls
 #   RIFTGATE_SPIN_DEBUG       every status's spin held in turn, then let go
 #   RIFTGATE_HEAT_GLOW_DEBUG  every heat glow (the Puffin's shield-lit parts) run from no heat to past its maximum and back, every 12 s
+#   RIFTGATE_YARD_DEBUG       the campaign's staging ground with no waiting: a Frame called out or back the moment the last has stood down, the pad's flyer kept flying, and its wheels, crane and trains never held (the campaign's menu)
+#   RIFTGATE_YARD_SCENE=rail,night,busy,foot   the staging ground's scene by its parts, any of them in any order: yard, rail or camp; dawn, day, dusk or night; quiet, steady or busy; foot, mast, roof or air (unnamed, a part is the run's step's own)
+#   RIFTGATE_TABLE_DEBUG      the campaign's projection table showing every state at once: a rift of each tier, one of them a final, a gate half down, a city fallen and its horde on the road (mission select)
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part
 #   RIFTGATE_PLUME=off        a booster's ring in place of its plume
@@ -628,12 +655,24 @@ tools/spriter/.venv/bin/python tools/lowforge/glbcmp.py art/models/badger.glb /t
 # Where each lost machine lies and whether it rests; --slide how far its standing feet move along the
 # floor, --clip the parts that cross as it lies, --try pose variants over its death without a rebuild
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/death_floor.gd -- [badger,nemesis] [--joints] [--slide] [--clip] [--try variants.json]
+# How a walker's feet meet the floor over the hangar's Route, driven as the map drives a machine (every chassis on legs, about
+# half a minute): a line a foot (how far a footfall strays, how far its sole turns on the ground, its leg's twist, a joint that
+# jumps, a foot stepped out of its gait or lifted early) and one for the machine (thin, or off its feet). No reading is a pass
+# or a failure: a new walker is read beside the ones Ryan has passed, seated as the map and the hangar's Route seat it (--seat skirmish for the skirmish's), before he
+# judges it running. --stretch reads by stretch of the Route, --list N names the worst footfalls and snaps with their frames
+perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- [nemesis,polar_bear] [--seat skirmish] [--stretch] [--list 5] [--log]
+# The hangar's port of the rig (tools/hangar_motion.js) driven by the logs --log wrote (build/walk), a frame at a time: where a
+# joint, a sole or a foot's planting parts from the game's rig, and the page's Route from the tool's; exit 0 when every walker
+# agrees. Run both after any change to the rig's walk or its port. Needs node; three is fetched once into build/walk (npm), or
+# THREE_DIR names a copy
+node tools/walk_port.js [nemesis polar_bear] [--list 5]
 
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/hero_shot.gd -- badger minerva hero.png front 480 480   # one unit large: front, rear, or a yaw in degrees
 RIFTGATE_FIT="1:photosphere_lance,4:blazethrower" godot --path . --resolution 360x640 --position 2000,2000 -s tools/hero_shot.gd -- badger minerva fit.png front 480 480   # wearing swapped components on its mounts ("2:" bares one); RIFTGATE_FORM=<form> holds a form the model has
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/act_shot.gd -- badger minerva test_claw 1.4 claw.png front   # one act frozen 1.4 s in; "gait 0.5" a stride, "lose 3" its slump, "fire:spotting_flare 2.9" that weapon after it fires; RIFTGATE_HEAT=1 its heat glow at its maximum
 godot --path . --resolution 360x640 -s tools/gait_clip.gd -- clydesdale wainwright_sutler clip/clydesdale 8 front 480x400 trot   # a machine walking at its map pace, every frame a PNG; then ffmpeg -framerate 30 -i clip/clydesdale_%04d.png -pix_fmt yuv420p clydesdale.mp4
 RIFTGATE_TEAM=white_rhino,badger RIFTGATE_DRONE_DEBUG=1 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 360x640 -s tools/skirmish_clip.gd -- clip/drone 12 0,60,720,900   # the skirmish screen played, every frame a JPG (cropped to a design rect); then ffmpeg -framerate 30 -i clip/drone_%04d.jpg -pix_fmt yuv420p drone.mp4
+RIFTGATE_YARD_SCENE=rail,dusk,quiet,foot RIFTGATE_SHOT_SCALE=0.75 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 270x480 -s tools/yard_clip.gd -- clip/rail 36 61 giant_sloth,stingray,cassowary,lammergeier,macaque 7   # the campaign's staging ground alone, 36 s of it from 61 s in, every frame a JPG (those Frames, that seed; with no seconds one still, clip/rail.png); then ffmpeg -framerate 30 -i clip/rail_%04d.jpg -pix_fmt yuv420p rail.mp4
 godot --path . --resolution 360x640 --position 2000,2000 -s tools/fit_sheet.gd -- fit_sheet.png [polar_bear buzzard] [--cell 220]   # every machine's stock, then each class on all its mounts; run it after a model's mounts change
 # a proposal's look test (tools/lowforge/looks/, never content): built like a unit, rendered at a
 # set yaw and pitch, then its art/models/ files deleted again
@@ -673,6 +712,85 @@ python3 tools/foeforge/forge.py boss                              # each boss's 
 tools/foeforge/.venv/bin/python tools/foeforge/forge.py rift --n 4                                   # the rift's vortex
 tools/foeforge/.venv/bin/python tools/foeforge/forge.py cut-rift tools/foeforge/out/rift/rift_3.png  # three frames into art/terrain/rift.png
 ```
+
+### A new walker
+
+Nine chassis stand on legs, and Ryan's reads have passed eight of them walking as they stand (16
+December; the Macaque's rework is his to judge running, the to-do). What they taught lives in the rig
+(`game/ui/mech_rig.gd`), its port (`tools/hangar_motion.js`) and the forge; neither the rig nor the
+port names a chassis, so a new walker gets all of it from what its recipe in
+`tools/lowforge/models_low.py` writes. The decisions and his words are the bible's walker rows
+(section 7, Motion). Every number below is a session's lean on a walker he has passed, and the
+recipe a session's account of how those were built: a guide, never a limit, and a walker whose
+fantasy wants otherwise says so in chat first.
+
+1. **Name the limbs it stands on.** A leg is `hip_<x>`, `knee_<x>` and `ankle_<x>`; an arm it walks
+   on is `shoulder_<x>`, `elbow_<x>` and `wrist_<x>` or `hand_<x>` (the Baboon's fists, the Ammit's
+   low hands). The rig plants every such limb whose end carries something on the floor
+   (`MechRig._planted_limbs`).
+2. **Give each foot a turn and a tilt.** The ankle's `limits` name `pitch`, `yaw` (the turn) and
+   `roll` (the tilt). A foot down then keeps the heading it landed with while the body turns over
+   it, lands turned into the turn, and is stepped where a joint of its limb would pass its limit.
+   The passed walkers, turn and tilt: the Nemesis ±55° and ±30°, the Polar Bear ±45° and ±30°, the
+   Ammit ±45° and ±35° (its hands ±40° and ±30°), the Macaque ±45° and ±20°, the Clydesdale ±40° and
+   ±10°, the Baboon ±30° and ±20°, the Cassowary ±30° and ±15°. A wider turn stands a foot through
+   more of a corner: at ±25° the Nemesis's and the Ammit's feet were stepped again in the middle of
+   a sharp one.
+3. **Put the foot's pivot low and near the middle of its sole.** A turned foot swings its pivot
+   aside, and the whole leg leans to follow: by the angle whose tangent is the pivot's distance from
+   the sole's middle, times the sine of the turn, over the drop from the hip to the pivot. The
+   passed walkers ask 14° at the most (the Baboon's feet). The Ammit's hock, 12 units up and 19
+   behind its sole's middle under a hip 34 up, asked 31°, which Ryan read as "the whole leg twists
+   into the turn". Where the last hinge of a leg is that high, leave it a hinge (pitch alone) and
+   give the foot a joint of its own under it, `foot_<x>`, with the turn and the tilt there
+   (`MechRig._foot_joint`).
+4. **Lay a splayed leg radially.** A leg that reaches out to the side has every joint in one upright
+   plane through its root, the joints given that plane's `heading=`, and its root's yaw swings the
+   whole leg (`_radial`). Its end is keyed about every axis and needs no limits of its own: its pad
+   keeps the heading it landed with, lands turned into the turn and is picked up to turn square as
+   the machine stops.
+5. **Work the gait out foot by foot.** `_plant` builds a walk from the limbs, a sweep and a duty,
+   and `b.gait(stride=, tracks=, body=, ease="linear")` takes what it returns. A run is a gait with
+   a flight (`_gallop`, the Cassowary's own lope); the rig reads the flight from the gait and keeps
+   a run's cadence up as it slows. A gait may set off and pull up in another (`gait_option`,
+   `start=`: the Clydesdale's trot under its gallop).
+6. **Plan its footfalls.** `b.move(plan=True, accel=, heft=)` lands each foot for the corner to
+   come, the cadence unchanged. Every walk takes it; a run does not (the Cassowary was measured and
+   left). `turn=` holds a quick machine's sharp corners to a turn rate of its own (the Clydesdale's
+   1.9 radians a second). Where a planned foot is still stepped out of its gait in corners,
+   `tools/corner_drive.gd` and `tools/corner_model.py` say whether longer legs, a shorter stance or
+   a freer hip would hold it.
+7. **Say how it turns on the spot, where the rig's own answer is not it.** Two feet on turning
+   ankles step round a foot at a time, and four or six planned legs walk their gait in place: both
+   need nothing. A walker on four that can rear names a pivot stance, `b.gait(pivot={joint: (pitch,
+   yaw, roll), "body": ...})`: the limbs it lifts stand on nothing and it steps round on the rest
+   (the Baboon, the Ammit). A gait that steps no foot names a gait option to turn in (`turn=`: the
+   Macaque's walk under its dash).
+8. **Plant its feet through its acts and its death.** `_planted` moves the body over standing feet,
+   `_steps` and `_footwork` step some of them (a limb with a `foot_<x>` joint names it, `"ball"`),
+   and `b.death(..., plant=)` holds the feet it falls on; `tools/death_floor.gd --slide` reads how
+   far they move.
+9. **Read it before he does.** Build and import, then:
+
+   ```sh
+   perl -e 'alarm 900; exec @ARGV' godot --headless --path . -s tools/walk_floor.gd -- --stretch --list 5 --log
+   node tools/walk_port.js
+   ```
+
+   The first reads every walker over the hangar's Route, seated as the map seats a machine and the
+   hangar's Route with it (the point it turns about, which its feet step round). No reading
+   is a pass or a failure; read the new walker beside the passed ones and look where it stands
+   apart. `step` (a foot stepped out of its gait) says a leg's reach or a joint's limit ran out: an
+   ankle's turn too small, a hip or a knee at its limit, legs short for the corner. `turned` says a
+   foot's pivot does not hold its heading. `twist` is the knee's swing against the body, not the
+   lean of step 3. `aloft` on a walk is a foot still up as the stride lifts the next. `snap` is a
+   joint thrown in one frame. The second command holds the port to the rig on the logs `--log`
+   wrote. The suite walks every chassis in content whose model is built (`tests/test_mech_rig.gd`),
+   so the rig's own guarantees (a planted foot holds, a hinge over a foot's joint stays on its
+   axle, no planned walker is stepped out of its gait on the Route's first move) cover it with no
+   list to add it to.
+10. **Then the hangar.** Republish it and Ryan judges the walk running on its Chassis sheet (Show:
+    Walk and Route), never from a still or a number.
 
 ### Sound
 

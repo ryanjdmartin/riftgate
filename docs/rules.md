@@ -473,8 +473,9 @@ whole. A second one renews to the larger count, never adds.
 
 ### The commander's powers
 - **The powers**: the squad brings two powers to every skirmish, the battle's and the quick
-  campaign's alike (`content/commander.json`'s `slots`), chosen on the harness's Team page;
-  content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
+  campaign's alike (`content/commander.json`'s `slots`), chosen in the campaign's hangar (its
+  COMMAND tab, every power open) and on the harness's Team page for a battle or a quick
+  campaign; content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
   as a component's cooldown does (Cooldown, above): the rest of the round it is used and its
   cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
   the last. No power deals damage, none is dealt as a reward, and none is saved: a cooldown is
@@ -2566,61 +2567,99 @@ a stat.
 
 ## The campaign
 
-Headless only (`sim/campaign.gd`); no screen drives a run yet.
+`sim/campaign.gd` runs it and `game/campaign/` shows it between its battles (the harness's
+Campaign), in the places CARE works in: Its screens, below.
 
 - **Cities**: the capital (the Council and the Arsenal) and four around it, one for each city
-  maker. A city's gate is 200, the capital's 300. The capital's gate is the run's life: the
-  run is lost at zero.
+  maker, and a city is named by its maker. A city's gate is 200, the capital's 300. The
+  capital's gate is the run's life: the run is lost at zero.
 - **Start**: a tender of one tier-one machine from each city maker (by seed, in stock
   loadout; a chassis whose passive or Integrated component is still planned is not dealt, so a maker
   whose only tier one is a draft offers nothing until it lands); the player takes three. Four
   squad slots; the first battle is fought by those three and brings the fourth machine (The
   first battle, below). 0 salvage, 100 Favour, a blueprint for every basic, the twelve the
-  game deals.
+  game deals, and the commander's two powers, content's first two until others are chosen
+  in the hangar.
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
   name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
   battle's pick and every offer deal only a chassis the roster lacks, the quick campaign's draft
   and offers the same, and the harness fields none twice. Sprites come in any number. The
   balance runner may field a repeated chassis as a what-if, never by default.
-- **The first battle** is the Meadow's, and a run opens on it: a forced choice of city, no
-  turn passed before it is fought. The first rifts are the opening domain's, the one content
+- **The Convergence** is the run's clock, and the player reads it counting down to the finale:
+  12 as a run starts, 1 less for every battle fought and every stand-down, 1 less again for
+  each city that falls, and the finale due at 0. The engine counts it upward from 0
+  (`convergence`; the finale is due at 12 less the fallen cities, and `convergence_left()` is
+  the count shown). Its tier is the engine's count ÷ 4, rounded down: tier one's rifts at
+  first, tier two's from 4 and tier three's from 8, so a fallen city shortens the last tier
+  and moves no tier's start. It is shown wherever a front is chosen, and no word the player
+  reads says "turn": the clock is the Convergence, and a point of it is a battle fought or a
+  stand-down.
+- **The first battle** is the Meadow's, and a run opens on it: a forced choice of city, with no
+  stand-down before it is fought. The first rifts are the opening domain's, the one content
   marks (a domain's `opening`; with none marked they roll as any other), so the two first
   fronts differ by their city, and the city defended chooses the maker. Won, that maker puts up three of its machines and one is
   taken free: its chassis of the battle's tier or under that the engine fields and the roster
-  lacks, drawn by the seed, fewer when it has fewer; no battle starts and no turn passes until
-  one is taken. Not won, or a maker with none to put up, the draft's missing pick comes
+  lacks, drawn by the seed as the rift opens, fewer when it has fewer; no battle starts and
+  nothing stands down until one is taken. Not won, or a maker with none to put up, the draft's
+  missing pick comes
   unasked, the machine left on the tender (and with nothing left there, content's first
   tier-one machine the roster lacks). Either way it arrives ready, in its stock. Every battle
   after is fought with four.
-- **A turn** is one battle at a front, with one to four ready machines, or a pass; no turn is
-  passed before the run's first battle, and once the
-  finale is due no turn is passed (the Council demands the capital fought now), so the
+- **A front's sheet** names what the battle brings before it is chosen: its city, the rift's
+  tier, its ground (the map's shape), its lead domain and guest, its boss, how far the lead
+  domain stands from its final (its bosses beaten of the three that set it, the win that sets
+  it, a final's win that beats it), the city's gate and
+  how many points of Convergence it holds if left alone, and what a win there brings: the
+  boss's token, where the run still lacks a blueprint it could unpack into, and what the city's
+  maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
+  die's entry, a module with its words). So a rift deals its battle's seed, its boss and its
+  maker's offer as it opens, never as the battle starts. A front chosen, every other front
+  shows what the Convergence's next point leaves of its gate. The capital's sheet names its
+  gate, what the fallen cities' hordes take from it, its repair and the party's line.
+- **A battle or a stand-down**: the Convergence falls by one battle at a front, fought with one
+  to four ready machines, or by a stand-down, which fights nothing. There is no stand-down before
+  the run's first battle, none while a won battle's choice waits, and none once the
+  finale is due (the Council demands the capital fought now), so the
   Convergence never runs past the finale's. The whole
   roster goes to the one front; the open fronts left alone bleed (below). A battle is played
   to its end and a team wipe is the graded loss; a withdrawal from a battle is not built (open:
   the bible's section 4).
-- **Won** (the boss dies): the gate refills, the rift closes, no rift opens there next turn;
+- **Won** (the boss dies): the gate refills, the rift closes, no rift opens there at the
+  Convergence's next point;
   18 salvage a pip of menace killed, the boss's included; 100 Favour less 1 per gate
-  point the city lost, never below 0; a research
-  token of the lead domain and an offer from the host maker are owed (the token a choice of
-  three blueprints of the domain's theme at the Convergence's tier; the offer a chassis, a
-  component copy and a module from the maker's catalogue, one taken free; unpacking and that
-  offer not built). The first battle's offer is the fourth machine instead (The first battle,
-  above).
+  point the city lost, never below 0. Then the win's choices, each taken before anything else
+  is done. First the boss's research token: one of three blueprints the run lacks, of the
+  rift's tier while that tier has them and of the tiers under it after, and no token where the
+  run holds them all (a domain's theme has no content, so the token draws from every maker's
+  pieces). Then the host maker's offer, the one its sheet showed, one taken free: a chassis the
+  roster lacks at the rift's tier or under, a component copy of the rift's tier (the highest
+  under it where the maker makes none there) and a module at the rift's tier or under, fewer
+  where the maker has fewer, less a chassis the roster has come to hold since. The first
+  battle's offer is the fourth machine instead (The first battle,
+  above), and the finale's rift brings neither.
 - **Fell** (the gate reached 0): the city falls, the battle's salvage is lost, the rift stays
   open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the battle ends on its loss display, the gate's
   gauge up whole, and the horde strikes the gate once, unopposed, for a quarter of its full
-  integrity and 5 more a point of Convergence (placeholders), the strike falling off the gauge;
+  integrity and 5 more a point of Convergence the engine has counted (placeholders), the strike
+  falling off the gauge;
   the city falls at zero or holds wounded, keeping the salvage; no Favour.
-- **After a battle**: hull mends free; a wreck sits out the next turn unless rushed (100 Favour). Fitting and
-  stripping are instant; the capital's gate repairs at 5 salvage a point.
-- **Turn end**: each unfought open rift bleeds its city 50 (falling it at zero); each fallen
-  city drains the capital 25; the Convergence rises 1; rifts open at standing cities that are
-  not quiet, up to 2 + tier (tier = the Convergence ÷ 4, rounded down, so two rifts at first,
-  three from Convergence 4 and four from 8, before the finale at 12). A rift keeps the tier it
+- **The hangar**, between battles: hull mends free; a wreck sits out the next battle or
+  stand-down unless rushed (100 Favour). Fitting and
+  stripping are instant, a hardpoint taking a piece from the stores and what it held going back
+  to them, and a module slot the same with the modules (a chassis's slots, and what its picks
+  add). A blueprint the run holds builds one copy into the stores for salvage, without limit:
+  30, 60 or 120 by the component's tier (placeholders), a basic at tier one's. A machine is
+  bought up a tier for 60 salvage, its branch's pick with it, never past the tier the
+  Convergence stands in. The squad is the ready machines the player has not
+  benched, four at most. The capital's gate repairs at 5 salvage a point, from its sheet.
+- **As the Convergence falls** (a battle's end or a stand-down): each unfought open rift bleeds
+  its city 50 (falling it at zero); each fallen
+  city drains the capital 25; the engine's count rises 1; rifts open at standing cities that are
+  not quiet, up to 2 + tier (two rifts at first,
+  three from the engine's 4 and four from 8, before the finale at 12). A rift keeps the tier it
   opened at, whatever the Convergence does after (the finale's is the Convergence's), so an old
-  rift never hardens by waiting; the ramp a battle reads is the Convergence as it stands when
-  the battle starts, the same for every open front, never shown and never reset.
+  rift never hardens by waiting; the ramp a battle reads is the engine's count as it stands when
+  the battle starts, the same for every open front and never reset.
 - **Domains**: a rift rolls its lead domain (Meadow, Waste, Marsh, Peak; never a beaten one;
   a run's first rifts the Meadow's)
   and from tier 1 a guest, another domain not beaten, whose packs come in turn with the lead's on the field at the start and in
@@ -2628,8 +2667,9 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
 - **The party**: dealt as the run starts, one hero to each domain from its bench, the front
   jobs and the back as even as the benches allow (two and two), by the seed; no job changes
   after.
-- **A rift's boss**: each battle brings one of its domain's bosses that its battles have not
-  ended on this run, drawn by the seed; once every one has been, any of them. A domain's bosses
+- **A rift's boss**: each rift draws, as it opens, one of its domain's bosses that its battles
+  have not ended on this run and no other open rift of the domain shows, by the seed; once every
+  one is ended or shown, any of them. A final's rift shows the domain's dealt hero in its place. A domain's bosses
   are three of the slate's own; the massive foes that stood in for them stand in its ranks, each
   with a line of recolours at tiers two and three (its third move back as their twist), the
   Marsh with a massive line of its own (the Barrow Giant's), and the Bone Wyvern among the
@@ -2642,9 +2682,11 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   against the domain's dealt hero in its rank with the domain's wildlife beside it; it is won
   when the hero's fight is won, the hero and its escort down, and a won final beats the domain: it leads and guests no new rift (a
   rift it already guests keeps it), and every rift it leads at a standing city around the
-  capital closes at once, a free reprieve: that city opens no rift next turn, its gate stays as it stood (only a win
-  restores one) and nothing is paid. The finale is due at Convergence 12,
-  one sooner per fallen city; the capital, which holds no rift before then (a fallen city's horde
+  capital closes at once, a free reprieve: that city opens no rift at the Convergence's next
+  point, its gate stays as it stood (only a win
+  restores one) and nothing is paid. The finale is due when the Convergence the player reads
+  reaches 0, the engine's 12 less 1 per fallen city; the capital, which holds no rift before
+  then (a fallen city's horde
   drains its gate from the fallen city), opens the finale's and is then the only front. It is fought against the
   party promoted, a column a domain in the content's order: each hero's promoted form (its
   hero's kit, massive, armour 2, and one move more, built for the Cleric alone: Reraise on an
@@ -2652,12 +2694,115 @@ Headless only (`sim/campaign.gd`); no screen drives a run yet.
   standing domain's boss, each standing boss drawn in turn before any comes twice. Winning
   it wins the run. (Not built: the party card, the reserve of elites and bosses behind the
   line.)
+- **The commander's powers** a run brings are chosen in its hangar, two (The commander's
+  powers, above), and ride every fight of every battle. Every power the engine runs is open to
+  every run; what unlocks one between runs is not decided, so nothing is locked.
 - **Between runs**: a finished run adds its blueprints to the pool and its chassis and beaten
   domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
   far).
-- Not built: building from blueprints, the offers after the first battle's, procurement, loot
-  on the map, modules in the run, Sponsorship, livery, the mission map, draft and hangar
-  screens.
+- **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
+  HUD's own panels:
+  - **The staging ground**, behind the menu between battles: one of four settings, each a permanent
+    installation of CARE's built up inside its city, a reinforced compound wall of its own
+    about it and the city's towers on past that (a yard inside the capital, a taxi line up
+    its middle to the gatehouse in its wall and a great hall on its west; a rail head, the
+    city's goods station, its guideways, platform, great crane and loading hall, trains
+    through on the far line and its wall's gatehouse over against the crane; a firing range
+    at the city's edge, its firing line facing up plated lanes of hologram targets, a Sprite's picture on each, to the
+    butts before its own wall, blast walls down both sides, range control's stand and a hall
+    behind the line, and past its wall and the cleared ground there the city's wall itself,
+    towering over everything; an air station, the flyers' ground, a flight line facing north
+    over the lane, VTOL pads and a short runway under its high north wall, where CARE's
+    other squadrons fly the game's own flyers in a plain livery, one on the runway at a
+    time), at dawn, by day, at dusk or at
+    night, busy or at a rush, and seen from one of four views: a person's height among the
+    Frames, standing on the deck of a work stand so that the work before it spreads out down
+    the picture, a mast, a roof or the air. The setting, the hour and the view change with
+    every step of the Convergence, so a run sees no setting twice at one hour until it has
+    seen it at every hour, nor twice from one view until it has seen it from each, and the
+    bustle is the step's own draw (`StagingGround.scene_of`).
+    Whatever the scene, it is the time between operations. The run's own Frames, as they are
+    fitted, stand in it stood down, playing none of their own acts, each on a site of its own
+    with the crew's work built about it (`StagingWorks`): a repair under a torch for one in
+    the shop, a check, an adjustment from a tower or a lift, a weapons check, fuelling, or
+    its cones alone; at the range every Frame's work is its weapons check, firing strings
+    down its own lane at what stands up it, a loader carrying cases out to it between them
+    and an officer behind it, and nobody goes past the line. They stand at sizes of the ground's own, the heavier classes scaled up
+    past what the map has room to draw (`YardKit.YARD_BULK_M`), and a site, a tower and a
+    great bay's door are sized on the largest chassis content has. A Frame moves only to
+    leave the scene and to come back: one at a time a marshal calls one, it comes up, its way
+    off its site and along the line into the setting's great bay is closed to whatever
+    drives or walks and cleared, and it taxis out; later it comes back, is halted on its
+    site, turns to face the way it stood and stands down. The one called next is another than
+    the one that went last, where another may go. The Frame on the first site, the
+    largest, never leaves: every view is taken of it and holds it whole whatever chassis it
+    is, through the slow look each lens keeps of its own (the lens at a person's height
+    drawn in or let out, taking in the crew's kit on its flank where it has the room; a
+    view that stands still turned no further than it needs), and a work light stands by it
+    after dark. A flyer has no gear to stand on, so it rests on a cradle sled, and the
+    first of them, where another Frame is left for the first site, stands on the pad and
+    lifts off for a test flight, passes over and comes back down; at the air station every
+    flyer out of the shop stands on a pad of its own while a Frame is left for the first
+    site, and they fly in turn, one in the air at a time. No rift stands in any sky (one
+    there would be a battle under way): now and then a hairline crack of pale light comes up
+    faint in it, a few dark shards by it, stays some seconds and goes, and most of the time
+    the sky has none. What drives is of the Frames' own technology: it hovers, runs on tracks or
+    rides a guide beam. A hovercraft taxis on its
+    cushion and settles onto the ground where it stands down. A busier scene has more of the
+    crew on foot, more vehicles about and more of the Frames worked on, never more Frames
+    moving: from a person's height, with hands to spare, one of the crew goes out from the two
+    by the lens to the first site's Frame, looks it over and comes back, and a loader carries
+    cases out to it from a stack beside them (at the range to its flank behind the line, not
+    past its nose). Nothing that walks, drives or taxis comes into the work stand. What goes along a Frame's closed
+    way keeps off all of it, and what crosses it waits only while the Frame is near. Nothing
+    goes through anything else: a vehicle keeps the ground before its nose clear of
+    any other vehicle or what that tows (where two face each other, the first goes), and
+    waits for one of the crew crossing before it; one of the crew whose way would run into it
+    from beside its path stops for it to pass. It is played for as long as it is looked at,
+    never looped (`StagingGround`,
+    `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
+    Over it the
+    Convergence's band, the purse (salvage and Favour), how many fronts stand open, the Frames
+    in the shop, and MISSION SELECT and HANGAR. A battle's report and the run's end are pages
+    over the staging ground: the battle's result, what it paid, and what the Convergence's fall did to
+    every other city.
+  - **The briefing room**, mission select: the country in light on a projection table seen
+    close, its officers moving about it half out of the frame (`HoloTable`, `MissionMap`),
+    the capital walled at its middle, a city at each corner and a
+    road from each to the capital. A city's gate is the ring about its wall; a rift stands
+    beside the city it besieges, taller a tier and a final's crowned, and its domain's ground
+    bleeds out from it over the table, further as the gate falls; a fallen city lies broken
+    under that ground and its horde marches its road on the capital; the Convergence is the
+    dial about the capital, a cell a point left. Each city wears a plate:
+    its maker's name, its gate, and under a rift the domain, the tier and how long it holds. A
+    tap on a city chooses it and opens its sheet under the table, DEPLOY under a front's.
+    STAND DOWN asks first: its sheet says what it costs and every plate shows what it leaves.
+  - **The Convergence's band** (`ConvergenceBand`) stands under the head on the menu, mission
+    select and a report: the count, a track of a cell for each point left closing on the
+    finale's mark, each tier's cells bracketed, a cell struck off the finale's end for each
+    fallen city, and a line saying what comes next (a tier's rifts opening, the finale). A tap
+    opens its sheet: what it counts and how it falls, the finale, and what a tier brings (the
+    rifts open at a time, the guest, the tier a machine can be bought up to).
+  - **The bay**, the hangar: a maintenance bay with one Frame on its turning pad, between two
+    gantries and under the crane (`MechBay`), turned by a drag and built again as each piece is
+    fitted. A row of the roster's Frames puts one on
+    the pad. Its panel's tabs are FRAME (its place in the squad or its rush, its plate, its die
+    an entry a row with FIT or SWAP on each hardpoint, its module slots the same, its
+    upgrade), STORES (the pieces and modules owned and not fitted, and every blueprint with
+    what one more copy costs and BUILD) and COMMAND (the two powers, CHANGE on each). What a
+    hardpoint, a module slot, an upgrade or a power's slot may take is listed in the panel,
+    under the Frame and never over it. The draft is taken in the bay, each maker's Frame on
+    the pad as it is looked at, and so are a win's choices: every choice a row, all on the
+    glass at once, a Frame put up standing on the pad and the one chosen showing its passive
+    and its die under the rows.
+  The run saves after every change and resumes where it stood, a battle under way included.
+  `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
+  keeps the pad's flyer flying, `RIFTGATE_YARD_SCENE` stands a scene by its parts, any of
+  them in any order (`rail,night,busy,foot`), and `RIFTGATE_TABLE_DEBUG=1` shows every state
+  of the table at once, to judge each running. The screens' words are
+  furniture, drafts until the flow settles.
+- Not built: procurement (the shelf, bought with Favour), a domain's theme for its token, the
+  commander's unlocks, Sponsorship's offer at a run's end, livery.
 
 ## The quick campaign
 
