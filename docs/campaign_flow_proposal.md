@@ -122,8 +122,13 @@ section 1, has his words): the jokes are in the presentation, never the lore. Th
 and shiny with catchy elevator music, as if this were the accepted way to buy weapons of war in
 the face of the apocalypse, and nothing in it pitches: "So no, no sales pitches. Text, dialogue,
 codex entries, flavour text, component names - everything needs to remain straight, grim,
-serious." The room waits with the flow, its stock with the economy pass
-(`docs/economy_pass.md`).
+serious." A direction prototype stands (`game/campaign/showroom.gd`, 17 December, on his "maybe
+just a direction prototype?"): a dark polished hall under lamps, each chassis a small figure of
+light on a plinth with its name on a card, each component a lit case on the wall, the one looked
+at thrown full size over a roped turntable, and brass, benches and plants about it. No screen
+shows it yet and it has no music; `RIFTGATE_SHOWROOM_STOCK=16,36` stands it at another count and
+`RIFTGATE_SHOWROOM_VIEW=aisle` or `wall` moves the eye. Its stock waits on the economy pass
+(`docs/economy_pass.md`), its place in the flow on the flow's build.
 
 ## Bench: what a rule above keeps out
 

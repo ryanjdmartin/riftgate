@@ -105,10 +105,12 @@ func test_the_menu_leads_to_mission_select_and_the_hangar() -> void:
 	s._show_view("hangar")
 	assert_eq(s._phase(), "hangar", "the hangar")
 	s._on_corner()
+	assert_false(s._corner.visible, "the menu has no BACK of its own")
 	var went := [false]
 	s.back_requested.connect(func() -> void: went[0] = true)
-	s._on_corner()
-	assert_true(went[0], "and BACK from the menu leaves the run, saved")
+	s._open_menu()
+	s._menu.quit_requested.emit()
+	assert_true(went[0], "and the MENU's QUIT leaves the run, saved")
 	s.free()
 
 

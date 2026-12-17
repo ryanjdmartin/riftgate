@@ -22,7 +22,7 @@ extends Control
 ## included. Its words are screen furniture, drafts until the flow settles, and no word of them
 ## says "turn": the player's clock is the Convergence.
 
-signal back_requested   # BACK from the menu, or at the run's end: the host goes back; the run stays saved
+signal back_requested   # the MENU's QUIT, or BACK at the run's end: the host goes back; the run stays saved
 signal quit_requested   # QUIT from a battle's menu: the same
 
 const BATTLE_SCENE := preload("res://game/battle/battle_screen.tscn")
@@ -56,7 +56,7 @@ var _placed := ""                 # the place shown: "yard", "table", "bay"
 var _head: VBoxContainer
 var _title: Label
 var _sub: Label
-var _corner: HudButton            # BACK: out of the run from the menu, to the menu from a place
+var _corner: HudButton            # BACK, to the menu from a place
 var _band: ConvergenceBand
 var _panel: HudPanel
 var _fixed: VBoxContainer         # a sheet's own rows, and what stands over a list
@@ -247,7 +247,7 @@ func _refresh() -> void:
 		_band.show_run(run)
 	_scroll.visible = bay or _hug
 	_scroll.custom_minimum_size = Vector2(0.0, roundf(_glass.y * BAY_SHARE) if bay else 0.0)
-	_corner.visible = phase == "hub" or phase == "draft" or phase == "map" or phase == "hangar"
+	_corner.visible = phase == "map" or phase == "hangar"   # out of the run is the MENU's QUIT
 	_corner.queue_redraw()
 	_show_place("bay" if bay else ("table" if phase == "map" else "yard"))
 	match phase:
@@ -291,10 +291,10 @@ func _show_view(view: String) -> void:
 	_refresh()
 
 
-## The head's corner button, BACK: out of the run from the menu and the draft, to the menu from a place.
+## The head's corner button, BACK: to the menu from a place.
 var _menu: PauseMenu = null
 
-## The menu, from the head's MENU: the keywords, the settings, and QUIT as BACK from the menu is.
+## The menu, from the head's MENU: the keywords, the settings, and QUIT, the way out of the run.
 func _open_menu() -> void:
 	if _menu == null:
 		_menu = PauseMenu.new()
@@ -311,8 +311,6 @@ func _open_menu() -> void:
 func _on_corner() -> void:
 	if _phase() == "map" or _phase() == "hangar":
 		_show_view("hub")
-	else:
-		back_requested.emit()
 
 
 func _on_primary() -> void:
