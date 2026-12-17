@@ -54,7 +54,7 @@ const ROUNDS := 3
 const SUPPORTED_EFFECTS := {
 	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "lure_enforced"],   # lure_enforced: the White Rhino's Drone (Ryan, 14 December), a weapon's or a debuff's Resolve Luring each Sprite hit that carries Enforced
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
-	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "drone_attach", "reboot_enforcer", "enforcer_round_end", "module_slot", "swap_and_act", "juggernaut_form", "armoured_carry", "armour_damage", "penetrate_suppress", "burn_share"],
+	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "drone_attach", "enforced_shuts_buffs", "enforced_lingers", "drawn_armour", "rapid_on_lure", "module_slot", "swap_and_act", "juggernaut_form", "armoured_carry", "armour_damage", "penetrate_suppress", "burn_share"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
 	"on_blocked": ["stack_status", "gain_heat"],
 	"on_turn_start": ["gain_heat", "gain_rerolls"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat"; the Clydesdale's Versatile II, 2 December: "Turn Start: Gain 1 Reroll", the team's)
@@ -330,8 +330,10 @@ const STATUS := {
 	# Drone's own aura, an Ability and no debuff (his "it's an aura being applied by the drone ... It
 	# could be tagged as ability?"), so no Ward turns it, no cleanse lifts it and no Paradox counts
 	# it: the Drone skips a Warded Sprite as it picks (Skirmish._attach_drone), and it goes as the
-	# Enforcer leaves (a round start's pick elsewhere, its Frame's wreck).
-	"enforced": {"id": "enforced", "decay": "none", "stacking": "renew",
+	# Enforcer leaves (a round start's pick elsewhere, its Frame's wreck). A timer: under Peacekeeper II
+	# (Ryan, 16 December: "it gains Enforced 2 instead ... Round end: Reduce Enforced by 1") its stacks
+	# are its clock, so its 2 is 2 at any count (Effects.weight); the base kit's single stack never runs.
+	"enforced": {"id": "enforced", "decay": "none", "stacking": "renew", "timer": true,
 		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "add_attack", "value": -2}]},
 	# Swallowed (a foe's swallow, Floraison's, 30 October): out of the fight, which nothing
 	# reaches, laid by a foe and timed by its move, ended early by its swallower's fall; out of
@@ -883,15 +885,38 @@ static func lures_enforced(u, face: Face, target = null) -> bool:
 	return any_of(u, "on_attack", "lure_enforced", face, target)
 
 
-## The White Rhino's Peacekeeper (Ryan, 1 December): Peacekeeper I, "Reboot: The Enforcer Suppresses
-## its target"; Peacekeeper II, "Round End: The Enforcer hits its target for 2 and applies 1 Exposed",
-## its rule's fields ({value: the hit, status, stacks}), {} for none.
-static func reboot_enforcer(u) -> bool:
-	return any_of(u, "static", "reboot_enforcer")
+## Peacekeeper I (the White Rhino's, Ryan, 16 December: "Enforced gains: This Sprite is unaffected by
+## Buffs from its allies"): does the Enforced this machine's Drone lays shut out every Buff another
+## Sprite would lay on its carrier (Skirmish.buffs_reach)?
+static func enforced_shuts_buffs(u) -> bool:
+	return any_of(u, "static", "enforced_shuts_buffs")
 
 
-static func enforcer_round_end(u) -> Dictionary:
-	return first_of(u, "static", "enforcer_round_end")
+## Peacekeeper II (the White Rhino's, Ryan, 16 December: "When the Enforcer attaches to a Sprite, it
+## gains Enforced 2 instead. Enforced gains: Round end: Reduce Enforced by 1"): the stacks its Drone's
+## Enforced lands at, re-upped each round start the Drone stays ("Yes it should re-up to 2 if it stays
+## put"), running down a stack as each round ends and staying on a Sprite the Drone leaves until they
+## run out ("The spirit of the change is to allow 2 Enforced targets at once"); 0 without the step,
+## its Enforced then one stack that goes when the Drone leaves.
+static func enforced_lingers(u) -> int:
+	return maxi(0, int(first_of(u, "static", "enforced_lingers").get("value", 0)))
+
+
+## Warden I (the White Rhino's, Ryan, 16 December: "When any Sprite changes its intended target to the
+## White Rhino, the Rhino gains 1 Armoured"): the Armoured each such change gives this machine, 0
+## without the step (Skirmish._drawn_onto).
+static func drawn_armour(u) -> int:
+	return maxi(0, int(first_of(u, "static", "drawn_armour").get("value", 0)))
+
+
+## Warden II (the White Rhino's, Ryan, 16 December: "Weapons and Debuffs gain: Resolve: If any Sprite
+## was Lured, this gains Rapid"): is a weapon's or a debuff's use of this machine's that turned a
+## Sprite's intended target onto it Rapid (Skirmish._rapid_by_lure)? Lured means turned (his "Sure"
+## of 16 December): a Lure on a Sprite already aimed at it, or one whose move holds no pick, turns none.
+static func rapid_on_lure(u, face: Face) -> bool:
+	if face == null or not face.is_attack():
+		return false
+	return any_of(u, "static", "rapid_on_lure")
 
 
 ## The armour one stack of Armoured adds (its add_stat): one, since 18 October.
@@ -4149,8 +4174,10 @@ static func effect_text(eff: Dictionary) -> String:
 		"hit_heat": body = "+%s heat for each hit" % vs
 		"drone_attach": body = "as each round starts, its Enforcer attaches to the Sprite with the highest damage intent, which carries Enforced while it is there"
 		"lure_enforced": body = "every weapon and debuff it uses Lures each Sprite hit that carries Enforced"
-		"reboot_enforcer": body = "as it reboots, the Sprite its Enforcer is on is Suppressed"
-		"enforcer_round_end": body = "as the round ends, its Enforcer hits its Sprite for %s and applies %d %s" % [vs, int(eff.get("stacks", 1)), str(status_name(str(eff.get("status", ""))))]
+		"enforced_shuts_buffs": body = "the Sprites its Enforced is on take no Buff from another Sprite"
+		"enforced_lingers": body = "its Enforced lands at %s stacks, back to %s each round start its Enforcer stays, a stack going as each round ends, and stays on a Sprite its Enforcer leaves until they run out" % [vs, vs]
+		"drawn_armour": body = "each Sprite that turns its move on it gives it %s %s" % [vs, str(status_name("braced"))]
+		"rapid_on_lure": body = "a weapon or debuff it uses that turns a Sprite on it is Rapid"
 		"multiply_attack": body = "its blows ×%s, rounded down" % vs
 		"burrow": body = "it burrows in its reboot's place: Burrowed, armour +%d, its die rolls its %s alone, and each turn under regains %d shield, cools %d and gains %d Momentum, up to %d" % [status_value_static("burrowed", "add_stat"), str(eff.get("piece", "")).replace("_", " "), burrowed_number("shield"), burrowed_number("cool"), burrowed_number("momentum"), int(STATUS["momentum"].get("cap", 0))]
 		"immune": body = "immune to %s" % str(status_name(str(eff.get("value", ""))))

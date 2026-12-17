@@ -18,8 +18,8 @@ extends Control
 ## - home when its Enforced is on no Sprite (its Sprite fell: a beat's hang over the slot first), onto
 ##   the pad, the form played back as it lands (the lift sinks, the halves close);
 ## - down when its machine is wrecked: its lights gutter and it drops.
-## A Suppress on its Sprite that it brings (the Magnetic Inversion Field's Resolve on its Sprite,
-## Peacekeeper's) dips it in and sparks across to the Sprite (zap). A spend's blows land before a drone
+## A Suppress on its Sprite that it brings (the Magnetic Inversion Field's Resolve on its Sprite)
+## dips it in and sparks across to the Sprite (zap). A spend's blows land before a drone
 ## reads the fight again (hold), and so does the enemy's whole turn (`replaying`), its machine's wreck
 ## dropping its drone as the wreck plays (machine_lost). Its far side draws on `back`, a layer the
 ## screen keeps under the foes' views; the near side and the hops on this one, over them and the machines.
@@ -293,8 +293,8 @@ func hold(seconds: float) -> void:
 	_hold_until = maxf(_hold_until, _clock + seconds)
 
 
-## A Suppress its Enforcer brings lands on the Sprite machine `i`'s drone circles (the field's Resolve,
-## Peacekeeper's), `at` seconds from now: it dips in and sparks across.
+## A Suppress its Enforcer brings lands on the Sprite machine `i`'s drone circles (the field's
+## Resolve), `at` seconds from now: it dips in and sparks across.
 func zap(i: int, at: float) -> void:
 	for d in _drones:
 		if d.mi == i:

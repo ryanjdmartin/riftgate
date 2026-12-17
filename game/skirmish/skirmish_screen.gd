@@ -2431,11 +2431,17 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# A foe's Phased (17 November): in a Phased machine's reach alone until the round's
 		# end, on the chip a Phased machine wears.
 		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.status_name("phased")), _foe_chip_colour("phased")))
-	if sk.drone_owner(foe) != null:
+	if Effects.has(foe, "enforced"):
 		# Enforced, the White Rhino's Drone on this Sprite (Ryan, 14 December: "While the drone remains
 		# attached, that Sprite gains Enforced"): its status's name and tip on the drone's chip, in an
-		# Ability's colour, the Drone's aura (his "It could be tagged as ability?").
-		rows.append(status_row("enforced", status_glyph("enforced"), "", str(Effects.status_name("enforced")), _foe_chip_colour("enforced")))
+		# Ability's colour, the Drone's aura (his "It could be tagged as ability?"). Under Peacekeeper II
+		# (16 December: "it gains Enforced 2 instead ... Round end: Reduce Enforced by 1") its stacks are
+		# its clock, counted on the chip at one too, as a timer's, on a Sprite its Enforcer has left as
+		# well; the base kit's single stack, which never runs, shows none.
+		var n := Effects.stacks_of(foe, "enforced")
+		var ticks := sk.enforced_ticks(foe)
+		var named := str(Effects.status_name("enforced"))
+		rows.append(status_row("enforced", status_glyph("enforced"), str(n) if ticks else "", Templates.say("term.count", {"term": named, "n": n}) if ticks else named, _foe_chip_colour("enforced")))
 	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
 	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
@@ -3697,6 +3703,18 @@ func term_fills(u) -> Dictionary:
 				if Skirmish.swallow_source(foe) == m.source:
 					f["caster"] = foe.display_name
 		out[term] = f
+	# Enforced as its Frame's steps make it (the White Rhino's Peacekeeper, Ryan, 16 December: "Enforced
+	# gains: This Sprite is unaffected by Buffs from its allies"; "Enforced gains: Round end: Reduce
+	# Enforced by 1"): the lines they give it, and its clock in place of its going with the Enforcer.
+	if u is Foe and Effects.has(u, "enforced"):
+		var shut := sk.shuts_buffs(u as Foe)
+		var ticks := sk.enforced_ticks(u as Foe)
+		if shut or ticks:
+			var held := Terms.of_status("enforced")
+			var ef: Dictionary = out.get(held, {"N": Effects.stacks_of(u, "enforced")})
+			var said := "term.enforced_shut_ticks" if shut and ticks else ("term.enforced_shut" if shut else "term.enforced_ticks")
+			ef["codex"] = Templates.say(said, {"n": "%+d" % Effects.status_value_static("enforced", "add_attack")})
+			out[held] = ef
 	# A Countdown names its Sprite and the move it counts toward (Ryan, 29 November: "At 0: The
 	# Obsidian Tyrant uses Firestorm this round").
 	if u is Foe and (u as Foe).counting():
@@ -6113,8 +6131,6 @@ func _do_reboot(i: int) -> bool:
 		return false
 	_flush_blows()   # whatever of the last spend is still landing lands first
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
-	var hushed_on := sk.drone_of(sk.mechs[i])   # the Sprite a Peacekeeper's reboot Suppresses
-	var hushed_before := hushed_on != null and hushed_on.is_suppressed()
 	if not sk.reboot_mech(i):
 		return false
 	_close_pop()
@@ -6123,8 +6139,6 @@ func _do_reboot(i: int) -> bool:
 		_refresh()
 		return true
 	Sound.play("vent")
-	if _enforcers != null and hushed_on != null and not hushed_before and hushed_on.is_suppressed():
-		_enforcers.zap(i, 0.1)   # Peacekeeper I: the reboot's Suppress rings sparks across as the lock's does
 	if sealed_before and not Effects.is_sealed(sk.mechs[i].unit):
 		_form_shift_at(0.0, i, false)   # a reboot opens a sealed machine: its shell bursts as the die drops
 	if is_inside_tree():
@@ -6311,10 +6325,6 @@ func _end_turn_now() -> void:
 			if bool(e["broke"]):
 				_overheat_shatter_at(0.05, int(e["mech"]), false)
 		_acquire_intents()
-		# Peacekeeper II: each Enforcer that struck as the round ended sparks across to its Sprite.
-		if _enforcers != null:
-			for k in sk.enforcer_struck:
-				_enforcers.zap(k, 0.05)
 		# A foe that got back up in the enemy's turn falls on screen, then stands again.
 		var rose := 0
 		for foe in readied.keys():
