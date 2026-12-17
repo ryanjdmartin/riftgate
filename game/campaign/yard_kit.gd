@@ -504,7 +504,7 @@ static func stage(vp: SubViewport, view_size: Vector2, density: float, scale: fl
 	vp.size = Vector2i((view_size * density * scale).round())
 	vp.own_world_3d = true
 	vp.transparent_bg = false
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	FramePace.pace(vp, "menu")
 	vp.msaa_3d = Hud.msaa_3d()
 	vp.screen_space_aa = SubViewport.SCREEN_SPACE_AA_DISABLED   # refused by the phone's renderer, as everywhere
 

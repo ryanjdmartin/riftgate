@@ -15040,3 +15040,12 @@ table (mission select), a run's opening fronts on it: 149 draw calls, 33 k trian
 (the hangar) with one Frame stood in it: 314 draw calls and 14 k triangles with the render
 tool's first Frame, 465 and 24 k with the Giant Petrel. Against the staging ground's 870 to
 3,018, the battle's whole map at 1,578 and the 2,294 the Pixel held at 60 fps.
+
+## 17 December: the crew's shadows as dots from the far lenses, in a cloud session
+
+Whether a dot under each of the crew, in place of its cast shadow, helps (Ryan, 17 December: "Do
+the dot shadows if you think it will help"): the rail head by day, busy, 42 crew, a still at 540
+by 960 on the Compatibility renderer under llvmpipe, the cast shadows kept by
+`RIFTGATE_YARD_CREW_SHADOWS=real`. From the roof 1,847 draw calls cast and 1,377 dotted, the
+shadow pass's triangles 108 k and 42 k; from the air 3,105 and 2,327, and 200 k and 90 k. About a
+quarter of a far view's draw calls and over half its shadow pass. The phone's frame is unread.

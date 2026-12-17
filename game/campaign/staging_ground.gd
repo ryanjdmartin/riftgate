@@ -214,12 +214,15 @@ func setup(content: ContentDB, frames: Array, view_size: Vector2, density: float
 	place.crew()
 	_build_frames(frames)
 	_build_camera()
+	_build_dots()
 	for i in range(90):   # under way as the menu opens, never a place waking up
 		tick(1.0 / 30.0)
+	_place_dots()
 
 
 func _process(delta: float) -> void:
 	tick(delta)
+	_place_dots()
 
 
 func _set_of(name: String) -> StagingSet:
@@ -460,6 +463,7 @@ func tech(role: String, at: Vector3) -> Tech:
 	t.position = at
 	add_child(t)
 	_techs.append(t)
+	_far_shadow(t)
 	return t
 
 
@@ -477,7 +481,78 @@ func rider(role: String, parent: Node3D, at: Vector3, job: String = "sit") -> Te
 	t.stand(job)
 	parent.add_child(t)
 	_techs.append(t)
+	_far_shadow(t)
 	return t
+
+
+## From a lens that is not a person's, one of the crew casts no shadow of its own: every piece of
+## it would be drawn a second time for a mark a few pixels long. `_place_dots` lays a soft dot
+## under each in its place, all of them one draw. RIFTGATE_YARD_CREW_SHADOWS=real keeps the cast
+## ones, to compare.
+func _far_shadow(t: Tech) -> void:
+	if not _dotted():
+		return
+	for part in t.find_children("*", "GeometryInstance3D", true, false):
+		(part as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _dotted() -> bool:
+	return view != "foot" and OS.get_environment("RIFTGATE_YARD_CREW_SHADOWS") != "real"
+
+
+const DOTS := 128          # the most crew a dot is laid under
+const DOT_M := 1.15        # a dot's width in metres
+var _dots: MultiMesh = null
+
+
+## The dots' one mesh, as dark as the hour's sun is strong.
+func _build_dots() -> void:
+	if not _dotted():
+		return
+	var soft := Gradient.new()
+	soft.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	soft.colors = PackedColorArray([Color(0, 0, 0, 1), Color(0, 0, 0, 0.7), Color(0, 0, 0, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = soft
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 32
+	tex.height = 32
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = tex
+	mat.albedo_color = Color(0, 0, 0, clampf(float(LIGHT[hour]["sun_energy"]) / 3.3, 0.35, 1.0) * 0.8)
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(DOT_M, DOT_M)
+	quad.material = mat
+	_dots = MultiMesh.new()
+	_dots.transform_format = MultiMesh.TRANSFORM_3D
+	_dots.mesh = quad
+	_dots.instance_count = DOTS
+	_dots.visible_instance_count = 0
+	var holder := MultiMeshInstance3D.new()
+	holder.multimesh = _dots
+	holder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.custom_aabb = AABB(Vector3(-FAR_M, -10.0, -FAR_M), Vector3(FAR_M * 2.0, 60.0, FAR_M * 2.0))   # its dots move: never culled by where they first lay
+	add_child(holder)
+
+
+## A dot under each of the crew on its own feet and in sight.
+func _place_dots() -> void:
+	if _dots == null:
+		return
+	var n := 0
+	for t in _techs:
+		var one: Tech = t
+		if n >= DOTS:
+			break
+		if one.get_parent() != self or not one.visible:
+			continue
+		_dots.set_instance_transform(n, Transform3D(Basis.IDENTITY, one.position + Vector3(0.0, 0.04, 0.0)))
+		n += 1
+	_dots.visible_instance_count = n
 
 
 ## Two of the crew at `at`, talking.

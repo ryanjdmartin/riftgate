@@ -91,7 +91,7 @@ func setup(r: Campaign, seed_arg: int = 1) -> void:
 
 func _ready() -> void:
 	Settings.apply()
-	add_child(FramePace.new("menu"))   # this screen's frames a second, the player's setting
+	add_child(FramePace.new("menu"))   # this screen's 3D at the pace the player set
 	Hud.oversample(get_window())
 	if run == null and seed_value == 1 and OS.get_environment("RIFTGATE_SEED").is_valid_int():
 		seed_value = int(OS.get_environment("RIFTGATE_SEED"))
@@ -106,7 +106,8 @@ func _ready() -> void:
 
 func _build() -> void:
 	for c in get_children():
-		c.queue_free()
+		if c != _menu and not c is FramePace:   # the menu outlives a rebuild it asked for, the screen's pace every one
+			c.queue_free()
 	_yard = null
 	_map = null
 	_bay = null
@@ -165,6 +166,12 @@ func _build() -> void:
 	_sub = Hud.label("", 15, Palette.HUD, Hud.mono())
 	_sub.clip_text = true
 	titles.add_child(_sub)
+	var menu := HudButton.new("MENU", _open_menu)
+	menu.ghost = true
+	menu.font_size = 18
+	menu.custom_minimum_size = Vector2(96, 52)
+	menu.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(menu)
 	_corner = HudButton.new("LEAVE", _on_corner)
 	_corner.ghost = true
 	_corner.font_size = 18
@@ -286,6 +293,22 @@ func _show_view(view: String) -> void:
 
 
 ## The head's corner button: LEAVE from the menu and the draft, BACK to the menu from a place.
+var _menu: PauseMenu = null
+
+## The menu, from the head's MENU: the keywords, the settings, and QUIT as LEAVE is.
+func _open_menu() -> void:
+	if _menu == null:
+		_menu = PauseMenu.new()
+		_menu.display_changed.connect(func(_key: String, _value: Variant) -> void: _refresh())   # the yard's scale builds the place again
+		_menu.hud_changed.connect(func() -> void:
+			_build()
+			_refresh())
+		_menu.quit_requested.connect(func() -> void: back_requested.emit())
+		add_child(_menu)
+	_menu.move_to_front()
+	_menu.open()
+
+
 func _on_corner() -> void:
 	if _phase() == "map" or _phase() == "hangar":
 		_show_view("hub")
@@ -433,7 +456,7 @@ func _picture(place: SubViewport) -> TextureRect:
 func _run_place(place: SubViewport, picture: TextureRect, on: bool) -> void:
 	if place == null:
 		return
-	place.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	FramePace.pace(place, "menu", on)
 	place.set_process(on)
 	if picture != null:
 		picture.visible = on

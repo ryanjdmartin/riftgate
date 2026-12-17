@@ -41,7 +41,7 @@ func setup(r: QuickRun) -> void:
 
 func _ready() -> void:
 	Settings.apply()
-	add_child(FramePace.new("menu"))   # this screen's frames a second, the player's setting
+	add_child(FramePace.new("menu"))   # this screen's 3D at the pace the player set
 	Hud.oversample(get_window())
 	if run == null:
 		run = QuickRun.new(1 + randi() % 99999)
@@ -57,7 +57,8 @@ func _ready() -> void:
 
 func _build() -> void:
 	for c in get_children():
-		c.queue_free()
+		if not c is FramePace:   # the screen's pace outlives a rebuild
+			c.queue_free()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_db = run.db
 	var bg := ColorRect.new()

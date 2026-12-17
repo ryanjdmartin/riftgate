@@ -203,6 +203,8 @@ static func sheen_light(energy: float = SHEEN) -> DirectionalLight3D:
 ## When both its views render (SubViewport's update modes): the battle map's portraits render
 ## their first two frames and hold them as stills (BattleMapView.portrait_of).
 func set_update(mode: int) -> void:
+	FramePace.release(self)   # a still's frames are counted, so the pace has no say in them
+	FramePace.release(_inner)
 	render_target_update_mode = mode
 	if _inner != null:
 		_inner.render_target_update_mode = mode
@@ -1096,7 +1098,8 @@ func _setup(chassis_id: String, maker: String) -> void:
 	# sharpness too).
 	size = px
 	transparent_bg = true
-	render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var pace := FramePace.ruling()   # the screen that made it: the skirmish's machines, the codex's, the map's
+	FramePace.pace(self, pace)
 	canvas_item_default_texture_filter = SubViewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 
 	var nested := OS.get_environment("RIFTGATE_MECH3D_FLAT") != "1"   # debug: no outline pass, 3D straight into this viewport
@@ -1105,7 +1108,7 @@ func _setup(chassis_id: String, maker: String) -> void:
 		_inner.size = px
 		_inner.own_world_3d = true     # otherwise every mech view shares one world and the models overlap
 		_inner.transparent_bg = true
-		_inner.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		FramePace.pace(_inner, pace)
 		_inner.msaa_3d = Hud.msaa_3d()
 		_inner.screen_space_aa = SubViewport.SCREEN_SPACE_AA_DISABLED   # FXAA is refused by the Compatibility renderer (the phone's), so no screen-space AA anywhere
 		add_child(_inner)

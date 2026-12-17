@@ -154,8 +154,8 @@ func _show_page(page: String) -> void:
 				_button("COLOURS", func() -> void: _show_page("colours"))   # the colours that carry a meaning and the HUD presets, by wheel or hex (ColourTuner)
 			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
 		"frame_rate":
-			# The frames a second of each kind of screen (FramePace): a lower one draws less and
-			# spares the battery.
+			# The 3D's frames a second on each kind of screen (FramePace): a lower one draws less
+			# and spares the battery, and the panels keep the glass's rate.
 			_title("FRAME RATE")
 			for kind in Settings.PACE_KINDS:
 				_choice_row(str(kind).to_upper(), "fps_" + str(kind), Settings.FRAME_RATES)

@@ -170,7 +170,7 @@ func _debug_caches(b: Battle) -> void:
 
 func _ready() -> void:
 	Settings.apply()
-	add_child(FramePace.new("map"))   # this screen's frames a second, the player's setting
+	add_child(FramePace.new("map"))   # this screen's 3D at the pace the player set
 	Hud.oversample(get_window())   # standalone runs too: text at the glass's density
 	if battle == null:
 		setup(_default_battle())
@@ -249,7 +249,7 @@ var _formation: FormationBox = null   # a pack's grid, a hold on the pack (Forma
 
 func _build() -> void:
 	for c in get_children():
-		if c != _menu:   # the menu outlives a rebuild it asked for (a colour change)
+		if c != _menu and not c is FramePace:   # the menu outlives a rebuild it asked for (a colour change), the screen's pace every one
 			c.queue_free()
 	H = Hud.screen_height(self)
 	LOG_Y = 1076.0 + (H - BASE_H)   # the map takes the extra height; the strip and buttons keep to the bottom
