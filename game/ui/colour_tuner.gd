@@ -26,6 +26,7 @@ const SLOTS := [
 	["ENEMY_DEEP", "THE ENEMY'S VIOLET", MAP, "ENEMY_DEEP", "The intent field's dark stripes and a route's crawling gaps"],
 	["ENEMY_EDGE", "THE ENEMY'S VIOLET", MAP, "ENEMY_EDGE", "The dark line under the map's violet rings, bands and tags"],
 	["HEAT", "MEANINGS", PALETTE, "HEAT", "Heat: the Overheated chip, the gauge, a die's heat, a passive's name"],
+	["COOL", "MEANINGS", PALETTE, "COOL", "A piece's cooling of its own machine: its number at the die's foot, by coolant's mark"],
 	["ENGAGE", "MEANINGS", PALETTE, "ENGAGE", "On the map, a fight to engage: the packs a machine could fight, a fight confirmed and its pulse, the queue's crossed swords"],
 	["LOSS", "MEANINGS", PALETTE, "LOSS", "Harm to a unit: a number moved against it, a kill or wreck forecast, DRY, SHORT, NO ROOM"],
 	["LOSS_DIM", "MEANINGS", PALETTE, "LOSS_DIM", "A blank entry, a wrecked machine's die, a dying foe's ghost"],

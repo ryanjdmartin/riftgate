@@ -1928,6 +1928,18 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# an attack's, a whole number, 1 or more.
 	if fd.has("self_vent") and (kind != "attack" or not (fd["self_vent"] is int or fd["self_vent"] is float) or int(fd["self_vent"]) < 1 or float(fd["self_vent"]) != floorf(float(fd["self_vent"]))):
 		errs.append("%s: self_vent is the heat an attack cools its own machine as it strikes: a whole number, 1 or more, on an attack" % where)
+	# What an entry gains while its machine carries a status, the entry's own rule (the Knuckles of
+	# Fury's "During Rage, gain Instant.", Ryan, 24 November; gameplay text since 17 December, never
+	# the codex): a status the engine knows and one implemented keyword or more, on any kind.
+	if fd.has("during"):
+		var dur = fd["during"]
+		var gains = dur.get("keywords", []) if dur is Dictionary else []
+		if not (dur is Dictionary) or not Effects.STATUS.has(str(dur.get("status", ""))) or not (gains is Array) or (gains as Array).is_empty():
+			errs.append("%s: during is what an entry gains while its machine carries a status: {status, keywords}, a status the engine knows and one keyword or more" % where)
+		else:
+			for k in gains:
+				if Face.keyword_from_name(str(k)) <= 0 or vocabulary.get(str(k), {}).get("status") != "implemented":
+					errs.append("%s: during gains '%s', which is no implemented keyword" % [where, k])
 	# No crits since 10 October (bible section 5, the damage ranges row): chances live on
 	# riders, so a face that still carries one is stale content.
 	if fd.has("crit") or fd.has("crit_bonus"):

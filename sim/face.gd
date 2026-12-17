@@ -175,6 +175,8 @@ var bare_bonus: int = 0   # the effective entry only, never printed: what each o
 var spills: bool = false  # the effective entry only, never printed: damage past a kill in the front rank carries into the foe behind (the Overrun Gearing's, a module's; Ryan, 15 November: "As a module only effect, this does not need to be a keyword"; Effects.grants_spill)
 var self_ablate: int = 0        # an attack: spending it sets its own machine Ablating, this many stacks (the Stoker's, the stock pass's landing, 22 October; a price in its own shield since Ablate, 15 November)
 var self_vent: int = 0          # an attack: spending it cools its own machine this much, once the spend's heat has landed (the Nemesis's Knuckles of Fury, Ryan, 23 November: "It deals damage and cools the Nemesis by 3")
+var during: String = ""         # any entry: a status whose holding on its own machine gives the entry during_keywords (the Knuckles of Fury's Instant during Rage, Ryan, 23 November: "When in Rage, it has Instant"; its line his of 24 November, "During Rage, gain Instant.", gameplay text since 17 December: "that was never the intention. it should be in gameplay text")
+var during_keywords: Array[int] = []   # what the entry gains while `during` holds on its machine (Effects.effective_face)
 var component: String = ""    # the component this entry is (content id); "" for an empty hardpoint
 var fixed: bool = false       # built into the chassis (no hardpoint); false means this entry is a hardpoint
 var disabled: bool = false    # a stand-in for an entry a status has switched off: blank for now, the real one is untouched
@@ -204,6 +206,7 @@ var holds_all: String = ""    # any entry: once it is spent, no unit's stacks of
 var advances_by: String = ""  # a buff on a stepping die: the store whose stacks it moves the cylinder by, at least 1, in place of its own roll (the Cassowary's Negentropy Spinner, Ryan, 26 November: "Advance components a number of places equal to current Sustained Recoil")
 var advance_now: int = -1     # shown only: the places it would move now, and...
 var advance_onto: String = "" # ...the component it would land on (Skirmish.shown_face), for its readout's line; -1 and "" off a fight
+var cools_now: int = -1       # shown only: the heat a use would take off its own machine now (Skirmish.use_cooling: the Knuckles of Fury's Lose 3 at the heat it carries, the Heliographic Death Ray's all), at its foot in the cooling's blue; -1 off a fight
 var empties_hopper: bool = false   # an attack: spent, it empties its machine's hopper and strikes once for every Ore it empties, a dead entry while the hopper is empty; it puts no Ore in (the Bullion Fragmenter, Ryan, 20 November)
 var braces: int = 0           # any entry: spending it Armours its owner, this many stacks, until its side's next turn begins (the Breaching Plow, 12 October)
 var cooldown: int = -1        # any entry: the rounds it sits out once spent, after the round of the spend (Ryan, 14 October; counted so since 12 November: "change the count so 1 is how I intended"), printed on it; -1 or 0, none (Rapid's own switch-off is the keyword's, never printed)
@@ -460,6 +463,13 @@ static func from_dict(d: Dictionary) -> Face:
 	f.reloads_ammo = maxi(0, int(d.get("reloads_ammo", 0))) if f.kind != Kind.ATTACK and f.kind != Kind.BLANK else 0
 	var deal = d.get("ally_action", {})
 	f.action_price = maxi(0, int((deal as Dictionary).get("rerolls", 0))) if f.kind == Kind.BUFF and deal is Dictionary else 0
+	var dur = d.get("during", {})
+	if dur is Dictionary and not str(dur.get("status", "")).is_empty():
+		f.during = str(dur["status"])
+		for name in dur.get("keywords", []):
+			var gained := keyword_from_name(str(name))
+			if gained > Keyword.NONE and not f.during_keywords.has(gained):
+				f.during_keywords.append(gained)
 	f.rolls_target = bool(d.get("rolls_target", false)) and f.kind == Kind.BUFF
 	f.kill_rerolls = maxi(0, int(d.get("kill_rerolls", 0))) if f.kind == Kind.ATTACK else 0
 	if f.kind == Kind.ATTACK and d.get("self_statuses", null) is Array:
@@ -612,6 +622,11 @@ func to_dict() -> Dictionary:
 		d["reloads_ammo"] = reloads_ammo
 	if action_price > 0:
 		d["ally_action"] = {"rerolls": action_price}
+	if not during.is_empty():
+		var gains: Array[String] = []
+		for k in during_keywords:
+			gains.append(KEYWORD_NAMES[k])
+		d["during"] = {"status": during, "keywords": gains}
 	if rolls_target:
 		d["rolls_target"] = true
 	if kill_rerolls > 0:
@@ -654,7 +669,7 @@ const RULE_FIELDS := ["vents_all", "spends_shield", "power_per_missing", "finish
 	"ignores_barrier", "swaps", "webs", "lights", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
 	"gathers_mines", "detonates", "fills_shield", "cools_all", "act_again", "ammo_per_foe_hit", "spends_magazine",
 	"self_statuses", "action_price", "rolls_target", "kill_rerolls", "spends", "holds_all", "passes_heat",
-	"suppress_enforced", "reboots"]
+	"suppress_enforced", "reboots", "during"]
 ## A rule read with more than its own field: its count, what a match adds, and its terms, what two
 ## lines of it must share to be one. Any other rule is a flag, a count or a named status alone.
 const RULE_PARTS := {
@@ -666,6 +681,7 @@ const RULE_PARTS := {
 	"spends": {"count": "spends_up_to", "terms": ["spends"]},
 	"passes_heat": {"count": "", "terms": ["heat_per_stack", "pass_to_pct"]},
 	"spends_magazine": {"count": "", "terms": ["magazine_min"]},
+	"during": {"count": "", "terms": ["during_keywords"]},
 }
 ## The entry's stages, by their fields (the header above): the entry in use alone carries these,
 ## never printed, never saved (the printed entry it was made from, a merge's further lines, whence
@@ -673,8 +689,8 @@ const RULE_PARTS := {
 ## count, a step's name for the piece and the Maximum Overdrive its machine carries)...
 const EFFECTIVE_ONLY := ["printed", "extra_lines", "keyword_from", "rule_from", "pierces", "bare_bonus", "spills", "split", "renamed", "overdrive"]
 ## ...the entry as shown alone these (a price its machine cannot pay, a forging gun's ammo and
-## whether it is dry, a stepping die's move now)...
-const SHOWN_ONLY := ["short", "ammo", "dry", "advance_now", "advance_onto"]
+## whether it is dry, a stepping die's move now, the heat a use would take off its machine now)...
+const SHOWN_ONLY := ["short", "ammo", "dry", "advance_now", "advance_onto", "cools_now"]
 ## ...and these are the die's slot, the loader's and the engine's, no part of the entry's own
 ## dictionary (its component, an Integrated piece, a stand-in for a dark entry, the component's
 ## tags). Every other field is printed: to_dict writes it and from_dict reads it.
@@ -990,6 +1006,8 @@ func duplicate_face() -> Face:
 	f.per_consumed = per_consumed
 	f.self_ablate = self_ablate
 	f.self_vent = self_vent
+	f.during = during
+	f.during_keywords = during_keywords.duplicate()
 	f.ignores_armour = ignores_armour
 	f.ignores_ward = ignores_ward
 	f.ignores_barrier = ignores_barrier
@@ -1006,6 +1024,7 @@ func duplicate_face() -> Face:
 	f.advances_by = advances_by
 	f.advance_now = advance_now
 	f.advance_onto = advance_onto
+	f.cools_now = cools_now
 	f.team_rerolls = team_rerolls
 	f.gathers_mines = gathers_mines
 	f.detonates = detonates
@@ -1180,7 +1199,7 @@ func rule_lines() -> Array:
 		if not turner_roll_text().is_empty():
 			out.append(["turns_die", turner_roll_text()])
 		if team_rerolls > 0:
-			out.append(["team_rerolls", Templates.say("rule.team_rerolls", {"n": team_rerolls})])
+			out.append(["team_rerolls", team_rerolls_text()])
 		if action_price > 0:
 			out.append(["action_price", Templates.say("rule.action_price", {"n": action_price})])
 		if rolls_target:
@@ -1198,6 +1217,8 @@ func rule_lines() -> Array:
 		out.append(["holds_all", _holds_all_text()])
 	if reboots:
 		out.append(["reboots", Templates.say("rule.reboots")])   # the reboot ends the use: its last line
+	if not during.is_empty():
+		out.append(["during", during_text()])   # what holds while its machine carries a status, after the use's own lines
 	if not charged.is_empty():
 		out.append(["charged", Templates.say("rule.charged", {"cost": charge_cost_text(), "form": charged_form().describe()})])
 	for n in range(1, levels.size() + 1):
@@ -1239,6 +1260,24 @@ func rule_kinds() -> Array[String]:
 ## roll never lands on it by Rapid's own rule).
 func turner_roll_text() -> String:
 	return Templates.say("rule.turns_die_roll") if turns_die and has(Keyword.INSTANT) else ""
+
+
+## What the entry gains while its machine carries a status (during), as its line says it: "During
+## Rage, gain Instant." (Ryan's line of 24 November on the Knuckles of Fury; the text standard opens
+## what holds while a machine carries a status with "During X,").
+func during_text() -> String:
+	var gains := PackedStringArray()
+	for k in during_keywords:
+		gains.append(keyword_word(k))
+	return Templates.say("rule.during", {"status": status_name(during), "keywords": " and ".join(gains)})
+
+
+## The reroll a team grant gives (the Reveille Horn's, the Immelmann Booster's), on itself alone
+## where the piece also buys an ally's turn: the Booster does one or the other by its target, never
+## both (Ryan, 17 December: "I thought it was coded as either gain a reroll or spend to act again,
+## but the text implies both happen?").
+func team_rerolls_text() -> String:
+	return Templates.say("rule.team_rerolls_self" if action_price > 0 else "rule.team_rerolls", {"n": team_rerolls})
 
 
 ## The Negentropy Spinner's rule: by its store's count, at least 1, and in a fight the places it
@@ -1352,7 +1391,7 @@ func describe() -> String:
 				if not turner_roll_text().is_empty():
 					rules.append(turner_roll_text())
 			elif kind == Kind.BUFF and team_rerolls > 0:
-				rules.append(Templates.say("rule.team_rerolls", {"n": team_rerolls}))   # the Horn's and the Booster's: no status, the reroll its whole effect
+				rules.append(team_rerolls_text())   # the Horn's and the Booster's: no status, the reroll its whole effect
 			elif kind == Kind.BUFF and not spends.is_empty():
 				rules.append(_spends_text())   # the Quintessence Tap's: what it grants is what it consumes, said once
 			elif kind == Kind.BUFF and passes_heat:
@@ -1395,6 +1434,8 @@ func describe() -> String:
 				rules.append(_holds_all_text())
 			if reboots:
 				rules.append(Templates.say("rule.reboots"))
+			if not during.is_empty():
+				rules.append(during_text())
 			tail = cooldown_text() + cost_text()
 			if targets == Target.SELF:
 				tail += " " + Templates.say("entry.self_only")

@@ -45,7 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1905 tests, 449,565 checks, green on 4.8-beta4 (17 December, the campaign's flow of five
+- Tests: 1925 tests, 449,851 checks, green on 4.8-beta4 (17 December, the campaign's flow of five
   rooms, a Frame's page with its bill, and the showroom to look at). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
@@ -101,9 +101,10 @@ play line in the to-do's Ryan list.
   standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
   play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
   on his direction that day after his play of 11 December: its Drone attaching as each round starts
-  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; Warden
-  back in design), the Giant Sloth (tier three), the Clydesdale's redesign (2 December), the Wild
-  Boar's kit (3 December) and the Puffin's rework with its Heatsink and Afterburner (7 December).
+  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; its
+  branches, Peacekeeper and Warden, on his steps of 16 December), the Giant Sloth (tier three), the
+  Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and the Puffin's rework with
+  its Heatsink and Afterburner (7 December).
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
@@ -254,7 +255,16 @@ play line in the to-do's Ryan list.
   number it changes shows unasked, pulsing; the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
-  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`). The strikes mark and the
+  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in
+  that status's colour and mark (17 December: Pinned and Sapped red, the Tap's hold Essence
+  Flare's), no vent chip beside a reboot, a cooling piece's foot a live blue number, the heat its
+  use would take off now (`Face.cools_now`, `Palette.COOL`: the Knuckles' and the Death Ray's), the
+  Booster's gear holding its act again while an ally's turn is for sale and its reroll over itself
+  or while none is, glowing over the ally it buys, its readout's reroll said for itself alone, the
+  Spinner's box its next step and, held over its Frame, where the jump lands (`Skirmish.jump_face`),
+  and Spun Up's mark a revolver's cylinder, solid, its spin an arrow (his words). A rule is a
+  piece's gameplay text, never its codex (17 December: the Knuckles' Instant during Rage is
+  `Face.during` now). The strikes mark and the
   fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
   cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
   first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
@@ -435,8 +445,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk.
-  Version 447 (16 December, from main at `77932b2`: the Polar Bear's vents ajar as the game
-  stands them, the port's ajar pose) is the last publish. Outside viewers do
+  Version 449 (17 December, from main at `12091ce`: the Polar Bear's knees no longer thrown in a
+  corner, a foot lifting before its knee meets its limit) is the last publish. Outside viewers do
   not matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's
   warning that people outside the organization cannot open the page needs no action. A
   publish names the page as well (`file_path`: the service refuses supporting files alone): where
@@ -472,11 +482,13 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 20, 16
-  December; it was the chip marks' page, its ten passed rounds cut): the die's every part with the
-  glow, the rule marks drafted on 9 December, the whole mark sheet and the 2D hard and smoothed, each
-  rendered that day (`tools/die_sheet.gd`, `tools/mark_sheet.gd`). It retires once he has judged
-  them (the to-do).
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 26, 17
+  December; it was the chip marks' page, its ten passed rounds cut): his two rounds of 17 December
+  notes on the dice as they draw now, the die's every part with the
+  glow, the rule marks drafted on 9 December and every die that uses one (an edge mark in the tray
+  on its own Frame, a condition where it fails and where it holds beside its readout), the whole
+  mark sheet and the 2D hard and smoothed (`tools/die_sheet.gd`, `tools/mark_sheet.gd`; the dice
+  from a scratch render). It retires once he has judged them (the to-do).
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV

@@ -318,11 +318,17 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	return out
 
 
-## A rule's mark at its line's head, as the die's rail draws it: its own mark (DieFaceView.rule_mark)
-## in the rules' ink in a box, or in the colour and the frame of whence it came where its machine
-## wrote it on the entry (Face.rule_from).
+## A rule's mark at its line's head, as the die draws it: its own mark (DieFaceView.rule_mark) in its
+## colour (DieFaceView.rule_colour: the rules' ink, or the status it names) in a box, or in the colour
+## and the frame of whence it came where its machine wrote it on the entry (Face.rule_from); the
+## cooling of its own machine bare in the cooling's blue, and a count it spends bare in that count's
+## colour, each as the die's foot prints it.
 static func _rule_mark(f: Face, kind: String) -> Dictionary:
-	return source_mark(DieFaceView.chip_glyph(DieFaceView.rule_mark(f, kind)), str(f.rule_from.get(kind, "")), DieFaceView.rule_ink())
+	if kind == "self_vent":
+		return mark("coolant", Palette.COOL, false)
+	if kind == "spends":
+		return mark(Terms.glyph(Terms.of_status(f.spends)), Terms.status_colour(f.spends), false)
+	return source_mark(DieFaceView.chip_glyph(DieFaceView.rule_mark(f, kind)), str(f.rule_from.get(kind, "")), DieFaceView.rule_colour(f, kind))
 
 
 ## A reload's line: the ammo it adds, by the shells' mark.

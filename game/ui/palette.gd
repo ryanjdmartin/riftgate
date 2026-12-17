@@ -8,7 +8,8 @@ extends RefCounted
 ## and the map (Ryan, 30 October: "keep purple for enemy activities"), its intent, its chips and
 ## the terms of its moves wearing the role colours (ROLE_, below); heat is a red-orange, for what
 ## heats; a red-red is harm to a unit, GAIN's green the other way, and a buff's green is good for
-## its unit too; shield is the only blue; good and selection are white. A red or an orange is red
+## its unit too; shield is a deep blue and a piece's cooling of its own machine a lighter one (COOL),
+## always on its own mark; good and selection are white. A red or an orange is red
 ## and green alone, never blue (Ryan, 29 October: moving the blue too when he asked for brighter or
 ## darker is what made the reds hard to judge), and leans red: a lighter, less red orange can read
 ## as green to him, and green is what is good for a unit (30 October), and past about #ff8200 an
@@ -41,6 +42,12 @@ static var SHIELD := Color("2f63d8")
 ## 'good,' that can be a problem. That's why I'd rather redden the heat colour"), the debuff taking
 ## the red; the engage marks keep that red (ENGAGE).
 static var HEAT := Color("ff6000")
+## The heat a piece sheds from its own machine, at the die's foot beside the heat it would add and at
+## its readout line's head (Ryan, 17 December, of the Knuckles of Fury: "show a blue heat number, to
+## indicate it cools it instead of generating heat"): a lighter blue than the shield's, on coolant's
+## mark, a thermometer with a falling arrow, so the mark tells it from a shield cost as well as its
+## lightness does. His to judge on the COLOURS page.
+static var COOL := Color("48a8ff")
 static var SELECT := Color("ffffff")
 static var TARGET := Color("ffffff")
 static var OK := Color("ffffff")

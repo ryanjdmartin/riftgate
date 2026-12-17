@@ -8,9 +8,11 @@ extends TestCase
 ## turns it and no cleanse lifts it); weapons and debuffs Lure a Sprite they hit that carries Enforced;
 ## the field Lures, Saps and Suppresses its target where it carries Enforced, the Sap spent with the
 ## stunned turn; the Enforcer leaves with its machine's wreck, holds while its machine is Swallowed and
-## docks while its Sprite is down; Peacekeeper's two steps; the armour the Rhino's tiers add; and the
-## screen's Enforcer, beam and chips. The statuses are the engine's; the passive and its numbers are
-## the test's.
+## docks while its Sprite is down; the armour the Rhino's tiers add; its branches of 16 December
+## (Peacekeeper I keeping other Sprites' Buffs off, Peacekeeper II's Enforced at 2 that runs down and
+## stays where the Enforcer left, Warden I's Armoured for each Sprite turned onto it, Warden II's Rapid
+## for a use that Lures one); and the screen's Enforcer, beam, chips and tip. The statuses are the
+## engine's; the passives and their numbers are the test's.
 
 const L := Face.Reach.DIRECT
 const I := Face.Reach.INDIRECT
@@ -351,62 +353,267 @@ func test_the_rhino_gains_an_armour_a_tier_and_a_chassis_without_the_lift_does_n
 	assert_eq(Effects.stat(db.make_mech(other, 0, Vector2i.ZERO, null, [], [], 3), "armour"), base, "%s's armour holds through its tiers" % other)
 
 
-## Warden is back in design (planned, its steps gone with the field they rode): never a pick, never a
-## build the harness offers; Peacekeeper stands.
-func test_warden_is_back_in_design_and_never_offered() -> void:
+## Both directions are offered (Ryan, 16 December: Warden's steps back with Peacekeeper's new ones): each
+## a pick alone or mixed, and an upgrade offers either.
+func test_both_directions_are_offered() -> void:
 	var db := ContentDB.load_default()
-	assert_false(db.branch_error("white_rhino", ["warden"]).is_empty(), "Warden is no pick")
+	assert_eq(db.branch_error("white_rhino", ["warden", "warden"]), "", "Warden both steps")
 	assert_eq(db.branch_error("white_rhino", ["peacekeeper", "peacekeeper"]), "", "Peacekeeper both steps")
-	for build in db.branch_builds("white_rhino"):
-		assert_false((build as Array).has("warden"), "no build takes Warden: %s" % str(build))
-	assert_eq(db.upgrade_picks("white_rhino", []), ["peacekeeper"], "an upgrade offers Peacekeeper alone")
+	assert_eq(db.branch_error("white_rhino", ["warden", "peacekeeper"]), "", "or one of each")
+	var offered: Array = db.upgrade_picks("white_rhino", [])
+	offered.sort()
+	assert_eq(offered, ["peacekeeper", "warden"], "an upgrade offers both")
 
 
-const REBOOT_HUSH := {"id": "test_reboot_hush", "name": "Test Reboot Hush", "description": "", "effects": [{"trigger": "static", "effect": "reboot_enforcer"}]}
-const ROUND_END := {"id": "test_round_end", "name": "Test Round End", "description": "", "effects": [{"trigger": "static", "effect": "enforcer_round_end", "value": 2, "status": "exposure", "stacks": 1}]}
+const SHUT := {"id": "test_shut", "name": "Test Shut", "description": "", "effects": [{"trigger": "static", "effect": "enforced_shuts_buffs"}]}
+const LINGER := {"id": "test_linger", "name": "Test Linger", "description": "", "effects": [{"trigger": "static", "effect": "enforced_lingers", "value": 2}]}
+const DRAWN := {"id": "test_drawn", "name": "Test Drawn", "description": "", "effects": [{"trigger": "static", "effect": "drawn_armour", "value": 1}]}
+const RAPID_LURE := {"id": "test_rapid_lure", "name": "Test Rapid Lure", "description": "", "effects": [{"trigger": "static", "effect": "rapid_on_lure"}]}
 
 
-## Peacekeeper I (Ryan, 1 December: "Reboot: The Enforcer Suppresses its target"): the Rhino's reboot
-## Suppresses the Sprite its Enforcer is on; nothing with the Enforcer docked.
-func test_peacekeeper_i_its_reboot_suppresses_the_enforcers_sprite() -> void:
+## A Sprite's move for the tests below.
+func _move(effect: String, value: int = 2, kind: String = "buff") -> Dictionary:
+	return {"id": "test_" + effect, "name": "Test " + effect.capitalize(), "kind": kind, "effect": effect, "value": value, "weight": 1, "text": ""}
+
+
+## Peacekeeper I (Ryan, 16 December: "Enforced gains: This Sprite is unaffected by Buffs from its
+## allies"): no Buff another Sprite lays lands on a Sprite carrying its Enforced (a brace at every Sprite
+## and one beside, a rally, a Ward, Primed, Undying), each told as it is kept off; without the step every
+## one lands.
+func test_peacekeeper_i_keeps_every_other_sprites_buff_off_its_enforced_sprite() -> void:
+	for mv in [["brace_all", "braced"], ["brace_beside", "braced"], ["rally", "overcharged"], ["ward_all", "ward"], ["prime", "primed"], ["revive_once_ally", "risen"]]:
+		for shut in [true, false]:
+			var u := _rhino(Die.single(Face.attack(1, L)), 500)
+			if shut:
+				u.grant_passive(SHUT)
+			var b := _foe(300, 0)
+			var a := _foe(300, 9)
+			var sk := _fight([u], [b, a])
+			assert_eq(sk.drone_of(sk.mechs[0]), a, "%s: the Enforcer on the 9" % mv[0])
+			b.action = _move(str(mv[0]))
+			b.ally_pick = a
+			sk.end_round()
+			var kept := Templates.say("log.enforced_keeps_off", {"target": a.display_name, "status": str(Effects.status_name("enforced")), "buff": str(Effects.status_name(str(mv[1])))})
+			if shut:
+				assert_false(Effects.has(a, str(mv[1])), "%s: none on the Enforced Sprite" % mv[0])
+				assert_true("\n".join(sk.log).contains(kept), "%s: told as it is kept off" % mv[0])
+			else:
+				assert_true(Effects.has(a, str(mv[1])), "%s: without the step it lands" % mv[0])
+				assert_false("\n".join(sk.log).contains(kept), "%s: and nothing is kept off" % mv[0])
+
+
+## What Peacekeeper I leaves (the session's readings of 16 December): a Sprite's own Buff lands on itself
+## and its other Buffs on the rest; a heal and a cleanse are no Buff, so they land; a Buff it carried
+## before stays; and the forecasts (a rally coming, a Buff coming) read it as the move will land.
+func test_peacekeeper_i_leaves_its_own_buffs_heals_cleanses_and_what_it_carried() -> void:
 	var u := _rhino(Die.single(Face.attack(1, L)), 500)
-	u.grant_passive(REBOOT_HUSH)
-	var a := _foe(300, 0)
-	var sk := _fight([u], [a, _foe(300, 0)])
-	assert_eq(sk.drone_of(sk.mechs[0]), null, "no Sprite intends damage: docked")
-	assert_true(sk.reboot_mech(0), "a reboot with the Enforcer docked")
-	assert_false(a.is_suppressed(), "nothing Suppressed")
+	u.grant_passive(SHUT)
+	var b := _foe(300, 12)
+	var a := _foe(300, 9)
+	var sk := _fight([u], [b, a])
+	assert_eq(sk.field_foes()[0], b, "the 12 dealt first: it acts ahead of the 9")
+	b.action = _move("rally")
+	sk._attach_drones()
+	assert_eq(sk.drone_of(sk.mechs[0]), a, "its rally intends no damage: the Enforcer onto the 9")
+	assert_true(sk.buffs_reach(a, a), "its own Buffs reach it")
+	assert_true(sk.buffs_reach(a, b), "and the others")
+	assert_false(sk.buffs_reach(b, a), "another's reach it not")
+	assert_true(sk.rallies_on(a).is_empty(), "no rally forecast on it")
+	assert_false(sk.buffed_or_coming(a), "nor a Buff coming")
+	sk._recall_drone(sk.mechs[0])
+	assert_eq(sk.rallies_on(a).size(), 1, "the Enforcer gone: the rally reaches it again")
+	assert_true(sk.buffed_or_coming(a), "and a Buff is coming")
+	sk._attach_drones()
+	assert_eq(sk.drone_of(sk.mechs[0]), a, "back on it")
+	a.action = _move("brace_all", 2, "defend")
+	b.action = _move("heal", 4, "defend")
+	b.ally_pick = a
+	a.hp = 200
 	sk.end_round()
-	a.attack = 8
-	sk.start_round()
-	assert_eq(sk.drone_of(sk.mechs[0]), a, "out onto the 8")
-	assert_true(sk.reboot_mech(0), "the reboot")
-	assert_true(a.is_suppressed(), "its Enforcer's Sprite is Suppressed")
-	assert_true("\n".join(sk.log).contains("Suppressed (Rhino's Enforcer)"), "told with its cause")
+	assert_true(Effects.has(a, "braced"), "its own brace lands on it")
+	assert_true(Effects.has(b, "braced"), "and on the other")
+	assert_eq(a.hp, 204, "a heal is no Buff: it lands")
+	var c := _foe(300, 0)
+	var d := _foe(300, 9)
+	Effects.stack(d, Effects.STATUS["overcharged"], Effects.SKIRMISH, "foe:test", 2)
+	var v := _rhino(Die.single(Face.attack(1, L)), 500)
+	v.grant_passive(SHUT)
+	var s2 := _fight([v], [c, d])
+	assert_eq(s2.drone_of(s2.mechs[0]), d, "the Enforcer on the 9")
+	assert_true(Effects.has(d, "overcharged"), "the Empowered it carried before stays")
+	Effects.stack(d, Effects.STATUS["brittled"], Effects.SKIRMISH, "mech", 2)
+	c.action = _move("cleanse", 1, "defend")
+	c.ally_pick = d
+	s2.end_round()
+	assert_false(Effects.has(d, "brittled"), "a cleanse is no Buff: it lands")
 
 
-## Peacekeeper II (Ryan, 1 December: "Round End: The Enforcer hits its target for 2 and applies 1
-## Exposed"): as the round ends the Sprite its Enforcer is on takes a hit for 2, through its armour, and
-## gains exactly 1 Exposed; nothing with the Enforcer docked.
-func test_peacekeeper_ii_as_the_round_ends_the_enforcer_hits_its_sprite_and_exposes_it() -> void:
+## Peacekeeper II (Ryan, 16 December: "When the Enforcer attaches to a Sprite, it gains Enforced 2
+## instead. Enforced gains: Round end: Reduce Enforced by 1. At 0 stacks, remove Enforced"; "Yes it should
+## re-up to 2 if it stays put. The spirit of the change is to allow 2 Enforced targets at once"): its
+## Enforced lands at 2, its blows 2 less at any count; a stack goes as each round ends and is back as
+## the next starts while the Enforcer stays, on a tie and with no damage intended too; a Sprite it leaves
+## keeps its stacks and two carry it until they run out; one it comes back to is at 2, never more.
+func test_peacekeeper_ii_lands_at_2_runs_down_and_stays_where_the_enforcer_left() -> void:
 	var u := _rhino(Die.single(Face.attack(1, L)), 500)
-	u.grant_passive(ROUND_END)
-	var a := _foe(30, 0)
-	var b := _foe(30, 0)
+	u.grant_passive(LINGER)
+	var a := _foe(300, 9)
+	var b := _foe(300, 4)
 	var sk := _fight([u], [a, b])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var named := str(Effects.status_name("enforced"))
+	assert_eq(sk.drone_of(ms), a, "on the 9")
+	assert_eq(Effects.stacks_of(a, "enforced"), 2, "at 2")
+	assert_eq(sk.foe_blow(a), 7, "its blows 2 less: its stacks are its clock, never its strength")
+	assert_true("\n".join(sk.log).contains(Templates.say("term.stacks", {"n": 2, "term": named})), "told at 2")
 	sk.end_round()
-	assert_eq([a.hp, b.hp], [30, 30], "the Enforcer docked: no hit")
-	a.attack = 5
+	assert_eq(Effects.stacks_of(a, "enforced"), 1, "a stack gone as the round ends")
 	sk.start_round()
-	assert_eq(sk.drone_of(sk.mechs[0]), a, "out onto the 5")
+	assert_eq(sk.drone_of(ms), a, "it stays on the 9")
+	assert_eq(Effects.stacks_of(a, "enforced"), 2, "back to 2")
 	sk.end_round()
-	assert_eq(a.hp, 28, "the round's end: the Enforcer hits it for 2")
-	assert_eq(Effects.stacks_of(a, "exposure"), 1, "and it gains exactly 1 Exposed")
-	assert_eq(b.hp, 30, "the other is untouched")
-	Effects.stack(a, Effects.STATUS["braced"], Effects.SKIRMISH, "foe:test", 1, Effects.DECAY_NONE)
+	a.attack = 0
+	b.attack = 0
 	sk.start_round()
+	assert_eq(sk.drone_of(ms), a, "no Sprite intends damage: it stays")
+	assert_eq(Effects.stacks_of(a, "enforced"), 2, "and is back to 2")
 	sk.end_round()
-	assert_eq(a.hp, 27, "a hit meets its armour: 2 less 1")
+	a.attack = 9
+	b.attack = 12
+	sk.start_round()
+	assert_eq(sk.drone_of(ms), b, "onto the 12")
+	assert_eq(Effects.stacks_of(b, "enforced"), 2, "at 2")
+	assert_eq(Effects.stacks_of(a, "enforced"), 1, "the 9 keeps its 1")
+	assert_eq(sk.drone_owner(a), null, "with no Enforcer on it")
+	assert_eq(sk.enforcers_of(a).size(), 1, "the Rhino's Enforced all the same")
+	assert_eq(sk.enforcers_of(a)[0] if not sk.enforcers_of(a).is_empty() else null, ms, "its machine's")
+	assert_eq(sk.foe_blow(a), 7, "its blows still 2 less")
+	sk.end_round()
+	assert_false(Effects.has(a, "enforced"), "run out as the round ends")
+	assert_true("\n".join(sk.log).contains(Templates.say("log.loses", {"name": a.display_name, "status": named})), "told as it goes")
+	assert_eq(Effects.stacks_of(b, "enforced"), 1, "the 12 down to 1")
+	sk.start_round()
+	a.attack = 20
+	sk._attach_drones()
+	assert_eq(sk.drone_of(ms), a, "onto the 20")
+	assert_eq(Effects.stacks_of(b, "enforced"), 2, "the 12 keeps the 2 it was back to")
+	b.attack = 30
+	sk._attach_drones()
+	assert_eq(sk.drone_of(ms), b, "and back to the 30 it left")
+	assert_eq(Effects.stacks_of(b, "enforced"), 2, "at 2, never more")
+	assert_eq(b.modifiers.filter(func(m) -> bool: return m.id == "enforced").size(), 1, "one Enforced")
+
+
+## Under Peacekeeper II a wrecked Rhino's Enforced stays on its Sprite on its stacks, as on any Sprite its
+## Enforcer leaves, and runs out as the rounds end.
+func test_peacekeeper_ii_a_wrecks_enforced_runs_out_on_its_stacks() -> void:
+	var killer := _foe(300, 60)
+	var u := _rhino(Die.single(Face.attack(1, L)), 1)
+	u.grant_passive(LINGER)
+	var sk := _fight([u, _other(null)], [killer, _foe(300, 4)])
+	var rhino: Skirmish.MechState = sk.mechs[0]
+	rhino.unit.shield = 0
+	killer.target = rhino
+	assert_eq(sk.drone_of(rhino), killer, "on the 60")
+	sk.end_round()
+	assert_false(rhino.alive(), "its blow wrecks the Rhino")
+	assert_eq(Effects.stacks_of(killer, "enforced"), 1, "its Enforced stays, a stack gone as the round ends")
+	sk.start_round()
+	assert_eq(Effects.stacks_of(killer, "enforced"), 1, "no re-up from a wreck")
+	sk.end_round()
+	assert_false(Effects.has(killer, "enforced"), "and runs out")
+
+
+## Warden I (Ryan, 16 December: "When any Sprite changes its intended target to the White Rhino, the
+## Rhino gains 1 Armoured. That way the commander power unambiguously works as well"): a Lure's turn
+## gives 1 Armoured a Sprite turned, two at once two; a Sprite already on it, and the picks the round
+## opens with, give none.
+func test_warden_i_a_sprite_turned_onto_the_rhino_gives_it_armoured() -> void:
+	var lure := Face.attack(0, I, [K.LURE])
+	var wide := Face.attack(0, I, [K.LURE, K.CLEAVE])
+	wide.cleave = 1
+	var u := _rhino(Die.of([lure, wide]), 500)
+	u.grant_passive(DRAWN)
+	var a := _foe(300, 9)
+	var b := _foe(300, 4)
+	var sk := _fight([u, _other(null)], [a, b])
+	var rhino: Skirmish.MechState = sk.mechs[0]
+	var other: Skirmish.MechState = sk.mechs[1]
+	assert_eq(Effects.stacks_of(u, "braced"), 0, "the picks the round opens with give none")
+	a.target = other
+	assert_true(_use(sk, 0, 0, a), "the Lure at the 9")
+	assert_eq(a.target, rhino, "turned onto the Rhino")
+	assert_eq(Effects.stacks_of(u, "braced"), 1, "1 Armoured")
+	assert_true("\n".join(sk.log).contains(Templates.say("log.gains", {"target": "Rhino", "n": 1, "status": str(Effects.status_name("braced"))})), "told")
+	assert_true(_use(sk, 0, 0, a), "again, at a Sprite already on it")
+	assert_eq(Effects.stacks_of(u, "braced"), 1, "no change: none")
+	a.target = other
+	b.target = other
+	assert_true(_use(sk, 0, 1, b), "a Lure that reaches both")
+	assert_eq([a.target, b.target], [rhino, rhino], "both turned")
+	assert_eq(Effects.stacks_of(u, "braced"), 3, "1 Armoured each")
+
+
+## Warden I reads every change of a pick onto the Rhino, its cause whatever it is (his "That way the
+## commander power unambiguously works as well"): Decoy's turn, and a pick drawn again as a Sprite
+## strikes because its Frame fell, its Armoured standing before the blow it drew.
+func test_warden_i_decoy_and_a_pick_drawn_again_give_it_armoured_too() -> void:
+	var u := _rhino(Die.single(Face.attack(1, L)), 500)
+	u.grant_passive(DRAWN)
+	var c := _foe(300, 9)
+	var sk := Skirmish.new(1, 4)
+	sk.add_mech(u)
+	sk.add_mech(_other(null))
+	sk.add_foes([c])
+	sk.set_powers([{"id": "test_lure", "name": "Test Lure", "effect": "lure", "value": 0, "cooldown": 1, "ready": 0}])
+	sk.begin()
+	sk.start_round()
+	c.target = sk.mechs[1]
+	assert_true(sk.use_power(0, 0, c), "Decoy onto the Rhino")
+	assert_eq(c.target, sk.mechs[0], "turned")
+	assert_eq(Effects.stacks_of(u, "braced"), 1, "1 Armoured")
+	var v := _rhino(Die.single(Face.attack(1, L)), 500)
+	v.grant_passive(DRAWN)
+	v.shield = 0
+	var e := _foe(300, 9)
+	var s2 := _fight([v, _other(null)], [e])
+	e.target = s2.mechs[1]
+	s2.mechs[1].unit.hull = 0
+	var had := v.hull
+	var blow := s2.foe_blow(e)
+	s2.end_round()
+	assert_eq(Effects.stacks_of(v, "braced"), 1, "its Frame down, the strike's pick drawn again onto the Rhino: 1 Armoured")
+	assert_true(Effects.stat(v, "armour") >= 1, "on its armour")
+	assert_eq(had - v.hull, blow - Effects.stat(v, "armour"), "standing before the blow it drew")
+
+
+## Warden II (Ryan, 16 December: "Weapons and Debuffs gain: Resolve: If any Sprite was Lured, this gains
+## Rapid"): a use whose Lure turns a Sprite onto the Rhino is Rapid from its Resolve, its die rolling
+## again for free and the component dark for the round, told; the die's own component never carries it;
+## a Lure that turns none (its Sprite already on the Rhino) gains nothing.
+func test_warden_ii_a_use_that_lures_a_sprite_is_rapid() -> void:
+	var lure := Face.attack(0, I, [K.LURE])
+	var u := _rhino(Die.of([lure, Face.attack(1, L)]), 500)
+	u.grant_passive(RAPID_LURE)
+	var a := _foe(300, 9)
+	var sk := _fight([u, _other(null)], [a])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	a.target = sk.mechs[1]
+	assert_true(_use(sk, 0, 0, a), "the Lure at the 9")
+	assert_eq(a.target, ms, "turned onto the Rhino")
+	assert_false(ms.assigned, "Rapid: the Rhino acts again")
+	assert_eq(ms.face_index, 1, "its die rolled again, never onto the Lure")
+	assert_true(Effects.is_entry_disabled(u, 0), "the Lure dark for the round")
+	assert_false(ms.die.faces[0].has(K.RAPID), "the die's own component never carries it")
+	assert_true("\n".join(sk.log).contains(" gains " + ContentDB.load_default().term_name("rapid")), "told")
+	var v := _rhino(Die.of([Face.attack(0, I, [K.LURE]), Face.attack(1, L)]), 500)
+	v.grant_passive(RAPID_LURE)
+	var b := _foe(300, 9)
+	var s2 := _fight([v, _other(null)], [b])
+	b.target = s2.mechs[0]
+	assert_true(_use(s2, 0, 0, b), "the Lure at a Sprite already on the Rhino")
+	assert_true(s2.mechs[0].assigned, "turns none: no Rapid, its turn spent")
+	assert_false(Effects.is_entry_disabled(v, 0), "and nothing dark")
 
 
 # ---------------------------------------------------------------- the bot
@@ -415,8 +622,8 @@ func test_peacekeeper_ii_as_the_round_ends_the_enforcer_hits_its_sprite_and_expo
 ## target carries Enforced and priced as a Suppress is there, nothing where it carries none; a field
 ## that stuns its target never prices a turn of its pick; the Resolve's Lure priced where a hit turns an
 ## Enforced Sprite off a glass Frame; the greedy rung lays the field where its stun saves the glass;
-## Peacekeeper I's reboot priced with the Enforcer out.
-func test_the_bot_prices_the_fields_stun_the_lure_and_the_reboot() -> void:
+## Warden's prices are the next test's.
+func test_the_bot_prices_the_fields_stun_and_the_lure() -> void:
 	var pol := Policy.make(Policy.GREEDY)
 	var gun := Face.attack(1, L)
 	var a := _foe(300, 9)
@@ -459,10 +666,31 @@ func test_the_bot_prices_the_fields_stun_the_lure_and_the_reboot() -> void:
 	assert_eq(s2.drone_of(s2.mechs[0]), big, "the Enforcer on the 12")
 	pol.play_round(s2, false)
 	assert_true(big.is_suppressed(), "the greedy stuns the 12")
-	# Peacekeeper I's reboot, with the Enforcer out.
-	assert_eq(Policy.reboot_worth(sk, ms), 0.0, "no reboot's Suppress without the step")
-	u.grant_passive(REBOOT_HUSH)
-	assert_true(Policy.reboot_worth(sk, ms) > 0.0, "with it, a reboot would Suppress the Enforcer's Sprite")
+
+
+## The bot's read of Warden (16 December): a Lure's turn onto the Rhino is worth its Warden I Armoured too,
+## standing through the blow it draws, the what-if leaving nothing behind; a use whose Lure turns a
+## Sprite is worth its action again under Warden II, and a Lure that turns none promises none.
+func test_the_bot_prices_wardens_armoured_and_rapid() -> void:
+	var pol := Policy.make(Policy.GREEDY)
+	var lure := Face.attack(0, I, [K.LURE])
+	var u := _rhino(Die.of([lure, Face.attack(3, L)]), 500)
+	u.shield = 0
+	var a := _foe(300, 9)
+	var sk := _fight([u, _other(null)], [a])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	a.target = sk.mechs[1]
+	var plain := pol.lure_score(sk, ms, [a])
+	u.grant_passive(DRAWN)
+	assert_true(pol.lure_score(sk, ms, [a]) > plain, "Warden I: the turn is worth its Armoured too")
+	assert_eq(a.target, sk.mechs[1], "the what-if leaves its pick")
+	assert_eq(Effects.stacks_of(u, "braced"), 0, "and no Armoured")
+	var before := pol.attack_score(sk, ms, lure, a)
+	u.grant_passive(RAPID_LURE)
+	assert_true(pol.attack_score(sk, ms, lure, a) > before, "Warden II: a Lure that turns it acts again")
+	assert_eq(Policy.turn_odds(sk, ms, [a], a, 0.0), 1.0, "it turns for sure")
+	a.target = ms
+	assert_eq(Policy.turn_odds(sk, ms, [a], a, 0.0), 0.0, "on the Rhino already: no turn, no Rapid")
 
 
 # ---------------------------------------------------------------- the screen
@@ -614,3 +842,50 @@ func test_the_drone_is_its_machines_ability_docked_and_the_sprite_wears_enforced
 		assert_eq(str(out[0][5]), "", "no buff or debuff: an Ability")
 		assert_eq(UnitView.row_colour(out[0]), Palette.ROLE_ABILITY, "in the Ability's colour")
 	s.free()
+
+
+## Peacekeeper's Enforced on the screen (16 December): under Peacekeeper II its chip counts its stacks, as
+## a timer's, on a Sprite its Enforcer has left as well; its tip takes the lines the steps give it; the
+## base kit's chip counts none and its tip is its own.
+func test_the_enforced_chip_counts_its_clock_and_its_tip_takes_the_steps() -> void:
+	var a := _foe(300, 9)
+	var b := _foe(300, 4)
+	var u := _rhino(Die.single(Face.attack(3, L)), 500)
+	u.grant_passive(SHUT)
+	u.grant_passive(LINGER)
+	var sk := Skirmish.new(1, 4)
+	sk.add_mech(u)
+	sk.add_foes([a, b])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_eq(sk.drone_of(ms), a, "on the 9")
+	var named := str(Effects.status_name("enforced"))
+	var on_a: Array = s._foe_rows(a).filter(func(r: Array) -> bool: return str(r[2]).begins_with(named))
+	assert_eq(on_a.size(), 1, "the Sprite wears Enforced: %s" % str(s._foe_rows(a)))
+	if on_a.size() == 1:
+		assert_eq(str(on_a[0][1]), "2", "its chip counts its 2")
+		assert_eq(str(on_a[0][2]), Templates.say("term.count", {"term": named, "n": 2}), "and says it")
+	var n := "%+d" % Effects.status_value_static("enforced", "add_attack")
+	var term := Terms.of_status("enforced")
+	assert_eq(str((s.term_fills(a).get(term, {}) as Dictionary).get("codex", "")), Templates.say("term.enforced_shut_ticks", {"n": n}), "its tip takes both steps' lines")
+	b.attack = 12
+	sk._attach_drones()
+	assert_eq(sk.drone_of(ms), b, "onto the 12")
+	var left: Array = s._foe_rows(a).filter(func(r: Array) -> bool: return str(r[2]).begins_with(named))
+	assert_eq(left.size(), 1, "the Sprite it left still wears Enforced")
+	if left.size() == 1:
+		assert_eq(str(left[0][1]), "2", "on its stacks")
+	var c := _foe(300, 9)
+	var v := Skirmish.new(1, 4)
+	v.add_mech(_rhino(Die.single(Face.attack(3, L)), 500))
+	v.add_foes([c])
+	var s2 := SkirmishScreen.new()
+	s2.setup(v)
+	var plain: Array = s2._foe_rows(c).filter(func(r: Array) -> bool: return str(r[2]) == named)
+	assert_eq(plain.size(), 1, "the base kit's chip")
+	if plain.size() == 1:
+		assert_eq(str(plain[0][1]), "", "counts none")
+	assert_false((s2.term_fills(c).get(term, {}) as Dictionary).has("codex"), "and its tip is its own")
+	s.free()
+	s2.free()

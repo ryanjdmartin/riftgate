@@ -309,7 +309,7 @@ static func colour_for(id: String) -> Color:
 			return Terms.colour("broken")
 		"overcharge":
 			return Terms.colour("overcharged")
-		"spin":
+		"chambers":
 			return Terms.colour("spun_up")
 		"heat":
 			return Palette.HEAT

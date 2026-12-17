@@ -318,7 +318,7 @@ func test_every_rule_wears_a_mark_of_its_own() -> void:
 		if not m.is_empty():
 			assert_true(Glyphs.has_mark(m) or lined.has(m), "%s: its mark, %s, is drawn" % [kind, m])
 	for kind in Face.RULE_FIELDS:
-		assert_true(DieFaceView.RULE_MARKS.has(kind) or kind in ["holds", "consumes", "front_status", "self_statuses"], "%s: in the table, or a status's own mark" % kind)
+		assert_true(DieFaceView.RULE_MARKS.has(kind) or DieFaceView.STATUS_MARKED.has(kind), "%s: in the table, or a status's own mark" % kind)
 	var db := ContentDB.load_default()
 	var seen := {}
 	for cid in db.components.keys():
