@@ -108,7 +108,7 @@ func test_the_menu_leads_to_mission_select_and_the_hangar() -> void:
 	var went := [false]
 	s.back_requested.connect(func() -> void: went[0] = true)
 	s._on_corner()
-	assert_true(went[0], "and LEAVE from the menu leaves the run, saved")
+	assert_true(went[0], "and BACK from the menu leaves the run, saved")
 	s.free()
 
 

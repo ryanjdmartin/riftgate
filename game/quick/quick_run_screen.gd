@@ -8,7 +8,7 @@ extends Control
 ## skirmish screen's. Built in code, 720 wide like the other screens; the
 ## run saves after every change and resumes where it stood, a fight under way included.
 
-signal back_requested   # LEAVE, or BACK at the run's end: the host goes back; the run stays saved
+signal back_requested   # BACK from the run, or at its end: the host goes back; the run stays saved
 signal quit_requested   # QUIT from a fight's menu: the same
 
 const SKIRMISH_SCENE := preload("res://game/skirmish/skirmish_screen.tscn")
@@ -89,13 +89,13 @@ func _build() -> void:
 	_sub = Hud.label("", 15, Palette.HUD, Hud.mono())
 	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	titles.add_child(_sub)
-	var leave := HudButton.new("LEAVE", func() -> void: back_requested.emit())
-	leave.ghost = true
-	leave.font_size = 18
-	leave.custom_minimum_size = Vector2(120, 52)
-	leave.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	leave.tooltip_text = "Back to the harness; the run is kept where it stands."
-	head.add_child(leave)
+	var back := HudButton.new("BACK", func() -> void: back_requested.emit())
+	back.ghost = true
+	back.font_size = 18
+	back.custom_minimum_size = Vector2(120, 52)
+	back.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	back.tooltip_text = "Back to the harness; the run is kept where it stands."
+	head.add_child(back)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.scroll_deadzone = 16   # a finger's tap on a card is not a scroll
