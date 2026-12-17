@@ -123,7 +123,7 @@ and shiny with catchy elevator music, as if this were the accepted way to buy we
 the face of the apocalypse, and nothing in it pitches: "So no, no sales pitches. Text, dialogue,
 codex entries, flavour text, component names - everything needs to remain straight, grim,
 serious." A direction prototype stands (`game/campaign/showroom.gd`, 17 December, on his "maybe
-just a direction prototype?"): a dark polished hall under lamps, each chassis a small figure of
+just a direction prototype?"): a dark polished hall under lamps, windowless (his "Maybe no windows, actually"), each chassis a small figure of
 light on a plinth with its name on a card, each component a lit case on the wall, the one looked
 at thrown full size over a roped turntable, and brass, benches and plants about it. No screen
 shows it yet and it has no music; `RIFTGATE_SHOWROOM_STOCK=16,36` stands it at another count and

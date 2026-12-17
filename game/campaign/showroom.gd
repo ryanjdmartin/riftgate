@@ -133,9 +133,9 @@ func _build_air() -> void:
 		add_child(spot)
 
 
-## The hall: a polished pale floor with its inlaid guide lines, white walls on a dark skirting, a
-## wall of glass on the left with the city's lit towers past it, the lamps' tracks overhead and
-## the doors at the far end.
+## The hall: a dark polished floor with its inlaid guide lines, walls on a dark skirting with no
+## window in them (Ryan, 17 December: "Maybe no windows, actually"), the lamps' tracks overhead
+## and the doors at the far end.
 func _build_hall() -> void:
 	var b := YardKit.Batch.new()
 	var floor_m := YardKit.flat(Color("16181d"), 0.08, 0.55)
@@ -144,7 +144,6 @@ func _build_hall() -> void:
 	var dark := YardKit.flat(Color("23262c"), 0.5, 0.3)
 	var brass := YardKit.flat(Color("c9a24a"), 0.3, 0.9)
 	var lamp := YardKit.glow(Color("fff4e0"), 2.4)
-	var glass := YardKit.glow(Color(0.5, 0.7, 0.9, 0.12), 0.3)
 	var deep := FRONT - BACK
 	var mid := (FRONT + BACK) * 0.5
 	b.box(Vector3(2.0 * HALF + 20.0, 0.4, deep + 20.0), Vector3(0.0, -0.2, mid), floor_m)
@@ -162,13 +161,10 @@ func _build_hall() -> void:
 		b.box(Vector3(0.12, 4.6, 0.26), Vector3(side * 2.66, 2.3, BACK + 0.08), brass)
 		b.box(Vector3(0.08, 1.2, 0.3), Vector3(side * 0.3, 2.2, BACK + 0.12), brass)
 	b.box(Vector3(5.5, 0.12, 0.26), Vector3(0.0, 4.66, BACK + 0.08), brass)
-	# The left wall: glass from the skirting to the roof between white piers.
+	# The left wall, plain, a strip of lamplight washing down it.
+	b.box(Vector3(0.6, TALL, deep), Vector3(-HALF - 0.3, TALL * 0.5, mid), white)
 	b.box(Vector3(0.7, 0.5, deep), Vector3(-HALF - 0.28, 0.25, mid), dark)
-	b.box(Vector3(0.5, 0.6, deep), Vector3(-HALF - 0.3, TALL - 0.3, mid), white)
-	var bays := 6
-	for k in range(bays + 1):
-		b.box(Vector3(0.6, TALL, 0.7), Vector3(-HALF - 0.3, TALL * 0.5, BACK + deep * k / bays), white)
-	b.box(Vector3(0.05, TALL - 1.1, deep), Vector3(-HALF - 0.3, TALL * 0.5 - 0.05, mid), glass)
+	b.box(Vector3(0.08, 0.08, deep - 6.0), Vector3(-HALF + 0.06, TALL - 1.2, mid), lamp)
 	# The roof and its tracks of lamps.
 	b.box(Vector3(2.0 * HALF + 1.2, 0.4, deep + 12.0), Vector3(0.0, TALL + 0.2, mid), dark)
 	for k in range(4):
@@ -178,12 +174,6 @@ func _build_hall() -> void:
 			b.cyl(0.22, 0.3, 0.3, 10, Vector3(x, TALL - 0.32, BACK + 4.0 + n * (deep - 8.0) / 8.0), dark)
 			b.cyl(0.24, 0.24, 0.04, 10, Vector3(x, TALL - 0.49, BACK + 4.0 + n * (deep - 8.0) / 8.0), lamp)
 	b.build(self)
-	# The city past the glass: its towers' lit windows, near and far.
-	var city := YardKit.Batch.new()
-	for k in range(7):
-		var tall := 26.0 + (k * 37 % 5) * 9.0
-		city.box(Vector3(10.0, tall, 9.0), Vector3(-HALF - 16.0 - (k % 3) * 9.0, tall * 0.5 - 6.0, BACK - 2.0 + k * 8.0), YardKit.facade(31 + k, Color(0.1, 0.12, 0.17), 0.42))
-	city.build(self, false)
 	YardKit.words(self, "CARE", Vector3(0.0, 6.4, BACK + 0.06), 1.5, Color("f4f5f7"))
 
 
@@ -323,7 +313,7 @@ func _build_wall(count: int) -> void:
 	b.build(self, false)
 
 
-## What makes it a showroom: the desk by the doors, benches down the glass, and plants in tubs.
+## What makes it a showroom: the desk by the doors, benches down the left wall, and plants in tubs.
 func _build_furniture() -> void:
 	var b := YardKit.Batch.new()
 	var white := YardKit.flat(Color("f4f5f7"), 0.25, 0.1)
@@ -338,7 +328,7 @@ func _build_furniture() -> void:
 	b.box(Vector3(4.4, 0.06, 0.04), desk + Vector3(0.0, 0.3, 0.57), strip)
 	b.cyl(0.05, 0.07, 0.34, 8, desk + Vector3(1.7, 1.35, 0.0), brass)   # the desk's lamp
 	b.cyl(0.2, 0.3, 0.22, 12, desk + Vector3(1.7, 1.6, 0.0), brass)
-	for k in range(3):   # benches along the glass
+	for k in range(3):   # benches along the left wall
 		var at := Vector3(-HALF + 1.5, 0.0, FRONT - 9.0 - k * 11.0)
 		b.box(Vector3(0.9, 0.16, 3.2), at + Vector3(0.0, 0.5, 0.0), leather)
 		for s in [-1.0, 1.0]:
