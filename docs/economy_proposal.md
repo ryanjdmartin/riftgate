@@ -2,8 +2,9 @@
 
 Ryan, 16 December: a first look at the campaign's economy, to "at least form a shape of how it's
 going to look"; "our component and module benches and such aren't actually done, so it would be
-really rough". This is that look. It decides nothing, writes no rule and moves no number in
-content or in `sim/campaign.gd`. Every lean below is Claude's and is marked so; the pricing itself
+really rough". This is that look. It moves no number in content or in `sim/campaign.gd`. Two things in it are
+settled since, each a bible row: a module has no blueprint (section 6), and nothing is built from
+a find, the shelf the core (section 7). The rest decides nothing. Every lean below is Claude's and is marked so; the pricing itself
 stays the economy pass's (`docs/economy_pass.md`, its brief), which this hands a shape to cut
 prices from.
 
@@ -315,6 +316,13 @@ to a half of it, and a faucet near one a battle by tier two.
 
 ## 7. Whether blueprints stay at all
 
+**Settled, 17 December** ("Record it decided"): no blueprints, every find one item, a chassis
+stocking basics alone, tier three found-only, the shelf the core, pieces selling back. The
+bible's section 10 has the row and what it leaves open; `docs/rules.md`'s Known gaps says the
+engine still runs blueprints. So section 3's builds are the form that lost: its Favour half and
+its "a win buys two or three things" stand as a shape, and what salvage buys is the open
+question. Below is the discussion as it ran.
+
 Ryan, 16 December, after reading the shape: "part of the original idea of having them was because
 we had component destruction. Now that we have basically removed component destruction ... Do we
 even want blueprints anymore? I mean, it helps to fill out chassis with multiple of a piece that
@@ -455,27 +463,31 @@ for about one battle's pay, his own test. Its currency is the collapse's questio
 
 ### Every place a run spends
 
-So the collapse is judged on the whole list. S is salvage, F Favour.
+So the collapse is judged on the whole list.
 
-| | Spend | Today | State | Under the shelf as the core |
-|---|---|---|---|---|
-| 1 | A copy from a blueprint | S | built | goes, with the blueprint |
-| 2 | A machine up a tier, with its branch | S | built | stays |
-| 3 | The capital's gate | S | built | stays; to Engineering if he moves it |
-| 4 | A rush | F | built | stays |
-| 5 | A component on the shelf | F | recorded, not built | the main way to a chosen piece |
-| 6 | A chassis on the shelf | F | recorded, not built | stays |
-| 7 | A blueprint on the shelf, "rare and dear" | F | recorded, not built | goes |
-| 8 | The Arsenal's trickle at the capital, gated by the Convergence | F | recorded, not built | stays |
-| 9 | A module on the shelf | F by the shelf's rule | decided 16 December, not built | stays |
-| 10 | A basic of a tier, always in stock | unset | his idea, 16 December | new; its price his second point |
-| 11 | Engineering: city defences, "wall segment upgrades", the gate's flanking guns first | unset | named, not designed | the sink salvage most needs |
-| 12 | Scouting: "a research path", buying an elite's kind on a front's card | unset | an Open row | unset |
+As it stands since 17 December (blueprints out, the shelf the core). The first table of this
+section, with rows for a copy from a blueprint and a blueprint on the shelf, is in git.
+
+| | Spend | Currency | State |
+|---|---|---|---|
+| 1 | A machine up a tier, with its branch | salvage | built |
+| 2 | The capital's gate | salvage | built; to Engineering if he moves it |
+| 3 | A rush | Favour | built |
+| 4 | A basic, tiers one and two, always in stock | open | decided, not built; its price open |
+| 5 | A component on the shelf, any tier | Favour as recorded | not built |
+| 6 | A module on the shelf | Favour as recorded | decided, not built |
+| 7 | A chassis on the shelf | Favour as recorded | not built |
+| 8 | The Arsenal's trickle at the capital, gated by the Convergence | Favour as recorded | not built |
+| 9 | Engineering: city defences, "wall segment upgrades" | open | named, not designed |
+| 10 | Scouting: an elite's kind on a front's card | open | an Open row |
+
+Paid back: a piece or a module sold at the shelf (decided; its currency and price open; whether
+a chassis sells open).
 
 Three prices that are no purchase: a gate point lost docks a point of a win's Favour; a city
 that falls takes the battle's salvage; a maker under siege sells "dearer and then rarer".
 
-What takes in rather than spends: a trade-in (his idea), and a won final's extra pay.
+What pays in beside the battle's own: a won final's extra pay.
 
 What the records make free or unbought, each a sink only if he says so: hull repair, a refit, a
 won city's gate, the token, the offer, a module slot, a branch's pick, the commander's powers
@@ -485,9 +497,11 @@ What no record names, listed so its absence is a choice: a refresh of the shelf 
 second look at a token or an offer, a wreck's rush priced by its tier, anything spent inside a
 battle.
 
-**Read for the collapse.** With nothing built, salvage holds rows 2 and 3 and whichever of 10,
-11 and 12 are given to it; Favour holds 4 to 9. Two currencies stand if Engineering and the
-basics are salvage's and are worth a visit each; if they are not, salvage is one small tax.
+**Read for the collapse.** Salvage holds rows 1 and 2 for certain: eight upgrades, about a
+seventh of a clean run's salvage, and a gate that takes nothing while every city stands. Favour
+holds 3 and 5 to 8, and a sale has to pay into those for a trade-in to buy anything. Rows 4, 9
+and 10 are unassigned. Two currencies stand if the basics and Engineering are salvage's and each
+is worth a visit; with neither, salvage is one small tax and one currency is the plainer game.
 
 ### Bench
 
@@ -531,10 +545,11 @@ brief already holds.
 4. **What does a run that is losing still reach for?** The spare machine and the rush are both
    bought with a win's pay. Whether that is the point (a loss should cost) or the hole (the tool
    for a bad battle needs a good one).
-5. **Do blueprints stay, and is anything sold?** Section 7: his two ideas of 16 December, and
-   Claude's lean, no blueprint, the shelf as the core with a flat trade-in and the basics always
-   in stock on it. With it, **which currency a sale pays**, and whether salvage is still a
-   second currency if nothing is built.
+5. ~~Do blueprints stay, and is anything sold?~~ Settled, 17 December (section 7). Left of it:
+   **which currency a sale pays**, and whether salvage is still a second currency, read against
+   section 7's list of spends; **a basic's price**; **what the token unpacks into** (lean: one
+   piece of three); **what a trade-in pays** (lean: flat by tier, an eighth to a quarter of the
+   shelf's price) and whether a chassis trades in.
 6. **Engineering's currency.** Lean: salvage, with the capital's repair moved into it, so the
    wall is one sink in one room. What it builds is its session's.
 7. **What a won final pays.** Lean: a pick, never a sum, since a lump of currency at a moment the

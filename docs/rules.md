@@ -2878,3 +2878,10 @@ and nothing scales a pack.
 
 - Jenny's foe-down lines are keyed by the retired families, so only the generic pool plays.
 - A cache holds no module (the bible's loot row: modules too) until the campaign holds modules.
+- Blueprints are decided out and still run (the bible's section 10, the shelf row, 17 December):
+  nothing is to be built from a find, every find one item, the basics always to be had at tiers
+  one and two, a chassis stocking basics alone, pieces and modules selling back at the shelf.
+  The campaign as written above is the engine's: it starts a run with the basics' blueprints,
+  builds copies for salvage, deals blueprints from the token and the rarest cache, and the
+  higher chassis stock finds. The change waits on what the row leaves open (a sale's currency,
+  a basic's price, the token's payload) and on the shelf, which is not built.

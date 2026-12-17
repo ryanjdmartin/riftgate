@@ -97,6 +97,9 @@ No questions; each is built with the flow and named in its report.
 - **The commander's powers move to the city zoom.** That retires his 12 December "Hangar, was
   already decided as hangar" in the bible's powers row (section 8). Powers can then be picked for
   each front, against its boss.
+- **A hardpoint** shows the stores and the shelf, and no craft: nothing is built from a find
+  since 17 December (the bible's section 10, the shelf row), so his "craft from blueprints" is a
+  buy, a basic among what is always in stock, and a piece that comes off may be sold back.
 - **A module slot** shows the stores, and the shelf once procurement runs. No blueprint makes a
   module (16 December), so the slot has no craft button.
 - **The bill.** The Frame page keeps a running total against the purse; a pick the purse cannot

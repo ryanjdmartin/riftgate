@@ -412,13 +412,15 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build
    follows in the order there; open is the showroom's lean (a module has no blueprint, his call of 16 December).
    Engineering's design session; procurement after the economy pass.
-9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price. Its
-   first shape is a proposal for his read (16 December, `docs/economy_proposal.md`, with
-   `tools/economy_model.py`; nothing decided, no number moved): salvage spent at every visit, a
-   win buying two or three things of its tier, Favour saved for (Claude's leans), and six questions that are his (the bible's section 12),
-   the widest whether blueprints stay at all and whether pieces sell back at the shelf (his ideas
-   of 16 December, the proposal's section 7).
-   Settled from it, 16 December: a module has no blueprint, each one item, sold or looted.
+9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price, on
+   the first shape (`docs/economy_proposal.md`, with `tools/economy_model.py`; no number
+   moved). Decided from it, 16 and 17 December, each a bible row: a module has no blueprint,
+   each one item, sold or looted; and nothing is built from a find, so no blueprints, every find
+   one item, a chassis stocking basics alone (tiers one and two; tier three found-only), the
+   shelf the core and pieces selling back. Not built: the engine still runs blueprints (the
+   rules' Known gaps). Open, his (the bible's section 12): a sale's currency and whether two
+   currencies stand, a basic's price, the token's payload, a trade-in's price; and the
+   proposal's other five questions.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.
