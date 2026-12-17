@@ -446,8 +446,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk.
-  Version 448 (17 December, from main at `4d58161`: its Route seats a machine where the map
-  does) is the last publish. Outside viewers do
+  Version 449 (17 December, from main at `12091ce`: the Polar Bear's knees no longer thrown in a
+  corner, a foot lifting before its knee meets its limit) is the last publish. Outside viewers do
   not matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's
   warning that people outside the organization cannot open the page needs no action. A
   publish names the page as well (`file_path`: the service refuses supporting files alone): where

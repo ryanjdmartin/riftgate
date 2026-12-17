@@ -715,8 +715,8 @@ tools/foeforge/.venv/bin/python tools/foeforge/forge.py cut-rift tools/foeforge/
 
 ### A new walker
 
-Nine chassis stand on legs, and Ryan's reads have passed eight of them walking as they stand (16
-December; the Macaque's rework is his to judge running, the to-do). What they taught lives in the rig
+Nine chassis stand on legs, and Ryan's reads have passed all nine as they stand (17 December, the
+Macaque's rework with them: "macaque is fine"). What they taught lives in the rig
 (`game/ui/mech_rig.gd`), its port (`tools/hangar_motion.js`) and the forge; neither the rig nor the
 port names a chassis, so a new walker gets all of it from what its recipe in
 `tools/lowforge/models_low.py` writes. The decisions and his words are the bible's walker rows

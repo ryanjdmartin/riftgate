@@ -295,7 +295,7 @@ const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size ali
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
 // takes to come down onto it, a planted foot its limb leaves further than this share of the machine's size from where it stands
 // stepping, and the share of a limb's full reach the planting ever asks of it
-const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, early: 0.45, earlyMiss: 0.002, landEase: 0.08, peaks: 16, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5, reachSteps: 10};   // and PLAN_LATE, PLAN_EARLY, PLAN_EARLY_MISS and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
+const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, early: 0.45, earlyAhead: 0.1, earlyTurn: 0.5, earlyMiss: 0.002, landEase: 0.08, peaks: 16, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5, reachSteps: 10};   // and PLAN_LATE, PLAN_EARLY, PLAN_EARLY_MISS and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
 const PLANTING = {rise: 0.4, touch: 0.01, drop: 0.04, miss: 0.01, reach: 0.98, refine: 8, planRoll: 0.5, again: 2, near: 0.01};
 // MechRig.RUN_CADENCE: a run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going
 // straight"): a gait that flies between its steps and names no gait to start in (runs) never steps slower than this share of its cadence
@@ -2973,8 +2973,15 @@ class Rig {
         }
         if (held && swivel) {   // (an upright leg's: a splayed leg's foot steps by its bearings, above)
           const at = chain.map(jn => jn === foot ? kept : add3(deg[jn], turns[jn] || v3())), hadAt = st.kept || at;
+          // one that would lift early (within PLAN.early of its gait's lift) reads its knee PLAN.earlyAhead on in a turn, and lifts
+          // before it gets there (MechRig._planting: the Polar Bear's knee ran to its limit and was thrown back as the foot lifted)
+          let ahead = 1;
+          if (this.move.plan && speed > 0.5 && !this.rounding && delta > 0 && Math.abs(turn) > PLAN.earlyTurn) {
+            const till = Math.min(...p.lifts.map(l => fposmod(l - phase, 1))) * p.lifts.length;
+            if (till > PLAN.late && till <= PLAN.early) ahead = Math.max(1, PLAN.earlyAhead / delta);
+          }
           for (let k = 0; k < chain.length; k++) {
-            const will = sub3(mul3(at[k], 2), hadAt[k]), fit = clampDegrees(will, this.meta[chain[k]].limits);
+            const will = add3(at[k], mul3(sub3(at[k], hadAt[k]), chain[k] === trio[1] ? ahead : 1)), fit = clampDegrees(will, this.meta[chain[k]].limits);
             if (Math.max(Math.abs(will.x - fit.x), Math.abs(will.y - fit.y), Math.abs(will.z - fit.z)) > LIMIT_SLACK) st.short = true;
           }
           st.kept = at;
