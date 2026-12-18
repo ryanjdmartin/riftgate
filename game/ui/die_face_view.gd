@@ -100,6 +100,7 @@ var _veiled := false         # drawing `under` beneath the veil this frame
 var cooldown: int = -1       # the rounds a spend darkens it, its machine's passives in (Skirmish.cooldown_of); -1 reads the entry's own
 var next_face: Face = null   # a stepping die's next chamber (the Cassowary's), in the passive box at the rail's foot; null for a die that rolls
 var next_number: String = "" # the blow that next entry will deal now, as the screen reads it (Skirmish.shown_number_text); "" reads its own
+var next_random: bool = false # a stepping die's Rapid or Instant entry held over a target: the reroll's mark in its next chamber's place, the roll it acts again on a random one
 var ricochet: int = 0        # the strikes of 1 its machine's Ricochet adds after each shot of a weapon (the Skua's), in the passive box
 var offhand: Array = []      # the armament its machine's offhand holds, riding this weapon (the Macaque's), in the passive box: [its slot's mark, what it gives, its colour] (SkirmishScreen._offhand_box)
 var parry: int = 0           # what its machine's Parry returns on this weapon's next strike (the Beam Buckler's), in the passive box: one blow's add, so never in the main number
@@ -698,7 +699,7 @@ const RULE_MARKS := {
 	"spends_magazine": "ammo", "ammo_per_foe_hit": "ammo",
 	"kill_rerolls": "reroll", "team_rerolls": "reroll", "action_price": "act_again", "rolls_target": "reroll",
 	"disrupts_attackers": "disrupt", "passes_heat": "heat", "act_again": "act_again", "turns_die": "changeover",
-	"advances_by": "advance", "charged": "muster", "levels": "levels", "gates": "gated", "holds": "hold", "holds_all": "hold",
+	"charged": "muster", "levels": "levels", "gates": "gated", "holds": "hold", "holds_all": "hold",
 	"reboots": "shield_vent", "spends": "", "extra_lines": "",
 }
 ## The rules that are conditions, an if-then the die shows by its glow once it is true (Ryan, 14
@@ -939,7 +940,9 @@ func passive_marks() -> Array:
 			out.append(["spin", "+%d" % parry, Glyphs.colour_for("parry")])   # the Parry's return on its next strike alone (Ryan, 19 November: "next strike")
 		if zap_cost > 0 and face.is_weapon():
 			out.append(["shield", "-%d" % zap_cost, Palette.SHIELD])   # the shield its zap pays, by the shield's mark in its colour (the Buzzard's); the blow it buys is in the number
-	if next_face != null:
+	if next_random:
+		out.append(["reroll", "", Palette.HUD])   # its act again a random roll, never a step (the Cassowary's, Ryan, 18 December: "rapid or instant does a fully random roll")
+	elif next_face != null:
 		out.append(next_mark(next_face, next_number))
 	return out
 

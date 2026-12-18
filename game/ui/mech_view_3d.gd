@@ -618,10 +618,10 @@ func show_heat(ms: Skirmish.MechState) -> void:
 
 
 ## The numbers a count display may show (MechRig.COUNT_SOURCES), for one machine in a fight:
-## `sustained_recoil` its stacks (the Cassowary's capacitor, a cell lit a stack, five lit when its
-## next hit doubles), `ammo` its magazine's rounds (the Musk Ox's).
+## `spun_up` its stacks (the Cassowary's capacitor, a cell lit a stack, all six lit when its next
+## weapon doubles), `ammo` its magazine's rounds (the Musk Ox's).
 static func count_values(ms: Skirmish.MechState) -> Dictionary:
-	return {"sustained_recoil": Effects.stacks_of(ms.unit, "sustained_recoil"), "ammo": ms.ammo}
+	return {"spun_up": Effects.stacks_of(ms.unit, "spun_up"), "ammo": ms.ammo}
 
 
 ## Wear the plan: each row hangs its class shape on its pin, or bares the socket; then a burn

@@ -53,7 +53,6 @@ CURRENCIES = OrderedDict([
     ("primed", ("Primed", "on a machine")),
     ("barrier", ("Barrier", "on a machine")),
     ("ward", ("Ward", "on a machine")),
-    ("spun_up", ("Spun Up", "on a machine")),
     ("caustic_coating", ("Caustic Coating", "on a machine")),
     ("ricochet", ("Ricochet", "on a machine")),
     ("phased", ("Phased", "on a machine")),
@@ -81,7 +80,7 @@ CURRENCIES = OrderedDict([
     ("muster", ("The Muster", "a store")),
     ("rage", ("Rage", "on a machine")),
     ("hopper", ("The hopper", "a store")),
-    ("sustained_recoil", ("Sustained Recoil", "a store")),
+    ("spun_up", ("Spun Up", "a store")),
     ("essence", ("Souls", "a count, kept for the battle")),
     ("foe_buff", ("A foe's buffs (Armoured, Empowered, Getting Back Up; Primed, Barrier, Ward and Regenerating once the ladder lands)", "on a foe")),
     ("tags", ("Tags", "a label")),
@@ -110,7 +109,7 @@ FACE_FIELDS = {
     "passes_heat": [("heat", "reads"), ("ally_heat", "sets")], "heat_per_stack": [],   # the Puffin's dump (19 November): its heat onto an ally, a buff by the heat
     "spends_magazine": [("ammo", "reads")], "magazine_min": [("ammo", "reads")], "reloads_ammo": [("ammo", "sets")], "ammo_per_foe_hit": [("ammo", "sets")],
     "self_ablate": [("ablating_mech", "sets")], "volatile": [("hull_damage", "sets")], "strikes": [("strikes", "sets")],
-    "vents": [], "cooldown": [], "charged": [("muster", "reads")], "advances_by": [("sustained_recoil", "reads")],
+    "vents": [], "cooldown": [], "charged": [("muster", "reads")],
     "self_vent": [("heat", "sets")],   # the Knuckles of Fury cool their own machine as they strike (23 November)
     "rolls_target": [],
     # The rules written on their one piece (15 November, keywords before): the Combat Translocator's
@@ -135,10 +134,11 @@ EFFECTS = {
     "shield_per_heat": [], "self_status": [], "bank_rerolls": [("reroll", "reads"), ("reroll", "sets")],
     "shield_zap": [], "add_power": [], "hit_heat": [("heat", "sets")],   # the Incinerator's heat a hit (24 November)   # the Buzzard's zap and its Burst's raise of the cannon's number (18 November)
     "fill_hopper": [("hopper", "sets")], "hopper_plate": [("hopper", "reads"), ("braced", "sets")],
-    # The Cassowary's redesign (26 November): its weapon hits charge Sustained Recoil, its Deadeye reads
-    # it and its Quickdraw keeps a Spun Up a kill earns back.
-    "hit_charge": [("sustained_recoil", "sets"), ("strikes", "reads")], "ignore_armour": [], "ignore_barrier": [],
-    "restore_on_kill": [("kill", "reads"), ("spun_up", "sets")],
+    # The Cassowary's second redesign (18 December): every roll of its die stacks Spun Up (its stack_status
+    # on on_rolled), the weapon committed at six doubles its base damage and spends it all, its Deadeye
+    # fills it on the target's kill and its Quickdraw acts again on one.
+    "commit_double": [("spun_up", "reads"), ("spun_up", "sets")], "ignore_armour": [], "ignore_barrier": [],
+    "fill_on_kill": [("kill", "reads"), ("spun_up", "sets")], "rapid_on_kill": [("kill", "reads")],
     "shape_switch": [("rank", "reads"), ("caustic_coating", "sets")],   # the Cottonmouth's Stalker I (28 November): a switch of the drum's shape coats its weapons
     "alone_strikes": [("strikes", "sets")],   # its Stalker II: three hits on a lone target
     "carry_last": [],   # its Spitter I: the last used component's keywords and rules ride the next use (whatever they set, set again)
@@ -147,7 +147,7 @@ EFFECTS = {
 TRIGGERS = {"on_hull_damage": "hull_damage", "on_heat_gain": "heat", "on_blocked": None, "on_shield_granted": "shield_granted", "on_buff_granted": None, "on_kill": "kill", "on_round_kill": "kill", "on_foe_killed": "kill",
             "on_foe_status": "paradox_feed", "on_stack": None, "on_attack": None, "static": None,
             "on_injury": None, "on_skirmish_start": None, "on_shield_gain": None, "on_damage": None, "on_struck": None, "on_turn_start": None, "on_use": None}
-CONDITIONS = {"target_status": None, "attacker_status": None, "target_rank": "rank", "self_status": None, "weapon": None,
+CONDITIONS = {"target_status": None, "attacker_status": None, "target_rank": "rank", "commit_full": "spun_up", "weapon": None,
               "target_no_intent": None, "shield_up": None, "target_unhurt": "missing_hp", "target_half": "missing_hp"}
 # A foe move's riders and effects, on machines.
 FOE_RIDERS = {"ablate": "ablating_mech", "brittle": "brittled_mech", "scorch": "scorched", "jam": "disabled", "corrupt": "corrupted", "expose": "exposure_mech"}
@@ -175,9 +175,8 @@ ENGINE_READERS = {
     "primed": ["the weapons it fires carry Ablate 1, a stack of Ablating a strike: most on strikes; a weapon fired spends a stack"],
     "barrier": ["the next blow deals nothing"],
     "ward": ["no rider lands this round"],
-    "spun_up": ["the next weapon spend +1 a stack"],
     "caustic_coating": ["every weapon hit ignores a point of armour a stack, then +2 where none remains: most on armoured foes and areas"],
-    "sustained_recoil": ["every weapon hit a stack, up to five; the hit that finds five deals double and consumes them: most on strikes and areas"],
+    "spun_up": ["every roll of its die a stack, up to six; the weapon committed at six deals double base damage and consumes them: most on big printed numbers, strikes and areas"],
     "ricochet": ["a strike of 1 more a stack at the target once a weapon has fired: most on riders a strike and on flat buffs; hull damage halves it"],
     "phased": ["granted as the round ends: out of reach of both sides through the next, and it acts"],
     "sealed": ["armour +3, cooling stopped, 3 heat a turn"],
@@ -433,7 +432,7 @@ def render(m):
             if len(sl) == 1:
                 holes.append("**%s** has one slottable setter, %s." % (label, word(sl[0])))
             if not readers and cur not in ("suppressed", "webbed", "disrupt", "swap", "phased", "barrier", "ward", "sealed", "hardened", "regenerating",
-                                           "spun_up", "ricochet", "braced", "vitriol", "mine", "paradox", "lure"):
+                                           "ricochet", "braced", "vitriol", "mine", "paradox", "lure"):
                 holes.append("**%s** is read by nothing but its own effect." % label)
     L.append("")
     L.append("Tags, by the slottable pieces that wear them (locked in brackets); nothing but the screen's lunge reads one:")

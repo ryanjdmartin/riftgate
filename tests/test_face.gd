@@ -55,8 +55,6 @@ func _test_value(f: Face, name: String, kind: int):
 			return "ablating"
 		"holds_all":
 			return "overcharged"
-		"advances_by":
-			return "sustained_recoil"
 	var v = f.get(name)
 	match typeof(v):
 		TYPE_INT:

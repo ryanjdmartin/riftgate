@@ -317,6 +317,9 @@ var _zap_now := 0
 ## The heat scale on the spend in hand's every blow (the Whip Scorpion's: Effects.heat_damage_multiple),
 ## read as its hit begins, before a shot fires that heat; 1 between spends.
 var _scale_now := 1.0
+## The multiply on the number of every blow of the use in hand that its Commit doubled (the Cassowary's
+## Spun Up at 6: Use.base_times); 1 between spends.
+var _base_now := 1.0
 ## Every special of the last enemy turn (a defend, buff or debuff in place of a blow), for
 ## the screen to announce on its plaque in order: {foe, name, kind, seq}.
 var turn_specials: Array = []
@@ -872,10 +875,10 @@ static func firer_ctx(ms: MechState, f: Face) -> Dictionary:
 	var scale := Effects.heat_damage_multiple(ms.unit, ms.heat, ms.heat_max)
 	if scale != 1.0:
 		ctx["heat_scale"] = scale
-	# The store its weapon hits charge, full (the Cassowary's Sustained Recoil at 5): its next hit
-	# doubles, so the die shows that hit's blow doubled.
-	if f != null and f.is_weapon() and Effects.charge_full(ms.unit):
-		ctx["charged"] = float(Effects.hit_charge(ms.unit)["times"])
+	# The Commit double its store would pay for (the Cassowary's Spun Up at 6): a weapon committed now
+	# doubles the number of its every blow, so the die shows them doubled.
+	if f != null and f.is_weapon() and Effects.commit_full(ms.unit):
+		ctx["base_times"] = float(Effects.commit_double(ms.unit)["times"])
 	return ctx
 
 
@@ -1668,7 +1671,7 @@ func spend_face(ms: MechState) -> Face:
 ## (`when`): one of these holding on an entry lights it (condition_met). The others say only what an
 ## effect is on (a weapon, one piece), or name a form with a mark of its own (sealed, juggernaut, a
 ## carriage).
-const CONDITION_WHENS := ["target_status", "target_unhurt", "target_no_intent", "target_rank", "self_status"]
+const CONDITION_WHENS := ["target_status", "target_unhurt", "target_no_intent", "target_rank", "commit_full"]
 
 
 ## Is an if-then on entry `f` true as the fight stands, `target` the Sprite its die is held over
@@ -1681,7 +1684,7 @@ const CONDITION_WHENS := ["target_status", "target_unhurt", "target_no_intent", 
 ## that kill, its muster paid or its Charges held, an ally's turn it buys (the Immelmann Booster's,
 ## 17 December: "needs to show the 'act again' chip on hover - and glow - if its condition is met");
 ## and what its machine writes on it, a store full
-## for the next hit (the Cassowary's), a shield to pay a zap with (the Buzzard's), Juggernaut held
+## for the next weapon's Commit (the Cassowary's), a shield to pay a zap with (the Buzzard's), Juggernaut held
 ## (the Wild Boar's), and any live effect whose condition holds there (CONDITION_WHENS). Never
 ## what is simply on: a rule with no if (Ignores Armour), a buff on everything (Empowered: "It's
 ## also just on, affecting everything"), a number that scales all the time (the Stingray's, the
@@ -1698,7 +1701,7 @@ func condition_met(ms: MechState, f: Face, target: Foe = null, taken: int = -1, 
 		return true
 	if charges_held(ms, f) > 0:
 		return true
-	if f.is_weapon() and (Effects.charge_full(u) or Effects.juggernaut(u)):
+	if f.is_weapon() and (Effects.commit_full(u) or Effects.juggernaut(u)):
 		return true
 	if zap_ready(ms, f) > 0:
 		return true
@@ -1913,21 +1916,6 @@ func shown_face(ms: MechState, f: Face, target: Foe = null) -> Face:
 		if sf == f:
 			sf = f.duplicate_face()
 		sf.buff_stacks = int(pass_preview(ms, sf)["stacks"])
-	if sf != null and not sf.advances_by.is_empty() and Effects.steps_die(ms.unit):
-		# The Negentropy Spinner: how far its count would move the cylinder now and what it lands on
-		# (Ryan, 26 November: "Advance components a number of places equal to current Sustained Recoil
-		# ({N}): {put resulting component here}"), from its own place on the die.
-		var at := ms.die.faces.find(f)
-		if at >= 0:
-			if sf == f:
-				sf = f.duplicate_face()
-			var count := Effects.stacks_of(ms.unit, sf.advances_by)
-			var was := ms.face_index
-			ms.face_index = at
-			var onto := advance_index(ms, count)
-			ms.face_index = was
-			sf.advance_now = maxi(1, count)
-			sf.advance_onto = entry_name(ms, onto)
 	if sf != null and (sf.vents_all or sf.self_vent > 0):
 		# A piece that cools its own machine (the Knuckles of Fury's Lose 3, the Heliographic Death
 		# Ray's all): the heat its use would take off now (Ryan, 17 December: "is it possible to
@@ -2784,19 +2772,6 @@ func next_face(ms: MechState) -> Face:
 	return _chamber_face(ms, _step(ms))
 
 
-## Where spending the entry showing moves a stepping die, as the die would show it there: the
-## Negentropy Spinner's jump by its count (advance_index), which the screen's next-chamber box shows
-## while the die is held over a target it may be spent on (Ryan, 17 December: "spinner should keep
-## the next, but change to the jump when its being hovered"). Null for an entry that moves no count,
-## or a die that rolls.
-func jump_face(ms: MechState) -> Face:
-	if ms.face_index < 0 or not Effects.steps_die(ms.unit) or ms.die.faces.is_empty():
-		return null
-	var f := ms.face()
-	if f == null or f.advances_by.is_empty():
-		return null
-	return _chamber_face(ms, advance_index(ms, Effects.stacks_of(ms.unit, f.advances_by)))
-
 
 ## The heat a use of `f` would take off its own machine now, as the spend takes it: a gun that vents
 ## it all, what the gauge holds as it fires (h.vented_all), its own heat landing after; one that
@@ -3525,13 +3500,13 @@ class Use:
 	var second = null            # a Swap's second target
 	var shape: int = 0           # its shot's shape by the rank aimed at (Stalker I's), read before a hit can fell or move its target
 	var once: Array = []         # the once-a-turn rules it takes, read before it lays anything
-	var advance: int = -1        # the Negentropy Spinner's count as it is used: what its own Resolve adds moves it nothing
 	var turn: Array[int] = []    # where a one-of-each die may turn once it is out (the Swift's), read before the use
 	var spent_kind: int = 0      # the kind the Relay sends onto cooldown: 1 the weapons, 2 the equipment, 0 none
 	var charged := false         # Charges pay for its form: a muster's for a charged form (the Swallowtail's), its store's for a level (the Giant Sloth's)
 	var price: int = 0           # the Charges that form costs
 	var killed: int = 0          # the Sprites its hits killed, arcs and spills included (a kill trigger)
 	var wrecked := false         # its own price wrecked its machine: it acts no further
+	var base_times := 1.0        # the multiply its Commit laid on the number of its every blow (the Cassowary's double at 6 Spun Up)
 
 
 func _assign(mech_index: int, target = null, second = null) -> bool:
@@ -3608,7 +3583,6 @@ func _commit(mech_index: int, target, second) -> Use:
 	use.entry = f
 	use.shape = shot_shape(f, target)
 	use.once = Effects.once_taken(ms.unit, f, target if target is Foe else null)
-	use.advance = Effects.stacks_of(ms.unit, f.advances_by) if not f.advances_by.is_empty() else -1
 	var charged := use.charged
 	var price := use.price
 	# Where it may land (_may_land, can_assign's check too); a blank is spent on nothing, so the
@@ -3669,6 +3643,17 @@ func _commit(mech_index: int, target, second) -> Use:
 		var points := price * int(store[1])
 		Effects.spend_stacks(ms.unit, str(store[0]), points)
 		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.status_loss", {"n": price if str(store[0]) == "muster" else points, "status": str(Effects.status_name(str(store[0])))})}))
+	# The Commit double (the Cassowary's Syntropy Cylinder, Ryan, 18 December: "Weapons Gain: Commit: If
+	# Spun Up is 6, double base damage before modifiers. Then, remove all Spun Up"): a weapon committed
+	# while the store holds its most doubles the number of its every blow (_base_now), and the store
+	# empties whole now. The entry in use was read before it empties, so a rule its fullness grants the
+	# use (Deadeye I's Ignore Armour and Barrier, commit_full) rides every blow of it.
+	if f.is_weapon() and Effects.commit_full(ms.unit):
+		var double := Effects.commit_double(ms.unit)
+		use.base_times = float(double["times"])
+		var spent := Effects.stacks_of(ms.unit, str(double["status"]))
+		Effects.remove(ms.unit, str(double["status"]))
+		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.status_loss", {"n": spent, "status": str(Effects.status_name(str(double["status"])))})}))
 	return use
 
 
@@ -3858,18 +3843,22 @@ func _take_effect(use: Use) -> void:
 			elif target != null:
 				# A Mine laid, the gather, the detonation and the Swap land in the rider phase,
 				# before the death check, on a target the hit felled too (_spend_at).
+				_base_now = use.base_times
 				_spend_at(mech_index, ms, f, target, second)
+				_base_now = 1.0
 			use.killed = team_kills - kills_before
 
 
-## Resolve (rule 31: "every hit done"): what a weapon or debuff's use spends and earns once its hits
-## are done (the primers, its kills, what it lays on itself, Spun Up, what waits on the next
-## weapon, the offhand's turn), what its kills bring back, then what every use does
-## as it ends: a hold on the field, the brace, its own fire, the once-a-turn marks, a form's shift,
-## every use's own Resolve (on_use), Stalker I's switch and the last used component, the spends
-## counted, a reboot its piece or its rage brings.
+## Resolve (rule 31: "every hit done"): what its target's fall gives a weapon's use (Rapid, a store
+## filled), what a weapon or debuff's use spends and earns once its hits are done (the primers, its
+## kills, what it lays on itself, what waits on the next weapon, the offhand's turn), what its kills
+## bring back, then what every use does as it ends: a hold on the field, the brace, its own fire, the
+## once-a-turn marks, a form's shift, every use's own Resolve (on_use), Stalker I's switch and the last
+## used component, the spends counted, a reboot its piece or its rage brings.
 func _resolve(use: Use) -> void:
 	_rapid_by_lure(use)
+	_rapid_by_kill(use)
+	_fill_by_kill(use)
 	var ms := use.ms
 	var f := use.entry
 	var raw := use.printed
@@ -3915,10 +3904,11 @@ func _resolve(use: Use) -> void:
 		var measure := "damaging_spends" if deals else "quiet_spends"
 		sponsorship[measure] = int(sponsorship[measure]) + 1
 	ms.assigned = true
-	# Every use's Resolve (on_use: the Cassowary's Deadeye II, Ryan, 26 November: "All Components gain:
-	# Resolve: Gain 1 Sustained Recoil"), once its hits and riders are done.
+	# Every use's Resolve (on_use), once its hits and riders are done, an effect scoped to a piece firing
+	# for that piece's uses alone (the Cassowary's Quickdraw I, Ryan, 18 December: "Negentropy Spinner
+	# Gains: Resolve: Gain 1 reroll", the team's).
 	if f.kind != Face.Kind.BLANK and ms.alive():
-		Effects.fire(ms.unit, "on_use")
+		_fired(ms, Effects.fire(ms.unit, "on_use", 0, null, f), entry_word(ms.unit, f))
 	# Stalker I's switch read against the last use, then this use is the last used component (the
 	# Cottonmouth's branches, Ryan, 28 November): what Spitter I carries into the next.
 	if f.kind != Face.Kind.BLANK:
@@ -3960,9 +3950,52 @@ func _rapid_by_lure(use: Use) -> void:
 	log.append(Templates.say("log.gains_one", {"target": entry_word(use.ms.unit, f), "status": ContentDB.load_default().term_name("rapid")}))
 
 
+## Quickdraw II (the Cassowary's, Ryan, 18 December: "Weapons Gain: Resolve: If the target Sprite was
+## defeated, gain Rapid"): a weapon's use whose target fell is Rapid from its Resolve on, so its die rolls
+## again at random and the entry goes dark for the round, as a printed Rapid's does (_after_use). The
+## target alone counts (his: "It's not kill any sprite, it's kill the target that was targeted"). A copy
+## of the entry in use carries it, never the die's own entry; an entry Rapid already gains nothing.
+func _rapid_by_kill(use: Use) -> void:
+	var f := use.entry
+	if f == null or f.has(Face.Keyword.RAPID) or not use.ms.alive() or not _target_fell(use):
+		return
+	if not Effects.rapid_on_kill(use.ms.unit, f):
+		return
+	var c := f.duplicate_face()
+	c.printed = f.printed if f.printed != null else f
+	c.add_keyword(Face.Keyword.RAPID)
+	use.entry = c
+	log.append(Templates.say("log.gains_one", {"target": entry_word(use.ms.unit, f), "status": ContentDB.load_default().term_name("rapid")}))
+
+
+## Deadeye II (the Cassowary's, Ryan, 18 December: "Weapons Gain: Resolve: If the target Sprite was
+## defeated, fill Spun Up to maximum"): a weapon's use whose target fell fills the store to its most at
+## its Resolve, its Commit having emptied it. The target alone counts, as Quickdraw II's.
+func _fill_by_kill(use: Use) -> void:
+	var ms := use.ms
+	if use.entry == null or not ms.alive() or not _target_fell(use):
+		return
+	var id := Effects.fills_on_kill(ms.unit, use.entry)
+	if id.is_empty():
+		return
+	var short := Effects.store_cap(ms.unit, id) - Effects.stacks_of(ms.unit, id)
+	if short <= 0:
+		return
+	var def: Dictionary = Effects.STATUS[id]
+	var m := Effects.stack(ms.unit, def, Effects.status_scope(def), "fill_on_kill", short)
+	if m != null:
+		log.append(Templates.say("log.gains", {"target": ms.unit.display_name, "n": short, "status": m.name}))
+
+
+## Whether the Sprite a use was aimed at has fallen by its Resolve (the Cassowary's branches: "If the
+## target Sprite was defeated"): a use aimed at a Frame, at a slot or at nothing has none.
+static func _target_fell(use: Use) -> bool:
+	return use.target is Foe and not (use.target as Foe).alive()
+
+
 ## A weapon's or a debuff's Resolve once its hits are done: the primers it spends, its kills and the
-## reroll they bring, what it lays on its own machine, what a weapon's use takes (Spun Up, what
-## waits on the next weapon) and the offhand's turn. The
+## reroll they bring, what it lays on its own machine, what a weapon's use takes (what waits on
+## the next weapon) and the offhand's turn. The
 ## lights split it: the shot spends as it fires, and the burst's kills bring theirs as the round ends.
 func _attack_resolve(ms: MechState, f: Face, target, killed: int) -> void:
 	# The primers (Ryan, 2 November): a weapon fired spends a stack of Charged and of
@@ -3976,7 +4009,7 @@ func _attack_resolve(ms: MechState, f: Face, target, killed: int) -> void:
 	# that grants Charged never spends the stack it has just laid.
 	if not f.self_statuses.is_empty() and target is Foe and ms.alive():
 		_self_grants(ms, f, _reached_last)
-	_spend_with_weapon(ms, f, killed)
+	_spend_with_weapon(ms, f)
 	# The offhand turns (the Macaque's, Ryan, 19 November: "It cycles after a spend"; the
 	# spends that carry its rider, his answer that day): every weapon used takes its next form
 	# up, a Rapid second spend riding the form after; equipment carries no form and turns none, so
@@ -3996,21 +4029,13 @@ func _kills_bring(ms: MechState, f: Face, killed: int) -> void:
 		log.append(Templates.say("log.kill_rerolls", {"name": ms.unit.display_name, "n": f.kill_rerolls}))
 
 
-## What a weapon's use takes from its machine, whatever it hit: its Spun Up whole, equipment leaving
-## it (Ryan, 26 October: "Spun up only interacts with damage"), unless a use that kills keeps it
-## where a branch says so (the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill:
-## Restore Spun Up if consumed"); and what waits on the next weapon fired,
+## What a weapon's use takes from its machine, whatever it hit: what waits on the next weapon fired,
 ## every strike of its spend having had it (Ryan, 19 November: "Next weapon fired. Applies to the
 ## whole spend"): the Aile Booster's buffs and the Parry's return. The lights' shot takes them as it
 ## fires, carrying them to the burst (_lay_lights).
-func _spend_with_weapon(ms: MechState, f: Face, killed: int) -> void:
+func _spend_with_weapon(ms: MechState, f: Face) -> void:
 	if not f.is_weapon():
 		return
-	if Effects.has(ms.unit, "spun_up"):
-		if killed > 0 and Effects.restores_on_kill(ms.unit, "spun_up"):
-			log.append(Templates.say("log.kill_keeps", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
-		elif Effects.remove(ms.unit, "spun_up"):
-			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name("spun_up"))}))
 	for id in ["aile_boost", "aile_blitz", "aile_assault", "parry", "max_overdrive"]:
 		if Effects.remove(ms.unit, id):
 			log.append(Templates.say("log.loses", {"name": ms.unit.display_name, "status": str(Effects.status_name(id))}))
@@ -4022,7 +4047,6 @@ func _spend_with_weapon(ms: MechState, f: Face, killed: int) -> void:
 func _after_use(use: Use) -> void:
 	var ms := use.ms
 	var f := use.entry
-	var advance := use.advance
 	var spent_kind := use.spent_kind
 	var turn := use.turn
 	# A cooldown (Ryan, 14 October; counted after the round of the spend since 12 November:
@@ -4037,26 +4061,19 @@ func _after_use(use: Use) -> void:
 		Effects.disable_entry(ms.unit, ms.face_index, "cooldown", round + cd)
 	_lapse_lock(ms)   # a lock its own cooldown leaves nothing to keep lets go now
 	# Rapid: the die rerolls for free (never the same entry; a copy of it may come up, so
-	# stacked copies chain, each copy dark once spent), and the mech may act again; a stepping
-	# die's free reroll steps it. Instant (Ryan, 12 November: "reroll after use, can land on
-	# itself"): the die rolls again as the round opens, itself included, so the same entry may show
-	# again and be spent again; its limit is what it costs and the odds (a raging machine's Knuckles of
-	# Fury, its heat). A stepping die never rolls (Ryan, 26 November: the spin "fights against the rest
-	# of the machine"), so its Instant steps, and the Negentropy Spinner moves it by its count in place
-	# of the step. A piece that swaps its die's Carriages never rolls itself (the Clydesdale's
+	# stacked copies chain, each copy dark once spent), and the mech may act again. Instant (Ryan, 12
+	# November: "reroll after use, can land on itself"): the die rolls again as the round opens, itself
+	# included, so the same entry may show again and be spent again; its limit is what it costs and the
+	# odds (a raging machine's Knuckles of Fury, its heat). A stepping die rolls so too (the Cassowary's,
+	# Ryan, 18 December: "rapid or instant does a fully random roll. Every other type of roll or face
+	# swap just steps in order"). A piece that swaps its die's Carriages never rolls itself (the Clydesdale's
 	# Changeover, Ryan, 9 December: "Clydesdale switchover shouldn't be able to roll switchover"): its
 	# Instant roll leaves it out, landing among the Carriage it swapped to, so only another roll (a
 	# team reroll, the next round's, Workhorse II's turn back) brings it round to be used again. A
 	# fight already won, or a machine its own spend wrecked, rolls nothing.
 	if f.acts_again() and ms.alive() and not ms.rebooting and not field_foes().is_empty():
-		var instant := f.has(Face.Keyword.INSTANT)
-		_act_again(ms, instant and not f.turns_die, advance)
-		if instant and advance >= 0 and Effects.steps_die(ms.unit):
-			log.append(Templates.say("log.cylinder", {"name": ms.unit.display_name, "n": maxi(1, advance)}))
-		elif instant and Effects.steps_die(ms.unit):
-			log.append(Templates.say("log.steps_on", {"name": ms.unit.display_name}))
-		else:
-			log.append(Templates.say("log.rolls_again", {"name": ms.unit.display_name}))
+		_act_again(ms, f.has(Face.Keyword.INSTANT) and not f.turns_die, true)
+		log.append(Templates.say("log.rolls_again", {"name": ms.unit.display_name}))
 	# The first use each round that is neither Rapid nor Instant swaps the Carriages and gives the
 	# machine its turn back (the Clydesdale's Workhorse II, Ryan, 2 December: "The first non-Rapid,
 	# non-Instant component used each round gains: Resolve: Swap Carriages. The Clydesdale may act
@@ -5538,12 +5555,6 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 	# the target, an area's shape riding each, every hit's riders, then the death check.
 	var struck_once := {}            # every foe a blow of the spend has met, for what a foe reads on its first
 	var blocked := 0                 # the weapon's blows a living foe's armour or Barrier took whole (on_blocked)
-	# The store a weapon's hits charge (the Cassowary's Sustained Recoil, Ryan, 26 November: "On Hit:
-	# If Sustained Recoil is 5, consume all to double damage dealt. Otherwise, gain 1"; "it boosts the
-	# hit, not the whole spend, and further hits in the same spend start counting again"): every hit
-	# of the weapon's, an area's and a hit again's among them (the extra hits fire every event but the
-	# target's), in the order they land. A Ricochet's hit is the Frame's, never the weapon's.
-	var charge := Effects.hit_charge(ms.unit) if f.is_weapon() else {}
 	var order: Array[int] = []   # the hits in the order they land, each a place of its own on the screen
 	if lit.is_empty():
 		order = hit_order(ms, f, target)
@@ -5568,20 +5579,6 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 		else:
 			hit = spread
 			shapes = spread_shapes
-		# Which of this hit's blows the charged store discharges into: walked in the order they land,
-		# the store full doubling and emptying, short of it filling a stack.
-		var charged_foes := {}
-		var charged_side := false
-		if not charge.is_empty() and not bounce:
-			var held := Effects.stacks_of(ms.unit, str(charge["status"]))
-			for foe in hit:
-				if held >= int(charge["cap"]):
-					charged_foes[foe] = true
-					held = 0
-				else:
-					held = mini(int(charge["cap"]), held + 1)
-			if step == HIT_STRIKE and right != null and held >= int(charge["cap"]):
-				charged_side = true
 		var heat := f.heat if at == 0 else 0
 		# The blow's order (Ryan, 28 October), the target first:
 		# the entry's number and what it prints from its firer (the heat Vents all fired, the
@@ -5601,8 +5598,6 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 		elif echo:
 			number = floori(number * again / 100.0)
 		var ctx := _zapped(_judged(judged_hp, target))
-		if charged_foes.has(target):
-			ctx["charged"] = float(charge["times"])
 		if bounce:
 			ctx["plain"] = true   # a Ricochet's hit: none of the entry's own damage rules (Effects.attack)
 		if at == 0 and not everyone:
@@ -5621,8 +5616,6 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 		var blows := {}
 		for foe in hit:
 			var actx := _zapped(_judged(judged_hp, foe))
-			if charged_foes.has(foe):
-				actx["charged"] = float(charge["times"])
 			blows[foe] = dmg if foe == target and not everyone else _area_blow(ms, f, int(shapes.get(foe, AREA_ALL)), foe, own, split, actx) + _foe_reads(f, reads, foe, not struck_once.has(foe))
 		# Every blow of the strike in the strike order, [foe, its blow, the shape it stands in] (Ryan,
 		# 19 November: "Spread always computes before Penetrate, and Penetrate computes before
@@ -5635,14 +5628,10 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 		if step == HIT_STRIKE and right != null:
 			var first_right := not struck_once.has(right) and not hit.has(right)
 			var sctx := _zapped(_judged(judged_hp, right))
-			if charged_side:
-				sctx["charged"] = float(charge["times"])
 			landings.append([right, _side_blow(ms, f, side, own, split, right, sctx) + _foe_reads(f, reads, right, first_right), AREA_SIDE])
 		for landing_at in landings:
 			var foe: Foe = landing_at[0]
 			var shape: int = landing_at[2]
-			if not charge.is_empty() and not bounce:
-				_charge_hit(ms, charge)
 			var was_alive := foe.alive()
 			var hp_before := foe.hp
 			var first := not struck_once.has(foe)   # the foe's first blow of the spend
@@ -6571,6 +6560,8 @@ func _zapped(ctx: Dictionary) -> Dictionary:
 		ctx["zap"] = _zap_now
 	if _scale_now != 1.0:
 		ctx["heat_scale"] = _scale_now   # the Whip Scorpion's heat scale, read as the hit began
+	if _base_now != 1.0:
+		ctx["base_times"] = _base_now   # the Commit double its use took (the Cassowary's)
 	return ctx
 
 
@@ -6966,20 +6957,23 @@ func _roll_again(ms: MechState) -> void:
 	_reroll_die(ms)
 
 
-## The machine acts again through Rapid's path: the die rolls for free, never onto the entry
-## just spent (a copy of it may come up), a stepping die stepping; a folded die among its live
-## entries, so a Changeover's roll, Instant as it is, takes this path and lands among the Carriage it
-## swapped to. Instant's roll (`itself`) is a true roll over every live entry, itself included. A stepping die steps either way, or moves by
-## `advance` where its piece says so (the Negentropy Spinner's count, at least 1).
-func _act_again(ms: MechState, itself := false, advance := -1) -> void:
+## The machine acts again: the die rolls for free, never onto the entry just spent (a copy of it
+## may come up); a folded die among its live entries, so a Changeover's roll, Instant as it is, takes
+## this path and lands among the Carriage it swapped to. Instant's roll (`itself`) is a true roll over
+## every live entry, itself included. A stepping die steps, as a reroll steps it, unless the roll is
+## Rapid's or Instant's own (`keyword`), which rolls it as any die (the Cassowary's, Ryan, 18 December:
+## "rapid or instant does a fully random roll. Every other type of roll or face swap just steps in
+## order"): the Reveille Horn's, the Immelmann Booster's and Workhorse II's act again step it.
+func _act_again(ms: MechState, itself := false, keyword := false) -> void:
 	if previewing:
 		ms.assigned = false   # it acts again; the copy's die keeps its entry, a roll never promised
 		return
 	_rolled(ms)
 	var live := Effects.live_entries(ms.unit, ms.die)
-	var only := _only_landing(ms, live, itself)
-	if Effects.steps_die(ms.unit):
-		ms.face_index = advance_index(ms, advance) if advance >= 0 else _step(ms)
+	var steps := Effects.steps_die(ms.unit) and not keyword
+	var only := -1 if steps else _only_landing(ms, live, itself)
+	if steps:
+		ms.face_index = _step(ms)
 	elif only >= 0:
 		ms.face_index = only   # a roll that can land only one way draws nothing, so the undo takes the spend back
 	elif itself:
@@ -6989,28 +6983,12 @@ func _act_again(ms: MechState, itself := false, advance := -1) -> void:
 	ms.assigned = false
 
 
-## Where a stepping die lands moved `count` places on from the entry showing (the Negentropy
-## Spinner's, Ryan, 26 November: "Advance components a number of places equal to current Sustained
-## Recoil", at least 1): never back on the entry it moved from, so a count that would bring it round
-## to itself goes one more.
-static func advance_index(ms: MechState, count: int) -> int:
-	var n := ms.die.faces.size()
-	if n == 0 or ms.face_index < 0:
-		return ms.face_index
-	var at := (ms.face_index + maxi(1, count)) % n
-	if at == ms.face_index:
-		at = (at + 1) % n
-	return at
-
-
 ## The one entry a die rolling again can land on, or -1 where the roll has a choice (Ryan, 24
 ## November, of the Nemesis's Rage: "It's instant, but since its the only face, it probably should
 ## be allowed to Undo"): an Instant roll among one live entry (a raging machine's fists), or a
 ## Rapid reroll with one other entry to go to. A roll with no choice is no draw: the stream is left
-## alone, so the spend stays on the undo (assign). A stepping die steps by its own rule.
+## alone, so the spend stays on the undo (assign).
 static func _only_landing(ms: MechState, live: Array, itself: bool) -> int:
-	if Effects.steps_die(ms.unit):
-		return -1
 	var pool: Array = live.duplicate() if not live.is_empty() else range(ms.die.faces.size())
 	if not itself:
 		pool = pool.filter(func(i) -> bool: return int(i) != ms.face_index)
@@ -7301,13 +7279,13 @@ func _lay_lights(use: Use) -> void:
 	var fired: Array = []
 	for m in ms.unit.modifiers:
 		fired.append(SaveGame._modifier_dict(m).duplicate(true))
-	lights.append({"mech": use.index, "slots": slots, "face": raw.to_dict(), "component": raw.component, "fixed": raw.fixed, "tags": raw.tags.duplicate(), "fired": fired})
+	lights.append({"mech": use.index, "slots": slots, "face": raw.to_dict(), "component": raw.component, "fixed": raw.fixed, "tags": raw.tags.duplicate(), "fired": fired, "base_times": use.base_times})
 	var paid := hit_number(ms, f, f.power, null, {}, 0, f.heat)
 	if int(paid["vent"]) > 0:
 		ms.heat = maxi(0, ms.heat - int(paid["vent"]))
 	_add_heat(ms, int(paid["heat"]), use.at)
 	_spend_primers(ms)
-	_spend_with_weapon(ms, f, 0)
+	_spend_with_weapon(ms, f)
 	log.append(Templates.say("log.lights_laid", {"name": ms.unit.display_name, "n": slots.size()}))
 
 
@@ -7347,7 +7325,9 @@ func _burst_lights() -> void:
 		log.append(Templates.say("log.lights_burst", {"name": ms.unit.display_name}))
 		var held := _as_fired(ms, rec.get("fired", []))
 		var f := entry_in_use(ms, raw, null)   # the form as it fired, its machine's grants with it
+		_base_now = float(rec.get("base_times", 1.0))   # the Commit double it fired with
 		var h := _hit(ms, f, null, slots)
+		_base_now = 1.0
 		_as_now(ms, held)
 		_finish_hits(i, ms, f, null, h, Pays.FREE)
 		_kills_bring(ms, f, team_kills - kills_before)
@@ -8937,20 +8917,8 @@ static func reboot_piece_at(ms: MechState) -> int:
 
 # ---------------------------------------------------------------- a piece's own store or form: a charge, a rage, a burrow
 
-## One weapon hit on the charged store (the Cassowary's Sustained Recoil): full, it is consumed
-## whole, the hit doubled (_hit reads the same walk); short of full, it gains a stack.
-func _charge_hit(ms: MechState, charge: Dictionary) -> void:
-	var sid := str(charge["status"])
-	if Effects.stacks_of(ms.unit, sid) >= int(charge["cap"]):
-		Effects.remove(ms.unit, sid)
-		log.append(Templates.say("log.discharges", {"name": ms.unit.display_name, "status": str(Effects.status_name(sid))}))
-	else:
-		Effects.stack(ms.unit, Effects.STATUS[sid], Effects.SKIRMISH, "charge", 1)
-
-
-## What the entry at `at` of a machine's die is called, for a line that names where a move lands
-## (the Negentropy Spinner's readout): its component's name, a step's name for it, or an empty
-## entry's word.
+## What the entry at `at` of a machine's die is called, for a line that names an entry (a commander's
+## lock kept or let go): its component's name, a step's name for it, or an empty entry's word.
 func entry_name(ms: MechState, at: int) -> String:
 	if ms == null or at < 0 or at >= ms.die.faces.size():
 		return ""
