@@ -583,9 +583,9 @@ Put for the bible's section 12, which points here. None repeats what that sectio
 brief already holds.
 
 1. ~~Does a module have a blueprint?~~ Settled, 16 December: none (section 6).
-2. **What do the fifteen to twenty-five decisions count**, now that a win brings two picks and a
-   run holds thirty-six before a price? If they count purchases, the shape's forty is well over it
-   and a win should buy one or two things, never two or three.
+2. **What do the fifteen to twenty-five decisions count?** With the token gone a run holds
+   twenty-four picks, twelve fronts and twelve offers, inside the band if the row counts picks
+   and purchases sit on top. His to confirm.
 3. **Is "cheap" a quarter of a win?** The upgrade as a small tax every run can pay, its choice in
    the branch and in the machine left behind (section 5), or a price that makes buying a machine
    up a real spend.
@@ -598,12 +598,11 @@ brief already holds.
    damage fee, a bill that "scales with rift Tier and the gate's damage" and never with the
    salvage found (18 December). A chassis sells, never the last, and everything sells for one
    share of its price. Left: **the fee's rates**; **the chassis's price and the rush's share**;
-   **the one sell rate**; **whether the boss's token stays** (his question; lean: no); **a basic's price**; and nothing else of this.
+   **the one sell rate**; **what an elite and a boss drop** (the token is gone, 18 December; his lean, loot as a cache); **a basic's price**; and nothing else of this.
 6. ~~Engineering's currency.~~ Off the list: Engineering is no sink to lean on (17 December),
    and the capital's repair is gone (18 December).
-7. **What a won final pays.** Lean: a pick, never a sum, since a lump of currency at a moment the
-   run is already ahead buys the least. Which pick is content's, proposed in chat with the
-   domains' themes.
+7. ~~What a won final pays.~~ Nothing (18 December: "won final nerfs that boss, and that's its
+   own reward").
 
 ## Bench: what a lean above keeps out
 

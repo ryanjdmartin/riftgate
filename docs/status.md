@@ -421,11 +421,11 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    supplying itself (18 December, his lore in the bible's section 1). Not built: the engine
    still runs blueprints and Favour (the rules' Known gaps). Open, his (the bible's section
    12): the damage fee's rate, a chassis's price at the shelf and the rush's share of it, a basic's
-   price, whether the boss's token stays, the one sell rate; and
+   price, what an elite and a boss drop, the one sell rate; and
    the proposal's other four questions. Also decided on the 18th: a win pays no fee, its offer
    the one payment, and the maker bills a won battle's gate damage by the rift's tier; a fallen city
    takes a quarter of the capital's gate, the fourth losing the run, with no drain and no
-   repair; a refit costs nothing; everything sells back for one share of its price, a chassis too, never the last; a rush costs a share of its wreck's own chassis's price at
+   repair; a refit costs nothing; no boss's token, and a won final pays nothing; everything sells back for one share of its price, a chassis too, never the last; a rush costs a share of its wreck's own chassis's price at
    the shelf (a third, a placeholder).
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
