@@ -24,16 +24,22 @@ retires when the build lands; the model is `tools/economy_model.py`, its reads i
 - **The shelf is the core.** It sells components, modules and chassis, the Arsenal's among them
   at the capital, and buys any of them back for one share of its price. The last chassis is
   never sold.
-- **Elites and bosses drop loot**, earned as the fight ends with no walk to fetch it, and banked
-  with the battle's take (Claude's reading). It is the reason to take an elite on.
+- **Elites and bosses drop loot**, earned as the fight ends with no walk to fetch it, tallied in
+  the fight's summary beside its salvage, Anathema and meter, and banked with the battle's take,
+  lost with a fall. It is the reason to take an elite on.
 - **A machine up a tier** costs the difference between the two tiers' chassis at the shelf.
 - **A wreck** sits out one point of the Convergence, its kit with it. A rush costs a share of
   its own chassis's price. A refit costs nothing.
 - **The capital** loses a quarter of its gate to each city that falls, and the fourth loses the
   run. Nothing drains it between falls and nothing mends it.
 - **A won final** pays nothing; the hero gone from the finale's line is its reward.
-- **As he pictures it, not yet a rule:** a gift from the Council between missions, a bundle to
-  choose from, for a "struggling crusade".
+- **No catch-up.** Nothing is added to soften a loss (his lean: "Slay the Spire doesn't
+  rubberband you"); a run that is behind is poorer for it. A battle wiped and held keeps its
+  kills' salvage, as it has since 7 October, unless he cuts it.
+- **The Arsenal** reaches the shelf more often as the Convergence falls. As he pictures it, not
+  yet a rule: a gift from the Council between missions, a bundle to choose from, backhanded,
+  for "failing" to stop the Convergence, which is the player winning; and perhaps boons, their
+  trigger open. None of it reads how the run is going.
 
 ## The placeholders
 
@@ -101,6 +107,8 @@ three purchases at a visit.
 
 - Whether the fifteen to twenty-five decisions of the loop's row count picks alone (the bible's
   section 12).
-- The Council's gift: when it comes and what is in it, proposed in chat before anything lands.
+- The Council's gift and any boons: what triggers them and what is in them, proposed in chat
+  before anything lands.
+- Whether a battle wiped and held keeps its kills' salvage (it does today).
 - A domain's drop of its own, with the domains' themes.
 - What a boss is worth in Anathema.
