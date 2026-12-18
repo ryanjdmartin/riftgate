@@ -519,6 +519,33 @@ battle.
 Lean (Claude's): a rush nearer a whole win than a quarter, so a wipe is answered by a
 stand-down or a spare and a single wreck by the purse, as it read under Favour.
 
+**His answer, 18 December**, a preference and its conditions, no price: "I would prefer rushes
+to bite a lot - as long as the player has options. Ideally, and especially if we introduce
+higher difficulties, wrecks should be expected and not a sign of bad gameplay. So they need to
+feel like a choice and not a strict punishment." The trap he names: "I don't want to end up in a
+game scenario that feels like I REALLY need to avoid my skua dying - so I start fielding only
+beefy machines, which then lets more gate damage through on the flanks...its a whole
+interconnected thing." And a fence: "if rushing a wreck costs far more than just buying a
+chassis in the shop, well, that's a really weird disconnect."
+
+What follows from those, for the pricing pass:
+
+- *A rush is rent and a chassis is the purchase.* A rush buys one battle of a seat that comes
+  back free a point later; a chassis buys a seat for the run. So a rush sits well under a
+  chassis, and two or three rushes should cost about what a spare does, which points the player
+  at the spare.
+- *The punishment is the missing spare, never the wreck.* A wreck with a spare behind it costs
+  a different Frame for one battle. With none it costs a short squad or a point of the
+  Convergence. So "options" is a fifth machine in reach before tier one's wrecks come, and the
+  shelf's chassis price is the number that decides it.
+- Lean (Claude's): a rush priced as a share of its own chassis's shelf price, about a third.
+  The fence then holds by construction, a light Frame is the cheaper to bring back, which
+  answers the Skua, and it is his of 7 October ("each wreck its own cost"). It stays under
+  buying new even where a wreck could be traded in, while a trade-in pays a quarter or less.
+- Touching it and settled elsewhere: a wreck's kit sits the battle out with it (the flow, 14
+  December). That is the part of a wreck a spare does not cover, and his to reopen if it is
+  what makes the Skua's fall sting.
+
 **The collapse**, 18 December: one purse. What the pair was for survives in it: kills pay
 however a battle ends, and a rush is weighed against the shelf.
 
