@@ -2880,8 +2880,9 @@ and nothing scales a pack.
 - A cache holds no module (the bible's loot row: modules too) until the campaign holds modules.
 - Favour is decided out and still runs (the bible's section 10, the currency row, 18 December):
   salvage is to be the one currency, the rush and the shelf bought with it and no fee paid by
-  the Council. The campaign as written above is the engine's: a win pays Favour docked for the
-  gate, and a rush costs it. The change waits on what a win pays past its kills.
+  the Council, a rush costing a share of its wreck's own chassis's price at the shelf (the
+  wrecks' rows). The campaign as written above is the engine's: a win pays Favour docked for
+  the gate, and a rush costs a flat 100 of it. The change waits on what a win pays past its kills.
 - The capital's drain and repair are decided out and still run (the bible's section 3, the
   capital's row, 18 December): a city that falls is to take a quarter of the capital's gate,
   the fourth losing the run, with nothing draining it between and nothing mending it. And the

@@ -538,7 +538,8 @@ What follows from those, for the pricing pass:
   a different Frame for one battle. With none it costs a short squad or a point of the
   Convergence. So "options" is a fifth machine in reach before tier one's wrecks come, and the
   shelf's chassis price is the number that decides it.
-- Lean (Claude's): a rush priced as a share of its own chassis's shelf price, about a third.
+- **Decided, 18 December** ("Share of chassis price"; the bible's section 10): a rush priced as
+  a share of its own chassis's shelf price, about a third, the third a placeholder.
   The fence then holds by construction, a light Frame is the cheaper to bring back, which
   answers the Skua, and it is his of 7 October ("each wreck its own cost"). It stays under
   buying new even where a wreck could be traded in, while a trade-in pays a quarter or less.
