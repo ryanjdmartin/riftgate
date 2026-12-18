@@ -38,6 +38,12 @@ Tables 8 to 10 read the run without found blueprints (Ryan, 16 December: "Do we 
 blueprints anymore?"; "selling or scrapping components and modules, and playing up the
 procurement store more as a core piece"): what a run finds when every find is one item, where
 its salvage goes by what is built, and what a trade-in pays beside the Council's fees.
+
+Tables 11 and 12 read the run as decided on 18 December, which the engine does not yet play:
+one currency, salvage, no fee for a win; the city's maker billing the battle's salvage for the
+gate's damage; a rush bought with salvage; a fallen city taking a quarter of the capital's
+gate, the fourth losing the run, with no drain and no repair. Tables 1 to 10 keep the two
+purses and the mended capital they were read on.
 """
 import argparse
 import random
@@ -127,7 +133,11 @@ class Run:
     the point given, as offers taken or bought: [(point, count), ...]."""
 
     def __init__(self, rng, p, shape, spares=(), rushes=True, mends=True, least=3, short_cost=2.0,
-                 wreck_on_win=0.1, win_gate_loss=15, held_share=0.5, slope=0.0, clean=None):
+                 wreck_on_win=0.1, win_gate_loss=15, held_share=0.5, slope=0.0, clean=None,
+                 one=False, fee=1.0, rush_price=RUSH):
+        # one: the single purse of 18 December (the module's note on tables 11 and 12).
+        self.one, self.fee, self.rush_price = one, fee, rush_price
+        self.rush_spent = 0
         self.rng, self.p, self.shape = rng, p, shape
         self.spares, self.rushes, self.mends, self.least = spares, rushes, mends, least
         self.short_cost, self.wreck_on_win, self.win_gate_loss, self.held_share = short_cost, wreck_on_win, win_gate_loss, held_share
@@ -170,7 +180,13 @@ class Run:
         # A rush is bought only where it fields a full squad: three rushed to fight one short
         # is Favour spent on a battle the short squad mostly loses.
         need = min(SQUAD, self.roster()) - ready
-        if self.rushes and 0 < need <= len(self.shop) and self.favour >= need * RUSH:
+        if self.one and self.rushes and 0 < need <= len(self.shop) and self.salvage >= need * self.rush_price:
+            self.salvage -= need * self.rush_price
+            self.rush_spent += need * self.rush_price
+            self.shop = self.shop[need:]
+            self.rushed += need
+            ready += need
+        elif not self.one and self.rushes and 0 < need <= len(self.shop) and self.favour >= need * RUSH:
             self.favour -= need * RUSH
             self.shop = self.shop[need:]
             self.rushed += need
@@ -194,6 +210,8 @@ class Run:
                 self.wins += 1
                 self.wins_by_tier[t] += 1
                 pay = won_salvage(t, self.shape["rate"])
+                if self.one:
+                    pay = max(0, pay - int(self.fee * self.win_gate_loss))
                 self.gain(pay, t)
                 fee = max(0, FAVOUR_PER_WIN - self.win_gate_loss)
                 self.favour += fee
@@ -218,14 +236,20 @@ class Run:
                 self.gates[i] -= BLEED
                 if self.gates[i] <= 0:
                     self.fall(i)
-        self.capital -= DRAIN * sum(self.fallen)
-        if self.mends and self.capital < CAPITAL_GATE:
-            spend = min(self.salvage, (CAPITAL_GATE - self.capital) * REPAIR)
-            self.salvage -= spend
-            self.capital += spend // REPAIR
-        self.free += self.salvage
-        self.free_by_tier[t] += self.salvage
-        self.salvage = 0
+        if self.one:
+            # A quarter of the capital's gate a fallen city, nothing between, nothing mended;
+            # the purse is kept, so a rush can be paid from what earlier battles banked.
+            self.capital = CAPITAL_GATE - (CAPITAL_GATE // 4) * sum(self.fallen)
+            self.free = self.earned - self.rush_spent
+        else:
+            self.capital -= DRAIN * sum(self.fallen)
+            if self.mends and self.capital < CAPITAL_GATE:
+                spend = min(self.salvage, (CAPITAL_GATE - self.capital) * REPAIR)
+                self.salvage -= spend
+                self.capital += spend // REPAIR
+            self.free += self.salvage
+            self.free_by_tier[t] += self.salvage
+            self.salvage = 0
         if self.capital <= 0:
             self.lost = True
         self.c += 1
@@ -440,6 +464,39 @@ def main():
     table("10. A trade-in: every copy past the hardpoints sold back, against a run's %d wins of fees (a shelf piece at three quarters of a win)" % round(fees),
           ["Caches claimed a battle", "Copies to sell", "Sold at an eighth of the shelf's price", "At a quarter", "At a half",
            "Shelf pieces the quarter buys back"], rows)
+
+    # 11 and 12. The run as decided on 18 December: one purse, the damage fee, the capital by
+    # quarters. The rush at a quarter of a tier-one win's salvage, a placeholder of the model's.
+    rush = int(round(won_salvage(0) / 4.0 / 10) * 10)
+    one = dict(shape=lean, one=True, rush_price=rush)
+    base1 = runs(1, a.seed, p=1.0, wreck_on_win=0.0, win_gate_loss=0, **one)[0]
+    rows = []
+    w0 = won_salvage(0)
+    for label, kw in (("no spare machine, a rush a quarter of a tier-one win", {}),
+                      ("no spare, a rush half a win", {"rush_price": int(w0 / 2)}),
+                      ("no spare, a rush a whole win", {"rush_price": int(w0)}),
+                      ("a fifth from the second, a sixth from the sixth, a rush a quarter", {"spares": ((1, 1), (5, 1))}),
+                      ("a fifth and a sixth, a rush a whole win", {"spares": ((1, 1), (5, 1)), "rush_price": int(w0)}),
+                      ("no spare, and never a rush", {"rushes": False})):
+        for pw in (0.9, 0.75, 0.6):
+            rs = runs(T, a.seed, p=pw, **dict(one, **kw))
+            out = sum(1 for r in rs if r.lost)
+            rows.append([label if pw == 0.9 else "", "%d%%" % round(pw * 100), band([r.wins for r in rs]), band([r.stands for r in rs]),
+                         band([sum(r.fallen) for r in rs]), band([r.free / base1.free * 100 for r in rs], "%"),
+                         band([r.rushed for r in rs]), band([r.rush_spent / max(1, r.earned) * 100 for r in rs], "%"),
+                         band([max(0, r.capital) for r in rs]), "%d in 10" % round(out / len(rs) * 10) if out * 20 >= len(rs) else "under 1 in 20"])
+    table("11. One purse (18 December): a run that loses battles against the run that wins all %d" % base1.wins,
+          ["The roster", "A full squad wins", "Wins", "Stand-downs", "Cities fallen", "Salvage left after rushes, of the clean run's",
+           "Rushes", "Of its salvage, into rushes", "The capital's gate at the finale, of %d" % CAPITAL_GATE, "Runs lost with the fourth city"], rows)
+
+    rows = []
+    for rate in (0.5, 1.0, 2.0, 4.0):
+        cells = []
+        for loss in (15, 50, 100, 200):
+            cells.append("%s%% and %s%%" % (about(min(1.0, rate * loss / won_salvage(0)) * 100), about(min(1.0, rate * loss / won_salvage(2)) * 100)))
+        rows.append(["%g" % rate] + cells + [about(LOOT / 2.0 / rate)])
+    table("12. The damage fee: what a gate's loss takes of a won battle's salvage, at tier one and at tier three",
+          ["Salvage a gate point", "15 points lost of %d" % CITY_GATE, "50", "100", "The whole gate", "Gate points one cache is worth (about %d salvage)" % (LOOT // 2)], rows)
 
 
 if __name__ == "__main__":

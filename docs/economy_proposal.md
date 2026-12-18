@@ -498,6 +498,27 @@ What no record names, listed so its absence is a choice: a refresh of the shelf 
 second look at a token or an offer, a wreck's rush priced by its tier, anything spent inside a
 battle.
 
+**The run as decided, in the model** (tables 11 and 12; the engine does not play it yet):
+
+- *The rush is now the purse's widest dial.* At a quarter of a tier-one win, every wreck is
+  rushed, a wipe's four included: five to ten rushes a run for a squad that wins nine in ten,
+  stand-downs all but gone, and a tenth to a sixth of its salvage spent on them. At a whole win
+  it is two to six rushes and a fifth to a half of the salvage. For a run winning three in five
+  the rush takes a quarter to two thirds at any of the three prices. It has taken the place the
+  capital's repair held: what a run in trouble pays.
+- *Spares cut it hard.* A fifth and a sixth machine bring a nine-in-ten run to none to three
+  rushes, and leave it four fifths or more of the clean run's salvage.
+- *The capital by quarters is kinder and flatter.* A run winning three in five reaches the
+  finale on a half to three quarters of the gate, and loses the run to a fourth city about one
+  time in ten or fewer.
+- *The damage fee* at one salvage a gate point takes a twentieth of a tier-one win for a
+  scratched gate, a quarter for half a gate and half for a whole one, and makes a cache worth
+  about 25 gate points. At two a point a whole gate takes the tier-one win entire. The fee
+  bites less at tier three unless it rises as the pay does.
+
+Lean (Claude's): a rush nearer a whole win than a quarter, so a wipe is answered by a
+stand-down or a spare and a single wreck by the purse, as it read under Favour.
+
 **The collapse**, 18 December: one purse. What the pair was for survives in it: kills pay
 however a battle ends, and a rush is weighed against the shelf.
 
@@ -546,7 +567,8 @@ brief already holds.
 5. ~~Do blueprints stay, and is anything sold?~~ Settled, 17 December (section 7), and the
    currency on the 18th: one, salvage. A win pays no fee ("The only true payment then is the offer,
    and the rest of salvage is earned from the field"), and the gate keeps its price as a
-   damage fee on the battle's salvage. Left: **the fee's rate**; **a basic's price**; **what the token unpacks into** (lean: one
+   damage fee, a bill on the battle's salvage. Left: **the fee's rate**; **a rush's price in
+   salvage** (section 7's read: the purse's widest dial); **a basic's price**; **what the token unpacks into** (lean: one
    piece of three); **what a trade-in pays** (lean: flat by tier, an eighth to a quarter of the
    shelf's price) and whether a chassis trades in.
 6. ~~Engineering's currency.~~ Off the list: Engineering is no sink to lean on (17 December),

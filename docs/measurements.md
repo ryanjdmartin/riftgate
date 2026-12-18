@@ -15109,3 +15109,31 @@ the offer's piece is taken a win in three, a shelf piece costs three quarters of
   halves that and three is half as much more.
 
 Cited by `docs/economy_proposal.md`, section 7: a direction, no price.
+
+## 18 December: one purse, the damage fee and the capital by quarters, in the economy's model
+
+**The question** (Ryan, 18 December: "I think we collapse" into salvage; "lock in the 25%
+idea"; the damage fee "Yes, a bill"; the rush moved to salvage the day before). `python3
+tools/economy_model.py`, tables 11 and 12, 4,000 runs a cell, seed 1, seed 7 within a point or
+two: the model's run with one purse, a rush bought from it, a fallen city taking a quarter of
+the capital's gate with no drain and no repair, and a fee on a won battle's salvage for the 15
+gate points the model has a win lose. The engine does not play this yet. The model's player
+rushes whenever its purse fields a full squad by it, so the rush counts are a ceiling.
+
+- **By the rush's price**, no spare machine, the middle half of the runs against the run that
+  wins all twelve. A quarter of a tier-one win (100): a squad winning nine in ten rushes 5 to
+  10 times, stands down never, and keeps 69 to 86% of the clean run's salvage after them; three
+  in four, 8 to 14 rushes and 42 to 71%; three in five, 9 to 15 and 24 to 50%. A whole win
+  (390): 2 to 6 rushes and 40 to 69% at nine in ten; 2 to 6 and 20 to 48% at three in four; 1
+  to 5 and 15 to 32% at three in five. Half a win sits between.
+- **With a fifth and a sixth machine**, a rush a quarter of a win: 0 to 3 rushes and 79 to 95%
+  at nine in ten, 3 to 7 and 53 to 80% at three in four.
+- **The capital**: 225 to 300 of 300 at the finale at nine in ten, 150 to 300 at three in four,
+  150 to 225 at three in five (75 to 150 with no rush); the run lost to a fourth city under one
+  time in twenty, one in ten at three in five with a dear rush or none.
+- **The fee**, as a share of a won battle's salvage at tier one and at tier three: at one
+  salvage a gate point, 4 and 2% for 15 points, 13 and 8% for 50, 26 and 16% for 100, 51 and
+  32% for the whole 200; at two a point the whole gate takes all of a tier-one win. A cache's
+  25 salvage is worth 25 gate points at one a point, 12 at two.
+
+Cited by `docs/economy_proposal.md`, section 7: a direction, no price.

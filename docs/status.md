@@ -420,7 +420,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    shelf the core and pieces selling back; and one currency, salvage, Favour retired, CARE
    supplying itself (18 December, his lore in the bible's section 1). Not built: the engine
    still runs blueprints and Favour (the rules' Known gaps). Open, his (the bible's section
-   12): the damage fee's rate, a basic's price, the token's payload, a trade-in's price; and
+   12): the damage fee's rate, a rush's price in salvage, a basic's price, the token's payload, a trade-in's price; and
    the proposal's other four questions. Also decided on the 18th: a win pays no fee, its offer
    the one payment, and the maker bills the battle's salvage for gate damage; a fallen city
    takes a quarter of the capital's gate, the fourth losing the run, with no drain and no
