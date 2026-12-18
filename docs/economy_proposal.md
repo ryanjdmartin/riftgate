@@ -4,7 +4,9 @@ Ryan, 16 December: a first look at the campaign's economy, to "at least form a s
 going to look"; "our component and module benches and such aren't actually done, so it would be
 really rough". This is that look. It moves no number in content or in `sim/campaign.gd`. Two things in it are
 settled since, each a bible row: a module has no blueprint (section 6), and nothing is built from
-a find, the shelf the core (section 7). The rest decides nothing. Every lean below is Claude's and is marked so; the pricing itself
+a find, the shelf the core (section 7). And one currency, salvage, Favour retired (18 December; the bible's section 10 and, for its
+reason in the world, section 1), which sets aside section 3's two rhythms and every "wins'
+Favour" below: read them as shares of a win's pay. The rest decides nothing. Every lean below is Claude's and is marked so; the pricing itself
 stays the economy pass's (`docs/economy_pass.md`, its brief), which this hands a shape to cut
 prices from.
 
@@ -465,29 +467,27 @@ for about one battle's pay, his own test. Its currency is the collapse's questio
 
 So the collapse is judged on the whole list.
 
-As it stands since 17 December (blueprints out, the shelf the core). The first table of this
-section, with rows for a copy from a blueprint and a blueprint on the shelf, is in git.
+As it stands since 18 December: blueprints out, the shelf the core, one currency. Earlier
+tables are in git.
 
-| | Spend | Currency | State |
-|---|---|---|---|
-| 1 | A machine up a tier, with its branch | salvage | built |
-| 2 | The capital's gate | salvage | built; to Engineering if he moves it |
-| 3 | A rush | Favour | built |
-| 4 | A basic, tiers one and two, always in stock | open | decided, not built; its price open |
-| 5 | A component on the shelf, any tier | Favour as recorded | not built |
-| 6 | A module on the shelf | Favour as recorded | decided, not built |
-| 7 | A chassis on the shelf | Favour as recorded | not built |
-| 8 | The Arsenal's trickle at the capital, gated by the Convergence | Favour as recorded | not built |
-| 9 | Engineering: city defences, "wall segment upgrades" | open | named, not designed |
-| 10 | Scouting: an elite's kind on a front's card | open | an Open row |
+| | Spend, in salvage | State |
+|---|---|---|
+| 1 | A machine up a tier, with its branch | built |
+| 2 | A basic built, tiers one and two | decided, not built; its price open |
+| 3 | A rush | built, in Favour until the engine follows |
+| 4 | A component on the shelf, any tier, the Arsenal's among them | not built |
+| 5 | A module on the shelf | decided, not built |
+| 6 | A chassis on the shelf | not built |
 
-Paid back: a piece or a module sold at the shelf (decided; its currency and price open; whether
-a chassis sells open).
+Paid back: a piece or a module sold at the shelf (its price open; whether a chassis sells open).
 
-Three prices that are no purchase: a gate point lost docks a point of a win's Favour; a city
-that falls takes the battle's salvage; a maker under siege sells "dearer and then rarer".
-
-What pays in beside the battle's own: a won final's extra pay.
+Off the list, on his words of 17 December: scouting ("just there, like part of the mission
+brief"); the Arsenal's trickle as a thing of its own (it is the shelf's Arsenal stock, and he
+pictures a gift from the Council between missions beside it); Engineering as a sink ("an
+ADDITION that I'm not sure the game NEEDS"). Raised by him and not ruled: the capital's repair
+going altogether ("Losing a city costs the capital 25% gate. Lose all 4 cities, lose the game"),
+and a refit's cost "if we needed another sink", which the hangar's no-chores row stands against.
+The capital's repair stays built until he rules.
 
 What the records make free or unbought, each a sink only if he says so: hull repair, a refit, a
 won city's gate, the token, the offer, a module slot, a branch's pick, the commander's powers
@@ -497,11 +497,8 @@ What no record names, listed so its absence is a choice: a refresh of the shelf 
 second look at a token or an offer, a wreck's rush priced by its tier, anything spent inside a
 battle.
 
-**Read for the collapse.** Salvage holds rows 1 and 2 for certain: eight upgrades, about a
-seventh of a clean run's salvage, and a gate that takes nothing while every city stands. Favour
-holds 3 and 5 to 8, and a sale has to pay into those for a trade-in to buy anything. Rows 4, 9
-and 10 are unassigned. Two currencies stand if the basics and Engineering are salvage's and each
-is worth a visit; with neither, salvage is one small tax and one currency is the plainer game.
+**The collapse**, 18 December: one purse. What the pair was for survives in it: kills pay
+however a battle ends, and a rush is weighed against the shelf.
 
 ### Bench
 
@@ -545,9 +542,11 @@ brief already holds.
 4. **What does a run that is losing still reach for?** The spare machine and the rush are both
    bought with a win's pay. Whether that is the point (a loss should cost) or the hole (the tool
    for a bad battle needs a good one).
-5. ~~Do blueprints stay, and is anything sold?~~ Settled, 17 December (section 7). Left of it:
-   **which currency a sale pays**, and whether salvage is still a second currency, read against
-   section 7's list of spends; **a basic's price**; **what the token unpacks into** (lean: one
+5. ~~Do blueprints stay, and is anything sold?~~ Settled, 17 December (section 7), and the
+   currency on the 18th: one, salvage. Left: **what a win pays past its kills, and whether a
+   gate point lost still costs**, the dock having gone with Favour (lean: the city's maker pays
+   a fee in salvage for its defence, docked as the Council's was, so a cache still trades
+   against the gate); **a basic's price**; **what the token unpacks into** (lean: one
    piece of three); **what a trade-in pays** (lean: flat by tier, an eighth to a quarter of the
    shelf's price) and whether a chassis trades in.
 6. **Engineering's currency.** Lean: salvage, with the capital's repair moved into it, so the

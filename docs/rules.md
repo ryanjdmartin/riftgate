@@ -2878,6 +2878,10 @@ and nothing scales a pack.
 
 - Jenny's foe-down lines are keyed by the retired families, so only the generic pool plays.
 - A cache holds no module (the bible's loot row: modules too) until the campaign holds modules.
+- Favour is decided out and still runs (the bible's section 10, the currency row, 18 December):
+  salvage is to be the one currency, the rush and the shelf bought with it and no fee paid by
+  the Council. The campaign as written above is the engine's: a win pays Favour docked for the
+  gate, and a rush costs it. The change waits on what a win pays past its kills.
 - Blueprints are decided out and still run (the bible's section 10, the shelf row, 17 December):
   nothing is to be built from a find, every find one item, the basics always to be had at tiers
   one and two, a chassis stocking basics alone, pieces and modules selling back at the shelf.

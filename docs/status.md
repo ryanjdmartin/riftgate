@@ -417,10 +417,12 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    moved). Decided from it, 16 and 17 December, each a bible row: a module has no blueprint,
    each one item, sold or looted; and nothing is built from a find, so no blueprints, every find
    one item, a chassis stocking basics alone (tiers one and two; tier three found-only), the
-   shelf the core and pieces selling back. Not built: the engine still runs blueprints (the
-   rules' Known gaps). Open, his (the bible's section 12): a sale's currency and whether two
-   currencies stand, a basic's price, the token's payload, a trade-in's price; and the
-   proposal's other five questions.
+   shelf the core and pieces selling back; and one currency, salvage, Favour retired, CARE
+   supplying itself (18 December, his lore in the bible's section 1). Not built: the engine
+   still runs blueprints and Favour (the rules' Known gaps). Open, his (the bible's section
+   12): what a win pays past its kills and whether gate damage still costs, a basic's price,
+   the token's payload, a trade-in's price, the capital's repair; and the proposal's other
+   five questions.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.
