@@ -412,21 +412,17 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build
    follows in the order there; open is the showroom's lean (a module has no blueprint, his call of 16 December).
    Engineering's design session; procurement after the economy pass.
-9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price, on
-   the first shape (`docs/economy_proposal.md`, with `tools/economy_model.py`; no number
-   moved). Decided from it, 16 and 17 December, each a bible row: a module has no blueprint,
-   each one item, sold or looted; and nothing is built from a find, so no blueprints, every find
-   one item, a chassis stocking basics alone (tiers one and two; tier three found-only), the
-   shelf the core and pieces selling back; and one currency, salvage, Favour retired, CARE
-   supplying itself (18 December, his lore in the bible's section 1). Not built: the engine
-   still runs blueprints and Favour (the rules' Known gaps). Open, his (the bible's section
-   12): the damage fee's rate, a chassis's price at the shelf and the rush's share of it, a basic's
-   price, what an elite and a boss drop, the one sell rate; and
-   the proposal's other four questions. Also decided on the 18th: a win pays no fee, its offer
-   the one payment, and the maker bills a won battle's gate damage by the rift's tier; a fallen city
-   takes a quarter of the capital's gate, the fourth losing the run, with no drain and no
-   repair; a refit costs nothing; no boss's token, and a won final pays nothing; everything sells back for one share of its price, a chassis too, never the last; a rush costs a share of its wreck's own chassis's price at
-   the shelf (a third, a placeholder).
+9. **The economy** (`docs/economy_pass.md`, its brief): its shape decided 16 to 18 December,
+   each a bible row, and none of it built. One currency, salvage, earned on the field, the
+   Council paying nothing and a win's one payment the maker's offer; the maker's bill for gate
+   damage; no blueprints and no boss's token, every find one item; basics built at tiers one
+   and two; the shelf the core, selling and buying back; elites and bosses dropping loot; an
+   upgrade the difference between two chassis, a rush a share of its own; the capital losing a
+   quarter to each fallen city with no repair. Its numbers are Claude's placeholders on his
+   word, in the brief. Next: the engine's side in the brief's order, then the shelf, the
+   runner's spending policy and the screens. `docs/rules.md` states the campaign as built and
+   lists the differences under Known gaps. `docs/economy_proposal.md` holds how it was argued
+   and retires with the build.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.
