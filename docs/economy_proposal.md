@@ -595,10 +595,10 @@ brief already holds.
 5. ~~Do blueprints stay, and is anything sold?~~ Settled, 17 December (section 7), and the
    currency on the 18th: one, salvage. A win pays no fee ("The only true payment then is the offer,
    and the rest of salvage is earned from the field"), and the gate keeps its price as a
-   damage fee, a bill on the battle's salvage. Left: **the fee's rate**; **a rush's price in
-   salvage** (section 7's read: the purse's widest dial); **a basic's price**; **what the token unpacks into** (lean: one
-   piece of three); **what a trade-in pays** (lean: flat by tier, an eighth to a quarter of the
-   shelf's price) and whether a chassis trades in.
+   damage fee, a bill that "scales with rift Tier and the gate's damage" and never with the
+   salvage found (18 December). A chassis sells, never the last, and everything sells for one
+   share of its price. Left: **the fee's rates**; **the chassis's price and the rush's share**;
+   **the one sell rate**; **whether the boss's token stays** (his question; lean: no); **a basic's price**; and nothing else of this.
 6. ~~Engineering's currency.~~ Off the list: Engineering is no sink to lean on (17 December),
    and the capital's repair is gone (18 December).
 7. **What a won final pays.** Lean: a pick, never a sum, since a lump of currency at a moment the

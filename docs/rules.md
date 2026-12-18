@@ -2886,10 +2886,12 @@ and nothing scales a pack.
 - The capital's drain and repair are decided out and still run (the bible's section 3, the
   capital's row, 18 December): a city that falls is to take a quarter of the capital's gate,
   the fourth losing the run, with nothing draining it between and nothing mending it. And the
-  gate's price is to be a damage fee on the battle's salvage (section 10's currency row).
+  gate's price is to be a damage fee, the maker's bill for a won battle's restored gate, by the
+  rift's tier and the gate's damage (section 10's currency row).
 - Blueprints are decided out and still run (the bible's section 10, the shelf row, 17 December):
   nothing is to be built from a find, every find one item, the basics always to be had at tiers
-  one and two, a chassis stocking basics alone, pieces and modules selling back at the shelf.
+  one and two, a chassis stocking basics alone, and pieces, modules and chassis (never the last) selling back
+  at the shelf for one share of their price there.
   The campaign as written above is the engine's: it starts a run with the basics' blueprints,
   builds copies for salvage, deals blueprints from the token and the rarest cache, and the
   higher chassis stock finds. The change waits on what the row leaves open (a sale's currency,
