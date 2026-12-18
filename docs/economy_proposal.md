@@ -544,8 +544,8 @@ What follows from those, for the pricing pass:
   answers the Skua, and it is his of 7 October ("each wreck its own cost"). It stays under
   buying new even where a wreck could be traded in, while a trade-in pays a quarter or less.
 - Touching it and settled elsewhere: a wreck's kit sits the battle out with it (the flow, 14
-  December). That is the part of a wreck a spare does not cover, and his to reopen if it is
-  what makes the Skua's fall sting.
+  December). That is the part of a wreck a spare does not cover, and it stands (18 December:
+  "kit sits the battle out. Its implied the kit was wrecked as well").
 
 **The collapse**, 18 December: one purse. What the pair was for survives in it: kills pay
 however a battle ends, and a rush is weighed against the shelf.
