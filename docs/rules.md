@@ -2882,6 +2882,10 @@ and nothing scales a pack.
   salvage is to be the one currency, the rush and the shelf bought with it and no fee paid by
   the Council. The campaign as written above is the engine's: a win pays Favour docked for the
   gate, and a rush costs it. The change waits on what a win pays past its kills.
+- The capital's drain and repair are decided out and still run (the bible's section 3, the
+  capital's row, 18 December): a city that falls is to take a quarter of the capital's gate,
+  the fourth losing the run, with nothing draining it between and nothing mending it. And the
+  gate's price is to be a damage fee on the battle's salvage (section 10's currency row).
 - Blueprints are decided out and still run (the bible's section 10, the shelf row, 17 December):
   nothing is to be built from a find, every find one item, the basics always to be had at tiers
   one and two, a chassis stocking basics alone, pieces and modules selling back at the shelf.

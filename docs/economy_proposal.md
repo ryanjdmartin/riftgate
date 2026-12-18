@@ -4,7 +4,9 @@ Ryan, 16 December: a first look at the campaign's economy, to "at least form a s
 going to look"; "our component and module benches and such aren't actually done, so it would be
 really rough". This is that look. It moves no number in content or in `sim/campaign.gd`. Two things in it are
 settled since, each a bible row: a module has no blueprint (section 6), and nothing is built from
-a find, the shelf the core (section 7). And one currency, salvage, Favour retired (18 December; the bible's section 10 and, for its
+a find, the shelf the core (section 7). The capital loses a quarter of its gate to each fallen city and is never mended (18 December;
+the bible's section 3), which sets aside section 5's reads of salvage going into the gate. And
+one currency, salvage, Favour retired (18 December; the bible's section 10 and, for its
 reason in the world, section 1), which sets aside section 3's two rhythms and every "wins'
 Favour" below: read them as shares of a win's pay. The rest decides nothing. Every lean below is Claude's and is marked so; the pricing itself
 stays the economy pass's (`docs/economy_pass.md`, its brief), which this hands a shape to cut
@@ -484,10 +486,9 @@ Paid back: a piece or a module sold at the shelf (its price open; whether a chas
 Off the list, on his words of 17 December: scouting ("just there, like part of the mission
 brief"); the Arsenal's trickle as a thing of its own (it is the shelf's Arsenal stock, and he
 pictures a gift from the Council between missions beside it); Engineering as a sink ("an
-ADDITION that I'm not sure the game NEEDS"). Raised by him and not ruled: the capital's repair
-going altogether ("Losing a city costs the capital 25% gate. Lose all 4 cities, lose the game"),
-and a refit's cost "if we needed another sink", which the hangar's no-chores row stands against.
-The capital's repair stays built until he rules.
+ADDITION that I'm not sure the game NEEDS"). Settled on the 18th: the capital's repair
+goes with its drain ("lock in the 25% idea": a fallen city takes a quarter of the capital's
+gate, the fourth loses the run), and "no refit cost".
 
 What the records make free or unbought, each a sink only if he says so: hull repair, a refit, a
 won city's gate, the token, the offer, a module slot, a branch's pick, the commander's powers
@@ -543,14 +544,13 @@ brief already holds.
    bought with a win's pay. Whether that is the point (a loss should cost) or the hole (the tool
    for a bad battle needs a good one).
 5. ~~Do blueprints stay, and is anything sold?~~ Settled, 17 December (section 7), and the
-   currency on the 18th: one, salvage. Left: **what a win pays past its kills, and whether a
-   gate point lost still costs**, the dock having gone with Favour (lean: the city's maker pays
-   a fee in salvage for its defence, docked as the Council's was, so a cache still trades
-   against the gate); **a basic's price**; **what the token unpacks into** (lean: one
+   currency on the 18th: one, salvage. A win pays no fee ("The only true payment then is the offer,
+   and the rest of salvage is earned from the field"), and the gate keeps its price as a
+   damage fee on the battle's salvage. Left: **the fee's rate**; **a basic's price**; **what the token unpacks into** (lean: one
    piece of three); **what a trade-in pays** (lean: flat by tier, an eighth to a quarter of the
    shelf's price) and whether a chassis trades in.
-6. **Engineering's currency.** Lean: salvage, with the capital's repair moved into it, so the
-   wall is one sink in one room. What it builds is its session's.
+6. ~~Engineering's currency.~~ Off the list: Engineering is no sink to lean on (17 December),
+   and the capital's repair is gone (18 December).
 7. **What a won final pays.** Lean: a pick, never a sum, since a lump of currency at a moment the
    run is already ahead buys the least. Which pick is content's, proposed in chat with the
    domains' themes.
