@@ -43,7 +43,7 @@ const IN_BAY := ["hangar", "frame", "inventory", "blueprints"]   # the views tha
 
 var run: Campaign = null          # null while the draft waits: the run is made by its picks
 var seed_value: int = 1           # the seed a drafted run is made on
-var autosave_enabled := false     # the harness turns it on; tests and standalone runs never write
+var autosave_enabled := false     # the main menu turns it on; tests and standalone runs never write
 var save_path: String = SaveGame.RUN_PATH
 var scenery := true               # the places in 3D; a test of the handlers alone builds none
 
@@ -1661,8 +1661,8 @@ func _set_power(slot: int, power_id: String) -> void:
 # ---------------------------------------------------------------- the other rooms
 
 ## Intel: the party and each domain's road to its final, Anathema by domain, the run's numbers,
-## and the codex, every Frame and every Sprite (nothing keeps what a player has met yet, so all of
-## it shows).
+## and the codex, every Frame and every Sprite (RunCards.codex_frames and codex_sprites, the main
+## menu's CODEX alike).
 func _intel() -> void:
 	_title.text = "INTEL"
 	_sub.text = _purse()
@@ -1686,31 +1686,8 @@ func _intel() -> void:
 	_list.add_child(Hud.label("BATTLES %d  ·  WON %d  ·  KILLS %d" % [run.history.size(), won, kills], 16, Palette.INK, Hud.mono()))
 	_list.add_child(Hud.label("SALVAGE EARNED %d  ·  FAVOUR EARNED %d  ·  FRAMES WRECKED %d" % [salvage, favour, wrecked], 16, Palette.INK, Hud.mono()))
 	_list.add_child(RunCards.section("CODEX  ·  FRAMES"))
-	for id in _db.chassis.keys():
-		if str(_db.chassis[id].get("status", "")) == "planned":
-			continue
-		var u := _db.make_mech(str(id))
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		var l := Hud.label("%s  ·  %s" % [u.display_name.to_upper(), RunCards.plate(_db, str(id))], 16, Palette.INK)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.clip_text = true
-		row.add_child(l)
-		row.add_child(_codex_button(func() -> void: _codex.open(_db.codex_for_unit(u))))
-		_list.add_child(row)
-	for fid in _db.factions.keys():
-		_list.add_child(RunCards.section("CODEX  ·  %s" % _domain_name(str(fid))))
-		for foe in _db.foes.keys():
-			if str(_db.foes[foe].get("faction", "")) != str(fid):
-				continue
-			var line := HBoxContainer.new()
-			line.add_theme_constant_override("separation", 10)
-			var name := Hud.label(_foe_name(str(foe)), 16, Palette.INK)
-			name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			name.clip_text = true
-			line.add_child(name)
-			line.add_child(_codex_button(func() -> void: _codex.open(_db.codex_for_foe(_db.make_foe(str(foe))))))
-			_list.add_child(line)
+	RunCards.codex_frames(_db, _codex, _list)
+	RunCards.codex_sprites(_db, _codex, _list, "CODEX  ·  ")
 	_primary.visible = false
 
 
@@ -1771,36 +1748,45 @@ func _deploy() -> void:
 	_enter_battle(b)
 
 
+## The battle, built and first drawn under the loading cover (LoadingScreen).
 func _enter_battle(b: Battle) -> void:
-	var screen: BattleScreen = BATTLE_SCENE.instantiate()
-	screen.battle = b   # built in its _ready, once, at the screen's real height
-	screen.autosave = _save   # the battle is kept inside the run's save, never in a file of its own
-	screen.back_requested.connect(_on_battle_back)
-	screen.quit_requested.connect(func() -> void: quit_requested.emit())
-	_battle = screen
-	_show_place("")   # nothing behind the battle renders
-	add_child(screen)
+	LoadingScreen.cover(self, "BATTLE", func() -> void:
+		var screen: BattleScreen = BATTLE_SCENE.instantiate()
+		screen.battle = b   # built in its _ready, once, at the screen's real height
+		screen.autosave = _save   # the battle is kept inside the run's save, never in a file of its own
+		screen.back_requested.connect(_on_battle_back)
+		screen.quit_requested.connect(func() -> void: quit_requested.emit())
+		_battle = screen
+		_show_place("")   # nothing behind the battle renders
+		add_child(screen))
 
 
-## The battle's BACK, from its outcome: the run takes the result and the Convergence falls, then
-## the report. A battle left undecided stays in the save and the host goes back.
+## The battle's BACK, from its outcome: under the loading cover, the run takes the result and the
+## Convergence falls, then the report over the places drawn again. A battle left undecided stays in
+## the save and the host goes back.
 func _on_battle_back() -> void:
-	if _battle != null:
-		_battle.queue_free()
-		_battle = null
 	if run.battle == null or run.battle.state != Battle.State.DONE:
+		_drop_battle()
 		_save()
 		back_requested.emit()
 		return
-	var before := _snapshot()
-	var fought := run.battle_city
-	_report = run.finish_battle()
-	_events = _fall_events(before, fought)
-	_front = ""
-	_view = "hub"
-	_save()
-	Sound.music("map")
-	_refresh()
+	LoadingScreen.cover(self, "CAMPAIGN", func() -> void:
+		_drop_battle()
+		var before := _snapshot()
+		var fought := run.battle_city
+		_report = run.finish_battle()
+		_events = _fall_events(before, fought)
+		_front = ""
+		_view = "hub"
+		_save()
+		Sound.music("map")
+		_refresh())
+
+
+func _drop_battle() -> void:
+	if _battle != null:
+		_battle.queue_free()
+		_battle = null
 
 
 # ---------------------------------------------------------------- the report

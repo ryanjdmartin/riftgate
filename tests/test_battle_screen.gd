@@ -1564,7 +1564,7 @@ func test_nothing_ends_or_moves_while_a_move_plays() -> void:
 	s.free()
 
 
-func test_the_menu_survives_a_colour_change_and_quits_to_the_harness() -> void:
+func test_the_pause_menu_survives_a_colour_change_and_quits_to_the_main_menu() -> void:
 	var s := _screen()
 	s._open_menu()
 	var menu: PauseMenu = s._menu
@@ -1574,7 +1574,7 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_harness() -> void:
 	var quits: Array = []
 	s.quit_requested.connect(func() -> void: quits.append(true))
 	menu.quit_requested.emit()
-	assert_eq(quits.size(), 1, "the battle screen passes QUIT up to the harness")
+	assert_eq(quits.size(), 1, "the battle screen passes QUIT up to the main menu")
 	s.free()
 
 
@@ -1591,7 +1591,7 @@ func test_a_skirmish_quit_leaves_the_battle_too() -> void:
 	var quits: Array = []
 	s.quit_requested.connect(func() -> void: quits.append(true))
 	s._skirmish.quit_requested.emit()
-	assert_eq(quits.size(), 1, "the skirmish's QUIT goes straight out to the harness")
+	assert_eq(quits.size(), 1, "the skirmish's QUIT goes straight out to the main menu")
 	s.free()
 
 

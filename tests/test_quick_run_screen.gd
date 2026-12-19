@@ -1,6 +1,6 @@
 extends TestCase
 
-## Drives the quick campaign's screens through their handlers without a window: the draft's
+## Drives the Gauntlet's screens through their handlers without a window: the draft's
 ## three picks, the hangar's fits and squad, the track between fights, a fight opened without
 ## its withdrawal and back, the rewards' chosen card, and the run's end.
 
@@ -28,7 +28,7 @@ func _end(r: QuickRun, outcome: int) -> void:
 
 func test_the_draft_takes_three_and_opens_the_hangar() -> void:
 	var s := _screen()
-	assert_eq(s._title.text, "QUICK CAMPAIGN", "the draft first")
+	assert_eq(s._title.text, "GAUNTLET", "the draft first")
 	assert_true(s._primary.disabled, "nothing picked: START waits")
 	var offered := QuickRun.draft_choices(s.run.db)
 	assert_true(s._content.get_child_count() >= offered.size(), "a card a chassis")
@@ -236,7 +236,7 @@ func test_the_end_says_where_and_goes_back() -> void:
 	s._refresh()
 	assert_eq(s._title.text, "RUN LOST", "lost")
 	assert_true(s._sub.text.begins_with("BATTLE 1"), "where")
-	assert_eq(s._primary.text, "BACK", "back to the harness")
+	assert_eq(s._primary.text, "BACK", "back to the menu")
 	var left := [0]
 	s.back_requested.connect(func() -> void: left[0] += 1)
 	s._on_primary()

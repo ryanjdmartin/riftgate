@@ -83,12 +83,12 @@ var columns: int = Skirmish.DEFAULT_COLUMNS   # formation width for every skirmi
 ## A guest faction (bible section 3: one lead and at most one guest a battle): set before
 ## setup, its packs join the tide's lists, in turn with the lead's. Empty for none.
 var guest: String = ""
-## The enemy side composed by hand (the harness, for play tests), set before setup: the
+## The enemy side composed by hand (the tests'), set before setup: the
 ## packs as [[foe_id, strength], ...], placed at the start and then dealt by the tide in turn
 ## to every band, each pack under its own foe's faction. Empty keeps the lead faction's packs.
 var formation: Array = []
 ## Whether the lead faction's boss takes the field. Without one the battle has no victory,
-## only the gate's fall or the team's (the harness, to watch the packs alone).
+## only the gate's fall or the team's (the tests', to watch the packs alone).
 var with_boss := true
 ## The rift's commanders composed by the campaign, set before setup (the party, bible section
 ## 9): the foes its boss unit unpacks into, in order (a final's dealt hero; the finale's line),
@@ -97,15 +97,15 @@ var with_boss := true
 var lineup: Array = []
 var escort: Array = []
 ## The commander's powers the squad brings to every fight of the battle, by id in slot order (the
-## bible's section 8; the harness's picks, the quick campaign's): each fight opens with them all
+## bible's section 8; the main menu's picks, the Gauntlet's): each fight opens with them all
 ## up. Empty for a battle no commander leads: the campaign and the runners, whose numbers stand
 ## without them.
 var powers: Array = []
-## The battle's tier, 0 to 2 (the campaign's, set before setup; 0 in the harness): its boss unit
+## The battle's tier, 0 to 2 (the campaign's and a quick battle's, set before setup): its boss unit
 ## stands at it, its commanders' numbers and its escort following (ContentDB.BOSS_TIERS), and
 ## its compositions, its Fractures and its elites are the tier's (Ramp).
 var tier: int = 0
-## The battle's ramp (the campaign's live Convergence, set before setup; 0 in the harness):
+## The battle's ramp (the campaign's live Convergence or a quick battle's, set before setup):
 ## the compositions on the field at the start, the timer, the tears a peak (Ramp, the one table
 ## of placeholders); it scales no pack.
 var ramp: int = 0
@@ -214,10 +214,10 @@ func setup(team: Array, faction_id: String = "", w: int = -1, h: int = -1) -> vo
 	# the domain's packs by rating (ContentDB.graded_packs), the guest's in turn with them, each
 	# list taken from a start of its own by the battle's seed; the hunting packs apart, so no
 	# hunter stands on the field at turn one (Ryan, 8 November: "no hunters should be on the field
-	# turn one"); and the tide's own opening (graded_opening). The harness's composed side
-	# (`formation`) is each entry a pack of one type under its own foe's faction, all placed and
-	# then dealt to every band in turn (a pack of no composition is for three, and next_graded
-	# takes the nearest rating that has any).
+	# turn one"); and the tide's own opening (graded_opening). The side composed by hand
+	# (`formation`, the tests') is each entry a pack of one type under its own foe's faction, all
+	# placed and then dealt to every band in turn (a pack of no composition is for three, and
+	# next_graded takes the nearest rating that has any).
 	var placed: Array = []   # [composition, hex, opening, band]: opening 0 places it on the hex, n that many of its own moves from the apron; band, the band of the wall it makes for, -1 with none
 	var w_cols := w
 	if not formation.is_empty():
@@ -315,8 +315,8 @@ func setup(team: Array, faction_id: String = "", w: int = -1, h: int = -1) -> vo
 	_new_turn()
 
 
-## A boss unit as a battle fields it, wherever it is fought (the battle's setup, the quick
-## campaign's boss, final and finale, the harness's fight; Ryan, 7 November: one code tree for both
+## A boss unit as a battle fields it, wherever it is fought (the battle's setup, the Gauntlet's
+## boss, final and finale, an instant skirmish's; Ryan, 7 November: one code tree for both
 ## modes): its commanders (`lineup_ids`: the boss, a final's hero, the finale's line; empty for the
 ## domain's first, `boss_id`), going by the party's name for a line, a true four (Ryan, 6 November;
 ## the long wall brief 3.7), at the tier (ContentDB.BOSS_TIERS: its numbers); its escort a named one

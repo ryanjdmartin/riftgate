@@ -54,6 +54,7 @@ func _init() -> void:
 	_window = OS.get_environment("RIFTGATE_SHOT_WINDOW") == "1"
 	if not _window:
 		root.add_child(_vp)
+	LoadingScreen.at_once = _pose != "loading"   # a pose builds a screen and acts on it in one frame, so nothing waits under a cover
 	var scene: PackedScene = load(scene_path)
 	if scene == null:
 		push_error("cannot load %s" % scene_path)
@@ -78,6 +79,9 @@ func _apply_pose() -> void:
 		return
 	if _node is CampaignScreen:
 		_apply_campaign_pose()
+		return
+	if _node is MainMenu:
+		_apply_menu_pose()
 		return
 	if not (_node is SkirmishScreen):
 		return
@@ -892,7 +896,7 @@ func _apply_battle_pose() -> void:
 		s._map.zoom_at(s._map.size * 0.5, z / s._map.zoom)
 		s._map.scroll_to_unit(b.mechs()[0])
 
-## The quick campaign's screens (25 October): draft (the default, nothing picked), picked (three
+## The Gauntlet's screens (25 October): draft (the default, nothing picked), picked (three
 ## picked), hangar (the first battle ahead, a stored piece and module: RIFTGATE_SHOT_H=3000 shows
 ## the stores at its foot), chooser (a hardpoint's pieces), fight (the first fight open), track
 ## (between fights, one won), rewards (the boss down, a card chosen), over.
@@ -1008,6 +1012,31 @@ func _apply_campaign_pose() -> void:
 			else:
 				s._front = r.capital().id if _pose == "capital" else str(around[0])
 				s._show_view("map")
+
+
+## The main menu's poses: a page by its name (campaign, gauntlet, battle, skirmish, squad, codex),
+## kit (the first Frame fielded), sprites and keywords (the codex's other tabs), chooser (the quick
+## battle's domain), settings, and loading (the cover held up over the title).
+func _apply_menu_pose() -> void:
+	var m: MainMenu = _node
+	match _pose:
+		"loading":
+			LoadingScreen.LOADING_DEBUG = true
+			var c := LoadingScreen.cover(m, "QUICK BATTLE", func() -> void: pass)
+			if c != null:
+				c.step(LoadingScreen.FADE_IN)   # up at once, so the capture shows it whole
+		"kit":
+			m.open_kit(str(m.setup.fielded()[0]))
+		"sprites", "keywords":
+			m.codex_tab = _pose
+			m.show_page("codex")
+		"chooser":
+			m.show_page("battle")
+			m._choose_battle_domain()
+		"settings":
+			m._open_settings()
+		_:
+			m.show_page(_pose)
 
 
 func _apply_quick_pose() -> void:

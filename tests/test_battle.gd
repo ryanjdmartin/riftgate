@@ -431,7 +431,7 @@ func test_every_pack_carries_its_threat_rating() -> void:
 ## A composition is its grid (8 November): the pack on the map is what the grid holds, the lead
 ## first among its members; its fight, holding it alone, stands the foes as the grid has them, an
 ## empty cell empty and nothing waiting; a grid that names nothing is dropped and the members
-## stand heaviest first (the harness's hand-made packs).
+## stand heaviest first (the instant skirmish's packs by hand).
 func test_a_grid_is_dealt_as_the_pack_and_places_its_fight() -> void:
 	var b := _battle()
 	var c := Battlefield.composition([["revenant", 2], ["ghost", 2]], "marsh", "formation", "probe")

@@ -657,7 +657,7 @@ func test_the_validator_refuses_a_broken_follow_up_a_loose_swing_and_a_long_swal
 	assert_true(errs.any(func(e) -> bool: return e.contains("names the status its number is")), "power names a status a move may swing")
 
 
-func test_the_harness_fields_the_boss_it_picks_whichever_of_its_domains() -> void:
+func test_the_menu_fields_the_boss_it_picks_whichever_of_its_domains() -> void:
 	var db := ContentDB.load_default()
 	var fid := ""
 	for f in db.factions.keys():
@@ -665,7 +665,7 @@ func test_the_harness_fields_the_boss_it_picks_whichever_of_its_domains() -> voi
 			fid = str(f)
 	assert_ne(fid, "", "a domain lists two bosses or more")
 	var second := str(db.bosses_of(fid)[1])
-	var s := HarnessSetup.defaults(db)
+	var s := MenuSetup.defaults(db)
 	s.battle_faction = fid
 	s.battle_boss = second
 	var b := s.make_battle()
@@ -980,7 +980,7 @@ func test_an_escort_that_names_its_boss_is_that_bosss_alone() -> void:
 			assert_true(Array(esc.get("members", [])).any(func(m): return kinds.has(str(m[0]))), "%s's own escort brings what it merges" % id)
 
 
-func test_the_harness_fields_a_bosss_own_escort() -> void:
+func test_the_menu_fields_a_bosss_own_escort() -> void:
 	var db := ContentDB.load_default()
 	var boss_id := ""
 	for fid in db.factions.keys():
@@ -988,7 +988,7 @@ func test_the_harness_fields_a_bosss_own_escort() -> void:
 			if str(c.get("size", "")) == "escort" and c.has("boss") and ContentDB.composition_tiers(c).has(1):
 				boss_id = str(c["boss"])
 	assert_ne(boss_id, "", "a boss with its own tier-one escort is in content")
-	var s := HarnessSetup.defaults(db)
+	var s := MenuSetup.defaults(db)
 	s.packs = []
 	s.boss = boss_id
 	var sk := s.make_skirmish()

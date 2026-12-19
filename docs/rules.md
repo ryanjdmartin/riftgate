@@ -66,7 +66,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
 - **Modules** sit inside the machine and are never spent: stat lines up or down (hull,
   shield, heat maximum, armour, move, cooling, shield regen) and at most one rule, tier 1
   to 3, run as one passive nothing on the die can remove. The same module twice stacks.
-  Fitted in the harness and the quick campaign's hangar (not in the campaign yet). Catalogue:
+  Fitted in a Frame's kit in the main menu and the Gauntlet's hangar (not in the campaign yet). Catalogue:
   `content/modules.json`.
 - **Tiers and blueprints**: every component that is not Integrated carries its tier, one to three, and
   a chassis stocks components up to its own tier at tiers one and two, a tier three to tier two,
@@ -99,7 +99,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   takes one standard lift for now (`tier_lift` in `content/chassis.json`), and a chassis's own
   `tier_lift` adds its stat lines to it a tier at a time (the White Rhino's armour, 1 a tier). A
   machine keeps its tier and its picks, a wreck included.
-- **Branches** (an upgrade's picks; the harness fields them too): a chassis of tier one or two may carry two directions,
+- **Branches** (an upgrade's picks; a Frame's kit in the main menu fields them too): a chassis of tier one or two may carry two directions,
   each a step a pick, as deep as its machine picks, a tier one twice and a tier two once. A
   machine's first pick takes a direction's first step and its second the same direction's
   deeper step or the other's first, so a tier one ends specialized or mixed. A step tweaks the
@@ -491,8 +491,8 @@ whole. A second one renews to the larger count, never adds.
 ### The commander's powers
 - **The powers**: the squad brings two powers to every skirmish, the battle's and the quick
   campaign's alike (`content/commander.json`'s `slots`), chosen in the campaign's hangar (its
-  COMMAND tab, every power open) and on the harness's Team page for a battle or a quick
-  campaign; content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
+  COMMAND tab, every power open) and on the main menu for a quick battle, an instant skirmish
+  or a Gauntlet; content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
   as a component's cooldown does (Cooldown, above): the rest of the round it is used and its
   cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
   the last. No power deals damage, none is dealt as a reward, and none is saved: a cooldown is
@@ -732,7 +732,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   never flashes the readout open; the die is the one place a tap waits: every other tap lands as
   the finger lets go. A tap that lands as the enemy's turn replays, or under a codex, opens
   nothing. The whole die as the fight has it is the die's hold; as it stands between fights, the
-  codex's (hold the machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
+  codex's (hold the machine). **The keywords list**, in the pause menu and the main menu's CODEX, gives every reach, keyword, rule and status the dice and chips print, and the keywords
   a foe's move carries (Every Frame, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
@@ -2433,7 +2433,7 @@ a stat.
   straight to the reveal), and it ends the battle. The unit at the rift commands
   it: the lead domain's boss, a final's hero with its escort (one for each other column), or
   the finale's line; it stands while one of its commanders does and holds the rift whatever
-  its escort. It stands at the battle's tier (the tiers as the quick campaign shows them, one
+  its escort. It stands at the battle's tier (the tiers as the Gauntlet shows them, one
   to three: in the campaign tier two runs from Convergence 4 and tier three from 8, and the
   finale at 12 takes tier three's numbers): its commanders' HP ×1.1 at tier two and
   ×1.25 at tier three, their attack +1 and +2, a boss whose kit is armour its `armour_step` more
@@ -2593,8 +2593,8 @@ a stat.
 
 ## The campaign
 
-`sim/campaign.gd` runs it and `game/campaign/` shows it between its battles (the harness's
-Campaign), in the places CARE works in: Its screens, below.
+`sim/campaign.gd` runs it and `game/campaign/` shows it between its battles (the main menu's
+CAMPAIGN), in the places CARE works in: Its screens, below.
 
 - **Cities**: the capital (the Council and the Arsenal) and four around it, one for each city
   maker, and a city is named by its maker. A city's gate is 200, the capital's 300. The
@@ -2608,8 +2608,8 @@ Campaign), in the places CARE works in: Its screens, below.
   at a battle's briefing.
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
   name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
-  battle's pick and every offer deal only a chassis the roster lacks, the quick campaign's draft
-  and offers the same, and the harness fields none twice. Sprites come in any number. The
+  battle's pick and every offer deal only a chassis the roster lacks, the Gauntlet's draft
+  and offers the same, and the main menu fields none twice. Sprites come in any number. The
   balance runner may field a repeated chassis as a what-if, never by default.
 - **The Convergence** is the run's clock, and the player reads it counting down to the finale:
   12 as a run starts, 1 less for every battle fought and every stand-down, 1 less again for
@@ -2830,10 +2830,10 @@ Campaign), in the places CARE works in: Its screens, below.
 - Not built: procurement (the shelf, bought with Favour), a domain's theme for its token, the
   commander's unlocks, Sponsorship's offer at a run's end, livery.
 
-## The quick campaign
+## The Gauntlet
 
 A run of battles with no map and no cities, Slice and Dice's flow (`sim/quick_run.gd`; the
-harness's Quick campaign). The campaign's rules hold where this part says nothing, and it
+main menu's GAUNTLET). The campaign's rules hold where this part says nothing, and it
 follows the main content and code: every fight is one pack dealt as a battle deals it (its
 grid and its lead), a boss's the battle's boss unit,
 and nothing scales a pack.
@@ -2896,7 +2896,7 @@ and nothing scales a pack.
   reading order, front left to right, then back); `hunts`, the caveat its pack hunts by
   (nearest, flimsiest, sturdiest or slowest; absent: it pushes), never on an escort, which
   walks with its boss; a foe carries no hunt and no ring; `ramp`, `[lo, hi]`, the
-  Convergences it is dealt at, both held (absent: every one): a battle, the quick campaign and the
+  Convergences it is dealt at, both held (absent: every one): a battle, the Gauntlet and the
   Fractures' elites deal only the compositions whose gate holds their ramp, and where a domain's
   compositions of a size at a tier (an escort's, of its boss) carry any, together they hold
   every Convergence that tier is fought at, from its first (0, 4 and 8 for tiers one to three)

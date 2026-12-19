@@ -596,7 +596,7 @@ func deal_offer(city_id: String, rift_tier: int, rift_seed: int) -> Array:
 	return offer_of(db, city_id, rift_tier + 1, held_chassis(), r)
 
 
-## A maker's offer after a won battle, for both modes (the quick campaign deals its own here, the
+## A maker's offer after a won battle, for both modes (the Gauntlet deals its own here, the
 ## maker drawn from all five): one of each kind it can put up from its catalogue. A chassis the
 ## engine can field, at or under the battle's tier (`shown`, one to three) and not one the roster
 ## holds (`held`); a component of the battle's tier, else the highest under it the maker makes; a
@@ -658,7 +658,7 @@ static func blueprints_open(content: ContentDB, shown: int, owned: Array, count:
 
 
 ## The machines a maker puts up after a battle: up to `count` of those it could (machines_open),
-## drawn by `r`; fewer when the maker has fewer and none when it has none. The quick campaign's
+## drawn by `r`; fewer when the maker has fewer and none when it has none. The Gauntlet's
 ## first offer is dealt here too (one code tree, 7 November).
 static func machines_of(content: ContentDB, maker: String, battle_tier: int, held: Array, count: int, r: RandomNumberGenerator) -> Array:
 	var open := machines_open(content, maker, battle_tier, held)
@@ -736,7 +736,7 @@ func draw_boss(faction_id: String) -> String:
 	return draw_boss_from(db, rng, faction_id, {faction_id: taken})
 
 
-## The rule itself, for both modes (the quick campaign reads it too; the battle screen audit's
+## The rule itself, for both modes (the Gauntlet reads it too; the battle screen audit's
 ## Structure 8: it carried a copy): `ended` is faction id -> the bosses the run's battles ended on.
 static func draw_boss_from(content: ContentDB, draw: RandomNumberGenerator, faction_id: String, ended_by_faction: Dictionary) -> String:
 	var all := content.bosses_of(faction_id)
@@ -1056,7 +1056,7 @@ func upgrade(uid: int, pick: String = "") -> bool:
 
 
 ## A machine bought up a tier, its branch's pick with it: the one change, for both modes (the
-## quick campaign's upgrade pays nothing and reads it too; Structure 8).
+## Gauntlet's upgrade pays nothing and reads it too; Structure 8).
 static func buy_up(content: ContentDB, m, pick: String) -> void:   # `m` either mode's Machine (each an inner class of its own)
 	m.tier = content.machine_tier(m.chassis, m.branches, m.tier) + 1
 	if not pick.is_empty():

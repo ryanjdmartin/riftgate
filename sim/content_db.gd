@@ -251,8 +251,8 @@ func make_mech(chassis_id: String, uid: int = 0, at: Vector2i = Vector2i.ZERO, l
 
 ## How many modules a machine of this chassis takes: its chassis's slots, and one more for each a
 ## step its tier has bought grants (module_slot, static: the Clydesdale's Versatile, Ryan, 2
-## December: "The Clydesdale gains 1 extra Module Slot"). The one count the hangars, the harness
-## and make_mech read; illegal picks grant none.
+## December: "The Clydesdale gains 1 extra Module Slot"). The one count the hangars, the main
+## menu and make_mech read; illegal picks grant none.
 func module_slots(chassis_id: String, picks: Array = [], tier: int = 0) -> int:
 	var n := int(chassis.get(chassis_id, {}).get("module_slots", 0))
 	var legal: Array = picks if branch_error(chassis_id, picks).is_empty() else []
@@ -313,7 +313,7 @@ func branch_steps(chassis_id: String, picks: Array) -> Array:
 
 
 ## Every set of picks a machine of this chassis may hold, the empty one first, then each in the
-## order a machine reaches it: what the harness offers.
+## order a machine reaches it: what a Frame's kit in the main menu offers.
 func branch_builds(chassis_id: String) -> Array:
 	var c: Dictionary = chassis.get(chassis_id, {})
 	var dirs: Array = c.get("branches", []) if c.get("branches", []) is Array else []
@@ -479,7 +479,7 @@ func module_passive(module_id: String) -> Dictionary:
 
 
 ## What the player reads for a module: its stat lines, then its text, with {self} the unit in
-## context or "this Frame" (Templates.with_self: the stores and the harness list a module on no
+## context or "this Frame" (Templates.with_self: the stores and the main menu list a module on no
 ## machine); `fill` false leaves {self} for the machine the module is fitted to (module_passive).
 func module_description(module_id: String, fill: bool = true) -> String:
 	var m: Dictionary = modules.get(module_id, {})
@@ -1005,7 +1005,7 @@ const GRID_COLUMNS := 4
 
 
 ## Foes as a fight's slots hold them, in the order given (commanders and their parts first): a
-## foe its rank has no room for is left out. The harness's alone, for the fight it builds by hand,
+## foe its rank has no room for is left out. The main menu's alone, for the fight it builds by hand,
 ## so that fight is one the game could deal; content is validated to fit instead.
 static func fit_grid(list: Array[Foe]) -> Array[Foe]:
 	var out: Array[Foe] = []
@@ -1077,7 +1077,7 @@ func bench_of(faction_id: String) -> Array:
 
 ## Defaults come from the content in file order, never from a hardcoded id, so the ids are
 ## Ryan's to rename. The first chassis in the file are the starting team; the first faction
-## is the one the standalone screens and the harness fight.
+## is the one the standalone screens and the main menu fight.
 func default_team(count: int = 3) -> Array:
 	return chassis.keys().slice(0, count)
 
@@ -1085,7 +1085,8 @@ func default_team(count: int = 3) -> Array:
 ## The chassis a roster may field, one of each (Ryan, 27 November: "I want to lock in only ever
 ## having one of a chassis"; docs/rules.md, One of each chassis): `ids` in order, a chassis named a
 ## second time dropped with a warning. An id may carry its branch picks after an @ and its tier
-## after a #, as the harness and the runner write them; the chassis is what stands before them.
+## after a #, as RIFTGATE_TEAM and the balance runner write them; the chassis is what stands
+## before them.
 static func one_of_each_chassis(ids: Array) -> Array:
 	var out: Array = []
 	var seen := {}
@@ -1189,7 +1190,7 @@ func chassis_of_tier(t: int) -> Array:
 ## hands, and measured it would read the body without the kit. Nor while the chassis itself is
 ## back in design ("status": "planned" on its entry, the refit pass's four since 10 November):
 ## its kit still runs and its tests still build it, but nothing deals it until its session hands
-## it back. The tender, the harness, the campaign runner and the balance runner skip what this
+## it back. The tender, the main menu, the campaign runner and the balance runner skip what this
 ## refuses.
 func chassis_runnable(chassis_id: String) -> bool:
 	var c: Dictionary = chassis.get(chassis_id, {})
@@ -1241,7 +1242,7 @@ func default_faction() -> String:
 ## The domain a run opens against (its `opening`; Ryan, 19 November: the first battle is the
 ## Meadow's, the one battle fought by the draft's three machines, so one domain's first battle
 ## alone is sized for a trio): until a run's first battle is fought every rift that opens is its
-## (Campaign._roll_rift; the quick campaign's first battle too). "" when content marks none, and
+## (Campaign._roll_rift; the Gauntlet's first battle too). "" when content marks none, and
 ## the first rifts roll as any other: the mark is the whole rule, so dropping it is how the
 ## first battle from any domain is reopened.
 func opening_faction() -> String:
@@ -1307,7 +1308,7 @@ const COMPOSITION_SIZES := ["patrol", "formation", "elite", "escort"]
 ## For how many units it's intended for"; "a 'true' 4 should be reserved for elites and bosses,
 ## with formations a 3"): its own `squad` where content writes one, else by its size.
 const SQUAD_BY_SIZE := {"patrol": 1, "formation": 3, "elite": 4, "escort": 4}
-const SQUAD_DEFAULT := 3   # a pack of no composition (the harness's composed side)
+const SQUAD_DEFAULT := 3   # a pack of no composition (a battle's side composed by hand, the tests')
 
 
 static func squad_of(c: Dictionary) -> int:
@@ -1528,7 +1529,7 @@ func _validate_graded(errs: Array[String]) -> void:
 
 ## Whether a composition is dealt at a ramp: its optional gate, `ramp` [lo, hi], the Convergences
 ## it is dealt at, both ends held (Ryan, 7 November: variants placed "in the tier-ramp curve"); one
-## with no gate at every ramp. A ramp under 0 asks nothing (the harness's lists, the tools).
+## with no gate at every ramp. A ramp under 0 asks nothing (the main menu's lists, the tools).
 static func ramp_holds(c: Dictionary, ramp: int) -> bool:
 	var g = c.get("ramp", null)
 	if ramp < 0 or not (g is Array) or (g as Array).size() != 2:
@@ -1671,7 +1672,7 @@ func weight(foe_id: String) -> int:
 
 ## The units a faction sends through the rift at a tier (1 to 3, the shown number), as
 ## [[foe_id, strength], ...]: derived from its compositions since 30 October (the tier's
-## formations' then patrols' members, each foe once, first seen first), for the harness, the
+## formations' then patrols' members, each foe once, first seen first), for the main menu, the
 ## runners' cells and a boss's escort; the map places and sends the compositions themselves.
 func spawn_table(faction_id: String, tier: int) -> Array:
 	var out: Array = []

@@ -20,7 +20,7 @@ var columns: int = 1
 var labels: Array = []    # optional, one per face: the component's name above its description
 var first_place: int = 1  # the first face's place on its die
 var tiles_only := false   # the numeral and the tile, no description (the codex's rows)
-var numerals: bool = true # each row's place on its die; off for a list of pieces that are no die (the quick campaign's stores and picks)
+var numerals: bool = true # each row's place on its die; off for a list of pieces that are no die (the Gauntlet's stores and picks)
 var upgrades: Array = []  # optional, one per face: the branch's steps its machine has taken on it, a chevron each under its place (the die's own)
 ## The die's view (the double-tap's), each optional and one per face: the number it prints as the fight
 ## has it ("" its own), its corruption's stacks (the die's chip at its corner, its count past one), and

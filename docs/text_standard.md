@@ -466,7 +466,7 @@ its source follows from where it comes from, so a line names only what differs:
   What a use lays on its own Frame is a line a grant, "Gain N X" as on any carrier (rule 16; his
   "Gain Ablate 2" of 30 November, the Stoker's): "Resolve: Gain 1 Hardened Light, up to 3." /
   "Resolve: Gain Ward."
-- The compact line (the quick campaign's lists) is the head as the die shows it,
+- The compact line (the Gauntlet's lists, a Frame's kit in the main menu) is the head as the die shows it,
   the reach as the target line names it (Indirect, Every Sprite), the number, its hits, the
   keywords by their terms, its Cooldown, its Heat and its costs; then each rule, set off by a dot:
   "Indirect 2 Brittle 2 (+3 Heat) · Resolve: The target's Brittle is not reduced this round."

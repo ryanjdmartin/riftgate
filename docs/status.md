@@ -45,16 +45,15 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1928 tests, 450,044 checks, green on 4.8-beta4 (19 December, Retask a roll and Direct Order a
-  set, beside a Sprite a weapon is held over showing all its lines, the die's and a Sprite's readout
-  with their hits a line of their own and the Echidna's Tether without its Sap). Read the checks' count, never
+- Tests: 1932 tests, 450,136 checks, green on 4.8-beta4 (19 December, the main menu and the
+  loading cover). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 54, the run's 46 and the quick run's 27 (`sim/save.gd`). A save
+- Saves: the battle's version is 54, the run's 46 and the Gauntlet's 27 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -73,8 +72,7 @@ play line in the to-do's Ryan list.
   the hit share one calculation (`hit_number`, `hit_taken`; `tests/test_pipeline.gd`,
   `tests/test_lays.gd`). The commander's powers ride every fight since 3 December (Ryan: "I'd
   rather have this in play. Go with two slots"): two, chosen in the campaign's hangar and on the
-  harness's Team page for a battle or a quick campaign, each on a
-  cooldown in rounds and up again as each fight opens, the sixteen in content drafts on placeholder
+  main menu for a quick battle, an instant skirmish or a Gauntlet, each on a cooldown in rounds and up again as each fight opens, the sixteen in content drafts on placeholder
   cooldowns and values, his rulings of 4 December the bible's section 8's. The greedy and the
   planner spend them since 7 December (his "You can start it"); the balance runner reads them in a
   column beside the bare cells (`--powers`), the foes sized against the squad alone, and every
@@ -97,9 +95,9 @@ play line in the to-do's Ryan list.
   Suppression Battery and the Null Field Emitter back in design on Ryan's word); 20 modules, 3
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
   pick, are the rules' Machines (the bible's locked and tiers rows); `tier_lift`'s numbers are
-  placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the quick campaign,
+  placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the Gauntlet,
   and no screen buys one yet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
-  standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
+  standalone fight, a Frame's kit in the main menu a build. A kit is its bible row's and the rules'; his
   play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
   on his direction that day after his play of 11 December: its Drone attaching as each round starts
   to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; its
@@ -141,7 +139,7 @@ play line in the to-do's Ryan list.
   the seven hexes beside it until the Rupture bursts it. Six map shapes by the seed. The rules' The
   battlefield (Laying a move and The button among it); the bible's section 4.
 - **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
-  battles (`game/campaign/`, the harness's Campaign), in three places built in code on Ryan's
+  battles (`game/campaign/`, the main menu's CAMPAIGN), in three places built in code on Ryan's
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly
   what I envisioned. The UI flow needs work but the direction is solid"; the bible's section 1,
   the places row): the staging ground behind the menu, the time between operations in one of
@@ -189,10 +187,15 @@ play line in the to-do's Ryan list.
   it in every run as tier one is sized (`docs/campaign_run.md`), so the won branch is the tests';
   with every fight on the budget it wins a quarter of second battles at best, a machine short.
   What a battle should leave a squad with is his, by his play of a second battle.
-- **The screens.** The harness (`godot --path .`) launches a battle as a run deals it, a lone
-  fight, a saved battle, the quick campaign and the campaign, and picks a machine's upgrade build and, on its
-  Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
-  settings are built, and the campaign's screens in their three places (The campaign, above).
+- **The screens.** The main menu (`godot --path .`, 19 December, on Ryan's "cleaning up the
+  harness into an actual main menu") is the game's title: CAMPAIGN, GAUNTLET (the quick campaign,
+  renamed), QUICK BATTLE (a battle as a run deals it) and INSTANT SKIRMISH (one fight), each a
+  page with its controls and CONTINUE where a save stands, then CODEX and SETTINGS; the squad, a
+  Frame's kit and the commander's powers are picked on the pages that field them. A mode, a
+  campaign's battle and the return from it, and a Gauntlet's fight open under the loading cover
+  (`LoadingScreen`), which lifts once the screen has drawn. The skirmish screen, the battle
+  screen, the pause menu and its settings are built, and the campaign's screens in their three
+  places (The campaign, above).
   In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
   plate under its feet at its own size, the padding inside two side by side narrowed where they would

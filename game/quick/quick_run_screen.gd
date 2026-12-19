@@ -1,11 +1,11 @@
 class_name QuickRunScreen
 extends Control
 
-## The quick campaign's screens (Ryan, 25 October; sim/quick_run.gd, the bible's quick campaign
-## row): the draft, the hangar between battles (the game's first, trimmed: the squad, each
-## machine's hardpoints and module slots fitted from the stores, no economy), the battle's track
-## between its fights, the rewards when the boss falls, and the run's end. The fights are the
-## skirmish screen's. Built in code, 720 wide like the other screens; the
+## The Gauntlet's screens (Ryan, 25 October, the quick campaign until 19 December;
+## sim/quick_run.gd, the bible's Gauntlet row): the draft, the hangar between battles (the game's
+## first, trimmed: the squad, each machine's hardpoints and module slots fitted from the stores, no
+## economy), the battle's track between its fights, the rewards when the boss falls, and the run's
+## end. The fights are the skirmish screen's. Built in code, 720 wide like the other screens; the
 ## run saves after every change and resumes where it stood, a fight under way included.
 
 signal back_requested   # the MENU's QUIT, or BACK at the run's end: the host goes back; the run stays saved
@@ -16,7 +16,7 @@ const ROW := FaceListView.ROW
 const SIDE_BTN := RunCards.SIDE_BTN
 
 var run: QuickRun = null
-var autosave_enabled := false   # the harness turns it on; tests and standalone runs never write
+var autosave_enabled := false   # the main menu turns it on; tests and standalone runs never write
 var save_path: String = SaveGame.QUICK_PATH
 
 var _db: ContentDB
@@ -192,7 +192,7 @@ func _save() -> void:
 # ---------------------------------------------------------------- the draft
 
 func _draft() -> void:
-	_title.text = "QUICK CAMPAIGN"
+	_title.text = "GAUNTLET"
 	_sub.text = "PICK THREE TIER-ONE MACHINES  %d/%d" % [_picked.size(), QuickRun.START_MACHINES]
 	_content.add_child(RunCards.hint("%d battles, a tier every %d, then the finale. A battle is its fights back to back, then its boss; nothing mends until the boss falls. Then the loot, the boss's token and a maker's offer, and the hangar refits between battles. A fourth machine comes from an offer." % [QuickRun.BATTLES, QuickRun.TIER_EVERY]))
 	for id in QuickRun.draft_choices(_db):
@@ -620,22 +620,24 @@ func _over() -> void:
 
 # ---------------------------------------------------------------- a fight
 
+## The fight, built and first drawn under the loading cover (LoadingScreen).
 func _enter_fight(sk: Skirmish) -> void:
-	var screen: SkirmishScreen = SKIRMISH_SCENE.instantiate()
-	screen.sk = sk
-	screen.back_label = "BACK TO THE RUN"
-	var kind := str(run.encounters[run.fight]["kind"]) if run.fight < run.encounters.size() else ""
-	if kind == "boss" or kind == "final" or kind == "finale":
-		var bs := Sound.boss_set(run.lead)
-		if not bs.is_empty():
-			Sound.music(bs, true)
-			screen.music_set = bs
-	screen.setup(sk)
-	screen.back_requested.connect(_on_fight_back)
-	screen.quit_requested.connect(func() -> void: quit_requested.emit())
-	screen.autosave = _save
-	_skirmish = screen
-	add_child(screen)
+	LoadingScreen.cover(self, "FIGHT", func() -> void:
+		var screen: SkirmishScreen = SKIRMISH_SCENE.instantiate()
+		screen.sk = sk
+		screen.back_label = "BACK TO THE RUN"
+		var kind := str(run.encounters[run.fight]["kind"]) if run.fight < run.encounters.size() else ""
+		if kind == "boss" or kind == "final" or kind == "finale":
+			var bs := Sound.boss_set(run.lead)
+			if not bs.is_empty():
+				Sound.music(bs, true)
+				screen.music_set = bs
+		screen.setup(sk)
+		screen.back_requested.connect(_on_fight_back)
+		screen.quit_requested.connect(func() -> void: quit_requested.emit())
+		screen.autosave = _save
+		_skirmish = screen
+		add_child(screen))
 
 
 ## The fight's BACK: the run takes the result, then the next view.

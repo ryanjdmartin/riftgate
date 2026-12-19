@@ -1,6 +1,6 @@
 extends TestCase
 
-## The quick campaign (Ryan, 25 October; the bible's quick campaign row): the draft, a battle's
+## The Gauntlet (Ryan, 25 October; the bible's Gauntlet row): the draft, a battle's
 ## fights by tier with the elites folded into the Fractures and the guest from tier two, a fight's
 ## damage carried, the next opening on a full shield, no withdrawal, the boss's fall (the after-battle rule,
 ## the loot, the token, the offer), the hangar's verbs and the save. Fights are forced to their
@@ -31,7 +31,7 @@ func _at_battle(r: QuickRun, n: int) -> void:
 	r.state = QuickRun.HANGAR
 
 
-## The commander's powers the harness picked (the bible's section 8) come to every fight of the
+## The commander's powers the menu picked (the bible's section 8) come to every fight of the
 ## run, each fight opening with every one up, and the run keeps them through a save; a run built
 ## bare (the runner's) brings none.
 func test_the_commanders_powers_come_to_every_fight_and_survive_a_save() -> void:

@@ -499,7 +499,7 @@ func begin() -> void:
 	_deal()
 	if not dealt.is_empty():
 		# A pack is what its eight slots hold (no reinforcement inside a fight). Every fight the
-		# game deals is one pack, validated to fit, and the harness fits its own, so nothing
+		# game deals is one pack, validated to fit, and the main menu fits its own, so nothing
 		# reaches here; a fight given more stays honest all the same: what does not stand was
 		# never in it and is no kill (the tally counts only what a death check clears).
 		log.append(Templates.say("log.formation_full", {"n": dealt.size()}))
@@ -8666,7 +8666,7 @@ func _swap_carriages(ms: MechState) -> void:
 
 ## A die entry as the log names it: the form in use where its piece has named forms, else its
 ## component's name (a live effect's rename where one gives it), and its compact line where no
-## component makes it (a blank, a harness's own entry).
+## component makes it (a blank, an entry a test makes).
 static func entry_word(u, face: Face) -> String:
 	if face == null:
 		return ""

@@ -25,7 +25,7 @@ extends Control
 ## Back button applies the result, and the turn goes on; End turn plays the enemy's turn.
 
 signal back_requested
-signal quit_requested   # the menu's QUIT, on this screen or in an open skirmish: out to the harness
+signal quit_requested   # the menu's QUIT, on this screen or in an open skirmish: out to the main menu
 
 const SKIRMISH_SCENE := preload("res://game/skirmish/skirmish_screen.tscn")
 
@@ -43,7 +43,7 @@ const DETAILS_PAD := 14.0   # the readout panel's margin, round its lines
 
 var battle: Battle
 ## Save the battle after every change (user://battle.json, `SaveGame`), so it resumes where
-## it stood. On for a battle the harness starts or resumes; off for standalone runs and
+## it stood. On for a battle the main menu starts or resumes; off for standalone runs and
 ## tests, which must never overwrite a real one.
 var autosave_enabled := false
 var save_path: String = SaveGame.PATH   # where the autosave goes; the tests point it elsewhere
@@ -1822,7 +1822,7 @@ func _enter_skirmish(sk: Skirmish, group: Array, handover: bool) -> void:
 		screen.music_set = Sound.boss_set(battle.faction)   # the theme already playing since contact carries on
 	screen.setup(sk)
 	screen.back_requested.connect(_on_skirmish_back)
-	screen.quit_requested.connect(func() -> void: quit_requested.emit())   # QUIT in the fight leaves the battle too, straight out to the harness
+	screen.quit_requested.connect(func() -> void: quit_requested.emit())   # QUIT in the fight leaves the battle too, straight out to the main menu
 	screen.autosave = _autosave
 	_skirmish = screen
 	_autosave()

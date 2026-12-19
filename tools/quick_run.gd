@@ -1,8 +1,8 @@
 extends SceneTree
 
-## The quick campaign's runner (25 October; sim/quick_run.gd, the bible's quick campaign row):
-## whole quick runs played headless by `Policy`, with a plain player picking and fitting what
-## the runs deal, into docs/quick_run.md. It reads what the campaign runner cannot: a squad
+## The Gauntlet's runner (25 October; sim/quick_run.gd, the bible's Gauntlet row): whole runs
+## played headless by `Policy`, with a plain player picking and fitting what the runs deal, into
+## docs/quick_run.md. It reads what the campaign runner cannot: a squad
 ## fighting every fight together, the wear a battle costs, the kit a run gathers by tier, the
 ## bosses and the finale against a squad built from what it found.
 ##   perl -e 'alarm 7200; exec @ARGV' godot --headless --path . -s tools/quick_run.gd -- --runs 40
@@ -276,7 +276,7 @@ func report(results: Array, secs: float) -> String:
 		Time.get_date_string_from_system(), results.size(), int(results[0]["seed"]) if not results.is_empty() else first_seed, secs, Policy.kind_name(policy),
 		("every run starting with " + ", ".join(team)) if not team.is_empty() else "each run starting with three different draft chassis at random"])
 	L.append("")
-	L.append("The quick campaign (`sim/quick_run.gd`; the bible's quick campaign row): twelve battles at a tier every four, then the finale; a battle's fights before its boss are the Rupture's Fractures (three, four, five), one, two and three of them elites, then the boss's fight, every fight one pack dealt as a battle deals it (the boss with its curated escort or alone, a final's hero with three of its domain's units, the finale's line), the shield full as each fight opens, nothing mended until the boss falls, a wipe ending the run. It follows the main content and code (Ryan, 7 November); every number is a placeholder. The player is plain (the runner's header): a verdict on its picks and fits is a verdict on the bot. Read the bands.")
+	L.append("The Gauntlet (`sim/quick_run.gd`; the bible's Gauntlet row): twelve battles at a tier every four, then the finale; a battle's fights before its boss are the Rupture's Fractures (three, four, five), one, two and three of them elites, then the boss's fight, every fight one pack dealt as a battle deals it (the boss with its curated escort or alone, a final's hero with three of its domain's units, the finale's line), the shield full as each fight opens, nothing mended until the boss falls, a wipe ending the run. It follows the main content and code (Ryan, 7 November); every number is a placeholder. The player is plain (the runner's header): a verdict on its picks and fits is a verdict on the bot. Read the bands.")
 	L.append("")
 	var won := 0
 	var stalled := 0

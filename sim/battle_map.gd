@@ -73,7 +73,7 @@ const KINDS := {
 }
 
 ## A shape's shown name (the template shape.<kind>: RIVER CROSSING, OPEN STEPPE ...), for the
-## front card, the map's frame and the harness.
+## front card, the map's frame and the main menu.
 static func shape_name(kind_id: String) -> String:
 	return Templates.say("shape." + kind_id) if Templates.has("shape." + kind_id) else kind_id.to_upper()
 

@@ -11,7 +11,7 @@ rules as they are now: read it first. `docs/design-bible.html` records every dec
 ```sh
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import   # first run, and after adding PNGs or a class_name
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd   # tests, about four minutes in a cloud session, ten on the desk (watchdog: no `timeout` on macOS)
-godot --path .                                     # harness: a battle, a skirmish, a saved battle, the quick campaign and the campaign
+godot --path .                                     # the main menu: the campaign, the Gauntlet, a quick battle and an instant skirmish
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/export_vocabulary.gd   # regenerate docs/vocabulary.md after a vocabulary change
 python3 tools/pages/bible_tables.py                       # the bible's buff, debuff and keyword tables, after any content change
 perl -e 'alarm 518400; exec @ARGV' godot --headless --path . -s tools/balance.gd -- --seeds 200   # the balance report into docs/balance.md (on the desk about a hundred hours on one core, twenty-seven in four parts: the README's --part and --merge); --trace "row|pack|policy|seed" for one fight's log
@@ -293,9 +293,9 @@ Sessions have died mid-flight before. To keep the next one cheap to start:
   touches shown text, or republishes the hangar, folds it in first (`tools/hangar_text.py
   --fold`, the README's commands): his words into content, his marks into the ledger, his notes
   answered in the work.
-- The quick campaign is an experiment, not a feature (Ryan, 28 October): no decision reads its
-  runs and no balance call cites them, until he says that changes. It always follows the main
-  content and code, one code tree for both modes (Ryan, 7 November: "The experiment portion is
-  in regards to maintaining a seperate balance matrix. I don't want to keep two seperate code
-  trees for both modes, not until we have to"): its fights are built by the battle's own
-  builders, never a copy of them.
+- The Gauntlet (the quick campaign until 19 December) is an experiment, not a feature (Ryan, 28
+  October): no decision reads its runs and no balance call cites them, until he says that
+  changes. It always follows the main content and code, one code tree for both modes (Ryan, 7
+  November: "The experiment portion is in regards to maintaining a seperate balance matrix. I
+  don't want to keep two seperate code trees for both modes, not until we have to"): its fights
+  are built by the battle's own builders, never a copy of them.

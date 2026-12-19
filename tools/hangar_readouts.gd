@@ -64,7 +64,7 @@ static func build(db: ContentDB) -> Dictionary:
 				rows[g] = words(l)
 		rows["tpl"] = by_row(rows, Templates.traced)
 		comps[str(cid)] = rows
-		face.describe()   # its compact line's words too (the quick campaign's lists, a charged form, the log)
+		face.describe()   # its compact line's words too (the Gauntlet's lists, a charged form, the log)
 		_note(used, db.component_name(str(cid)), "pieces")
 	var foes := {}
 	for fid in db.foes.keys():

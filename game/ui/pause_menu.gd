@@ -7,7 +7,10 @@ extends Control
 ## enemy's turn, the glitch, the scan bar; Ryan, 22 September: saturation and bloom made no
 ## difference a player would want), saved through `Settings` and applied live by the host
 ## screen. QUIT asks first, then `quit_requested` (Ryan, 23 September): the host leaves for
-## the harness; a battle started from the harness is saved where it stands (SaveGame).
+## the main menu; a battle started from the menu is saved where it stands (SaveGame).
+##
+## The main menu's SETTINGS is this menu opened on its SETTINGS page (`open_on`), the same knobs
+## as in play: its BACK, and its scrim, shut the menu where PAUSED would stand.
 ##
 ## A colour change rebuilds the host screen, which is not instant: the menu stays up, a
 ## mask says so, and the host must keep this node through its rebuild (it is a child).
@@ -54,6 +57,7 @@ var _music_prev: HudButton
 var _music_next: HudButton
 var _music_loop := "?"    # the loop the plate shows; "?" so the first poll draws it
 var _page := "paused"
+var _home := "paused"     # the page the menu was opened on: BACK from it, and a tap on the scrim, shut it
 var _busy := false
 var _list: ScrollContainer = null   # the keywords, colours or trials page's scroller, sized to the glass in _fit
 var _peeking := false     # the colours page's PEEK: the menu hidden until a tap
@@ -72,7 +76,7 @@ func _init() -> void:
 	_scrim.gui_input.connect(func(e: InputEvent) -> void:
 		if _peeking and e is InputEventMouseButton and e.pressed:
 			_peek(false)
-		elif e is InputEventMouseButton and e.pressed and _page == "paused" and not _busy:
+		elif e is InputEventMouseButton and e.pressed and _page == _home and not _busy:
 			close())
 	add_child(_scrim)
 	_panel = HudPanel.new(24.0)
@@ -100,11 +104,25 @@ func _init() -> void:
 
 ## Open on PAUSED, from MENU.
 func open() -> void:
+	open_on("paused")
+
+
+## Open on `page` (the main menu's SETTINGS opens on "settings"): BACK from it shuts the menu.
+func open_on(page: String) -> void:
+	_home = page
 	_music_loop = "?"
-	_show_page("paused")
+	_show_page(page)
 	visible = true
 	Sound.play("menu_open")
 	Sound.duck(true)
+
+
+## BACK from `page`'s own level: up to `up`, or shut where the menu was opened on it.
+func _back_from(page: String, up: String) -> void:
+	if page == _home:
+		close()
+	else:
+		_show_page(up)
 
 
 func close() -> void:
@@ -152,7 +170,7 @@ func _show_page(page: String) -> void:
 				_toggle("EVERY LINE", "voice_test")   # Jenny on every hook, every time: to hear them all on the phone
 				_button("TRIALS", func() -> void: _show_page("trials"))   # the trial dials, each a number still to be picked by play (the page's own note lists them), a page of their own so the settings fit every glass
 				_button("COLOURS", func() -> void: _show_page("colours"))   # the colours that carry a meaning and the HUD presets, by wheel or hex (ColourTuner)
-			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
+			_button("BACK", func() -> void: _back_from("settings", "paused"), false, "ui_back")
 		"frame_rate":
 			# The 3D's frames a second on each kind of screen (FramePace): a lower one draws less
 			# and spares the battery, and the panels keep the glass's rate.
@@ -202,10 +220,10 @@ func _show_page(page: String) -> void:
 			_title("KEYWORDS")
 			_list = _keywords_list()
 			_rows.add_child(_list)
-			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
+			_button("BACK", func() -> void: _back_from("keywords", "paused"), false, "ui_back")
 		"quit":
 			_title("QUIT?")
-			var l := Hud.label("Leave for the harness. A battle is kept where it stands.", 18, Palette.MUTED)
+			var l := Hud.label("Leave for the main menu. A battle is kept where it stands.", 18, Palette.MUTED)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD
 			_rows.add_child(l)
@@ -519,13 +537,18 @@ static func glossary(db: ContentDB) -> Array:
 	return out
 
 
-## The keywords page's scroller: a heading a kind, then each term's icon and name in its colour
-## over its codex line (Terms; Ryan, 30 October), the terms a line names highlighted and opening
-## their own entries where they stand (KeywordTip), as everywhere.
+## The keywords page's scroller (keyword_rows inside the panel's margins, clear of the bar).
 func _keywords_list() -> ScrollContainer:
 	var sc := _scroller()
-	var col: VBoxContainer = sc.get_child(0)
-	var width := WIDTH - 48.0 - 20.0   # inside the panel's margins, clear of the bar
+	keyword_rows(sc.get_child(0), WIDTH - 48.0 - 20.0)
+	return sc
+
+
+## The keywords list under `col`, its lines `width` wide (this menu's KEYWORDS and the main menu's
+## CODEX): a heading a kind, then each term's icon and name in its colour over its codex line
+## (Terms; Ryan, 30 October), the terms a line names highlighted and opening their own entries where
+## they stand (KeywordTip), as everywhere.
+static func keyword_rows(col: VBoxContainer, width: float) -> void:
 	for kind in glossary(ContentDB.load_default()):
 		var head := Hud.label(str(kind["title"]), 15, Palette.HUD, Hud.mono())
 		col.add_child(head)
@@ -536,7 +559,6 @@ func _keywords_list() -> ScrollContainer:
 				said.append(EntryReadout.prose_line(line, 17, Palette.INK.lerp(Palette.MUTED, 0.35)))
 			term.set_lines(said, width)
 			col.add_child(term)
-	return sc
 
 
 
