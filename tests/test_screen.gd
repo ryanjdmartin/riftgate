@@ -3948,7 +3948,9 @@ func _intent_fight(faces: Array, move: Dictionary, power: int = 5, frames: int =
 ## ambiguous before"), whatever the Frame it meets; its line says what its blows take off that
 ## Frame's shield and hull ("on the intent LINE show the resulting total on the target"), and a blow
 ## at every Frame one line a Frame, each its own ("That solves the 'all frames' scenario"); its hold
-## reads as the plate, whom it is aimed at its last line (9 December: "target closes the popup yes").
+## reads as the plate, its hits the line under its blow as the die's are (19 December: "Make the Sprite
+## readout's hits match too"), whom it is aimed at its last line (9 December: "target closes the popup
+## yes").
 func test_a_sprites_plate_says_its_blow_and_its_line_what_lands() -> void:
 	var s := _intent_fight([Face.attack(1)], {"id": "jab", "name": "Jab", "kind": "attack", "weight": 1, "strikes": 2})
 	var u: Unit = s.sk.mechs[0].unit
@@ -3965,12 +3967,23 @@ func test_a_sprites_plate_says_its_blow_and_its_line_what_lands() -> void:
 		"a lone line on the top centre of the Frame's gauges (24 November: \"The intents should point to the top center of the machine's health bar\")")
 	s._open_pop(s._pop_for(v))
 	var lines: Array = s._details_entry.lines
-	var attack := ""
-	for l in lines:
-		if str(l["text"]).begins_with("Attack"):
-			attack = str(l["text"])
-	assert_eq(attack, "Attack 5 Strikes 2", "its hold the plate's blow over its strikes, nothing moving it")
+	var at := -1
+	for k in range(lines.size()):
+		if str(lines[k]["text"]).begins_with("Attack"):
+			at = k
+	assert_eq(str(lines[at]["text"]), "Attack 5", "its hold the plate's blow, nothing moving it")
+	var hits: Dictionary = lines[at + 1]
+	assert_eq(str(hits["text"]), "2 hits", "its hits the line under it")
+	assert_eq((hits["marks"] as Array).map(func(m: Dictionary) -> Array: return [m["glyph"], m["ink"], m["box"]]), [[Terms.glyph("strikes"), Palette.ROLE_INTENT, false]],
+		"headed by the strikes mark, bare, in the colour its plate draws it")
 	assert_eq(str(lines[lines.size() - 1]["text"]), "Target: Test", "whom it is aimed at, last")
+	# The only mark among the move's lines: it takes its own room, and the blow and the target keep the
+	# edge rather than standing in a column of no marks.
+	var x := {}
+	for w in s._details_entry._words:
+		if str(w["text"]) in ["Attack", "2", "Target:"] and not x.has(str(w["text"])):
+			x[str(w["text"])] = (w["at"] as Vector2).x
+	assert_eq([x.get("Attack", -1.0), x.get("2", -1.0), x.get("Target:", -1.0)], [0.0, EntryReadout.mark_indent(1), 0.0], "the blow and the target at the edge, the hits' words past their mark")
 	s.free()
 	var all := _intent_fight([Face.attack(1)], {"id": "rake", "name": "Rake", "kind": "attack", "weight": 1, "keywords": ["all"]}, 5, 1)
 	var first: Unit = all.sk.mechs[0].unit

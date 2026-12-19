@@ -983,13 +983,6 @@ static func row_gap() -> float:
 	return TILE_ROW_GAP
 
 
-## A chip's size: an intent's plate (draw_intent), or a status chip's square tile.
-static func chip_size(mono: Font, ch: Array) -> Vector2:
-	if _is_intent(ch):
-		return Vector2(chip_width(mono, ch), INTENT_H)
-	return Vector2(chip_width(mono, ch), chip_h())
-
-
 static func _is_intent(ch: Array) -> bool:
 	return ch.size() > 3 and str(ch[3]) == "intent"
 
