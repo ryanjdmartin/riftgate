@@ -937,7 +937,7 @@ func _apply_campaign_pose() -> void:
 	# The first battle won, as a battle ends it, with a cache claimed and a Frame wrecked.
 	var b := r.start_battle(s._front, s._squad)
 	b.menace_killed = 900
-	b.loot = [{"kind": "derelict", "tier": 1, "salvage": 15, "components": ["laser_carbine"], "blueprint": "", "by": 1}]
+	b.loot = [{"kind": "derelict", "tier": 1, "salvage": 15, "components": ["laser_carbine"], "module": "", "by": 1}]
 	b.field.gate_hp -= 30
 	b.field.units[0].hull = 0
 	b.outcome = Battle.Outcome.VICTORY

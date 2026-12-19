@@ -145,7 +145,7 @@ func test_a_fronts_sheet_names_the_ground_the_boss_and_what_a_win_brings() -> vo
 	assert_false((f["offer"] as Array).is_empty(), "its maker puts something up")
 	for it in f["offer"]:
 		assert_true(said.contains(str(s._db.chassis[str(it["id"])]["name"]).to_upper()), "and the sheet shows each Frame of it")
-	assert_eq(said.contains("THE BOSS'S TOKEN"), bool(f["token"]), "with the token where one waits")
+	assert_false(said.contains("TOKEN"), "and no token")
 	var b := s.run.start_battle(front, s._squad)
 	assert_eq(b.map.kind, str(f["ground"]), "the battle is fought on the ground named")
 	assert_eq(str(b.lineup[0]), str(f["boss"]), "against the boss named")
@@ -243,23 +243,16 @@ func test_a_won_first_battle_reports_then_owes_its_choices() -> void:
 	var s := _drafted()
 	var front := str(s.run.fronts()[0])
 	var other := str(s.run.fronts()[1])
-	var token := bool(s.run.front(front)["token"])
 	s._choose_front(front)
 	_fight(s, Battle.Outcome.VICTORY)
 	assert_eq(s._phase(), "report", "the report first")
 	assert_eq(s._title.text, "RIFT SEALED", "a win")
 	var said := _words(s._panel)
-	assert_true(said.contains("FAVOUR +%d" % Campaign.FAVOUR_PER_WIN), "what it paid")
+	assert_false(said.contains("FAVOUR"), "the Council pays nothing")
 	assert_true(said.contains("%s  GATE -%d" % [MissionMap.city_name(s._db, s.run.cities[other]), Campaign.BLEED]), "and what the front left alone lost")
 	s._on_primary()
 	assert_eq(s._phase(), "reward", "then what the win owes")
-	if token:
-		assert_eq(s._title.text, "THE BOSS'S TOKEN", "the boss's token first")
-		var prints := s.run.blueprints.size()
-		s._select_reward(0)
-		s._on_primary()
-		assert_eq(s.run.blueprints.size(), prints + 1, "a blueprint of it taken")
-	assert_eq(s._title.text, "A FOURTH FRAME", "then the fourth Frame's choice")
+	assert_eq(s._title.text, "A FOURTH FRAME", "the fourth Frame's choice")
 	var choices: Array = s.run.reward()["choices"]
 	var chosen := str(choices[choices.size() - 1]["id"])
 	s._select_reward(choices.size() - 1)
@@ -319,7 +312,7 @@ func test_an_offer_shows_every_choice_at_once() -> void:
 	s.free()
 
 
-func test_a_wipe_reports_the_strike_and_sends_the_wrecks_to_the_shop() -> void:
+func test_a_wipe_reports_the_city_fallen_and_sends_the_wrecks_to_the_shop() -> void:
 	var s := _drafted()
 	s._choose_front(str(s.run.fronts()[0]))
 	var b := s.run.start_battle(s._front, s._squad)
@@ -330,8 +323,9 @@ func test_a_wipe_reports_the_strike_and_sends_the_wrecks_to_the_shop() -> void:
 	b.state = Battle.State.DONE
 	s._on_battle_back()
 	var said := _words(s._panel)
-	assert_eq(s._title.text, "THE CITY HOLDS", "held, wounded")
-	assert_true(said.contains("THE HORDE STRIKES THE GATE"), "the strike")
+	assert_eq(s._title.text, "THE CITY FALLS", "a wipe fells the city")
+	assert_true(said.contains("EVERY FRAME WRECKED"), "the wipe")
+	assert_true(said.contains("THE CAPITAL'S GATE -%d" % s.run.fall_toll()), "and its toll on the capital")
 	assert_true(said.contains("ARRIVES FROM THE TENDER"), "the Frame left on the tender comes unasked")
 	s._on_primary()
 	assert_eq(s._phase(), "hub", "no choice is owed for a battle not won")
@@ -340,9 +334,11 @@ func test_a_wipe_reports_the_strike_and_sends_the_wrecks_to_the_shop() -> void:
 	assert_eq(s._squad.size(), 1, "the one Frame ready deploys")
 	assert_true(_words(s._panel).contains("WRECKED: IN THE SHOP"), "the wreck on the pad says so")
 	var wreck: Campaign.Machine = s.run.roster[0]
+	var price := s.run.rush_price(wreck.uid)
+	assert_true(_words(s._panel).contains("RUSH  ·  %d SALVAGE" % price), "the rush shows its price")
 	s._rush(wreck.uid)
 	assert_eq(wreck.shop, 0, "a rush brings one out")
-	assert_eq(s.run.favour, Campaign.START_FAVOUR - Campaign.RUSH_PRICE, "for its Favour")
+	assert_eq(s.run.salvage, Campaign.START_SALVAGE - price, "for its salvage")
 	s.free()
 
 
@@ -376,25 +372,44 @@ func test_the_hangar_refits_in_its_panel_and_picks_the_squad() -> void:
 	s.free()
 
 
-func test_the_hangar_builds_a_piece_from_a_blueprint() -> void:
+func test_the_hangar_builds_a_basic_and_sells_from_the_stores() -> void:
 	var s := _past_the_first()
-	var print_id := ""
-	for cid in s.run.blueprints:
-		if s.run.build_price(str(cid)) > 0:
-			print_id = str(cid)
-			break
-	assert_false(print_id.is_empty(), "a blueprint that builds")
-	var price := s.run.build_price(print_id)
-	var owned := int(s.run.components.get(print_id, 0))
+	var basic := str(s.run.buildable()[0])
+	var price := s.run.build_price(basic)
+	var owned := int(s.run.components.get(basic, 0))
 	s.run.salvage = price
 	s._tab = "stores"
 	s._show_view("hangar")
-	assert_true(has_button(s._list, "BUILD"), "the stores list what the blueprints build")
-	s._build_piece(print_id)
-	assert_eq(int(s.run.components.get(print_id, 0)), owned + 1, "a copy built into the stores")
+	assert_true(has_button(s._list, "BUILD"), "the stores list the basics to build")
+	s._build_piece(basic)
+	assert_eq(int(s.run.components.get(basic, 0)), owned + 1, "a copy built into the stores")
 	assert_eq(s.run.salvage, 0, "for its salvage")
-	s._build_piece(print_id)
-	assert_eq(int(s.run.components.get(print_id, 0)), owned + 1, "and none without it")
+	s._build_piece(basic)
+	assert_eq(int(s.run.components.get(basic, 0)), owned + 1, "and none without it")
+	assert_true(has_button(s._list, "SELL"), "a piece owned sells from the stores")
+	var it := {"kind": "component", "id": basic}
+	s._sell(it)
+	assert_eq(int(s.run.components.get(basic, 0)), owned, "sold")
+	assert_eq(s.run.salvage, s.run.sale_price(it), "for its quarter")
+	s.free()
+
+
+## The shelf in the stores: each standing city's pieces with BUY (economy_pass.md).
+func test_the_hangar_buys_off_the_shelf() -> void:
+	var s := _past_the_first()
+	s.run.salvage = 100000
+	s._tab = "stores"
+	s._show_view("hangar")
+	assert_true(has_button(s._list, "BUY"), "the shelf lists its pieces")
+	var city_id := ""
+	for id in s.run.shelf.keys():
+		if not (s.run.shelf[id] as Array).is_empty():
+			city_id = str(id)
+			break
+	var n := (s.run.shelf[city_id] as Array).size()
+	s._buy(city_id, 0)
+	assert_eq((s.run.shelf[city_id] as Array).size(), n - 1, "one bought off it")
+	assert_true(s.run.salvage < 100000, "for salvage")
 	s.free()
 
 
@@ -422,7 +437,6 @@ func test_the_hangar_fits_a_module_in_a_slot() -> void:
 func test_the_hangar_buys_a_frame_up_by_its_branchs_pick() -> void:
 	var s := _past_the_first()
 	s.run.convergence = Campaign.TIER_EVERY
-	s.run.salvage = Campaign.UPGRADE_PRICE
 	var m: Campaign.Machine = null
 	for i in range(s.run.roster.size()):
 		var x: Campaign.Machine = s.run.roster[i]
@@ -431,6 +445,7 @@ func test_the_hangar_buys_a_frame_up_by_its_branchs_pick() -> void:
 			s._shown = i
 			break
 	assert_true(m != null, "a Frame with branches in the roster")
+	s.run.salvage = s.run.upgrade_price(m.uid)
 	s._show_view("hangar")
 	s._open_upgrade(m.uid)
 	assert_eq(str(s._pick.get("kind", "")), "upgrade", "its picks are shown in the panel")
@@ -465,20 +480,17 @@ func test_the_hangar_changes_the_commanders_powers() -> void:
 	s.free()
 
 
-func test_the_capitals_sheet_shows_the_party_and_repairs_the_gate() -> void:
+func test_the_capitals_sheet_shows_the_party_and_what_a_fall_takes() -> void:
 	var s := _past_the_first()
-	s.run.capital().gate = 250
-	s.run.salvage = 1000
 	s._show_view("map")
 	s._choose_front(s.run.capital().id)
 	var said := _words(s._panel)
 	assert_true(said.contains("THE CAPITAL"), "the capital's sheet")
 	assert_true(said.contains("THE PARTY"), "names the party")
+	assert_true(said.contains("EACH CITY THAT FALLS: -%d" % s.run.fall_toll()), "what each fall takes")
+	assert_false(said.contains("REPAIR"), "and no repair")
 	for fid in s._db.factions.keys():
 		assert_true(said.contains(str(s._db.foes[str(s.run.party[fid])]["name"]).to_upper()), "each domain's hero")
-	s._repair(CampaignScreen.REPAIR_STEP)
-	assert_eq(s.run.capital().gate, 250 + CampaignScreen.REPAIR_STEP, "a step repaired")
-	assert_eq(s.run.salvage, 1000 - CampaignScreen.REPAIR_STEP * Campaign.REPAIR_COST, "for its salvage")
 	s.free()
 
 
@@ -507,19 +519,19 @@ func test_a_stand_down_asks_first_and_reports_what_it_took() -> void:
 
 
 ## What a sheet warns of and what the Convergence's fall does are one rule: a bleed that fells a
-## city drains the capital for it at the same fall.
+## city takes its quarter of the capital at the same fall.
 func test_the_gates_forecast_is_what_the_fall_does() -> void:
 	var c := Campaign.new(7)
-	c.history.append({"turn": 0, "result": "held"})
+	c.history.append({"turn": 0, "result": "withdrew"})
 	var fronts := c.fronts()
 	c.cities[fronts[0]].gate = Campaign.BLEED
 	var left := c.gates_after(str(fronts[1]))
 	assert_eq(int(left[fronts[0]]), 0, "the front left alone falls")
 	assert_false(left.has(fronts[1]), "the front fought is not bled")
-	assert_eq(int(left[c.capital().id]), Campaign.CAPITAL_GATE - Campaign.DRAIN, "and its horde drains the capital at once")
+	assert_eq(int(left[c.capital().id]), Campaign.CAPITAL_GATE - c.fall_toll(), "and its fall takes the capital's quarter at once")
 	c._end_turn(str(fronts[1]))
 	assert_true(c.cities[fronts[0]].fallen, "as the fall does")
-	assert_eq(c.capital().gate, Campaign.CAPITAL_GATE - Campaign.DRAIN, "to the same gate")
+	assert_eq(c.capital().gate, Campaign.CAPITAL_GATE - c.fall_toll(), "to the same gate")
 
 
 func test_the_run_keeps_each_rifts_seed_and_boss_and_its_powers_through_a_save() -> void:
@@ -559,7 +571,7 @@ func test_the_table_and_the_band_read_the_run() -> void:
 	var dial := HoloTable.dial_of(c)
 	assert_eq(int(dial["left"]), Campaign.FINALE_AT, "the whole count")
 	assert_eq(int(dial["struck"]), 0, "none struck off")
-	c.history.append({"turn": 0, "result": "held"})
+	c.history.append({"turn": 0, "result": "withdrew"})
 	c._fall(c.cities[fronts[0]])
 	c._end_turn("")
 	dial = HoloTable.dial_of(c)

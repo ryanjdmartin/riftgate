@@ -1,9 +1,9 @@
 extends TestCase
 
-## The run between battles (bible sections 3 and 10; the rules of 6 October): cities and
-## their gates, rifts as fronts, what a battle's end does to the city, the roster and the
-## salvage, the turn's bleed and drain, the finale, the hangar's few verbs, and the run and
-## profile saves. Battles are forced to their ends here; the bot plays one for real once.
+## The run between battles (bible sections 3 and 10; the rules of 6 October; the economy pass,
+## docs/economy_pass.md): cities and their gates, rifts as fronts, what a battle's end does to the
+## city, the roster and the purse, the turn's bleed, a fall's toll on the capital, the finale, the
+## hangar's verbs, the shelf, and the run and profile saves. Battles are forced to their ends here; the bot plays one for real once.
 
 const TMP := "user://test_campaign.json"
 const TMP_PROFILE := "user://test_profile.json"
@@ -22,7 +22,7 @@ func _mixed_chassis(db: ContentDB) -> String:
 	return ""
 
 
-## Take the first choice of every reward a won battle owes (the token's, then the offer's).
+## Take the first choice of every reward a won battle owes (the maker's offer).
 func _take_all(c: Campaign) -> void:
 	while not c.rewards.is_empty():
 		c.take(0)
@@ -54,7 +54,7 @@ func _end(b: Battle, outcome: int) -> void:
 ## A run with its first battle behind it and nothing else moved: no turn passes before that
 ## battle is fought, so the tests of what a pass does start from here.
 func _past_the_first(c: Campaign) -> Campaign:
-	c.history.append({"turn": 0, "result": "held"})
+	c.history.append({"turn": 0, "result": "withdrew"})
 	return c
 
 
@@ -94,11 +94,11 @@ func test_a_new_run_has_a_city_per_maker_around_the_capital() -> void:
 	for m in c.roster:
 		assert_eq(db.chassis_tier(m.chassis), 1, "%s is a tier-one chassis" % m.chassis)
 		assert_true(offered.has(m.chassis), "%s was in the tender" % m.chassis)
-	assert_eq(c.salvage, Campaign.START_SALVAGE, "starting salvage")
-	assert_eq(c.favour, Campaign.START_FAVOUR, "starting Favour")
-	assert_eq(c.blueprints, db.starting_blueprints(), "the basics' blueprints")
-	assert_true(not c.blueprints.is_empty(), "there are some")
-	for cid in c.blueprints:
+	assert_eq(c.salvage, Campaign.START_SALVAGE, "starting salvage: the one purse")
+	assert_false("favour" in c, "no second currency")
+	assert_false("blueprints" in c, "and no blueprints")
+	assert_true(not c.buildable().is_empty(), "the basics are built from the start")
+	for cid in c.buildable():
 		assert_true(db.is_basic(cid), "%s is a basic" % cid)
 
 
@@ -234,11 +234,14 @@ func test_a_won_battle_lifts_the_siege_and_banks_its_salvage() -> void:
 	assert_eq(r["result"], "won", "won")
 	assert_eq(c.cities[front].gate, Campaign.CITY_GATE, "the gate is restored to full")
 	assert_true(c.cities[front].rift.is_empty(), "its rift is closed")
-	assert_eq(c.salvage, Campaign.START_SALVAGE + (350 * Campaign.SALVAGE_PER_PIP) / ContentDB.MENACE_PER_PIP, "the salvage banks, by the pips of menace killed")
+	var kills := (350 * Campaign.SALVAGE_PER_PIP) / ContentDB.MENACE_PER_PIP
+	var fee := Campaign.fee_for(b.tier, 60 - b.field.gate_hp)
+	assert_eq(int(r["kill_salvage"]), kills, "the salvage banks, by the pips of menace killed")
+	assert_eq(c.salvage, maxi(0, Campaign.START_SALVAGE + kills - fee), "less the damage fee")
 	assert_eq(Campaign.salvage_for(ContentDB.worth_of(3)), 3 * Campaign.SALVAGE_PER_PIP, "a formation's fall three pips' worth")
 	assert_eq(int(c.anathema.get(faction, 0)), 350, "and Anathema takes the menace")
-	assert_eq(str(c.reward().get("kind", "")), "token", "the boss's research token is owed first")
-	assert_eq(str(c.reward().get("faction", "")), faction, "of its faction")
+	assert_eq(str(c.reward().get("kind", "")), "offer", "the maker's offer is owed, and no token")
+	assert_eq(c.rewards.size(), 1, "the one payment")
 	for it in _offer(c).get("choices", []):
 		assert_eq(str(it["kind"]), "chassis", "the first battle's offer is the fourth machine, never the catalogue's")
 	assert_eq(c.turn, 1, "the turn ends")
@@ -352,10 +355,6 @@ func test_the_first_battle_won_offers_three_of_the_host_makers_machines() -> voi
 		assert_false(c.fronts().is_empty(), "a front stands open")
 		assert_eq(c.start_battle(str(c.fronts()[0]), uids), null, "no battle before the machine is taken")
 		assert_false(c.pass_turn(), "and no turn passed")
-		if str(c.reward().get("kind", "")) == "token":
-			var prints := c.blueprints.size()
-			assert_true(c.take(0), "the token's blueprint first")
-			assert_eq(c.blueprints.size(), prints + 1, "one blueprint more")
 		assert_false(c.take(-1), "a choice outside the offer takes nothing")
 		assert_false(c.take(choices.size()), "nor one past its end")
 		var pick := seed_value % choices.size()
@@ -476,66 +475,130 @@ func test_a_fallen_gate_loses_the_city_and_the_battles_salvage() -> void:
 	var front := str(c.fronts()[0])
 	var b := _battle(c)
 	b.foes_killed = 10
+	b.menace_killed = 300
+	b.loot.append({"kind": "derelict", "tier": 1, "salvage": 15, "components": [], "module": "", "by": 1})
 	b.field.gate_hp = 0
 	_end(b, Battle.Outcome.GATE_FALLEN)
 	var r := c.finish_battle()
 	assert_eq(r["result"], "fell", "fell")
 	assert_true(c.cities[front].fallen, "the city falls")
-	assert_eq(c.salvage, Campaign.START_SALVAGE, "the battle's salvage is lost")
+	assert_eq(c.salvage, Campaign.START_SALVAGE, "the battle's take is lost: kills and loot alike")
+	assert_eq(int(r["fee"]), 0, "and a battle not won bills nothing")
 	assert_true(not c.fronts().has(front), "a fallen city is no front")
-	assert_eq(c.capital().gate, Campaign.CAPITAL_GATE - Campaign.DRAIN * c.fallen_count(), "its horde drains the capital")
+	assert_eq(c.capital().gate, Campaign.CAPITAL_GATE - Campaign.CAPITAL_GATE / Campaign.FALL_SHARE, "it takes a quarter of the capital's gate")
 
 
-## A team wipe is one unopposed strike on the gate, a share of its integrity and more a point of
-## Convergence (Ryan, 2 December: "animate the health reducing by some amount that slightly scales
-## with convergence"; Campaign.wipe_toll), and the city holds wounded above zero. Until 2 December
-## the horde walked six more phases against the empty field.
-func test_a_wipe_lets_the_horde_strike_and_the_city_holds_wounded() -> void:
-	assert_eq(Campaign.wipe_toll(100, 0), 100 / Campaign.WIPE_SHARE, "a share of the gate at Convergence 0")
-	assert_eq(Campaign.wipe_toll(100, 4), 100 / Campaign.WIPE_SHARE + 4 * Campaign.WIPE_PER_CONVERGENCE, "and more a point of Convergence")
+## A squad wiped fells the city (economy_pass.md: "A squad wiped or a gate at nothing fells the
+## city and banks nothing"): no strike on the gate, no city held wounded, nothing banked.
+func test_a_wipe_fells_the_city_and_banks_nothing() -> void:
 	var c := _run()
 	var front := str(c.fronts()[0])
 	var b := _battle(c)
-	quiet_start(b)
-	_thin(b)
 	for u in b.mechs():
 		_wreck(b, u)
 	b.foes_killed = 4
 	b.menace_killed = 200
 	var gate := b.field.gate_hp
-	var phase := b.field.phase
 	_end(b, Battle.Outcome.WRECKED)
 	var r := c.finish_battle()
 	assert_true(r["wiped"], "a wipe")
-	assert_eq(int(r["wipe_toll"]), Campaign.wipe_toll(b.field.gate_hp_max, b.ramp), "the toll reported, the battle's Convergence its ramp")
-	assert_eq(b.field.gate_hp, gate - int(r["wipe_toll"]), "the horde struck the gate once, unopposed, for the toll")
-	assert_true(b.field.gate_hp > 0, "and it stands: %d of %d" % [b.field.gate_hp, gate])
-	assert_eq(b.field.phase, phase, "no phase played against the empty field")
-	assert_eq(r["result"], "held", "the gate held the strikes")
-	assert_true(not c.cities[front].fallen, "the city stands")
-	assert_true(not c.cities[front].rift.is_empty(), "its rift stays open")
-	assert_eq(c.salvage, Campaign.START_SALVAGE + Campaign.salvage_for(200), "the salvage was in the city and is kept")
-	assert_true(c.rewards.is_empty(), "no token and no offer")
+	assert_eq(b.field.gate_hp, gate, "no strike on the gate")
+	assert_eq(r["result"], "fell", "lost")
+	assert_true(c.cities[front].fallen, "the city falls")
+	assert_eq(c.salvage, Campaign.START_SALVAGE, "nothing banked")
+	assert_true(c.rewards.is_empty(), "no offer")
 	assert_eq(c.roster.filter(func(m) -> bool: return m.shop > 0).size(), Campaign.START_MACHINES, "every machine that fought is in the shop")
 	assert_eq(c.ready_machines().size(), 1, "the machine the tender sends after a first battle lost is the one ready")
 
 
-func test_a_wipe_on_a_weak_gate_loses_the_city() -> void:
+## The withdrawal (the battle's menu; economy_pass.md: it "concedes the city, keeps the machines
+## standing and banks the take so far"): only on the player's turn on the map, never in a fight.
+func test_a_withdrawal_concedes_the_city_and_banks_the_take_so_far() -> void:
 	var c := _run()
 	var front := str(c.fronts()[0])
-	c.cities[front].gate = 10
 	var b := _battle(c)
-	# A pack standing in front of the gate strikes it in the first phase.
-	var gate_o := Hex.axial_to_offset(b.map.gate)
-	var at := Hex.offset_to_axial(gate_o.x, gate_o.y - BattleMap.GATE_ROWS)
-	for u in b.mechs():
-		_wreck(b, u)
-	var sq := Unit.pack(0, "strikers", at, b.faction, Unit.PACK_MOVE, 6, "")
-	b.field.add_unit(sq)
-	_end(b, Battle.Outcome.WRECKED)
-	var r := c.finish_battle()
-	assert_eq(r["result"], "fell", "the strikes took the gate")
+	var gone: Unit = b.mechs()[0]
+	var gone_uid := gone.id
+	_wreck(b, gone)
+	b.menace_killed = 200
+	b.loot.append({"kind": "derelict", "tier": 1, "salvage": 15, "components": c.db.loot_pool(1).slice(0, 1), "module": "", "by": 2})
+	b.state = Battle.State.SKIRMISH
+	assert_false(b.can_withdraw(), "never inside a fight")
+	assert_true(c.withdraw().is_empty(), "the run refuses it too")
+	b.state = Battle.State.PLAN
+	assert_true(b.can_withdraw(), "on the player's turn on the map")
+	var r := c.withdraw()
+	assert_eq(r["result"], "withdrew", "withdrawn")
+	assert_eq(b.outcome, Battle.Outcome.WITHDRAWN, "the battle ends conceded")
 	assert_true(c.cities[front].fallen, "the city falls")
+	assert_eq(c.capital().gate, Campaign.CAPITAL_GATE - c.fall_toll(), "and takes its quarter of the capital's gate")
+	assert_eq(c.salvage, Campaign.START_SALVAGE + Campaign.salvage_for(200) + 15, "the take so far is banked")
+	assert_eq(int(r["fee"]), 0, "no fee")
+	assert_true(c.rewards.is_empty(), "no offer")
+	assert_eq(r["wrecked"], [gone_uid], "the wreck stays a wreck")
+	assert_eq(c.machine(gone_uid).shop, Campaign.SHOP_BATTLES, "in the shop")
+	for m in c.roster:
+		if m.uid != gone_uid:
+			assert_eq(m.shop, 0, "a machine standing comes home whole")
+	assert_true(c.withdraw().is_empty(), "nothing to withdraw from between battles")
+
+
+## The damage fee (economy_pass.md): a won battle's restored gate is billed by the rift's tier and
+## the points lost; it may take more than the battle banked and never takes the purse below 0.
+func test_a_won_battle_pays_the_damage_fee_by_tier_and_damage() -> void:
+	assert_eq(Campaign.fee_for(0, 50), 2 * 50, "two a point at tier one")
+	assert_eq(Campaign.fee_for(1, 50), 3 * 50, "three at tier two")
+	assert_eq(Campaign.fee_for(2, 50), 4 * 50, "four at tier three")
+	assert_eq(Campaign.fee_for(0, 0), 0, "an untouched gate bills nothing")
+	var c := _run()
+	var b := _battle(c)
+	var gate := b.field.gate_hp
+	b.field.gate_hp = gate - 40
+	b.menace_killed = 100
+	_end(b, Battle.Outcome.VICTORY)
+	var r := c.finish_battle()
+	assert_eq(int(r["fee"]), Campaign.fee_for(b.tier, 40), "billed for the forty points")
+	assert_eq(c.salvage, Campaign.START_SALVAGE + Campaign.salvage_for(100) - int(r["fee"]), "paid from the purse")
+	assert_eq(int(c.ledger.get("fee", 0)), int(r["fee"]), "the ledger keeps it")
+	# A fee past the purse empties it and no more.
+	var c2 := _run()
+	c2.salvage = 10
+	var b2 := _battle(c2)
+	b2.field.gate_hp = 1
+	_end(b2, Battle.Outcome.VICTORY)
+	var r2 := c2.finish_battle()
+	assert_true(int(r2["fee"]) > 10, "billed more than the purse holds")
+	assert_eq(int(r2["fee_paid"]), 10, "it takes what there is")
+	assert_eq(c2.salvage, 0, "and never below nothing")
+
+
+## The capital (economy_pass.md): each city that falls takes a quarter of its full gate at once,
+## the fourth loses the run, and nothing drains or mends it between.
+func test_each_fall_takes_a_quarter_of_the_capital_and_the_fourth_loses_the_run() -> void:
+	var c := _past_the_first(_run())
+	var cap := c.capital()
+	var quarter := Campaign.CAPITAL_GATE / Campaign.FALL_SHARE
+	assert_eq(c.fall_toll(), quarter, "a quarter")
+	var cities: Array = c.cities.values().filter(func(x) -> bool: return not x.capital)
+	c._fall(cities[0])
+	assert_eq(cap.gate, Campaign.CAPITAL_GATE - quarter, "the first fall takes its quarter")
+	c.pass_turn()
+	assert_eq(cap.gate, Campaign.CAPITAL_GATE - quarter * c.fallen_count(), "and nothing drains it between falls")
+	assert_false(c.has_method("repair_capital"), "nor mends it")
+	for x in cities:
+		if not x.fallen and not cap.fallen:
+			c._fall(x)
+	assert_eq(c.fallen_count(), 4, "four fallen")
+	assert_true(cap.fallen, "the fourth takes the last of the capital's gate")
+	# A run's end reads it as any turn's end does.
+	var c2 := _past_the_first(_run())
+	for x in c2.cities.values():
+		if not x.capital:
+			x.rift = {"faction": str(c2.db.factions.keys()[0]), "guest": "", "final": false, "tier": 0, "seed": 1, "boss": "", "offer": []}
+			x.gate = Campaign.BLEED
+	c2.pass_turn()
+	assert_eq(c2.state, Campaign.OVER, "four cities bled out at once lose the run")
+	assert_false(c2.won, "lost")
 
 
 func test_a_wreck_keeps_its_kit_and_sits_out_a_battle() -> void:
@@ -578,25 +641,35 @@ func test_a_wreck_can_be_rushed_for_salvage() -> void:
 	var c := _run()
 	var m: Campaign.Machine = c.roster[0]
 	m.shop = 1
-	c.favour = Campaign.RUSH_PRICE - 1
-	assert_false(c.rush(m.uid), "not without the Favour")
-	c.favour = Campaign.RUSH_PRICE
+	var price := c.rush_price(m.uid)
+	assert_eq(price, 200, "a third of a tier-one chassis's price, to the ten")
+	c.salvage = price - 1
+	assert_false(c.rush(m.uid), "not without the salvage")
+	c.salvage = price
 	assert_true(c.rush(m.uid), "rushed")
 	assert_eq(m.shop, 0, "ready now")
-	assert_eq(c.favour, 0, "paid in Favour")
+	assert_eq(c.salvage, 0, "paid in salvage")
 	assert_false(c.rush(m.uid), "a ready machine needs no rush")
+	m.tier = 2
+	assert_eq(c.rush_price(m.uid), 270, "at the tier the machine stands at")
+	m.tier = 3
+	assert_eq(c.rush_price(m.uid), 330, "and at tier three")
 
 
-func test_the_capitals_gate_is_the_one_priced_repair() -> void:
+## A machine up a tier costs the difference between the two tiers' chassis (economy_pass.md).
+func test_an_upgrade_costs_the_difference_between_the_chassis() -> void:
 	var c := _run()
-	c.capital().gate = 100
-	c.salvage = 30 * Campaign.REPAIR_COST
-	assert_eq(c.repair_capital(10 * Campaign.REPAIR_COST), 10 * Campaign.REPAIR_COST, "spends what it is given")
-	assert_eq(c.capital().gate, 110, "a point for every REPAIR_COST")
-	c.salvage = 1000
-	c.repair_capital(1000)
-	assert_eq(c.capital().gate, Campaign.CAPITAL_GATE, "never past full")
-	assert_true(c.salvage > 0, "and spends no more than full needs")
+	var m: Campaign.Machine = c.roster[0]
+	assert_eq(c.upgrade_price(m.uid), int(Campaign.CHASSIS_PRICE[1]) - int(Campaign.CHASSIS_PRICE[0]), "tier one to two")
+	c.convergence = Campaign.TIER_EVERY   # the Convergence opens tier two
+	var picks: Array = c.db.upgrade_picks(m.chassis, m.branches)
+	var pick := str(picks[0]) if not picks.is_empty() else ""
+	c.salvage = c.upgrade_price(m.uid) - 1
+	assert_false(c.upgrade(m.uid, pick), "not without the salvage")
+	c.salvage = c.upgrade_price(m.uid)
+	assert_true(c.upgrade(m.uid, pick), "bought up")
+	assert_eq(c.salvage, 0, "for the difference")
+	assert_eq(c.upgrade_price(m.uid), int(Campaign.CHASSIS_PRICE[2]) - int(Campaign.CHASSIS_PRICE[1]), "and two to three the next")
 
 
 func test_an_undefended_gate_bleeds_and_falls_unfought() -> void:
@@ -735,8 +808,9 @@ func test_a_fallen_city_brings_the_finale_sooner() -> void:
 
 func test_the_capital_at_zero_loses_the_run() -> void:
 	var c := _past_the_first(_run())
-	c.cities[str(c.fronts()[0])].fallen = true
-	c.capital().gate = Campaign.DRAIN
+	var front := str(c.fronts()[0])
+	c.cities[front].gate = Campaign.BLEED   # left alone, it bleeds out at the turn's end
+	c.capital().gate = c.fall_toll()         # and its fall takes the capital's last
 	c.pass_turn()
 	assert_eq(c.state, Campaign.OVER, "over")
 	assert_false(c.won, "lost")
@@ -789,59 +863,146 @@ func test_the_convergence_counts_down_to_the_finale() -> void:
 	assert_eq(c.next_tier_in(), -1, "and no tier comes after")
 
 
-## The boss's research token (the bible's offers row): a choice of blueprints the run lacks.
-func test_a_token_unpacks_into_blueprints_the_run_lacks() -> void:
-	var c := _run(4)
-	var b := _battle(c)
-	_end(b, Battle.Outcome.VICTORY)
-	c.finish_battle()
-	var token := c.reward()
-	assert_eq(str(token.get("kind", "")), "token", "the token first")
-	var choices: Array = token.get("choices", [])
-	assert_eq(choices.size(), Campaign.TOKEN_CHOICES, "a choice of three")
-	var once := {}
-	for it in choices:
-		assert_eq(str(it["kind"]), "blueprint", "blueprints")
-		assert_false(c.blueprints.has(it["id"]), "%s is one the run lacks" % it["id"])
-		assert_eq(c.db.component_tier(it["id"]), 1, "of the rift's tier")
-		assert_false(c.db.is_basic(it["id"]), "never a basic")
-		assert_false(once.has(it["id"]), "each once")
-		once[it["id"]] = true
-	var pick := str(choices[1]["id"])
-	assert_true(c.take(1), "one taken")
-	assert_true(c.blueprints.has(pick), "it is the run's")
-	assert_eq(str(c.reward().get("kind", "")), "offer", "the maker's offer next")
-	# A run that holds every blueprint is owed no token.
-	var r := RandomNumberGenerator.new()
-	var all: Array = c.db.components.keys()
-	assert_true(Campaign.blueprints_open(c.db, 3, all, 3, r).is_empty(), "nothing left to find")
-
-
-## Only a blueprint builds, for salvage, without limit (the bible's blueprint row).
-func test_a_blueprint_builds_copies_for_salvage() -> void:
+## Basics are built for salvage, one copy into the stores, without limit (economy_pass.md): 50 at
+## tier one, 100 at tier two, none at tier three; nothing but a basic is built.
+func test_a_basic_builds_copies_for_salvage() -> void:
 	var c := _run()
-	var basic := str(c.blueprints[0])
+	var basic := str(c.buildable()[0])
 	var price := c.build_price(basic)
-	assert_eq(price, int(Campaign.BUILD_PRICE[0]), "a basic at tier one's price")
-	assert_false(c.build(basic), "nothing to build with at the start")
+	assert_eq(price, int(Campaign.BASIC_PRICE[0]), "a tier-one basic at its price")
 	c.salvage = price * 2 + 1
 	assert_true(c.build(basic), "built")
 	assert_true(c.build(basic), "and again: without limit")
 	assert_eq(int(c.components.get(basic, 0)), 2, "two copies in the stores")
 	assert_eq(c.salvage, 1, "paid for")
 	assert_false(c.build(basic), "no salvage, no build")
-	var other := ""
-	for cid in c.db.components.keys():
-		if c.db.component_tier(str(cid)) == 2 and c.db.component_dealt(str(cid)):
-			other = str(cid)
-			break
 	c.salvage = 1000
-	assert_false(c.build(other), "no blueprint, no build")
-	assert_eq(c.build_price(other), int(Campaign.BUILD_PRICE[1]), "a tier two at its tier's price")
 	for cid in c.db.components.keys():
-		if c.db.is_fixed(str(cid)):
-			assert_eq(c.build_price(str(cid)), 0, "an Integrated piece is never built")
+		if c.db.component_dealt(str(cid)) and not c.db.is_basic(str(cid)):
+			assert_false(c.build(str(cid)), "%s is no basic: never built" % cid)
+			assert_eq(c.build_price(str(cid)), 0, "and has no build price")
 			break
+	# A basic's price by its tier, on a copy of the content with a synthetic basic at each tier.
+	var db := ContentDB.new()
+	db.load_dir(ContentDB.DIR)
+	c.db = db
+	for t in [2, 3]:
+		for cid in db.components.keys():
+			if db.component_tier(str(cid)) == t and db.component_dealt(str(cid)):
+				db.components[cid]["basic"] = true
+				assert_eq(c.build_price(str(cid)), int(Campaign.BASIC_PRICE[1]) if t == 2 else 0, "a tier %d basic: %s" % [t, "100" if t == 2 else "found only"])
+				break
+
+
+## Selling (economy_pass.md): anything unfitted in the stores, and any chassis but the roster's
+## last, for a quarter of its price at the shelf; a machine's kit goes back to the stores first.
+func test_the_stores_and_the_roster_sell_for_a_quarter() -> void:
+	var c := _run()
+	c.salvage = 0
+	var piece := str(c.db.loot_pool(1)[0])
+	c.components[piece] = 1
+	var it := {"kind": "component", "id": piece}
+	assert_eq(c.sale_price(it), int(Campaign.COMPONENT_PRICE[0]) / Campaign.SELL_SHARE, "a quarter of a tier-one component")
+	assert_true(c.sell_component(piece), "sold")
+	assert_eq(c.salvage, c.sale_price(it), "for its quarter")
+	assert_false(c.components.has(piece), "out of the stores")
+	assert_false(c.sell_component(piece), "none left to sell")
+	var basic := str(c.buildable()[0])
+	assert_eq(c.sale_price({"kind": "component", "id": basic}), c.build_price(basic) / Campaign.SELL_SHARE, "a basic a quarter of its build price")
+	var mid := ""
+	for m in c.db.modules.keys():
+		if c.db.module_dealt(str(m)):
+			mid = str(m)
+			break
+	c.modules[mid] = 1
+	var before := c.salvage
+	assert_true(c.sell_module(mid), "a module sold")
+	assert_eq(c.salvage - before, Campaign.MODULE_PRICE / Campaign.SELL_SHARE, "for a quarter of its price")
+	# A machine: its kit to the stores first, then the chassis.
+	var m: Campaign.Machine = c.roster[0]
+	var kit: Array = m.loadout.duplicate()
+	before = c.salvage
+	var count := c.roster.size()
+	assert_true(c.sell_machine(m.uid), "a machine sold")
+	assert_eq(c.salvage - before, Campaign.chassis_price_at(1) / Campaign.SELL_SHARE, "a quarter of its tier's chassis")
+	assert_eq(c.roster.size(), count - 1, "off the roster")
+	for cid in kit:
+		assert_true(int(c.components.get(cid, 0)) >= 1, "%s back in the stores" % cid)
+	while c.roster.size() > 1:
+		assert_true(c.sell_machine(c.roster[0].uid), "sold down")
+	assert_false(c.sell_machine(c.roster[0].uid), "never the last")
+	assert_eq(c.roster.size(), 1, "one stands")
+
+
+## The shelf (economy_pass.md): each standing city's maker stocks three components, two modules and
+## a chassis the roster lacks from its own catalogue, drawn again at every point of the Convergence;
+## a fallen city has none; the Arsenal's pieces reach the capital's shelf by a rising chance.
+func test_the_shelf_stocks_each_standing_maker_and_sells_for_salvage() -> void:
+	var c := _past_the_first(_run())
+	var held := c.held_chassis()
+	for city in c.cities.values():
+		if city.capital:
+			assert_true((c.shelf.get(city.id, []) as Array).is_empty(), "the Arsenal stocks nothing at Convergence 0")
+			continue
+		var stock: Array = c.shelf.get(city.id, [])
+		assert_true(not stock.is_empty(), "%s's maker stocks its shelf" % city.id)
+		var counts := {"component": 0, "module": 0, "chassis": 0}
+		for it in stock:
+			counts[it["kind"]] += 1
+			var table: Dictionary = c.db.chassis if it["kind"] == "chassis" else (c.db.components if it["kind"] == "component" else c.db.modules)
+			assert_eq(str(table[it["id"]].get("maker", "")), city.id, "from its own catalogue")
+			if it["kind"] == "chassis":
+				assert_false(held.has(it["id"]), "a chassis the roster lacks")
+			if it["kind"] == "component":
+				assert_false(c.db.is_basic(it["id"]), "never a basic")
+		assert_true(counts["component"] <= Campaign.SHELF_COMPONENTS and counts["module"] <= Campaign.SHELF_MODULES and counts["chassis"] <= Campaign.SHELF_CHASSIS, "three, two and one at most")
+	# Buying: the piece leaves the shelf for the stores, paid in salvage.
+	var city_id := ""
+	var index := -1
+	for id in c.shelf.keys():
+		var stock: Array = c.shelf[id]
+		for i in range(stock.size()):
+			if str(stock[i]["kind"]) == "component":
+				city_id = str(id)
+				index = i
+		if index >= 0:
+			break
+	var it: Dictionary = c.shelf[city_id][index]
+	var price := c.shelf_price(it)
+	assert_eq(price, int(Campaign.COMPONENT_PRICE[c.db.component_tier(str(it["id"])) - 1]), "a component at its tier's price")
+	c.salvage = price - 1
+	assert_false(c.buy(city_id, index), "not without the salvage")
+	c.salvage = price
+	var size := (c.shelf[city_id] as Array).size()
+	assert_true(c.buy(city_id, index), "bought")
+	assert_eq(c.salvage, 0, "paid")
+	assert_eq(int(c.components.get(str(it["id"]), 0)), 1, "into the stores")
+	assert_eq((c.shelf[city_id] as Array).size(), size - 1, "and off the shelf")
+	# A chassis joins the roster, one of each kept.
+	for id in c.shelf.keys():
+		var stock: Array = c.shelf[id]
+		for i in range(stock.size()):
+			if str(stock[i]["kind"]) == "chassis":
+				var ch := str(stock[i]["id"])
+				c.salvage = c.shelf_price(stock[i])
+				assert_eq(c.salvage, Campaign.chassis_price_at(c.db.chassis_tier(ch)), "a chassis at its tier's price")
+				assert_true(c.buy(str(id), i), "a chassis bought")
+				assert_true(c.held_chassis().has(ch), "on the roster")
+				break
+		break
+	# The shelf is drawn again as the Convergence passes, and the same seed draws the same.
+	var again := _past_the_first(_run())
+	assert_eq(again.shelf, _past_the_first(_run()).shelf, "a seed's shelf is its own")
+	again.pass_turn()
+	assert_eq(again.convergence, 1, "a point passed")
+	var fallen: Campaign.City = again.cities[str(again.db.city_makers()[0])]
+	again._fall(fallen)
+	again.restock()
+	assert_false(again.shelf.has(fallen.id), "a fallen city's maker has no shelf")
+	# The capital's slots by a chance that rises with the Convergence.
+	again.convergence = Campaign.FINALE_AT
+	again.restock()
+	assert_true(not (again.shelf.get(again.capital().id, []) as Array).is_empty(), "late in the run the Arsenal's pieces reach the capital")
 
 
 func test_modules_fit_from_the_stores_into_a_machines_slots() -> void:
@@ -955,7 +1116,7 @@ func test_the_run_saves_and_resumes_between_battles_and_mid_battle() -> void:
 	_take_all(c)
 	_take_all(c2)
 	assert_eq(c2.held_chassis(), c.held_chassis(), "the same machine taken")
-	assert_eq(c2.blueprints, c.blueprints, "and the same blueprint")
+	assert_eq(c2.shelf, c.shelf, "and the same shelf")
 	assert_true(c.pass_turn(), "the turn passes once they are")
 	c2.pass_turn()
 	assert_eq(JSON.stringify(SaveGame.campaign_to_dict(c2)), JSON.stringify(SaveGame.campaign_to_dict(c)), "and plays on the same")
@@ -979,12 +1140,15 @@ func test_the_run_saves_and_resumes_between_battles_and_mid_battle() -> void:
 
 func test_the_profile_keeps_what_outlives_a_run() -> void:
 	var c := _run()
-	c.blueprints = ["bp_a"]
+	var find := str(c.db.loot_pool(1)[0])
+	c.components = {find: 1}
+	for m in c.roster:
+		m.loadout = []
 	c.won = true
 	var p := Profile.new()
 	p.absorb(c)
 	p.absorb(c)
-	assert_eq(p.pool, ["bp_a"], "a find joins the pool once")
+	assert_eq(p.pool, [find], "a find joins the pool once, the basics aside")
 	assert_eq(p.tier, 2, "a won run clears a tier")
 	assert_eq(p.runs, 2, "runs counted")
 	assert_true(p.codex.has(c.roster[0].chassis), "the roster is in the codex")
@@ -1003,7 +1167,7 @@ func test_the_bot_plays_a_battle_of_the_run_to_its_end() -> void:
 	assert_eq(b.state, Battle.State.DONE, "done")
 	assert_true(bot.fights > 0, "it fought")
 	var r := c.finish_battle()
-	assert_true(["won", "held", "fell"].has(r["result"]), "and the run reads it")
+	assert_true(["won", "fell"].has(r["result"]), "and the run reads it")
 
 
 ## A machine the bot fields that no volley wrecks (a hull bump the way the runner grants one),
@@ -1186,34 +1350,53 @@ func test_the_bot_fights_out_a_hunters_catch() -> void:
 	assert_true(b.forced.is_empty() or b.outcome != Battle.Outcome.NONE, "the catch is answered")
 
 
-func test_the_council_pays_favour_for_a_win_docked_for_gate_damage() -> void:
+## The Council pays nothing (economy_pass.md: one currency, salvage, from the field): a win banks
+## its take and pays its damage fee, and a battle not won is a city fallen with nothing banked.
+func test_the_council_pays_nothing_for_a_win() -> void:
 	var c := _run()
 	var front := str(c.fronts()[0])
 	var b := _battle(c)
-	b.field.gate_hp = c.cities[front].gate - 30   # the gate took 30 in the battle
 	_end(b, Battle.Outcome.VICTORY)
 	var r := c.finish_battle()
-	var fee := maxi(0, Campaign.FAVOUR_PER_WIN - 30 * Campaign.FAVOUR_DOCK)
-	assert_eq(r["favour"], fee, "the fee, docked for the damage")
-	assert_eq(c.favour, Campaign.START_FAVOUR + fee, "paid")
-	assert_eq(c.cities[front].gate, Campaign.CITY_GATE, "and the siege is lifted all the same")
+	assert_eq(int(r["salvage"]), 0, "nothing killed, nothing banked")
+	assert_eq(c.salvage, Campaign.START_SALVAGE, "and nothing paid for the win")
+	assert_eq(c.cities[front].gate, Campaign.CITY_GATE, "the siege is lifted all the same")
 
 
-func test_a_battle_not_won_pays_no_favour() -> void:
+## Elites and bosses drop loot as their packs fall (economy_pass.md), the kind content names for
+## each (loot.json's drops), into the battle's take: banked with it on a win, lost with a fall.
+func test_elites_and_bosses_drop_loot_into_the_battles_take() -> void:
 	var c := _run()
 	var b := _battle(c)
-	quiet_start(b)
-	_thin(b)   # one pack left to walk on the wall, so the wipe's strikes leave the city standing
-	for u in b.mechs():
-		_wreck(b, u)
-	b.foes_killed = 3
-	b.menace_killed = 100
-	_end(b, Battle.Outcome.WRECKED)
+	assert_false(c.db.drop_kind("elite").is_empty(), "content names an elite's drop")
+	assert_false(c.db.drop_kind("boss").is_empty(), "and a boss's")
+	var boss := b.boss
+	assert_true(boss != null, "the battle's boss")
+	b._drop(boss)
+	var dropped: Dictionary = b.loot.back()
+	assert_eq(str(dropped["kind"]), c.db.drop_kind("boss"), "the boss drops content's kind")
+	assert_eq(str(dropped["from"]), "boss", "marked a drop")
+	assert_eq(dropped, b.open_kind(c.db.drop_kind("boss"), int(c.db.loot[c.db.drop_kind("boss")]["tier"]), [b.seed_value, "drop", boss.id]).merged({"by": 0, "from": "boss"}), "drawn on its own stream")
+	var elite := Unit.pack(9001, "elite", Vector2i.ZERO, b.faction, Unit.PACK_MOVE, 4, "")
+	elite.composition_size = "elite"
+	b._drop(elite)
+	assert_eq(str(b.loot.back()["kind"]), c.db.drop_kind("elite"), "an elite drops content's kind")
+	var plain := Unit.pack(9002, "patrol", Vector2i.ZERO, b.faction, Unit.PACK_MOVE, 1, "")
+	var n := b.loot.size()
+	b._drop(plain)
+	assert_eq(b.loot.size(), n, "a plain pack drops nothing")
+	var salvage := 0
+	var copies := 0
+	for l in b.loot:
+		salvage += int(l["salvage"])
+		copies += (l["components"] as Array).size()
+	var stored := 0
+	_end(b, Battle.Outcome.VICTORY)
 	var r := c.finish_battle()
-	assert_eq(r["result"], "held", "the city held")
-	assert_eq(r["favour"], 0, "no Favour for a battle not won")
-	assert_eq(c.favour, Campaign.START_FAVOUR, "nothing paid")
-	assert_true(c.salvage > Campaign.START_SALVAGE, "though its kills keep their salvage")
+	assert_eq(int(r["loot_salvage"]), salvage, "banked with the win")
+	for k in c.components.keys():
+		stored += int(c.components[k])
+	assert_eq(stored, copies, "its copies into the stores")
 
 
 ## The run's Sponsorship tallies (the bible's row): each battle's measures added at its end,
@@ -1383,7 +1566,6 @@ func test_a_won_final_closes_its_domains_other_rifts() -> void:
 	c.cities[fallen].fallen = true
 	c.cities[fallen].gate = 0
 	var salvage := c.salvage
-	var favour := c.favour
 	var b := _battle(c, won_at)
 	_end(b, Battle.Outcome.VICTORY)
 	var r := c.finish_battle()
@@ -1391,8 +1573,7 @@ func test_a_won_final_closes_its_domains_other_rifts() -> void:
 	assert_eq(r["closed"], [led], "its other rift closes with its final")
 	assert_true(c.cities[led].rift.is_empty(), "no rift reopens there on the turn it closed")
 	assert_eq(c.cities[led].gate, 100, "its gate as it stood: neither restored nor bled")
-	assert_eq(c.salvage - salvage, int(r["salvage"]), "nothing paid for the closure but the battle's own salvage")
-	assert_eq(c.favour - favour, int(r["favour"]), "and its Favour")
+	assert_eq(c.salvage - salvage, int(r["salvage"]) - int(r["fee_paid"]), "nothing paid for the closure but the battle's own take, less its fee")
 	assert_eq(str(c.cities[guested].rift.get("guest", "")), fid, "a rift it only guests keeps it")
 	assert_eq(str(c.cities[fallen].rift.get("faction", "")), fid, "a fallen city's rift stays as it was")
 	assert_false(c.fronts().has(fallen), "and is no front")

@@ -14,12 +14,14 @@ extends RefCounted
 ## call it. Numbers here are placeholders (the constants below), measured by
 ## `tools/campaign_run.gd`, never tuned by guess.
 ##
-## Rules, in one place:
+## Rules, in one place (the economy as `docs/economy_pass.md` states it, 16 to 19 December):
 ##   won battle     the city's gate is restored to full (the siege is lifted) and its rift
-##                  closes; the city opens no new rift for QUIET_TURNS; the battle's salvage
-##                  banks; the boss's research token and the host maker's offer are owed, a
-##                  choice of each taken before the run goes on (rewards, take; the first
-##                  battle's offer is the fourth machine, below)
+##                  closes; the city opens no new rift for QUIET_TURNS; the battle's take (its
+##                  kills' salvage and its loot, the elites' and the boss's drops among it) banks,
+##                  then the city's maker bills the damage fee (FEE_PER_POINT by the rift's tier,
+##                  a point of gate the city lost in the battle; never below an empty purse); the
+##                  host maker's offer is owed, one taken before the run goes on (rewards, take;
+##                  the first battle's offer is the fourth machine, below)
 ##   a rift's offer what its city's maker puts up for a win there, dealt as the rift opens so
 ##                  its card shows it: a chassis, a component and a module from its catalogue,
 ##                  one taken free
@@ -29,16 +31,18 @@ extends RefCounted
 ##   won final      the domain is beaten: it leads no new rift and guests none, and every
 ##                  standing city's rift it leads closes too, that city quiet for QUIET_TURNS,
 ##                  its gate as it stood and nothing paid (a free reprieve)
-##   gate fallen    the city falls; the battle's salvage is lost; its rift stays open and
-##                  its horde drains the capital every turn from then on
-##   team wiped     the horde strikes the gate unopposed once, for wipe_toll (a share of the
-##                  gate and so much a point of Convergence); at zero the city falls as above,
-##                  otherwise it stands wounded, the rift stays, the salvage is kept; no token,
-##                  no offer
+##   lost           every machine wrecked or the gate at zero: the city falls and nothing of
+##                  the battle's take banks; its rift stays open, as art
+##   withdrawn      conceded from the battle's menu on the player's turn on the map (withdraw):
+##                  the city falls, the machines standing come home whole, the wrecks stay
+##                  wrecks, and the take so far banks
+##   a city falls   it takes a quarter of the capital's full gate at once (FALL_SHARE); the
+##                  fourth to fall takes the last and loses the run; nothing else drains or
+##                  mends the capital
 ##   every machine  hull repairs free; a wreck sits out SHOP_BATTLES battles, unless rushed
 ##   end of a turn  (after a battle, or a turn passed) open rifts bleed their cities, a gate
-##                  at zero falls unfought, fallen cities drain the capital, the capital at
-##                  zero loses the run, the Convergence rises, rifts open up to the tier's count
+##                  at zero falls unfought, the Convergence rises, rifts open up to the tier's
+##                  count, and every standing city's maker restocks its shelf (restock)
 ##   first battle   a run opens on a forced choice of city: its first rifts are the opening
 ##                  domain's (content's mark, ContentDB.opening_faction) and no turn passes
 ##                  until one is fought; it is fought by the draft's machines and brings the
@@ -51,7 +55,7 @@ extends RefCounted
 ##                  finale against the party promoted, a beaten hero's column held by a
 ##                  standing domain's boss
 
-const PICK := 0     # between battles: choose a front, refit, rush, repair the capital, or pass
+const PICK := 0     # between battles: choose a front, refit, rush, build, buy, sell, or pass
 const BATTLE := 1   # a battle is under way (`battle`, at `battle_city`)
 const OVER := 2     # the run is over; `won` says which way
 
@@ -59,27 +63,28 @@ const OVER := 2     # the run is over; `won` says which way
 const CITY_GATE := 200        # a city's gate, full (the battle's gate was 200 before the campaign)
 const CAPITAL_GATE := 300     # the capital's gate: the run's life bar
 const BLEED := 50             # a city under an open rift it was not defended at loses this a turn
-const DRAIN := 25             # each fallen city's horde takes this from the capital a turn
 const SQUAD := 4              # machines a battle takes at most (four columns, section 5)
-## A team wipe's toll on the gate (Ryan, 2 December: "just NOT keep the battle running - just
-## like, show a loss display, bring the walls health up on screen, and animate the health reducing
-## by some amount that slightly scales with convergence"): one unopposed strike, a share of the
-## gate's full integrity and WIPE_PER_CONVERGENCE a point of the Convergence. Placeholders. Until
-## 2 December the horde walked six more phases against the empty field with the rift frozen.
-const WIPE_SHARE := 4             # the gate's full integrity over this: a quarter
-const WIPE_PER_CONVERGENCE := 5   # and this much more a point of the Convergence
-const SALVAGE_PER_PIP := 18  # salvage a pip of menace killed, in any fight however it ended (7 October: a kill is a kill; 30 October: weighted by danger; 11 November: menace a pack's threat rating, so a pip is a lone patrol and a formation three, the same in every domain and at every tier); set so a battle banks about what it banked at two a point of the old sum; salvage's growth by tier is the economy pass's to add ("only salvage needs to scale")
-const START_SALVAGE := 0      # salvage builds; a run starts with nothing to build with but its blueprints
-const FAVOUR_PER_WIN := 100   # the Council's Favour for a won battle (7 October: the second currency, earned by results, spent on purchases and services)
-const FAVOUR_DOCK := 1        # Favour docked per point of gate damage the city took in that battle; never below nothing
-const START_FAVOUR := 100     # enough for one rush
-const RUSH_PRICE := 100       # Favour to bring a wreck out of the shop now (6 October: a choice after a wreck, never routine repair)
-const UPGRADE_PRICE := 60     # salvage to buy a machine up a tier (the bible's tiers row: "cheap", the Convergence its gate); a placeholder, the economy pass's to price
-const BUILD_PRICE := [30, 60, 120]   # salvage to build one copy from an owned blueprint, by the component's tier, one to three (the bible's blueprint row: "Only a blueprint builds. For salvage, without limit"); one price a tier, the economy pass's first shape and its to set
-const REPAIR_COST := 5        # salvage a point of the capital's gate costs (the one priced repair, section 3; materials, so salvage)
+const SALVAGE_PER_PIP := 18  # salvage a pip of menace killed (7 October: a kill is a kill; 30 October: weighted by danger; 11 November: menace a pack's threat rating, so a pip is a lone patrol and a formation three, the same in every domain and at every tier); banked with the battle's take on a win or a withdrawal, never on a fall
+
+# ---- the economy's placeholders (docs/economy_pass.md, its tables: Claude's round numbers, set
+# to the shape and nothing finer, Ryan's play to move them). One currency, salvage; every price
+# below is in it, and each tier's list runs tier one, two, three.
+const START_SALVAGE := 200            # a run's purse at its start: one rush of a tier-one Frame (economy_pass.md)
+const CHASSIS_PRICE := [600, 800, 1000]   # a chassis at the shelf by its tier; a machine up a tier costs the difference, a rush a share, a sale a share (economy_pass.md)
+const RUSH_SHARE := 3                 # a rush costs this share of its wreck's chassis price at the tier it stands at, rounded to the ten: 200, 270, 330 (economy_pass.md)
+const COMPONENT_PRICE := [150, 225, 300]  # a component at the shelf by its tier (economy_pass.md)
+const MODULE_PRICE := 150             # a module at the shelf, flat (economy_pass.md)
+const BASIC_PRICE := [50, 100]        # a basic built, one copy, by its tier; tier three builds none (economy_pass.md)
+const FEE_PER_POINT := [2, 3, 4]      # the damage fee: salvage a gate point the city lost in a won battle, by the rift's tier (economy_pass.md)
+const SELL_SHARE := 4                 # anything sold fetches its price over this: a quarter (economy_pass.md)
+const FALL_SHARE := 4                 # each city that falls takes the capital's full gate over this: a quarter, the fourth the last (economy_pass.md)
+const SHELF_COMPONENTS := 3           # a standing city's maker stocks this many components (economy_pass.md)
+const SHELF_MODULES := 2              # and this many modules
+const SHELF_CHASSIS := 1              # and this many chassis the roster lacks
+const ARSENAL_PER_POINT := 0.08       # the chance each slot of the capital's shelf holds an Arsenal piece, this much a point of the Convergence the engine has counted (a simple ramp: 0 at the start, 0.96 at 12; economy_pass.md, "the Arsenal reaches the shelf more often as the Convergence falls")
+
 const START_MACHINES := 3     # a run starts with three machines and all SQUAD slots; the fourth is the first battle's offer, a choice among the host maker's chassis (Ryan, 11 November; bought when the player chose, 7 October, until then)
 const OFFER_MACHINES := 3     # the first battle's offer: a choice of one of this many of the host maker's machines (Ryan, 19 November: "a choice of 1 of 3 machines from the maker")
-const TOKEN_CHOICES := 3      # a research token unpacks into a choice of one of this many blueprints (the bible's offers row)
 const CONVERGENCE_PER_TURN := 1   # a turn passed raises it too, so waiting never stops the clock
 const TIER_EVERY := 4         # Convergence per tier
 const FINALE_AT := 12         # the Convergence that makes the finale due (twelve battles, section 3); each fallen city brings it one sooner
@@ -126,15 +131,19 @@ var cities: Dictionary = {}       # city id -> City, the capital last
 var roster: Array = []            # Machine
 var components: Dictionary = {}   # the stores: component id -> copies owned and not fitted
 var modules: Dictionary = {}      # the stores: module id -> copies owned and not fitted
-var salvage: int = 0             # materials, earned by fighting (kills, loot); spent on building and the capital's gate (module slots are a number of the chassis, never bought)
-var favour: int = 0              # the Council's Favour, earned by results (a won battle, docked for gate damage); spent on procurement and rushes
-var blueprints: Array = []        # component ids the run can build without limit: the tier-one blueprints at the start (7 October), more from loot, offers and research
-## What a won battle owes, in the order it is taken, one choice of each (take): the boss's research
-## token, {"kind": "token", "faction", "choices"}, its choices blueprints the run lacks, then the
-## host maker's offer, {"kind": "offer", "maker", "choices"}, the rift's own as it was dealt (the
-## first battle's the fourth machine). A choice is {"kind": "blueprint", "chassis", "component" or
-## "module", "id"}. No battle starts and no turn passes while one waits.
+var salvage: int = 0             # the run's one currency (economy_pass.md): earned in the field (kills, loot), spent on rushes, upgrades, basics built, the shelf and the damage fee; never below 0
+## What a won battle owes, one choice taken (take): the host maker's offer, {"kind": "offer",
+## "maker", "choices"}, the rift's own as it was dealt (the first battle's the fourth machine). A
+## choice is {"kind": "chassis", "component" or "module", "id"}. No battle starts and no turn passes
+## while one waits.
 var rewards: Array = []
+## What each standing city's maker has on its shelf (restock), city id -> choices {"kind", "id"}
+## and what each costs (shelf_price); a fallen city has none. Drawn again at every point of the
+## Convergence, and a piece bought leaves it.
+var shelf: Dictionary = {}
+## The run's purse, tallied by what moved it (the runner reads it; never shown): "kills", "loot",
+## "sold" earned; "fee", "rush", "upgrade", "build", "chassis", "component", "module" spent.
+var ledger: Dictionary = {}
 var bosses_beaten: Dictionary = {}   # faction id -> bosses beaten this run
 var anathema: Dictionary = {}        # faction id -> the menace of its foes killed this run, every battle however it ended (the Rupture meter's weight; recorded beside the count of three bosses, which still decides the final)
 var bosses_ended: Dictionary = {}    # faction id -> the bosses its battles ended on this run, by foe id, so the next draws another
@@ -174,10 +183,9 @@ func _init(seed_arg: int = 1, team: Array = []) -> void:
 	for cid in start:
 		add_machine(str(cid))
 	salvage = START_SALVAGE
-	favour = START_FAVOUR
-	blueprints = db.starting_blueprints()
 	party = deal_party(db, seed_arg)
 	_open_rifts()
+	restock()
 
 
 ## The starting draft (Ryan, 7 October): a tender. Each city maker offers one of its
@@ -357,14 +365,6 @@ func turns_to_fall(city_id: String) -> int:
 
 # ---------------------------------------------------------------- a battle
 
-## What a team wipe costs the gate: a share of its full integrity (WIPE_SHARE) and
-## WIPE_PER_CONVERGENCE a point of the battle's Convergence (its ramp), the one strike the horde
-## lands unopposed; the city falls at zero (finish_battle). The battle screen shows the same number
-## falling off the gate's bar on its loss display.
-static func wipe_toll(gate_max: int, c: int) -> int:
-	return gate_max / WIPE_SHARE + WIPE_PER_CONVERGENCE * Ramp.clampc(c)
-
-
 ## The salvage a battle's kills bank: SALVAGE_PER_PIP a pip of the menace killed (a battle
 ## tallies menace in hundredths of a pip, ContentDB.MENACE_PER_PIP).
 static func salvage_for(menace_killed: int) -> int:
@@ -407,7 +407,6 @@ func start_battle(city_id: String, uids: Array) -> Battle:
 			b.lineup = [boss_id]
 	b.map_kind = map_kind
 	b.powers = powers.duplicate()
-	b.blueprints_known = blueprints.duplicate()   # a cache's blueprint is one the run lacks
 	b.setup(team, lead)
 	b.field.gate_hp_max = c.gate_max
 	b.field.gate_hp = c.gate
@@ -419,10 +418,11 @@ func start_battle(city_id: String, uids: Array) -> Battle:
 
 
 ## Apply a finished battle to the run, end the turn, and report what happened:
-## {"turn", "city", "faction", "guest", "result" ("won", "held" or "fell"), "wiped",
-##  "gate_left", "salvage", "favour", "wrecked" (uids), "phases"},
+## {"turn", "city", "faction", "guest", "result" ("won", "withdrew" or "fell"), "wiped",
+##  "gate_left", "salvage" (the take banked), "kill_salvage", "loot_salvage", "loot", "fee" (the
+##  damage fee billed), "fee_paid" (what the purse held of it), "wrecked" (uids), "phases"},
 ## and after the run's first battle "offer" (the machines its maker puts up, one to be taken) or
-## "sent" (the machine that came unasked). A won battle's choices wait in `rewards`. Empty when no
+## "sent" (the machine that came unasked). A won battle's choice waits in `rewards`. Empty when no
 ## battle has finished.
 func finish_battle() -> Dictionary:
 	if state != BATTLE or battle == null or battle.state != Battle.State.DONE:
@@ -431,29 +431,22 @@ func finish_battle() -> Dictionary:
 	var c: City = cities[battle_city]
 	var first := first_battle_pending() and not c.capital   # the run's first battle: it brings the fourth machine
 	var wiped := b.outcome == Battle.Outcome.WRECKED
-	var toll := 0
-	if wiped:
-		# Nobody stands in the way: the horde strikes the gate unopposed, once (wipe_toll).
-		toll = wipe_toll(b.field.gate_hp_max, b.ramp)
-		b.field.gate_hp = maxi(0, b.field.gate_hp - toll)
-	var report := {"turn": turn, "city": c.id, "faction": b.faction, "guest": b.guest, "wiped": wiped, "wipe_toll": toll,
-		"phases": b.field.phase, "wrecked": [], "salvage": 0,
+	var report := {"turn": turn, "city": c.id, "faction": b.faction, "guest": b.guest, "wiped": wiped,
+		"phases": b.field.phase, "wrecked": [], "salvage": 0, "kill_salvage": 0, "loot_salvage": 0, "loot": [], "fee": 0, "fee_paid": 0,
 		"final": bool(c.rift.get("final", false)) and not c.capital, "finale": c.capital, "closed": [], "finals": [],
 		"menace": b.menace_killed, "kills": b.foes_killed, "fractures": b.fractures, "fractures_of": b.thresholds.size(),
 		"rupture_turn": b.rupture_turn, "elites": b.elites_spawned.size(),
 		"peaks": b.field.peaks, "rift_spawns": b.field.rift_spawns, "tear_spawns": b.field.tear_spawns, "tears": b.field.tears.size()}
 	anathema[b.faction] = int(anathema.get(b.faction, 0)) + b.menace_killed
-	# The machines. (Salvage is the kills of every fight however it ended, tallied here at the
-	# battle's end and never shown while it is fought, 7 October: one less number on the
-	# screen, and no visible count to farm against.)
+	# The machines: a wreck is one the battle left at nothing or off the field. A withdrawal brings
+	# the ones standing home whole and leaves the wrecks wrecked.
 	var wrecked: Array = []
 	for uid in squad:
 		var m := machine(int(uid))
 		var u := _fielded(b, int(uid))
 		if m == null or u == null:
 			continue
-		var wreck := u.hull <= 0 or not b.field.units.has(u)
-		if wreck:
+		if u.hull <= 0 or not b.field.units.has(u):
 			wrecked.append(m)
 	for m in wrecked:
 		report["wrecked"].append(m.uid)
@@ -461,23 +454,22 @@ func finish_battle() -> Dictionary:
 	var faction := b.faction
 	var gate_damage := maxi(0, c.gate - b.field.gate_hp)   # what the city's gate took in this battle
 	c.gate = maxi(0, b.field.gate_hp)
-	report["favour"] = 0
 	if b.outcome == Battle.Outcome.VICTORY:
 		report["result"] = "won"
 		c.gate = c.gate_max
 		var final := bool(c.rift.get("final", false))
 		if not c.capital:
-			_owe(c, b.tier)   # before the rift closes: its offer and its seed are the rift's
+			_owe(c)   # before the rift closes: its offer is the rift's
 		c.rift = {}
 		c.quiet = QUIET_TURNS
-		var banked := salvage_for(b.menace_killed) + _bank_loot(b, report)
-		salvage += banked
-		report["salvage"] = banked
-		# The Council pays for results: its Favour for the win, docked for the gate damage the
-		# city took (7 October); a battle not won pays nothing.
-		var fee := maxi(0, FAVOUR_PER_WIN - gate_damage * FAVOUR_DOCK)
-		favour += fee
-		report["favour"] = fee
+		_bank_take(b, report)
+		# The damage fee (economy_pass.md): the city's maker bills the restored gate, by the rift's
+		# tier and the points it lost, whatever the battle banked; the purse never goes below 0.
+		if not c.capital:
+			var fee := fee_for(b.tier, gate_damage)
+			report["fee"] = fee
+			report["fee_paid"] = mini(fee, salvage)
+			_spend(int(report["fee_paid"]), "fee")
 		bosses_beaten[faction] = int(bosses_beaten.get(faction, 0)) + 1
 		if not final and not c.capital and b.lineup.size() == 1:
 			var ended: Array = bosses_ended.get(faction, [])
@@ -490,14 +482,16 @@ func finish_battle() -> Dictionary:
 			report["closed"] = _close_beaten(faction)
 		elif int(bosses_beaten[faction]) >= FINAL_AFTER and not finals_won.has(faction):
 			report["finals"] = _set_finals(faction)
-	elif c.gate <= 0:
-		report["result"] = "fell"
+	elif b.outcome == Battle.Outcome.WITHDRAWN:
+		# Conceded (the battle's menu): the city falls, and the take so far comes home with the
+		# machines still standing.
+		report["result"] = "withdrew"
+		_bank_take(b, report)
 		_fall(c)
 	else:
-		report["result"] = "held"
-		var banked := salvage_for(b.menace_killed) + _bank_loot(b, report)
-		salvage += banked
-		report["salvage"] = banked
+		# Lost: every machine wrecked or the gate at nothing. The city falls and the take is lost.
+		report["result"] = "fell"
+		_fall(c)
 	report["gate_left"] = c.gate
 	if first:
 		_bring_the_fourth(report)
@@ -512,8 +506,9 @@ func finish_battle() -> Dictionary:
 	if c.capital and report["result"] == "won":
 		won = true
 		state = OVER
-	elif c.capital and report["result"] == "fell":
-		state = OVER
+	elif capital().fallen:
+		state = OVER   # the finale lost, or the fourth city fallen
+		won = false
 	if state != OVER:
 		_end_turn(fought)
 	for m in wrecked:
@@ -521,38 +516,59 @@ func finish_battle() -> Dictionary:
 	return report
 
 
-## The caches the battle's machines claimed (the bible's loot rows; built 7 November), banked as
-## the kills are, on a battle won or held and never on a fall: each component one copy into the
-## stores, each blueprint into the run's (a blueprint found twice is one), and their salvage,
-## returned for the battle's total. The report keeps them under "loot".
-func _bank_loot(b: Battle, report: Dictionary) -> int:
+## Concede the battle under way (the battle's menu, economy_pass.md: "A withdrawal ... concedes the
+## city, keeps the machines standing and banks the take so far"): only on the player's turn on the
+## map, never inside a fight (Battle.can_withdraw). The battle ends withdrawn and the run takes it
+## as finish_battle does; its report, or empty when refused.
+func withdraw() -> Dictionary:
+	if state != BATTLE or battle == null or not battle.withdraw():
+		return {}
+	return finish_battle()
+
+
+## The damage fee for a won battle (economy_pass.md): FEE_PER_POINT at the rift's tier (from 0) a
+## gate point the city lost in it.
+static func fee_for(rift_tier: int, gate_lost: int) -> int:
+	return int(FEE_PER_POINT[clampi(rift_tier, 0, FEE_PER_POINT.size() - 1)]) * maxi(0, gate_lost)
+
+
+## The battle's take banked (a win or a withdrawal, never a fall): its kills' salvage, and every
+## cache it claimed and every drop its elites and boss left (Battle.loot): each component one copy
+## into the stores, each module one into the stores, and their salvage. The report keeps them.
+func _bank_take(b: Battle, report: Dictionary) -> void:
+	var kills := salvage_for(b.menace_killed)
 	var got := 0
 	report["loot"] = b.loot.duplicate(true)
 	for l in b.loot:
 		got += int(l.get("salvage", 0))
 		for cid in l.get("components", []):
 			if db.components.has(str(cid)):
-				components[str(cid)] = int(components.get(str(cid), 0)) + 1
-		var bp := str(l.get("blueprint", ""))
-		if db.components.has(bp) and not blueprints.has(bp):
-			blueprints.append(bp)
+				_store(str(cid))
+		var mid := str(l.get("module", ""))
+		if db.modules.has(mid):
+			modules[mid] = int(modules.get(mid, 0)) + 1
+	report["kill_salvage"] = kills
 	report["loot_salvage"] = got
-	return got
+	report["salvage"] = kills + got
+	_earn(kills, "kills")
+	_earn(got, "loot")
 
 
-## What a won battle at `c` owes (rewards), taken in order before the run goes on: the boss's
-## research token, a choice of TOKEN_CHOICES blueprints the run lacks at the rift's tier (the
-## bible's offers row; a domain's theme has no content yet, so every maker's pieces are drawn from),
-## none where the run holds them all; then the host maker's offer, the rift's own as it was dealt
-## when it opened and its card showed it (deal_offer), less a chassis the roster has come to hold.
-## Both are drawn on streams of the rift's seed, so the run's own rolls never move for them.
-func _owe(c: City, battle_tier: int) -> void:
+func _earn(amount: int, kind: String) -> void:
+	salvage += amount
+	ledger[kind] = int(ledger.get(kind, 0)) + amount
+
+
+func _spend(amount: int, kind: String) -> void:
+	salvage = maxi(0, salvage - amount)
+	ledger[kind] = int(ledger.get(kind, 0)) + amount
+
+
+## What a won battle at `c` owes (rewards), taken before the run goes on: the host maker's offer,
+## the rift's own as it was dealt when it opened and its card showed it (deal_offer), less a chassis
+## the roster has come to hold. A win's one payment (economy_pass.md: no boss's token).
+func _owe(c: City) -> void:
 	rewards = []
-	var r := RandomNumberGenerator.new()
-	r.seed = int(c.rift.get("seed", 0)) * 37 + 5
-	var prints := blueprints_open(db, battle_tier + 1, blueprints, TOKEN_CHOICES, r)
-	if not prints.is_empty():
-		rewards.append({"kind": "token", "faction": str(c.rift.get("faction", "")), "choices": prints})
 	var held := held_chassis()
 	var put: Array = (c.rift.get("offer", []) as Array).filter(func(it) -> bool:
 		return str(it.get("kind", "")) != "chassis" or not held.has(str(it.get("id", ""))))
@@ -638,25 +654,6 @@ static func pieces_of(content: ContentDB, item_tier: int) -> Array:
 	return out
 
 
-## A research token's choices: up to `count` blueprints the run lacks (`owned`, component ids), of
-## tier `shown` (one to three) while that tier has them, then the tiers under it, drawn by `r`.
-## Each a choice {"kind": "blueprint", "id"}; empty when the run holds every one.
-static func blueprints_open(content: ContentDB, shown: int, owned: Array, count: int, r: RandomNumberGenerator) -> Array:
-	var out: Array = []
-	for item_tier in range(shown, 0, -1):
-		var open: Array = []
-		for it in pieces_of(content, item_tier):
-			if it["kind"] == "component" and not owned.has(it["id"]):
-				open.append({"kind": "blueprint", "id": it["id"]})
-		_shuffle(open, r)
-		for it in open:
-			if out.size() < count:
-				out.append(it)
-		if out.size() >= count:
-			break
-	return out
-
-
 ## The machines a maker puts up after a battle: up to `count` of those it could (machines_open),
 ## drawn by `r`; fewer when the maker has fewer and none when it has none. The quick campaign's
 ## first offer is dealt here too (one code tree, 7 November).
@@ -694,8 +691,8 @@ func tender_left() -> Array:
 	return tender(db, seed_value).filter(func(id) -> bool: return not held.has(str(id)))
 
 
-## Take one of the choices of the reward owed first (rewards): a blueprint joins the run's, a
-## chassis the roster in its stock, ready, a component or a module the stores, one copy. False
+## Take one of the choices of the reward owed first (rewards): a chassis joins the roster in its
+## stock, ready, a component or a module the stores, one copy. False
 ## when nothing waits or `index` names none of its choices.
 func take(index: int) -> bool:
 	if state != PICK or rewards.is_empty():
@@ -705,9 +702,6 @@ func take(index: int) -> bool:
 		return false
 	var id := str(choices[index].get("id", ""))
 	match str(choices[index].get("kind", "")):
-		"blueprint":
-			if not blueprints.has(id):
-				blueprints.append(id)
 		"chassis":
 			add_machine(id)
 		"component":
@@ -837,10 +831,27 @@ func _set_finals(faction: String) -> Array:
 	return turned
 
 
+## A city falls: its gate at nothing, its maker's shelf gone, and a quarter of the capital's full
+## gate with it (FALL_SHARE; economy_pass.md: "The capital loses a quarter of its gate to each city
+## that falls, and the fourth loses the run"); the capital at nothing falls too, the run lost.
 func _fall(c: City) -> void:
 	c.fallen = true
 	c.gate = 0
-	# The rift stays open: the city's horde is loose and marches on the capital.
+	shelf.erase(c.id)
+	# The rift stays open, as art: the city's horde is loose.
+	if c.capital:
+		return
+	var cap := capital()
+	if cap != null and not cap.fallen:
+		cap.gate = maxi(0, cap.gate - fall_toll())
+		if cap.gate <= 0:
+			_fall(cap)
+
+
+## What a city's fall takes from the capital's gate: its full gate over FALL_SHARE.
+func fall_toll() -> int:
+	var cap := capital()
+	return (cap.gate_max if cap != null else CAPITAL_GATE) / FALL_SHARE
 
 
 ## Whether the run's first battle is still to be fought: the one reading of an empty history (the
@@ -864,7 +875,7 @@ func pass_turn() -> bool:
 	return true
 
 
-## The finale forfeited (the Council's demand unmet: nobody to field and no Favour to rush a
+## The finale forfeited (the Council's demand unmet: nobody to field and no salvage to rush a
 ## wreck): the capital falls unfought and the run is over. The runner's way out of a turn it
 ## cannot pass; a placeholder for what the game shows there.
 func forfeit_finale() -> bool:
@@ -880,20 +891,20 @@ func forfeit_finale() -> bool:
 
 ## What a turn's end leaves of the gates it takes from, city id -> its gate after, were the turn
 ## to end now with `fought` the front fought at ("" for a turn passed): every other open rift
-## bleeds its city BLEED, and each fallen city's horde, the ones that bleed fells among them,
-## drains the capital DRAIN. The turn's end is this, and the mission map warns by it.
+## bleeds its city BLEED, and each city that bleed fells takes its quarter of the capital's gate
+## (fall_toll). The turn's end is this, and the mission map warns by it.
 func gates_after(fought: String) -> Dictionary:
 	var out := {}
-	var fallen := fallen_count()
+	var falls := 0
 	for c in cities.values():
 		if c.capital or c.fallen or c.rift.is_empty() or c.id == fought:
 			continue
 		out[c.id] = maxi(0, c.gate - BLEED)
 		if int(out[c.id]) <= 0:
-			fallen += 1
+			falls += 1
 	var cap := capital()
-	if cap != null and not cap.fallen:
-		out[cap.id] = maxi(0, cap.gate - DRAIN * fallen)
+	if cap != null and not cap.fallen and falls > 0:
+		out[cap.id] = maxi(0, cap.gate - fall_toll() * falls)
 	return out
 
 
@@ -902,17 +913,18 @@ func _end_turn(fought: String) -> void:
 	for m in roster:
 		if m.shop > 0:
 			m.shop -= 1
-	# Every open rift the player did not fight at bleeds its city, a gate at zero falling, and
-	# every fallen city's horde drains the capital; at zero the run is lost.
+	# Every open rift the player did not fight at bleeds its city, a gate at zero falling and
+	# taking its quarter of the capital's; the capital at zero loses the run.
 	var left := gates_after(fought)
-	var cap := capital()
 	for id in left.keys():
 		var c: City = cities[id]
+		if c.capital:
+			continue
 		c.gate = int(left[id])
-		if c.gate <= 0 and not c.capital:
+		if c.gate <= 0:
 			_fall(c)
-	if cap != null and cap.gate <= 0:
-		_fall(cap)   # as any city falls; the run is lost with it
+	var cap := capital()
+	if cap != null and cap.fallen:
 		state = OVER
 		won = false
 		return
@@ -920,6 +932,7 @@ func _end_turn(fought: String) -> void:
 	_open_rifts()
 	for c in cities.values():
 		c.quiet = maxi(0, c.quiet - 1)
+	restock()
 
 
 ## Open rifts up to the tier's count at standing, quiet-free cities; once the finale is
@@ -992,9 +1005,8 @@ func _rift(lead: String, guest: String, final: bool, city_id: String = "") -> Di
 ## What a front's card says (the bible's mission map row), "" and 0 where it has none:
 ## {"city", "capital", "faction", "guest", "tier" (from 0), "final", "boss" (a foe id: the rift's
 ## boss, or its final's hero; "" at the capital, whose line is the party's), "ground" (a map shape,
-## BattleMap.KINDS), "gate", "gate_max", "falls_in" (turns_to_fall), "token" (whether a win's
-## token has a blueprint to unpack into, token_waits), "offer" (what its maker puts up for a win,
-## the rift's own: choices {"kind", "id"})}. Empty for a city with no front.
+## BattleMap.KINDS), "gate", "gate_max", "falls_in" (turns_to_fall), "offer" (what its maker puts
+## up for a win, the rift's own: choices {"kind", "id"})}. Empty for a city with no front.
 func front(city_id: String) -> Dictionary:
 	if not fronts().has(city_id):
 		return {}
@@ -1006,14 +1018,7 @@ func front(city_id: String) -> Dictionary:
 		"boss": "" if c.capital else (str(party.get(lead, "")) if final else str(c.rift.get("boss", ""))),
 		"ground": map_kind if BattleMap.KINDS.has(map_kind) else BattleMap.kind_for_seed(int(c.rift.get("seed", 0))),
 		"gate": c.gate, "gate_max": c.gate_max, "falls_in": turns_to_fall(c.id),
-		"token": not c.capital and token_waits(int(c.rift.get("tier", 0))),
 		"offer": (c.rift.get("offer", []) as Array).duplicate(true)}
-
-
-## Whether a win at a rift of `rift_tier` brings a token with anything in it: a blueprint at its
-## tier or under it that the run lacks (_owe unpacks it from the same pieces).
-func token_waits(rift_tier: int) -> bool:
-	return not blueprints_open(db, rift_tier + 1, blueprints, 1, RandomNumberGenerator.new()).is_empty()
 
 
 # ---------------------------------------------------------------- the hangar
@@ -1029,8 +1034,9 @@ func open_tier() -> int:
 
 
 ## Why this machine may not be bought up a tier now with `pick`, "" when it may: between battles,
-## the Convergence's gate, its branch's pick where its chassis has branches, and UPGRADE_PRICE
-## salvage. A wreck in the shop may be bought up (it keeps its tier: "It's baked into the chassis").
+## the Convergence's gate, its branch's pick where its chassis has branches, and its price in
+## salvage (upgrade_price). A wreck in the shop may be bought up (it keeps its tier: "It's baked
+## into the chassis").
 func upgrade_error(uid: int, pick: String = "") -> String:
 	var m := machine(uid)
 	if m == null:
@@ -1040,9 +1046,21 @@ func upgrade_error(uid: int, pick: String = "") -> String:
 	var err := db.upgrade_error(m.chassis, m.tier, m.branches, pick, open_tier())
 	if not err.is_empty():
 		return err
-	if salvage < UPGRADE_PRICE:
-		return "%d salvage" % UPGRADE_PRICE
+	if salvage < upgrade_price(uid):
+		return "%d salvage" % upgrade_price(uid)
 	return ""
+
+
+## What a machine up a tier costs (economy_pass.md): the difference between the two tiers'
+## chassis at the shelf (CHASSIS_PRICE), from the tier it stands at to the next; 0 at the top.
+func upgrade_price(uid: int) -> int:
+	var m := machine(uid)
+	if m == null:
+		return 0
+	var t := machine_tier(m)
+	if t < 1 or t >= CHASSIS_PRICE.size():
+		return 0
+	return int(CHASSIS_PRICE[t]) - int(CHASSIS_PRICE[t - 1])
 
 
 ## Buy a machine up a tier, its branch's pick with it (the hangar's upgrade verb). False and
@@ -1050,8 +1068,9 @@ func upgrade_error(uid: int, pick: String = "") -> String:
 func upgrade(uid: int, pick: String = "") -> bool:
 	if not upgrade_error(uid, pick).is_empty():
 		return false
+	var price := upgrade_price(uid)
 	buy_up(db, machine(uid), pick)
-	salvage -= UPGRADE_PRICE
+	_spend(price, "upgrade")
 	return true
 
 
@@ -1063,27 +1082,37 @@ static func buy_up(content: ContentDB, m, pick: String) -> void:   # `m` either 
 		m.branches.append(pick)
 
 
-## Bring a wreck out of the shop now, for RUSH_PRICE Favour (each wreck its own cost).
+## A chassis's price at the shelf at a machine tier (1 to 3; CHASSIS_PRICE), the unit a rush, an
+## upgrade and a machine's sale are cut from.
+static func chassis_price_at(machine_tier_arg: int) -> int:
+	return int(CHASSIS_PRICE[clampi(machine_tier_arg, 1, CHASSIS_PRICE.size()) - 1])
+
+
+## What bringing this wreck out of the shop costs (economy_pass.md): RUSH_SHARE's share of its
+## chassis's price at the tier the machine stands at, rounded to the ten (200, 270, 330).
+func rush_price(uid: int) -> int:
+	var m := machine(uid)
+	if m == null:
+		return 0
+	return roundi(float(chassis_price_at(machine_tier(m))) / float(RUSH_SHARE) / 10.0) * 10
+
+
+## Bring a wreck out of the shop now, for its rush_price in salvage (each wreck its own cost).
 func rush(uid: int) -> bool:
 	var m := machine(uid)
-	if state != PICK or m == null or m.shop == 0 or favour < RUSH_PRICE:
+	if state != PICK or m == null or m.shop == 0 or salvage < rush_price(uid):
 		return false
-	favour -= RUSH_PRICE
+	_spend(rush_price(uid), "rush")
 	m.shop = 0
 	return true
 
 
-## Spend up to `spend` salvage on the capital's gate, REPAIR_COST a point, never past full.
-## Returns the salvage spent.
-func repair_capital(spend: int) -> int:
-	var cap := capital()
-	if state != PICK or cap == null:
-		return 0
-	var points := mini(maxi(0, mini(spend, salvage)) / REPAIR_COST, cap.gate_max - cap.gate)
-	var cost := points * REPAIR_COST
-	salvage -= cost
-	cap.gate += points
-	return cost
+## Whether any wreck in the shop could be rushed now with the salvage in hand.
+func can_rush_any() -> bool:
+	for m in roster:
+		if m.shop > 0 and salvage >= rush_price(m.uid):
+			return true
+	return false
 
 
 ## Refit a hardpoint (instant, section 3; QuickRun.fit's verb): `slot` counts the chassis's
@@ -1117,22 +1146,170 @@ func _store(component_id: String) -> void:
 	components[component_id] = int(components.get(component_id, 0)) + 1
 
 
-## What one copy of a component costs to build, in salvage, by its tier (BUILD_PRICE); 0 for one
-## no blueprint builds (an Integrated piece, a draft).
+## What one copy of a basic costs to build (economy_pass.md), by its tier (BASIC_PRICE: tiers one
+## and two; tier three is found only); 0 for a piece that is no basic the game deals.
 func build_price(component_id: String) -> int:
+	if not db.is_basic(component_id):
+		return 0
 	var t := db.component_tier(component_id)
-	return int(BUILD_PRICE[t - 1]) if t >= 1 and t <= BUILD_PRICE.size() and db.component_dealt(component_id) else 0
+	return int(BASIC_PRICE[t - 1]) if t >= 1 and t <= BASIC_PRICE.size() else 0
 
 
-## Build one copy from an owned blueprint into the stores (the bible's blueprint row: only a
-## blueprint builds, for salvage, without limit). False and nothing spent when the run is not
-## between battles, lacks the blueprint or the salvage.
+## The basics the hangar can build, in content order (ContentDB.is_basic, a build price).
+func buildable() -> Array:
+	var out: Array = []
+	for cid in db.components.keys():
+		if build_price(str(cid)) > 0:
+			out.append(str(cid))
+	return out
+
+
+## Build one copy of a basic into the stores, for salvage, without limit (economy_pass.md: "Basics
+## are built"). False and nothing spent when the run is not between battles, the piece is no basic
+## or the salvage is short.
 func build(component_id: String) -> bool:
 	var price := build_price(component_id)
-	if state != PICK or price <= 0 or not blueprints.has(component_id) or salvage < price:
+	if state != PICK or price <= 0 or salvage < price:
 		return false
-	salvage -= price
+	_spend(price, "build")
 	_store(component_id)
+	return true
+
+
+# ---------------------------------------------------------------- the shelf and selling
+
+## What a piece costs at the shelf (economy_pass.md), {"kind", "id"}: a component by its tier
+## (COMPONENT_PRICE; a basic its build price), a module MODULE_PRICE, a chassis by its tier
+## (CHASSIS_PRICE). 0 for nothing the game deals.
+func shelf_price(it: Dictionary) -> int:
+	var id := str(it.get("id", ""))
+	match str(it.get("kind", "")):
+		"component":
+			if db.is_basic(id):
+				return build_price(id)
+			var t := db.component_tier(id)
+			return int(COMPONENT_PRICE[t - 1]) if db.component_dealt(id) and t >= 1 and t <= COMPONENT_PRICE.size() else 0
+		"module":
+			return MODULE_PRICE if db.module_dealt(id) else 0
+		"chassis":
+			return chassis_price_at(db.chassis_tier(id)) if db.chassis.has(id) else 0
+	return 0
+
+
+## What a piece sells for: a quarter of its shelf price (SELL_SHARE), a basic a quarter of its
+## build price; a machine's sale is sale_price_machine.
+func sale_price(it: Dictionary) -> int:
+	return shelf_price(it) / SELL_SHARE
+
+
+## What a machine sells for: a quarter of its chassis's price at the tier it stands at.
+func sale_price_machine(uid: int) -> int:
+	var m := machine(uid)
+	return chassis_price_at(machine_tier(m)) / SELL_SHARE if m != null else 0
+
+
+## Sell one unfitted copy of a component from the stores. False when refused: not between
+## battles, or none in the stores.
+func sell_component(component_id: String) -> bool:
+	if state != PICK or int(components.get(component_id, 0)) <= 0:
+		return false
+	components[component_id] = int(components[component_id]) - 1
+	if int(components[component_id]) <= 0:
+		components.erase(component_id)
+	_earn(sale_price({"kind": "component", "id": component_id}), "sold")
+	return true
+
+
+## Sell one unfitted module from the stores. False when refused, as sell_component.
+func sell_module(module_id: String) -> bool:
+	if state != PICK or int(modules.get(module_id, 0)) <= 0:
+		return false
+	modules[module_id] = int(modules[module_id]) - 1
+	if int(modules[module_id]) <= 0:
+		modules.erase(module_id)
+	_earn(sale_price({"kind": "module", "id": module_id}), "sold")
+	return true
+
+
+## Sell a machine of the roster, never its last (economy_pass.md: "The last chassis is never
+## sold"): what is fitted on its hardpoints and in its slots goes back to the stores first, then the
+## chassis sells for sale_price_machine. False when refused: not between battles, no such machine,
+## or the roster's last.
+func sell_machine(uid: int) -> bool:
+	var m := machine(uid)
+	if state != PICK or m == null or roster.size() <= 1:
+		return false
+	var price := sale_price_machine(uid)
+	for cid in m.loadout:
+		_store(str(cid))
+	for mid in m.modules:
+		modules[str(mid)] = int(modules.get(str(mid), 0)) + 1
+	roster.erase(m)
+	_earn(price, "sold")
+	return true
+
+
+## Restock every standing city's shelf (economy_pass.md: "each standing maker three components,
+## two modules and a chassis the roster lacks, drawn again at every point of the Convergence"),
+## each on a stream of the run's seed, the point and the city, so the run's own rolls never move
+## for it. A maker stocks from its own catalogue, the pieces the game deals and the chassis it
+## fields at or under the tier the Convergence opens (open_tier), never a basic (the hangar builds
+## those); the capital's maker stocks each slot only on a chance that rises with the Convergence
+## (ARSENAL_PER_POINT). A fallen city has no shelf.
+func restock() -> void:
+	shelf.clear()
+	var held := held_chassis()
+	for c in cities.values():
+		if c.fallen:
+			continue
+		var r := RandomNumberGenerator.new()
+		r.seed = absi(hash([seed_value, "shelf", convergence, c.id]))
+		var chance := clampf(ARSENAL_PER_POINT * convergence, 0.0, 1.0) if c.capital else 1.0
+		var comps: Array = []
+		var mods: Array = []
+		var bodies: Array = []
+		for t in range(1, open_tier() + 1):
+			for it in pieces_of(db, t):
+				var maker := str((db.components if it["kind"] == "component" else db.modules)[it["id"]].get("maker", ""))
+				if maker == c.id:
+					(comps if it["kind"] == "component" else mods).append(it)
+		for id in db.chassis.keys():
+			var ch: Dictionary = db.chassis[id]
+			if str(ch.get("maker", "")) == c.id and int(ch.get("tier", 0)) <= open_tier() and db.chassis_runnable(str(id)) and not held.has(str(id)):
+				bodies.append({"kind": "chassis", "id": str(id)})
+		var stock: Array = []
+		for pair in [[comps, SHELF_COMPONENTS], [mods, SHELF_MODULES], [bodies, SHELF_CHASSIS]]:
+			var pool: Array = pair[0]
+			_shuffle(pool, r)
+			for it in pool.slice(0, int(pair[1])):
+				if r.randf() < chance:
+					stock.append(it)
+		shelf[c.id] = stock
+
+
+## Buy the `index`-th piece of a city's shelf for its shelf_price: a component or a module into the
+## stores, a chassis onto the roster in its stock, ready (one of each chassis stays the rule). The
+## piece leaves the shelf. False and nothing spent when refused: not between battles, no such
+## piece, a chassis the roster holds, or the salvage short.
+func buy(city_id: String, index: int) -> bool:
+	var stock: Array = shelf.get(city_id, [])
+	if state != PICK or index < 0 or index >= stock.size():
+		return false
+	var it: Dictionary = stock[index]
+	var price := shelf_price(it)
+	var id := str(it.get("id", ""))
+	var kind := str(it.get("kind", ""))
+	if price <= 0 or salvage < price or (kind == "chassis" and held_chassis().has(id)):
+		return false
+	_spend(price, kind)
+	match kind:
+		"chassis":
+			add_machine(id)
+		"component":
+			_store(id)
+		"module":
+			modules[id] = int(modules.get(id, 0)) + 1
+	stock.remove_at(index)
 	return true
 
 

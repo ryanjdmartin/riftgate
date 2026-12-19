@@ -99,7 +99,8 @@ func load_dir(dir: String) -> void:
 	power_slots = int(cf.get("slots", 2)) if (cf.get("slots", 2) is int or cf.get("slots", 2) is float) else 0
 	var lf := _read(dir + "loot.json")
 	loot = _index(lf)
-	loot_rules = {"per_battle": int(lf.get("per_battle", 0)), "rift_gap": int(lf.get("rift_gap", 3)), "wall_gap": int(lf.get("wall_gap", 2)), "behind_shell": int(lf.get("behind_shell", 0))}
+	loot_rules = {"per_battle": int(lf.get("per_battle", 0)), "rift_gap": int(lf.get("rift_gap", 3)), "wall_gap": int(lf.get("wall_gap", 2)), "behind_shell": int(lf.get("behind_shell", 0)),
+		"drops": (lf.get("drops", {}) as Dictionary).duplicate() if lf.get("drops", {}) is Dictionary else {}}
 	templates = _index(_read(dir + "templates.json"))
 	reserved_names = {}
 	var reserved := _read(dir + "reserved_names.json")
@@ -1752,8 +1753,9 @@ func _validate_templates(errs: Array[String]) -> void:
 
 
 ## The caches' kinds (content/loot.json): one a tier, from 1 up with none missing, each a shown
-## name, a weight to be seeded by at [the wall's end, the rift's end] of the cache rows, salvage [lo, hi], a count of components and a blueprint
-## chance from 0 to 1, its internal text under design.
+## name, a weight to be seeded by at [the wall's end, the rift's end] of the cache rows, salvage [lo, hi], a count of components and a module
+## chance from 0 to 1, its internal text under design; and `drops`, the kind an elite and a boss
+## drop as their packs fall (drop_kind), each a kind of the file.
 func _validate_loot(errs: Array[String]) -> void:
 	var tiers := {}
 	for id in loot.keys():
@@ -1778,9 +1780,9 @@ func _validate_loot(errs: Array[String]) -> void:
 		var n = e.get("components", null)
 		if not (n is float or n is int) or int(n) < 0:
 			errs.append("%s: components is a count, 0 or more" % w)
-		var bp = e.get("blueprint", null)
-		if not (bp is float or bp is int) or float(bp) < 0.0 or float(bp) > 1.0:
-			errs.append("%s: blueprint is a chance from 0 to 1" % w)
+		var md = e.get("module", null)
+		if not (md is float or md is int) or float(md) < 0.0 or float(md) > 1.0:
+			errs.append("%s: module is a chance from 0 to 1" % w)
 		if not (e.get("codex", "") is String):
 			errs.append("%s: codex is text" % w)
 	for k in range(1, tiers.size() + 1):
@@ -1789,6 +1791,32 @@ func _validate_loot(errs: Array[String]) -> void:
 	for key in ["per_battle", "rift_gap", "wall_gap", "behind_shell"]:
 		if int(loot_rules.get(key, 0)) < 0:
 			errs.append("loot: %s is 0 or more" % key)
+	var drops: Dictionary = loot_rules.get("drops", {})
+	for who in drops.keys():
+		if not ["elite", "boss"].has(str(who)):
+			errs.append("loot: drops names an elite and a boss, not %s" % who)
+		elif not loot.has(str(drops[who])):
+			errs.append("loot: the %s's drop %s is no kind" % [who, drops[who]])
+
+
+## The loot kind an elite (`who` "elite") or a boss ("boss") drops as its pack falls (content's
+## `drops` in loot.json; economy_pass.md), "" for none.
+func drop_kind(who: String) -> String:
+	var kind := str((loot_rules.get("drops", {}) as Dictionary).get(who, ""))
+	return kind if loot.has(kind) else ""
+
+
+## The modules a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the dealt
+## modules of that tier, or of the highest tier under it that has any.
+func module_pool(item_tier: int) -> Array:
+	for t in range(item_tier, 0, -1):
+		var out: Array = []
+		for mid in modules.keys():
+			if int(modules[mid].get("tier", 0)) == t and module_dealt(str(mid)):
+				out.append(str(mid))
+		if not out.is_empty():
+			return out
+	return []
 
 
 ## The caches' kinds by tier, lowest first.
@@ -1807,8 +1835,8 @@ func loot_kind_of_tier(t: int) -> String:
 
 
 ## The components a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the
-## tier's unlocked components the engine runs (a locked one is never loot, as never a blueprint),
-## and never a basic, whose blueprint the run already holds.
+## tier's unlocked components the engine runs (a locked one is never loot), and never a basic,
+## which the hangar builds.
 func loot_pool(item_tier: int) -> Array:
 	var out: Array = []
 	for cid in components.keys():
