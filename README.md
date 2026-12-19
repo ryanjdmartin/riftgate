@@ -343,7 +343,7 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/balance.gd --
 #     one of each chassis, so a team naming one twice is refused unless --repeat-chassis asks the what-if
 #   --packs big | rank_and_file | elites | "treant x1,finale"   only those packs, by the JSON's ids;
 #     --pack goblin:4+mandragora:2 adds a composed pack; --boss-tiers the bosses by tier; --noparty
-#   --trace "kite|goblin x6|greedy|3"   plays that one fight and prints its log
+#   --trace "kite|goblin x4|greedy|3"   plays that one fight and prints its log
 #   --module tactical_databank          every row beside its twin with that module fitted
 #   --powers   the greedy and the planner play every cell again with two of the commander's powers,
 #     each seed its pair, dealt in blocks of as many seeds as content runs powers (sixteen now),
