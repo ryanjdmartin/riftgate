@@ -370,6 +370,8 @@ var ablations: Array = []
 ## lands on one of them afterwards (a machine's loop catching a status it just gained) skips
 ## its next action rather than an action already taken.
 var _acted: Array = []
+var _move_hits: Array = []   # the machines this foe's debuff move has hit in its action, each answering once (_debuff_hit)
+var _move_seq := -1          # that move's seq in turn_specials, what the needles answering it play from
 var _gold_due: Dictionary = {}   # a foe gone gold this turn: its count, laid as its turn ends (Golden, a timer)
 ## The round preview (Ryan, 26 October: it "should account for every single thing that will
 ## happen other than 1) random active effects ... and 2) player decisions"): set on a copy of the
@@ -1413,6 +1415,10 @@ func forecast(ms: MechState, extra_shield: int = 0) -> Dictionary:
 			hull -= int(r["through"])
 			struck += int(r["through"])
 			blow_heat += Effects.blow_heat(ms.unit, int(r["through"]) > 0)   # the heat a hit lays on it as it lands, whatever it dealt (the Nemesis's)
+	if not is_swallowed(ms):
+		for f in field_foes():
+			if f.debuff_hits(ms.unit):
+				blow_heat += Effects.blow_heat(ms.unit, false)   # a debuff move's hit heats it as a blow's does (_debuff_hit)
 	shield = int(walk["shield"])
 	var heat_end := ms.heat + tick_heat - cooled + seal_heat(ms)
 	var over := maxi(0, heat_end - ms.heat_max)
@@ -6603,6 +6609,8 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 		return
 	if first:
 		turn_specials.append({"foe": f, "name": str(a.get("name", "")), "kind": Foe.kind_of(a), "seq": _seq})
+		_move_seq = _seq
+		_move_hits.clear()
 		_seq += 1
 		if bool(a.get("once", false)):
 			f.spent_once.append(str(a.get("id", "")))   # a move used once a fight is spent as it acts
@@ -6733,6 +6741,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			if not _move_turned(f, t, a, "stokes"):
 				_fire_on(t, "ablating_mech", maxi(1, value), f)
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "stokes"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name("ablating_mech"))})}))
+			_debuff_hit(f, t)
 		"doom":
 			# A doom on its target (the Reaper's Knell, the Augur's Omen; Ryan, 29 November: "apply a
 			# debuff that ticks down at the end of the target's turn. Two stacks"): the move's value
@@ -6744,12 +6753,14 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			elif Effects.DOOMS.has(doom):
 				_fire_on(t, doom, maxi(1, value), f)
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, doom), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name(doom))})}))
+			_debuff_hit(f, t)
 		"brittle":
 			# Brittle on its target, a curse (the Mandragora's scream on its killer, 19 November):
 			# a point more on every blow a foe lands on it a stack, halving as its turn starts.
 			if not _move_turned(f, t, a, "curses"):
 				_fire_on(t, "brittled_mech", maxi(1, value), f)
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))})}))
+			_debuff_hit(f, t)
 		"brittle_all":
 			# Brittle on every machine in the fight (the higher roots' scream, 19 November): every
 			# one the foe reaches, as each special at every machine below, so it passes a Phased
@@ -6761,6 +6772,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				_fire_on(ms, "brittled_mech", maxi(1, value), f)
 				cracked.append(ms.unit.display_name)
 			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.these_gain", {"names": ", ".join(cracked), "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))}) if not cracked.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("brittled_mech"))})}))
+			_debuff_hit_all(f)
 		"sap_all":
 			# Sapped on every machine in the fight (the Fell Rider's Shriek, 20 November): its
 			# attacks a point lower a stack through its next turn, gone as that turn ends.
@@ -6771,13 +6783,16 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				_fire_on(ms, "sapped", maxi(1, value), f)
 				sapped.append(ms.unit.display_name)
 			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "saps"), "result": Templates.say("log.these_gain", {"names": ", ".join(sapped), "n": maxi(1, value), "status": ContentDB.load_default().term_name("sapped")}) if not sapped.is_empty() else Templates.say("log.none_gains", {"status": ContentDB.load_default().term_name("sapped")})}))
+			_debuff_hit_all(f)
 		"swallow":
 			_swallow(f, t, maxi(1, value))
+			_debuff_hit(f, t)
 		"expose":
 			# Exposed on a machine (Ryan, 15 November): a move of its own here, a rider on a blow in
 			# _strike. A Ward turns it away as it turns every rider.
 			if not _move_turned(f, t, a, "exposes"):
 				_expose_mech(f, t, str(a.get("name", "exposes")))
+			_debuff_hit(f, t)
 		"jam":
 			# The entry the die shows is Jammed, switched off until the machine reboots, no blow.
 			if _move_turned(f, t, a, "hushes"):
@@ -6785,6 +6800,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			elif t.face_index >= 0:
 				Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "hushes"), "result": Templates.say("log.entry_gains", {"target": t.unit.display_name, "component": entry_word(t.unit, t.die.faces[t.face_index]), "status": ContentDB.load_default().term_name("jammed")})}))
+			_debuff_hit(f, t)
 		"appropriate":
 			# Gilgamesh's own rule (30 October, the slate's signature: "takes the weapon a machine
 			# shows and fights with it; now and then the piece it took is a fake"; a step of his
@@ -6801,6 +6817,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				Effects.remove(f, "appropriated")
 				Effects.stack(f, Effects.STATUS["appropriated"], Effects.SKIRMISH, "foe:" + f.content_id, stolen_number(taken))
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "takes"), "result": Templates.say("log.takes" if taken.is_weapon() else "log.takes_fake", {"target": t.unit.display_name, "component": entry_word(t.unit, taken), "status": str(Effects.status_name("appropriated")), "n": Effects.stacks_of(f, "appropriated")})}))
+			_debuff_hit(f, t)
 		"cleanse":
 			# A foe's cleanse (28 October, the Marsh's lever: "debuffs are hard here"): every mark
 			# the team laid off the most-marked of its own, itself included, its stun too (Ryan,
@@ -6889,6 +6906,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			# stacks down, the stores kept. A Ward turns it away; it lays no debuff, so a Rage does not.
 			if not _move_turned(f, t, a, "purges", false):
 				_purge(t, f, maxi(1, value))
+			_debuff_hit(f, t)
 		"scorch_all":
 			var names: Array[String] = []
 			for ms in targetable_mechs(f):
@@ -6897,6 +6915,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				_fire_on(ms, "scorched", maxi(1, value), f)
 				names.append(ms.unit.display_name)
 			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "erupts"), "result": Templates.say("log.these_gain", {"names": ", ".join(names), "n": maxi(1, value), "status": str(Effects.status_name("scorched"))}) if not names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("scorched"))})}))
+			_debuff_hit_all(f)
 		"corrupt_all":
 			var hit_names: Array[String] = []
 			for ms in targetable_mechs(f):
@@ -6906,6 +6925,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					Effects.corrupt_entry(ms.unit, ms.face_index, "foe:" + f.content_id, maxi(1, value))
 					hit_names.append(ms.unit.display_name)
 			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "unravels"), "result": Templates.say("log.showing_gains", {"names": ", ".join(hit_names), "status": str(Effects.status_name("corrupted"))}) if not hit_names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("corrupted"))})}))
+			_debuff_hit_all(f)
 		_:
 			log.append(Templates.say("log.uses", {"name": f.display_name, "move": _move_name(f, a, "acts")}))
 
@@ -8136,6 +8156,28 @@ func _needle_bolt(ms: MechState, foe: Foe, rule: Dictionary) -> Array:
 	return pinged
 
 
+## A foe's debuff move landing on a machine (the rules: "a move that would deal none is a debuff, a
+## rider-only hit"): a hit, so the machine's When Hit answers it (_struck_by: the Echidna's needle,
+## the Nemesis's heat), a Ward or a Rage turning its debuff away or not, as a blow's riders turned
+## away leave its hit. Once a machine a move, whichever of its steps lands there (the Shriek's Sapped
+## is its every-Frame step). A step of a blow's move (a Commit's Purge, Collect's take) is no hit
+## of its own: the blow is the move's hit.
+func _debuff_hit(f: Foe, t: MechState) -> void:
+	if Foe.kind_of(f.action) != "debuff" or t == null or _move_hits.has(t) or not t.alive() or is_out(t, f):
+		return
+	_move_hits.append(t)
+	_struck_by(t, f, _move_seq)
+
+
+## A debuff move at every machine (scorch_all, brittle_all, sap_all, corrupt_all) hits each it
+## reaches, left to right (_debuff_hit).
+func _debuff_hit_all(f: Foe) -> void:
+	for ms in targetable_mechs(f):
+		if not f.alive():
+			return
+		_debuff_hit(f, ms)
+
+
 ## A foe's hit landing on a machine (on_struck), whatever the hit dealt (his of 15 October: "I
 ## thought mitigation would be ok"): the heat the machine's passives give it for the hit (the
 ## Nemesis's Crucible Capacitor, Ryan, 24 November: "simplify the nemesis to just When Hit: gain 1
@@ -8145,7 +8187,7 @@ func _needle_bolt(ms: MechState, foe: Foe, rule: Dictionary) -> Array:
 ## it lays, it lands on its striker, so a machine that is not Phased lays nothing on a Phased
 ## one (reaches; his to keep, Ryan, 28 November, of this reading, the ninth of the list of the
 ## 27th: "Yes those 9 and 10 are correct"); what it gains is its own.
-func _struck_by(ms: MechState, f: Foe) -> void:
+func _struck_by(ms: MechState, f: Foe, answers: int = -2) -> void:
 	if not ms.alive() or is_swallowed(ms):
 		return
 	var parts := _apply(ms, Effects.fire(ms.unit, "on_struck"))
@@ -8158,7 +8200,10 @@ func _struck_by(ms: MechState, f: Foe) -> void:
 		return
 	var marks := Lays.new()
 	marks.by = "%s, struck," % ms.unit.display_name
-	marks.answers = int(turn_events[turn_events.size() - 1].get("seq", -1)) if not turn_events.is_empty() else -1   # the blow just landed (_strike), which the screen's replay lands first
+	if answers >= -1:
+		marks.answers = answers   # a debuff move's hit (_debuff_hit): its move, as the screen's replay names it
+	else:
+		marks.answers = int(turn_events[turn_events.size() - 1].get("seq", -1)) if not turn_events.is_empty() else -1   # the blow just landed (_strike), which the screen's replay lands first
 	for pair in lays:
 		_lay(f, str(pair[0]), int(pair[1]), marks)
 	_close_lays(marks)
