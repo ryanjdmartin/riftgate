@@ -168,10 +168,10 @@ var _act_debug_at := 0.0
 ## heat maximum, so it rages every turn: its flurry of Instant Knuckles and the reboot its Rage
 ## ends in are judged running.
 static var RAGE_DEBUG := OS.get_environment("RIFTGATE_RAGE_DEBUG") == "1"
-## A debug switch (RIFTGATE_RECOIL_DEBUG=1): every store whose bar glows while full is shown full, so
-## the Cassowary's Sustained Recoil glows and pulses all the time, to judge running (Ryan, 26
+## A debug switch (RIFTGATE_FULL_GLOW_DEBUG=1): every store whose bar glows while full is shown
+## full, so the Cassowary's Spun Up glows and pulses all the time, to judge running (Ryan, 26
 ## November: "When all are filled, the whole bar should glow and pulse").
-static var RECOIL_DEBUG := OS.get_environment("RIFTGATE_RECOIL_DEBUG") == "1"
+static var FULL_GLOW_DEBUG := OS.get_environment("RIFTGATE_FULL_GLOW_DEBUG") == "1"
 ## RIFTGATE_BREAK_DEBUG=1 draws a break point at three quarters of every foe's HP (the swallow's
 ## release, the golden rage's break), to judge the notch on a phone.
 static var BREAK_DEBUG := OS.get_environment("RIFTGATE_BREAK_DEBUG") == "1"
@@ -1675,7 +1675,7 @@ func _refresh(save: bool = true) -> void:
 			if cap <= 0 or int(Effects.STATUS[id].get("step", 0)) > 0:
 				continue   # a store banked in Charges is the charge gauge above (Power), never cells
 			var glows := bool(Effects.STATUS[id].get("glows_full", false))
-			v.store = [cap if glows and RECOIL_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
+			v.store = [cap if glows and FULL_GLOW_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
 			break
 		v.highlight = support.has(ms) or power_aims.has(i)
 		v.statuses = []
@@ -1733,11 +1733,12 @@ func _refresh(save: bool = true) -> void:
 		d.under = sk.shown_face(ms, ms.die.faces[ms.face_index]) if sf != null and sf.disabled and ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else null
 		d.jammed = d.under != null and Effects.cleansable_disable(ms.unit, ms.face_index)
 		d.cooldown = sf.cooldown_rounds() if sf != null else 0   # the rounds a spend darkens it: a cost along its foot
-		# A stepping die's next chamber; held over a target it may be spent on, where the entry's
-		# jump lands it instead (the Negentropy Spinner's, Ryan, 17 December: "spinner should keep the
-		# next, but change to the jump when its being hovered").
-		var jump: Face = sk.jump_face(ms) if _drag_from == i and _drag_over != null and not ms.assigned else null
-		d.next_face = jump if jump != null else (sk.next_face(ms) if ms.alive() else null)
+		# A stepping die's next chamber, where its next roll steps it; held over a target it may be
+		# spent on, a Rapid or Instant entry shows the random roll it acts again on in its place (the
+		# Cassowary's: Ryan, 17 December, "spinner should keep the next, but change to the jump when
+		# its being hovered"; 18 December, "rapid or instant does a fully random roll").
+		d.next_face = sk.next_face(ms) if ms.alive() else null
+		d.next_random = d.next_face != null and _drag_from == i and _drag_over != null and not ms.assigned and sf != null and sf.acts_again()
 		if d.next_face == null and ms.alive():
 			d.next_face = sk.turn_face(ms)   # the entry a one-of-each die turns to once this is spent (the Swift's), when one stands
 		d.next_number = sk.shown_number_text(ms, d.next_face) if d.next_face != null and d.next_face.is_weapon() else ""   # its blow as it would deal it now

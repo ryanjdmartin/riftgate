@@ -325,8 +325,9 @@ func test_retask_flips_to_the_other_kind_and_is_a_roll() -> void:
 # ---------------------------------------------------------------- call
 
 ## Direct Order sets a die to the entry chosen: another lit entry a roll could land on, never a
-## copy of the one showing. It is a roll of its die, and taken back like a spend.
-func test_direct_order_sets_the_entry_chosen_and_is_a_roll() -> void:
+## copy of the one showing. It is a set and no roll of its die (Ryan, 19 December: "Direct order
+## probably shouldn't count, as it's a 'set.'"), and taken back like a spend.
+func test_direct_order_sets_the_entry_chosen_and_is_no_roll() -> void:
 	var u := _mech("A", _mixed())
 	u.grant_passive(ROLLED)
 	var sk := _fight([u], [_power("call")])
@@ -337,7 +338,7 @@ func test_direct_order_sets_the_entry_chosen_and_is_a_roll() -> void:
 	var stream := sk.rng.state
 	assert_true(sk.use_power(0, 0, 2), "the buff called")
 	assert_eq(ms.face_index, 2, "the die shows it")
-	assert_eq(_power_of(sk, 0), 1, "a roll of its die")
+	assert_eq(_power_of(sk, 0), 0, "a set: nothing that reads a roll answers")
 	assert_true(sk.rng.state == stream, "and no draw")
 	assert_eq(sk.undo_depth(), 1, "taken back like a spend")
 	assert_true(sk.undo(), "taken back")
@@ -354,6 +355,27 @@ func test_direct_order_sets_the_entry_chosen_and_is_a_roll() -> void:
 	assert_eq(sk2.power_choices(0, 0), [2], "a copy of the component showing is no pick")
 	assert_true(sk2.assign(0, sk2.front[0]), "the die used")
 	assert_false(sk2.can_use_power(0, 0, 2), "a used die is called no more")
+
+
+## A power sets its die where it lands, a stepping die's too, never a step (Ryan, 19 December: "The
+## Commander power should always set it"): Direct Order where it is called, no roll; Retask among
+## the other kind at random, a roll ("Retask does randomly select the flipped component, so it
+## probably should count as a roll").
+func test_a_power_sets_a_stepping_die_and_only_a_retask_is_a_roll() -> void:
+	var u := _mech("A", Die.of([Face.attack(10, L), Face.attack(20, L), Face.buff("braced", 1), Face.buff("braced", 2)]))
+	u.grant_passive(STEP)
+	u.grant_passive(ROLLED)
+	var sk := _fight([u], [_power("call"), _power("retask")])
+	var ms := sk.mechs[0]
+	ms.face_index = 0
+	Effects.remove(u, "power")
+	assert_true(sk.use_power(0, 0, 3), "the last buff called")
+	assert_eq(ms.face_index, 3, "set where it was called, never the step")
+	assert_eq(_power_of(sk, 0), 0, "a set: no roll")
+	ms.face_index = 0
+	assert_true(sk.use_power(1, 0), "retasked from the first weapon")
+	assert_true(ms.face_index == 2 or ms.face_index == 3, "onto a buff, never the step to the second weapon")
+	assert_eq(_power_of(sk, 0), 1, "a roll of its die")
 
 
 # ---------------------------------------------------------------- the team's and the gauges

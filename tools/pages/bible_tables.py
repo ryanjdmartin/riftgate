@@ -212,7 +212,7 @@ def tally(words):
         planned = (p or {}).get("status", "implemented") != "implemented"
         for eff in ((p or {}).get("effects") or []):
             e = eff.get("effect")
-            if e == "hit_charge":   # the store a weapon's hits charge (the Cassowary's Sustained Recoil)
+            if e == "fill_on_kill":   # the store a kill fills to its cap (the Cassowary's Deadeye II, its Spun Up)
                 t.grant(str(eff.get("value")), "machine", label, how, planned, who=who)
             if e == "grant_keyword":
                 t.count(str(eff.get("value")), "passive", planned)

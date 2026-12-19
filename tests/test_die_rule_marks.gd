@@ -239,10 +239,11 @@ func test_the_boosters_gear_holds_its_act_again_while_it_buys_a_turn_and_its_rer
 	s.free()
 
 
-## A stepping die's box shows its next chamber, and where the entry's jump lands it while the die is
-## held over a target it may be spent on (Ryan, 17 December: "spinner should keep the next, but
-## change to the jump when its being hovered").
-func test_a_jumps_landing_shows_in_the_box_while_the_die_is_held_over_its_target() -> void:
+## A stepping die's box shows its next chamber, and, while a Rapid or Instant entry is held over a
+## target it may be spent on, the reroll's mark in its place, its act again a random roll (the
+## Cassowary's: Ryan, 17 December, "spinner should keep the next, but change to the jump when its
+## being hovered"; 18 December, "rapid or instant does a fully random roll").
+func test_a_rapid_entry_held_over_its_target_shows_a_random_roll_in_the_box() -> void:
 	var db := ContentDB.load_default()
 	var sk := Skirmish.new(3)
 	for id in db.chassis.keys().slice(0, 3):
@@ -252,7 +253,7 @@ func test_a_jumps_landing_shows_in_the_box_while_the_die_is_held_over_its_target
 	s.setup(sk)
 	var pm: Skirmish.MechState = sk.mechs[0]
 	pm.unit.grant_passive({"id": "test_step", "name": "Step", "description": "", "effects": [{"trigger": "static", "effect": "step_die", "value": 1}]})
-	var faces: Array = [Face.from_dict({"kind": "buff", "status": "spun_up", "stacks": 1, "targets": "self", "keywords": ["instant"], "advances_by": "sustained_recoil"})]
+	var faces: Array = [Face.from_dict({"kind": "buff", "targets": "self", "keywords": ["rapid", "cleanse"]})]
 	for p in [1, 2, 3]:
 		var g := Face.attack(p, L)
 		g.component = "test_gun_%d" % p
@@ -260,14 +261,19 @@ func test_a_jumps_landing_shows_in_the_box_while_the_die_is_held_over_its_target
 	pm.die = Die.of(faces)
 	pm.face_index = 0
 	pm.assigned = false
-	Effects.stack(pm.unit, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
 	s._refresh(false)
 	assert_eq(s._dice[0].next_face.component, "test_gun_1", "in the tray, its next chamber")
+	assert_false(s._dice[0].next_random, "a step's")
 	s._drag_from = 0
 	s._drag_over = pm
 	s._refresh(false)
-	assert_eq(s._dice[0].next_face.component, "test_gun_2", "held over its Frame, where its count of 2 lands it")
+	assert_true(s._dice[0].next_random, "held over its Frame, its act again a random roll")
+	assert_eq(str(s._dice[0].passive_marks().back()[0]), "reroll", "the reroll's mark in the box")
 	s._drag_over = null
 	s._refresh(false)
-	assert_eq(s._dice[0].next_face.component, "test_gun_1", "held over nothing, its next chamber again")
+	assert_false(s._dice[0].next_random, "held over nothing, its next chamber again")
+	pm.face_index = 1
+	s._drag_over = sk.front[0]
+	s._refresh(false)
+	assert_false(s._dice[0].next_random, "an entry that rolls nothing, held over its target, keeps its next chamber")
 	s.free()

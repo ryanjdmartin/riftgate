@@ -64,7 +64,7 @@ var bars_above: bool = false      # true: full-width gauges above the sprite; fa
 var stacked: bool = false         # a Sprite's stack (STACK_CHIP_GAP): its chips over its full-width gauge (bars_above), its intent's plate under its feet line, so a finger aiming from below leaves the chips and the gauge's preview in view
 var stack_rows := 1               # the rows of chips a stacked view keeps room for over its gauge; a row past them stands higher, over what stands above it
 var intent_pad := 1.0             # the share of its plate's padding the view keeps (draw_intent's `pad`): all of it, but where a skirmish plate would touch its neighbour's (SkirmishScreen._fit_plates)
-var store: Array = []             # [count, cap, colour, glyph, glows]: a capped store's bar under the heat, a segment a stack up to its cap, lit to its count (the Honey Badger's hopper, the Nemesis's rage), the whole bar glowing and pulsing while full where it glows (the Cassowary's Sustained Recoil); empty for none
+var store: Array = []             # [count, cap, colour, glyph, glows]: a capped store's bar under the heat, a segment a stack up to its cap, lit to its count (the Honey Badger's hopper, the Nemesis's rage), the whole bar glowing and pulsing while full where it glows (the Cassowary's Spun Up); empty for none
 var sprite_density := 1.0         # a machine's render is this much larger than the frame it stands for (MechView3D.density); pixel art is 1
 var intent_kind: String = ""      # "attack", "defend", "heal", "buff", "debuff", "climb", or ""
 var intent_value: int = 0
@@ -349,7 +349,7 @@ func _has_pending() -> bool:
 	return _store_glows()
 
 
-## A full store whose bar glows while full (the Cassowary's Sustained Recoil): it pulses, so the
+## A full store whose bar glows while full (the Cassowary's Spun Up): it pulses, so the
 ## view keeps drawing.
 func _store_glows() -> bool:
 	return store.size() >= 5 and bool(store[4]) and int(store[1]) > 0 and int(store[0]) >= int(store[1])
@@ -1304,11 +1304,11 @@ func _draw_store(rect: Rect2) -> void:
 		_draw_full_glow(rect, col)
 
 
-## A store that glows whole while full (the Cassowary's Sustained Recoil, Ryan, 26 November: "When
-## all are filled, the whole bar should glow and pulse, indicating the next shot is the sixth"): a
-## halo round the whole row and a heavy border over it, breathing together. Hot, for the phone (the
-## rule: every glow judged on a device has come back hotter); judged running, RIFTGATE_RECOIL_DEBUG=1
-## holds every such bar full.
+## A store that glows whole while full (the Cassowary's Spun Up; Ryan, 26 November, of the store
+## before it: "When all are filled, the whole bar should glow and pulse, indicating the next shot is
+## the sixth"): a halo round the whole row and a heavy border over it, breathing together. Hot, for
+## the phone (the rule: every glow judged on a device has come back hotter); judged running,
+## RIFTGATE_FULL_GLOW_DEBUG=1 holds every such bar full.
 const FULL_GLOW_RATE := 6.0   # radians a second: a quick breath, so the bar reads as live
 func _draw_full_glow(rect: Rect2, col: Color) -> void:
 	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * FULL_GLOW_RATE)

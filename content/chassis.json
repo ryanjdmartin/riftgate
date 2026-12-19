@@ -1925,7 +1925,7 @@
    "tier": 1,
    "design": {
     "fantasy": "Ryan's revolver (12 October): \"Whenever its die rolls, it moves to the next entry instead, in sequence.\" The six-shooter homage on a chicken walker: a squared cab on two long digitigrade legs, no arms, the revolver drum on the cab's flank clicking round a chamber at every roll. Ryan, 18 October: the first chamber randomized, \"like a revolver spinning, the only random factor we're able to inject in an otherwise deterministic chassis\". Named by Ryan, 19 October: the flightless bird that kills.",
-    "niche": "The maker's gunslinger, a damage dealer at tier one, the die that never rolls (Ryan, 26 November: the Spin-Up's spin \"fights against the rest of the machine, which is about breaking the random die rule in favour of determinism\"). Each skirmish opens on a random chamber and every roll steps it on; every weapon hit adds a stack of Sustained Recoil, and the hit that finds five consumes them to deal double. Its Negentropy Spinner moves the cylinder by the count, at least 1, so the count is both the double's clock and the Spinner's aim: at five it lands on the last hardpoint, where the doubled hit is meant to go, and a reroll steps it back onto the Spinner (his: \"use the spinner at 5 stacks, get to the entry right before it, reroll once, use the spinner again, and fire\"). Squishy on purpose (Ryan, 19 October: \"we're packing a lot of firepower in it\")."
+    "niche": "The maker's sniper, a damage dealer at tier one (Ryan, 18 December: \"a sniper, not a single target DPS, I mis-spoke. The path choice is where do you want it to clean up: Large armoured targets, or medium fodder targets?\"; \"The cassowary should not be turning into a AoE fodder killing machine. That's a role for other chassis\"). Each skirmish opens on a random chamber; every roll of its die gains a stack of Spun Up, up to six, and steps the cylinder on unless the roll is Rapid's or Instant's, which lands at random (his: \"every time that the cassowary's face changes, it gains a spun up. Rapid just happens to keep it being random, and we should also slot instant into there as well\"). The weapon committed at six doubles its base damage before modifiers and empties the store (his of 18 December: \"So it only consumes at 6, and only for the double\"), so the round's roll, the team's rerolls and the Negentropy Spinner's Rapid are its clock, and a Rapid piece in a hardpoint is a way to jump the cylinder past a weak chamber at random, a choice beside the Spinner's (his: \"it's not just the spinner that gives you that option to choose randomly and skip a couple of slots ahead\"). Its branches choose what it cleans up: Deadeye, large armoured Sprites, the double passing Armour and Barrier and a target felled filling the store again; Quickdraw, medium fodder, the Spinner's use a team reroll and a target felled giving its weapon Rapid. Squishy on purpose (Ryan, 19 October: \"we're packing a lot of firepower in it\")."
    },
    "codex": "",
    "hull": 24,
@@ -1952,7 +1952,7 @@
    "passive": {
     "id": "syntropy_cylinder",
     "name": "Syntropy Cylinder",
-    "description": "Skirmish Start: Start on a random component.\nRoll: Move instead to the next component in slot order.\nWeapons Gain:\n  Hit: If Sustained Recoil is 5, double damage dealt, then remove all Sustained Recoil.\n  Otherwise, gain 1 Sustained Recoil.",
+    "description": "Skirmish Start: Start on a random component.\nRoll: Gain 1 Spun Up.\nUnless Rapid or Instant, move instead to the next component in slot order.\nWeapons Gain:\n  Commit: If Spun Up is 6, double base damage before modifiers.\n  Then, remove all Spun Up.",
     "effects": [
      {
       "trigger": "static",
@@ -1960,10 +1960,15 @@
       "value": 1
      },
      {
+      "trigger": "on_rolled",
+      "effect": "stack_status",
+      "value": "spun_up"
+     },
+     {
       "trigger": "static",
-      "effect": "hit_charge",
-      "value": "sustained_recoil",
-      "cap": 5,
+      "effect": "commit_double",
+      "value": "spun_up",
+      "cap": 6,
       "times": 2
      }
     ]
@@ -1974,29 +1979,26 @@
      "id": "quickdraw",
      "name": "Quickdraw",
      "design": {
-      "notes": "Ryan, 26 November: \"Quickdraw 1: Weapons Gain: On Kill: Restore Spun Up if consumed. Quickdraw 2: Spun Up: Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N}) and Rapid.\" The kill a weapon's use makes keeps the Spun Up it consumed; while the Cassowary carries Spun Up its weapons are Rapid, so the use that consumes it steps the cylinder on and acts again. The step's line drops the status tip's ({N}), which a step's line has no unit to fill, and lays his words out at one level, the game drawing a block one deep (the text standard's rule 41): Spun Up's heading, then its grant."
+      "notes": "Ryan, 18 December: \"Quickdraw 1: Negentropy Spinner gains: > Gain 1 Reroll. Quickdraw 2: Weapons gain: > Resolve: If the target Sprite was defeated, gain Rapid. (Or however we word kill triggers).\" Medium fodder its clean-up (his: \"The path choice is where do you want it to clean up: Large armoured targets, or medium fodder targets?\"). The reroll is the team's, as every \"Gain 1 reroll\" in the game is (the Clydesdale's Versatile II, the Spindrift Salvo's kill): any unlocked die may spend it, it is lost unspent as the turn ends, and the Giant Petrel's bank carries it. The kill is the target's alone (his: \"It's not kill any sprite, it's kill the target that was targeted\"), and its Rapid is Rapid's from the Resolve on, as the White Rhino's Warden II grants it: the entry dark for the round, the die rolled at random, the Frame acting again. The Resolve label on Quickdraw I is the text standard's (an event label on every line), his words laid out to it. The forms before, a kill keeping the Spun Up it consumed and its weapons Rapid while it was Spun Up (26 November), are git's."
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  Resolve: If any Sprite hit was defeated, restore the Spun Up removed at Commit.",
+       "description": "Negentropy Spinner Gains:\n  Resolve: Gain 1 reroll.",
        "effects": [
         {
-         "trigger": "static",
-         "effect": "restore_on_kill",
-         "value": "spun_up"
+         "trigger": "on_use",
+         "effect": "gain_rerolls",
+         "value": 1,
+         "entry": "spin_up"
         }
        ]
       },
       {
-       "description": "During Spun Up, Weapons gain Rapid.",
+       "description": "Weapons Gain:\n  Resolve: If the target Sprite was defeated, gain Rapid.",
        "effects": [
         {
          "trigger": "static",
-         "effect": "grant_keyword",
-         "value": "rapid",
-         "weapon_only": true,
-         "when": "self_status",
-         "status": "spun_up"
+         "effect": "rapid_on_kill"
         }
        ]
       }
@@ -2006,39 +2008,35 @@
      "id": "deadeye",
      "name": "Deadeye",
      "design": {
-      "notes": "Ryan, 26 November: \"Deadeye 1: All weapons gain: Commit: If Sustained Recoil is 3 or more, Ignore Armour and Barrier. Deadeye 2: All Components gain: Resolve: Gain 1 Sustained Recoil.\" The count read as the use is committed, before its hits; Deadeye II's stack lands at every use's Resolve, equipment's and the Negentropy Spinner's too, after the Spinner's own move, up to the store's most."
+      "notes": "Ryan, 18 December: \"Deadeye 1: Weapons Gain: > Commit: If Spun Up is 6, double base damage before modifiers, Ignore Armour, and Ignore Barrier. Then, remove all Spun Up. Deadeye 2: Weapons Gain: > Resolve: If the target Sprite was defeated: Fill Spun Up to maximum.\" Large armoured Sprites its clean-up (his: \"The path choice is where do you want it to clean up: Large armoured targets, or medium fodder targets?\"). Deadeye I's Commit takes over the passive's in place (the Branches rule: a step on the passive takes over the effect it names), so one double, its use ignoring Armour and Barrier; the engine reads the ignores off the store standing full as the use is committed, before the double empties it. Deadeye II's fill lands at the Resolve, the Commit having emptied the store, and the kill is the target's alone (his: \"It's not kill any sprite, it's kill the target that was targeted\"). The forms before, Armour and Barrier ignored from 3 Sustained Recoil and a stack at every use's Resolve (26 November), are git's."
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  Commit: If Sustained Recoil is 3 or more, ignore Armour and Barrier.",
+       "description": "Weapons Gain:\n  Commit: If Spun Up is 6, double base damage before modifiers, ignore Armour, and ignore Barrier.\n  Then, remove all Spun Up.",
        "effects": [
         {
          "trigger": "static",
          "effect": "ignore_armour",
          "value": 1,
          "weapon_only": true,
-         "when": "self_status",
-         "status": "sustained_recoil",
-         "stacks": 3
+         "when": "commit_full"
         },
         {
          "trigger": "static",
          "effect": "ignore_barrier",
          "value": 1,
          "weapon_only": true,
-         "when": "self_status",
-         "status": "sustained_recoil",
-         "stacks": 3
+         "when": "commit_full"
         }
        ]
       },
       {
-       "description": "All Components Gain:\n  Resolve: Gain 1 Sustained Recoil.",
+       "description": "Weapons Gain:\n  Resolve: If the target Sprite was defeated, fill Spun Up to maximum.",
        "effects": [
         {
-         "trigger": "on_use",
-         "effect": "stack_status",
-         "value": "sustained_recoil"
+         "trigger": "static",
+         "effect": "fill_on_kill",
+         "value": "spun_up"
         }
        ]
       }

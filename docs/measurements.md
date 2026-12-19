@@ -15049,3 +15049,71 @@ by 960 on the Compatibility renderer under llvmpipe, the cast shadows kept by
 `RIFTGATE_YARD_CREW_SHADOWS=real`. From the roof 1,847 draw calls cast and 1,377 dotted, the
 shadow pass's triangles 108 k and 42 k; from the air 3,105 and 2,327, and 200 k and 90 k. About a
 quarter of a far view's draw calls and over half its shadow pass. The phone's frame is unread.
+
+## 16 December: tier one at its ratings on the twelve basics and the first stock deal, a direction
+
+`tools/balance.gd --packs rating --seeds 15 --policies greedy`, tier one, main at `8e2d14a2`'s
+content (the basics reshaped and tier one's stock dice dealt from them, 16 December): 3,960 fights,
+the pool the Honey Badger, the Skua, the Storm Petrel, the Prairie Dog, the Cassowary and the
+Funnel-web, the Barrier basic on the dice as dealt. Each cell: won, rounds, hull lost as a share of
+a four's hull. A direction, and of a deal Ryan called a first pass the same day ("It wasn't meant to
+be a set in stone thing"), so no foe's number is landed from it. The same read on the content of 9
+December was stopped at the session's time limit and is not here; the rows beside it are the
+brief's of 19 November (`tools/anchor_read.gd`, another pool by one machine), so a difference is a
+direction and no delta.
+
+| Domain | The fight | Tier | Rated | Budget | greedy |
+|---|---|---|---|---|---|
+| The Meadow | lone_whisker_cat | 1 | 1 | 3.3% | 100% · 6.4 r · 4.2% |
+| The Meadow | whisker_cat_pair | 1 | 2 | 10.0% | 100% · 6.1 r · 2.3% |
+| The Meadow | wolf_pack | 1 | 2 | 10.0% | 100% · 7.8 r · 14.6% |
+| The Meadow | goblin_horde | 1 | 3 | 5.0% | 100% · 5.7 r · 9.9% |
+| The Meadow | treant_grove | 1 | 3 | 5.0% | 100% · 7.8 r · 8.6% |
+| The Meadow | gel_wall | 1 | 3 | 5.0% | 100% · 5.7 r · 3.5% |
+| The Meadow | shamans_warband | 1 | 4 | 25.0% | 100% · 6.5 r · 32.7% |
+| The Meadow | the_nob | 1 | 4 | 25.0% | 100% · 6.1 r · 10.2% |
+| The Meadow | floraison (boss) | 1 | 4 | 25.0% | 99% · 7.4 r · 28.3% |
+| The Meadow | king_gel (boss) | 1 | 4 | 25.0% | 100% · 7.8 r · 18.5% |
+| The Meadow | mantis_ant (boss) | 1 | 4 | 25.0% | 100% · 7.3 r · 13.4% |
+| The Waste | lone_roc | 1 | 1 | 3.3% | 100% · 8.4 r · 4.7% |
+| The Waste | roc_pair | 1 | 2 | 10.0% | 100% · 7.5 r · 5.4% |
+| The Waste | antlion_trio | 1 | 2 | 10.0% | 98% · 5.4 r · 16.4% |
+| The Waste | needler_thicket | 1 | 3 | 5.0% | 100% · 5.9 r · 11.4% |
+| The Waste | sandworm_ambush | 1 | 3 | 5.0% | 100% · 7.7 r · 8.1% |
+| The Waste | old_mans_rising | 1 | 4 | 25.0% | 100% · 7.9 r · 20.4% |
+| The Waste | pilgrims_wake | 1 | 4 | 25.0% | 96% · 7.2 r · 46.5% |
+| The Waste | rust_monsters_scavenge | 1 | 4 | 25.0% | 100% · 6.5 r · 22.4% |
+| The Waste | gilgamesh_wanders | 1 | 4 | 25.0% | 100% · 8.2 r · 7.3% |
+| The Waste | ruby_colossus (boss) | 1 | 4 | 25.0% | 52% · 11.4 r · 67.7% |
+| The Waste | fallen_weapon (boss) | 1 | 4 | 25.0% | 83% · 11.3 r · 47.8% |
+| The Waste | emperor_scorpion (boss) | 1 | 4 | 25.0% | 100% · 8.3 r · 15.3% |
+| The Marsh | lone_dullahan | 1 | 1 | 3.3% | 100% · 8.6 r · 4.5% |
+| The Marsh | dullahan_pair | 1 | 2 | 10.0% | 100% · 6.9 r · 1.7% |
+| The Marsh | grave_throng | 1 | 3 | 5.0% | 100% · 6.5 r · 10.7% |
+| The Marsh | barrow_mound | 1 | 3 | 5.0% | 100% · 9.8 r · 9.8% |
+| The Marsh | knights_vigil | 1 | 3 | 5.0% | 100% · 7.2 r · 8.4% |
+| The Marsh | fell_riders_hunt | 1 | 4 | 25.0% | 100% · 5.5 r · 10.3% |
+| The Marsh | the_reaper | 1 | 4 | 25.0% | 97% · 7.3 r · 37.8% |
+| The Marsh | the_wild_hunt | 1 | 4 | 25.0% | 100% · 6.9 r · 18.2% |
+| The Marsh | matador (boss) | 1 | 4 | 25.0% | 100% · 7.6 r · 17.7% |
+| The Marsh | phantom_train (boss) | 1 | 4 | 25.0% | 94% · 11.9 r · 34.5% |
+| The Marsh | vampire_lord (boss) | 1 | 4 | 25.0% | 100% · 9.5 r · 11.1% |
+| The Marsh | marsh_serpent (boss) | 1 | 4 | 25.0% | 100% · 7.2 r · 26.9% |
+| The Peak | lone_cerberus | 1 | 1 | 3.3% | 100% · 5.4 r · 2.8% |
+| The Peak | cerberus_pair | 1 | 2 | 10.0% | 100% · 5.3 r · 1.3% |
+| The Peak | ember_pyre | 1 | 3 | 5.0% | 100% · 6.3 r · 9.8% |
+| The Peak | magma_vent | 1 | 3 | 5.0% | 100% · 7.9 r · 10.0% |
+| The Peak | cinder_tortoises_brood | 1 | 4 | 25.0% | 100% · 8.9 r · 10.9% |
+| The Peak | thunder_apes_rampage | 1 | 4 | 25.0% | 100% · 6.2 r · 15.6% |
+| The Peak | gargantuan_king (boss) | 1 | 4 | 25.0% | 100% · 6.7 r · 25.8% |
+| The Peak | fiend_of_fire (boss) | 1 | 4 | 25.0% | 99% · 7.1 r · 29.5% |
+| The Peak | obsidian_tyrant (boss) | 1 | 4 | 25.0% | 100% · 10.2 r · 25.9% |
+
+What it shows. The formations cost 8% to 11% of a four's hull against a budget of 5% and the
+brief's 3.3% to 6.9%, the gel wall alone cheaper (3.5%, from 4.9%: the two Spread basics), and the
+wolf pack 14.6% from 7.1%. The fights against plate run long: the Phantom Train 11.9 rounds, the
+Ruby Colossus 11.4 and the Fallen Weapon 11.3 (won 52% and 83%), the Obsidian Tyrant 10.2, the
+barrow mound 9.8, the Cinder Tortoise's brood 8.9, Gilgamesh 8.2, where an unplated leader's is 5.5
+to 7.8. The elites spread from 7.3% (Gilgamesh, long and harmless) to 46.5% (the Pilgrim's wake).
+Cited by the foes' line's discussion of 16 December: the armour a deal of small hits meets, and the
+order (the deal, then a read, then the foes' numbers).
