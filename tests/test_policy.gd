@@ -1092,9 +1092,10 @@ func test_greedy_values_a_rapid_shield_by_its_action_again() -> void:
 	assert_true(absf(extra - Policy.ROLL_AGAIN_WEIGHT * 8.0 / 3.0) < 0.001, "the action again: two fours over three entries")
 
 
-## A stepping die's Rapid is the cycle plan's (cycle_chain reads the chamber it steps to), so a
-## spend's own score adds nothing for it.
-func test_a_stepping_die_rapid_entry_adds_no_action_again_to_its_spend() -> void:
+## A stepping die's Rapid rolls at random, as any die's does (the Cassowary's, Ryan, 18 December:
+## "rapid or instant does a fully random roll"), so its spend's score adds the action again as any
+## Rapid entry's does.
+func test_a_stepping_die_values_a_rapid_entry_by_its_action_again() -> void:
 	var pol := Policy.make(Policy.GREEDY)
 	var quick := Face.attack(5, L, [K.RAPID])
 	var plain := Face.attack(5, L)
@@ -1107,7 +1108,8 @@ func test_a_stepping_die_rapid_entry_adds_no_action_again_to_its_spend() -> void
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
 	var foe: Foe = sk.front[0]
-	assert_true(absf(pol.attack_score(sk, ms, quick, foe) - pol.attack_score(sk, ms, plain, foe)) < 0.001, "the cycle plan reads it, not the spend")
+	var extra := pol.attack_score(sk, ms, quick, foe) - pol.attack_score(sk, ms, plain, foe)
+	assert_true(absf(extra - Policy.ROLL_AGAIN_WEIGHT * 5.0) < 0.001, "the action again: the die's average blow, 5")
 
 
 ## A stepping die's cycle (3 November): the greedy bot weighs where the dial rests for the next
@@ -1134,37 +1136,44 @@ func test_greedy_steps_a_stepping_die_through_a_weak_chamber_to_a_big_one() -> v
 	assert_eq(sk.rerolls_left, Skirmish.REROLLS_PER_ROUND - 2, "two rerolls spent")
 
 
-## The Negentropy Spinner's chamber (Instant on a stepping die, its count the machine's Sustained
-## Recoil: Ryan, 26 November) moves the dial a known number of places, so its chain is its own spend
-## and the chamber its count lands on, and the dial rests there; with no stacks it steps one, as
-## Instant does on a stepping die. The bot holds it when its jump finds the big gun.
-func test_greedy_reads_the_spinners_jump_in_its_cycle() -> void:
+## A chamber that acts again rolls a stepping die at random (a Rapid or an Instant entry, Ryan, 18
+## December: "rapid or instant does a fully random roll"), so the cycle reads it as a roll, the die's
+## mean in the place of the chamber after it, its landing no step's.
+func test_the_cycle_reads_a_chamber_that_acts_again_as_a_roll() -> void:
 	var pol := Policy.make(Policy.GREEDY)
-	var spin := Face.buff("spun_up", 1, 1)
-	spin.keywords = [Face.Keyword.INSTANT]
-	spin.advances_by = "sustained_recoil"
+	var flash := Face.buff("ward", 1, 1)
+	flash.keywords = [K.INSTANT]
 	var sk := Skirmish.new(1)
-	var u := _mech("A", Die.of([spin, Face.attack(2, L), Face.attack(2, L), Face.attack(30, L)]), 40, 100)
-	u.grant_passive({"id": "test_step", "name": "Step", "description": "", "effects": [
-		{"trigger": "static", "effect": "step_die", "value": 1},
-		{"trigger": "static", "effect": "hit_charge", "value": "sustained_recoil", "cap": 5, "times": 2}]})
+	var u := _mech("A", Die.of([Face.attack(10, L, [K.RAPID]), Face.attack(2, L), flash, Face.attack(30, L)]), 40, 100)
+	u.grant_passive({"id": "test_step", "name": "Step", "description": "", "effects": [{"trigger": "static", "effect": "step_die", "value": 1}]})
 	sk.add_mech(u)
 	sk.add_foes([_ghoul(500, 1)])
 	sk.begin()
 	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
-	ms.face_index = 0
-	assert_eq(pol.cycle_read(sk, ms)["jumps"], [1, 0, 0, 0], "no stacks: it steps one")
-	assert_eq(int(pol.cycle_chain(sk, ms, 0)["rest"]), 1, "onto the first two")
-	Effects.stack(u, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", 3, Effects.DECAY_NONE)
-	var read := pol.cycle_read(sk, ms)
-	assert_eq(read["jumps"], [3, 0, 0, 0], "three stacks: three places")
-	var chain := pol.cycle_chain(sk, ms, 0, read)
-	assert_eq(int(chain["rest"]), 3, "onto the thirty, where the dial rests")
-	var own := float(read["values"][0])
-	assert_true(absf(float(chain["value"]) - own - float(read["values"][3])) < 0.001, "its own spend and the thirty's")
-	pol._greedy_rerolls(sk)
-	assert_eq(ms.face_index, 0, "the Spinner holds: its jump finds the thirty")
+	ms.face_index = 1
+	assert_eq(pol.cycle_read(sk, ms)["rolls"], [true, false, true, false], "the Rapid and the Instant chambers roll; the rest step")
+
+
+## The rerolls a piece's use gives the team at its Resolve (the Cassowary's Quickdraw I on its
+## Negentropy Spinner, Ryan, 18 December: "Negentropy Spinner Gains: Resolve: Gain 1 reroll") are each
+## a team reroll more, as a buff's own are.
+func test_a_piece_whose_use_gains_a_reroll_is_worth_a_reroll_more() -> void:
+	var pol := Policy.make(Policy.GREEDY)
+	var spinner := Face.from_dict({"kind": "buff", "targets": "self", "keywords": ["cleanse"]})
+	spinner.component = "test_spinner"
+	var sk := Skirmish.new(1)
+	var u := _mech("A", Die.of([spinner, Face.attack(4, L), Face.attack(4, L)]), 40, 100)
+	sk.add_mech(u)
+	sk.add_foes([_ghoul(500, 1)])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	var bare := pol.machine_spend_score(sk, ms, ms, spinner)
+	u.grant_passive({"id": "test_draw", "name": "Draw", "description": "", "effects": [
+		{"trigger": "on_use", "effect": "gain_rerolls", "value": 1, "entry": "test_spinner"}]})
+	var drawn := pol.machine_spend_score(sk, ms, ms, spinner)
+	assert_true(absf(drawn - bare - Policy.REROLL_SHARE * Policy._team_raw_attack_mean(sk)) < 0.001, "a team reroll more (%f over %f)" % [drawn, bare])
 
 
 func _stepper(powers: Array) -> Skirmish:
