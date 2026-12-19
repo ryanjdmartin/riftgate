@@ -77,6 +77,7 @@ const MODULE_PRICE := 150             # a module at the shelf, flat (economy_pas
 const BASIC_PRICE := [50, 100]        # a basic built, one copy, by its tier; tier three builds none (economy_pass.md)
 const FEE_PER_POINT := [2, 3, 4]      # the damage fee: salvage a gate point the city lost in a won battle, by the rift's tier (economy_pass.md)
 const SELL_SHARE := 4                 # anything sold fetches its price over this: a quarter (economy_pass.md)
+const WRECK_SELL_SHARE := 2           # a wreck sold from the shop goes with its kit, the lot for its sale price over this (Ryan, 19 December: "it would have to be reduced, and the components sold with it"; a placeholder, economy_pass.md)
 const FALL_SHARE := 4                 # each city that falls takes the capital's full gate over this: a quarter, the fourth the last (economy_pass.md)
 const SHELF_COMPONENTS := 3           # a standing city's maker stocks this many components (economy_pass.md)
 const SHELF_MODULES := 2              # and this many modules
@@ -1202,10 +1203,24 @@ func sale_price(it: Dictionary) -> int:
 	return shelf_price(it) / SELL_SHARE
 
 
-## What a machine sells for: a quarter of its chassis's price at the tier it stands at.
+## What a machine sells for: a quarter of its chassis's price at the tier it stands at. A wreck
+## in the shop sells with what it wears, wrecked as it is: the chassis's and each fitted piece's
+## and module's sale price together, over WRECK_SELL_SHARE.
 func sale_price_machine(uid: int) -> int:
 	var m := machine(uid)
-	return chassis_price_at(machine_tier(m)) / SELL_SHARE if m != null else 0
+	if m == null:
+		return 0
+	var body := chassis_price_at(machine_tier(m)) / SELL_SHARE
+	if m.shop <= 0:
+		return body
+	var lot := body
+	for cid in m.loadout:
+		if db.components.has(str(cid)) and not db.is_fixed(str(cid)):
+			lot += sale_price({"kind": "component", "id": str(cid)})
+	for mid in m.modules:
+		if db.modules.has(str(mid)):
+			lot += sale_price({"kind": "module", "id": str(mid)})
+	return lot / WRECK_SELL_SHARE
 
 
 ## Sell one unfitted copy of a component from the stores. False when refused: not between
@@ -1233,17 +1248,19 @@ func sell_module(module_id: String) -> bool:
 
 ## Sell a machine of the roster, never its last (economy_pass.md: "The last chassis is never
 ## sold"): what is fitted on its hardpoints and in its slots goes back to the stores first, then the
-## chassis sells for sale_price_machine. False when refused: not between battles, no such machine,
-## or the roster's last.
+## chassis sells for sale_price_machine. A wreck's kit is wrecked with it and never comes off: it
+## is sold in the one lot. False when refused: not between battles, no such machine, or the
+## roster's last.
 func sell_machine(uid: int) -> bool:
 	var m := machine(uid)
 	if state != PICK or m == null or roster.size() <= 1:
 		return false
 	var price := sale_price_machine(uid)
-	for cid in m.loadout:
-		_store(str(cid))
-	for mid in m.modules:
-		modules[str(mid)] = int(modules.get(str(mid), 0)) + 1
+	if m.shop <= 0:
+		for cid in m.loadout:
+			_store(str(cid))
+		for mid in m.modules:
+			modules[str(mid)] = int(modules.get(str(mid), 0)) + 1
 	roster.erase(m)
 	_earn(price, "sold")
 	return true

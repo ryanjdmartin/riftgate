@@ -928,6 +928,22 @@ func test_the_stores_and_the_roster_sell_for_a_quarter() -> void:
 	assert_eq(c.roster.size(), count - 1, "off the roster")
 	for cid in kit:
 		assert_true(int(c.components.get(cid, 0)) >= 1, "%s back in the stores" % cid)
+	# A wreck goes with what it wears, the lot at a reduced price, and nothing returns to the stores.
+	var w: Campaign.Machine = c.roster[0]
+	var sound := c.sale_price_machine(w.uid)
+	w.shop = Campaign.SHOP_BATTLES
+	var worn := 0
+	for cid in w.loadout:
+		if c.db.components.has(str(cid)) and not c.db.is_fixed(str(cid)):
+			worn += c.sale_price({"kind": "component", "id": str(cid)})
+	for mid2 in w.modules:
+		worn += c.sale_price({"kind": "module", "id": str(mid2)})
+	assert_eq(c.sale_price_machine(w.uid), (sound + worn) / Campaign.WRECK_SELL_SHARE, "a wreck and its kit, the lot reduced")
+	var stores := c.components.duplicate()
+	before = c.salvage
+	assert_true(c.sell_machine(w.uid), "a wreck sold")
+	assert_eq(c.salvage - before, (sound + worn) / Campaign.WRECK_SELL_SHARE, "for the lot's reduced price")
+	assert_eq(c.components, stores, "its kit sold with it")
 	while c.roster.size() > 1:
 		assert_true(c.sell_machine(c.roster[0].uid), "sold down")
 	assert_false(c.sell_machine(c.roster[0].uid), "never the last")

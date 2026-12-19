@@ -68,6 +68,7 @@ three with two caches claimed. That is the unit the rest is cut from.
 | What | Placeholder | Cut from |
 |---|---|---|
 | What a thing sells for | a quarter of its price | a chassis off the offer sells for a tier-one component's price, no more; the spare copies of a run add about a quarter to its take |
+| A wreck sold from the shop | half the sale price of the chassis and all it wears, sold as one lot | his "reduced, and the components sold with it": the last resort |
 | A run's starting salvage | 200 | one rush of a tier-one Frame, as the 100 Favour was |
 | An elite's loot | as a Carcass: 20 to 30 salvage and two component copies of the battle's tier | better than a field's common cache, for a fight chosen |
 | A boss's loot | as a Relic: 30 to 40 salvage and two copies | the last fight's prize; its blueprint chance goes with blueprints |

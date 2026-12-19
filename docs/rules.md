@@ -2662,7 +2662,9 @@ Campaign), in the places CARE works in: Its screens, below.
 - **Selling**: any unfitted component or module in the stores, and any machine but the roster's
   last (what is fitted on it going back to the stores first), sells for a quarter of its price
   at the shelf: a component 37, 56 or 75, a module 37, a basic a quarter of its build price, a
-  machine a quarter of its chassis's price at the tier it stands at.
+  machine a quarter of its chassis's price at the tier it stands at. A wreck in the shop sells
+  with what it wears, nothing coming off it: the chassis's, the pieces' and the modules' sale
+  prices together, halved.
 - **As the Convergence falls** (a battle's end or a stand-down): each unfought open rift bleeds
   its city 50 (falling it at zero, and taking the capital's quarter); the engine's count rises 1; rifts open at standing cities that are
   not quiet, up to 2 + tier (two rifts at first,
