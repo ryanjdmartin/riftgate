@@ -6,6 +6,7 @@
   {"id": "kind.buff", "text": "Buff", "fills": []},
   {"id": "kind.defend", "text": "Buff", "fills": []},
   {"id": "count.strikes", "text": "×{n}", "fills": ["n"]},
+  {"id": "readout.hits", "text": {"one": "{n} hit", "other": "{n} hits"}, "fills": ["n"], "count": "n"},
   {"id": "readout.grants", "text": "The target gains {n} {status}", "fills": ["status", "n"]},
   {"id": "readout.grants_group", "text": "{group} gains {n} {status}", "fills": ["group", "status", "n"]},
   {"id": "readout.grants_round_end", "text": "Round End: Gain {status}", "fills": ["status"]},
