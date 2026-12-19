@@ -343,7 +343,7 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/balance.gd --
 #     one of each chassis, so a team naming one twice is refused unless --repeat-chassis asks the what-if
 #   --packs big | rank_and_file | elites | "treant x1,finale"   only those packs, by the JSON's ids;
 #     --pack goblin:4+mandragora:2 adds a composed pack; --boss-tiers the bosses by tier; --noparty
-#   --trace "kite|goblin x6|greedy|3"   plays that one fight and prints its log
+#   --trace "kite|goblin x4|greedy|3"   plays that one fight and prints its log
 #   --module tactical_databank          every row beside its twin with that module fitted
 #   --powers   the greedy and the planner play every cell again with two of the commander's powers,
 #     each seed its pair, dealt in blocks of as many seeds as content runs powers (sixteen now),
@@ -600,6 +600,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_ROUND_DEBUG      the round's view over and over while the map rests: the glide out to the whole field, ROUND N with the rift's gauge a tick from where it stands, the seam growing a round's worth, the glide home (battle)
 #   RIFTGATE_OVERHEAT_DEBUG   every machine whose shield stands wears the pulsing Broken an overheat would bring, its shield shattering every 2.5 s (skirmish)
 #   RIFTGATE_GLOW_DEBUG       every die glowing as it does when a condition on it is met, on the tray and in the whole die's view (skirmish)
+#   RIFTGATE_FULL_GLOW_DEBUG  every store whose bar glows while full (the Cassowary's Spun Up) held full, glowing and pulsing (skirmish)
 #   RIFTGATE_ROUND_CUE_DEBUG  the round's turn on the fight's header every three seconds: the tag swelling white, its rings, the sweep along the bar's foot (skirmish)
 #   RIFTGATE_STALL_DEBUG      one foe after another losing its action to a stun every two seconds: the lurch caught short, its Suppressed chip flaring, the name rising, the refusal (skirmish)
 #   RIFTGATE_GAUGE_DEBUG      the top bar's gauges moved in turn every 2.2 s, each flashing as a change does, the gate's as a loss (battle)
@@ -611,7 +612,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_ACTS_DEBUG       every act of a model back to back (=<act name> loops one)
 #   RIFTGATE_MOVE_DEBUG       every machine driven constantly: walks, wheels, treads, held poses
 #   RIFTGATE_MOVE_DEBUG=stop  every machine through a move of the map's own, stood two seconds and again: a walker pulling away and squaring up as it stops, a takeoff and a landing
-#   RIFTGATE_COUNT_DEBUG      every count display counting up a part a second until it falls
+#   RIFTGATE_COUNT_DEBUG      every count display (the Cassowary's capacitor) counting up a part a second from none lit to all, then falling
 #   RIFTGATE_SPIN_DEBUG       every status's spin held in turn, then let go
 #   RIFTGATE_HEAT_GLOW_DEBUG  every heat glow (the Puffin's shield-lit parts) run from no heat to past its maximum and back, every 12 s
 #   RIFTGATE_YARD_DEBUG       the campaign's staging ground with no waiting: a Frame called out or back the moment the last has stood down, the pad's flyer kept flying, and its wheels, crane and trains never held (the campaign's menu)

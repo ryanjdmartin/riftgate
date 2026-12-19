@@ -45,16 +45,16 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1926 tests, 449,888 checks, green on 4.8-beta4 (19 December, a Sprite a weapon is held
-  over showing all its lines, and the die's and a Sprite's readout with their hits a line of their
-  own). Read the checks' count, never
+- Tests: 1928 tests, 450,044 checks, green on 4.8-beta4 (19 December, Retask a roll and Direct Order a
+  set, beside a Sprite a weapon is held over showing all its lines, the die's and a Sprite's readout
+  with their hits a line of their own and the Echidna's Tether without its Sap). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 52, the run's 44 and the quick run's 25 (`sim/save.gd`). A save
+- Saves: the battle's version is 54, the run's 46 and the quick run's 27 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -105,7 +105,11 @@ play line in the to-do's Ryan list.
   to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; its
   branches, Peacekeeper and Warden, on his steps of 16 December), the Giant Sloth (tier three), the
   Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and the Puffin's rework with
-  its Heatsink and Afterburner (7 December).
+  its Heatsink and Afterburner (7 December). The Cassowary's second redesign landed 18 December on his
+  texts (the bible's row): Spun Up its one store, a stack every roll, the weapon committed at six
+  doubling its base before modifiers; its die stepping but on a Rapid or Instant roll, which lands at
+  random; the Negentropy Spinner Rapid and Cleanse; Quickdraw and Deadeye anew, a kill the target's
+  alone. Unread in play and unmeasured.
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
@@ -264,11 +268,12 @@ play line in the to-do's Ryan list.
   use would take off now (`Face.cools_now`, `Palette.COOL`: the Knuckles' and the Death Ray's), the
   Booster's gear holding its act again while an ally's turn is for sale and its reroll over itself
   or while none is, glowing over the ally it buys, its readout's reroll said for itself alone, the
-  Spinner's box its next step and, held over its Frame, where the jump lands (`Skirmish.jump_face`),
+  Cassowary's box its next step and the reroll's mark while a Rapid or Instant entry of its is held
+  over a target (`DieFaceView.next_random`),
   and Spun Up's mark a revolver's cylinder, solid, its spin an arrow (his words). A rule is a
   piece's gameplay text, never its codex (17 December: the Knuckles' Instant during Rage is
   `Face.during` now). The strikes mark and the
-  fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
+  fourteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
   cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
   first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
   with its numbers (`Skirmish.rider_numbers`), a new round played on the fight's header
@@ -472,10 +477,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   the tide's ten numbers. His marks are its `marks` collection, a document an item keyed by its
   id (the script's docstring gives the fields): read them before the fold; republish from the
   script when the brief moves, never while he is on the page.
-- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 7, 16 December, the redraft),
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 9, 17 December, the stock dice tab),
   built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
   `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
-  the five from tier two, the finds leaving the tier and those settled, the modules, the frame's
+  the five from tier two, the finds leaving the tier and those settled, the modules, the stock dice
+  (the foes' line's re-deal of 17 December, a card a Frame: steady, burst or hot and cold), the frame's
   leans and holes, Claude's leans on their cards, and a tally by maker. No mark stood on
   the page when the redraft replaced the draft of 15 December.
   His marks are its `marks` collection, a document an item keyed by its id (the

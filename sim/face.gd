@@ -203,9 +203,6 @@ var passes_heat: bool = false  # a buff on an ally: its machine's heat, its over
 var heat_per_stack: int = 0    # ...and the ally gains a stack of its status for every this many heat passed, rounded down (2); buff_stacks holds what it would grant now on the die as shown (Skirmish.shown_face)...
 var pass_to_pct: int = 0       # ...until the ally carries this share of its own maximum, in percent, rounded down, what it cannot take staying on the machine (60; Ryan, 5 December: "until the target has 75% heat", 7 December: "I'd rather lower the percentage, say 50 or 60%")
 var holds_all: String = ""    # any entry: once it is spent, no unit's stacks of this status run down at this round's end, either side's (Skirmish.round_holds)
-var advances_by: String = ""  # a buff on a stepping die: the store whose stacks it moves the cylinder by, at least 1, in place of its own roll (the Cassowary's Negentropy Spinner, Ryan, 26 November: "Advance components a number of places equal to current Sustained Recoil")
-var advance_now: int = -1     # shown only: the places it would move now, and...
-var advance_onto: String = "" # ...the component it would land on (Skirmish.shown_face), for its readout's line; -1 and "" off a fight
 var cools_now: int = -1       # shown only: the heat a use would take off its own machine now (Skirmish.use_cooling: the Knuckles of Fury's Lose 3 at the heat it carries, the Heliographic Death Ray's all), at its foot in the cooling's blue; -1 off a fight
 var empties_hopper: bool = false   # an attack: spent, it empties its machine's hopper and strikes once for every Ore it empties, a dead entry while the hopper is empty; it puts no Ore in (the Bullion Fragmenter, Ryan, 20 November)
 var braces: int = 0           # any entry: spending it Armours its owner, this many stacks, until its side's next turn begins (the Breaching Plow, 12 October)
@@ -443,7 +440,6 @@ static func from_dict(d: Dictionary) -> Face:
 	f.shield_cost = maxi(0, int(d.get("shield_cost", 0)))
 	f.cooldown = maxi(0, int(d["cooldown"])) if d.has("cooldown") else -1
 	f.turns_die = bool(d.get("turns_die", false)) and f.kind == Kind.BUFF
-	f.advances_by = str(d.get("advances_by", "")) if f.kind == Kind.BUFF else ""
 	f.team_rerolls = maxi(0, int(d.get("team_rerolls", 0))) if f.kind == Kind.BUFF else 0
 	f.gathers_mines = bool(d.get("gathers_mines", false)) and f.kind == Kind.ATTACK
 	f.detonates = bool(d.get("detonates", false)) and f.kind == Kind.ATTACK
@@ -588,8 +584,6 @@ func to_dict() -> Dictionary:
 		d["cooldown"] = cooldown
 	if turns_die:
 		d["turns_die"] = true
-	if not advances_by.is_empty():
-		d["advances_by"] = advances_by
 	if team_rerolls > 0:
 		d["team_rerolls"] = team_rerolls
 	if gathers_mines:
@@ -666,7 +660,7 @@ func has(kw: int) -> bool:
 ## a charged form is what a muster buys, so neither is merged.
 const RULE_FIELDS := ["vents_all", "spends_shield", "power_per_missing", "finisher", "consumes", "holds",
 	"front_status", "disrupts_attackers", "self_ablate", "self_vent", "ignores_armour", "ignores_ward",
-	"ignores_barrier", "swaps", "webs", "lights", "empties_hopper", "braces", "turns_die", "advances_by", "team_rerolls",
+	"ignores_barrier", "swaps", "webs", "lights", "empties_hopper", "braces", "turns_die", "team_rerolls",
 	"gathers_mines", "detonates", "fills_shield", "cools_all", "act_again", "ammo_per_foe_hit", "spends_magazine",
 	"self_statuses", "action_price", "rolls_target", "kill_rerolls", "spends", "holds_all", "passes_heat",
 	"suppress_enforced", "reboots", "during"]
@@ -689,8 +683,8 @@ const RULE_PARTS := {
 ## count, a step's name for the piece and the Maximum Overdrive its machine carries)...
 const EFFECTIVE_ONLY := ["printed", "extra_lines", "keyword_from", "rule_from", "pierces", "bare_bonus", "spills", "split", "renamed", "overdrive"]
 ## ...the entry as shown alone these (a price its machine cannot pay, a forging gun's ammo and
-## whether it is dry, a stepping die's move now, the heat a use would take off its machine now)...
-const SHOWN_ONLY := ["short", "ammo", "dry", "advance_now", "advance_onto", "cools_now"]
+## whether it is dry, the heat a use would take off its machine now)...
+const SHOWN_ONLY := ["short", "ammo", "dry", "cools_now"]
 ## ...and these are the die's slot, the loader's and the engine's, no part of the entry's own
 ## dictionary (its component, an Integrated piece, a stand-in for a dark entry, the component's
 ## tags). Every other field is printed: to_dict writes it and from_dict reads it.
@@ -1021,9 +1015,6 @@ func duplicate_face() -> Face:
 	f.braces = braces
 	f.cooldown = cooldown
 	f.turns_die = turns_die
-	f.advances_by = advances_by
-	f.advance_now = advance_now
-	f.advance_onto = advance_onto
 	f.cools_now = cools_now
 	f.team_rerolls = team_rerolls
 	f.gathers_mines = gathers_mines
@@ -1194,8 +1185,6 @@ func rule_lines() -> Array:
 			for t in _self_texts():
 				out.append(["self_statuses", t])
 	else:
-		if not advances_by.is_empty():
-			out.append(["advances_by", advance_text()])
 		if not turner_roll_text().is_empty():
 			out.append(["turns_die", turner_roll_text()])
 		if team_rerolls > 0:
@@ -1278,14 +1267,6 @@ func during_text() -> String:
 ## but the text implies both happen?").
 func team_rerolls_text() -> String:
 	return Templates.say("rule.team_rerolls_self" if action_price > 0 else "rule.team_rerolls", {"n": team_rerolls})
-
-
-## The Negentropy Spinner's rule: by its store's count, at least 1, and in a fight the places it
-## would move now and the component it lands on (Skirmish.shown_face).
-func advance_text() -> String:
-	if advance_now >= 0 and not advance_onto.is_empty():
-		return Templates.say("rule.advances_by", {"status": status_name(advances_by), "n": advance_now, "component": advance_onto})
-	return Templates.say("rule.advances_by_plain", {"status": status_name(advances_by)})
 
 
 ## A status's name as the engine's table holds it (the vocabulary's word), so a rename follows.
@@ -1418,8 +1399,6 @@ func describe() -> String:
 				s += " " + Templates.say("entry.every_other_ally_unready" if not_acted else "entry.every_other_ally")
 			for k in keywords:
 				s += " " + keyword_word(k)
-			if not advances_by.is_empty():
-				rules.append(advance_text())   # the Negentropy Spinner's move, by its count
 			if action_price > 0:
 				rules.append(Templates.say("rule.action_price", {"n": action_price}))   # the Immelmann Booster's ally use, after what it does on itself
 			if rolls_target:
