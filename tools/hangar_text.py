@@ -102,7 +102,7 @@ KINDS = [
      "where": "The die's readout (a tap on a die) and the codex's component rows, a line each; the compact line, run on (the quick campaign's lists, a charged spend's form, the battle log)."},
     {"id": "die_words", "label": "Die readout words", "group": "",
      "what": "The words around a component's numbers: what it is (Attack {n}), its costs (Heat {n}), whom it is spent on, its keywords' lines and where a gated one lands, and the compact line's own words (entry.*).",
-     "where": "The die's readout and the codex's component rows; the compact line's in the quick campaign's lists, a charged spend's form and the battle log; kind.* heads a foe move's line too."},
+     "where": "The die's readout and the codex's component rows; the compact line's in the quick campaign's lists, a charged spend's form and the battle log; kind.* heads a foe move's line too, and readout.hits says its hits under it, in a foe's codex and its intent."},
     {"id": "hold_words", "label": "Die hold in a fight", "group": "",
      "what": "What a machine's passive does to the entry showing (hold.*), and the entry's state (state.*: jammed, locked, corrupted).",
      "where": "The die's readout over the tray in a fight (a tap on a die), on the machine whose passive or state it is."},
