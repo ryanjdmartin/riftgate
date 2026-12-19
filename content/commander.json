@@ -7,11 +7,11 @@
    "name": "Direct Order",
    "effect": "call",
    "cooldown": 3,
-   "description": "Set the target's die to a chosen component.\nDark components cannot be chosen.\nCounts as a roll.",
+   "description": "Set the target's die to a chosen component.\nDark components cannot be chosen.",
    "design": {
     "stage": "draft",
     "fantasy": "The commander names the piece, and the Frame brings it up.",
-    "niche": "The combo-finder (Ryan, 3 December: setting a die to a named face is the impact a commander tool should have, priced by its cooldown). Counting as a roll keeps every passive that reads a roll whole: the Giant Sloth's Power, the Swallowtail's Muster."
+    "niche": "The combo-finder (Ryan, 3 December: setting a die to a named face is the impact a commander tool should have, priced by its cooldown). A set and no roll (Ryan, 19 December: \"Direct order probably shouldn't count, as it's a 'set.'\"), so nothing that reads a roll answers it, the Giant Sloth's Power, the Swallowtail's Muster or the Cassowary's Spun Up; it was a roll from 3 December, a session's lean."
    }
   },
   {
@@ -44,11 +44,11 @@
    "name": "Retask",
    "effect": "retask",
    "cooldown": 2,
-   "description": "Turn the target's die to a component of the other kind.\nCounts as a roll.",
+   "description": "The target's die rolls again, onto a component of the other kind.",
    "design": {
     "stage": "draft",
     "fantasy": "New orders for one Frame: guns up, or kit out.",
-    "niche": "A narrowed search, the Swift's turn for any Frame (Ryan, 4 December: \"If retask is chosen, then we need a new UI ... mechanics can overlap, it's not like the Swift will be in any run, AND it makes the swift even more flexible\"): Weapon to Non-Weapon or back, cheaper than naming the piece, and a die with one piece of the other kind finds it. A chooser of the kind until 4 December."
+    "niche": "A narrowed search, the Swift's turn for any Frame (Ryan, 4 December: \"If retask is chosen, then we need a new UI ... mechanics can overlap, it's not like the Swift will be in any run, AND it makes the swift even more flexible\"): Weapon to Non-Weapon or back, cheaper than naming the piece, and a die with one piece of the other kind finds it. A roll of its die (Ryan, 19 December: \"Retask does randomly select the flipped component, so it probably should count as a roll, and we should rewrite it as such\"), so whatever reads a roll answers it, one place to land or several, its text saying the roll. A chooser of the kind until 4 December."
    }
   },
   {

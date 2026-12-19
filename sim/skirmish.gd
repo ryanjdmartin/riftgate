@@ -3191,9 +3191,12 @@ func lure_frames(slot: int, foe) -> Array:
 
 ## Use power `slot` (can_use_power says when it may), then start its cooldown. A power that draws
 ## from the stream (a Retask among more than one entry) is the undo's floor; any other is taken
-## back like a spend. A Retask or a Direct Order is a roll of its die, so whatever reads one
-## answers (the Giant Sloth's Power, a Muster). What a power grants or lays lands as any grant or
-## mark does, on its own clock, a Ward turning a mark as it turns any. False when it may not.
+## back like a spend. A power sets its die where it lands, a stepping die's too, never a step (Ryan,
+## 19 December: "The Commander power should always set it"): a Retask is a roll of it, so whatever
+## reads one answers (the Giant Sloth's Power, a Muster, the Cassowary's Spun Up), and a Direct Order
+## is a set and none ("Direct order probably shouldn't count, as it's a 'set.'"). What a power
+## grants or lays lands as any grant or mark does, on its own clock, a Ward turning a mark as it
+## turns any. False when it may not.
 func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 	if not can_use_power(slot, mech_index, choice):
 		return false
@@ -3214,7 +3217,6 @@ func use_power(slot: int, mech_index: int = -1, choice = null) -> bool:
 			ms.face_index = int(pool[0]) if pool.size() == 1 else int(pool[rng.randi_range(0, pool.size() - 1)])   # one place to land draws nothing
 		"call":
 			log.append(Templates.say("log.power_sets", {"name": ms.unit.display_name, "piece": entry_name(ms, int(choice)), "power": name}))
-			_rolled(ms)
 			ms.face_index = int(choice)
 		"rerolls":
 			rerolls_left += n

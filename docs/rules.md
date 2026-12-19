@@ -358,15 +358,15 @@ whole. A second one renews to the larger count, never adds.
 - **A stepping die** (the Cassowary's Syntropy Cylinder): each fight opens on a random entry, and
   every other roll steps it to the next entry in order: the round's roll, a team reroll, and an act
   again another piece gives it (the Reveille Horn's, the Immelmann Booster's, Workhorse's); a lock
-  holds it, and Retask and Call set it as they set any die, each a roll of it (The commander's
-  powers). A Rapid or Instant roll is a true roll, as on any die: Rapid's lands on any other entry,
+  holds it, and Retask and Call set it as they set any die, Retask a roll of it and Call none (The
+  commander's powers). A Rapid or Instant roll is a true roll, as on any die: Rapid's lands on any other entry,
   never the one spent, and Instant's anywhere, itself included. The die shows its next entry in its
   passive box, its mark and the number it will show, and while a Rapid or Instant entry is held over
   a target it may be spent on, the reroll's mark in its place; its readout and codex show its
   entries as a cylinder, in order (the one showing lit and an arrow to the next, in the readout).
 - **Spun Up** (the Cassowary's store): every roll of the machine's die gains a stack, whatever
   rolls it (the fight's first roll, the round's, a reroll, Rapid's and Instant's, an act again, a
-  Retask or a Call), up to six. A weapon committed at six deals double its base damage, every blow
+  Retask), up to six. A weapon committed at six deals double its base damage, every blow
   of its use (each strike, an area's every hit), before every modifier, and every stack goes; a
   Ricochet's hit is the Frame's and is not doubled, and equipment committed at six spends none. The
   die and the readout show the weapon's number doubled while it is full. It shows as six cells under
@@ -500,15 +500,17 @@ whole. A second one renews to the larger count, never adds.
   engine runs (`sim/commander.gd`). A draft the engine cannot run yet (a Resource bar's fill) is
   kept in content and never offered.
 - **Aimed at a machine yet to act** (its die unused this round, no reboot piece up, no lock on it):
-  - **Retask**: its die turns to another entry of the other kind from the one showing, Weapon to
-    Non-Weapon or back, as the Swift's die turns; with several, the roll picks one (a copy of the
-    component showing may come up, as on a reroll). Not from a blank, which is no kind, nor on a
-    die with nothing of the other kind to turn to.
+  - **Retask**: its die rolls again, onto another entry of the other kind from the one showing,
+    Weapon to Non-Weapon or back, as the Swift's die turns; with several, the roll picks one (a
+    copy of the component showing may come up, as on a reroll). Not from a blank, which is no
+    kind, nor on a die with nothing of the other kind to turn to.
   - **Call** (Direct Order): its die is set to the entry the player chooses, a copy of the
     component showing left out.
   Retask and Call land among the entries a roll could land on now, never the one showing, a
-  blank or a dark one, and each is a roll of its die, so whatever reads a roll answers (the Giant
-  Sloth's Power, a Muster, the Cassowary's Spun Up).
+  blank or a dark one, and set the die there, a stepping die's too, never a step. A Retask is a roll
+  of its die, one place to land or several, so whatever reads a roll answers (the Giant Sloth's
+  Power, a Muster, the Cassowary's Spun Up); a Call is a set and no roll, so nothing that reads one
+  answers.
 - **Aimed at any machine in the fight**:
   - **Lock** (Lock In): its die is locked into next round, used or not, before its use or after.
     This round nothing turns it but its own rules: REROLL passes it by, no Retask or Call is aimed
