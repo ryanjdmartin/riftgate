@@ -729,17 +729,15 @@
    "design": {
     "stage": "draft",
     "fantasy": "A spike on a line, fired supersonic into a foe and left ringing in it, so the foe comes at the machine that tethered it (Ryan, 20 November: \"Locked Piece: Supersonic Spike Tether - Indirect, Sap 1, Lure, 1 Heat\").",
-    "niche": "The echidna's locked piece, equipment: Indirect, Sap 1 and Lure, heat 1. Its hit lays a Sonic Needle, and the foe it lures strikes it for a second (his note that day: \"theoretically this should result in 2 stacks on that foe\"), the Sap taking 1 off that blow. The Spiker's first step makes it the Hypersonic Spike Tether, Instant at heat 2 (\"Instant allowed since its a Lure, getting hit is the point and the cost\"). The shape and the tag are the session's. It Armours its machine 2 as it is spent, until its side's next turn (Ryan, 13 December: \"Make the tether give armor 2 as a buff\"), his answer to a tank that played \"pretty soft for something that wants to take a hit\": the armour is on the turn it lures, never on the chassis."
+    "niche": "The echidna's locked piece, equipment: Indirect and Lure, heat 1. Its hit lays a Sonic Needle, and the foe it lures strikes it for a second (his note that day: \"theoretically this should result in 2 stacks on that foe\"). The Spiker's first step makes it the Hypersonic Spike Tether, Instant at heat 2 (\"Instant allowed since its a Lure, getting hit is the point and the cost\"). The shape and the tag are the session's. It Armours its machine 2 as it is spent, until its side's next turn (Ryan, 13 December: \"Make the tether give armor 2 as a buff\"), his answer to a tank that played \"pretty soft for something that wants to take a hit\": the armour is on the turn it lures, never on the chassis. Its Sap 1 came off on 19 December (Ryan: \"what I meant to do is remove the sapped\"; \"remove the sapped from the tether\"), the Armoured its answer to the lured blow in place of the Sap."
    },
    "face": {
     "kind": "attack",
     "reach": "indirect",
     "power": 0,
     "keywords": [
-     "lure",
-     "sap"
+     "lure"
     ],
-    "sap": 1,
     "heat": 1,
     "braces": 2
    },
