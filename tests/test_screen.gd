@@ -1017,14 +1017,18 @@ func test_a_dies_readout_shows_the_entry_showing_with_its_effects_listed() -> vo
 	var n := s.sk.shown_number(ms, sf)
 	var own := EntryReadout.printed_blow(gun)
 	assert_eq(n, own + 2, "the passive's two on a strike")
-	assert_eq(texts, [texts[0], "Attack %d Strikes 2 (%d +2)" % [n, own], "Heat %d" % sf.heat, "Target: Sprite, Indirect", "Spread 2", "Ablate 2", "Tags: Beam, Flame"],
+	assert_eq(texts, [texts[0], "Attack %d (%d +2)" % [n, own], "2 hits", "Heat %d" % sf.heat, "Target: Sprite, Indirect", "Spread 2", "Ablate 2", "Tags: Beam, Flame"],
 		"a line a mark on the die, in the order a spend runs it, its numbers as the die prints them, and no source listed: %s" % str(texts))
 	var attack: Array = lines[1]["parts"]
 	assert_eq([int(attack[1]["trend"]), bool(attack[1]["gain"])], [1, true], "the blow moved up by the passive, the machine's gain: coloured, never explained")
-	assert_eq([str(attack[2].get("glyph", "")), int(attack[3]["trend"])], [Terms.glyph("strikes"), 0], "its strikes by their mark, their count its own: plain")
-	assert_eq(int(lines[2]["parts"][1]["trend"]), 0, "the heat its own: plain")
+	var hits: Array = lines[2]["parts"]
+	assert_eq(str(lines[2]["marks"][0]["glyph"]), Terms.glyph("strikes"), "its hits the line under it, headed by their mark (Ryan, 19 December: \"put the hits marker the line under, just like any other icon\")")
+	assert_eq([int(hits[0]["trend"]), hits[1].get("terms", [])], [0, ["strikes"]], "their count its own, plain; the words a tap on the Strikes term")
+	assert_eq(int(lines[3]["parts"][1]["trend"]), 0, "the heat its own: plain")
 	assert_eq(EntryReadout.trend_ink(attack[1]), Palette.GAIN, "a gain in the gain's green")
-	assert_true(s._details_entry.text().contains("%d▲ Strikes 2 (%d +2)" % [n, own]), "the arrow on the number that moved and no other: %s" % s._details_entry.text())
+	assert_true(s._details_entry.text().contains("%d▲ (%d +2)" % [n, own]), "the arrow on the number that moved and no other: %s" % s._details_entry.text())
+	var tip := s._details_entry._hits.filter(func(h: Dictionary) -> bool: return h["terms"] == ["strikes"])
+	assert_eq(tip.size(), 1, "the hits' words open the Strikes tip on a tap")
 	assert_true(s._details_entry.custom_minimum_size.y > 100.0, "sized to its lines: %s" % str(s._details_entry.custom_minimum_size))
 	assert_true(s._details.size.y >= s._details_entry.custom_minimum_size.y, "and the panel to it")
 	s._on_die_tapped(1)
@@ -1076,10 +1080,12 @@ func test_a_split_weapon_reads_its_blow_down_and_its_strikes_up() -> void:
 	s._refresh()
 	s._on_die_tapped(1)
 	var parts: Array = s._details_entry.lines[1]["parts"]
-	assert_eq(str(s._details_entry.lines[1]["text"]), "Attack 2 Strikes 2 (5 -3)", "a strike's share of the number, struck twice, the share rounded down: %s" % str(s._details_entry.lines[1]["text"]))
+	assert_eq(str(s._details_entry.lines[1]["text"]), "Attack 2 (5 -3)", "a hit's share of the number, the share rounded down: %s" % str(s._details_entry.lines[1]["text"]))
+	assert_eq(str(s._details_entry.lines[2]["text"]), "2 hits", "hit twice, the line under it")
 	assert_eq([int(parts[1]["trend"]), bool(parts[1]["gain"])], [-1, false], "the share down, a loss")
-	assert_eq([int(parts[3]["trend"]), bool(parts[3]["gain"])], [1, true], "the strikes up, a gain")
-	assert_true(s._details_entry.text().contains("2▼ Strikes 2▲ (5 -3)"), "each arrow on its own number: %s" % s._details_entry.text())
+	var hits: Array = s._details_entry.lines[2]["parts"]
+	assert_eq([int(hits[0]["trend"]), bool(hits[0]["gain"])], [1, true], "the hits up, a gain")
+	assert_true(s._details_entry.text().contains("2▼ (5 -3)") and s._details_entry.text().contains("2▲ hits"), "each arrow on its own number: %s" % s._details_entry.text())
 	s._on_die_tapped(1)
 	s.free()
 
@@ -1113,7 +1119,7 @@ func test_the_codex_row_joins_the_holds_lines_into_three() -> void:
 	var texts: Array[String] = []
 	for l in lines:
 		texts.append(str(l["text"]))
-	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 Strikes 2 · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "TEST", "A passive's line."],
+	assert_eq(texts, [db.component_name(gun.component).to_upper(), "Attack 3 · 2 hits · Heat 3 · Target: Sprite, Indirect", "Spread 2 · Ablate 2 · Rapid", "TEST", "A passive's line."],
 		"its name, its attributes, its keywords, then its passive's name on a line of its own over its line (Ryan, 4 December: \"titles always on their own line\"): %s" % str(texts))
 	assert_true(bool((lines[3]["parts"] as Array)[0].get("bold", false)), "the title in bold")
 	assert_eq([str(lines[0]["type"]), str(lines[0]["tags"])], ["Weapon", "Beam, Flame"], "its type, then its tags, beside its name")
@@ -1152,9 +1158,10 @@ func test_the_hold_reads_shields_debuffs_buffs_and_grants() -> void:
 	probe.strikes = 2
 	probe.gates = {"suppress": {"when": "target_status", "status": "brittled"}}
 	var lines := EntryReadout.effects_of(probe)
-	assert_eq(str(lines[0]["text"]), "Debuff Strikes 2", "a debuff prints no number, its strikes by their mark")
-	assert_eq(str(lines[1]["text"]), "Target: Sprite, Indirect", "a weapon's target and reach")
-	assert_eq(str(lines[2]["text"]), "Suppressed %s" % Effects.gate_text(probe.gates["suppress"]), "a gated rider is its chip, then where it lands (rule 19)")
+	assert_eq(str(lines[0]["text"]), "Debuff", "a debuff prints no number")
+	assert_eq(str(lines[1]["text"]), "2 hits", "its hits the line under it, by their mark")
+	assert_eq(str(lines[2]["text"]), "Target: Sprite, Indirect", "a weapon's target and reach")
+	assert_eq(str(lines[3]["text"]), "Suppressed %s" % Effects.gate_text(probe.gates["suppress"]), "a gated rider is its chip, then where it lands (rule 19)")
 	assert_eq(Effects.gate_text(probe.gates["suppress"]), "on a Sprite carrying %s" % str(Effects.status_name("brittled")), "its gate in Sprite's word")
 	var plain := Face.attack(3, Face.Reach.DIRECT, [Face.Keyword.ABLATE])
 	plain.ablate = 2
@@ -3140,6 +3147,8 @@ func test_every_mark_on_a_die_face_heads_a_line_of_its_readout() -> void:
 			wanted.append(Terms.glyph(granted))   # equipment's status, inside its gear
 		if f.vents > 0:
 			wanted.append("vent")     # a shield's cooling, under the steam off its top (3 November)
+		if f.strikes > 1 and f.is_weapon():
+			wanted.append(Terms.glyph("strikes"))   # a weapon's hits, beside its number (19 December: "the line under, just like any other icon")
 		# The costs along the foot, each a mark and a number (Ryan, 2 November).
 		if f.heat > 0:
 			wanted.append("heat")
@@ -4183,6 +4192,66 @@ func test_a_foe_the_die_in_hand_sends_elsewhere_shows_its_new_arrow() -> void:
 	var lands := int(s._round["foes"][foe]["dealt"][1])
 	assert_true(lands > 0, "its blow takes something off the other")
 	assert_eq(_labels_from(s, foe), [str(lands)], "its own pick, which falls first, carries no number; the Frame it lands on what its blow takes there")
+	s.free()
+
+
+## The Sprite a weapon or a debuff in hand is held over shows every line of its intent, whatever the
+## die changes (Ryan, 19 December: "When I hover a sprite that's a valid target with a weapon or
+## debuff, I want to see all its intent lines. Right now only a lure does that"): a blow at every
+## Frame a line to each, a move on one of its own its line to its pick; another Sprite's lines stay
+## hidden, and a die over a Frame shows none.
+func test_a_sprite_held_over_shows_every_line_of_its_intent() -> void:
+	var tag := Face.from_dict({"kind": "attack", "reach": "direct", "power": 0, "keywords": ["brittle"], "brittle": 1})
+	var s := _intent_fight([Face.attack(1), tag], {"id": "rake", "name": "Rake", "kind": "attack", "weight": 1, "keywords": ["all"]}, 5, 1, 1)
+	var a: Foe = s.sk.front[0]
+	var b: Foe = s.sk.front[1]
+	b.attack = 4
+	b.actions = [{"id": "jab", "name": "Jab", "kind": "attack", "weight": 1}]
+	b.action = b.actions[0]
+	b.target = s.sk.mechs[1]
+	s.show_all_arrows = false
+	s._refresh()
+	assert_true(s._arrows.arrows.is_empty(), "nothing in hand, nothing open and the eye off: no line")
+	s._drag_from = 0
+	s._drag_over = a
+	s._refresh(false)
+	assert_true(_plates_from(s, a).all(func(p: Array) -> bool: return not bool(p[4])), "the weapon's 1 changes none of its results")
+	assert_eq(_arrows_from(s, a), 2, "held over with a weapon, its line to each Frame its blow reaches")
+	assert_eq(_arrows_from(s, b), 0, "the other Sprite's stays hidden")
+	s._drag_over = b
+	s._refresh(false)
+	assert_eq([_arrows_from(s, a), _arrows_from(s, b)], [0, 1], "held over the other, its line alone")
+	s.sk.mechs[0].face_index = 1
+	s._drag_over = a
+	s._refresh(false)
+	assert_true(s._held_over_foe() == a and s.sk.spend_face(s.sk.mechs[0]).is_debuff(), "a debuff in hand, held over the first")
+	assert_eq([_arrows_from(s, a), _arrows_from(s, b)], [2, 0], "the same lines")
+	s._drag_over = s.sk.mechs[1]
+	s._refresh(false)
+	assert_true(s._held_over_foe() == null and s._arrows.arrows.is_empty(), "over a Frame: no Sprite's lines")
+	s.sk.mechs[0].die = Die.of([Face.attack(1), tag, Face.from_dict({"kind": "attack", "reach": "direct", "power": 2, "lights": true})])
+	s.sk.mechs[0].face_index = 2
+	s._drag_over = Vector2i(a.rank, a.column)
+	assert_eq(s._held_over_foe(), a, "lights aimed at a Sprite's slot: the Sprite standing there")
+	s._drag_over = Vector2i(1, a.column)
+	assert_eq(s._held_over_foe(), null, "an empty slot: none")
+	s.sk.mechs[0].face_index = 1
+	# A move on one of its own: its line to its pick.
+	b.actions = [{"id": "cure", "name": "Cure", "kind": "defend", "effect": "heal", "value": 3, "weight": 1, "text": ""}]
+	b.action = b.actions[0]
+	b.ally_pick = a
+	s._drag_over = b
+	s._refresh(false)
+	var inv := s._arrows.get_global_transform().affine_inverse()
+	var line := [inv * s._foe_view_for(b).intent_anchor_global(), inv * s._foe_view_for(a).bar_anchor_global()]
+	assert_true(s._arrows.arrows.any(func(x: Array) -> bool: return x[0] == line[0] and x[1] == line[1]), "held over the healer: its line to the one it heals")
+	s._drag_over = a
+	s._refresh(false)
+	assert_false(s._arrows.arrows.any(func(x: Array) -> bool: return x[0] == line[0] and x[1] == line[1]), "held over the one it heals: the healer's line is the healer's, hidden")
+	s._drag_from = -1
+	s._drag_over = null
+	s._refresh(false)
+	assert_true(s._arrows.arrows.is_empty(), "the die gone: no line")
 	s.free()
 
 

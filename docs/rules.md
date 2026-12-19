@@ -707,20 +707,20 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   every modifier in (a Scorched machine's weapons run hotter).
 - **Tapping a die** opens its readout, the entry showing alone, its marks as text, each line headed
   by the mark on the die it says, in the colour and the frame the die gives it (the main icon, its
-  targeting mark on its target, a keyword's chip, a rule's mark, equipment's status chip, each
-  cost's mark, the lock, a corruption): its place and name,
+  targeting mark on its target, the strikes mark on its hits, a keyword's chip, a rule's mark,
+  equipment's status chip, each cost's mark, the lock, a corruption): its place and name,
   what holds on it (on cooldown with its turns left, a foe's switch-off, corruption), its
-  codex, then a line a mark: its kind by its name with its number as the die prints it, its
-  strikes past one after it, and where the fight moves the number off the piece's own, that
-  number and the change in a bracket ("Attack 4 Strikes 2 (3 +1)"; Buff or Debuff, the words a
-  Sprite's move says), its heat, its target, what a buff grants,
+  codex, then a line a mark: its kind by its name with its number as the die prints it, and
+  where the fight moves the number off the piece's own, that number and the change in a bracket
+  ("Attack 4 (3 +1)"; Buff or Debuff, the words a Sprite's move says), its hits past one the line
+  under it ("2 hits", the words opening the Strikes tip), its heat, its target, what a buff grants,
   whom first ("The target gains 2 Empowered"), then its keywords as their chips read (how it
   lands, Volatile, what it applies, "Ablate 2", a gate after it, Rapid or Instant), its own rules
   and a written-out grant's line last, then its tags. A number the live sources moved off the
   component's own is coloured, green where the change is good for its unit and red where it
   is bad (more heat, a smaller blow), always relative to the unit and never the player, with
   its arrow on it, the way it moved: each number on its own, so a smaller blow and an extra
-  strike each say so. No source is listed. A tap on it again closes it, and it
+  hit each say so. No source is listed. A tap on it again closes it, and it
   is one readout with the units' (below): a tap on another die or a unit moves it. A die's tap
   lands once the double-tap window (0.15 s, from the tap's release to a second touch) has passed
   with no second touch, the die lit from the touch until it does, so a double-tap, which locks,
@@ -804,7 +804,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   pair counts two) running on in a row over it. A line in the bottom row ends on the gauges'
   top under its number, a line higher up in its own. The lines show when asked for: the eye
   button shows them all, an open readout its unit's, and the die in hand every line it changes,
-  unasked, the changed number pulsing. A line whose blows land nothing there carries no number
+  unasked, the changed number pulsing; a weapon or a debuff held over a Sprite it may be spent on
+  shows every line of that Sprite's (the one standing in the slot a light is aimed at too), its
+  line to the pick of a move on one of its own with them. A line whose blows land nothing there carries no number
   (the pick a falling Frame leaves, a climb's, whose blow lands in a round to come) and takes a
   place in the row only while it is drawn.
 - **The gauges forecast the round**: everything the rest of the round will do as it stands,

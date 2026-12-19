@@ -45,8 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1925 tests, 449,849 checks, green on 4.8-beta4 (19 December, the Echidna's Tether
-  without its Sap: Lure and Armoured 2 alone, on Ryan's word). Read the checks' count, never
+- Tests: 1926 tests, 449,883 checks, green on 4.8-beta4 (19 December, a Sprite a weapon is held
+  over showing all its lines, and the die readout's hits a line of their own, and the Echidna's Tether without its Sap). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -251,8 +251,10 @@ play line in the to-do's Ryan list.
   (his "two rows of 4"), laid again once the machines frame their models (a fight set up out of
   the tree had laid them over the whole frame); the die reads its strike's blow with the mark, and held over a Sprite what
   the spend takes off it (Shocked and Barrier in), the mark dropped; the readouts read per hit,
-  {blow} ({base} + {modifiers}); every change a held die makes to a plate pulses, and a line whose
-  number it changes shows unasked, pulsing; the target closes the Sprite's readout; the hangar's
+  {blow} ({base} + {modifiers}), the die's its hits a line of their own under it by their mark
+  ("2 hits", 19 December); every change a held die makes to a plate pulses, and a line whose
+  number it changes shows unasked, pulsing, and a weapon or a debuff held over a Sprite shows all
+  its lines (19 December, his "I want to see all its intent lines"); the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
   (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in
