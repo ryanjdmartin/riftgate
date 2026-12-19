@@ -31,10 +31,14 @@ const FEATURE_M := 6.4       # the featured one's tallest or longest side over t
 const FEATURE_S := 9.0       # seconds one is featured before the next
 const TURN := 0.5            # radians a second a figure turns
 const CASE := Vector2(1.5, 1.2)   # a component's case on the wall, across and up
+const FLOOR_LAYER := 2       # the floor's own render layer: the eye under it looks through it
+const MIRROR_SCALE := 0.5    # the mirror's picture against the room's, a side
 
 var _db: ContentDB
 var _clock := 0.0
 var _camera: Camera3D
+var _mirror: SubViewport = null   # the hall drawn from under its floor, for the floor's shine
+var _mirror_eye: Camera3D = null
 static var _light: ShaderMaterial = null   # the one material every figure of light wears
 var _figures: Array = []     # the small figures' seats, turning
 var _chassis: Array = []     # the chassis in stock, in the aisle's order
@@ -148,7 +152,6 @@ func _build_air() -> void:
 ## at the far end, and the left side open between columns onto the rest of it.
 func _build_hall() -> void:
 	var b := YardKit.Batch.new()
-	var floor_m := YardKit.flat(Color("07080a"), 0.12, 0.15)
 	var inlay := YardKit.flat(Color("c9a24a"), 0.3, 0.9)
 	var white := YardKit.flat(Color("101216"), 0.1, 0.6)   # the walls: black panels, polished
 	var dark := YardKit.flat(Color("23262c"), 0.5, 0.3)
@@ -156,11 +159,13 @@ func _build_hall() -> void:
 	var lamp := YardKit.glow(Color("fff4e0"), 2.4)
 	var deep := FRONT - BACK
 	var mid := (FRONT + BACK) * 0.5
-	b.box(Vector3(2.0 * HALF + 20.0 + WING, 0.4, deep + 20.0), Vector3(-WING * 0.5, -0.2, mid), floor_m)
+	_build_floor(Vector2(2.0 * HALF + 20.0 + WING, deep + 20.0), Vector3(-WING * 0.5, 0.0, mid))
 	for k in range(5):   # the floor's inlay: lines down the hall and a ring about the turntable
 		b.box(Vector3(0.08, 0.012, deep), Vector3((k - 2) * 3.4, 0.006, mid), inlay)
-	b.cyl(STAGE_R + 2.3, STAGE_R + 2.3, 0.012, 48, Vector3(0.0, 0.007, STAGE_Z), inlay)
-	b.cyl(STAGE_R + 2.2, STAGE_R + 2.2, 0.014, 48, Vector3(0.0, 0.008, STAGE_Z), floor_m)
+	for k in range(64):
+		var turn := TAU * k / 64.0
+		b.add(BoxMesh.new(), Transform3D(Basis(Vector3.UP, -turn).scaled(Vector3(0.1, 0.012, TAU * (STAGE_R + 2.25) / 64.0 + 0.02)),
+			Vector3(cos(turn), 0.0, sin(turn)) * (STAGE_R + 2.25) + Vector3(0.0, 0.006, STAGE_Z)), inlay)
 	# The right wall, where the components' cases hang, and the far wall with its doors.
 	b.box(Vector3(0.6, TALL, deep), Vector3(HALF + 0.3, TALL * 0.5, mid), white)
 	b.box(Vector3(0.7, 0.5, deep), Vector3(HALF + 0.28, 0.25, mid), dark)
@@ -212,6 +217,38 @@ func _build_hall() -> void:
 			b.cyl(0.24, 0.24, 0.04, 10, Vector3(x, TALL - 0.49, BACK + 4.0 + n * (deep - 8.0) / 8.0), lamp)
 	b.build(self)
 	YardKit.words(self, "CARE", Vector3(0.0, 6.4, BACK + 0.06), 1.5, Color("f4f5f7"))
+
+
+## The floor, polished black, and the room seen again in it: a second eye under the floor, the
+## first one's reflection, draws the hall at a part of its size, and the floor wears that picture
+## (showroom_floor.gdshader). The floor is on a layer of its own, which the eye under it skips.
+## RIFTGATE_SHOWROOM_MIRROR=off leaves the floor bare.
+func _build_floor(across: Vector2, at: Vector3) -> void:
+	var plane := PlaneMesh.new()
+	plane.size = across
+	var floor := MeshInstance3D.new()
+	floor.mesh = plane
+	floor.position = at
+	floor.layers = 1 << (FLOOR_LAYER - 1)
+	floor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(floor)
+	if OS.get_environment("RIFTGATE_SHOWROOM_MIRROR") == "off":
+		floor.material_override = YardKit.flat(Color("07080a"), 0.12, 0.15)
+		return
+	_mirror = SubViewport.new()
+	_mirror.size = Vector2i((Vector2(size) * MIRROR_SCALE).round()).max(Vector2i(2, 2))
+	_mirror.transparent_bg = false
+	_mirror.msaa_3d = Hud.msaa_3d()
+	add_child(_mirror)   # in this room's own world
+	FramePace.follow(_mirror, self)
+	_mirror_eye = Camera3D.new()
+	_mirror_eye.cull_mask = 0xFFFFF & ~(1 << (FLOOR_LAYER - 1))
+	_mirror.add_child(_mirror_eye)
+	_mirror_eye.current = true
+	var polish := ShaderMaterial.new()
+	polish.shader = load("res://game/campaign/showroom_floor.gdshader")
+	polish.set_shader_parameter("mirror", _mirror.get_texture())
+	floor.material_override = polish
 
 
 ## The turntable: a low white dais turning under a ring of projectors, a cone of their light over
@@ -436,3 +473,10 @@ func look(view: String) -> void:
 			eye = Vector3(1.5, 2.4, 6.0)
 			aim = Vector3(HALF, 3.0, -2.0)
 	_camera.transform = Transform3D(Basis.looking_at(aim - eye, Vector3.UP), eye)
+	if _mirror_eye != null:   # the same look from as far under the floor: its picture is the reflection, upside down
+		var under := Vector3(1.0, -1.0, 1.0)
+		_mirror_eye.fov = _camera.fov
+		_mirror_eye.near = _camera.near
+		_mirror_eye.far = _camera.far
+		_mirror_eye.keep_aspect = _camera.keep_aspect
+		_mirror_eye.transform = Transform3D(Basis.looking_at((aim - eye) * under, Vector3.UP), eye * under)
