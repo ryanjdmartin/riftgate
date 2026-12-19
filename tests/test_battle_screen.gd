@@ -1034,6 +1034,42 @@ func test_the_board_counts_packs_and_no_hostiles() -> void:
 	assert_false(line.contains("HOSTILES"), "no total of foes")
 
 
+## The board prints a pack's name whole (Ryan, 19 December: "Don't drop the The, just extend the
+## area so that it can print a whole formation name"), sized from content: every Frame's name fits
+## its column, and the widest rows a machine can show end inside the board with the longest pack's
+## name in both places, an order onto it and the hunter's line.
+func test_the_board_prints_the_longest_names_whole() -> void:
+	var s := _screen()
+	var db := ContentDB.load_default()
+	var mono := Hud.mono()
+	var wide := func(t: String) -> float: return mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	for id in db.chassis.keys():
+		if db.chassis_runnable(str(id)):
+			var frame := str(db.chassis[id]["name"]).to_upper()
+			assert_true(wide.call(frame) <= OrdersBoard.NAME_W, "%s fits the Frames' column" % frame)
+	# A pack goes by its lead's name, a boss by its own or the party's.
+	var longest := Templates.say("unit.party").to_upper()
+	for id in db.foes.keys():
+		var f: Dictionary = db.foes[id]
+		if not f.has("name") or str(f.get("status", "")) == "planned":
+			continue
+		var named := Templates.say("unit.pack", {"name": str(f["name"])}).to_upper()
+		if wide.call(named) > wide.call(longest):
+			longest = named
+	var right: float = s._board.size.x - 10.0
+	var fights := 4   # a fight a machine, four at most, the badge's widest number
+	var rows := [
+		{"order": Templates.say("hud.ordered", {"pack": longest}), "fight": fights, "meets": Templates.say("hud.hunted_by", {"hunter": longest})},
+		{"order": Templates.say("hud.caught_row"), "fight": fights, "meets": Templates.say("hud.caught_by_more", {"hunter": longest, "n": 3})},
+		{"order": Templates.say("hud.one_more"), "fight": 0, "meets": Templates.say("hud.hunted_by", {"hunter": longest})},
+	]
+	for r in rows:
+		var at := OrdersBoard.row_layout(mono, r)
+		assert_true(float(at["end"]) <= right, "%s | %s ends inside the board (%d of %d)" % [r["order"], r["meets"], int(at["end"]), int(right)])
+		assert_true(float(at["meets"]) > float(at["order"]) + wide.call(str(r["order"])), "and the hunter's line starts past the order")
+	s.free()
+
+
 ## A hunter's catch is fought first, and another machine may be ordered onto another pack while it
 ## waits, that fight opening after the catch (Ryan, 19 December, from play: "Petrel is caught by
 ## reaper. Clydesdale and echidna are able to move, but not engage anything other than the reaper").
@@ -1061,7 +1097,7 @@ func test_a_hunters_catch_is_fought_first() -> void:
 		if r["unit"] == m:
 			row = r
 	assert_eq(str(row.get("order", "")), "CAUGHT", "the board says it is caught")
-	assert_eq(str(row.get("meets", "")), "> " + s._board._short(hunter.display_name), "and names its fight as an order does, in HUNTED BY's place")
+	assert_eq(str(row.get("meets", "")), "> " + hunter.display_name.to_upper(), "and names its fight as an order does, in HUNTED BY's place, by the pack's whole name")
 	s._on_hex_tapped(m.pos)
 	s._on_hex_tapped(hunter.pos)
 	assert_eq(b.order_of(m), hunter, "ordered onto its hunter as well")
