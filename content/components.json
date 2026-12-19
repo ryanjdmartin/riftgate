@@ -729,17 +729,15 @@
    "design": {
     "stage": "draft",
     "fantasy": "A spike on a line, fired supersonic into a foe and left ringing in it, so the foe comes at the machine that tethered it (Ryan, 20 November: \"Locked Piece: Supersonic Spike Tether - Indirect, Sap 1, Lure, 1 Heat\").",
-    "niche": "The echidna's locked piece, equipment: Indirect, Sap 1 and Lure, heat 1. Its hit lays a Sonic Needle, and the foe it lures strikes it for a second (his note that day: \"theoretically this should result in 2 stacks on that foe\"), the Sap taking 1 off that blow. The Spiker's first step makes it the Hypersonic Spike Tether, Instant at heat 2 (\"Instant allowed since its a Lure, getting hit is the point and the cost\"). The shape and the tag are the session's. It Armours its machine 2 as it is spent, until its side's next turn (Ryan, 13 December: \"Make the tether give armor 2 as a buff\"), his answer to a tank that played \"pretty soft for something that wants to take a hit\": the armour is on the turn it lures, never on the chassis."
+    "niche": "The echidna's locked piece, equipment: Indirect and Lure, heat 1. Its hit lays a Sonic Needle, and the foe it lures strikes it for a second (his note that day: \"theoretically this should result in 2 stacks on that foe\"). The Spiker's first step makes it the Hypersonic Spike Tether, Instant at heat 2 (\"Instant allowed since its a Lure, getting hit is the point and the cost\"). The shape and the tag are the session's. It Armours its machine 2 as it is spent, until its side's next turn (Ryan, 13 December: \"Make the tether give armor 2 as a buff\"), his answer to a tank that played \"pretty soft for something that wants to take a hit\": the armour is on the turn it lures, never on the chassis. Its Sap 1 came off on 19 December (Ryan: \"what I meant to do is remove the sapped\"; \"remove the sapped from the tether\"), the Armoured its answer to the lured blow in place of the Sap."
    },
    "face": {
     "kind": "attack",
     "reach": "indirect",
     "power": 0,
     "keywords": [
-     "lure",
-     "sap"
+     "lure"
     ],
-    "sap": 1,
     "heat": 1,
     "braces": 2
    },
@@ -1010,7 +1008,7 @@
    "name": "Knuckles of Fury",
    "maker": "arsenal",
    "shape": "none",
-   "codex": "During Rage, gain Instant.",
+   "codex": "",
    "flavour": "",
    "design": {
     "stage": "draft",
@@ -1023,7 +1021,13 @@
     "power": 5,
     "keywords": [],
     "heat": 0,
-    "self_vent": 3
+    "self_vent": 3,
+    "during": {
+     "status": "rage",
+     "keywords": [
+      "instant"
+     ]
+    }
    },
    "passive": null,
    "tags": [
@@ -1662,19 +1666,17 @@
    "flavour": "",
    "design": {
     "stage": "draft",
-    "fantasy": "The cylinder's motor, turning it on by the count rather than at random (Ryan, 26 November: the Spin-Up's spin \"fights against the rest of the machine, which is about breaking the random die rule in favour of determinism\"). His pitch of 18 October stands in the Spun Up it grants: the drum spins up and the next shot leaves hotter.",
-    "niche": "The Cassowary's Integrated combo piece: no damage, Instant, no heat. Each use grants a stack of Spun Up and moves the cylinder by the Sustained Recoil count, at least 1, in place of its roll, never back onto itself, so where it lands is the count's: at five, the last hardpoint, the doubled hit's place. A reroll steps the cylinder back onto it, the one way it comes round again in a turn, so its chain is bounded by the team's rerolls.",
-    "notes": "Ryan, 26 November, in the Spin-Up's place: \"Negentropy Spinner: Instant. Gain 1 Spun Up. Advance components a number of places equal to current Sustained Recoil ({N}): {put resulting component here}\"; its math his of the same day, the move exactly the count, at least 1, in place of Instant's own roll, so it never lands back on itself. The id stays spin_up, which the model's rig keys its charge act to."
+    "fantasy": "The cylinder's motor, spinning the drum free of its click (Ryan, 18 December: \"Negentropy Spinner: Buff, target: self. Rapid. Cleanse. Reroll to a random component.\"). His pitch of 18 October stands in the store it feeds: the drum spins up and the shot at six leaves hot.",
+    "niche": "The Cassowary's Integrated piece: no damage, no heat, Rapid and Cleanse on itself. Its use lifts what the Sprites laid on its Frame, and Rapid's roll lands the cylinder at random, a jump past the step, with a stack of Spun Up as every roll gives; its limiter is Rapid's own, the entry dark for the rest of the round. His \"Reroll to a random component\" is Rapid's roll on the Cassowary, which the passive says (his: \"we might as well just fold in that rapid always re-rolls naturally, randomly, directly into the passive\").",
+    "notes": "Ryan, 18 December, in the place of its move by the count: \"Negentropy Spinner: Buff, target: self / Rapid. / Cleanse. / Reroll to a random component.\" Cleanse lifts what a Sprite laid (Ablate, Scorched, Brittle, Sapped, Exposed, a Sprite's Jam, Corrupted), never a cooldown, Rapid's dark or Spun Up. The id stays spin_up, which the model's rig keys its charge act to. The move by the Sustained Recoil count (26 November) is git's."
    },
    "face": {
     "kind": "buff",
-    "status": "spun_up",
-    "stacks": 1,
     "targets": "self",
     "keywords": [
-     "instant"
-    ],
-    "advances_by": "sustained_recoil"
+     "rapid",
+     "cleanse"
+    ]
    },
    "passive": null,
    "tags": []
@@ -2457,11 +2459,12 @@
    "tier": 2,
    "status": "planned",
    "shape": "dish",
-   "codex": "A debuff. Every buff the foe carries loses two stacks: a brace, a rally's Empowered, a readied return, a primed claw, a barrier, a regrowth, a stun's Numbed. Its abilities stay, a core's guard and a golden rage among them, and a Ward turns it away.",
+   "codex": "",
    "flavour": "Decoherence is not destruction. The field simply declines to remember what the subject was doing.",
    "design": {
     "fantasy": "The Science Vessel's EMP, slottable: Aphelion's physics nonsense unwriting the enemy's state. The jellyfish's EMP, when it lands, carries the same keyword on a blow with Disrupt (the bible's Aphelion row).",
-    "niche": "The strip-it-or-shoot decision at tier two, Indirect so it reaches the commander in the back; stocked by nobody, a blueprint found."
+    "niche": "The strip-it-or-shoot decision at tier two, Indirect so it reaches the commander in the back; stocked by nobody, a blueprint found.",
+    "rule": "What it does, out of its codex on 17 December (a rule is gameplay text, never the codex): every buff the foe carries loses two stacks, a brace, a rally's Empowered, a readied return, a primed claw, a barrier, a regrowth, a stun's Numbed; its abilities stay, a core's guard and a golden rage among them, and a Ward turns it away. Its face says it as Purge 2."
    },
    "face": {
     "kind": "attack",

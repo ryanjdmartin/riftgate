@@ -141,20 +141,23 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		else:
 			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
 		return out
-	# Its number one strike's blow, its hits by the strikes mark after it, each read against the
-	# component's own (Ryan, 10 December: "going back to {modified base} x hits instead of total, but
-	# still using your new hits icon"; a split weapon's extra strike is a gain beside its smaller blow,
-	# 26 October), and what the fight moved off the component's own blow in a bracket after them (9
-	# December: "{total} ({base} + {total modifiers})").
+	# Its number one hit's, read against the component's own (Ryan, 10 December: "going back to
+	# {modified base} x hits instead of total"), and what the fight moved off the component's own blow
+	# in a bracket after it (9 December: "{total} ({base} + {total modifiers})"); its hits the line
+	# under it, headed by their mark as every other line is by its own (19 December: "On the die
+	# readout, put the hits marker the line under, just like any other icon"), a split weapon's extra
+	# hit a gain under its smaller number (26 October).
 	match f.kind:
 		Face.Kind.ATTACK:
-			var hits := strikes_parts(f.strikes, base.strikes)
 			if f.is_debuff():
-				out.append(marked(parts_line("effect", Templates.parts("kind.debuff") + hits, "attr"), [main]))
+				out.append(marked(parts_line("effect", Templates.parts("kind.debuff"), "attr"), [main]))
 			else:
 				var own := printed_blow(base)
 				var n: int = shown if shown >= 0 else printed_blow(f)
-				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": num(str(n), n, own)}) + hits + moved_by(n, own), "attr"), [main]))
+				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": num(str(n), n, own)}) + moved_by(n, own), "attr"), [main]))
+			var hits := hits_line(f.strikes, base.strikes)
+			if not hits.is_empty():
+				out.append(hits)
 		Face.Kind.BUFF:
 			# Its kind by its name, the word a Sprite's buff move says (Ryan's mark of 28 November, the
 			# text standard's rule 18: "Attack N, Buff or Debuff, the same three words on both sides");
@@ -318,11 +321,17 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 	return out
 
 
-## A rule's mark at its line's head, as the die's rail draws it: its own mark (DieFaceView.rule_mark)
-## in the rules' ink in a box, or in the colour and the frame of whence it came where its machine
-## wrote it on the entry (Face.rule_from).
+## A rule's mark at its line's head, as the die draws it: its own mark (DieFaceView.rule_mark) in its
+## colour (DieFaceView.rule_colour: the rules' ink, or the status it names) in a box, or in the colour
+## and the frame of whence it came where its machine wrote it on the entry (Face.rule_from); the
+## cooling of its own machine bare in the cooling's blue, and a count it spends bare in that count's
+## colour, each as the die's foot prints it.
 static func _rule_mark(f: Face, kind: String) -> Dictionary:
-	return source_mark(DieFaceView.chip_glyph(DieFaceView.rule_mark(f, kind)), str(f.rule_from.get(kind, "")), DieFaceView.rule_ink())
+	if kind == "self_vent":
+		return mark("coolant", Palette.COOL, false)
+	if kind == "spends":
+		return mark(Terms.glyph(Terms.of_status(f.spends)), Terms.status_colour(f.spends), false)
+	return source_mark(DieFaceView.chip_glyph(DieFaceView.rule_mark(f, kind)), str(f.rule_from.get(kind, "")), DieFaceView.rule_colour(f, kind))
 
 
 ## A reload's line: the ammo it adds, by the shells' mark.
@@ -664,9 +673,25 @@ static func chain_parts(label: String, total: int, base: int, sources: Array) ->
 	return out
 
 
-## The hits a blow lands (Ryan, 9 December: "have hits be an icon"; 10 December: "still using your
-## new hits icon since the X was ambiguous before"): the Strikes term's mark, its tip on a tap, then
-## how many, read against the piece's own `own`; nothing for a single hit.
+## A use's hits, a line of their own on the die's readout (Ryan, 19 December: "put the hits marker the
+## line under, just like any other icon. So it would have the icon, then "2 hits""): the strikes mark
+## at its head in the HUD's colour, as the die draws it beside its number, then how many, read against
+## the piece's own `own`, its words a tap on the Strikes term; none for a single hit.
+static func hits_line(n: int, own: int) -> Dictionary:
+	if n <= 1 and own <= 1:
+		return {}
+	var count := num(str(n), n, own)
+	count["count"] = true
+	var said := Templates.parts("readout.hits", {"n": count})
+	for p in said:
+		if not p.has("count"):
+			p["terms"] = ["strikes"]
+	return marked(parts_line("effect", said, "attr"), [mark(Terms.glyph("strikes"), Palette.HUD, false)])
+
+
+## The hits a blow lands on a Sprite's readout (Ryan, 9 December: "have hits be an icon"; 10 December:
+## "still using your new hits icon since the X was ambiguous before"): the Strikes term's mark, its tip
+## on a tap, then how many, read against the move's own `own`; nothing for a single hit.
 static func strikes_parts(n: int, own: int) -> Array:
 	if n <= 1 and own <= 1:
 		return []
@@ -966,6 +991,14 @@ static func _spans(l: Dictionary) -> Array:
 			sp["glyph"] = str(p["glyph"])
 			sp["glyph_ink"] = p.get("glyph_ink", sp["ink"])
 			sp["terms"] = p.get("terms", [])
+			out.append(sp)
+		elif trend == 0 and not (p.get("terms", []) as Array).is_empty():
+			# Words that stand for a term they do not name (a use's hits, for Strikes: hits_line), bold
+			# in its colour as a term reads and a tap on them opening it, the line's mark their icon.
+			var terms: Array = p["terms"]
+			sp["font"] = Hud.display_bold()
+			sp["ink"] = Terms.colour(str(terms[0]))
+			sp["terms"] = terms
 			out.append(sp)
 		elif trend == 0:
 			out.append_array(_marked([sp], bool(p.get("icon", true))))

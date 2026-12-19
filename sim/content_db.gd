@@ -1931,7 +1931,7 @@ func _validate_charged(where: String, kind: String, cd, errs: Array[String]) -> 
 			errs.append("%s: charged keyword '%s' is no keyword the engine runs" % [where, k])
 
 
-func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned: bool = false, stepped: bool = false) -> void:
+func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned: bool = false) -> void:
 	var kind := str(fd.get("kind", ""))
 	if Face.kind_from_name(kind) < 0 or kind == "blank":
 		errs.append("%s: bad face kind '%s'" % [where, kind])
@@ -1956,6 +1956,18 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# an attack's, a whole number, 1 or more.
 	if fd.has("self_vent") and (kind != "attack" or not (fd["self_vent"] is int or fd["self_vent"] is float) or int(fd["self_vent"]) < 1 or float(fd["self_vent"]) != floorf(float(fd["self_vent"]))):
 		errs.append("%s: self_vent is the heat an attack cools its own machine as it strikes: a whole number, 1 or more, on an attack" % where)
+	# What an entry gains while its machine carries a status, the entry's own rule (the Knuckles of
+	# Fury's "During Rage, gain Instant.", Ryan, 24 November; gameplay text since 17 December, never
+	# the codex): a status the engine knows and one implemented keyword or more, on any kind.
+	if fd.has("during"):
+		var dur = fd["during"]
+		var gains = dur.get("keywords", []) if dur is Dictionary else []
+		if not (dur is Dictionary) or not Effects.STATUS.has(str(dur.get("status", ""))) or not (gains is Array) or (gains as Array).is_empty():
+			errs.append("%s: during is what an entry gains while its machine carries a status: {status, keywords}, a status the engine knows and one keyword or more" % where)
+		else:
+			for k in gains:
+				if Face.keyword_from_name(str(k)) <= 0 or vocabulary.get(str(k), {}).get("status") != "implemented":
+					errs.append("%s: during gains '%s', which is no implemented keyword" % [where, k])
 	# No crits since 10 October (bible section 5, the damage ranges row): chances live on
 	# riders, so a face that still carries one is stale content.
 	if fd.has("crit") or fd.has("crit_bonus"):
@@ -2174,12 +2186,8 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: heat_per_blow is retired (23 November): the heat a blow lays on its machine is a passive's gain_heat" % where)
 	if fd.has("spins"):
 		errs.append("%s: spins is retired (12 November): Instant is the roll that may land on itself" % where)
-	# The Negentropy Spinner's move (Ryan, 26 November): a buff on a stepping die that moves it by a
-	# store's count, at least 1, in place of its own roll.
 	if fd.has("advances_by"):
-		var st := str(fd["advances_by"])
-		if kind != "buff" or not Effects.STATUS.has(st) or not (Effects.STATUS[st].get("tags", []) as Array).has("store"):
-			errs.append("%s: advances_by names the store whose count moves the die, on a buff" % where)
+		errs.append("%s: advances_by is retired (18 December): a Rapid or Instant roll lands a stepping die at random" % where)
 	# The cooldown (Ryan, 14 October; counted after the round of the spend since 12 November,
 	# "change the count so 1 is how I intended"): a printed property, the rounds the entry sits
 	# out once spent, a cost the die prints by its clock, so an entry with none leaves it out.
@@ -2200,19 +2208,14 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# Every chain carries a limiter (Ryan, 15 October: no chain is free). Rapid's is its own, the
 	# entry dark for the rest of the round; Instant's roll may land on itself, so an Instant entry
 	# prints a cooldown or pays heat, hull or shield every spend; a piece Instant only while its
-	# machine rages has that machine's heat (the Nemesis's Knuckles of Fury). A piece locked on a stepping die
-	# has the cylinder for its limiter (the Cassowary's Negentropy Spinner, Ryan, 26 November: its
-	# move exactly its Sustained Recoil, at least 1, in place of Instant's own): the move never lands
-	# back on it, so only a team reroll brings it round to be spent again (his combo: at five, the
-	# Spinner to the chamber before it, a reroll, the Spinner again, and fire). The exit: a
-	# stepping-die piece that ever chains onto itself for free gets a limiter of its own. A piece that
+	# machine rages has that machine's heat (the Nemesis's Knuckles of Fury). A piece that
 	# only swaps its folded die's Carriages (the Clydesdale's Changeover, Ryan, 2 December: "Instant.
 	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, and its roll never
 	# lands back on it (9 December: "Clydesdale switchover shouldn't be able to roll switchover"), so
-	# only another roll brings it round to be used again, as the Spinner's. The exit: a turner that
-	# grants beside its swap, which takes a limiter like any Instant piece (the check below).
+	# only another roll brings it round to be used again. The exit: a turner that grants beside its
+	# swap, which takes a limiter like any Instant piece (the check below).
 	var turner := bool(fd.get("turns_die", false)) and int(fd.get("power", 0)) <= 0 and not fd.has("status")
-	if instant and not planned and not stepped and not turner and int(fd.get("cooldown", 0)) <= 0 \
+	if instant and not planned and not turner and int(fd.get("cooldown", 0)) <= 0 \
 			and int(fd.get("heat", 0)) <= 0 and int(fd.get("volatile", 0)) <= 0 and int(fd.get("shield_cost", 0)) <= 0:
 		errs.append("%s: an Instant entry with no cooldown carries another limiter, heat, Volatile or a shield cost (the bible's Rapid row)" % where)
 	# A reach over every foe or every ally is a targeting mode since 4 November (Ryan: "Silence
@@ -2337,12 +2340,13 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# positive number on a buff, which then grants no status.
 	if fd.has("team_rerolls") and (kind != "buff" or int(fd["team_rerolls"]) <= 0 or fd.has("status")):
 		errs.append("%s: team_rerolls is a buff's own rule, a positive number of rerolls, and it grants no status beside it" % where)
-	if kind == "buff" and not bool(fd.get("turns_die", false)) and not (int(fd.get("team_rerolls", 0)) > 0 and not fd.has("status")) and not (bool(fd.get("disrupts_attackers", false)) and not fd.has("status")):
+	if kind == "buff" and not bool(fd.get("turns_die", false)) and not (int(fd.get("team_rerolls", 0)) > 0 and not fd.has("status")) and not (bool(fd.get("disrupts_attackers", false)) and not fd.has("status")) \
+			and not (Array(fd.get("keywords", [])).has("cleanse") and not fd.has("status")):
 		# A buff grants one of the machines' statuses (the Changeover grants none: its rule is the
-		# turn of a folded die): it must exist and be theirs. A planned
-		# component may grant a machine status the vocabulary names but the engine lacks (the
-		# Spin-Up's Spun Up, 19 October, the Negentropy Spinner's since), as it may carry a planned keyword: spent, it grants
-		# nothing until the engine has the status.
+		# turn of a folded die; nor a Cleanse alone, the Negentropy Spinner's, Ryan, 18 December: "Rapid.
+		# Cleanse."): it must exist and be theirs. A planned
+		# component may grant a machine status the vocabulary names but the engine lacks, as it may carry
+		# a planned keyword: spent, it grants nothing until the engine has the status.
 		var st := str(fd.get("status", ""))
 		var drafted_status: bool = planned and vocabulary.has(st) and vocabulary[st].get("status") != "implemented" \
 			and vocabulary[st].get("category") == "status" and str(vocabulary[st].get("design", {}).get("table", {}).get("on", "")) == "machine"
@@ -2362,8 +2366,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		# (Ryan, 18 October: "Things either decrease to zero, or are timed, not both").
 		if Effects.decays_to_zero(Effects.STATUS.get(st, {})) and fd.has("rounds"):
 			errs.append("%s: %s halves on its own clock, so a buff grants it stacks and no rounds" % [where, st])
-		# One a use spends (Spun Up, spent by the next weapon; a primer, a stack a weapon fired)
-		# lasts until then.
+		# One a use spends (a primer, a stack a weapon fired; Maximum Overdrive) lasts until then.
 		if Effects.STATUS.get(st, {}).has("spent_by") and fd.has("rounds"):
 			errs.append("%s: %s lasts until a use spends it, so a buff grants it stacks and no rounds" % [where, st])
 		if Effects.lasts_the_fight(Effects.STATUS.get(st, {})) and fd.has("rounds"):
@@ -2677,16 +2680,17 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		# The Honey Badger's Ore Hopper (20 November): the Ore a foe damaged puts in and the most the
 		# hopper holds, a raise of that most, and what the Ore is worth: value at `at` held, and
 		# `past` more for each Ore past it.
-		# The store a machine's weapon hits charge (the Cassowary's Sustained Recoil, 26 November): a
-		# store's id, its most, and what the hit that finds it full multiplies its damage by.
-		if effect == "hit_charge":
+		# The double a machine's weapons take at Commit (the Cassowary's Spun Up, 18 December): a store's
+		# id, its most, and what a weapon committed while it is full multiplies its base by.
+		if effect == "commit_double":
 			var st := str(eff.get("value", ""))
 			if not Effects.STATUS.has(st) or not (Effects.STATUS[st].get("tags", []) as Array).has("store") or int(eff.get("cap", 0)) < 1 or float(eff.get("times", 2)) <= 1.0:
-				errs.append("%s: hit_charge names a store (value), its most (cap, 1 or more) and the multiply of the hit that finds it full (times, more than 1)" % where)
-		if effect == "restore_on_kill" and not Effects.STATUS.has(str(eff.get("value", ""))):
-			errs.append("%s: restore_on_kill names the status a killing weapon use keeps" % where)
-		if str(eff.get("when", "")) == "self_status" and not Effects.STATUS.has(str(eff.get("status", ""))):
-			errs.append("%s: self_status names a status its machine carries (status), at least stacks of it" % where)
+				errs.append("%s: commit_double names a store (value), its most (cap, 1 or more) and the multiply of a weapon committed while it is full (times, more than 1)" % where)
+		# What a weapon's use whose target fell fills (the Cassowary's Deadeye II): a store a passive caps.
+		if effect == "fill_on_kill":
+			var st := str(eff.get("value", ""))
+			if not Effects.STATUS.has(st) or not (Effects.STATUS[st].get("tags", []) as Array).has("store"):
+				errs.append("%s: fill_on_kill names the store a weapon's use whose target fell fills to its most" % where)
 		if effect == "fill_hopper" and (int(eff.get("value", 0)) < 1 or int(eff.get("cap", 0)) < 1):
 			errs.append("%s: fill_hopper needs value (the Ore a foe damaged puts in, positive) and cap (the most the hopper holds, positive)" % where)
 		if effect == "hopper_max" and int(eff.get("value", 0)) < 1:
@@ -2903,27 +2907,12 @@ func _validate_components(errs: Array[String]) -> void:
 		if not ACTION_STATUSES.has(status):
 			errs.append("%s: status must be implemented or planned" % where)
 		if c.get("face", null) is Dictionary:
-			_validate_face("%s face" % where, c["face"], errs, status == "planned", _locked_on_stepping_die(str(id)))
+			_validate_face("%s face" % where, c["face"], errs, status == "planned")
 		else:
 			errs.append("%s: face must be an object" % where)
 		if c.has("maker") and not makers.has(c["maker"]):
 			errs.append("%s: unknown maker %s" % [where, c["maker"]])
 		_validate_passive(where, c.get("passive", null), errs)
-
-
-## Whether a component is locked on a chassis whose die steps (the Cassowary's): its Rapid's
-## limiter is the cylinder and its odds, so it needs none of its own (the bible's Rapid row).
-func _locked_on_stepping_die(cid: String) -> bool:
-	for id in chassis.keys():
-		var ch: Dictionary = chassis[id]
-		if not Array(ch.get("fixed", [])).has(cid):
-			continue
-		var p = ch.get("passive", null)
-		if p is Dictionary and str(p.get("status", "implemented")) == "implemented":
-			for eff in p.get("effects", []):
-				if str(eff.get("effect", "")) == "step_die":
-					return true
-	return false
 
 
 ## Modules (built 9 October from the modules row's working rules): stats are any number of

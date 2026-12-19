@@ -664,7 +664,7 @@ def clydesdale(b):
                 b.prism("x", knee[0], knee[1], knee[2], 5.5, 12.0, "steel.dark", 6, "knee")
                 with b.joint("knee_%s" % leg, knee, limits=(-115.0, 20.0)):
                     _beam(b, knee, ankle, _sq(9.0, 10.0), _sq(9.0, 9.0), "steel.panel", "shin")
-                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-45.0, 115.0), "yaw": (-40.0, 40.0), "roll": (-10.0, 10.0)}):   # pitch -30 until the gallop's fores reached out ahead (the eighteenth notes); turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-45.0, 115.0), "yaw": (-40.0, 40.0), "roll": (-10.0, 10.0)}):   # pitch -30 until the gallop's fores reached out ahead (the eighteenth notes); turn and tilt: Claude's lean for it (the bible's walker row), Ryan's go of 7 December ("Go ahead")
                         _rings(b, [[(ankle[0] + u, ankle[1] + v, 12.0) for u, v in _sq(9.0, 9.0)],
                                    [(ankle[0] + u, ankle[1] + v, 3.0) for u, v in _sq(16.0, 16.0)]], "bone.bone", "feather")
                         b.box(ankle[0] - 7.0, ankle[0] + 7.0, ankle[1] - 8.0, ankle[1] + 8.0, 0.0, 5.0, "steel.dark", "hoof")
@@ -985,7 +985,7 @@ def baboon(b):
                 _beam(b, ankle, knee, OCT(5.4), OCT(4.8), "steel.panel", "shin")
                 b.box(cx - 5.0, cx + 5.0, 12.5, 15.5, 14.5, 23.5, "livery.livery2", "knee_pad")   # on the knee, not hung under it (Ryan, 30 September)
                 b.prism("x", ankle[0], ankle[1], ankle[2], 4.4, 13.0, "steel.dark", 6, "ankle")
-                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-70.0, 70.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+                with b.joint("ankle_%s" % side, ankle, limits={"pitch": (-70.0, 70.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)}):  # turn and tilt: Claude's lean for it (the bible's walker row), Ryan's go of 7 December ("Go ahead")
                     b.loft([(-13.0, rect(cx, 15.0, 0.0, 7.0)), (2.0, rect(cx, 17.0, 0.0, 8.5)), (17.0, rect(cx, 15.0, 0.0, 4.0))], "steel.plate", "foot")
                     b.box(cx - 8.0, cx + 8.0, 14.0, 18.0, 0.0, 3.0, "steel.dark", "toe_cap")
     # The waist: a drum.
@@ -1038,7 +1038,7 @@ def baboon(b):
         # A wrist at the drum (Ryan, 5 October: it definitely needs them): the fist and its
         # mounts pitch on the forearm, so a planted fist stays flat on its knuckles and a
         # raised one turns over.
-        wr = b.joint("wrist_%s" % side, wrist, limits={"pitch": (-60.0, 60.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)})  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead")
+        wr = b.joint("wrist_%s" % side, wrist, limits={"pitch": (-60.0, 60.0), "yaw": (-30.0, 30.0), "roll": (-20.0, 20.0)})  # turn and tilt: Claude's lean for it (the bible's walker row), Ryan's go of 7 December ("Go ahead")
         wr.__enter__()
         _fist(b, wrist[0], wrist[1] - 7.0, wrist[1] + 7.0, wrist[2] - 16.5, wrist[2] - 3.5, 14.0, -s)   # the inner side faces the body
         # A mount a hand, on the fist's top (Ryan, 11 November: the outer hand mounts go, "they
@@ -1289,7 +1289,7 @@ def polar_bear(b):
                 b.prism("x", knee[0], knee[1], knee[2], 6.0, 13.0, "steel.dark", 6, "knee")
                 with b.joint("knee_%s" % leg, knee, limits=(-115.0, 70.0)):   # straightens a long stride out of its bent rest (about 60 degrees)
                     _beam(b, knee, ankle, _sq(10.0, 11.0), _sq(10.0, 10.0), "steel.panel", "shin")
-                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-80.0, 115.0), "yaw": (-45.0, 45.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean, widened as its feet took their own landings (a hind foot held through a corner met ±30 and ±20, and one landed well ahead of its hip a pitch of 55)
+                    with b.joint("ankle_%s" % leg, ankle, limits={"pitch": (-80.0, 115.0), "yaw": (-45.0, 45.0), "roll": (-30.0, 30.0)}):  # turn and tilt: Claude's lean (the bible's walker row), widened as its feet took their own landings (a hind foot held through a corner met ±30 and ±20, and one landed well ahead of its hip a pitch of 55)
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] - 10.0, ankle[1] + 10.0, 0.0, 6.0, "steel.dark", "foot")
                         b.box(ankle[0] - 9.0, ankle[0] + 9.0, ankle[1] + (10.0 if yh > 0 else -13.0), ankle[1] + (13.0 if yh > 0 else -10.0), 0.0, 4.0, "steel.stripe", "toe_plate")
     # The rear ports: a hollow cut right through the shell (b.cut: a boolean on the bands),
@@ -4066,10 +4066,9 @@ def cassowary(b):
     revolver than a literal one", "weird toes, not mechanical enough"): the revolver drum on the
     cab's flank is a capacitor bank now, six cells round a core between two end plates, wound
     with two copper coils, on its axle in straps off the cab under a lit spark gap; its cells
-    light one a stack of Sustained Recoil, charging toward the hit its Syntropy Cylinder
-    doubles, and they flare and go dark as that hit discharges it (b.count, the machine's
-    `sustained_recoil`, a cell lit ahead for the hit to come, so all six when the next doubles); it spins while the machine is
-    Spun Up, the status its Negentropy Spinner grants
+    light one a stack of Spun Up, charging toward the weapon its Syntropy Cylinder doubles, all
+    six lit when the next doubles, and they flare and go dark as that weapon discharges it
+    (b.count, the machine's `spun_up`); it spins while the machine holds Spun Up
     (b.spin_held). The feet are the AT-ST's, broad and flat in iron: a heel block on the shank,
     three hinged toe plates on the ball, so the toes stay flat as the heel lifts. Mounts in the
     die's order: hp_1 the chin turret's Twin Autoguns, hp_2 the left pod's Rivet Gun, hp_3 the
@@ -4172,11 +4171,11 @@ def cassowary(b):
     # of capacitor, charging up for the sixth hit of its passive"): six cells round a core between
     # two end plates, wound with two copper coils, on an axle in straps off the cab, a spark gap
     # lit over its rear on an arm off the cab, two horns and the spark between them. Each cell's
-    # lens in either end plate and its window down its outside light, a cell a stack of Sustained
-    # Recoil and one for the hit to come, cell_1 at the top first and the rest clockwise seen from
-    # behind, so all six are lit when its Syntropy Cylinder doubles the next hit; that hit
-    # discharges them, all six flaring and going dark (b.count).
-    # The bank spins while the machine is Spun Up (b.spin_held).
+    # lens in either end plate and its window down its outside light, a cell a stack of Spun Up,
+    # cell_1 at the top first and the rest clockwise seen from behind, so all six are lit when its
+    # Syntropy Cylinder doubles the next weapon; that weapon discharges them, all six flaring and
+    # going dark (b.count).
+    # The bank spins while the machine holds Spun Up (b.spin_held).
     DX, DY, DZ, DR = 23.5, 0.5, 72.0, 8.5
     Y0, Y1 = DY - 7.5, DY + 7.5
     RC, RL = 4.9, 2.0   # the cells' circle and their lenses
@@ -4209,7 +4208,7 @@ def cassowary(b):
             strip = lambda y: [tuple(w + t * 0.75 + Vector((0.0, y, 0.0)) - n * 0.2), tuple(w - t * 0.75 + Vector((0.0, y, 0.0)) - n * 0.2),
                                tuple(w - t * 0.75 + Vector((0.0, y, 0.0)) + n * 0.25), tuple(w + t * 0.75 + Vector((0.0, y, 0.0)) + n * 0.25)]
             _rings(b, [strip(Y0 + 0.9 - DY), strip(Y1 - 0.9 - DY)], "amber.spark", label)
-    b.count("sustained_recoil", cells, on=6.0, off=-1.0, flare=14.0, ahead=1)   # a cell lit a stack of Sustained Recoil and one for the hit to come, all six lit when the next hit doubles (Ryan, 26 November: "either only 5, or that it has +1 to the current count"); hot when charged, unlit glass when not (lean hotter: the phone sees the rear plate in the cab's shadow)
+    b.count("spun_up", cells, on=6.0, off=-1.0, flare=14.0)   # a cell lit a stack of Spun Up, all six lit when the next weapon doubles (Ryan, 26 November, of the old store: "either only 5, or that it has +1 to the current count"; the double at six since 18 December); hot when charged, unlit glass when not (lean hotter: the phone sees the rear plate in the cab's shadow)
     b.spin_held("spun_up", "capacitor", 600.0)
     waist.__exit__(None, None, None)
 
@@ -7308,7 +7307,7 @@ def ammit(b):
     # foot forward onto a pad at the ball, two toes ahead of it and a heel spur back from it.
     # Hip, knee and ankle on both legs (the joint pass, 2 October), and the foot's own joint
     # at the ball (16 December).
-    legs, arms = {}, {}
+    legs, balls, arms = {}, {}, {}
     for s in (-1.0, 1.0):
         cx = s * 12.0
         side = "l" if s < 0 else "r"
@@ -7317,6 +7316,7 @@ def ammit(b):
         ankle = (cx + s * 2.0, -10.0, 12.0)
         toe = (cx + s * 2.0, 6.0, 3.0)
         legs[side] = (hip, knee, ankle)
+        balls[side] = toe
         b.prism("x", hip[0], hip[1], hip[2], 5.0, 9.0, "steel.dark", 6, "hip")
         with b.joint("hip_%s" % side, hip, limits=(-75.0, 60.0)):   # back as far as a corner's outside foot stands (at -60 it lifted early or stepped again, its other foot in the air)
             _beam(b, hip, knee, _sq(10.0, 10.0), _sq(8.6, 8.6), "steel.plate", "thigh")
@@ -7447,7 +7447,7 @@ def ammit(b):
             with b.joint("elbow_low_%s" % side, elbow, limits=(-110.0, 35.0)):
                 _beam(b, elbow, wrist, _sq(7.6, 7.6), _sq(6.8, 6.8), "steel.panel", "lower_forearm")
                 b.prism("x", wrist[0], wrist[1], wrist[2], 3.4, 8.0, "steel.dark", 6, "lower_wrist")
-                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-40.0, 40.0), "roll": (-30.0, 30.0)}):  # turn and tilt: the walkers' rig proposal's lean for it, Ryan's go of 7 December ("Go ahead"); as wide as a corner's stance asks of a hand whose forearm leans (at 25 and 15 it stepped again in a sharp one)
+                with b.joint("hand_low_%s" % side, wrist, limits={"pitch": (-40.0, 90.0), "yaw": (-40.0, 40.0), "roll": (-30.0, 30.0)}):  # turn and tilt: Claude's lean for it (the bible's walker row), Ryan's go of 7 December ("Go ahead"); as wide as a corner's stance asks of a hand whose forearm leans (at 25 and 15 it stepped again in a sharp one)
                     # Each talon on a joint of its own, as the upper hands' (Ryan, 5 October, the
                     # sixth notes: do the middle fingers waggle too?); flat on the ground at rest.
                     for tx, which in ((-4.0 * s, "in"), (0.0, "mid"), (4.0 * s, "out")):
@@ -7465,7 +7465,7 @@ def ammit(b):
     # horse rearing; the talons gripping each on its own; raise_cannons pivoting on the hips
     # with the middle hands planted further forward; pilot_flame and stalk dropped (a worse
     # raise_cannons, and awkward), a threat display in their place.
-    hind = {side: {"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side]} for side in ("l", "r")}
+    hind = {side: {"hip": "hip_" + side, "knee": "knee_" + side, "ankle": "ankle_" + side, "at": legs[side], "ball": ("foot_" + side, balls[side])} for side in ("l", "r")}
     mid_arms = {side: {"hip": "shoulder_low_" + side, "knee": "elbow_low_" + side, "ankle": "hand_low_" + side, "at": arms[side]} for side in ("l", "r")}
 
     def drum(side, t0, rounds, spread, end):
@@ -7630,8 +7630,10 @@ def ammit(b):
     # two back (Ryan: one each way, through the centre, read weaker). Low and nose down, the
     # upper claws at their guard
     # with the talons spread and slowly working, the eyes lit and the throat breathing at the
-    # pauses (_footwork: every hip and shoulder takes the yaw and roll that keep its end
-    # planted and pointing where it landed).
+    # pauses (_footwork: every shoulder takes the yaw and roll that keep its hand planted and
+    # pointing where it landed; every hip leans over its foot and never twists, its hock only
+    # bends and its foot turns and tilts at the ball, Ryan's go of 16 December: "Go ahead on
+    # the circle act at the ball").
     P, DZ, PITCH, SWING = 60.0, -2.5, -3.0, 12.0
     arc = lambda th: (P * math.sin(math.radians(th)), P * (1.0 - math.cos(math.radians(th))), DZ, th, PITCH, 0.0)
 
@@ -12230,6 +12232,67 @@ def _leg_ik6(leg, target, heading, body, q0, fold, tilt=0.0):
     return first
 
 
+def _leg_fk_ball(leg, ball, q, body):
+    """Where a hip-rooted leg whose foot turns at a joint of its own under its ankle puts that
+    joint and its ankle (the model's axes), and how its ankle stands turned (a 3x3 matrix in
+    Godot's axes): `ball` where the foot's joint is at rest, `q` the hip's pitch and roll, the
+    knee's pitch and the ankle's pitch, `body` as _leg_fk6 takes it; the engine's own sums."""
+    h, k, e, f = (_godot(p) for p in (*leg, ball))
+    rh, rk, ra = _basis(q[0], 0.0, q[1]), _basis(q[2], 0.0, 0.0), _basis(q[3], 0.0, 0.0)
+    rb = _basis(body[4], body[3], body[5])
+    out = []
+    for end in ((0.0, 0.0, 0.0), _mv(ra, tuple(f[i] - e[i] for i in range(3)))):   # the ankle, then the foot's joint under it
+        ke = _mv(rk, tuple(e[i] - k[i] + end[i] for i in range(3)))
+        he = _mv(rh, tuple(k[i] - h[i] + ke[i] for i in range(3)))
+        w = _mv(rb, tuple(h[i] + he[i] for i in range(3)))
+        out.append((w[0] + body[0], -(w[2] - body[1]), w[1] + body[2]))
+    return out[1], out[0], _mm(_mm(_mm(rb, rh), rk), ra)
+
+
+def _leg_ball(leg, ball, target, height, heading, body, q0):
+    """The seven angles that stand a leg whose foot turns at a joint of its own under its ankle
+    (the Ammit's, at the ball of its foot under a hock that only hinges): the hip's pitch and
+    roll, the knee's pitch, the ankle's pitch and the foot's own (pitch, yaw, roll), which put
+    the foot's joint (`ball` at rest) on `target` (the model's axes) with the foot flat and
+    pointing `heading` (degrees about up, positive to the left) under a body posed `body`.
+    The hip leans to its foot and never twists, as a walking leg's does in the engine
+    (MechRig._planting: Ryan, 15 December, of a foot whose heading the hip held, "the whole leg
+    twists into the turn"); the ankle stays `height` up, so the way down from it to the foot's
+    joint keeps its slope to the floor; and the foot's joint takes all that is left between
+    the leg and the floor, the turn, the tilt and the bend. Newton's method on the leg's four
+    from `q0`; the engine's own sums, so a foot planted here stays planted there."""
+    def res(q):
+        at, ankle, _ = _leg_fk_ball(leg, ball, q, body)
+        return [at[0] - target[0], at[1] - target[1], at[2] - target[2], ankle[2] - height]
+    q = list(q0)
+    for _ in range(60):
+        f = res(q)
+        if max(abs(v) for v in f) < 1e-6:
+            break
+        jac = []
+        for j in range(4):
+            dq = list(q)
+            dq[j] += 1e-4
+            f2 = res(dq)
+            jac.append([(f2[i] - f[i]) / 1e-4 for i in range(4)])
+        # Solve J dq = -f (J's columns are jac's rows), by elimination with pivoting.
+        m = [[jac[j][i] for j in range(4)] + [-f[i]] for i in range(4)]
+        for c in range(4):
+            r = max(range(c, 4), key=lambda r: abs(m[r][c]))
+            m[c], m[r] = m[r], m[c]
+            if abs(m[c][c]) < 1e-12:
+                raise ValueError("a leg pose with no solution near the last")
+            for r in range(4):
+                if r != c:
+                    k = m[r][c] / m[c][c]
+                    m[r] = [m[r][i] - k * m[c][i] for i in range(5)]
+        step = [m[i][4] / m[i][i] for i in range(4)]
+        q = [q[i] + max(-10.0, min(10.0, step[i])) for i in range(4)]
+    if max(abs(v) for v in res(q)) > 0.05:
+        raise ValueError("a planted foot out of reach at %s" % (tuple(round(v, 1) for v in target),))
+    return q + list(_euler_deg(_mm(_tr(_leg_fk_ball(leg, ball, q, body)[2]), _basis(0.0, heading, 0.0))))
+
+
 def _footwork(limbs, body, steps, until, hz=30.0):
     """Leg tracks and body keys for an act that moves a walker's body about over planted feet
     and steps some of them (Ryan, 20 October: the funnel-web's planted pivot for the rest of
@@ -12246,6 +12309,10 @@ def _footwork(limbs, body, steps, until, hz=30.0):
     where it landed, the knee and the ankle take the rest and the foot stays flat (the
     engine's own sums, _leg_fk6, so a planted foot stays planted); a radial limb (_radial) its
     root's yaw, its hip and knee in its plane and its ankle turning every way (_radial_angles).
+    A limb whose foot turns at a joint of its own under its ankle names it and where it is at
+    rest ("ball": (joint, point)): its foot stands and steps where and as it would rigid under
+    the ankle, and its hip leans and never twists, its ankle only bends and the foot's joint
+    lays the foot flat and to its heading (_leg_ball).
     Dense keys at `hz` a second, for ease "linear". Returns joint -> keys and the body keys."""
     def pose_at(t):
         if t <= body[0][0]:
@@ -12295,12 +12362,14 @@ def _footwork(limbs, body, steps, until, hz=30.0):
     for l in limbs.values():
         for j in ("hip", "knee", "ankle"):
             tracks[l[j]] = []
+        if l.get("ball"):
+            tracks[l["ball"][0]] = []
     fold = {}
     for name, l in limbs.items():
         e = l["at"][2]
         if l.get("heading") is None:
             fold[name] = 1.0 if _limb_angles(l, (e[1], e[2] + 3.0), 0.0)[1] > 0.0 else -1.0
-    prev = {name: [0.0] * 6 for name in limbs}
+    prev = {name: [0.0] * (4 if l.get("ball") else 6) for name, l in limbs.items()}
     out = []
     n = int(round(until * hz))
     for i in range(n + 1):
@@ -12310,6 +12379,17 @@ def _footwork(limbs, body, steps, until, hz=30.0):
             (x, y), h, z = foot_at(name, t)
             if l.get("heading") is not None:
                 _radial_key(tracks, l, t, _radial_angles(l, (x, y, z), p, h - p[3]))
+                continue
+            if l.get("ball"):
+                # Its foot's joint where the foot, rigid under an ankle there and pointing that way, would have it.
+                e, (foot, f) = l["at"][2], l["ball"]
+                fx, fy = rot((f[0] - e[0], f[1] - e[1]), h)
+                q = _leg_ball(l["at"], f, (x + fx, y + fy, z + f[2] - e[2]), z, h, p, prev[name])
+                prev[name] = q[:4]
+                tracks[l["hip"]].append((t, round(q[0], 3), 0.0, round(q[1], 3)))
+                tracks[l["knee"]].append((t, round(q[2], 3)))
+                tracks[l["ankle"]].append((t, round(q[3], 3)))
+                tracks[foot].append((t, round(q[4], 3), round(q[5], 3), round(q[6], 3)))
                 continue
             q = _leg_ik6(l["at"], (x, y, z), h, p, prev[name], fold[name])
             prev[name] = q

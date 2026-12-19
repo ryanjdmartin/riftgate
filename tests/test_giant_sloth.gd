@@ -273,23 +273,34 @@ func test_a_wrecked_battery_s_lights_still_burst() -> void:
 	assert_true(sk.lights.is_empty(), "and the lights are gone")
 
 
+## A Commit double on a synthetic passive (the Cassowary's at a full Spun Up, Ryan, 18 December).
+const DOUBLE := {"id": "test_double", "name": "Double", "description": "", "effects": [
+	{"trigger": "static", "effect": "commit_double", "value": "spun_up", "cap": 6, "times": 2}]}
+
+
 ## Ryan, 1 December: "I'd use the burst bonuses as fired". The burst brings the machine as it fired:
 ## a buff it carried then counts though it is gone by the round's end, one gained since never does,
-## and what a weapon's use takes goes with the shot.
+## and what a weapon's use takes goes with the shot (a store spent whole at Commit, its double on the
+## burst's base, a save kept).
 func test_the_burst_brings_the_bonuses_as_fired() -> void:
 	var foe := _foe()
 	var sk := _fight([_battery()], [foe])
 	_regrid(sk, [[foe, 0, 0]])
 	var u: Unit = sk.mechs[0].unit
+	u.grant_passive(DOUBLE)
 	_set_power(sk, 2 * _step())
 	Effects.grant_buff(u, "overcharged", 3, "test", sk.round)
-	Effects.grant_buff(u, "spun_up", 1, "test", sk.round)
-	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "the lights fired Empowered and Spun Up")
+	Effects.stack(u, Effects.STATUS["spun_up"], Effects.SKIRMISH, "test", 6, Effects.DECAY_NONE)
+	assert_true(_use(sk, 0, 0, Vector2i(0, 0)), "the lights fired Empowered and at a full Spun Up")
 	assert_false(Effects.has(u, "spun_up"), "the shot takes its Spun Up as it fires")
 	Effects.remove(u, "overcharged")
 	Effects.grant_buff(u, "barrier", 1, "test", sk.round)   # a buff since: no bonus, and the burst never reads it
+	var saved := SaveGame.clone_skirmish(sk)
+	var kept: Foe = saved.field_foes()[0]
 	sk.end_round()
-	assert_eq(60 - foe.hp, 6 + 3 + 1, "its light bursts with what the shot carried, Empowered 3 and Spun Up 1, a point a stack")
+	assert_eq(60 - foe.hp, 6 * 2 + 3, "its light bursts with what the shot carried, its base doubled before Empowered 3")
+	saved.end_round()
+	assert_eq(60 - kept.hp, 6 * 2 + 3, "a save keeps the double its light fired with")
 	var copy := _fight([_battery()], [_foe()])
 	var target: Foe = copy.field_foes()[0]
 	_regrid(copy, [[target, 0, 0]])

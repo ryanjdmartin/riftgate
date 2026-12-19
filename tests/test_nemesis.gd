@@ -21,9 +21,9 @@ const FURY := {"id": "fury", "name": "Fury", "description": "", "effects": [
 	{"trigger": "static", "effect": "rage_form", "piece": "test_fist"}]}
 
 
-## A fist: a swing of `power` that cools its machine `cools`.
+## A fist: a swing of `power` that cools its machine `cools`, Instant during the Rage.
 func _fist(power: int = 5, cools: int = 3) -> Face:
-	var f := Face.from_dict({"kind": "attack", "reach": "direct", "power": power, "heat": 0, "self_vent": cools})
+	var f := Face.from_dict({"kind": "attack", "reach": "direct", "power": power, "heat": 0, "self_vent": cools, "during": {"status": "rage", "keywords": ["instant"]}})
 	f.component = "test_fist"
 	return f
 
@@ -225,6 +225,43 @@ func test_out_of_its_rage_a_fist_is_a_plain_swing_that_cools_its_machine() -> vo
 	var back := Face.from_dict(_fist().to_dict())
 	assert_eq(back.self_vent, 3, "the rule survives the save")
 	assert_true(Effects.effect_text(FURY["effects"][0]).contains("it rages"), "the rage form reads as a sentence")
+
+
+## What a piece gains during a status is the piece's own rule and its own gameplay line (Ryan, 17
+## December, of the Knuckles of Fury's "During Rage, gain Instant." in its codex: "that was never
+## the intention. it should be in gameplay text"), read by the engine from the piece: synthetic.
+func test_a_piece_gains_its_keywords_while_its_machine_carries_the_status_its_rule_names() -> void:
+	var u := _mech("N", Die.single(Face.attack(2, L)))
+	var f := Face.from_dict({"kind": "attack", "reach": "direct", "power": 2, "heat": 1, "during": {"status": "overcharged", "keywords": ["instant"]}})
+	assert_false(Effects.effective_face(u, f).has(Face.Keyword.INSTANT), "without the status, the plain piece")
+	Effects.stack(u, Effects.STATUS["overcharged"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	var ef := Effects.effective_face(u, f)
+	assert_true(ef.has(Face.Keyword.INSTANT), "with it, the keyword its rule names")
+	assert_eq(ef.keyword_from.get(Face.Keyword.INSTANT, ""), "ability", "worn as its machine's state gives it, the Ability's")
+	var plain := Face.attack(2, L)
+	assert_false(Effects.effective_face(u, plain).has(Face.Keyword.INSTANT), "a piece with no such rule gains nothing from the status")
+	var line := Templates.say("rule.during", {"status": Face.status_name("overcharged"), "keywords": Face.keyword_word(Face.Keyword.INSTANT)})
+	assert_true(f.rule_lines().has(["during", line]), "its rule is a line of its own: %s" % line)
+	assert_true(f.describe().contains(line), "and the compact line says it")
+	assert_true(f.rule_kinds().has("during"), "a rule the die's readout marks")
+	var back := Face.from_dict(f.to_dict())
+	assert_eq([back.during, back.during_keywords], ["overcharged", [Face.Keyword.INSTANT]], "the rule survives the save")
+	var copy := f.duplicate_face()
+	assert_eq([copy.during, copy.during_keywords], [f.during, f.during_keywords], "and the copy")
+	var buff := Face.from_dict({"kind": "buff", "status": "overcharged", "stacks": 1, "during": {"status": "rage", "keywords": ["rapid"]}})
+	assert_true(buff.describe().contains(Templates.say("rule.during", {"status": Face.status_name("rage"), "keywords": Face.keyword_word(Face.Keyword.RAPID)})), "on equipment too")
+
+
+func test_the_validator_holds_a_during_rule_to_a_status_and_a_keyword() -> void:
+	var db := ContentDB.new()
+	db.load_dir(ContentDB.DIR)
+	var errs: Array[String] = []
+	db._validate_face("probe", {"kind": "attack", "reach": "direct", "power": 1, "during": {"status": "rage", "keywords": ["instant"]}}, errs)
+	assert_eq(errs, [] as Array[String], "a known status and an implemented keyword pass")
+	for bad in [{"status": "no_such_status", "keywords": ["instant"]}, {"status": "rage", "keywords": []}, {"status": "rage", "keywords": ["no_such_keyword"]}, "rage"]:
+		errs.clear()
+		db._validate_face("probe", {"kind": "attack", "reach": "direct", "power": 1, "during": bad}, errs)
+		assert_false(errs.is_empty(), "refused: %s" % str(bad))
 
 
 func test_a_raging_machine_turns_a_foes_debuff_riders_away() -> void:

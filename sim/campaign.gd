@@ -565,6 +565,17 @@ func _spend(amount: int, kind: String) -> void:
 	ledger[kind] = int(ledger.get(kind, 0)) + amount
 
 
+## A spend given back before it was kept (a Frame's page undone before SAVE): the salvage back in
+## the purse and off the ledger's line for `kind`.
+func refund(amount: int, kind: String) -> void:
+	salvage += amount
+	var left := int(ledger.get(kind, 0)) - amount
+	if left > 0:
+		ledger[kind] = left
+	else:
+		ledger.erase(kind)
+
+
 ## What a won battle at `c` owes (rewards), taken before the run goes on: the host maker's offer,
 ## the rift's own as it was dealt when it opened and its card showed it (deal_offer), less a chassis
 ## the roster has come to hold. A win's one payment (economy_pass.md: no boss's token).

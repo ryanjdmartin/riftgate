@@ -7,9 +7,14 @@ extends SubViewport
 ## on the bay's turning pad under the lamps, between two service gantries and under the crane, the
 ## crew about it; it is the run's own Frame, in its maker's paint and wearing what is fitted, and
 ## `show_frame` stands another there or the same one refitted, with a flash of the welders' light.
-## The pad turns slowly by itself and by a drag (`turn`). The eye stands in front of it and frames
+## The pad turns by a drag (`turn`), and slowly by itself where `idles` is left on (the draft's and
+## a win's choices; the hangar's Frame is turned by the player alone, Ryan, 14 December: "not
+## rotating. Rotate is controlled by the player with dragging"). Its Frames stand at sizes nearer
+## each other than the ground's (BULK_M; "the chassis scales will need to be closer to each other
+## and not the more realistic scales of the outdoor scenes"). The eye stands in front of it and frames
 ## whichever Frame is on it in what the screen leaves of the glass (`cover`).
 
+const BULK_M := {"light": 5.0, "medium": 5.5, "heavy": 6.0, "assault": 6.5}   # a Frame's bulk on the pad by its class, in metres
 const PAD_R := 5.4            # the pad, across its middle to its rim
 const PAD_H := 0.3
 const HOVER := 0.3            # a flyer has no gear to stand on: up over the pad, its lowest point hovers this far off the plate
@@ -41,6 +46,7 @@ var _pad: Node3D              # the pad and whatever stands on it
 var _actor: FrameActor = null
 var _yaw := 0.0               # the pad's turn
 var _held := 0.0              # seconds left before it turns by itself
+var idles := true             # the pad turns by itself, left alone
 var _flash := 0.0
 var _flare: OmniLight3D
 var _techs: Array = []
@@ -69,7 +75,7 @@ func _process(delta: float) -> void:
 ## Stand the Frame of `chassis` on the pad, wearing `plan` (MechView3D.plan_for) in `paint`; the
 ## pad keeps its turn, so a Frame refitted stands as it stood. False for a chassis with no model.
 func show_frame(chassis: String, plan: Array = [], paint: Dictionary = {}, uid: int = 0) -> bool:
-	var next := FrameActor.make(_db, chassis, plan, paint, uid, "skirmish")
+	var next := FrameActor.make(_db, chassis, plan, paint, uid, "skirmish", BULK_M)
 	if _actor != null:
 		_pad.remove_child(_actor)
 		_actor.queue_free()
@@ -344,7 +350,7 @@ func _project(eye: Vector3, to: Vector3, shift: float, point: Vector3) -> Vector
 func tick(delta: float) -> void:
 	_clock += delta
 	_held = maxf(0.0, _held - delta)
-	if _held <= 0.0:
+	if idles and _held <= 0.0:
 		_yaw = wrapf(_yaw + IDLE_TURN * delta, -PI, PI)
 	_pad.rotation.y = _yaw
 	if _actor != null:

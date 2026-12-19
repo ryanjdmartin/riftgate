@@ -295,7 +295,7 @@ const ROUND_TIE = 0.004;   // MechRig.ROUND_TIE: feet this share of its size ali
 // its gait lifts it, a foot this share of its rise over the floor or less down as it walks, the seconds a foot put down over the floor
 // takes to come down onto it, a planted foot its limb leaves further than this share of the machine's size from where it stands
 // stepping, and the share of a limb's full reach the planting ever asks of it
-const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, early: 0.45, earlyMiss: 0.002, landEase: 0.08, peaks: 16, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5, reachSteps: 10};   // and PLAN_LATE, PLAN_EARLY, PLAN_EARLY_MISS and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
+const PLAN = {samples: 5, margin: 0.02, fine: 0.25, near: 6, late: 0.08, early: 0.45, earlyAhead: 0.1, earlyTurn: 0.5, earlyMiss: 0.002, landEase: 0.08, peaks: 16, share: 0.85, clear: 1.0, clearLead: 0.1, round: 1.5, reachSteps: 10};   // and PLAN_LATE, PLAN_EARLY, PLAN_EARLY_MISS and PLAN_SHARE   // MechRig's PLAN_SAMPLES, PLAN_MARGIN and PLAN_FINE: a planned footfall held to its leg's reach
 const PLANTING = {rise: 0.4, touch: 0.01, drop: 0.04, miss: 0.01, reach: 0.98, refine: 8, planRoll: 0.5, again: 2, near: 0.01};
 // MechRig.RUN_CADENCE: a run sets off at its cadence (Ryan, 4 December, of the Cassowary: "kind of jumps before loping when going
 // straight"): a gait that flies between its steps and names no gait to start in (runs) never steps slower than this share of its cadence
@@ -574,6 +574,37 @@ class Rig {
     this.setupBeams(side);
     this.setupStanding(side);
     this.setupPlumes(side);
+    this.setupAjar(side.ajar || {});
+    this.pose();   // the rest it stands in, ajar included, before anything moves (MechRig.setup)
+  }
+  // The pose a machine stands in while a form is not held (MechRig._setup_ajar: the Polar Bear's vents ajar while its shell
+  // is open): each joint's offset from the rest it was built at, {joint: [pitch, yaw, roll(, x, y, z)]}, and how far the acts
+  // swing each, which the offset gives way to.
+  setupAjar(aj) {
+    this.ajar = {}; this.ajarSpan = {}; this.ajarUnless = String(aj.unless || "");
+    for (const [jn, v] of Object.entries(aj.joints || {})) {
+      if (!this.joints[jn] || !Array.isArray(v) || v.length < 3) continue;
+      this.ajar[jn] = [v3(+v[0], +v[1], +v[2]), v.length >= 6 ? v3(+v[3], +v[4], +v[5]) : v3()];
+      const rot = [0, 0, 0], sl = [0, 0, 0];
+      for (const a of this.acts) for (const row of ((a.tracks || {})[jn] || [])) for (let i = 0; i < 3; i++) {
+        if (row.length > 1 + i && Math.abs(+row[1 + i]) > Math.abs(rot[i])) rot[i] = +row[1 + i];
+        if (row.length > 4 + i && Math.abs(+row[4 + i]) > Math.abs(sl[i])) sl[i] = +row[4 + i];
+      }
+      this.ajarSpan[jn] = [v3(...rot), v3(...sl)];
+    }
+  }
+  // The ajar offset `off` on a joint whose acts swing it `span` and swing it `now` (MechRig.ajar_share): whole at rest, nil
+  // once an act has it at its furthest.
+  static ajarShare(off, span, now) {
+    const out = {...off};
+    for (const k of ["x", "y", "z"]) if (span[k] !== 0) out[k] *= clamp(1 - now[k] / span[k], 0, 1);
+    return out;
+  }
+  // How far the ajar pose stands in, 1 open to 0 shut (MechRig.ajar_open): the form it waits on, turned in, shuts it.
+  ajarOpen() {
+    if (!Object.keys(this.ajar).length) return 0;
+    if (!this.ajarUnless || !this.forms[this.ajarUnless]) return 1;
+    return 1 - clamp(this.formT[this.ajarUnless] / this.forms[this.ajarUnless].duration, 0, 1);
   }
   // Each booster's plume (MechView3D.setup_plumes): a flame at its plume node, lit with its part.
   setupPlumes(side) {
@@ -1715,15 +1746,21 @@ class Rig {
     return 1 - g * g * (3 - 2 * g);
   }
   pose() {
+    const openK = this.ajarOpen();
     for (const [name, j] of Object.entries(this.joints)) {
-      let deg = add3(add3(this.actRot[name] || v3(), this.gaitRot[name] || v3()), this.formRot[name] || v3()), kick = v3();
+      let deg = add3(add3(this.actRot[name] || v3(), this.gaitRot[name] || v3()), this.formRot[name] || v3()), kick = v3(), ajarSlide = v3();
+      if (openK > 0 && this.ajar[name]) {   // the ajar pose, giving way to an act's own swing (MechRig._pose)
+        const span = this.ajarSpan[name];
+        deg = add3(deg, Rig.ajarShare(mul3(this.ajar[name][0], openK), span[0], this.actRot[name] || v3()));
+        ajarSlide = Rig.ajarShare(mul3(this.ajar[name][1], openK), span[1], this.actSlide[name] || v3());
+      }
       for (const st of this.strikes) if (st.joint === name) { deg = add3(deg, mul3(st.vec, Rig.envelope(st))); if (st.slide) kick = add3(kick, mul3(st.slide, Rig.envelope(st))); }
       if (this.aimAt && this.aimAt.joint === name) deg = add3(deg, v3(0, this.aimAt.deg * this.aimEnvelope(), 0));
       deg = clampDegrees(deg, this.meta[name].limits);
       if (name in this.spun) { const k = ["x", "y", "z"][AXES.indexOf(this.meta[name].axis)]; deg = {...deg, [k]: deg[k] + this.spun[name]}; }
       const r = this.rest[name], e = eulerOf(deg);
       j.rotation.set(r.x + e.x, r.y + e.y, r.z + e.z, "YXZ");
-      const o = offsetOf(add3(add3(add3(this.actSlide[name] || v3(), this.gaitSlide[name] || v3()), this.formSlide[name] || v3()), kick)), p = this.restPos[name];
+      const o = offsetOf(add3(add3(add3(add3(this.actSlide[name] || v3(), this.gaitSlide[name] || v3()), this.formSlide[name] || v3()), kick), ajarSlide)), p = this.restPos[name];
       j.position.set(p.x + o.x, p.y + o.y, p.z + o.z);
     }
     const turn = this.aimAt && this.aimAt.joint === "@body" ? v3(0, this.aimAt.deg * this.aimEnvelope(), 0) : v3();
@@ -2777,7 +2814,7 @@ class Rig {
       let held = false, yawFrom = 0, still = 1, lead = 0;   // a foot down, holding its heading; off the floor, the turn it lifted with, the share of it left and the turn it lands with
       const yawWas = st.yaw || 0;   // the turn its foot was set to last frame
       if (turning) {
-        // MechRig._planting: a turning ankle (the walkers' rig proposal): a foot down keeps the heading it landed at, carried with the
+        // MechRig._planting: a turning ankle (the bible's walker row): a foot down keeps the heading it landed at, carried with the
         // ground, whatever the body turns over it; off the floor, it turns from the heading it lifted with, early in its swing or over its
         // step, to the way the body will face as it lifts again, so the foot leads the turn (headingLead). A radial limb's pad too
         // (Ryan, 14 December, of the spiders: "really weird rotations with their ankles during sharp turns and pivots"): carried round
@@ -2936,8 +2973,15 @@ class Rig {
         }
         if (held && swivel) {   // (an upright leg's: a splayed leg's foot steps by its bearings, above)
           const at = chain.map(jn => jn === foot ? kept : add3(deg[jn], turns[jn] || v3())), hadAt = st.kept || at;
+          // one that would lift early (within PLAN.early of its gait's lift) reads its knee PLAN.earlyAhead on in a turn, and lifts
+          // before it gets there (MechRig._planting: the Polar Bear's knee ran to its limit and was thrown back as the foot lifted)
+          let ahead = 1;
+          if (this.move.plan && speed > 0.5 && !this.rounding && delta > 0 && Math.abs(turn) > PLAN.earlyTurn) {
+            const till = Math.min(...p.lifts.map(l => fposmod(l - phase, 1))) * p.lifts.length;
+            if (till > PLAN.late && till <= PLAN.early) ahead = Math.max(1, PLAN.earlyAhead / delta);
+          }
           for (let k = 0; k < chain.length; k++) {
-            const will = sub3(mul3(at[k], 2), hadAt[k]), fit = clampDegrees(will, this.meta[chain[k]].limits);
+            const will = add3(at[k], mul3(sub3(at[k], hadAt[k]), chain[k] === trio[1] ? ahead : 1)), fit = clampDegrees(will, this.meta[chain[k]].limits);
             if (Math.max(Math.abs(will.x - fit.x), Math.abs(will.y - fit.y), Math.abs(will.z - fit.z)) > LIMIT_SLACK) st.short = true;
           }
           st.kept = at;
@@ -2963,7 +3007,7 @@ class Rig {
       if (st.lock && till > PLAN.late && Math.hypot(real.x - st.lock.x, real.z - st.lock.z) > (till <= PLAN.early ? PLAN.earlyMiss : PLANTING.miss) * this.size) st.short = true;
     }
   }
-  // MechRig._ankle_turns: whether a limb's end is a turning ankle (the walkers' rig proposal): one its sidecar limits about the floor's up as
+  // MechRig._ankle_turns: whether a limb's end is a turning ankle (the bible's walker row): one its sidecar limits about the floor's up as
   // well as bending, which keeps a planted foot's heading (planting)
   ankleTurns(jn) { return !!((this.meta[jn] || {}).limits || {}).yaw; }
   // MechRig._ankle_tilt: how far a turning ankle tilts its foot either way, in degrees: an upright leg's hip rolls no further than its
@@ -3673,15 +3717,23 @@ class Stage {
     const [gltf, sidecar] = await Promise.all([this.loadModel(id), side]);
     if (this.id !== id) return;
     const T = window.THREE;
-    if (this.modelRoot) this.pivot.remove(this.modelRoot);
+    if (this.seat) this.pivot.remove(this.seat);
     const root = gltf.scene;   // a fresh parse each time, so materials are never shared between visits
     prepareMaterials(root);
     // A part made of light is out at rest, and the bounds never take it in (MechView3D.hide_beams).
     for (const part of sidecar.beams || []) root.traverse(n => { if (n.isMesh && labelled(n.name, part)) n.visible = false; });
     // Hang the model off the pivot centred by its bounds, the ground at its own y = 0 (a class
     // sits on the ground by its lowest point, since it has no ground of its own).
+    // The model itself sits where the map seats it (Map3D._machine_model: across by the middle of its
+    // bounds, every part's, and halfway there along, so a long reach ahead leans over its hex's front
+    // edge), which is the point its rig turns it about; the seat over it moves it to the middle of what
+    // it shows for every mode but the route, where the skirmish stands it (placeSeat).
     const box = shownBox(root), c = box.getCenter(new T.Vector3()), s = box.getSize(new T.Vector3());
-    root.position.set(-c.x, shape ? -box.min.y : 0, -c.z);
+    const all = new T.Box3().setFromObject(root).getCenter(new T.Vector3());
+    if (shape) root.position.set(-c.x, -box.min.y, -c.z);
+    else root.position.set(-all.x, 0, -all.z * 0.5);
+    this.seatOff = shape ? [0, 0] : [all.x - c.x, all.z * 0.5 - c.z];
+    this.seat = new T.Group(); this.seat.add(root);
     this.sizeClass = typeof this.size === "string" ? this.size : (this.sizeClass || "heavy");   // the page sets its class by mass as size; the numbers take the name below
     this.size = Math.max(s.x, s.y, s.z);
     this.widest = Math.max(s.x, s.z);
@@ -3691,7 +3743,8 @@ class Stage {
     this.top = box.max.y;
     this.landT = -1; this.landK = 0; this.swayK = 1; this.landAt = -1;
     this.modelRoot = root;
-    this.pivot.add(root);
+    this.pivot.add(this.seat);
+    this.placeSeat();
     this.rig = new Rig(root, sidecar, 7);
     this.burns = []; this.flares = []; this.shot = 0; this.aimSide = 1;
     // What a fixed weapon fires out of the machine (MechView3D.launches_of: the Lammergeier's drones,
@@ -3845,9 +3898,17 @@ class Stage {
     loader.register(parser => { parser.textureLoader = new T.TextureLoader(parser.options.manager); return {name: "riftgate_image_element_textures"}; });
     return new Promise((ok, bad) => loader.parse(text, "", ok, bad));
   }
+  // Where the model stands on its pivot: on the map's seat along the route, which the map draws, and
+  // on the middle of what it shows everywhere else, as the skirmish stands it.
+  placeSeat() {
+    if (!this.seat) return;
+    const route = this.mode === "route", off = this.seatOff || [0, 0];
+    this.seat.position.set(route ? 0 : off[0], 0, route ? 0 : off[1]);
+  }
   setMode(mode) {
     if (this.isShape) mode = "acts";
     this.mode = mode;
+    this.placeSeat();
     if (this.rig) { this.rig.endAct(true); this.rig.settle(); this.rig.strikes = []; this.rig.drive(0, 0, 0, 10); this.rig.pose(); }
     this.route.reset();
     if (this.pivot) { this.pivot.position.set(0, 0, 0); this.pivot.rotation.set(0, this.route.facing, 0); }

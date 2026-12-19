@@ -45,15 +45,17 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1902 tests, 446,755 checks, green on 4.8-beta4 (19 December, the economy's engine). Read the
-  checks' count, never
+- Tests: 1933 tests, 450,079 checks, green on 4.8-beta4 (19 December, main merged under the economy's engine:
+  Retask a roll and Direct Order a set, beside a Sprite a weapon is held over showing all its
+  lines, the die readout's hits a line of their own and the Echidna's Tether without its Sap).
+  Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 53, the run's 46 and the quick run's 26 (`sim/save.gd`). A save
+- Saves: the battle's version is 54, the run's 47 and the quick run's 27 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -101,9 +103,14 @@ play line in the to-do's Ryan list.
   standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
   play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
   on his direction that day after his play of 11 December: its Drone attaching as each round starts
-  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; Warden
-  back in design), the Giant Sloth (tier three), the Clydesdale's redesign (2 December), the Wild
-  Boar's kit (3 December) and the Puffin's rework with its Heatsink and Afterburner (7 December).
+  to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; its
+  branches, Peacekeeper and Warden, on his steps of 16 December), the Giant Sloth (tier three), the
+  Clydesdale's redesign (2 December), the Wild Boar's kit (3 December) and the Puffin's rework with
+  its Heatsink and Afterburner (7 December). The Cassowary's second redesign landed 18 December on his
+  texts (the bible's row): Spun Up its one store, a stack every roll, the weapon committed at six
+  doubling its base before modifiers; its die stepping but on a Rapid or Instant roll, which lands at
+  random; the Negentropy Spinner Rapid and Cleanse; Quickdraw and Deadeye anew, a kill the target's
+  alone. Unread in play and unmeasured.
   The Musk Ox and the gunship are unfinished by his own notes. Four tier ones a maker (4-4-2) is
   his lean (the briefs README's Ten a maker): Minerva's and Wainwright & Sutler's four are in
   content, the funnel-web down and the Cottonmouth up since 12 December. The designs still to come
@@ -173,8 +180,8 @@ play line in the to-do's Ryan list.
   acts, at the bay's own smaller sizes (the to-do's call); a busy scene seen from the air draws
   about what the battle's whole map does, three fifths of it the crew, and its frame rate on
   the phone is unmeasured (the measurements' entry of 13 December, with the remedy not built);
-  his take on the flow (14 December) is unbuilt, its holes answered
-  (`docs/campaign_flow_proposal.md`), and the screens' words are drafts. Not built:
+  his take on the flow (14 December) is built and unread (`docs/campaign_flow_proposal.md`
+  says what stands in for the table's zoom and the hangar floor), and the screens' words are drafts. Not built:
   procurement, a domain's theme for its token (a content session's: the to-do) and the powers'
   unlocks (every power open until he decides them). The bible's section 12 holds what unlocks a
   power and whether which domain to chase is a plan or the moment's call. The
@@ -250,12 +257,24 @@ play line in the to-do's Ryan list.
   (his "two rows of 4"), laid again once the machines frame their models (a fight set up out of
   the tree had laid them over the whole frame); the die reads its strike's blow with the mark, and held over a Sprite what
   the spend takes off it (Shocked and Barrier in), the mark dropped; the readouts read per hit,
-  {blow} ({base} + {modifiers}); every change a held die makes to a plate pulses, and a line whose
-  number it changes shows unasked, pulsing; the target closes the Sprite's readout; the hangar's
+  {blow} ({base} + {modifiers}), the die's its hits a line of their own under it by their mark
+  ("2 hits", 19 December); every change a held die makes to a plate pulses, and a line whose
+  number it changes shows unasked, pulsing, and a weapon or a debuff held over a Sprite shows all
+  its lines (19 December, his "I want to see all its intent lines"); the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
-  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`). The strikes mark and the
-  fifteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
+  (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in
+  that status's colour and mark (17 December: Pinned and Sapped red, the Tap's hold Essence
+  Flare's), no vent chip beside a reboot, a cooling piece's foot a live blue number, the heat its
+  use would take off now (`Face.cools_now`, `Palette.COOL`: the Knuckles' and the Death Ray's), the
+  Booster's gear holding its act again while an ally's turn is for sale and its reroll over itself
+  or while none is, glowing over the ally it buys, its readout's reroll said for itself alone, the
+  Cassowary's box its next step and the reroll's mark while a Rapid or Instant entry of its is held
+  over a target (`DieFaceView.next_random`),
+  and Spun Up's mark a revolver's cylinder, solid, its spin an arrow (his words). A rule is a
+  piece's gameplay text, never its codex (17 December: the Knuckles' Instant during Rage is
+  `Face.during` now). The strikes mark and the
+  fourteen rule marks are drafts for his eye (the bible's section 12). His other notes of 9 December are built as first
   cuts, each with a switch (the to-do's judge line): the overheat breaking the shield as the heat
   first passes the maximum (the rules' Heat), the Macaque's offhand in its weapons' passive box
   with its numbers (`Skirmish.rider_numbers`), a new round played on the fight's header
@@ -291,23 +310,23 @@ play line in the to-do's Ryan list.
   lines since 4 December. Walkers plod, never rolling, save the Nemesis, which swaggers: the feet
   plant as it walks and square up as it stops (`MechRig._planting`, `_square_up`), each leaving and
   meeting the floor moving with it (lowforge's `PLANT_GLIDE`), and a run never steps slower than
-  at full speed (the bible's walker row). Every upright walker stands on turning ankles, the
-  Ammit's at the ball of its foot, on a joint of the foot's own under a hock that only hinges (16
-  December, on his "Go ahead on the Ammit's wrist joint", of "the whole leg twists into the turn":
-  a model names such a joint "foot" and the leg's suffix, `MechRig._foot_joint`,
-  `docs/walker_rig_proposal.md` section 5e), and
-  every walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on
-  the spot to come (sections 4 to 5c). The spiders' legs are radial
-  (each knee folds along its own leg's line and the root turns the whole leg about up, lowforge's
-  `_radial`), and a spider's pad keeps the heading it landed with, lands turned into the turn as a
-  foot does and is picked up to turn square as the machine stops (15 December, section 5d, of his
-  "really weird rotations with their ankles during sharp turns and pivots" and "So I say land it
-  into the turn"). A biped turning on the spot steps round a foot at a time, and the Macaque sets
-  off out of its turn and into its dash eased and brakes over a time of its own (MovePath's
-  `decel`, a sidecar's). His reads on the hangar's Route have passed the Clydesdale, the Nemesis,
-  the Baboon, the Polar Bear, the Cassowary and the spiders (16 December: "Spiders look good
-  now"); the Ammit waits on his next read (the to-do): its set-off and corners (section 5c) and
-  its pivot, passed on Version 441 and changed by its foot's joint.
+  at full speed. Every upright walker stands on turning ankles (the Ammit's at the ball of its
+  foot, on a joint of the foot's own under a hock that only hinges: `MechRig._foot_joint`), every
+  walker but the Cassowary and the Macaque plans its footfalls for the corner and the turn on the
+  spot to come, and the spiders' legs are radial (lowforge's `_radial`), a pad keeping the heading
+  it landed with. A biped turning on the spot steps round a foot at a time, the Baboon and the
+  Ammit stand up on two to do it, and the Macaque sets off out of its turn and into its dash eased
+  and brakes over a time of its own (MovePath's `decel`, a sidecar's). His reads on the hangar
+  have passed the Clydesdale, the Nemesis, the Baboon, the Polar Bear, the Cassowary, the spiders
+  and the Ammit as they stand (the Ammit on "No, I think it's all good as is", 16 December, read by
+  the session as passing it whole). The decisions are the bible's walker rows (the walk, its
+  cadence in a turn, the turn on the spot) and its two move rows beside them; the walkers' rig
+  proposal is retired into them (`git show d107be4:docs/walker_rig_proposal.md`), and the numbers
+  still his to set are section 12's. A new walker is built by the README's recipe (A new walker)
+  and read before he judges it: `tools/walk_floor.gd` reads how each walker's feet meet the floor
+  over the hangar's Route, seated as the map and the page's Route seat it, and
+  `tools/walk_port.js` holds the hangar's port to the rig on the same frames (all nine agree
+  within arithmetic).
   The Macaque dashes low on its boosters' plumes, stepping into the dash and out of it (the bible's
   Macaque row): a gait may carry a takeoff, a landing and a turn
   (lowforge's `gait(takeoff=, landing=, turn=)`) and a pivot stance to turn on the spot in (`pivot=`: the Baboon's, its fists off the floor), planting its own feet (`MechRig._plants_feet`). A
@@ -407,10 +426,12 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    13 December; next his read of the staging ground's seventh cut running (every setting made
    again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
    the air station for the flyers, no rift, no transport until one is designed) and
-   the rounds of tweaks that follow. The flow's
-   holes are answered by the proposal's leans (`docs/campaign_flow_proposal.md`), so its build
-   follows in the order there; open is the showroom's lean (a module has no blueprint, his call of 16 December).
-   Engineering's design session; procurement after the economy pass.
+   the rounds of tweaks that follow. The flow is built on the proposal's leans
+   (`docs/campaign_flow_proposal.md`, What is left), under the economy's engine (a basic built at a
+   hardpoint, the inventory's SELL, the shelf in PROCUREMENT), his read of it running next; the
+   showroom plays it straight (17 December, the bible's makers row), and a module has no blueprint
+   (his call of 16 December).
+   Engineering waits on its design session.
 9. **The economy** (`docs/economy_pass.md`, its brief; decided 16 to 19 December): the engine's
    side is built (19 December) to the brief's shape and placeholders: one purse of salvage, the
    damage fee, no blueprints and no token, basics built, the shelf with selling, elites' and
@@ -446,8 +467,8 @@ it, and every file the publish replaces, again); an agent can read and publish i
   compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk.
-  Version 445 (16 December, from main at `8dd94f6`: the Ammit's feet turning at the
-  ball of the foot, and the basics reshaped) is the last publish. Outside viewers do
+  Version 449 (17 December, from main at `12091ce`: the Polar Bear's knees no longer thrown in a
+  corner, a foot lifting before its knee meets its limit) is the last publish. Outside viewers do
   not matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's
   warning that people outside the organization cannot open the page needs no action. A
   publish names the page as well (`file_path`: the service refuses supporting files alone): where
@@ -470,10 +491,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   the tide's ten numbers. His marks are its `marks` collection, a document an item keyed by its
   id (the script's docstring gives the fields): read them before the fold; republish from the
   script when the brief moves, never while he is on the page.
-- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 7, 16 December, the redraft),
+- The tier-one bench: https://claude.ai/artifact/QpHoHbvsicH72G36D3mRH4 (Version 9, 17 December, the stock dice tab),
   built by `tools/pages/tier_one_bench_page.py` (`db` and `user`, contract 0.2.110) from
   `docs/tier_one_bench_proposal.md`: the components by family with each pair of twins side by side,
-  the five from tier two, the finds leaving the tier and those settled, the modules, the frame's
+  the five from tier two, the finds leaving the tier and those settled, the modules, the stock dice
+  (the foes' line's re-deal of 17 December, a card a Frame: steady, burst or hot and cold), the frame's
   leans and holes, Claude's leans on their cards, and a tally by maker. No mark stood on
   the page when the redraft replaced the draft of 15 December.
   His marks are its `marks` collection, a document an item keyed by its id (the
@@ -483,11 +505,13 @@ it, and every file the publish replaces, again); an agent can read and publish i
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):
   read them before the fold, and republish from the script when the proposal changes.
-- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 20, 16
-  December; it was the chip marks' page, its ten passed rounds cut): the die's every part with the
-  glow, the rule marks drafted on 9 December, the whole mark sheet and the 2D hard and smoothed, each
-  rendered that day (`tools/die_sheet.gd`, `tools/mark_sheet.gd`). It retires once he has judged
-  them (the to-do).
+- The die and its marks, to review: https://claude.ai/artifact/6Msx1NVUTpg44RGm4JqZmN (Version 26, 17
+  December; it was the chip marks' page, its ten passed rounds cut): his two rounds of 17 December
+  notes on the dice as they draw now, the die's every part with the
+  glow, the rule marks drafted on 9 December and every die that uses one (an edge mark in the tray
+  on its own Frame, a condition where it fails and where it holds beside its readout), the whole
+  mark sheet and the 2D hard and smoothed (`tools/die_sheet.gd`, `tools/mark_sheet.gd`; the dice
+  from a scratch render). It retires once he has judged them (the to-do).
 - The foe picker: https://claude.ai/artifact/1a2yJbdRMfdpJDYXYQoTei (collection `picks`); the fix
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV

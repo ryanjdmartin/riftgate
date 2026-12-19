@@ -51,7 +51,8 @@ const TABLE := {
 	"overcharged": ["overcharge", "buff"], "enraged": ["overcharge", "buff"], "golden": ["overcharge", "ability"], "shocked": ["shocked", "debuff"],
 	"rage": ["rapid", "ability"],   # the Nemesis's Rage (23 November): its Knuckles Instant, the fists' mark
 	"charged": ["charged", "buff"], "supercooled": ["supercooled", "buff"],
-	"brittled": ["brittle", "debuff"], "aftershocked": ["aftershock", "debuff"], "vitriol": ["vitriol", "debuff"], "gassed": ["gas", "debuff"], "spun_up": ["spin", "buff"], "ricochet": ["ricochet", "buff"],
+	"brittled": ["brittle", "debuff"], "aftershocked": ["aftershock", "debuff"], "vitriol": ["vitriol", "debuff"], "gassed": ["gas", "debuff"], "ricochet": ["ricochet", "buff"],
+	"spun_up": ["chambers", "ability"],   # the Cassowary's store (18 December), its own mechanic and no buff: a revolver's chambers (17 December)
 	"caustic_coating": ["caustic", "buff"],   # the Cottonmouth's Stalker I (28 November): what eats a hit's armour and then bites harder; its own mark, a drop
 	"parry": ["parry", "buff"],   # the Beam Buckler's return (19 November): its stacks on the next weapon's hits, a shield turning a blow
 	"max_overdrive": ["overdrive", "buff"],   # the Puffin's Afterburner (7 December): every stack Ablate on the next weapon's target at once, a round driven by Ablate's flame

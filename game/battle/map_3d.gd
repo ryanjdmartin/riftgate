@@ -150,7 +150,7 @@ func setup(f: Battlefield, view_size: Vector2, origin: Vector2, hex_size: float,
 	size = Vector2i((view_size * density).round())   # the pixels rendered: the glass's (Hud.density)
 	own_world_3d = true
 	transparent_bg = true
-	render_target_update_mode = SubViewport.UPDATE_ALWAYS   # alive: sway and ripple every frame
+	FramePace.pace(self, "map")   # alive: sway and ripple at the map's pace
 	msaa_3d = Hud.msaa_3d()
 	canvas_item_default_texture_filter = SubViewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	_build_light()
@@ -164,10 +164,8 @@ func setup(f: Battlefield, view_size: Vector2, origin: Vector2, hex_size: float,
 ## Its two views rendered every frame, or neither while a fight covers the map
 ## (BattleMapView.cover).
 func render_views(on: bool) -> void:
-	var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
-	render_target_update_mode = mode
-	if _units_vp != null:
-		_units_vp.render_target_update_mode = mode
+	FramePace.pace(self, "map", on)
+	FramePace.pace(_units_vp, "map", on)
 
 
 ## Follow the map view: what it scrolls and zooms, the camera pans and zooms in the world.
@@ -222,7 +220,7 @@ func _build_units_layer() -> void:
 	_units_vp.transparent_bg = true
 	_units_vp.own_world_3d = false
 	_units_vp.world_3d = world_3d
-	_units_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	FramePace.pace(_units_vp, "map", FramePace.running(self))
 	_units_vp.msaa_3d = msaa_3d
 	add_child(_units_vp)
 	_units_cam = Camera3D.new()

@@ -168,10 +168,10 @@ var _act_debug_at := 0.0
 ## heat maximum, so it rages every turn: its flurry of Instant Knuckles and the reboot its Rage
 ## ends in are judged running.
 static var RAGE_DEBUG := OS.get_environment("RIFTGATE_RAGE_DEBUG") == "1"
-## A debug switch (RIFTGATE_RECOIL_DEBUG=1): every store whose bar glows while full is shown full, so
-## the Cassowary's Sustained Recoil glows and pulses all the time, to judge running (Ryan, 26
+## A debug switch (RIFTGATE_FULL_GLOW_DEBUG=1): every store whose bar glows while full is shown
+## full, so the Cassowary's Spun Up glows and pulses all the time, to judge running (Ryan, 26
 ## November: "When all are filled, the whole bar should glow and pulse").
-static var RECOIL_DEBUG := OS.get_environment("RIFTGATE_RECOIL_DEBUG") == "1"
+static var FULL_GLOW_DEBUG := OS.get_environment("RIFTGATE_FULL_GLOW_DEBUG") == "1"
 ## RIFTGATE_BREAK_DEBUG=1 draws a break point at three quarters of every foe's HP (the swallow's
 ## release, the golden rage's break), to judge the notch on a phone.
 static var BREAK_DEBUG := OS.get_environment("RIFTGATE_BREAK_DEBUG") == "1"
@@ -485,6 +485,7 @@ func setup(skirmish: Skirmish) -> void:
 
 func _ready() -> void:
 	Settings.apply()
+	add_child(FramePace.new("skirmish"))   # this screen's 3D at the pace the player set
 	Hud.oversample(get_window())   # standalone runs too: text at the glass's density
 	if sk == null:
 		Settings.field_trial()   # RIFTGATE_REBOOT and the other trials, for a shot or a scene run alone
@@ -567,7 +568,7 @@ static func _default_skirmish() -> Skirmish:
 func _build() -> void:
 	_laid = false
 	for c in get_children():
-		if c != _menu:   # the menu outlives a rebuild it asked for (a colour change)
+		if c != _menu and not c is FramePace:   # the menu outlives a rebuild it asked for (a colour change), the screen's pace every one
 			c.queue_free()
 	_slot_views = [[], []]
 	for rank in range(2):
@@ -1674,7 +1675,7 @@ func _refresh(save: bool = true) -> void:
 			if cap <= 0 or int(Effects.STATUS[id].get("step", 0)) > 0:
 				continue   # a store banked in Charges is the charge gauge above (Power), never cells
 			var glows := bool(Effects.STATUS[id].get("glows_full", false))
-			v.store = [cap if glows and RECOIL_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
+			v.store = [cap if glows and FULL_GLOW_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
 			break
 		v.highlight = support.has(ms) or power_aims.has(i)
 		v.statuses = []
@@ -1688,10 +1689,19 @@ func _refresh(save: bool = true) -> void:
 		# a gated keyword's chip struck where it will not land; over a machine a shield may land
 		# on, what it gives there (21 October); anywhere else, the plain entry and number.
 		var over_foe: Foe = _drag_over if _drag_from == i and _drag_over is Foe else null
-		# A condition met glows (Ryan, 14 December), in the tray by what its machine holds and over
-		# a Sprite by what the blow previewed there finds.
+		var over_ally: Skirmish.MechState = _drag_over if _drag_from == i and _drag_over is Skirmish.MechState else null
+		# A condition met glows (Ryan, 14 December), in the tray by what its machine holds, over a
+		# Sprite by what the blow previewed there finds, and over a Frame by what it does there. One that
+		# changes what the piece does holds its gear (17 December): the Booster's act again over an
+		# ally it buys a turn, and anywhere but over a Frame while any ally's turn is for sale; over
+		# itself, its reroll ("When empowered, the default should be to show the extra action one, and
+		# change back to reroll when hovered over self").
 		var blow: Dictionary = _round.get("spend", {}).get(over_foe, {}) if over_foe != null else {}
-		d.glow = not ms.assigned and sk.condition_met(ms, ms.face(), over_foe, int(blow.get("taken", -1)))
+		d.glow = not ms.assigned and sk.condition_met(ms, ms.face(), over_foe, int(blow.get("taken", -1)), over_ally)
+		d.met.clear()
+		var buys := sk.buys_action(ms, ms.face(), over_ally) if over_ally != null else sk.buys_any_action(ms, ms.face())
+		if not ms.assigned and buys:
+			d.met.append("action_price")
 		var sf := sk.shown_face(ms, sk.spend_face(ms), over_foe)   # reach as the passive reads it now, the charged form when it goes out charged
 		# Over REBOOT, the die of a machine whose reboot fires a piece first shows what the drop
 		# brings up (the Whip Scorpion's Death Ray, at the number its heat makes now), or over
@@ -1723,7 +1733,12 @@ func _refresh(save: bool = true) -> void:
 		d.under = sk.shown_face(ms, ms.die.faces[ms.face_index]) if sf != null and sf.disabled and ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else null
 		d.jammed = d.under != null and Effects.cleansable_disable(ms.unit, ms.face_index)
 		d.cooldown = sf.cooldown_rounds() if sf != null else 0   # the rounds a spend darkens it: a cost along its foot
-		d.next_face = sk.next_face(ms) if ms.alive() else null   # a stepping die's next chamber
+		# A stepping die's next chamber, where its next roll steps it; held over a target it may be
+		# spent on, a Rapid or Instant entry shows the random roll it acts again on in its place (the
+		# Cassowary's: Ryan, 17 December, "spinner should keep the next, but change to the jump when
+		# its being hovered"; 18 December, "rapid or instant does a fully random roll").
+		d.next_face = sk.next_face(ms) if ms.alive() else null
+		d.next_random = d.next_face != null and _drag_from == i and _drag_over != null and not ms.assigned and sf != null and sf.acts_again()
 		if d.next_face == null and ms.alive():
 			d.next_face = sk.turn_face(ms)   # the entry a one-of-each die turns to once this is spent (the Swift's), when one stands
 		d.next_number = sk.shown_number_text(ms, d.next_face) if d.next_face != null and d.next_face.is_weapon() else ""   # its blow as it would deal it now
@@ -2431,11 +2446,17 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# A foe's Phased (17 November): in a Phased machine's reach alone until the round's
 		# end, on the chip a Phased machine wears.
 		rows.append(status_row("phased", status_glyph("phased"), "", str(Effects.status_name("phased")), _foe_chip_colour("phased")))
-	if sk.drone_owner(foe) != null:
+	if Effects.has(foe, "enforced"):
 		# Enforced, the White Rhino's Drone on this Sprite (Ryan, 14 December: "While the drone remains
 		# attached, that Sprite gains Enforced"): its status's name and tip on the drone's chip, in an
-		# Ability's colour, the Drone's aura (his "It could be tagged as ability?").
-		rows.append(status_row("enforced", status_glyph("enforced"), "", str(Effects.status_name("enforced")), _foe_chip_colour("enforced")))
+		# Ability's colour, the Drone's aura (his "It could be tagged as ability?"). Under Peacekeeper II
+		# (16 December: "it gains Enforced 2 instead ... Round end: Reduce Enforced by 1") its stacks are
+		# its clock, counted on the chip at one too, as a timer's, on a Sprite its Enforcer has left as
+		# well; the base kit's single stack, which never runs, shows none.
+		var n := Effects.stacks_of(foe, "enforced")
+		var ticks := sk.enforced_ticks(foe)
+		var named := str(Effects.status_name("enforced"))
+		rows.append(status_row("enforced", status_glyph("enforced"), str(n) if ticks else "", Templates.say("term.count", {"term": named, "n": n}) if ticks else named, _foe_chip_colour("enforced")))
 	# An announced follow-up is committed (2 November: no Disrupt turns it, a Suppress still takes it),
 	# and shows no chip (Ryan, 29 November: "Drop both"): the pattern is the player's to learn.
 	if Effects.has(foe, "braced"):
@@ -2758,7 +2779,7 @@ static func status_glyph(id: String) -> String:
 		"parry":
 			return "parry"
 		"spun_up":
-			return "spin"
+			return "chambers"   # a revolver's chambers (Ryan, 17 December: "The spinner icon should be revolver chambers, not a..propeller?")
 		"aile_boost", "aile_blitz", "aile_assault":
 			return "rapid"   # the Aile Booster's dash
 		"ricochet":
@@ -2968,6 +2989,10 @@ func _refresh_arrows() -> void:
 	# During a lure preview every blow its machine would take shows: the foes on it already
 	# solid, the ones the lure would turn dashed (below).
 	var lurer := (_drag_from if _drag_from >= 0 else _read_die()) if not _turns.is_empty() else -1
+	# The Sprite a weapon or a debuff in hand is held over shows every line of its intent (Ryan, 19
+	# December: "When I hover a sprite that's a valid target with a weapon or debuff, I want to see all
+	# its intent lines").
+	var held := _held_over_foe()
 	# Every line the round holds onto a machine, drawn or not: {"from", "mech", "rank", "dashed",
 	# "label", "pulse", "wanted"}, laid out on its machine below.
 	var landing: Array = []
@@ -2977,12 +3002,12 @@ func _refresh_arrows() -> void:
 		# A move on one of its own (a heal, a cleanse, a revive) runs its line to its pick, drawn
 		# as the round opened (Ryan, 26 November: "Can't we run a dashed line to the sprite
 		# target?"): from under the caster's intent plate to the top of the one it lands on, shown
-		# with the rest and whenever either is open; none on itself.
+		# with the rest, whenever either is open and while the caster is held over; none on itself.
 		var pick := sk.ally_landing(foe)
 		if pick != null and pick != foe:
 			var cv := _foe_view_for(foe)
 			var pv := _foe_view_for(pick)
-			if cv != null and pv != null and (show_all_arrows or _pop.get("foe") == foe or _pop.get("foe") == pick):
+			if cv != null and pv != null and (show_all_arrows or _pop.get("foe") == foe or _pop.get("foe") == pick or held == foe):
 				list.append([inv * cv.intent_anchor_global(), inv * pv.bar_anchor_global(), line])
 		# A foe on a special that acts on nobody in particular (a regrow, a rally) has no arrow
 		# to a machine: it holds no pick there, and the ambush read says so too (Foe.intent_on,
@@ -3028,7 +3053,7 @@ func _refresh_arrows() -> void:
 			# pulsing.
 			var label := _line_result(foe, p_now, target_index)
 			var changes := label != _line_result(foe, p_was, target_index)
-			var wanted: bool = show_all_arrows or shifted or changes or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer
+			var wanted: bool = show_all_arrows or shifted or changes or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer or held == foe
 			landing.append({"from": inv * fv.intent_anchor_global(), "mech": target_index, "rank": foe.rank, "dashed": spill.has(target_index), "label": label, "pulse": changes, "wanted": wanted})
 	# The lure preview: every foe the die in hand would turn, dashed to its machine, shown unasked;
 	# one whose blow lands elsewhere as the round stands (the lurer falls before it acts, and it
@@ -3120,6 +3145,25 @@ func _line_result(foe: Foe, p: Dictionary, mech: int) -> String:
 	if p.is_empty() or not Foe.is_attack_action(p.get("move", foe.action)) or not (p.get("struck", []) as Array).has(mech):
 		return ""
 	return str(int((p.get("dealt", {}) as Dictionary).get(mech, 0)))
+
+
+## The Sprite the die in hand is held over while it may be spent there and its entry is a weapon or a
+## debuff (Face.is_attack, as the screen reads it there): the foe under the finger, or the one standing
+## in the slot its lights are aimed at (the Giant Sloth's). Null with no die in hand, or over a
+## machine, an empty slot or REBOOT.
+func _held_over_foe() -> Foe:
+	if _drag_from < 0 or _drag_from >= sk.mechs.size():
+		return null
+	var foe: Foe = null
+	if _drag_over is Foe:
+		foe = _drag_over
+	elif _drag_over is Vector2i:
+		foe = sk.foe_at(_drag_over.x, _drag_over.y)
+	if foe == null:
+		return null
+	var ms: Skirmish.MechState = sk.mechs[_drag_from]
+	var sf := sk.shown_face(ms, sk.spend_face(ms), foe)
+	return foe if sf != null and sf.is_attack() else null
 
 
 ## Readout over a control: a text block (a mined slot's), or lines (EntryReadout): a die's
@@ -3697,6 +3741,18 @@ func term_fills(u) -> Dictionary:
 				if Skirmish.swallow_source(foe) == m.source:
 					f["caster"] = foe.display_name
 		out[term] = f
+	# Enforced as its Frame's steps make it (the White Rhino's Peacekeeper, Ryan, 16 December: "Enforced
+	# gains: This Sprite is unaffected by Buffs from its allies"; "Enforced gains: Round end: Reduce
+	# Enforced by 1"): the lines they give it, and its clock in place of its going with the Enforcer.
+	if u is Foe and Effects.has(u, "enforced"):
+		var shut := sk.shuts_buffs(u as Foe)
+		var ticks := sk.enforced_ticks(u as Foe)
+		if shut or ticks:
+			var held := Terms.of_status("enforced")
+			var ef: Dictionary = out.get(held, {"N": Effects.stacks_of(u, "enforced")})
+			var said := "term.enforced_shut_ticks" if shut and ticks else ("term.enforced_shut" if shut else "term.enforced_ticks")
+			ef["codex"] = Templates.say(said, {"n": "%+d" % Effects.status_value_static("enforced", "add_attack")})
+			out[held] = ef
 	# A Countdown names its Sprite and the move it counts toward (Ryan, 29 November: "At 0: The
 	# Obsidian Tyrant uses Firestorm this round").
 	if u is Foe and (u as Foe).counting():
@@ -6113,8 +6169,6 @@ func _do_reboot(i: int) -> bool:
 		return false
 	_flush_blows()   # whatever of the last spend is still landing lands first
 	var sealed_before := Effects.is_sealed(sk.mechs[i].unit)
-	var hushed_on := sk.drone_of(sk.mechs[i])   # the Sprite a Peacekeeper's reboot Suppresses
-	var hushed_before := hushed_on != null and hushed_on.is_suppressed()
 	if not sk.reboot_mech(i):
 		return false
 	_close_pop()
@@ -6123,8 +6177,6 @@ func _do_reboot(i: int) -> bool:
 		_refresh()
 		return true
 	Sound.play("vent")
-	if _enforcers != null and hushed_on != null and not hushed_before and hushed_on.is_suppressed():
-		_enforcers.zap(i, 0.1)   # Peacekeeper I: the reboot's Suppress rings sparks across as the lock's does
 	if sealed_before and not Effects.is_sealed(sk.mechs[i].unit):
 		_form_shift_at(0.0, i, false)   # a reboot opens a sealed machine: its shell bursts as the die drops
 	if is_inside_tree():
@@ -6311,10 +6363,6 @@ func _end_turn_now() -> void:
 			if bool(e["broke"]):
 				_overheat_shatter_at(0.05, int(e["mech"]), false)
 		_acquire_intents()
-		# Peacekeeper II: each Enforcer that struck as the round ended sparks across to its Sprite.
-		if _enforcers != null:
-			for k in sk.enforcer_struck:
-				_enforcers.zap(k, 0.05)
 		# A foe that got back up in the enemy's turn falls on screen, then stands again.
 		var rose := 0
 		for foe in readied.keys():

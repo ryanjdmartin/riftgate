@@ -146,11 +146,12 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   its Flakshot Spreader remade as the Flakshot Disperser (Indirect, Brittle 4, Spread,
   Penetrate); Harrier, its weapon strikes counting Brittle twice, then the Spreader remade as the
   Flakshot Repeater (Direct, 1 three times, Brittle 1, Spread 1). Neither form keeps the
-  Spreader's cooldown. The Cassowary's, a tier one's: Quickdraw, a weapon use that kills keeping
-  the Spun Up it would consume, then its weapons Rapid while it is Spun Up (the use that consumes
-  it steps the cylinder on and acts again); Deadeye, its weapons ignoring Armour and Barrier while
-  it holds 3 Sustained Recoil or more, read as the use is committed, then a Sustained Recoil at
-  every use's Resolve, whatever the component, up to five, after the Spinner's own move. The Echidna's, a tier one's: Spiker, its Supersonic Spike Tether as the
+  Spreader's cooldown. The Cassowary's, a tier one's: Quickdraw, its Negentropy Spinner's use
+  gaining the team a reroll at its Resolve, then a weapon use whose target Sprite was defeated
+  gaining Rapid at its Resolve; Deadeye, the weapon its Spun Up doubles also ignoring Armour and
+  Barrier, read as the use is committed, then a weapon use whose target Sprite was defeated filling
+  Spun Up to its most at its Resolve, its Commit having emptied it. A kill there is the target's
+  alone: the other Sprites an area fells count none. The Echidna's, a tier one's: Spiker, its Supersonic Spike Tether as the
   Hypersonic Spike Tether, Instant at a heat more, then its Sonic Needles taking a point a stack
   off the attacks of the foe they are in; Chaos, its needles' bolt leaving its foe one stack in
   place of none, then its weapons dealing 1 more to a foe for each stack of Sonic Needle in it.
@@ -180,10 +181,18 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   holds Juggernaut.
   The Mole's, a tier two's single pick: the Glacial Mole and the Magma Mole, each its drill's
   form and an immunity (its drill, below). The White Rhino's, a tier one's: Peacekeeper, on its
-  Drone: its reboot Suppresses the Sprite its Enforcer is on, as any Suppress lands; then, as each
-  round ends, its Enforcer hits that Sprite for 2, a hit no use makes, and lays exactly 1 Exposed,
-  which holds through the next player turn (a Ward turning the Exposed and never the hit). Its other
-  direction, Warden, is back in design and never offered, so every upgrade takes Peacekeeper. The Puffin's, a tier two's single pick, each on its Overdrive
+  Drone: its Enforced keeps off every Buff another Sprite would lay on its carrier (Armoured,
+  Empowered, Undying, Ward, Primed), read as each would land, a Sprite's own still landing on
+  itself, a heal and a cleanse, which are no Buff, landing, and what the Sprite carried before
+  staying; then its Enforced lands at 2 stacks, its clock, back to 2 each round start its Enforcer
+  stays on its Sprite, a stack going as each round ends, and it stays on a Sprite its Enforcer leaves,
+  or on its Sprite when its machine is wrecked, until the stacks run out, so two Sprites carry it for
+  a round; a Sprite the Enforcer comes back to is at 2 again, never more. Warden, on its turns: each
+  Sprite whose intended target changes onto the Rhino, by any cause (a Lure, the commander's Decoy, a
+  pick drawn again because its Frame fell, was Swallowed or Phased, a Disrupt that left it none, the
+  strike's own), gives it 1 Armoured, never the pick a Sprite announces as the round opens nor one
+  already on it; then a weapon's or a debuff's use whose Lure turned a Sprite onto it is Rapid from
+  its Resolve, so its die rolls again for free and the component goes dark for the round. The Puffin's, a tier two's single pick, each on its Overdrive
   Injector: Heatsink, its pull taking all of an ally's heat in place of up to 6, its overheat's burn
   halved, rounded down, its shield breaking as ever, and the Injector aimed at every other Frame,
   splitting its heat evenly over them (Passes heat, below); Afterburner, the Injector granting
@@ -278,9 +287,9 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
 6. The round's end: round-timed effects end (Phased and the wait for it, Essence Flare), a
    Swallowed machine's Swallowed loses a stack, then a swallow taken this round lands as
    Swallowed, a web on a foe bursts (the Web Bomb, below), the Giant Sloth's lights burst (the
-   lights, below), a Peacekeeper's Enforcer hits its Sprite and lays its Exposed (Branches,
-   above), and a machine whose own attack killed in the round fires what its passive grants for
-   it (the Ammit's flare). Nothing ticks or halves here.
+   lights, below), a Peacekeeper's Enforced loses a stack (Branches, above), and a machine whose
+   own attack killed in the round fires what its passive grants for it (the Ammit's flare).
+   Nothing else ticks or halves here.
 7. A part due to grow back does, in its corpse's slot (below). Next round. The header's tag
    says the round, and a new one plays on it as it opens: the tag swells white and settles, two
    rings go out from it and a sweep runs the bar's foot. The fight's first round and a resumed
@@ -303,10 +312,10 @@ landed, lost to a stun or skipped.
   stack, and a foe that went gold this turn gains it after.
 - **The round ends**: Phased is granted or lost, Essence Flare goes, Swallowed loses a
   stack and a swallow taken this round lands after, a web bursts, the lights burst, a
-  Peacekeeper's Enforcer strikes, and last Volatile Gas turns
+  Peacekeeper's Enforced loses a stack, and last Volatile Gas turns
   into what it draws. A stun laid as the round ends costs the foe its next turn.
-- **It is spent**: the primers by a weapon fired, Spun Up, Maximum Overdrive, the Aile buffs
-  and a Parry by the next weapon, Shocked and Cryo by the weapon's hit that cashes them,
+- **It is spent**: the primers by a weapon fired, Maximum Overdrive, the Aile buffs and a Parry
+  by the next weapon, Spun Up whole by the weapon its six double, Shocked and Cryo by the weapon's hit that cashes them,
   Undying by its fall, a Mine by its foe's fall, a pin by the decay it stops, and a foe's jam by
   its machine's reboot.
 What works in the other side's turn ends as its own turn starts, and what works in its own
@@ -327,8 +336,8 @@ whole. A second one renews to the larger count, never adds.
   showing; a copy of it may come up, at the odds its copies give it. Every roll inside the round
   follows the same rule (Rapid's free reroll, the Booster, the Uplink, the
   Reveille Horn), but Instant's, kept on purpose and shown on the die by its keyword: it rolls as
-  the round's opening roll does, itself included (on the Cassowary's stepping die it steps, as
-  every roll there does). Double-tap a die to lock it, and again to unlock it; spending
+  the round's opening roll does, itself included (on the Cassowary's stepping die too, where every
+  other roll steps). Double-tap a die to lock it, and again to unlock it; spending
   unlocks it; locks clear each round. A hold shows the whole die, its loadout, every entry as
   the fight has it: its live numbers (Empowered, Sapped and every other source counted) and its
   state, a corrupted entry's stacks at its tile's top corner and a jammed or rebooting one dark with
@@ -346,21 +355,23 @@ whole. A second one renews to the larger count, never adds.
   Alpha. The codex dims the Carriage stowed; on the model the Carriage stowed is sunk in the hull
   under shut trapdoors, the active one on the deck, and each Carriage's components take its own
   mounts in order, so one that shows nowhere leaves its own Carriage's mount bare.
-- **A stepping die** (the Cassowary's Syntropy Cylinder): it never rolls. Each fight opens on a
-  random entry, and every roll or reroll steps it to the next entry in order, Rapid's free
-  reroll and Instant's too; a lock holds it. The die shows its next entry in its passive box, its
-  mark and the number it will show, and its readout and codex show its entries as a
-  cylinder, in order (the one showing lit and an arrow to the next, in the readout). Its
-  Negentropy Spinner, Instant, grants Spun Up 1 and moves the cylinder on by the machine's
-  Sustained Recoil as it is spent, at least one entry, in place of Instant's step, and never back
-  onto itself; its readout says the count and the component it lands on.
-- **Sustained Recoil** (the Cassowary's store): every weapon hit of the machine's gains a stack, up
-  to five, an area's hits among them in the order they land (the target, Spread's left and its
-  right, Penetrate's other rank); the hit that finds five consumes them all and deals double, and
-  the hits after it in the same use count again. A Ricochet's hit is the Frame's and counts none,
-  and equipment counts none. The die and the readout show the next hit's number doubled while it is
-  full. It shows as five cells under the heat bar, as a store's are, the whole bar glowing and
-  pulsing while full; it lasts the skirmish and never decays.
+- **A stepping die** (the Cassowary's Syntropy Cylinder): each fight opens on a random entry, and
+  every other roll steps it to the next entry in order: the round's roll, a team reroll, and an act
+  again another piece gives it (the Reveille Horn's, the Immelmann Booster's, Workhorse's); a lock
+  holds it, and Retask and Call set it as they set any die, Retask a roll of it and Call none (The
+  commander's powers). A Rapid or Instant roll is a true roll, as on any die: Rapid's lands on any other entry,
+  never the one spent, and Instant's anywhere, itself included. The die shows its next entry in its
+  passive box, its mark and the number it will show, and while a Rapid or Instant entry is held over
+  a target it may be spent on, the reroll's mark in its place; its readout and codex show its
+  entries as a cylinder, in order (the one showing lit and an arrow to the next, in the readout).
+- **Spun Up** (the Cassowary's store): every roll of the machine's die gains a stack, whatever
+  rolls it (the fight's first roll, the round's, a reroll, Rapid's and Instant's, an act again, a
+  Retask), up to six. A weapon committed at six deals double its base damage, every blow
+  of its use (each strike, an area's every hit), before every modifier, and every stack goes; a
+  Ricochet's hit is the Frame's and is not doubled, and equipment committed at six spends none. The
+  die and the readout show the weapon's number doubled while it is full. It shows as six cells under
+  the heat bar, as a store's are, the whole bar glowing and pulsing while full; it lasts the
+  skirmish, never decays, and no Cleanse or Purge takes it.
 - **The Quick-turn Avionics Relay** (the Swift's passive): each round it acts twice,
   once with a weapon and once with equipment (a buff or a debuff), in either order. Spending a
   weapon sends every weapon on its die onto cooldown for the rest of the round, and spending
@@ -398,7 +409,7 @@ whole. A second one renews to the larger count, never adds.
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:
   the cooling first, then the shield); a buff grants its status, so many stacks, through so many rounds, or with
   no rounds when the status runs down on its own (Empowered), waits for the weapon that spends
-  it (Spun Up, a primer) or lasts the fight (Ricochet).
+  it (a primer, Maximum Overdrive) or lasts the fight (Ricochet).
 - **Passes heat** (a rule on a piece of equipment: the Puffin's Overdrive Injector): spent on an
   ally, it moves its machine's heat onto that ally, its overheat first, until the ally holds the
   share of its own maximum printed on it, rounded down (60%), through the heat path (what the ally
@@ -431,30 +442,44 @@ whole. A second one renews to the larger count, never adds.
   hex cells for an entry spent on a machine, the middle its own, a lit one a machine it may be
   spent on, and for Every Frame and Every Other Frame the three cells under one low arch, the middle
   lit for the whole team and dark for every other ally. Its costs run along the foot (Costs, below), and its keywords
-  and its rules down the edge, a rule by a mark of its own (a status's where it names one), but
-  a rule that is a condition, which wears no chip (the glow, below), each
+  and its rules down the edge, a rule by a mark of its own (a status's where it names one: the
+  pin that holds what it holds, what it lays in front of its target or grants its own machine,
+  and the buff its machine gains for a round's hold, the Quintessence Tap's Essence Flare; Ablate
+  on itself, a brace and a web keep marks of their own), but
+  a rule that is a condition, which wears no chip (the glow, below), a vent of all its heat on a
+  piece that also reboots (the reboot's mark says it), and a cooling of its own machine, which is
+  printed at its foot (Costs, below), each
   chip in the colour of what put it there: what the piece prints its own colour in a box (a
-  keyword its term's, a rule the ink), what a buff adds or raises the buff's green (Primed's
+  keyword its term's, a rule that lays, grants, holds or consumes a status that status's, the
+  debuff's red for Pinned, Sapped, Ablate on itself and a web and the buff's green for Essence
+  Flare and a brace's Armoured, any other rule the ink), what a buff adds or raises the buff's green (Primed's
   Ablate, a printed Ablate it adds to turned green as well), what a Sprite did the debuff's red
   (a corruption), and what its machine's passive, form or module adds the Ability's white in the
   Ability's hexagon (a granted Rapid, the Polar Bear's seal). A die glows, a heavy second frame
   outside its own and a halo past it, breathing, in the HUD colour, while a condition on its entry
   is met: an if-then that enhances or changes it being true, whatever wrote it (the piece, its
   machine's passive, a branch's step, a module). In the tray it glows by what its machine holds (a
-  Muster that will be paid, a Charge held, a full Sustained Recoil, the shield a zap needs,
+  Muster that will be paid, a Charge held, a full Spun Up, the shield a zap needs,
   Juggernaut, a status its own machine must carry); held over a Sprite, by what the blow finds
   there too (half its HP for a finisher, HP missing for a bonus a step of it, a status a bonus or
   a gate names, its Max HP for an opener, no intent on the machine, the rank a bonus names, a kill
-  for a reroll, a refill or a spill with a Sprite behind). The whole die's view glows each entry's
+  for a reroll, a refill or a spill with a Sprite behind); held over a Frame, by what it does
+  there (another Frame whose die is used, the team holding the price, for a piece that buys it a
+  turn). The whole die's view glows each entry's
   tile the same way, by what its machine holds. A rule that is always on never glows (Ignores
   Armour, Empowered, a primer, a bonus one of whose two ranks always holds), nor one that is what
   the piece does (a vent of all its heat, a spend of its shield), nor a form with a mark of its
   own (Sealed, Rage). A condition's reminder is the readout's alone: the finisher, Missing HP, the
   Muster's form, the levels, a reroll on a kill, a gate, what a blow consumes and the spill wear no
-  chip on the die, and their lines stand in the hold's readout with their marks. What the machine's passive adds sits in its passive box at the foot of the
+  chip on the die, and their lines stand in the hold's readout with their marks. One whose
+  condition changes what the piece does holds its gear while it holds, in place of what the piece
+  does otherwise: the Immelmann Booster's gear holds its act again while an ally's turn is for sale,
+  in the tray and held over the ally it buys, and the reroll it gains held over itself or while
+  none is. What the machine's passive adds sits in its passive box at the foot of the
   edge, never joined to the blow: the strikes a Ricochet adds after each shot (the Skua's), a
   stepping die's next entry by its mark and the
-  number it will show (the Cassowary's), the shield a zap will pay by the shield's mark ("-2",
+  number it will show, or the reroll's mark while a Rapid or Instant entry is held over a target
+  (the Cassowary's), the shield a zap will pay by the shield's mark ("-2",
   the Buzzard's), the offhand's form riding a weapon by its slot's mark and what it gives (the
   Macaque's: The offhand, below). The readout says each on a line of its own, headed by
   the same box. A dark entry does nothing, and the die shows its own face dimmed under a veil of
@@ -465,8 +490,8 @@ whole. A second one renews to the larger count, never adds.
 
 ### The commander's powers
 - **The powers**: the squad brings two powers to every skirmish, the battle's and the quick
-  campaign's alike (`content/commander.json`'s `slots`), chosen in the campaign's hangar (its
-  COMMAND tab, every power open) and on the harness's Team page for a battle or a quick
+  campaign's alike (`content/commander.json`'s `slots`), chosen at the campaign's briefing
+  before DEPLOY (every power open) and on the harness's Team page for a battle or a quick
   campaign; content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
   as a component's cooldown does (Cooldown, above): the rest of the round it is used and its
   cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
@@ -475,15 +500,17 @@ whole. A second one renews to the larger count, never adds.
   engine runs (`sim/commander.gd`). A draft the engine cannot run yet (a Resource bar's fill) is
   kept in content and never offered.
 - **Aimed at a machine yet to act** (its die unused this round, no reboot piece up, no lock on it):
-  - **Retask**: its die turns to another entry of the other kind from the one showing, Weapon to
-    Non-Weapon or back, as the Swift's die turns; with several, the roll picks one (a copy of the
-    component showing may come up, as on a reroll). Not from a blank, which is no kind, nor on a
-    die with nothing of the other kind to turn to.
+  - **Retask**: its die rolls again, onto another entry of the other kind from the one showing,
+    Weapon to Non-Weapon or back, as the Swift's die turns; with several, the roll picks one (a
+    copy of the component showing may come up, as on a reroll). Not from a blank, which is no
+    kind, nor on a die with nothing of the other kind to turn to.
   - **Call** (Direct Order): its die is set to the entry the player chooses, a copy of the
     component showing left out.
   Retask and Call land among the entries a roll could land on now, never the one showing, a
-  blank or a dark one, and each is a roll of its die, so whatever reads a roll answers (the Giant
-  Sloth's Power, a Muster).
+  blank or a dark one, and set the die there, a stepping die's too, never a step. A Retask is a roll
+  of its die, one place to land or several, so whatever reads a roll answers (the Giant Sloth's
+  Power, a Muster, the Cassowary's Spun Up); a Call is a set and no roll, so nothing that reads one
+  answers.
 - **Aimed at any machine in the fight**:
   - **Lock** (Lock In): its die is locked into next round, used or not, before its use or after.
     This round nothing turns it but its own rules: REROLL passes it by, no Retask or Call is aimed
@@ -685,20 +712,20 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   every modifier in (a Scorched machine's weapons run hotter).
 - **Tapping a die** opens its readout, the entry showing alone, its marks as text, each line headed
   by the mark on the die it says, in the colour and the frame the die gives it (the main icon, its
-  targeting mark on its target, a keyword's chip, a rule's mark, equipment's status chip, each
-  cost's mark, the lock, a corruption): its place and name,
+  targeting mark on its target, the strikes mark on its hits, a keyword's chip, a rule's mark,
+  equipment's status chip, each cost's mark, the lock, a corruption): its place and name,
   what holds on it (on cooldown with its turns left, a foe's switch-off, corruption), its
-  codex, then a line a mark: its kind by its name with its number as the die prints it, its
-  strikes past one after it, and where the fight moves the number off the piece's own, that
-  number and the change in a bracket ("Attack 4 Strikes 2 (3 +1)"; Buff or Debuff, the words a
-  Sprite's move says), its heat, its target, what a buff grants,
+  codex, then a line a mark: its kind by its name with its number as the die prints it, and
+  where the fight moves the number off the piece's own, that number and the change in a bracket
+  ("Attack 4 (3 +1)"; Buff or Debuff, the words a Sprite's move says), its hits past one the line
+  under it ("2 hits", the words opening the Strikes tip), its heat, its target, what a buff grants,
   whom first ("The target gains 2 Empowered"), then its keywords as their chips read (how it
   lands, Volatile, what it applies, "Ablate 2", a gate after it, Rapid or Instant), its own rules
   and a written-out grant's line last, then its tags. A number the live sources moved off the
   component's own is coloured, green where the change is good for its unit and red where it
   is bad (more heat, a smaller blow), always relative to the unit and never the player, with
   its arrow on it, the way it moved: each number on its own, so a smaller blow and an extra
-  strike each say so. No source is listed. A tap on it again closes it, and it
+  hit each say so. No source is listed. A tap on it again closes it, and it
   is one readout with the units' (below): a tap on another die or a unit moves it. A die's tap
   lands once the double-tap window (0.15 s, from the tap's release to a second touch) has passed
   with no second touch, the die lit from the touch until it does, so a double-tap, which locks,
@@ -763,7 +790,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   Equipment for a buff or a debuff, and its tags, then the readout's marks joined into three
   lines: its number, heat and target; its keywords; its own rules; then its passive and the
   steps taken on it), at the component's own numbers; a foe's moves the same way, at its own
-  numbers, its last act last; then its lore and its quote. Every title stands on a line of its
+  numbers, its last act last; then its lore and its quote, neither of which says a rule: what a
+  piece does is its own lines' (what it gains during a status among them). Every title stands on a line of its
   own over the text it heads: a passive's name, a step's direction and numeral, an active
   effect's name and source.
 - **Every gauge wears its scale**, on the field and in the readouts: a tick a point, every fifth
@@ -781,7 +809,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   pair counts two) running on in a row over it. A line in the bottom row ends on the gauges'
   top under its number, a line higher up in its own. The lines show when asked for: the eye
   button shows them all, an open readout its unit's, and the die in hand every line it changes,
-  unasked, the changed number pulsing. A line whose blows land nothing there carries no number
+  unasked, the changed number pulsing; a weapon or a debuff held over a Sprite it may be spent on
+  shows every line of that Sprite's (the one standing in the slot a light is aimed at too), its
+  line to the pick of a move on one of its own with them. A line whose blows land nothing there carries no number
   (the pick a falling Frame leaves, a climb's, whose blow lands in a round to come) and takes a
   place in the row only while it is drawn.
 - **The gauges forecast the round**: everything the rest of the round will do as it stands,
@@ -894,7 +924,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   Barrier the blow pops is gone already; a Ward turns it away and stands; a Mine's purges every
   foe its blast meets.
 - **Rapid** (any component): the die rerolls free onto any other entry, a copy of the same
-  component included (a folded die among its live entries), and the machine acts again, so
+  component included (a folded die among its live entries; a stepping die too, where every other
+  roll steps), and the machine acts again, so
   copies of one Rapid component chain. The entry spent stays dark for the rest of the round,
   Rapid's own cooldown, never printed, so each copy acts once a round; no cleanse lifts it.
   A Rapid vent is never below tier three (the one is the Musk Ox's quick reload, locked on a
@@ -902,11 +933,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   Deflector's two).
 - **Instant** (any component): the die rolls again free, as the round's opening roll does,
   itself included, so the same entry may show again and be spent again, and the machine acts
-  again; on a stepping die it steps, as every roll there does. Nothing goes dark, so an Instant
+  again; on a stepping die too, where every other roll steps. Nothing goes dark, so an Instant
   component always carries a limiter: a cooldown, heat or a cost. A piece Instant only while its
-  machine rages has its machine's heat (the Nemesis's Knuckles of Fury, below). A piece locked on
-  a stepping die (the Cassowary's Negentropy Spinner) needs none: its move never lands back on it,
-  so only a team reroll brings it round to be spent again. A piece that only swaps its folded
+  machine rages has its machine's heat (the Nemesis's Knuckles of Fury, below). A piece that only swaps its folded
   die's Carriages (the Clydesdale's Changeover) needs none either: its use deals and grants nothing,
   and its roll never lands back on it, so only another roll brings it round. An entry is Rapid or
   Instant, never both.
@@ -943,7 +972,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - **The lights** (the Giant Sloth's Palladium Hammers at two Charges): the use aims at a slot, a foe's
   or an empty one, and lights every slot of the wave that holds it, one a column, front-back-front-back
   or back-front-back-front; it pays its heat as it fires and hits nothing then, and what a weapon's
-  use spends goes with the shot (the primers, Spun Up, Maximum Overdrive, the Aile buffs, a Parry).
+  use spends goes with the shot (the primers, Maximum Overdrive, the Aile buffs, a Parry, the Spun
+  Up its double takes).
   As the round ends, after the webs burst, the lights burst in strike order (the front rank left to
   right, then the back), all of them one use of its weapon: each lands the weapon's number on every
   foe in its slot and its Spread and Penetrate on the slots round it, a foe met once a light (a
@@ -988,7 +1018,12 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   to land, and END TURN pulses as if the die were spent. It is the first entry with a
   condition on its play, and the pattern for any to come; the second is a **count it spends**
   (the Quintessence Tap's Essence, by its mark, the number what it would take now), unplayable and
-  struck the same way while its machine holds none.
+  struck the same way while its machine holds none. A piece that cools its own machine prints,
+  beside its heat, the heat its use would take off now, by coolant's mark with its number in the
+  cooling's blue, lighter than the shield's, a nought included: as much of its count as the gauge
+  holds once the use's own heat has landed (the Knuckles of Fury's 3), or the whole gauge for a gun
+  that vents it all (the Heliographic Death Ray's); off a fight, the count it prints. It is a mark,
+  not a cost, since nothing is paid.
 - **Cleanse** (on a buff or a shield: the Retrocausal Shroud, the Sutler's Hoist
   Charged): the machine it lands on loses Ablate, Scorched, Brittle, Sapped, Exposed, a foe's
   Jammed and Corrupted (never a cooldown).
@@ -1090,9 +1125,9 @@ it can take Juggernaut and strike in one turn; an ally's Barrier or Armoured giv
 
 ### Buffs, debuffs and resistance
 A **store** is a capped resource a machine fills and spends (the Muster, the Giant Sloth's Power,
-the hopper, the Cassowary's Sustained Recoil; the Musk Ox's magazine works the same way), its own kind
+the hopper, the Cassowary's Spun Up; the Musk Ox's magazine works the same way), its own kind
 and never a buff: each shows as a row under the heat in the heat bar's shape, by how it fills:
-one that comes in whole units (the hopper's loads, the magazine's ammo, Sustained Recoil) as separate
+one that comes in whole units (the hopper's loads, the magazine's ammo, Spun Up) as separate
 cells, each with its own border and a hairline of ground between them, the lit ones filled; one that
 fills by degrees (the Muster, Power) as a meter
 with a notch a charge, a dragged charged piece's price pending on it; and no Purge touches it, its
@@ -1209,17 +1244,21 @@ On a machine:
   (Indirect, Lure, Sap 2, Cooldown 1, Heat 3) whose Resolve gives its target Suppressed where the
   target carries Enforced, after its hits and riders, as any Suppress lands (an immunity, a Ward and
   a Numbed stack each stop it), so a stun that lands spends the field's Sapped with the turn it
-  costs. Its machine's Peacekeeper steps add its reboot's Suppress and its round end's hit and
-  Exposed (Branches, above). On the screen the drone flies from its machine's bay to its Sprite and
+  costs. Its machine's Peacekeeper steps keep other Sprites' Buffs off its Enforced Sprite and give
+  its Enforced 2 stacks that run down, and its Warden steps Armour it for each Sprite turned onto it
+  and make a use that Lures one Rapid (Branches, above). On the screen the drone flies from its machine's bay to its Sprite and
   rings it, and sparks across as a Suppress it brings lands; the field's shot is a beam of light from
   the machine's prongs, an arm from each joining ahead of it and one beam on to the Sprite, a ring
   round the Sprite as it arrives, held a beat and let go. Its chip says where the drone is: docked,
   its machine wears it as an Ability by its passive's name ("Askari Enforcement Drone: Docked."); out,
-  its Sprite wears Enforced and its machine none. The passive itself wears no chip: a chassis's
-  passive is its codex's.
+  its Sprite wears Enforced and its machine none; under Peacekeeper II the chip counts its stacks,
+  at one too, on a Sprite its Enforcer has left as well, and its tip says what the steps give it.
+  The passive itself wears no chip: a chassis's passive is its codex's.
 - **Enforced** (an Ability, the Enforcer's): every blow of its Sprite deals 2 less, read with its
   other additions; one a machine, so a Sprite two Enforcers are on carries two. As an Ability no Ward
-  turns it, no Cleanse lifts it and no Paradox counts it. It goes when its Enforcer leaves.
+  turns it, no Cleanse lifts it and no Paradox counts it. It goes when its Enforcer leaves, but
+  under Peacekeeper II (Branches, above) its stacks are its clock, never its strength, and it goes
+  as they run out.
 - **Swallowed** (debuff, from a foe's swallow): the swallow lands as the round it is taken
   in ends, after that round's count, the machine in the fight and hittable until then (its
   chip the wait, the count to come); then Swallowed at the swallow's rounds, a stack going as
@@ -1293,8 +1332,6 @@ On a machine:
   machine it hits, and that move spends a stack; a special, or a move lost to a stun, spends
   none; stokings add their stacks; and a machine's Ward turns its Ablate away as it does an
   ablate.
-- **Spun Up** (buff): the next weapon the machine spends deals +1 a stack and takes every
-  stack; equipment leaves them standing; carried between turns until a weapon takes it.
 - **Maximum Overdrive** (buff, the Puffin's Afterburner): the next weapon the machine uses lays
   every stack as Ablate on its target, once whatever its hits, at the use's Resolve with its other
   riders, and takes every stack; a Sprite its area reaches takes none, a kill wastes it, equipment
@@ -1351,8 +1388,8 @@ On a machine:
   it rages it is immune to every Debuff, none landing on it, a foe's riders and its moves that lay
   one turned away with a line in the log, a swallow among them; a purge and a take lay none, and
   land as on any machine; its die rolls
-  among its Knuckles of Fury alone, no reroll moving it, and they are Instant, so it swings
-  again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
+  among its Knuckles of Fury alone, no reroll moving it, and they gain Instant during Rage, a rule
+  of their own, so it swings again, each swing cooling it 3. When its heat reaches nothing, by its swings, a cooling it is
   granted or an ally's pull, its Rage ends and it reboots at once, whatever it has spent, and
   acts no more that turn. Ending the turn leaves it raging, its die still the fists, and what
   stands past its maximum burns as any machine's. It never reboots by choice while it rages, nor
@@ -2574,7 +2611,7 @@ Campaign), in the places CARE works in: Its screens, below.
   whose only tier one is a draft offers nothing until it lands); the player takes three. Four
   squad slots; the first battle is fought by those three and brings the fourth machine (The
   first battle, below). 200 salvage, and the commander's two powers, content's first two until
-  others are chosen in the hangar.
+  others are chosen at a battle's briefing.
 - **One currency, salvage**, the purse: earned in the field (kills and loot), spent on rushes,
   upgrades, basics built, the shelf and the damage fee, never below 0. The Council pays nothing;
   a win's one payment past its take is the maker's offer. Every price is a placeholder
@@ -2705,7 +2742,7 @@ Campaign), in the places CARE works in: Its screens, below.
   standing domain's boss, each standing boss drawn in turn before any comes twice. Winning
   it wins the run. (Not built: the party card, the reserve of elites and bosses behind the
   line.)
-- **The commander's powers** a run brings are chosen in its hangar, two (The commander's
+- **The commander's powers** a run brings are chosen at a battle's briefing, before DEPLOY, two (The commander's
   powers, above), and ride every fight of every battle. Every power the engine runs is open to
   every run; what unlocks one between runs is not decided, so nothing is locked.
 - **Between runs**: a finished run adds the components it held at its end (basics aside) to the
@@ -2796,20 +2833,27 @@ Campaign), in the places CARE works in: Its screens, below.
     rifts open at a time, the guest, the tier a machine can be bought up to).
   - **The bay**, the hangar: a maintenance bay with one Frame on its turning pad, between two
     gantries and under the crane (`MechBay`), turned by a drag and built again as each piece is
-    fitted. A row of the roster's Frames puts one on
-    the pad. Its panel's tabs are FRAME (its place in the squad or its rush, its plate, its die
-    an entry a row with FIT or SWAP on each hardpoint, its module slots the same, its
-    upgrade with its price), STORES (the pieces and modules owned and not fitted, each with
-    SELL, the machines with SELL while more than one stands, every basic with what one more copy
-    costs and BUILD, and each standing city's shelf, a piece a row with its price and BUY) and
-    COMMAND (the two powers, CHANGE on each). What a
-    hardpoint, a module slot, an upgrade or a power's slot may take is listed in the panel,
-    under the Frame and never over it. The draft is taken in the bay, each maker's Frame on
-    the pad as it is looked at, and so are a win's choices: every choice a row, all on the
-    glass at once, a Frame put up standing on the pad and the one chosen showing its passive
-    and its die under the rows.
-  The run saves after every change and resumes where it stood, a battle under way included.
-  `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
+    fitted. The menu over the staging ground has five rooms: MISSION (the table, a front's
+    sheet, then its BRIEFING: the battle's intel, the squad, a wreck's rush, the two commander's
+    powers with CHANGE on each, and DEPLOY), HANGAR, INTEL (the party, Anathema, the run's
+    numbers, the codex), ENGINEERING (not built) and PROCUREMENT (the showroom, `Showroom`, to
+    look at, and under it each standing city's shelf, a piece a row with its price and BUY).
+    The hangar's floor lists the roster, a row a Frame with OPEN, beside the INVENTORY (the
+    pieces and modules owned and not fitted, each with SELL, and the machines with SELL while
+    more than one stands) and the BASICS (every basic with what a copy costs). A Frame opened
+    stands on the pad with its plate, its stats, its codex, its die an entry a row with FIT or
+    SWAP on each hardpoint, its module slots the same, and its upgrade with its price; a
+    hardpoint lists the stores' pieces, what the other ready Frames wear to TAKE, and every
+    basic to BUILD straight into it. Nothing on the page is kept until SAVE: it keeps a bill
+    against the purse, a basic built there and taken off again drops off it, a tier bought
+    there has UNDO, and BACK asks to save, discard or stay. A wreck's page changes nothing; its
+    rush, a sale and a purchase spend at once. What a hardpoint, a module slot, an upgrade or
+    a power's slot may take is listed in the panel, under the Frame and never over it. The
+    draft is taken in the bay, each maker's Frame on the pad as it is looked at, and so are a
+    win's choices: every choice a row, all on the glass at once, a Frame put up standing on
+    the pad and the one chosen showing its passive and its die under the rows.
+  The run saves after every change but a Frame's unsaved page, and resumes where it stood, a
+  battle under way included. `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
   keeps the pad's flyer flying, `RIFTGATE_YARD_SCENE` stands a scene by its parts, any of
   them in any order (`rail,night,busy,foot`), and `RIFTGATE_TABLE_DEBUG=1` shows every state
   of the table at once, to judge each running. The screens' words are

@@ -1301,26 +1301,23 @@ class Build:
             raise ValueError("%s: the held spin's joint %s has limits on its axis, which would clamp its turn" % (self.name, joint))
         self.spins_held.setdefault(str(status), {})[joint] = float(speed)
 
-    COUNT_SOURCES = ("sustained_recoil", "ammo")   # the numbers the game passes a count display (MechRig.COUNT_SOURCES)
+    COUNT_SOURCES = ("spun_up", "ammo")   # the numbers the game passes a count display (MechRig.COUNT_SOURCES)
 
-    def count(self, source, parts, on=1.5, off=-0.85, flare=8.0, ahead=0):
+    def count(self, source, parts, on=1.5, off=-0.85, flare=8.0):
         """A count display: `parts` (lit labels, the first lit first) shown lit for as many as the
-        number `source` the game passes as the screen refreshes (`sustained_recoil`, a machine's
-        stacks of it; `ammo`, its magazine's rounds: COUNT_SOURCES), and `ahead` more, the rest
-        dark; a number that falls flares every part and lets them all go dark (MechRig.show_counts:
-        the Cassowary's capacitor, a cell a stack and one for the hit to come, every cell lit when
-        its Syntropy Cylinder doubles the next, discharging on it, Ryan, 2 and 26 November). `on`,
-        `off` and `flare` are each part's light as an offset from its light at rest, as a glow
-        key's: -1 dark. The parts are kept apart by the weld, as a glow's are."""
+        number `source` the game passes as the screen refreshes (`spun_up`, a machine's stacks of
+        it; `ammo`, its magazine's rounds: COUNT_SOURCES), the rest dark; a number that falls
+        flares every part and lets them all go dark (MechRig.show_counts: the Cassowary's
+        capacitor, a cell a stack of Spun Up, every cell lit when its Syntropy Cylinder doubles the
+        next weapon, discharging on it, Ryan, 2 and 26 November and 18 December). `on`, `off` and
+        `flare` are each part's light as an offset from its light at rest, as a glow key's: -1
+        dark. The parts are kept apart by the weld, as a glow's are."""
         if source not in self.COUNT_SOURCES:
             raise ValueError("%s: a count display shows one of %s, not %r" % (self.name, ", ".join(self.COUNT_SOURCES), source))
         parts = [parts] if isinstance(parts, str) else list(parts)
         if not parts or len(set(parts)) != len(parts):
             raise ValueError("%s: a count display names its parts, each once: %r" % (self.name, parts))
-        entry = {"source": source, "parts": parts, "on": float(on), "off": float(off), "flare": float(flare)}
-        if int(ahead) != 0:
-            entry["ahead"] = int(ahead)
-        self.counts.append(entry)
+        self.counts.append({"source": source, "parts": parts, "on": float(on), "off": float(off), "flare": float(flare)})
 
     def move(self, slide=0.0, bank=0.0, strafe=0.0, tilt=None, accel=None, heft=None, oversteer=0.0, decel=None, plan=False, turn=None):
         """The cornering module's numbers for this machine (the joints row, 2 October):
@@ -1337,18 +1334,21 @@ class Build:
         October; MovePath) reads `accel`, the seconds from rest to full speed, and `decel`, from
         full speed to rest, the accel's where not given (the Macaque's, so its landing, played by its
         last stretch of travel, takes its time: Ryan, 5 December, "it wasn't the deceleration for the
-        macaque so much as the speed of the landing"); it holds full speed through corners
-        (the third pass), and `turn`, given, is the fastest a sharp corner turns it in radians a
-        second, where its speed would turn it faster (the Clydesdale's; Ryan, 14 December: "Still hot
-        steps really fast through the corner"). `heft` is the machine's weight in its acts
+        macaque so much as the speed of the landing"); it holds full speed through a corner of a sixth
+        of a turn and slows through a sharper one (Ryan, 9 December; MovePath.smooth), and `turn`,
+        given, is the fastest a sharp corner turns it in radians a second, where its speed would turn
+        it faster (the Clydesdale's; Ryan, 14 December: "Still hot steps really fast through the
+        corner"). `heft` is the machine's weight in its acts
         (Ryan, 4 October, the third pass: heavy, with inertia): the seconds a joint or the body
         takes to catch up with what an act asks, the servos' time constant (MechRig._follow);
         a light craft 0.08, a heavy walker 0.25. `oversteer` (Ryan, 5 October: the Dingo lagged
         through its turns where it should drift into them, and the hovercraft the same) turns
         the nose into a corner ahead of the path, the tail stepping out, and swings it back
         as the corner ends, 1 the most; the slide's lag is for what does not oversteer. `plan`
-        (a trial on the Polar Bear, Ryan, 8 December) lands each foot for the stance to come, the way
-        ahead known: within its leg's reach through a corner (MechRig._plan_land)."""
+        lands each foot for the stance to come, the way ahead known: within its leg's reach through a
+        corner, at the walk's own cadence (MechRig._plan_land; Ryan, 7 December: "there shouldn't be
+        any cadence changes when turning"). Every walk takes it; a run does not (the Cassowary's,
+        measured planned and left)."""
         self.tuning = {"slide": float(slide), "bank": float(bank), "strafe": float(strafe)}
         if oversteer:
             self.tuning["oversteer"] = float(oversteer)

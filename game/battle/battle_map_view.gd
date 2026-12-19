@@ -146,7 +146,7 @@ func set_field(f: Battlefield) -> void:
 		_mix = SubViewport.new()
 		_mix.size = Vector2i((size * density).round())
 		_mix.transparent_bg = true
-		_mix.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		FramePace.pace(_mix, "map")
 		_mix.canvas_item_default_texture_filter = SubViewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 		add_child(_mix)
 		_composite = TextureRect.new()
@@ -197,7 +197,7 @@ func _render_views(on: bool) -> void:
 	if _map3d != null:
 		_map3d.render_views(on)
 	if _mix != null:
-		_mix.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+		FramePace.pace(_mix, "map", on)
 	for uid in _portrait_due.keys():
 		_take_portrait(uid, on)
 

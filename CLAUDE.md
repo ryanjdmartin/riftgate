@@ -40,7 +40,8 @@ Always wrap headless Godot runs in a watchdog: a tool script that errors before 
   validator, so bad content fails the build. Every entry's internal text lives under `design`
   (`fantasy`, `niche`, `holes`, ...: Ryan's pitch, inspiration and homages) and is never shown;
   the validator refuses those keys at the top level. Shown to the player: `codex` (the inspect
-  entry), `flavour` (the quote), a passive's `name` and `description`, a module's `text.description`, a foe action's `text`,
+  entry; a component's is lore and says no rule, which is gameplay text on the piece, Ryan, 17
+  December: "it should be in gameplay text"), `flavour` (the quote), a passive's `name` and `description`, a module's `text.description`, a foe action's `text`,
   and a template's `text` (`content/templates.json`: every word the game composes from a piece's numbers, read through
   `sim/templates.gd`; a line the screen builds says nothing in code but its numbers and the template's id).
   Content ids are Ryan's and may be renamed; runtime code takes defaults from the content,

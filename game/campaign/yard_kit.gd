@@ -498,12 +498,13 @@ static func beam(parent: Node, at: Vector3, radius: float, colour: Color, streng
 	return part(parent, m, glow(Color(colour, strength), 1.0, true), Vector3(at.x, at.y * 0.5, at.z), false)
 
 
-## The viewport a place renders in, at the glass's density as the battlefield's is.
-static func stage(vp: SubViewport, view_size: Vector2, density: float) -> void:
-	vp.size = Vector2i((view_size * density).round())
+## The viewport a place renders in, at the glass's density as the battlefield's is, or at
+## `scale` of it each way for a picture that is stretched back to the glass.
+static func stage(vp: SubViewport, view_size: Vector2, density: float, scale: float = 1.0) -> void:
+	vp.size = Vector2i((view_size * density * scale).round())
 	vp.own_world_3d = true
 	vp.transparent_bg = false
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	FramePace.pace(vp, "menu")
 	vp.msaa_3d = Hud.msaa_3d()
 	vp.screen_space_aa = SubViewport.SCREEN_SPACE_AA_DISABLED   # refused by the phone's renderer, as everywhere
 

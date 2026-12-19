@@ -52,7 +52,7 @@ extends RefCounted
 ## the first n of its parts for a number the screen passes as it refreshes (show_counts, one of
 ## COUNT_SOURCES), and a number that falls flares them all and lets them go dark, a discharge. A
 ## spin may be held while the machine carries a status (the sidecar's `spin_held`, b.spin_held:
-## the capacitor turns while Spun Up), eased up to speed and down again. RIFTGATE_COUNT_DEBUG=1
+## the capacitor turns while it holds Spun Up), eased up to speed and down again. RIFTGATE_COUNT_DEBUG=1
 ## counts every display up a part a second until it falls; RIFTGATE_SPIN_DEBUG=1 holds every
 ## status's spin and lets it go in turn; both on both screens, to judge them running.
 ##
@@ -237,6 +237,8 @@ const PLAN_NEAR := 6           # and the halvings that find how much of the way 
 const PLAN_SHARE := 0.85       # the share of what its bones span a planned footfall counts as its leg's reach (_leg_reach): at the whole of it a foot landed where its ankle could not lay it flat
 const PLAN_LATE := 0.08        # the share of a cycle before its gait lifts it in which a planned foot its limb leaves short goes short, never stepping (_planting)
 const PLAN_EARLY := 0.45       # the share of a cycle before its gait lifts it in which a planned foot its limb can keep no longer lifts into that swing early, never stepping first (_planting)
+const PLAN_EARLY_AHEAD := 0.1  # seconds: how far ahead a planned foot that would lift early reads its limb's joints against their limits, at the rate they turn now (_planting)
+const PLAN_EARLY_TURN := 0.5   # radians a second: the turn under which no foot reads ahead so, a leg running out being a corner's (_planting)
 const PLAN_EARLY_MISS := 0.002 # a share of the machine's size: a planned foot that would lift early does so once its limb leaves it this far from where it stands, before the eye has it sliding (PLANT_MISS for any other)
 const PLAN_LAND_EASE := 0.08   # seconds a planned landing takes to follow a change in where it lands (_planting)
 const PLAN_PEAKS := 16         # the samples that find where in its swing its gait has an early-lifted foot highest
@@ -265,7 +267,7 @@ const RECOIL_BODY := 1.2        # model units the whole machine kicks back along
 const AIM_UP := 0.22            # seconds a machine takes to turn onto its target before it fires (aim), the blow and its sound waiting on it (Ryan, 2 November: "make sure that the turns or aims happen before the sound effects"),
 const AIM_DOWN := 0.5           # and to turn back once the blow has landed
 const FIRE_HEFT := 0.1          # a firing slice's weight: snappier than an idle act's, so its wind-up lands on the blow
-const COUNT_SOURCES := ["sustained_recoil", "ammo"]   # the numbers a count display may show, as the skirmish passes them (MechView3D.count_values)
+const COUNT_SOURCES := ["spun_up", "ammo"]   # the numbers a count display may show, as the skirmish passes them (MechView3D.count_values)
 const COUNT_RISE := 0.08        # seconds a count display's part takes to light, its servo's time constant
 const COUNT_FALL := 0.35        # and to go dark again, a flare's fading included
 const COUNT_DEBUG_PERIOD := 1.0 # seconds a step under RIFTGATE_COUNT_DEBUG
@@ -314,12 +316,12 @@ var spinners: Dictionary = {}      # joint -> [idle, moving] degrees a second: t
 var _spun: Dictionary = {}         # joint -> degrees turned so far, wrapped
 var spin_steps: Dictionary = {}    # joint -> degrees a step: a spinner an act may lock (b.spin's step; the sidecar's spin_step)
 var _locked: Dictionary = {}       # joint -> [from, to, seconds into its park]: a spinner the act playing parks and holds (its `locks`)
-var held_spins: Dictionary = {}    # status -> {joint: degrees a second}: turned while the machine carries the status (b.spin_held: the Cassowary's capacitor while Spun Up)
+var held_spins: Dictionary = {}    # status -> {joint: degrees a second}: turned while the machine carries the status (b.spin_held: the Cassowary's capacitor while it holds Spun Up)
 var _held_on: Dictionary = {}      # status -> whether it is held (hold_spin)
 var _held_speed: Dictionary = {}   # joint -> degrees a second it turns at now, eased toward what its held statuses ask
 var spin_debug: bool = false       # RIFTGATE_SPIN_DEBUG: every status's spin held and let go in turn
 var _spin_debug_t := 0.0
-var count_displays: Array = []     # [{"source", "parts": [[[material, its light at rest], ...] a part], "on", "off", "flare", "ahead", "n", "k": [each part's light now]}]: the sidecar's counts (b.count)
+var count_displays: Array = []     # [{"source", "parts": [[[material, its light at rest], ...] a part], "on", "off", "flare", "n", "k": [each part's light now]}]: the sidecar's counts (b.count)
 var count_debug: bool = false      # RIFTGATE_COUNT_DEBUG: every display counts up a part a second until it falls
 var _count_debug_t := 0.0
 var heat_glow: Dictionary = {}     # the sidecar's heat glow: {"mats": [[material, its standing floor]], "cold": Color, "hot": Color, "image": Image, "tile": ImageTexture}, empty for a model with none
@@ -1173,25 +1175,23 @@ func _setup_counts(cs: Variant) -> void:
 			parts.append(lit)
 			k.append(off)
 		count_displays.append({"source": str(c.get("source", "")), "parts": parts, "on": float(c.get("on", 1.5)), "off": off,
-			"flare": float(c.get("flare", 0.0)), "ahead": int(c.get("ahead", 0)), "n": -1, "k": k})
+			"flare": float(c.get("flare", 0.0)), "n": -1, "k": k})
 	_light_counts()
 
 
-## Show the numbers the screen passes (COUNT_SOURCES: the Cassowary's capacitor reads
-## `sustained_recoil`, a cell a stack) on the model's count displays: the first n parts lit, and a
-## display's `ahead` more (the capacitor's one, for the hit to come: Ryan, 26 November, "either
-## only 5, or that it has +1 to the current count", so its six cells are all lit when the next hit
-## doubles), the rest dark. A number that falls flares every part of its display and lets them all
-## go dark (the capacitor discharging on the hit that finds five, the one its Syntropy Cylinder
-## doubles), its cells ahead lighting again; the first look shows its number as it stands. True
-## when a display changes.
+## Show the numbers the screen passes (COUNT_SOURCES: the Cassowary's capacitor reads `spun_up`, a
+## cell a stack, so its six cells are all lit when its Syntropy Cylinder doubles the next weapon)
+## on the model's count displays: the first n parts lit, the rest dark. A number that falls flares
+## every part of its display and lets them all go dark (the capacitor discharging on the weapon its
+## Syntropy Cylinder doubles); the first look shows its number as it stands. True when a display
+## changes.
 func show_counts(values: Dictionary) -> bool:
 	var changed := false
 	for d in count_displays:
 		if not values.has(d["source"]):
 			continue
 		var size := (d["parts"] as Array).size()
-		var n := clampi(int(values[d["source"]]) + int(d["ahead"]), 0, size)
+		var n := clampi(int(values[d["source"]]), 0, size)
 		var was := int(d["n"])
 		if n == was:
 			continue
@@ -1518,7 +1518,7 @@ func tick(delta: float) -> void:
 			_count_debug_t -= COUNT_DEBUG_PERIOD
 			var up := {}
 			for d in count_displays:
-				up[d["source"]] = (maxi(0, int(d["n"])) + 1) % ((d["parts"] as Array).size() + 1) - int(d["ahead"])   # a part more lit, up to every part, then it falls (counted in parts, what the display lights ahead taken off)
+				up[d["source"]] = (maxi(0, int(d["n"])) + 1) % ((d["parts"] as Array).size() + 1)   # a part more lit, up to every part, then it falls
 			show_counts(up)
 	_counts_step(delta)
 	if heat_glow_debug and not heat_glow.is_empty():
@@ -4449,7 +4449,7 @@ static func _stance_share(p: Dictionary) -> float:
 	return float(downs.count(true)) / maxf(1.0, float(downs.size())) / maxf(1.0, float((p.get("lifts", []) as Array).size()))
 
 
-## A planned footfall (a sidecar's `move.plan`; the walkers' rig proposal, section 5): how far from where its
+## A planned footfall (a sidecar's `move.plan`; the bible's cadence row): how far from where its
 ## gait lands it a foot comes down, in the body's own axes as it lands, `dphi` of a cycle from now, and in y
 ## the turn the body makes while it stands. A gait lands every foot a half stance ahead of the middle of its
 ## cycle (the plan's `mid`), which is the middle of that point's way over the ground while the foot stands
@@ -4914,7 +4914,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 		var lead := 0.0       # and the turn it lands with
 		var yaw_was := float(st.get("yaw", 0.0))   # the turn its foot was set to last frame
 		if turning:
-			# A turning ankle (the walkers' rig proposal): a foot down keeps the heading it landed at, carried
+			# A turning ankle (the bible's walker row): a foot down keeps the heading it landed at, carried
 			# with the ground, whatever the body turns over it; off the floor, it turns from the heading it
 			# lifted with, early in its swing or over its step, to the way the body will face as it lifts again,
 			# so the foot leads the turn and the body turns into it (Ryan, 5 December, of the Nemesis: "pivoting
@@ -5153,8 +5153,20 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				for jn in chain:
 					at.append(kept if jn == foot else (deg[jn] as Vector3) + (turns.get(jn, Vector3.ZERO) as Vector3))
 				var had_at: Array = st.get("kept", at)
+				# One that would lift early (within PLAN_EARLY of its gait's lift) reads PLAN_EARLY_AHEAD on, and lifts
+				# before the joint gets there (Ryan, 17 December, of the Polar Bear in a corner: "jerks a lot"): a leg
+				# running out turns its knee faster every frame, 22 degrees in the last before its limit, and the foot
+				# lifted from there threw it 40 back in one.
+				var ahead := 1.0
+				if bool(move.get("plan", false)) and speed > 0.5 and not _rounding and delta > 0.0 and absf(turn) > PLAN_EARLY_TURN:
+					var till := INF
+					for l in p["lifts"]:
+						till = minf(till, fposmod(float(l) - phase, 1.0))
+					till *= (p["lifts"] as Array).size()
+					if till > PLAN_LATE and till <= PLAN_EARLY:
+						ahead = maxf(1.0, PLAN_EARLY_AHEAD / delta)
 				for k in range(chain.size()):
-					var will: Vector3 = 2.0 * (at[k] as Vector3) - (had_at[k] as Vector3)
+					var will: Vector3 = (at[k] as Vector3) + ((at[k] as Vector3) - (had_at[k] as Vector3)) * (ahead if chain[k] == trio[1] else 1.0)
 					var over := (will - clamp_degrees(will, (meta[chain[k]] as Dictionary).get("limits", {}))).abs()
 					if maxf(over.x, maxf(over.y, over.z)) > LIMIT_SLACK:
 						st["short"] = true
@@ -5187,7 +5199,7 @@ func _planting(speed: float, aim: float, turn: float, delta: float) -> void:
 				st["short"] = true
 
 
-## Whether a limb's end is a turning ankle (the walkers' rig proposal): one its sidecar limits about the
+## Whether a limb's end is a turning ankle (the bible's walker row): one its sidecar limits about the
 ## floor's up as well as bending, which keeps a planted foot's heading (_planting).
 func _ankle_turns(jn: String) -> bool:
 	return ((meta.get(jn, {}) as Dictionary).get("limits", {}) as Dictionary).has("yaw")

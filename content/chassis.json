@@ -727,7 +727,7 @@
    "tier": 1,
    "design": {
     "fantasy": "Ryan's tank that fights (14 October: a unit that \"still wants to get hit, but actually has to worry slightly about its own hull\"; 15 October: \"We just need to make the tank not only use tank abilities\"): an armoured car on six boxed wheels, his pick of 15 November (\"I like the armoured car\"), turning on the spot as the tracked machines do, nicknamed for how it acts and not drawn as the animal (\"remember the machines were nicknamed after animals they resemble or act like\"). Its spines are the Sonic Needles it leaves in whatever it strikes and whatever strikes it, his of 15 October (\"Sonic Needle (sonic the hedgehog reference)\"), the Knuckles in it the soft reference of his second round. The designation is a session's draft: a seismic survey car drives acoustic spikes into the rock on a line and listens to them, which is the Tether's.",
-    "niche": "tank that punishes (Ryan, 20 November): every foe it strikes and every foe that strikes it takes a Sonic Needle; the needles conduct Chain, and every third in a foe fires Chain 2 through every conductor, that foe included; its Tether lures and saps, so the lured foe's blow is the second needle, and Armours it 2 for the foes' turn (13 December).",
+    "niche": "tank that punishes (Ryan, 20 November): every foe it strikes and every foe that strikes it takes a Sonic Needle; the needles conduct Chain, and every third in a foe fires Chain 2 through every conductor, that foe included; its Tether lures, so the lured foe's blow is the second needle, and Armours it 2 for the foes' turn (13 December).",
     "notes": "His kit of 20 November, built at tier one, where it takes the Mole's place (\"Now leaning T1 with this kit, would bump out the Mole who is admittedly pretty complex and niche\"). Its numbers are his shape and the session's placeholders: armour 0 his (13 December, why no base armour: \"it's the type of retaliate tank, so that can become degenerate\"; \"It's supposed to skew closer to offense than other Minervan chassis, but right now it's skewing all the way\", so the Tether Armours it 2 where it lures), shield 10 above the tier-one mean of 8 and hull 24 the medium's (\"Shield above average, hull average (as you see fit)\"), move 4, fast for a Minerva (his \"relatively fast for a Minerva\" of 15 October). Its stock is basics since 23 November, as every tier-one die's is (Ryan: \"Quite a few T1 chassis are still stocking tier 1 pieces instead of just basic pieces. Things like the Echidna coming stock with the Arc Fault Cannon and Howitzer is clearly a high performing build\"): the Rivet Gun, the Ankle Mortar where the Howitzer stood, the Twin Autoguns where the Arc Fault Cannon stood, and the Shoring Jack, until tier one's dice were dealt from the twelve reshaped basics on 16 December: the Scattershot Coilgun and the Airburst Rocket, wide for a needle in each Sprite a use hits, the Slugthrower and the Halo Projector, and no Lure piece (Ryan, 12 December: \"the echidna and rhino do not want the lures based on their kit and roles\"). Its look is look A with five spines a bank, his pick of 24 November (\"Go with five a bank, build the model\"), its model built that day (the bible's Echidna row; the look rounds and their brief in git). A use lays one needle in each Sprite it hits, however many its strikes, since 12 December (Ryan: \"The echidna probably needs to be changed to just resolve apply 1 to targets hit, not 1 per hit\"), said as the basics gained guns of two and three strikes; a foe's blows on it lay one each as before, the half he keeps (\"I don't want to give up on the take-a-hit part of the passive since that gives two directions to build\")."
    },
    "codex": "",
@@ -785,7 +785,7 @@
      },
      "steps": [
       {
-       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Sapped 1, Lure, Gain 2 Armoured, Instant, 2 Heat.",
+       "description": "Supersonic Spike Tether becomes the Hypersonic Spike Tether: Indirect, Lure, Gain 2 Armoured, Instant, 2 Heat.",
        "effects": [
         {
          "trigger": "static",
@@ -904,37 +904,54 @@
     {
      "id": "warden",
      "name": "Warden",
-     "status": "planned",
      "design": {
-      "notes": "Back in design with the kit's new direction (14 December). Its two steps were Ryan's of 1 December, each riding the Polarity Inversion Field's hold (Warden I: \"When an Inverted Sprite attacks, it loses 2 HP\"; Warden II: \"All Frames can target and damage Inverted Sprites\"), and left the game with it; git keeps them (git show f9036a4d:content/chassis.json). A planned direction is kept and never offered, so a machine's upgrades take Peacekeeper's steps until a second direction is his. The direction's name is the session's of 30 November."
+      "notes": "Ryan, 16 December, the field's direction back with new steps: \"Warden 1: Weapons and Debuffs gain: Resolve: If any Sprite was Lured, gain 1 Armoured\", then, on the session's question of what Lured counts: \"Sure, lets change the mechanism entirely: Warden 1: When any Sprite changes its intended target to the White Rhino, the Rhino gains 1 Armoured. That way the commander power unambiguously works as well\"; \"Warden 2: Weapons and Debuffs gain: Resolve: If any Sprite was Lured, this gains Rapid.\" Lured is a Sprite's pick turned onto the Rhino by the use (his \"Sure\"): a Sprite already aimed at it, or one whose move holds no pick, is none. Warden I reads every change of a pick onto it, a Lure's, Decoy's and a pick drawn again, an Armoured a Sprite (Skirmish._drawn_onto), and never the pick a Sprite announces as the round opens (the session's reading); Warden II's Rapid is the use's own from its Resolve (Skirmish._rapid_by_lure). The direction's name is the session's of 30 November; its steps of 1 December rode the Polarity Inversion Field and left with it (git show f9036a4d:content/chassis.json)."
      },
-     "steps": []
+     "steps": [
+      {
+       "description": "When any Sprite changes its intended target to {self}: Gain 1 Armoured.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "drawn_armour",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "description": "Weapons and Debuffs Gain:\n  Resolve: If any Sprite was Lured, this component gains Rapid.",
+       "effects": [
+        {
+         "trigger": "static",
+         "effect": "rapid_on_lure"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "peacekeeper",
      "name": "Peacekeeper",
      "design": {
-      "notes": "Ryan, 1 December, for the session's Overwatch: \"Peacekeeper 1: Reboot: The Enforcer Suppresses its target. Peacekeeper 2: Round End: The Enforcer hits its target for 2 and applies 1 Exposed.\" Its name is his. Both read the Sprite its Enforcer is on, which the round start now picks (the kit of 14 December): the reboot's Suppress is Skirmish._enforcer_suppress, the round end's hit a hit no use makes and its Exposed laid at exactly 1, so it holds through the next player turn."
+      "notes": "Ryan, 16 December, new steps for the Drone's direction: \"Peacekeeper 1: Enforced gains: This Sprite is unaffected by Buffs from its allies.\" \"Peacekeeper 2: When the Enforcer attaches to a Sprite, it gains Enforced 2 instead. Enforced gains: Round end: Reduce Enforced by 1. At 0 stacks, remove Enforced.\" On the session's question: \"Yes it should re-up to 2 if it stays put. The spirit of the change is to allow 2 Enforced targets at once, and the stacks seemed like the easiest way to accomplish that.\" Its name is his (1 December). Peacekeeper I keeps off every Buff another Sprite would lay (Armoured, Empowered, Undying, Ward, Primed) as it lands; a heal and a cleanse are no Buff, and what the Sprite carried before stays on it (the session's readings, 16 December). Peacekeeper II's Enforced stays on a Sprite its Enforcer leaves, on its stacks, so two Sprites carry it for a round; a Sprite the Enforcer comes back to is at 2, never 3. Its steps of 1 December (the reboot's Suppress, the round end's hit and Exposed) left with these (git show 4345de48:content/chassis.json)."
      },
      "steps": [
       {
-       "description": "Reboot: The Enforcer's Sprite gains Suppressed.",
+       "description": "Enforced Gains:\n  This Sprite is unaffected by Buffs from other Sprites.",
        "effects": [
         {
          "trigger": "static",
-         "effect": "reboot_enforcer"
+         "effect": "enforced_shuts_buffs"
         }
        ]
       },
       {
-       "description": "Round End: The Enforcer hits its Sprite for 2, then that Sprite gains 1 Exposed.",
+       "description": "When the Enforcer attaches to a Sprite, it gains 2 Enforced instead.\nEnforced Gains:\n  Round End: Reduce stacks by 1.",
        "effects": [
         {
          "trigger": "static",
-         "effect": "enforcer_round_end",
-         "value": 2,
-         "status": "exposure",
-         "stacks": 1
+         "effect": "enforced_lingers",
+         "value": 2
         }
        ]
       }
@@ -1908,7 +1925,7 @@
    "tier": 1,
    "design": {
     "fantasy": "Ryan's revolver (12 October): \"Whenever its die rolls, it moves to the next entry instead, in sequence.\" The six-shooter homage on a chicken walker: a squared cab on two long digitigrade legs, no arms, the revolver drum on the cab's flank clicking round a chamber at every roll. Ryan, 18 October: the first chamber randomized, \"like a revolver spinning, the only random factor we're able to inject in an otherwise deterministic chassis\". Named by Ryan, 19 October: the flightless bird that kills.",
-    "niche": "The maker's gunslinger, a damage dealer at tier one, the die that never rolls (Ryan, 26 November: the Spin-Up's spin \"fights against the rest of the machine, which is about breaking the random die rule in favour of determinism\"). Each skirmish opens on a random chamber and every roll steps it on; every weapon hit adds a stack of Sustained Recoil, and the hit that finds five consumes them to deal double. Its Negentropy Spinner moves the cylinder by the count, at least 1, so the count is both the double's clock and the Spinner's aim: at five it lands on the last hardpoint, where the doubled hit is meant to go, and a reroll steps it back onto the Spinner (his: \"use the spinner at 5 stacks, get to the entry right before it, reroll once, use the spinner again, and fire\"). Squishy on purpose (Ryan, 19 October: \"we're packing a lot of firepower in it\")."
+    "niche": "The maker's sniper, a damage dealer at tier one (Ryan, 18 December: \"a sniper, not a single target DPS, I mis-spoke. The path choice is where do you want it to clean up: Large armoured targets, or medium fodder targets?\"; \"The cassowary should not be turning into a AoE fodder killing machine. That's a role for other chassis\"). Each skirmish opens on a random chamber; every roll of its die gains a stack of Spun Up, up to six, and steps the cylinder on unless the roll is Rapid's or Instant's, which lands at random (his: \"every time that the cassowary's face changes, it gains a spun up. Rapid just happens to keep it being random, and we should also slot instant into there as well\"). The weapon committed at six doubles its base damage before modifiers and empties the store (his of 18 December: \"So it only consumes at 6, and only for the double\"), so the round's roll, the team's rerolls and the Negentropy Spinner's Rapid are its clock, and a Rapid piece in a hardpoint is a way to jump the cylinder past a weak chamber at random, a choice beside the Spinner's (his: \"it's not just the spinner that gives you that option to choose randomly and skip a couple of slots ahead\"). Its branches choose what it cleans up: Deadeye, large armoured Sprites, the double passing Armour and Barrier and a target felled filling the store again; Quickdraw, medium fodder, the Spinner's use a team reroll and a target felled giving its weapon Rapid. Squishy on purpose (Ryan, 19 October: \"we're packing a lot of firepower in it\")."
    },
    "codex": "",
    "hull": 24,
@@ -1935,7 +1952,7 @@
    "passive": {
     "id": "syntropy_cylinder",
     "name": "Syntropy Cylinder",
-    "description": "Skirmish Start: Start on a random component.\nRoll: Move instead to the next component in slot order.\nWeapons Gain:\n  Hit: If Sustained Recoil is 5, double damage dealt, then remove all Sustained Recoil.\n  Otherwise, gain 1 Sustained Recoil.",
+    "description": "Skirmish Start: Start on a random component.\nRoll: Gain 1 Spun Up.\nUnless Rapid or Instant, move instead to the next component in slot order.\nWeapons Gain:\n  Commit: If Spun Up is 6, double base damage before modifiers.\n  Then, remove all Spun Up.",
     "effects": [
      {
       "trigger": "static",
@@ -1943,10 +1960,15 @@
       "value": 1
      },
      {
+      "trigger": "on_rolled",
+      "effect": "stack_status",
+      "value": "spun_up"
+     },
+     {
       "trigger": "static",
-      "effect": "hit_charge",
-      "value": "sustained_recoil",
-      "cap": 5,
+      "effect": "commit_double",
+      "value": "spun_up",
+      "cap": 6,
       "times": 2
      }
     ]
@@ -1957,29 +1979,26 @@
      "id": "quickdraw",
      "name": "Quickdraw",
      "design": {
-      "notes": "Ryan, 26 November: \"Quickdraw 1: Weapons Gain: On Kill: Restore Spun Up if consumed. Quickdraw 2: Spun Up: Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N}) and Rapid.\" The kill a weapon's use makes keeps the Spun Up it consumed; while the Cassowary carries Spun Up its weapons are Rapid, so the use that consumes it steps the cylinder on and acts again. The step's line drops the status tip's ({N}), which a step's line has no unit to fill, and lays his words out at one level, the game drawing a block one deep (the text standard's rule 41): Spun Up's heading, then its grant."
+      "notes": "Ryan, 18 December: \"Quickdraw 1: Negentropy Spinner gains: > Gain 1 Reroll. Quickdraw 2: Weapons gain: > Resolve: If the target Sprite was defeated, gain Rapid. (Or however we word kill triggers).\" Medium fodder its clean-up (his: \"The path choice is where do you want it to clean up: Large armoured targets, or medium fodder targets?\"). The reroll is the team's, as every \"Gain 1 reroll\" in the game is (the Clydesdale's Versatile II, the Spindrift Salvo's kill): any unlocked die may spend it, it is lost unspent as the turn ends, and the Giant Petrel's bank carries it. The kill is the target's alone (his: \"It's not kill any sprite, it's kill the target that was targeted\"), and its Rapid is Rapid's from the Resolve on, as the White Rhino's Warden II grants it: the entry dark for the round, the die rolled at random, the Frame acting again. The Resolve label on Quickdraw I is the text standard's (an event label on every line), his words laid out to it. The forms before, a kill keeping the Spun Up it consumed and its weapons Rapid while it was Spun Up (26 November), are git's."
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  Resolve: If any Sprite hit was defeated, restore the Spun Up removed at Commit.",
+       "description": "Negentropy Spinner Gains:\n  Resolve: Gain 1 reroll.",
        "effects": [
         {
-         "trigger": "static",
-         "effect": "restore_on_kill",
-         "value": "spun_up"
+         "trigger": "on_use",
+         "effect": "gain_rerolls",
+         "value": 1,
+         "entry": "spin_up"
         }
        ]
       },
       {
-       "description": "During Spun Up, Weapons gain Rapid.",
+       "description": "Weapons Gain:\n  Resolve: If the target Sprite was defeated, gain Rapid.",
        "effects": [
         {
          "trigger": "static",
-         "effect": "grant_keyword",
-         "value": "rapid",
-         "weapon_only": true,
-         "when": "self_status",
-         "status": "spun_up"
+         "effect": "rapid_on_kill"
         }
        ]
       }
@@ -1989,39 +2008,35 @@
      "id": "deadeye",
      "name": "Deadeye",
      "design": {
-      "notes": "Ryan, 26 November: \"Deadeye 1: All weapons gain: Commit: If Sustained Recoil is 3 or more, Ignore Armour and Barrier. Deadeye 2: All Components gain: Resolve: Gain 1 Sustained Recoil.\" The count read as the use is committed, before its hits; Deadeye II's stack lands at every use's Resolve, equipment's and the Negentropy Spinner's too, after the Spinner's own move, up to the store's most."
+      "notes": "Ryan, 18 December: \"Deadeye 1: Weapons Gain: > Commit: If Spun Up is 6, double base damage before modifiers, Ignore Armour, and Ignore Barrier. Then, remove all Spun Up. Deadeye 2: Weapons Gain: > Resolve: If the target Sprite was defeated: Fill Spun Up to maximum.\" Large armoured Sprites its clean-up (his: \"The path choice is where do you want it to clean up: Large armoured targets, or medium fodder targets?\"). Deadeye I's Commit takes over the passive's in place (the Branches rule: a step on the passive takes over the effect it names), so one double, its use ignoring Armour and Barrier; the engine reads the ignores off the store standing full as the use is committed, before the double empties it. Deadeye II's fill lands at the Resolve, the Commit having emptied the store, and the kill is the target's alone (his: \"It's not kill any sprite, it's kill the target that was targeted\"). The forms before, Armour and Barrier ignored from 3 Sustained Recoil and a stack at every use's Resolve (26 November), are git's."
      },
      "steps": [
       {
-       "description": "Weapons Gain:\n  Commit: If Sustained Recoil is 3 or more, ignore Armour and Barrier.",
+       "description": "Weapons Gain:\n  Commit: If Spun Up is 6, double base damage before modifiers, ignore Armour, and ignore Barrier.\n  Then, remove all Spun Up.",
        "effects": [
         {
          "trigger": "static",
          "effect": "ignore_armour",
          "value": 1,
          "weapon_only": true,
-         "when": "self_status",
-         "status": "sustained_recoil",
-         "stacks": 3
+         "when": "commit_full"
         },
         {
          "trigger": "static",
          "effect": "ignore_barrier",
          "value": 1,
          "weapon_only": true,
-         "when": "self_status",
-         "status": "sustained_recoil",
-         "stacks": 3
+         "when": "commit_full"
         }
        ]
       },
       {
-       "description": "All Components Gain:\n  Resolve: Gain 1 Sustained Recoil.",
+       "description": "Weapons Gain:\n  Resolve: If the target Sprite was defeated, fill Spun Up to maximum.",
        "effects": [
         {
-         "trigger": "on_use",
-         "effect": "stack_status",
-         "value": "sustained_recoil"
+         "trigger": "static",
+         "effect": "fill_on_kill",
+         "value": "spun_up"
         }
        ]
       }

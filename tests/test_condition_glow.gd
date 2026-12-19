@@ -90,12 +90,12 @@ func test_a_store_that_pays_glows_in_the_tray() -> void:
 	assert_false(_met(sk), "no Muster: the plain form")
 	Effects.stack(u, Effects.STATUS["muster"], Effects.SKIRMISH, "test", 3, Effects.DECAY_NONE)
 	assert_true(_met(sk), "its Muster will be paid")
-	sk = _fight(Face.attack(4, L), [{"trigger": "static", "effect": "hit_charge", "value": "sustained_recoil", "cap": 5, "times": 2}])
+	sk = _fight(Face.attack(4, L), [{"trigger": "static", "effect": "commit_double", "value": "spun_up", "cap": 6, "times": 2}])
 	u = sk.mechs[0].unit
-	Effects.stack(u, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", 4, Effects.DECAY_NONE)
+	Effects.stack(u, Effects.STATUS["spun_up"], Effects.SKIRMISH, "test", 5, Effects.DECAY_NONE)
 	assert_false(_met(sk), "a store one short")
-	Effects.stack(u, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
-	assert_true(_met(sk), "full: the next weapon hit discharges it")
+	Effects.stack(u, Effects.STATUS["spun_up"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	assert_true(_met(sk), "full: the next weapon doubles")
 	sk.mechs[0].die = Die.single(Face.shield(4))
 	assert_false(_met(sk), "a weapon's alone")
 
@@ -112,11 +112,12 @@ func test_a_passive_condition_glows_while_it_holds() -> void:
 	assert_true(_met(sk, foe, 8), "an opener over a Sprite at Max HP")
 	foe.hp -= 1
 	assert_false(_met(sk, foe, 4), "and over a hurt one, none")
-	sk = _fight(Face.attack(4, L), [{"trigger": "static", "effect": "grant_keyword", "value": "rapid", "weapon_only": true, "when": "self_status", "status": "sustained_recoil", "stacks": 2}])
-	Effects.stack(sk.mechs[0].unit, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	sk = _fight(Face.attack(4, L), [{"trigger": "static", "effect": "ignore_armour", "value": 1, "weapon_only": true, "when": "commit_full"},
+		{"trigger": "static", "effect": "commit_double", "value": "spun_up", "cap": 6, "times": 2}])
+	Effects.stack(sk.mechs[0].unit, Effects.STATUS["spun_up"], Effects.SKIRMISH, "test", 5, Effects.DECAY_NONE)
 	assert_false(_met(sk), "a state its machine is short of")
-	Effects.stack(sk.mechs[0].unit, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
-	assert_true(_met(sk), "its machine carries it: in the tray")
+	Effects.stack(sk.mechs[0].unit, Effects.STATUS["spun_up"], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
+	assert_true(_met(sk), "its machine's store full: in the tray")
 	sk = _fight(Face.attack(4, L), [{"trigger": "on_kill", "effect": "refill_shield"}])
 	foe = sk.front[0]
 	assert_false(_met(sk, foe, 4), "a kill's refill, no kill previewed")
@@ -155,7 +156,7 @@ func test_the_rail_drops_a_conditions_reminder_and_keeps_an_always_on_rule() -> 
 	d.set_face(salvo)
 	assert_eq(d.rail_chips().size(), 0, "a reroll on a kill: no chip")
 	for kind in DieFaceView.CONDITION_KINDS:
-		assert_true(DieFaceView.RULE_MARKS.has(kind) or kind == "consumes", "%s is a rule the readout marks" % kind)
+		assert_true(DieFaceView.RULE_MARKS.has(kind) or DieFaceView.STATUS_MARKED.has(kind), "%s is a rule the readout marks" % kind)
 	d.free()
 
 

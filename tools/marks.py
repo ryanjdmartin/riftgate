@@ -733,8 +733,26 @@ def m_last_gasp():
     return U([skull(0.6), roar]).intersection(box(2, 2, 22, 22))
 
 
+def m_chambers():
+    # Spun Up: a revolver's cylinder end on, solid, six flutes round its rim, and the arrow of its spin
+    # beside it (Ryan, 17 December: "The spinner icon should be revolver chambers, not a..propeller?",
+    # then "just the solid scalloped chamber, without the actual holes in it? That would help split it
+    # from barrier. The line could have an arrowhead on it to make it clear as well", then "Make the
+    # arrow one sided so it doesn't touch the chambers. Can we exaggerate the flutes any more?", and of
+    # the trial's shallowest flutes, "set it back to row 1"). Barrier is a buff in the same green on the
+    # same Frame (the Cassowary's Halo Projector). Each flute is 1.3 deep and 4.3 wide. The head's barb
+    # is on the outside alone, its inner edge the arc's own.
+    cx, cy, r = 10.0, 12.0, 10.6
+    flutes = U([disc(cx + 9.3 * math.cos(math.radians(a)), cy + 9.3 * math.sin(math.radians(a)), 2.8) for a in range(-60, 300, 60)])
+    cylinder = disc(cx, cy, 7.8).difference(flutes)
+    base, tip, out = 40.0, 72.0, r + BAR / 2.0 + 2.8
+    barb = (cx + out * math.cos(math.radians(base)), cy + out * math.sin(math.radians(base)))
+    head = Polygon([barb] + arc_pts(cx, cy, r - BAR / 2.0, tip, base))
+    return U([cylinder, arc(cx, cy, r, -55, base + 2.0), head])
+
+
 def m_spin():
-    # Spun Up and its kind: turning, three blades.
+    # The Mole's drill and its momentum, turning: three blades.
     blade = Polygon(arc_pts(12, 12, 9.8, -100, -40) + arc_pts(12, 12, 4.0, -10, -100))
     return U([turn(blade, a) for a in (0, 120, 240)] + [disc(12, 12, 3.6)]).difference(disc(12, 12, 1.4))
 
@@ -964,12 +982,6 @@ def m_changeover():
     to_b = U([bar((12.4, 6.2), (17.8, 6.2), w=2.2), arrowhead((17.8, 12.0), 90, 4.4)]).union(bar((17.8, 5.1), (17.8, 9.0), w=2.2))
     to_a = U([bar((11.6, 17.8), (6.2, 17.8), w=2.2), arrowhead((6.2, 12.0), -90, 4.4)]).union(bar((6.2, 18.9), (6.2, 15.0), w=2.2))
     return U([a, b, to_b, to_a])
-
-
-def m_advance():
-    # Components advanced along the die: three entries in a row, and the arrow over them.
-    entries = U([cbox(2.4 + i * 7.0, 14.0, 7.8 + i * 7.0, 19.4, 1.0) for i in range(3)])
-    return U([entries, arrow((3.0, 7.6), (21.4, 7.6), head=5.4, w=2.4)])
 
 
 def m_muster():

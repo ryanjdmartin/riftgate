@@ -3,26 +3,33 @@ extends Control
 
 ## The campaign between its battles (sim/campaign.gd, the bible's section 3), in the places CARE
 ## works in (Ryan, 12 December: "immersion means matching the style of the battles and skirmish,
-## with the same fidelity and flair"). The run is read and changed through four places:
-##   the staging ground  the menu between battles, MISSION SELECT and HANGAR over the ground where
-##                       the run's own Frames stand between operations (StagingGround): another
-##                       setting, hour, bustle and view at each step of the Convergence
-##   the briefing room   mission select: the country on the table (MissionMap, HoloTable), the
-##                       Convergence over it (ConvergenceBand), and the sheet of the front chosen:
-##                       its rift, its boss, its gate, what its maker puts up for a win, DEPLOY
-##   the bay             the hangar, a mechlab: one Frame on the pad at a time (MechBay), its
-##                       loadout, modules, upgrade and place in the squad, the stores, the basics
-##                       built and the shelf, the commander's powers; the draft is taken there too
-##   a battle            the battle screen's, over this one
-## and between them a battle's report and the run's end, each a page over the yard, and the
-## choice a win owes (the maker's offer), taken in the bay with a Frame put
-## up standing on the pad. Nothing chosen in the bay hides the pad: a hardpoint's pieces, a slot's
-## modules and an upgrade's picks are listed in its panel, and the Frame is rebuilt as each is
-## fitted. The run saves after every change and resumes where it stood, a battle under way
-## included. Its words are screen furniture, drafts until the flow settles, and no word of them
-## says "turn": the player's clock is the Convergence.
+## with the same fidelity and flair"), in the flow he drew on 14 December
+## (docs/campaign_flow_proposal.md). The menu over the staging ground has five rooms:
+##   MISSION      mission select on the briefing room's table (MissionMap, HoloTable) under the
+##                Convergence (ConvergenceBand): a front's sheet, then its BRIEFING, where that
+##                battle's intel is read, the squad and the commander's powers are chosen and a
+##                wreck may be rushed, and DEPLOY
+##   HANGAR       the roster, a row a Frame, with the INVENTORY (the stores, each piece and Frame
+##                with SELL) and the BASICS the hangar builds; a Frame opened stands in its bay
+##                (MechBay), turned by a drag alone: its stats, its codex, its hardpoints and
+##                module slots, each opening what the stores hold, what another Frame wears and
+##                the basics built straight into it, and its upgrade. Nothing is spent until SAVE:
+##                the page keeps a bill against the purse, BACK asks to save or discard, and a
+##                basic built and then taken off again drops off the bill. A wreck is read and
+##                never changed; its rush alone spends at once
+##   INTEL        the party and each domain's road to its final, Anathema, the run's numbers, and
+##                the codex
+##   ENGINEERING  a room not built
+##   PROCUREMENT  the showroom (Showroom) to look at, and under it every standing city's shelf,
+##                each piece with BUY (Campaign.buy); a sale or a purchase spends at once
+## and a battle is the battle screen's, over this one. Between them stand a battle's report and
+## the run's end, each a page over the yard, and the choice a win owes (the maker's offer), taken
+## in the bay with a Frame put up standing on the pad, as the draft is. The run saves after every
+## change but a Frame's unsaved page, and resumes where it stood, a battle under way included. Its
+## words are screen furniture, drafts until the flow settles, and no word of them says "turn": the
+## player's clock is the Convergence.
 
-signal back_requested   # LEAVE, or BACK at the run's end: the host goes back; the run stays saved
+signal back_requested   # the MENU's QUIT, or BACK at the run's end: the host goes back; the run stays saved
 signal quit_requested   # QUIT from a battle's menu: the same
 
 const BATTLE_SCENE := preload("res://game/battle/battle_screen.tscn")
@@ -31,6 +38,9 @@ const SIDE_BTN := RunCards.SIDE_BTN
 const BAY_SHARE := 0.4      # the share of the glass's height the bay's panel scrolls in
 const HUG_SHARE := 0.5      # and the most of it a page's lines take before they scroll
 const SCRIM_UNDER := 44.0   # the head's shade fades out this far under the head
+const VIEWS := ["hub", "map", "brief", "hangar", "frame", "inventory", "basics", "intel", "engineering", "procurement"]
+const BACK_TO := {"map": "hub", "brief": "map", "hangar": "hub", "frame": "hangar", "inventory": "hangar", "basics": "hangar", "intel": "hub", "engineering": "hub", "procurement": "hub"}   # where BACK leads from each
+const IN_BAY := ["hangar", "frame", "inventory", "basics"]   # the views that stand in the bay
 
 var run: Campaign = null          # null while the draft waits: the run is made by its picks
 var seed_value: int = 1           # the seed a drafted run is made on
@@ -55,7 +65,7 @@ var _placed := ""                 # the place shown: "yard", "table", "bay"
 var _head: VBoxContainer
 var _title: Label
 var _sub: Label
-var _corner: HudButton            # LEAVE on the menu, BACK from a place
+var _corner: HudButton            # BACK, to the menu from a place
 var _band: ConvergenceBand
 var _panel: HudPanel
 var _fixed: VBoxContainer         # a sheet's own rows, and what stands over a list
@@ -65,15 +75,22 @@ var _primary: HudButton
 var _codex: CodexBox
 var _info: Control = null          # the Convergence's sheet, over the glass while it is read
 var _battle: BattleScreen = null
-var _view := "hub"         # between battles: the menu ("hub"), mission select ("map") or the hangar
+var _view := "hub"         # between battles, one of VIEWS: the menu ("hub") or a room of it
+var _room: Showroom = null
+var _room_tex: TextureRect = null
+var _look := 0             # the showroom's eye, one of Showroom.VIEWS
+var _open_uid := -1        # the Frame whose page is open in the hangar
+var _ledger: Dictionary = {}   # the run as that page found it (`_take_ledger`), {} with no page open
+var _built: Dictionary = {}    # component id -> copies of a basic built on that page and not yet saved
+var _stats_open := false   # the page's stats readout is unfolded
+var _asking := false       # the page asks to save, discard or stay
 var _front := ""           # the city chosen on the map, "" for none
 var _standing := false     # STAND DOWN is asked: the sheet asks it and the table shows what it would cost
 var _squad: Array = []     # the Frames deploying, roster uids in the order they deploy
 var _benched: Array = []   # the ready Frames the player took off the squad, so no refresh puts them back
 var _picked: Array = []    # the draft's picks, in order
 var _shown := 0            # the Frame on the pad: its place in the tender, or in the roster
-var _tab := "frame"        # the hangar's tab: "frame", "stores" or "command"
-var _pick: Dictionary = {} # what the bay's panel is choosing for, {} for nothing: {"kind": "hardpoint", "uid", "slot"}, {"kind": "module", "uid", "slot"}, {"kind": "upgrade", "uid"} or {"kind": "power", "slot"}
+var _pick: Dictionary = {} # what a panel is choosing for, {} for nothing: {"kind": "hardpoint", "uid", "slot"}, {"kind": "module", "uid", "slot"}, {"kind": "upgrade", "uid"} on a Frame's page, {"kind": "power", "slot"} at a briefing
 var _hug := false          # the panel's list is a page's, as tall as its lines
 var _choice := -1          # the choice selected of a reward, -1 for none
 var _report: Dictionary = {}   # the battle just ended (Campaign.finish_battle's), or {"passed": true}, while its report shows
@@ -90,6 +107,7 @@ func setup(r: Campaign, seed_arg: int = 1) -> void:
 
 func _ready() -> void:
 	Settings.apply()
+	add_child(FramePace.new("menu"))   # this screen's 3D at the pace the player set
 	Hud.oversample(get_window())
 	if run == null and seed_value == 1 and OS.get_environment("RIFTGATE_SEED").is_valid_int():
 		seed_value = int(OS.get_environment("RIFTGATE_SEED"))
@@ -104,10 +122,12 @@ func _ready() -> void:
 
 func _build() -> void:
 	for c in get_children():
-		c.queue_free()
+		if c != _menu and not c is FramePace:   # the menu outlives a rebuild it asked for, the screen's pace every one
+			c.queue_free()
 	_yard = null
 	_map = null
 	_bay = null
+	_room = null
 	_yard_of = ""
 	_yard_scene = ""
 	_bay_of = ""
@@ -163,7 +183,13 @@ func _build() -> void:
 	_sub = Hud.label("", 15, Palette.HUD, Hud.mono())
 	_sub.clip_text = true
 	titles.add_child(_sub)
-	_corner = HudButton.new("LEAVE", _on_corner)
+	var menu := HudButton.new("MENU", _open_menu)
+	menu.ghost = true
+	menu.font_size = 18
+	menu.custom_minimum_size = Vector2(96, 52)
+	menu.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(menu)
+	_corner = HudButton.new("BACK", _on_corner)
 	_corner.ghost = true
 	_corner.font_size = 18
 	_corner.custom_minimum_size = Vector2(120, 52)
@@ -231,17 +257,19 @@ func _refresh() -> void:
 	_primary.visible = true
 	_primary.set_enabled(true)
 	var phase := _phase()
-	var bay := phase == "draft" or phase == "hangar" or phase == "reward"   # the bay's panel: a list under the pad
+	var bay := phase == "draft" or phase == "reward" or IN_BAY.has(phase)   # the bay's panel: a list under the pad
+	var listed := bay or phase == "brief" or phase == "intel" or phase == "procurement"   # a list under a place
 	_hug = phase == "report" or phase == "over"                             # a page over the yard
-	_band.visible = run != null and (phase == "hub" or phase == "map" or phase == "report")
+	_band.visible = run != null and (phase == "hub" or phase == "map" or phase == "brief" or phase == "report")
 	if run != null:
 		_band.show_run(run)
-	_scroll.visible = bay or _hug
-	_scroll.custom_minimum_size = Vector2(0.0, roundf(_glass.y * BAY_SHARE) if bay else 0.0)
-	_corner.text = "LEAVE" if phase == "hub" or phase == "draft" else "BACK"
-	_corner.visible = phase == "hub" or phase == "draft" or phase == "map" or phase == "hangar"
+	_scroll.visible = listed or _hug
+	_scroll.custom_minimum_size = Vector2(0.0, roundf(_glass.y * BAY_SHARE) if listed else 0.0)
+	_corner.visible = BACK_TO.has(phase)   # out of the run is the MENU's QUIT
 	_corner.queue_redraw()
-	_show_place("bay" if bay else ("table" if phase == "map" else "yard"))
+	_show_place("bay" if bay else ("table" if phase == "map" or phase == "brief" else ("room" if phase == "procurement" else "yard")))
+	if _bay != null:
+		_bay.idles = phase != "frame"   # the hangar's Frame is turned by the player alone
 	match phase:
 		"draft":
 			_draft()
@@ -253,8 +281,22 @@ func _refresh() -> void:
 			_over()
 		"hangar":
 			_hangar()
+		"frame":
+			_frame_page()
+		"inventory":
+			_inventory()
+		"basics":
+			_basics_view()
 		"map":
 			_mission_select()
+		"brief":
+			_briefing()
+		"intel":
+			_intel()
+		"engineering":
+			_engineering()
+		"procurement":
+			_procurement()
 		_:
 			_hub()
 	Hud.pass_touches(_list)   # a drag scrolls from anywhere on it, the cards and their buttons too
@@ -280,15 +322,35 @@ func _show_view(view: String) -> void:
 	_view = view
 	_pick = {}
 	_standing = false
+	_asking = false
 	_refresh()
 
 
-## The head's corner button: LEAVE from the menu and the draft, BACK to the menu from a place.
+## The head's corner button, BACK: to the menu from a place.
+var _menu: PauseMenu = null
+
+## The menu, from the head's MENU: the keywords, the settings, and QUIT, the way out of the run.
+func _open_menu() -> void:
+	if _menu == null:
+		_menu = PauseMenu.new()
+		_menu.display_changed.connect(func(_key: String, _value: Variant) -> void: _refresh())   # the yard's scale builds the place again
+		_menu.hud_changed.connect(func() -> void:
+			_build()
+			_refresh())
+		_menu.quit_requested.connect(func() -> void:
+			_discard()   # a Frame's unsaved page is never carried out of the run
+			back_requested.emit())
+		add_child(_menu)
+	_menu.move_to_front()
+	_menu.open()
+
+
 func _on_corner() -> void:
-	if _phase() == "map" or _phase() == "hangar":
-		_show_view("hub")
-	else:
-		back_requested.emit()
+	var phase := _phase()
+	if phase == "frame":
+		_leave_frame()
+	elif BACK_TO.has(phase):
+		_show_view(str(BACK_TO[phase]))
 
 
 func _on_primary() -> void:
@@ -317,7 +379,14 @@ func _on_primary() -> void:
 				SaveGame.clear(save_path)
 			back_requested.emit()
 		"map":
+			if run.ready_machines().is_empty() and run.finale_due() and not run.can_rush_any():
+				_deploy()   # the forfeit: nobody to brief
+			elif run.fronts().has(_front):
+				_show_view("brief")
+		"brief":
 			_deploy()
+		"frame":
+			_save_frame()
 
 
 func _save() -> void:
@@ -331,7 +400,7 @@ func _save() -> void:
 
 # ---------------------------------------------------------------- the places
 
-## Stand `place` on the glass ("yard", "table" or "bay"), built the first time it is wanted, and
+## Stand `place` on the glass ("yard", "table", "bay" or "room"), built the first time it is wanted, and
 ## stop the others rendering.
 func _show_place(place: String) -> void:
 	if not scenery:
@@ -357,8 +426,16 @@ func _show_place(place: String) -> void:
 				_bay_drag = Control.new()
 				_bay_drag.gui_input.connect(_on_bay_drag)
 				_scene.add_child(_bay_drag)
+		"room":
+			if _room == null:
+				_room = Showroom.new()
+				_scene.add_child(_room)
+				_room.setup(_db, _glass, Hud.density(self))
+				_room_tex = _picture(_room)
+			_room.look(str(Showroom.VIEWS[_look]))
 	_run_place(_yard, _yard_tex, place == "yard")
 	_run_place(_bay, _bay_tex, place == "bay")
+	_run_place(_room, _room_tex, place == "room")
 	if _bay_drag != null:
 		_bay_drag.visible = place == "bay"
 	if _map != null:
@@ -380,7 +457,7 @@ func _stand_yard() -> void:
 		frames.append({"chassis": m.chassis, "plan": MechView3D.plan_for(u, _db), "paint": u.paint, "uid": m.uid, "shop": m.shop > 0})
 		key += "%s:%s|" % [_fit_key(m), m.shop > 0]
 	var scene := StagingGround.scene_of(run.seed_value, run.turn)
-	var scene_key := "%s,%s,%s,%s" % [scene["setting"], scene["hour"], scene["bustle"], scene["view"]]
+	var scene_key := "%s,%s,%s,%s,%s" % [scene["setting"], scene["hour"], scene["bustle"], scene["view"], Settings.yard_scale()]   # the picture's scale with it: a new pick builds the place again
 	if _yard != null and scene_key != _yard_scene:
 		_yard_tex.queue_free()
 		_yard.queue_free()
@@ -421,6 +498,7 @@ func _picture(place: SubViewport) -> TextureRect:
 	tex.texture = place.get_texture()
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_SCALE
+	tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # a picture drawn smaller than the glass is smoothed as it is stretched (Settings.yard_scale)
 	tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.add_child(tex)
@@ -430,7 +508,7 @@ func _picture(place: SubViewport) -> TextureRect:
 func _run_place(place: SubViewport, picture: TextureRect, on: bool) -> void:
 	if place == null:
 		return
-	place.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	FramePace.pace(place, "menu", on)
 	place.set_process(on)
 	if picture != null:
 		picture.visible = on
@@ -560,7 +638,7 @@ func _chips(names: Array, marks: Array, shown: int, on_pick: Callable) -> Contro
 
 # ---------------------------------------------------------------- the menu
 
-## Between battles, over the staging ground: where to go, and how the run stands.
+## Between battles, over the staging ground: the five rooms, and how the run stands.
 func _hub() -> void:
 	_title.text = "CARE"
 	_sub.text = _purse()
@@ -572,17 +650,15 @@ func _hub() -> void:
 	var wrecks := run.roster.size() - run.ready_machines().size()
 	if wrecks > 0:
 		_fixed.add_child(Hud.label("%d FRAME%s IN THE SHOP" % [wrecks, "" if wrecks == 1 else "S"], 14, Palette.LOSS, Hud.mono()))
-	var go := HudButton.new("MISSION SELECT", _show_view.bind("map"))
-	go.filled = true
-	go.font_size = 26
-	go.badge = "%d FRONT%s" % [fronts.size(), "" if fronts.size() == 1 else "S"]
-	go.custom_minimum_size = Vector2(0, 72)
-	_fixed.add_child(go)
-	var hangar := HudButton.new("HANGAR", _show_view.bind("hangar"))
-	hangar.font_size = 26
-	hangar.badge = "SQUAD %d/%d" % [_squad.size(), Campaign.SQUAD]
-	hangar.custom_minimum_size = Vector2(0, 72)
-	_fixed.add_child(hangar)
+	var rooms := [["map", "MISSION", "%d FRONT%s" % [fronts.size(), "" if fronts.size() == 1 else "S"]], ["hangar", "HANGAR", "%d FRAME%s" % [run.roster.size(), "" if run.roster.size() == 1 else "S"]],
+		["intel", "INTEL", ""], ["engineering", "ENGINEERING", ""], ["procurement", "PROCUREMENT", ""]]
+	for r in rooms:
+		var b := HudButton.new(str(r[1]), _show_view.bind(str(r[0])))
+		b.filled = str(r[0]) == "map"
+		b.font_size = 24
+		b.badge = str(r[2])
+		b.custom_minimum_size = Vector2(0, 60)
+		_fixed.add_child(b)
 	_primary.visible = false
 
 
@@ -699,9 +775,7 @@ func _foot() -> void:
 	if run.ready_machines().is_empty() and run.finale_due() and not run.can_rush_any():
 		_primary.text = "THE CAPITAL STANDS UNDEFENDED"   # nobody to field and no salvage to rush a wreck: the finale is forfeit
 		return
-	_primary.text = "DEPLOY"
-	_primary.badge = "SQUAD %d/%d" % [_squad.size(), Campaign.SQUAD]
-	_primary.set_enabled(not _squad.is_empty())
+	_primary.text = "BRIEFING"   # the squad and the powers are chosen there, before DEPLOY
 
 
 func _may_pass() -> bool:
@@ -817,6 +891,13 @@ func _capital_sheet(c: Campaign.City) -> void:
 	head.add_child(Hud.label("GATE %d/%d" % [c.gate, c.gate_max], 22, Palette.HULL, Hud.display_bold()))
 	_fixed.add_child(Hud.label("EACH CITY THAT FALLS: -%d" % run.fall_toll(), 14, Palette.LOSS, Hud.mono()))
 	_fixed.add_child(Hud.label("THE PARTY", 15, Palette.HUD, Hud.mono()))
+	_party_rows(_fixed)
+	_fixed.add_child(_stand_down_button())
+
+
+## The party, a row a domain: its dealt hero and where it stands, and the domain's road to its
+## final.
+func _party_rows(host: Node) -> void:
 	for fid in _db.factions.keys():
 		var hero := str(run.party.get(fid, ""))
 		if hero.is_empty():
@@ -824,7 +905,7 @@ func _capital_sheet(c: Campaign.City) -> void:
 		var beaten := run.finals_won.has(fid)
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 10)
-		_fixed.add_child(line)
+		host.add_child(line)
 		var ink := Palette.MUTED if beaten else Palette.INK
 		var dom := Hud.label(_domain_name(str(fid)), 17, Palette.MUTED if beaten else Palette.ENEMY, Hud.display_bold())
 		dom.custom_minimum_size = Vector2(150, 0)
@@ -835,7 +916,6 @@ func _capital_sheet(c: Campaign.City) -> void:
 		line.add_child(who)
 		var n := int(run.bosses_beaten.get(fid, 0))
 		line.add_child(Hud.label("BEATEN" if beaten else ("FINAL SET" if n >= Campaign.FINAL_AFTER else "BOSSES %d/%d" % [n, Campaign.FINAL_AFTER]), 14, ink, Hud.mono()))
-	_fixed.add_child(_stand_down_button())
 
 
 ## The finale's line as its sheet names it, a column a domain: a standing domain's dealt hero
@@ -905,45 +985,29 @@ func _pass_turn() -> void:
 
 # ---------------------------------------------------------------- the hangar
 
-## The bay: the roster's Frames in a row over the panel, the one on the pad filled, and the panel's
-## tabs: that FRAME's fit, the STORES with the basics built and the shelf, the commander's powers.
+## The hangar's floor: the roster, a row a Frame with what it is and how it stands, OPEN to its bay;
+## and the stores and the basics, to read.
 func _hangar() -> void:
 	_title.text = "THE HANGAR"
 	_sub.text = _purse()
-	_tidy_squad()
 	_shown = clampi(_shown, 0, maxi(0, run.roster.size() - 1))
-	var names: Array = []
-	var marks: Array = []
-	for m in run.roster:
-		names.append(_chassis_name(m.chassis))
-		marks.append("SHOP" if m.shop > 0 else (Hud.roman(_squad.find(m.uid) + 1) if _squad.has(m.uid) else "BENCH"))
-	_fixed.add_child(_chips(names, marks, _shown, _show_frame))
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 8)
-	_fixed.add_child(tabs)
-	for t in [["frame", "FRAME"], ["stores", "STORES"], ["command", "COMMAND"]]:
-		var b := HudButton.new(str(t[1]), _show_tab.bind(str(t[0])))
-		b.filled = _tab == str(t[0])
+	var lists := HBoxContainer.new()
+	lists.add_theme_constant_override("separation", 8)
+	_fixed.add_child(lists)
+	for t in [["inventory", "INVENTORY"], ["basics", "BASICS"]]:
+		var b := HudButton.new(str(t[1]), _show_view.bind(str(t[0])))
 		b.font_size = 18
 		b.custom_minimum_size = Vector2(0, 46)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tabs.add_child(b)
-	var m: Campaign.Machine = run.roster[_shown]
-	_roster_to_pad(m)
-	match _tab:
-		"stores":
-			_stores_tab()
-		"command":
-			_command_tab()
-		_:
-			_frame_tab(m)
+		lists.add_child(b)
+	for i in run.roster.size():
+		var m: Campaign.Machine = run.roster[i]
+		var words := "%s\n%s  ·  TIER %s  ·  %s" % [_chassis_name(m.chassis), RunCards.plate(_db, m.chassis), Hud.roman(run.machine_tier(m)),
+			("IN THE SHOP FOR %d BATTLE%s" % [m.shop, "" if m.shop == 1 else "S"]) if m.shop > 0 else "READY"]
+		_list.add_child(_word_row(words, Palette.LOSS if m.shop > 0 else Palette.INK, "OPEN", _open_frame.bind(m.uid)))
+	if not run.roster.is_empty():
+		_roster_to_pad(run.roster[_shown])
 	_primary.visible = false
-
-
-func _show_tab(tab: String) -> void:
-	_tab = tab
-	_pick = {}
-	_refresh()
 
 
 ## The Frames deploying, in order: a Frame gone to the shop leaves the squad, and every ready
@@ -973,11 +1037,149 @@ func _toggle_squad(uid: int) -> void:
 	_refresh_in_place()
 
 
-## The Frame on the pad: its place in the squad or its rush, its plate and tier, its die an entry
-## a row with FIT or SWAP on each hardpoint, its module slots the same, and its upgrade; or, one
-## of those opened, what it may take (the panel's picker), the Frame still on the pad over it.
-func _frame_tab(m: Campaign.Machine) -> void:
-	if int(_pick.get("uid", -1)) == m.uid:
+# ---------------------------------------------------------------- a Frame's page
+
+## Open a Frame in its bay. The run as it stands is kept (`_take_ledger`), so the page can be
+## discarded: every change on it is made on the run at once and written to the save at SAVE alone.
+func _open_frame(uid: int) -> void:
+	var m := run.machine(uid)
+	if m == null:
+		return
+	_open_uid = uid
+	_shown = run.roster.find(m)
+	_stats_open = false
+	_take_ledger()
+	_show_view("frame")
+
+
+## What a page may change, as it found it: the purse's salvage, the stores, and every Frame's fit
+## and tier (a piece taken off another Frame changes that one too).
+func _take_ledger() -> void:
+	_built = {}
+	_ledger = _ledger_now()
+
+
+func _ledger_now() -> Dictionary:
+	var frames := {}
+	for m in run.roster:
+		frames[m.uid] = {"loadout": m.loadout.duplicate(), "modules": m.modules.duplicate(), "tier": m.tier, "branches": m.branches.duplicate()}
+	return {"salvage": run.salvage, "purse": run.ledger.duplicate(), "components": run.components.duplicate(), "modules": run.modules.duplicate(), "frames": frames}
+
+
+## Whether the page open has changed anything.
+func _dirty() -> bool:
+	return not _ledger.is_empty() and _ledger_now().hash() != _ledger.hash()
+
+
+## The salvage the page's changes come to.
+func _bill() -> int:
+	return int(_ledger.get("salvage", run.salvage)) - run.salvage
+
+
+## A basic built on this page that no Frame wears is never bought (the proposal's hole 1): each
+## copy built and lying in the stores over what they held is unmade, its salvage back.
+func _settle() -> void:
+	if _ledger.is_empty():
+		return
+	for cid in _built.keys():
+		var over := int(run.components.get(cid, 0)) - int((_ledger["components"] as Dictionary).get(cid, 0))
+		while int(_built[cid]) > 0 and over > 0:
+			run.refund(run.build_price(str(cid)), "build")
+			run.components[cid] = int(run.components[cid]) - 1
+			if int(run.components[cid]) == 0:
+				run.components.erase(cid)
+			_built[cid] = int(_built[cid]) - 1
+			over -= 1
+		if int(_built[cid]) == 0:
+			_built.erase(cid)
+
+
+## The run put back as the page found it.
+func _discard() -> void:
+	if _ledger.is_empty() or run == null:
+		return
+	run.salvage = int(_ledger["salvage"])
+	run.ledger = (_ledger["purse"] as Dictionary).duplicate()
+	run.components = (_ledger["components"] as Dictionary).duplicate()
+	run.modules = (_ledger["modules"] as Dictionary).duplicate()
+	for m in run.roster:
+		var was: Dictionary = (_ledger["frames"] as Dictionary).get(m.uid, {})
+		if was.is_empty():
+			continue
+		m.loadout = (was["loadout"] as Array).duplicate()
+		m.modules = (was["modules"] as Array).duplicate()
+		m.tier = int(was["tier"])
+		m.branches = (was["branches"] as Array).duplicate()
+	_ledger = {}
+	_built = {}
+
+
+## SAVE: the page's changes are the run's, and the bill is paid.
+func _save_frame() -> void:
+	_ledger = {}
+	_built = {}
+	_save()
+	_show_view("hangar")
+
+
+func _discard_frame() -> void:
+	_discard()
+	_bay_of = ""
+	_show_view("hangar")
+
+
+## BACK from a page, and the phone's own back: straight out with nothing changed, else it asks.
+func _leave_frame() -> void:
+	if _dirty():
+		_asking = true
+		_pick = {}
+		_refresh()
+	else:
+		_ledger = {}
+		_show_view("hangar")
+
+
+func _stay() -> void:
+	_asking = false
+	_refresh()
+
+
+## A Frame's page: its name, codex and stats, its die an entry a row with FIT or SWAP on each
+## hardpoint, its module slots the same, and its upgrade, with the bill over them and SAVE under;
+## or, one of those opened, what it may take (the panel's picker), the Frame still on the pad over
+## it. A wreck's page reads the same and changes nothing but by its rush.
+func _frame_page() -> void:
+	var m := run.machine(_open_uid)
+	if m == null:
+		_ledger = {}
+		_view = "hangar"
+		_hangar()
+		return
+	_title.text = _chassis_name(m.chassis)
+	_sub.text = _purse()
+	_roster_to_pad(m)
+	var in_shop := m.shop > 0
+	if _asking:
+		_fixed.add_child(Hud.label("SAVE THE CHANGES?", 22, Palette.INK, Hud.display_bold()))
+		_fixed.add_child(Hud.label(_bill_word(), 14, Palette.HUD, Hud.mono()))
+		var ask := HBoxContainer.new()
+		ask.add_theme_constant_override("separation", 8)
+		_fixed.add_child(ask)
+		for t in [["STAY", _stay, false], ["DISCARD", _discard_frame, false], ["SAVE", _save_frame, true]]:
+			var b := HudButton.new(str(t[0]), t[1])
+			b.filled = bool(t[2])
+			b.ghost = not bool(t[2])
+			b.font_size = 18
+			b.custom_minimum_size = Vector2(0, 54)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ask.add_child(b)
+	elif not in_shop:
+		_fixed.add_child(Hud.label(_bill_word(), 14, Palette.HUD, Hud.mono()))
+	_primary.text = "SAVE"
+	_primary.badge = ("%d SALVAGE" % _bill()) if _bill() > 0 else ""
+	_primary.visible = not in_shop and not _asking
+	_primary.set_enabled(_dirty())
+	if not in_shop:
 		match str(_pick.get("kind", "")):
 			"hardpoint":
 				_pick_hardpoint(m)
@@ -989,37 +1191,36 @@ func _frame_tab(m: Campaign.Machine) -> void:
 				_pick_upgrade(m)
 				return
 	var u := _unit(m)
-	var in_shop := m.shop > 0
-	var in_squad := _squad.has(m.uid)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	_list.add_child(head)
-	var title := Hud.label(u.display_name.to_upper(), 26, Palette.INK, Hud.display_bold())
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.clip_text = true
-	head.add_child(title)
-	if in_shop:
-		var rush := HudButton.new("RUSH  ·  %d SALVAGE" % run.rush_price(m.uid), _rush.bind(m.uid))
-		rush.font_size = 17
-		rush.custom_minimum_size = Vector2(224, 48)
-		rush.set_enabled(run.salvage >= run.rush_price(m.uid))
-		head.add_child(rush)
-	else:
-		var toggle := HudButton.new(("SQUAD %s" % Hud.roman(_squad.find(m.uid) + 1)) if in_squad else "BENCH", _toggle_squad.bind(m.uid))
-		toggle.filled = in_squad
-		toggle.font_size = 18
-		toggle.custom_minimum_size = Vector2(150, 48)
-		toggle.set_enabled((in_squad and _squad.size() > 1) or (not in_squad and _squad.size() < Campaign.SQUAD))
-		head.add_child(toggle)
+	var plate := Hud.label(RunCards.plate(_db, m.chassis), 14, Palette.MUTED, Hud.mono())
+	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plate.clip_text = true
+	head.add_child(plate)
+	var stats := HudButton.new("STATS", _toggle_stats)
+	stats.filled = _stats_open
+	stats.ghost = not _stats_open
+	stats.font_size = 17
+	stats.custom_minimum_size = Vector2(120, 48)
+	head.add_child(stats)
 	head.add_child(RunCards.codex_button(_db, _codex, u))
 	var tier := run.machine_tier(m)
-	_list.add_child(Hud.label(RunCards.plate(_db, m.chassis), 14, Palette.MUTED, Hud.mono()))
 	var steps: Array = ["FRAME TIER %s" % Hud.roman(tier)]
-	for s in _db.branch_steps(m.chassis, m.branches):
-		steps.append(str(s["name"]).to_upper())
+	for st in _db.branch_steps(m.chassis, m.branches):
+		steps.append(str(st["name"]).to_upper())
 	_list.add_child(Hud.label("  ·  ".join(steps), 14, Palette.INK, Hud.mono()))
+	if _stats_open:
+		_list.add_child(Hud.label("HULL %d  ·  SHIELD %d  ·  HEAT %d  ·  ARMOUR %d  ·  MOVE %d" % [u.hull_max, u.shield_max, u.heat_max, u.armour, u.movespeed], 15, Palette.INK, Hud.mono()))
+		if not u.passive.is_empty():
+			_list.add_child(RunCards.passive_block(u))
 	if in_shop:
-		_list.add_child(Hud.label("WRECKED: IN THE SHOP FOR %d BATTLE%s" % [m.shop, "" if m.shop == 1 else "S"], 15, Palette.LOSS, Hud.mono()))
+		_list.add_child(Hud.label("WRECKED: IN THE SHOP FOR %d BATTLE%s. NOTHING ON IT CAN BE CHANGED" % [m.shop, "" if m.shop == 1 else "S"], 15, Palette.LOSS, Hud.mono()))
+		var rush := HudButton.new("RUSH  ·  %d SALVAGE" % run.rush_price(m.uid), _rush.bind(m.uid))
+		rush.font_size = 18
+		rush.custom_minimum_size = Vector2(0, 52)
+		rush.set_enabled(run.salvage >= run.rush_price(m.uid))
+		_list.add_child(rush)
 	# The die, an entry a row; a hardpoint's row carries FIT or SWAP.
 	var fixed_n: int = _db.chassis[m.chassis].get("fixed", []).size()
 	var faces: Array = u.die.faces
@@ -1036,7 +1237,7 @@ func _frame_tab(m: Campaign.Machine) -> void:
 		var cell := Control.new()
 		cell.custom_minimum_size = Vector2(SIDE_BTN.x, ROW)
 		side.add_child(cell)
-		if i < fixed_n:
+		if i < fixed_n or in_shop:
 			continue
 		var empty: bool = faces[i].component.is_empty()
 		var b := HudButton.new("FIT" if empty else "SWAP", _open_hardpoint.bind(m.uid, mini(i - fixed_n, m.loadout.size())))
@@ -1050,10 +1251,22 @@ func _frame_tab(m: Campaign.Machine) -> void:
 		_list.add_child(RunCards.section("MODULES  %d/%d" % [m.modules.size(), slots]))
 		for i in range(slots):
 			var held := i < m.modules.size()
-			_list.add_child(_word_row("%s: %s" % [_db.module_name(str(m.modules[i])).to_upper(), _db.module_description(str(m.modules[i]))] if held else "EMPTY SLOT",
-				Palette.INK if held else Palette.MUTED, "SWAP" if held else "FIT", _open_module.bind(m.uid, mini(i, m.modules.size())), true, held))
-	if tier < 3:
+			var words := "%s: %s" % [_db.module_name(str(m.modules[i])).to_upper(), _db.module_description(str(m.modules[i]))] if held else "EMPTY SLOT"
+			if in_shop:
+				_list.add_child(_wrapped(words, 16, Palette.INK if held else Palette.MUTED))
+			else:
+				_list.add_child(_word_row(words, Palette.INK if held else Palette.MUTED, "SWAP" if held else "FIT", _open_module.bind(m.uid, mini(i, m.modules.size())), true, held))
+	if not in_shop and (tier < 3 or _bought_up(m) > 0):
 		_list.add_child(_upgrade_row(m, tier))
+
+
+func _bill_word() -> String:
+	return "THE BILL  %d SALVAGE OF %d" % [_bill(), int(_ledger.get("salvage", run.salvage))] if _dirty() else "NOTHING CHANGED"
+
+
+func _toggle_stats() -> void:
+	_stats_open = not _stats_open
+	_refresh_in_place()
 
 
 ## A row of words with a button at its end: a module's, a power's, an upgrade's pick.
@@ -1110,8 +1323,9 @@ func _close_pick() -> void:
 	_refresh()
 
 
-## A hardpoint opened: what it holds, the stores' pieces to fit there, and the basics the hangar
-## builds for it. Each fit rebuilds the Frame on the pad, and the picker stays for the next.
+## A hardpoint opened: what it holds, the stores' pieces to fit there, what the other Frames wear
+## to take, and the basics the hangar would build into it. Each rebuilds the Frame on the pad, and
+## the picker stays for the next.
 func _open_hardpoint(uid: int, slot: int) -> void:
 	_pick = {"kind": "hardpoint", "uid": uid, "slot": slot}
 	_refresh()
@@ -1120,7 +1334,7 @@ func _open_hardpoint(uid: int, slot: int) -> void:
 func _pick_hardpoint(m: Campaign.Machine) -> void:
 	var slot := mini(int(_pick["slot"]), m.loadout.size())
 	var fixed_n: int = _db.chassis[m.chassis].get("fixed", []).size()
-	_list.add_child(_pick_head("%s  ·  ENTRY %s" % [_chassis_name(m.chassis), Hud.roman(fixed_n + slot + 1)]))
+	_list.add_child(_pick_head("ENTRY %s" % Hud.roman(fixed_n + slot + 1)))
 	if slot < m.loadout.size():
 		var held := str(m.loadout[slot])
 		_list.add_child(_piece_row(held, "%s  ·  FITTED" % _db.component_name(held).to_upper(), "STRIP", _fit.bind(m.uid, slot, ""), true, true))
@@ -1132,14 +1346,48 @@ func _pick_hardpoint(m: Campaign.Machine) -> void:
 		_list.add_child(RunCards.hint("Nothing. A basic is built below."))
 	for cid in ids:
 		_list.add_child(_piece_row(str(cid), _stored_label(str(cid)), "FIT", _fit.bind(m.uid, slot, str(cid))))
-	_basic_rows()
+	var worn := false
+	for other in run.roster:
+		if other.uid == m.uid or other.shop > 0:
+			continue   # a wreck's kit sits the battle out with it
+		for k in other.loadout.size():
+			if not worn:
+				_list.add_child(RunCards.section("ON OTHER FRAMES"))
+				worn = true
+			var cid := str(other.loadout[k])
+			_list.add_child(_piece_row(cid, "%s  ·  ON THE %s" % [_db.component_name(cid).to_upper(), _chassis_name(other.chassis)], "TAKE", _take_piece.bind(m.uid, slot, other.uid, k), true, true))
+	_list.add_child(RunCards.section("BASICS  ·  SALVAGE %d" % run.salvage))
+	for cid in _basics():
+		var price := run.build_price(str(cid))
+		_list.add_child(_piece_row(str(cid), "%s  ·  T%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid))], "BUILD", _build_into.bind(m.uid, slot, str(cid)), run.salvage >= price, false, "%d" % price))
 
 
 func _fit(uid: int, slot: int, component_id: String) -> void:
 	if run.fit(uid, slot, component_id):
-		_save()
 		if component_id.is_empty() and str(_pick.get("kind", "")) == "hardpoint":
 			_pick["slot"] = run.machine(uid).loadout.size()   # stripped, the die closes up: the picker stands on the free hardpoint
+	_settle()
+	_refresh_in_place()
+
+
+## A piece taken off another Frame and fitted here: both change, and this page's SAVE keeps both.
+func _take_piece(uid: int, slot: int, from_uid: int, from_slot: int) -> void:
+	var other := run.machine(from_uid)
+	if other == null or from_slot >= other.loadout.size():
+		return
+	var cid := str(other.loadout[from_slot])
+	if run.fit(from_uid, from_slot, ""):
+		run.fit(uid, slot, cid)
+	_settle()
+	_refresh_in_place()
+
+
+## A basic built straight into the hardpoint: on the bill while it is worn.
+func _build_into(uid: int, slot: int, component_id: String) -> void:
+	if run.build(component_id):
+		_built[component_id] = int(_built.get(component_id, 0)) + 1
+		run.fit(uid, slot, component_id)
+	_settle()
 	_refresh_in_place()
 
 
@@ -1151,7 +1399,7 @@ func _open_module(uid: int, slot: int) -> void:
 
 func _pick_module(m: Campaign.Machine) -> void:
 	var slot := mini(int(_pick["slot"]), m.modules.size())
-	_list.add_child(_pick_head("%s  ·  MODULE SLOT %s" % [_chassis_name(m.chassis), Hud.roman(slot + 1)]))
+	_list.add_child(_pick_head("MODULE SLOT %s" % Hud.roman(slot + 1)))
 	if slot < m.modules.size():
 		var held := str(m.modules[slot])
 		_list.add_child(_word_row("%s  ·  FITTED: %s" % [_db.module_name(held).to_upper(), _db.module_description(held)], Palette.INK, "STRIP", _fit_module.bind(m.uid, slot, ""), true, true))
@@ -1167,45 +1415,59 @@ func _pick_module(m: Campaign.Machine) -> void:
 
 func _fit_module(uid: int, slot: int, module_id: String) -> void:
 	if run.fit_module(uid, slot, module_id):
-		_save()
 		if module_id.is_empty() and str(_pick.get("kind", "")) == "module":
 			_pick["slot"] = run.machine(uid).modules.size()
 	_refresh_in_place()
 
 
-## The upgrade's button under a Frame: the tier it buys and its price, and why it may not be
-## bought now (Campaign.upgrade_error, read with the Frame's first open pick).
+## The tiers a Frame has been bought up on this page.
+func _bought_up(m: Campaign.Machine) -> int:
+	var was: Dictionary = (_ledger.get("frames", {}) as Dictionary).get(m.uid, {})
+	return 0 if was.is_empty() else run.machine_tier(m) - _db.machine_tier(m.chassis, was["branches"], int(was["tier"]))
+
+
+## The upgrade's row under a Frame: the tier it buys and its price, and why it may not be bought
+## now (Campaign.upgrade_error, read with the Frame's first open pick), UPGRADE opening what it
+## brings; and, a tier bought on this page, UNDO.
 func _upgrade_row(m: Campaign.Machine, tier: int) -> Control:
-	var picks: Array = _db.upgrade_picks(m.chassis, m.branches)
-	var err := run.upgrade_error(m.uid, str(picks[0]) if not picks.is_empty() else "")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	var why := Hud.label(err.to_upper() if not err.is_empty() else "%d SALVAGE" % run.upgrade_price(m.uid), 14, Palette.MUTED if not err.is_empty() else Palette.INK, Hud.mono())
+	var picks: Array = _db.upgrade_picks(m.chassis, m.branches)
+	var err := "" if tier < 3 else "top tier"
+	if tier < 3:
+		err = run.upgrade_error(m.uid, str(picks[0]) if not picks.is_empty() else "")
+	var why := Hud.label(err.to_upper() if not err.is_empty() else "TO TIER %s  ·  %d SALVAGE" % [Hud.roman(tier + 1), run.upgrade_price(m.uid)], 14, Palette.MUTED if not err.is_empty() else Palette.INK, Hud.mono())
 	why.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(why)
-	var b := HudButton.new("TO TIER %s" % Hud.roman(tier + 1), _open_upgrade.bind(m.uid))
-	b.font_size = 18
-	b.custom_minimum_size = Vector2(190, 48)
-	b.set_enabled(err.is_empty())
-	row.add_child(b)
+	if _bought_up(m) > 0:
+		var undo := HudButton.new("UNDO", _undo_upgrade.bind(m.uid))
+		undo.ghost = true
+		undo.font_size = 18
+		undo.custom_minimum_size = Vector2(110, 48)
+		row.add_child(undo)
+	if tier < 3:
+		var b := HudButton.new("UPGRADE", _open_upgrade.bind(m.uid))
+		b.font_size = 18
+		b.custom_minimum_size = Vector2(150, 48)
+		b.set_enabled(err.is_empty())
+		row.add_child(b)
 	return row
 
 
-## An upgrade taken: at once on a chassis with no branches, by its pick on one with them.
+## The upgrade opened: what the next tier brings, a row a pick with TAKE and its price.
 func _open_upgrade(uid: int) -> void:
-	var m := run.machine(uid)
-	if _db.upgrade_picks(m.chassis, m.branches).is_empty():
-		_upgrade(uid, "")
-		return
 	_pick = {"kind": "upgrade", "uid": uid}
 	_refresh()
 
 
 func _pick_upgrade(m: Campaign.Machine) -> void:
-	_list.add_child(_pick_head("%s  ·  TO TIER %s" % [_chassis_name(m.chassis), Hud.roman(run.machine_tier(m) + 1)]))
-	for p in _db.upgrade_picks(m.chassis, m.branches):
+	_list.add_child(_pick_head("TO TIER %s" % Hud.roman(run.machine_tier(m) + 1)))
+	var picks: Array = _db.upgrade_picks(m.chassis, m.branches)
+	if picks.is_empty():
+		_list.add_child(_word_row("The Frame goes up a tier.", Palette.INK, "TAKE", _upgrade.bind(m.uid, ""), run.upgrade_error(m.uid, "").is_empty(), false, "%d" % run.upgrade_price(m.uid)))
+	for p in picks:
 		var step: Dictionary = _db.branch_steps(m.chassis, m.branches + [str(p)]).back()
 		_list.add_child(Hud.label(str(step["name"]).to_upper(), 20, Palette.INK, Hud.display_bold()))
 		_list.add_child(_word_row(Templates.with_self(str(step["description"]), {"self": str(_db.chassis[m.chassis].get("name", m.chassis))}), Palette.INK,
@@ -1215,24 +1477,52 @@ func _pick_upgrade(m: Campaign.Machine) -> void:
 func _upgrade(uid: int, pick: String) -> void:
 	if run.upgrade(uid, pick):
 		_pick = {}
-		_save()
 	_refresh_in_place()
 
 
+## The tiers bought on this page given back: the Frame as the page found it, its salvage back, and
+## a module in a slot the upgrade had added back in the stores.
+func _undo_upgrade(uid: int) -> void:
+	var m := run.machine(uid)
+	var n := _bought_up(m) if m != null else 0
+	if n <= 0:
+		return
+	var was: Dictionary = (_ledger["frames"] as Dictionary)[uid]
+	var paid := Campaign.chassis_price_at(run.machine_tier(m)) - Campaign.chassis_price_at(run.machine_tier(m) - n)   # each tier up the difference of its two (Campaign.upgrade_price)
+	m.tier = int(was["tier"])
+	m.branches = (was["branches"] as Array).duplicate()
+	run.refund(paid, "upgrade")
+	while m.modules.size() > run.module_slots(m):
+		var mid := str(m.modules.pop_back())
+		run.modules[mid] = int(run.modules.get(mid, 0)) + 1
+	_refresh_in_place()
+
+
+## A wreck out of the shop now. It spends at once, and a wreck's page has changed nothing else, so
+## the run is saved and the page starts again from it (never put back: the rush is paid).
 func _rush(uid: int) -> void:
 	if run.rush(uid):
-		_save()
+		if _phase() == "frame":
+			_ledger = {}
+			_built = {}
+			_save()
+			_take_ledger()
+		else:
+			_save()
 	_refresh_in_place()
 
 
-## The stores: the pieces and modules owned and not fitted, each with SELL; the basics the hangar
-## builds, each with BUILD; and every standing city's shelf, each piece with BUY.
-func _stores_tab() -> void:
+# ---------------------------------------------------------------- the hangar's lists
+
+## The stores: the pieces and modules owned and not fitted, and the Frames, each with SELL (a
+## sale spends at once, never on a bill). A piece is built and fitted from a Frame's hardpoint.
+func _inventory() -> void:
+	_title.text = "INVENTORY"
+	_sub.text = _purse()
 	var ids := _stored()
 	var mods := _stored_modules()
-	_list.add_child(RunCards.section("IN THE STORES  ·  SALVAGE %d" % run.salvage))
 	if ids.is_empty() and mods.is_empty():
-		_list.add_child(RunCards.hint("Nothing yet. A cache claimed in a battle, a maker's offer, a basic built and the shelf bring pieces here."))
+		_list.add_child(RunCards.hint("Nothing yet. A cache claimed in a battle, a drop, a maker's offer and the shelf bring pieces here."))
 	for cid in ids:
 		var it := {"kind": "component", "id": str(cid)}
 		_list.add_child(_piece_row(str(cid), _stored_label(str(cid)), "SELL", _sell.bind(it), true, false, "+%d" % run.sale_price(it)))
@@ -1243,28 +1533,43 @@ func _stores_tab() -> void:
 	if run.roster.size() > 1:
 		_list.add_child(RunCards.section("FRAMES"))
 		for m in run.roster:
-			_list.add_child(_word_row("%s  ·  TIER %s" % [_chassis_name(m.chassis), Hud.roman(run.machine_tier(m))], Palette.INK,
+			_list.add_child(_word_row("%s  ·  TIER %s%s" % [_chassis_name(m.chassis), Hud.roman(run.machine_tier(m)), "  ·  WRECKED, WITH ITS KIT" if m.shop > 0 else ""], Palette.LOSS if m.shop > 0 else Palette.INK,
 				"SELL", _sell_machine.bind(m.uid), true, false, "+%d" % run.sale_price_machine(m.uid)))
-	_basic_rows()
-	_shelf_rows()
+	_primary.visible = false
 
 
-## Every basic the hangar builds, a row each, with what one more copy costs and BUILD.
-func _basic_rows() -> void:
-	_list.add_child(RunCards.section("BASICS  ·  SALVAGE %d" % run.salvage))
+## The basics the hangar builds, to read, each with what a copy costs to build at a hardpoint.
+func _basics_view() -> void:
+	_title.text = "BASICS"
+	_sub.text = _purse()
+	var faces: Array = []
+	var labels: Array = []
+	for cid in _basics():
+		faces.append(RunCards.face_of(_db, str(cid)))
+		labels.append("%s  ·  T%d  ·  %d SALVAGE" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid)), run.build_price(str(cid))])
+	if faces.is_empty():
+		_list.add_child(RunCards.hint("None."))
+	else:
+		_list.add_child(RunCards.face_list(faces, labels, false))
+	_primary.visible = false
+
+
+## Every basic the hangar builds (Campaign.buildable), the highest tier first, then by name.
+func _basics() -> Array:
 	var basics: Array = run.buildable()
-	basics.sort_custom(func(a, b) -> bool: return _db.component_name(a) < _db.component_name(b))
-	for cid in basics:
-		var price := run.build_price(str(cid))
-		_list.add_child(_piece_row(str(cid), "%s  ·  T%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid))], "BUILD", _build_piece.bind(str(cid)), run.salvage >= price, false, "%d" % price))
+	basics.sort_custom(func(a, b) -> bool: return _db.component_tier(a) > _db.component_tier(b) or (_db.component_tier(a) == _db.component_tier(b) and _db.component_name(a) < _db.component_name(b)))
+	return basics
 
 
-## Every standing city's shelf, a section a city and a row a piece, with its price and BUY.
+## Every standing city's shelf (Campaign.shelf), a section a city and a row a piece, with its price
+## and BUY.
 func _shelf_rows() -> void:
+	var any := false
 	for city_id in run.shelf.keys():
 		var stock: Array = run.shelf[city_id]
 		if stock.is_empty():
 			continue
+		any = true
 		_list.add_child(RunCards.section("THE SHELF  ·  %s" % MissionMap.city_name(_db, run.cities[city_id])))
 		for i in range(stock.size()):
 			var it: Dictionary = stock[i]
@@ -1278,12 +1583,8 @@ func _shelf_rows() -> void:
 					_list.add_child(_word_row("MODULE  ·  %s: %s" % [_db.module_name(id).to_upper(), _db.module_description(id)], Palette.INK, "BUY", _buy.bind(str(city_id), i), can, false, "%d" % price))
 				_:
 					_list.add_child(_word_row("FRAME  ·  %s  ·  TIER %s" % [_chassis_name(id), Hud.roman(_db.chassis_tier(id))], Palette.INK, "BUY", _buy.bind(str(city_id), i), can, false, "%d" % price))
-
-
-func _build_piece(component_id: String) -> void:
-	if run.build(component_id):
-		_save()
-	_refresh_in_place()
+	if not any:
+		_list.add_child(RunCards.hint("Nothing on the shelves."))
 
 
 func _sell(it: Dictionary) -> void:
@@ -1323,24 +1624,56 @@ func _stored_label(cid: String) -> String:
 	return "%s  ·  T%d  ·  ×%d" % [_db.component_name(cid).to_upper(), _db.component_tier(cid), int(run.components[cid])]
 
 
-## The commander's powers: a row a slot, the power it brings to every fight and CHANGE; or, a slot
-## opened, every power to bring in it.
-func _command_tab() -> void:
-	var picks: Array = Commander.legal(run.powers, _db)
-	if str(_pick.get("kind", "")) == "power":
-		var slot := int(_pick["slot"])
-		_list.add_child(_pick_head("POWER %s" % Hud.roman(slot + 1)))
-		for id in Commander.ids(_db):
-			var at := picks.find(id)
-			_list.add_child(Hud.label(Commander.name_of(str(id), _db).to_upper(), 20, Palette.INK, Hud.display_bold()))
-			_list.add_child(_word_row(Commander.description(str(id), _db), Palette.INK, "BROUGHT" if at == slot else ("TRADE" if at >= 0 else "BRING"),
-				_set_power.bind(slot, str(id)), at != slot, at >= 0))
+# ---------------------------------------------------------------- the briefing
+
+## A front's briefing, the table still under it: that battle's intel, the squad (a wreck's rush
+## with it), the commander's powers, and DEPLOY; or, a power's slot opened, every power to bring.
+func _briefing() -> void:
+	if not run.fronts().has(_front):
+		_view = "map"
+		_mission_select()
 		return
+	_tidy_squad()
+	var c: Campaign.City = run.cities[_front]
+	_title.text = MissionMap.city_name(_db, c)
+	_sub.text = _purse()
+	if _map != null:
+		_map.show_run(run, _front, false)
+	_primary.text = "DEPLOY"
+	_primary.badge = "SQUAD %d/%d" % [_squad.size(), Campaign.SQUAD]
+	_primary.set_enabled(not _squad.is_empty())
+	if str(_pick.get("kind", "")) == "power":
+		_power_picker(int(_pick["slot"]))
+		return
+	var sheet := _fixed
+	_fixed = _list   # the front's sheet, in the scrolling list here
+	_front_sheet(run.front(_front))
+	_fixed = sheet
+	_list.add_child(RunCards.section("THE SQUAD  %d/%d" % [_squad.size(), Campaign.SQUAD]))
+	for m in run.roster:
+		var in_squad := _squad.has(m.uid)
+		var words := "%s  ·  TIER %s" % [_chassis_name(m.chassis), Hud.roman(run.machine_tier(m))]
+		if m.shop > 0:
+			_list.add_child(_word_row("%s  ·  IN THE SHOP FOR %d" % [words, m.shop], Palette.LOSS, "RUSH", _rush.bind(m.uid), run.salvage >= run.rush_price(m.uid), false, "%d" % run.rush_price(m.uid)))
+		else:
+			_list.add_child(_word_row(words, Palette.INK if in_squad else Palette.MUTED, ("SQUAD %s" % Hud.roman(_squad.find(m.uid) + 1)) if in_squad else "BENCH", _toggle_squad.bind(m.uid),
+				(in_squad and _squad.size() > 1) or (not in_squad and _squad.size() < Campaign.SQUAD), not in_squad))
 	_list.add_child(RunCards.section("THE COMMANDER'S POWERS"))
+	var picks: Array = Commander.legal(run.powers, _db)
 	for slot in range(Commander.slots(_db)):
 		var id := str(picks[slot]) if slot < picks.size() else ""
 		_list.add_child(Hud.label("%s  ·  %s" % [Hud.roman(slot + 1), Commander.name_of(id, _db).to_upper()], 20, Palette.INK, Hud.display_bold()))
 		_list.add_child(_word_row(Commander.description(id, _db), Palette.INK, "CHANGE", _open_power.bind(slot), true, true))
+
+
+func _power_picker(slot: int) -> void:
+	var picks: Array = Commander.legal(run.powers, _db)
+	_list.add_child(_pick_head("POWER %s" % Hud.roman(slot + 1)))
+	for id in Commander.ids(_db):
+		var at := picks.find(id)
+		_list.add_child(Hud.label(Commander.name_of(str(id), _db).to_upper(), 20, Palette.INK, Hud.display_bold()))
+		_list.add_child(_word_row(Commander.description(str(id), _db), Palette.INK, "BROUGHT" if at == slot else ("TRADE" if at >= 0 else "BRING"),
+			_set_power.bind(slot, str(id)), at != slot, at >= 0))
 
 
 func _open_power(slot: int) -> void:
@@ -1353,6 +1686,87 @@ func _set_power(slot: int, power_id: String) -> void:
 		_pick = {}
 		_save()
 	_refresh_in_place()
+
+
+# ---------------------------------------------------------------- the other rooms
+
+## Intel: the party and each domain's road to its final, Anathema by domain, the run's numbers,
+## and the codex, every Frame and every Sprite (nothing keeps what a player has met yet, so all of
+## it shows).
+func _intel() -> void:
+	_title.text = "INTEL"
+	_sub.text = _purse()
+	_list.add_child(RunCards.section("THE PARTY"))
+	_party_rows(_list)
+	_list.add_child(RunCards.section("ANATHEMA"))
+	for fid in _db.factions.keys():
+		_list.add_child(Hud.label("%s  %d" % [_domain_name(str(fid)), int(run.anathema.get(fid, 0))], 16, Palette.MUTED if run.finals_won.has(fid) else Palette.INK, Hud.mono()))
+	_list.add_child(RunCards.section("THE RUN"))
+	var won := 0
+	var kills := 0
+	var salvage := 0
+	var wrecked := 0
+	for r in run.history:
+		won += 1 if str(r.get("result", "")) == "won" else 0
+		kills += int(r.get("kills", 0))
+		salvage += int(r.get("salvage", 0))
+		wrecked += (r.get("wrecked", []) as Array).size()
+	_list.add_child(Hud.label("BATTLES %d  ·  WON %d  ·  KILLS %d" % [run.history.size(), won, kills], 16, Palette.INK, Hud.mono()))
+	_list.add_child(Hud.label("SALVAGE EARNED %d  ·  FRAMES WRECKED %d" % [salvage, wrecked], 16, Palette.INK, Hud.mono()))
+	_list.add_child(RunCards.section("CODEX  ·  FRAMES"))
+	for id in _db.chassis.keys():
+		if str(_db.chassis[id].get("status", "")) == "planned":
+			continue
+		var u := _db.make_mech(str(id))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var l := Hud.label("%s  ·  %s" % [u.display_name.to_upper(), RunCards.plate(_db, str(id))], 16, Palette.INK)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		row.add_child(l)
+		row.add_child(_codex_button(func() -> void: _codex.open(_db.codex_for_unit(u))))
+		_list.add_child(row)
+	for fid in _db.factions.keys():
+		_list.add_child(RunCards.section("CODEX  ·  %s" % _domain_name(str(fid))))
+		for foe in _db.foes.keys():
+			if str(_db.foes[foe].get("faction", "")) != str(fid):
+				continue
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 10)
+			var name := Hud.label(_foe_name(str(foe)), 16, Palette.INK)
+			name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			name.clip_text = true
+			line.add_child(name)
+			line.add_child(_codex_button(func() -> void: _codex.open(_db.codex_for_foe(_db.make_foe(str(foe))))))
+			_list.add_child(line)
+	_primary.visible = false
+
+
+## Engineering: a room of the menu that is not built.
+func _engineering() -> void:
+	_title.text = "ENGINEERING"
+	_sub.text = _purse()
+	_fixed.add_child(RunCards.hint("Not built. The cities' defences will be raised here."))
+	_primary.visible = false
+
+
+## Procurement: the showroom, to look at, and under it every standing city's shelf to buy from.
+func _procurement() -> void:
+	_title.text = "PROCUREMENT"
+	_sub.text = _purse()
+	var names: Array = []
+	var marks: Array = []
+	for v in Showroom.VIEWS:
+		names.append(str(v).to_upper())
+		marks.append("")
+	_fixed.add_child(_chips(names, marks, _look, _look_at))
+	_shelf_rows()
+	_primary.visible = false
+
+
+func _look_at(index: int) -> void:
+	_look = clampi(index, 0, Showroom.VIEWS.size() - 1)
+	_refresh()
 
 
 func _close_info() -> void:
@@ -1642,6 +2056,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_codex.close()
 		elif _info != null:
 			_close_info()
+		elif _phase() == "frame" and _battle == null:
+			if _pick.is_empty():
+				_leave_frame()   # the phone's own back asks as BACK does
+			else:
+				_close_pick()
 		else:
 			return
 		get_viewport().set_input_as_handled()
