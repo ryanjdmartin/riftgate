@@ -443,8 +443,8 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.761, the page's Version 545, from this
-  file at `84c16600` (15 December): the next merge's BASE. If another session moved the live page,
+  rows in the summary form its first row gives. Live at v0.777, the page's Version 546, from this
+  file at `22b88ee4` (19 December): the next merge's BASE. If another session moved the live page,
   publish `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages),
   BASE checked against the live page byte for byte first. After main merges in, check the tables
   script's run before keeping it: a row it reverts belongs to a branch not yet landed. The page is
@@ -453,8 +453,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk.
-  Version 449 (17 December, from main at `12091ce`: the Polar Bear's knees no longer thrown in a
-  corner, a foot lifting before its knee meets its limit) is the last publish. Outside viewers do
+  Version 450 (19 December, from main at `22b88ee4`: the Cassowary's second redesign, its rig's
+  count Spun Up, the die readout's hits a line, and the Echidna's Tether without its Sap) is the
+  last publish. Outside viewers do
   not matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's
   warning that people outside the organization cannot open the page needs no action. A
   publish names the page as well (`file_path`: the service refuses supporting files alone): where

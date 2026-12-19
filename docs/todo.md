@@ -182,7 +182,7 @@ pieces, so each stands on the footing in the first line.
 - [ ] The map mechanics the elites' fantasies ask for beyond what they carry today (an aura or a field effect) and the battle bot answering them, once Ryan marks the kits; the Thunder Ape to carry enemy Shocked when the bible's section 12 settles it
 - [ ] Prices and tier ladders (the bible's pricing rows, section 11), after tier one's sizing: the equipment ramp he wants first, the ladders per tier on the formations and recolours, the area pieces on the formation cells alone, and the crossing's price
 - [ ] Procurement on the run (the shelf: components and chassis for Favour, a blueprint rare and dear, the Arsenal's trickle at the capital), after the economy pass; and the loot's modules, now that the run holds modules
-- [ ] The powers' first read: the matrix with `--powers` on the desk at whole blocks of seeds (192, sixteen powers a block), each power's lift beside Ryan's play of the cooldowns (the bible's section 12); the campaign and the other runners still bring none
+- [ ] The powers' first read: the matrix with `--powers` on the desk at whole blocks of seeds (192, sixteen powers a block), each power's lift beside Ryan's play of the cooldowns (the bible's section 12); the planner beside the greedy on the team rows, since the setups Direct Order finds and Lock In keeps pay past the one round the greedy reads, and a row that lays Brittle or Ablating, since those are all Pin Down holds and the starting trio lays neither; the campaign and the other runners still bring none
 - [ ] Onboarding: the gesture tutorial and the cheat sheet, the reroll rule and the round first
 
 ## Map and screens
