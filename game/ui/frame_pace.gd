@@ -11,11 +11,13 @@ extends Node
 ## screen holds one of these as a child, and the one on top (the last to enter the tree) ticks
 ## every paced view once a frame: a view of a kind with a cap draws when its kind's turn comes
 ## and holds otherwise. With no screen up nothing ticks and every paced view draws every frame,
-## so a view made alone (a tool, a test) is as it was.
+## so a view made alone (a tool, a test) is as it was. A view that feeds another (a mirror's
+## picture on a floor) is tied to it with `follow`, and draws on the frames its leader does.
 
 static var _claims: Array = []
 static var _views := {}   # a view's instance id -> {"view": WeakRef, "kind", "on"}
 static var _owed := {}    # a kind -> the seconds since its views last drew
+static var _tied := {}    # a following view's instance id -> {"view": WeakRef, "leader": WeakRef}
 
 var kind := str(Settings.PACE_KINDS[0])
 
@@ -52,6 +54,25 @@ static func pace(view: SubViewport, of: String, on: bool = true) -> void:
 		return
 	_views[view.get_instance_id()] = {"view": weakref(view), "kind": of, "on": on}
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	_lead()
+
+
+## Tie `view` to `leader`: it draws on the frames its leader draws and holds when it holds.
+static func follow(view: SubViewport, leader: SubViewport) -> void:
+	if view == null or leader == null:
+		return
+	_tied[view.get_instance_id()] = {"view": weakref(view), "leader": weakref(leader)}
+	_lead()
+
+
+static func _lead() -> void:
+	for id in _tied.keys():
+		var view: SubViewport = (_tied[id]["view"] as WeakRef).get_ref()
+		var leader: SubViewport = (_tied[id]["leader"] as WeakRef).get_ref()
+		if view == null or leader == null:
+			_tied.erase(id)
+		elif view.render_target_update_mode != leader.render_target_update_mode or leader.render_target_update_mode == SubViewport.UPDATE_ONCE:
+			view.render_target_update_mode = leader.render_target_update_mode
 
 
 ## Take `view` back from the pace: its update mode is its owner's again.
@@ -96,4 +117,5 @@ static func tick(delta: float, free_run: bool = false) -> Dictionary:
 			mode = SubViewport.UPDATE_ONCE if bool(due[entry["kind"]]) else SubViewport.UPDATE_DISABLED
 		if view.render_target_update_mode != mode or mode == SubViewport.UPDATE_ONCE:
 			view.render_target_update_mode = mode
+	_lead()
 	return due
