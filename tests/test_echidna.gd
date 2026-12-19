@@ -345,6 +345,21 @@ func test_the_bot_prices_the_bolt_a_needle_brings() -> void:
 	assert_eq(Policy.needle_bolts(2, 3, 3, 1), [2, 1], "and every second needle after fires it again")
 
 
+func test_the_bot_prices_the_needle_a_lured_debuff_caster_brings() -> void:
+	var lure := Face.attack(0, I, [K.LURE])
+	var u := _mech(Die.single(lure))
+	var other := Unit.mech(1, "Other", Vector2i.ZERO)
+	other.die = Die.single(Face.blank())
+	var foe := _foe(30, 2)
+	var sk := _fight([u, other], [foe])
+	foe.action = {"id": "hush", "name": "Hush", "kind": "debuff", "effect": "jam", "text": ""}
+	foe.target = sk.mechs[1]
+	var bot := Policy.new()
+	assert_true(bot.lured_needles(sk, sk.mechs[0], lure, [foe]) > 0.0, "a debuff caster turned onto it brings a needle")
+	foe.action = {"id": "knit", "name": "Knit", "kind": "defend", "effect": "regenerate", "value": 1, "text": ""}
+	assert_eq(bot.lured_needles(sk, sk.mechs[0], lure, [foe]), 0.0, "a move that lands on no machine brings none")
+
+
 func test_chain_strikes_a_needled_target_too() -> void:
 	# Chain strikes every conductor (Ryan, 21 November: "Any conductor"): a needle in its own target
 	# stays through the strike, so the arc strikes it as well.
