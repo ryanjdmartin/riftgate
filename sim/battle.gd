@@ -68,8 +68,10 @@ var history: Array = []
 var planned: Array = []
 ## The fights hunters forced this turn, first in line (bible section 5), one a hunter, a machine
 ## caught twice in two of them (Battlefield.forced_fights): [{"prey": Unit, "hunters": [the
-## hunter]}]. While any is left, the first is the only fight that may open and the turn cannot
-## end; its prey cannot move, and fights in each of its catches whether it has fought or not.
+## hunter]}]. While any is left, the first is the only fight that may open (orders onto other
+## packs wait behind it, next_fight) and the turn cannot end; its prey cannot move, nor be ordered
+## onto any pack but the next catch's hunters (can_order), and fights in each of its catches
+## whether it has fought or not.
 var forced: Array = []
 ## Attack orders (bible section 5): mech id -> the pack it fights when ENGAGE is pressed, in
 ## the order given. A drag or a tap onto a pack gives one; nothing opens until ENGAGE, so a
@@ -1212,7 +1214,7 @@ func still_to_act() -> Array[Unit]:
 			out.append(m)
 			continue
 		for p in field.packs():
-			if can_target(p) and in_range_from(m, m.pos, p):
+			if can_order(m, p) and in_range_from(m, m.pos, p):
 				out.append(m)
 				break
 	return out
@@ -1236,19 +1238,22 @@ func next_fight_is_boss() -> bool:
 	return bool(roster(f["target"]).get("all_in", false))
 
 
-## The fight the player would open at `target`, or the next fight a hunter forced, which comes
-## first whatever is tapped (bible section 5): {"targets": the pack attacked, or the hunter that
-## caught a machine, "in_range": the machines whose attack range covers a target, "eligible": those of them with an
-## action left (a caught machine always), "pinned": the caught machine or null, "forced":
-## whether this is a forced fight}. Empty when there is none.
+## The fight at `target` (bible section 5): a hunter's catch when `target` is one of its hunters,
+## the next catch when it is null, else the pack's own, a catch waiting or not (a fight ordered
+## behind a catch shows its own; attack() opens the next catch first, whatever it is asked):
+## {"targets": the pack attacked, or the hunter that caught a machine, "in_range": the machines
+## whose attack range covers a target, "eligible": those of them with an action left (a caught
+## machine always), "pinned": the caught machine or null, "forced": whether this is a forced
+## fight}. Empty when there is none.
 func roster(target: Unit = null) -> Dictionary:
 	if state != State.PLAN:
 		return {}
 	var targets: Array = []
 	var pinned: Unit = null
-	if not forced.is_empty():
-		targets = (forced[0]["hunters"] as Array).duplicate()
-		pinned = forced[0]["prey"]
+	var catch := _catch_at(target)
+	if not catch.is_empty():
+		targets = (catch["hunters"] as Array).duplicate()
+		pinned = catch["prey"]
 	elif can_target(target):
 		targets = [target]   # the one gate (can_target): on the field, the enemy's, no seal on it
 	else:
@@ -1279,10 +1284,20 @@ func roster(target: Unit = null) -> Dictionary:
 	return r
 
 
+## The catch waiting that a fight at `target` is: the one whose hunters hold it, the next when
+## `target` is null; empty when it is none (roster).
+func _catch_at(target: Unit) -> Dictionary:
+	for f in forced:
+		if target == null or (f["hunters"] as Array).has(target):
+			return f
+	return {}
+
+
 ## Open a fight: the machines committed (those of `machines` the roster allows; a caught
 ## machine always) against the target, one pack (the one ordered onto, or a catch's hunter),
-## nothing joining (the long wall brief 3.4). The skirmish, or null when refused (not the player's turn, no fight
-## there, nobody to commit).
+## nothing joining (the long wall brief 3.4). While a catch waits it is the fight that opens,
+## whatever `target` is: the catch comes first. The skirmish, or null when refused (not the
+## player's turn, no fight there, nobody to commit).
 func attack(target: Unit, machines: Array) -> Skirmish:
 	if state != State.PLAN:
 		return null
@@ -1292,7 +1307,7 @@ func attack(target: Unit, machines: Array) -> Skirmish:
 	# action and fought the same turn, a fight the player cannot make (the battle screen audit,
 	# Bug 3; folded here 2 December).
 	take_plan()
-	var r := roster(target)
+	var r := roster(null if not forced.is_empty() else target)   # the next catch comes first
 	if r.is_empty():
 		return null
 	var group := fight_group(r, machines)
@@ -1396,23 +1411,32 @@ func attack_hex(m: Unit, target: Unit) -> Vector2i:
 	return best
 
 
-## Whether a fight may be ordered at `target` now: a pack on the field, and while a hunter's
-## catch waits, one of its hunters alone (that fight comes first).
+## Whether `target` is a pack that may be fought now: on the field, the enemy's, no seal on it.
+## A catch waiting refuses no pack: an order onto another waits behind it (next_fight), and which
+## machine may be ordered onto what is can_order's.
 func can_target(target: Unit) -> bool:
-	if target == null or not target.is_enemy() or not field.units.has(target) or target.sealed:
+	return target != null and target.is_enemy() and field.units.has(target) and not target.sealed
+
+
+## Whether `m` may be ordered onto `target` now: a pack that may be fought (can_target), any of
+## them while a catch waits (the rules' queue: a catch first, then the packs in the order their
+## orders were given), but a caught machine onto the next catch's hunters alone (any machine beside
+## them may join it): an order onto a pack would wait behind its own catch, which spends its action.
+func can_order(m: Unit, target: Unit) -> bool:
+	if m == null or not can_target(target):
 		return false
-	if not forced.is_empty():
+	if is_pinned(m):
 		return (forced[0]["hunters"] as Array).has(target)
 	return true
 
 
 ## Order a machine onto `target` for ENGAGE: on the player's turn, with an action left, the
-## target in range where it stands now (a machine moves first), and the target one that may
-## be fought now. False when refused.
+## target in range where it stands now (a machine moves first), and the target one it may be
+## ordered onto now (can_order). False when refused.
 func order(m: Unit, target: Unit, push: bool = true) -> bool:
 	if state != State.PLAN or m == null or not field.units.has(m) or actions_left(m) <= 0:
 		return false
-	if not can_target(target) or not in_range_from(m, m.pos, target):
+	if not can_order(m, target) or not in_range_from(m, m.pos, target):
 		return false
 	if orders.get(m.id, null) == target:
 		return true
@@ -1437,14 +1461,14 @@ func cancel_order(m: Unit) -> void:
 ## route, from the farthest hex in range its move left reaches from its latest waypoint, or where
 ## it stands. An order onto another pack replaces the one standing. What happened: "ordered",
 ## "moved" (the route ended out of range: it moved, and no order), "refused" (not
-## a pack that may be fought now, or no action left), "out_of_reach", "no_room" (a carrier's
-## block does not fit where the route ends) or "blocked" (the route cannot be walked).
+## a pack it may be ordered onto now, can_order, or no action left), "out_of_reach", "no_room" (a
+## carrier's block does not fit where the route ends) or "blocked" (the route cannot be walked).
 func order_onto(m: Unit, target: Unit, draft: Array = []) -> String:
 	if m == null or state != State.PLAN:
 		return "refused"
 	if draft.is_empty() and order_of(m) == target:
 		return "ordered"
-	if not can_target(target) or actions_left(m) <= 0 or played.has(m.id):
+	if not can_order(m, target) or actions_left(m) <= 0 or played.has(m.id):
 		return "refused"
 	var snap := _snapshot(m)
 	var out: Array = _order_onto(m, target, draft)   # [the result, whether anything changed]
@@ -1537,14 +1561,15 @@ func engage() -> Skirmish:
 
 
 ## Drop an order whose machine is gone, has no action left or stands out of range, or whose
-## pack is gone or cannot be fought now. Run where the state changes (a machine's walk, a fight's
-## end, an undo's restore), never in a query: next_fight and fights_waiting only ask (the battle
-## screen audit's Structure 5; until 2 December both pruned, and spent an action, as they answered).
+## pack is gone or may no longer be ordered onto (can_order). Run where the state changes (a
+## machine's walk, a fight's end, an undo's restore), never in a query: next_fight and
+## fights_waiting only ask (the battle screen audit's Structure 5; until 2 December both pruned,
+## and spent an action, as they answered).
 func _prune_orders() -> void:
 	for uid in orders.keys():
 		var m := field.unit_by_id(int(uid))
 		var target: Unit = orders[uid]
-		if m == null or actions_left(m) <= 0 or not can_target(target) or not in_range_from(m, m.pos, target):
+		if m == null or actions_left(m) <= 0 or not can_order(m, target) or not in_range_from(m, m.pos, target):
 			orders.erase(uid)
 			if m != null and played.has(m.id):
 				_end_action(m.id)

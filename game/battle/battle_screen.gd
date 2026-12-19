@@ -660,7 +660,7 @@ func _select(u: Unit) -> void:
 	# remain, re-draw reachable hexes from the waypoint"), and the packs it could be ordered onto.
 	_map.destinations = battle.destinations_for(u) if u != null else {}
 	_map.threat = battle.threat_for(u) if u != null else {}
-	_map.may_fight = battle.can_target   # the packs lit are the ones the engine lets it fight now
+	_map.may_fight = battle.can_order   # the packs lit are the ones the engine lets it be ordered onto now
 
 
 # ---------------------------------------------------------------- gestures
@@ -1611,7 +1611,7 @@ func _order_attack(m: Unit, target: Unit, draft: Array) -> void:
 			_select(m)
 		"refused":
 			Sound.play("ui_back")
-			_map.flash(target.pos, Templates.say("map.refuse_catch" if not battle.forced.is_empty() else "map.refuse_order"))
+			_map.flash(target.pos, Templates.say("map.refuse_catch" if battle.is_pinned(m) else "map.refuse_order"))   # a caught machine's catch comes first
 			_refresh()
 			return
 		"out_of_reach":
@@ -1635,7 +1635,7 @@ func _order_attack(m: Unit, target: Unit, draft: Array) -> void:
 ## drawing it; else the next fight ENGAGE opens; else a pack looked at. The roster (Battle.roster)
 ## and "committed", the machines in it.
 func _fight_preview() -> Dictionary:
-	if _draft_unit != null and _drag_target != null and battle.can_target(_drag_target):
+	if _draft_unit != null and _drag_target != null and battle.can_order(_draft_unit, _drag_target):
 		var r := battle.roster(_drag_target)
 		if not r.is_empty():
 			var team: Array = _ordered_onto(r["targets"])

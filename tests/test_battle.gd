@@ -1567,9 +1567,9 @@ func test_boss_death_seals_the_rift() -> void:
 
 
 func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
-	# Bible section 5: a hunter within its ring of its prey has caught it; that fight comes
-	# first on the player's turn, whatever is tapped, its prey cannot move, and the turn
-	# cannot end until it is fought.
+	# Bible section 5: a hunter beside its prey has caught it; that fight comes first on the
+	# player's turn, whatever is asked to open, its prey cannot move, and the turn cannot end
+	# until it is fought.
 	var b := _battle()
 	var m: Unit = b.mechs()[0]
 	var other: Unit = b.field.packs()[1]
@@ -1584,13 +1584,15 @@ func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
 	assert_eq(b.catchers_of(m), [hunter], "by the hunter: its fight, the map's order and the board's")
 	assert_true(b.catchers_of(b.mechs()[1]).is_empty(), "and nobody else is caught")
 	assert_true(b.destinations_for(m).is_empty(), "and cannot move")
-	var r := b.roster(other)
-	assert_eq(r["targets"], [hunter], "the forced fight comes first whatever is tapped")
+	var r := b.roster()
+	assert_eq(r["targets"], [hunter], "the next fight is the catch")
 	assert_eq(r["pinned"], m, "with its prey in it")
+	assert_eq(b.roster(hunter)["pinned"], m, "the hunter's fight is the catch too")
+	assert_eq(b.roster(other)["targets"], [other], "another pack's fight is its own, to be ordered behind the catch")
 	assert_true(b.end_turn().is_empty(), "the turn cannot end before it")
 	var sk := b.attack(other, [])
 	assert_true(sk != null, "it opens with nobody else committed")
-	assert_true(sk.packs.has(hunter), "against the hunter")
+	assert_true(sk.packs.has(hunter), "against the hunter, whatever was asked")
 	_win(sk)
 	b.finish_skirmish()
 	assert_true(b.forced.is_empty(), "fought")
@@ -2035,7 +2037,11 @@ func test_moving_out_of_range_drops_the_order() -> void:
 	assert_true(b.orders.is_empty(), "out of range: the order drops")
 
 
-func test_a_catch_comes_first_through_engage() -> void:
+## A catch comes first through ENGAGE, and an order onto another pack waits behind it (the rules'
+## queue: a catch first, then the packs in the order their orders were given; Ryan, 19 December,
+## from play: "Petrel is caught by reaper. Clydesdale and echidna are able to move, but not engage
+## anything other than the reaper"). The caught machine's own fight is its catch.
+func test_a_catch_comes_first_through_engage_and_orders_wait_behind_it() -> void:
 	var b := _battle()
 	var m: Unit = b.mechs()[0]
 	var helper: Unit = b.mechs()[1]
@@ -2045,18 +2051,32 @@ func test_a_catch_comes_first_through_engage() -> void:
 	hunter.behaviour = "hunt"
 	hunter.prey = m.id
 	b._new_turn()
-	assert_false(b.can_target(other), "another pack cannot be ordered on while the catch waits")
 	assert_false(b.next_fight().is_empty(), "the catch is ready to engage with nobody ordered")
 	assert_eq(b.next_fight()["target"], null, "the catch, not a pack tapped")
-	if b.in_range_from(helper, helper.pos, hunter):
-		assert_true(b.order(helper, hunter), "a helper in range may be ordered onto the hunter")
+	_engage(b, other, helper)
+	assert_true(b.can_order(helper, other), "another machine may be ordered onto another pack while the catch waits")
+	assert_false(b.can_order(m, other), "the caught machine may not: its catch comes first")
+	assert_true(b.can_order(m, hunter), "its catch's hunter it may")
+	assert_eq(b.order_onto(m, other), "refused", "and an order onto another pack is refused")
+	assert_true(b.order(helper, other), "the other machine is ordered")
+	var waiting := b.fights_waiting()
+	assert_eq(waiting.size(), 2, "two fights wait")
+	assert_eq(waiting[0]["prey"], m, "the catch first")
+	assert_eq(waiting[1]["target"], other, "then the pack ordered on")
+	assert_eq(b.next_fight()["target"], null, "the catch still opens first")
 	var sk := b.engage()
 	assert_true(sk != null, "it opens")
-	assert_true(sk.packs.has(hunter), "against the hunter")
-	var in_it := false
-	for ms in sk.mechs:
-		in_it = in_it or ms.unit == m
-	assert_true(in_it, "with its prey in it")
+	assert_true(sk.packs.has(hunter) and not sk.packs.has(other), "against the hunter alone")
+	assert_true(sk.mechs.any(func(ms) -> bool: return ms.unit == m), "with its prey in it")
+	assert_false(sk.mechs.any(func(ms) -> bool: return ms.unit == helper), "and not the machine ordered elsewhere")
+	_win(sk)
+	b.finish_skirmish()
+	assert_true(b.forced.is_empty(), "the catch fought")
+	assert_eq(b.order_of(helper), other, "the order behind it stands")
+	assert_eq(b.next_fight()["target"], other, "and opens next")
+	var sk2 := b.engage()
+	assert_true(sk2 != null and sk2.packs.has(other), "against the pack ordered on")
+	assert_true(sk2.mechs.any(func(ms) -> bool: return ms.unit == helper), "with the machine ordered onto it")
 
 
 ## The hexes a battle's machines move feed the run's Sponsorship (Kestrel's measure, the
