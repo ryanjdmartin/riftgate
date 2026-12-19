@@ -772,10 +772,11 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   what is coming on the same line ("Brittle 2 (+1 incoming)", one the unit lacks "(incoming)", a
   rally "from" its ralliers), what it does a tap on its term away, and the round's warning of a
   wreck; then a foe's intent, the plate under the foe its chip, a line a mark: its move's name,
-  its blow as its plate reads it, a strike's over its strikes, with the move's own number and what
-  moved it in a bracket ("Attack 6 Strikes 2 (5 +1)"), when it lands, its riders and its rule, a
-  line an effect (a plain blow has none past these), and last the machine it is aimed at by name
-  with its move's word after it ("Skua, the hottest Frame"); a move on one of its own names its
+  its blow as its plate reads it, a strike's, with the move's own number and what moved it in a
+  bracket ("Attack 6 (5 +1)"), its hits past one the line under it as a die's are ("2 hits", the
+  strikes mark at its head in the plate's colour, the move's other lines at the edge), when it
+  lands, its riders and its rule, a line an effect (a plain blow has none past these), and last
+  the machine it is aimed at by name with its move's word after it ("Skua, the hottest Frame"); a move on one of its own names its
   pick, and a Last Gasp at one Frame names its killer. The colours are the
   unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
   cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
@@ -788,7 +789,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   status the battle keeps), each named with its source; then its die in one column, each
   component a row (its tile, its name, its type as its icon shows it, Weapon, Shield, Vent, or
   Equipment for a buff or a debuff, and its tags, then the readout's marks joined into three
-  lines: its number, heat and target; its keywords; its own rules; then its passive and the
+  lines: its number, hits, heat and target; its keywords; its own rules; then its passive and the
   steps taken on it), at the component's own numbers; a foe's moves the same way, at its own
   numbers, its last act last; then its lore and its quote, neither of which says a rule: what a
   piece does is its own lines' (what it gains during a status among them). Every title stands on a line of its

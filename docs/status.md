@@ -45,10 +45,10 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1933 tests, 450,079 checks, green on 4.8-beta4 (19 December, main merged under the economy's engine:
+- Tests: 1933 tests, 450,082 checks, green on 4.8-beta4 (19 December, main merged under the economy's engine:
   Retask a roll and Direct Order a set, beside a Sprite a weapon is held over showing all its
-  lines, the die readout's hits a line of their own and the Echidna's Tether without its Sap).
-  Read the checks' count, never
+  lines, the die's and a Sprite's readout with their hits a line of their own and the Echidna's
+  Tether without its Sap). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -257,8 +257,8 @@ play line in the to-do's Ryan list.
   (his "two rows of 4"), laid again once the machines frame their models (a fight set up out of
   the tree had laid them over the whole frame); the die reads its strike's blow with the mark, and held over a Sprite what
   the spend takes off it (Shocked and Barrier in), the mark dropped; the readouts read per hit,
-  {blow} ({base} + {modifiers}), the die's its hits a line of their own under it by their mark
-  ("2 hits", 19 December); every change a held die makes to a plate pulses, and a line whose
+  {blow} ({base} + {modifiers}), their hits a line of their own under it by their mark ("2
+  hits", 19 December: the die's, then a Sprite's in its plate's colour); every change a held die makes to a plate pulses, and a line whose
   number it changes shows unasked, pulsing, and a weapon or a debuff held over a Sprite shows all
   its lines (19 December, his "I want to see all its intent lines"); the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
@@ -457,8 +457,8 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live at v0.761, the page's Version 545, from this
-  file at `84c16600` (15 December): the next merge's BASE. If another session moved the live page,
+  rows in the summary form its first row gives. Live at v0.777, the page's Version 546, from this
+  file at `22b88ee4` (19 December): the next merge's BASE. If another session moved the live page,
   publish `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages),
   BASE checked against the live page byte for byte first. After main merges in, check the tables
   script's run before keeping it: a row it reverts belongs to a branch not yet landed. The page is
@@ -467,8 +467,9 @@ it, and every file the publish replaces, again); an agent can read and publish i
   compacted partway has no room to read it whole again.
 - The hangar: https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH, source `tools/hangar.html`, files
   from `tools/hangar_data.py`'s printed map, which runs whole on the Windows desk.
-  Version 449 (17 December, from main at `12091ce`: the Polar Bear's knees no longer thrown in a
-  corner, a foot lifting before its knee meets its limit) is the last publish. Outside viewers do
+  Version 450 (19 December, from main at `22b88ee4`: the Cassowary's second redesign, its rig's
+  count Spun Up, the die readout's hits a line, and the Echidna's Tether without its Sap) is the
+  last publish. Outside viewers do
   not matter (Ryan, 5 December: "Outside viewers don't matter"), so the service's
   warning that people outside the organization cannot open the page needs no action. A
   publish names the page as well (`file_path`: the service refuses supporting files alone): where
