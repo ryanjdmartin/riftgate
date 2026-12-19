@@ -33,9 +33,12 @@ retires when the build lands; the model is `tools/economy_model.py`, its reads i
 - **The capital** loses a quarter of its gate to each city that falls, and the fourth loses the
   run. Nothing drains it between falls and nothing mends it.
 - **A won final** pays nothing; the hero gone from the finale's line is its reward.
+- **A battle is won, conceded or lost.** Won, it banks its take and its offer. A squad wiped
+  or a gate at nothing fells the city and banks nothing. A withdrawal, from the battle's menu,
+  concedes the city, keeps the machines standing and banks the take so far. No city is held
+  wounded.
 - **No catch-up.** Nothing is added to soften a loss (his lean: "Slay the Spire doesn't
-  rubberband you"); a run that is behind is poorer for it. A battle wiped and held keeps its
-  kills' salvage, as it has since 7 October, unless he cuts it.
+  rubberband you"); a run that is behind is poorer for it.
 - **The Arsenal** reaches the shelf more often as the Convergence falls. As he pictures it, not
   yet a rule: a gift from the Council between missions, a bundle to choose from, backhanded,
   for "failing" to stop the Convergence, which is the player winning; and perhaps boons, their
@@ -79,6 +82,10 @@ three purchases at a visit.
 
 ## What the model says to watch
 
+- **Four lives.** With a wipe felling the city, a squad that wins three battles in five loses
+  about three cities and one run in five before the finale; nine in ten barely feels it. The
+  first battle, fought by three, is where a life is cheapest to lose.
+
 - **The field is rich.** About fifty component copies a run for sixteen hardpoints before an
   elite or a boss drops any. If selling them swamps the kills, the caches thin out or hold more
   salvage and fewer copies; the sell rate stays one number.
@@ -93,7 +100,8 @@ three purchases at a visit.
 1. `sim/campaign.gd`: one purse; no fee for a win and the damage fee; the capital by quarters,
    no drain, no repair; the rush by its chassis; an upgrade by the difference; no blueprints, no
    token; basics built; a chassis's stock re-dealt to basics (thirteen of the higher chassis
-   stock a find today, each its own chassis's session); elites' and bosses' loot; selling.
+   stock a find today, each its own chassis's session); elites' and bosses' loot; selling; a
+   wipe felling the city, and the withdrawal (the battle's menu is the screens').
 2. The shelf: its stock, its draw at each point, a fallen city's maker gone from it, a besieged
    maker's stock "dearer and then rarer".
 3. The runner's spending policy (`tools/campaign_run.gd`), so the placeholders are read on the
@@ -109,6 +117,5 @@ three purchases at a visit.
   section 12).
 - The Council's gift and any boons: what triggers them and what is in them, proposed in chat
   before anything lands.
-- Whether a battle wiped and held keeps its kills' salvage (it does today).
 - A domain's drop of its own, with the domains' themes.
 - What a boss is worth in Anathema.

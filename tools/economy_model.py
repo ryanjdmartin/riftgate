@@ -134,7 +134,8 @@ class Run:
 
     def __init__(self, rng, p, shape, spares=(), rushes=True, mends=True, least=3, short_cost=2.0,
                  wreck_on_win=0.1, win_gate_loss=15, held_share=0.5, slope=0.0, clean=None,
-                 one=False, fee=1.0, rush_price=RUSH):
+                 one=False, fee=1.0, rush_price=RUSH, wipe_falls=False):
+        self.wipe_falls = wipe_falls   # 19 December: a wiped squad's city falls outright
         # one: the single purse of 18 December (the module's note on tables 11 and 12).
         self.one, self.fee, self.rush_price = one, fee, rush_price
         self.rush_spent = 0
@@ -222,7 +223,7 @@ class Run:
                 self.quiet[fought] = 2   # counted down once below, so quiet through the next point
                 self.shop += [1] * sum(1 for _ in range(fielded) if self.rng.random() < self.wreck_on_win)
             else:
-                self.gates[fought] -= CITY_GATE // 4 + 5 * self.c
+                self.gates[fought] -= CITY_GATE if self.wipe_falls else CITY_GATE // 4 + 5 * self.c
                 self.shop += [1] * fielded
                 if self.gates[fought] <= 0:
                     self.fall(fought)
@@ -497,6 +498,17 @@ def main():
         rows.append(["%g" % rate] + cells + [about(LOOT / 2.0 / rate)])
     table("12. The damage fee: what a gate's loss takes of a won battle's salvage, at tier one and at tier three",
           ["Salvage a gate point", "15 points lost of %d" % CITY_GATE, "50", "100", "The whole gate", "Gate points one cache is worth (about %d salvage)" % (LOOT // 2)], rows)
+
+    # 13. A wipe fells the city (19 December), beside the graded loss, on the one purse.
+    rows = []
+    for label, kw in (("the graded loss, no spare", {}), ("a wipe fells the city, no spare", {"wipe_falls": True}),
+                      ("a wipe fells the city, a fifth and a sixth", {"wipe_falls": True, "spares": ((1, 1), (5, 1))})):
+        for pw in (0.9, 0.75, 0.6):
+            rs = runs(T, a.seed, p=pw, **dict(one, rush_price=200, **kw))
+            rows.append([label if pw == 0.9 else "", "%d%%" % round(pw * 100), band([r.battles for r in rs]), band([r.wins for r in rs]),
+                         band([sum(r.fallen) for r in rs]), "%d%%" % round(sum(1 for r in rs if r.lost) * 100.0 / len(rs))])
+    table("13. A wiped squad's city falls outright, beside the graded loss: one purse, a rush at 200",
+          ["The rule", "A full squad wins", "Battles fought", "Wins", "Cities fallen", "Runs lost before the finale"], rows)
 
 
 if __name__ == "__main__":

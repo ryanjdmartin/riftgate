@@ -15137,3 +15137,29 @@ rushes whenever its purse fields a full squad by it, so the rush counts are a ce
   25 salvage is worth 25 gate points at one a point, 12 at two.
 
 Cited by `docs/economy_proposal.md`, section 7: a direction, no price.
+
+## 19 December: a wiped squad's city falls outright, in the economy's model
+
+**The question** (Ryan, 18 December: "the situation of lose battle but city stands just isn't
+necessary. Why wouldn't the city fall?"). `python3 tools/economy_model.py`, table 13, 4,000
+runs a cell, seed 1, on the one purse with a rush at 200: the graded loss (a wipe's strike a
+quarter of the gate and 5 more a point) beside a wipe that fells the city. The middle half of
+the runs; no withdrawal is modelled, and a battle is a coin.
+
+| The rule | A full squad wins | Battles fought | Wins | Cities fallen | Runs lost before the finale |
+|---|---|---|---|---|---|
+| the graded loss, no spare | 90% | 11 to 12 | 9 to 12 | 0 to 1 | 0% |
+| | 75% | 9 to 11 | 6 to 9 | 1 to 2 | 2% |
+| | 60% | 7 to 10 | 3 to 7 | 1 to 3 | 7% |
+| a wipe fells the city, no spare | 90% | 10 to 12 | 8 to 12 | 0 to 2 | 0% |
+| | 75% | 8 to 10 | 5 to 8 | 2 to 3 | 6% |
+| | 60% | 6 to 9 | 3 to 6 | 3 | 20% |
+| a wipe fells the city, a fifth and a sixth | 90% | 10 to 12 | 8 to 12 | 0 to 2 | 0% |
+| | 75% | 8 to 10 | 5 to 8 | 2 to 3 | 7% |
+| | 60% | 6 to 9 | 3 to 6 | 3 to 4 | 25% |
+
+Read: a squad that mostly wins barely feels the rule; one that wins three in five loses about
+three cities and a run in five to a quarter before the finale, and its run is a battle or two
+shorter, each fall taking a point off the Convergence. Spares do not help here: the model's
+wipe wrecks whoever was fielded and the city is gone either way. Cited by the bible's row on a
+battle's ends (section 3).

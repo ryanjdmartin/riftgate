@@ -2890,6 +2890,11 @@ and nothing scales a pack.
   rift's tier and the gate's damage (section 10's currency row).
 - The boss's research token is decided out and still dealt (the bible's section 10, the offers
   row, 18 December): a win's one pick is to be the maker's offer.
+- A battle's ends are decided anew and the old still run (the bible's section 3, the row on a
+  battle's ends, and section 4, the withdrawal's, 19 December): a squad wiped is to be a city
+  fallen, with no strike on the gate and no city held wounded; and a battle is to be conceded
+  from its menu, the city falling, the machines standing kept and the battle's take banked. The
+  campaign as written above grades a wipe and offers no withdrawal.
 - Blueprints are decided out and still run (the bible's section 10, the shelf row, 17 December):
   nothing is to be built from a find, every find one item, the basics always to be had at tiers
   one and two, a chassis stocking basics alone, and pieces, modules and chassis (never the last) selling back

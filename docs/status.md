@@ -418,7 +418,9 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    damage; no blueprints and no boss's token, every find one item; basics built at tiers one
    and two; the shelf the core, selling and buying back; elites and bosses dropping loot; an
    upgrade the difference between two chassis, a rush a share of its own; the capital losing a
-   quarter to each fallen city with no repair. Its numbers are Claude's placeholders on his
+   quarter to each fallen city with no repair; a squad wiped a city fallen, no city held
+   wounded, and a battle conceded from its menu, the city given up, the machines and the take
+   kept (19 December). Its numbers are Claude's placeholders on his
    word, in the brief. Next: the engine's side in the brief's order, then the shelf, the
    runner's spending policy and the screens. `docs/rules.md` states the campaign as built and
    lists the differences under Known gaps. `docs/economy_proposal.md` holds how it was argued
