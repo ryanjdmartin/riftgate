@@ -2988,6 +2988,10 @@ func _refresh_arrows() -> void:
 	# During a lure preview every blow its machine would take shows: the foes on it already
 	# solid, the ones the lure would turn dashed (below).
 	var lurer := (_drag_from if _drag_from >= 0 else _read_die()) if not _turns.is_empty() else -1
+	# The Sprite a weapon or a debuff in hand is held over shows every line of its intent (Ryan, 19
+	# December: "When I hover a sprite that's a valid target with a weapon or debuff, I want to see all
+	# its intent lines").
+	var held := _held_over_foe()
 	# Every line the round holds onto a machine, drawn or not: {"from", "mech", "rank", "dashed",
 	# "label", "pulse", "wanted"}, laid out on its machine below.
 	var landing: Array = []
@@ -2997,12 +3001,12 @@ func _refresh_arrows() -> void:
 		# A move on one of its own (a heal, a cleanse, a revive) runs its line to its pick, drawn
 		# as the round opened (Ryan, 26 November: "Can't we run a dashed line to the sprite
 		# target?"): from under the caster's intent plate to the top of the one it lands on, shown
-		# with the rest and whenever either is open; none on itself.
+		# with the rest, whenever either is open and while the caster is held over; none on itself.
 		var pick := sk.ally_landing(foe)
 		if pick != null and pick != foe:
 			var cv := _foe_view_for(foe)
 			var pv := _foe_view_for(pick)
-			if cv != null and pv != null and (show_all_arrows or _pop.get("foe") == foe or _pop.get("foe") == pick):
+			if cv != null and pv != null and (show_all_arrows or _pop.get("foe") == foe or _pop.get("foe") == pick or held == foe):
 				list.append([inv * cv.intent_anchor_global(), inv * pv.bar_anchor_global(), line])
 		# A foe on a special that acts on nobody in particular (a regrow, a rally) has no arrow
 		# to a machine: it holds no pick there, and the ambush read says so too (Foe.intent_on,
@@ -3048,7 +3052,7 @@ func _refresh_arrows() -> void:
 			# pulsing.
 			var label := _line_result(foe, p_now, target_index)
 			var changes := label != _line_result(foe, p_was, target_index)
-			var wanted: bool = show_all_arrows or shifted or changes or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer
+			var wanted: bool = show_all_arrows or shifted or changes or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer or held == foe
 			landing.append({"from": inv * fv.intent_anchor_global(), "mech": target_index, "rank": foe.rank, "dashed": spill.has(target_index), "label": label, "pulse": changes, "wanted": wanted})
 	# The lure preview: every foe the die in hand would turn, dashed to its machine, shown unasked;
 	# one whose blow lands elsewhere as the round stands (the lurer falls before it acts, and it
@@ -3140,6 +3144,25 @@ func _line_result(foe: Foe, p: Dictionary, mech: int) -> String:
 	if p.is_empty() or not Foe.is_attack_action(p.get("move", foe.action)) or not (p.get("struck", []) as Array).has(mech):
 		return ""
 	return str(int((p.get("dealt", {}) as Dictionary).get(mech, 0)))
+
+
+## The Sprite the die in hand is held over while it may be spent there and its entry is a weapon or a
+## debuff (Face.is_attack, as the screen reads it there): the foe under the finger, or the one standing
+## in the slot its lights are aimed at (the Giant Sloth's). Null with no die in hand, or over a
+## machine, an empty slot or REBOOT.
+func _held_over_foe() -> Foe:
+	if _drag_from < 0 or _drag_from >= sk.mechs.size():
+		return null
+	var foe: Foe = null
+	if _drag_over is Foe:
+		foe = _drag_over
+	elif _drag_over is Vector2i:
+		foe = sk.foe_at(_drag_over.x, _drag_over.y)
+	if foe == null:
+		return null
+	var ms: Skirmish.MechState = sk.mechs[_drag_from]
+	var sf := sk.shown_face(ms, sk.spend_face(ms), foe)
+	return foe if sf != null and sf.is_attack() else null
 
 
 ## Readout over a control: a text block (a mined slot's), or lines (EntryReadout): a die's
