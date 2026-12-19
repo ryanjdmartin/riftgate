@@ -168,10 +168,10 @@ var _act_debug_at := 0.0
 ## heat maximum, so it rages every turn: its flurry of Instant Knuckles and the reboot its Rage
 ## ends in are judged running.
 static var RAGE_DEBUG := OS.get_environment("RIFTGATE_RAGE_DEBUG") == "1"
-## A debug switch (RIFTGATE_RECOIL_DEBUG=1, named for the store before Spun Up): every store whose
-## bar glows while full is shown full, so the Cassowary's Spun Up glows and pulses all the time, to
-## judge running (Ryan, 26 November: "When all are filled, the whole bar should glow and pulse").
-static var RECOIL_DEBUG := OS.get_environment("RIFTGATE_RECOIL_DEBUG") == "1"
+## A debug switch (RIFTGATE_FULL_GLOW_DEBUG=1): every store whose bar glows while full is shown
+## full, so the Cassowary's Spun Up glows and pulses all the time, to judge running (Ryan, 26
+## November: "When all are filled, the whole bar should glow and pulse").
+static var FULL_GLOW_DEBUG := OS.get_environment("RIFTGATE_FULL_GLOW_DEBUG") == "1"
 ## RIFTGATE_BREAK_DEBUG=1 draws a break point at three quarters of every foe's HP (the swallow's
 ## release, the golden rage's break), to judge the notch on a phone.
 static var BREAK_DEBUG := OS.get_environment("RIFTGATE_BREAK_DEBUG") == "1"
@@ -1675,7 +1675,7 @@ func _refresh(save: bool = true) -> void:
 			if cap <= 0 or int(Effects.STATUS[id].get("step", 0)) > 0:
 				continue   # a store banked in Charges is the charge gauge above (Power), never cells
 			var glows := bool(Effects.STATUS[id].get("glows_full", false))
-			v.store = [cap if glows and RECOIL_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
+			v.store = [cap if glows and FULL_GLOW_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
 			break
 		v.highlight = support.has(ms) or power_aims.has(i)
 		v.statuses = []

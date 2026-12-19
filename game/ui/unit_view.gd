@@ -1308,7 +1308,7 @@ func _draw_store(rect: Rect2) -> void:
 ## before it: "When all are filled, the whole bar should glow and pulse, indicating the next shot is
 ## the sixth"): a halo round the whole row and a heavy border over it, breathing together. Hot, for
 ## the phone (the rule: every glow judged on a device has come back hotter); judged running,
-## RIFTGATE_RECOIL_DEBUG=1 holds every such bar full.
+## RIFTGATE_FULL_GLOW_DEBUG=1 holds every such bar full.
 const FULL_GLOW_RATE := 6.0   # radians a second: a quick breath, so the bar reads as live
 func _draw_full_glow(rect: Rect2, col: Color) -> void:
 	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * FULL_GLOW_RATE)
