@@ -821,9 +821,9 @@ func _draw_map() -> void:
 	Hud.scanlines(self, Rect2(Vector2.ZERO, size))
 
 
-## A fight's place in the queue: its badge, the crossed swords and its number on the red
-## (Ryan, 24 November: "The skirmish number label needs to change to a red icon that looks more
-## engage-ey"; Hud.engage_badge), on the pack it opens on; drawn on screen at its place, so it holds
+## A fight's place in the queue: its badge, the crossed swords in the red and its number on a hollow
+## tile (Ryan, 24 November: "The skirmish number label needs to change to a red icon that looks more
+## engage-ey"; 19 December, hollow; Hud.engage_badge), on the pack it opens on; drawn on screen at its place, so it holds
 ## its size at every zoom. The orders board wears the same badge on each machine in the fight.
 const QUEUE_BADGE_H := 32.0
 

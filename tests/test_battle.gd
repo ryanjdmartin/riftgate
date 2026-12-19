@@ -1434,6 +1434,39 @@ func test_a_second_action_fights_twice_a_turn() -> void:
 	assert_true(b.attack(sq2, [m]) != null, "and fight again")
 
 
+## A fight is a hard stop (Ryan, 19 December: "Play should resolve at a skirmish, it's a hard stop
+## for the undo, a break in the turn chain"): once it opens nothing before it can be taken back, and
+## a machine's next action is planned after its fight, never queued behind it. A caught machine with
+## a second action is ordered onto its hunter alone while its catch waits; once the catch is fought,
+## its second action is a move and a fight of its own, from where the fight left it.
+func test_a_fight_is_a_hard_stop_and_a_second_action_comes_after_it() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var helper: Unit = b.mechs()[1]
+	m.grant_passive({"id": "twin", "name": "Twin", "description": "", "effects": [{"trigger": "static", "effect": "extra_action", "value": 1}]}, "twin")
+	var hunter: Unit = b.field.packs()[0]
+	var other: Unit = b.field.packs()[1]
+	_engage(b, hunter, m)
+	hunter.behaviour = "hunt"
+	hunter.hunts = "nearest"
+	hunter.prey = m.id
+	b._new_turn()
+	assert_eq(b.actions_left(m), 2, "two actions")
+	assert_true(b.is_pinned(m), "caught")
+	assert_false(b.can_order(m, other), "nothing of it is ordered onto another pack behind its catch")
+	b.move_to(helper, b.destinations_for(helper).keys()[0])
+	assert_true(b.can_undo(), "a move before the fight is on the undo")
+	var sk := b.engage()
+	assert_true(sk != null and sk.packs.has(hunter), "ENGAGE opens the catch")
+	assert_false(b.can_undo(), "and from then nothing before it can be taken back")
+	_win(sk)
+	b.finish_skirmish()
+	assert_false(b.can_undo(), "nor once it is over")
+	assert_eq(b.actions_left(m), 1, "the catch spent one action")
+	assert_false(b.destinations_for(m).is_empty(), "the second's move whole")
+	assert_true(b.can_order(m, other), "and its fight to order now, from where the catch left it")
+
+
 func test_finish_skirmish_removes_the_pack_and_keeps_shields_as_they_were() -> void:
 	var b := _battle()
 	b.thresholds = []   # no meter here, so no Fracture's elite joins the count
