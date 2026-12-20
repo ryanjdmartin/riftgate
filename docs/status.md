@@ -45,13 +45,14 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1931 tests, 450,124 checks, green on 4.8-beta4 (19 and 20 December, Retask a roll and Direct Order a
+- Tests: 1932 tests, 450,136 checks, green on 4.8-beta4 (19 and 20 December, Retask a roll and Direct Order a
   set, beside a Sprite a weapon is held over showing all its lines, the die's and a Sprite's readout
   with their hits a line of their own, the Echidna's Tether without its Sap, the other machines
   ordered onto other packs while a hunter's catch waits, as the rules' queue has it, the orders
   board printing a pack's whole name, its rows the board's width and the field's lines under them,
   a fight's hard stop pinned (the undo cleared as it opens, a second action planned after it), the
-  fight's badge hollow, and a caught machine held for its own catch, each catch fought in turn).
+  fight's badge hollow, a caught machine held for its own catch, each catch fought in turn, and the
+  runner's player joining each catch with every free machine that can reach its hunter).
   Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times

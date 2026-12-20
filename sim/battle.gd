@@ -69,9 +69,9 @@ var planned: Array = []
 ## The fights hunters forced this turn, first in line (bible section 5), one a hunter, a machine
 ## caught twice in two of them (Battlefield.forced_fights): [{"prey": Unit, "hunters": [the
 ## hunter]}]. While any is left, the first is the only fight that may open (orders onto other
-## packs wait behind it, next_fight) and the turn cannot end; its prey cannot move, nor be ordered
-## onto any pack but the next catch's hunters (can_order), and fights in each of its catches
-## whether it has fought or not.
+## packs wait behind it, next_fight) and the turn cannot end; a caught machine cannot move, nor be
+## ordered onto any pack but the hunters that caught it (can_order: it is held for its own catch),
+## and fights in each of its catches whether it has fought or not.
 var forced: Array = []
 ## Attack orders (bible section 5): mech id -> the pack it fights when ENGAGE is pressed, in
 ## the order given. A drag or a tap onto a pack gives one; nothing opens until ENGAGE, so a

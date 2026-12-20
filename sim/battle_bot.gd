@@ -3,8 +3,9 @@ extends RefCounted
 
 ## Plays a whole battle headless, for the runner (6 October; the per-battle measures the
 ## economy waits on, bible section 10). The map layer is the defence rule (the long wall brief,
-## docs/briefs/long_wall_build.md section 5), plain and nothing cleverer: every fight a hunter
-## forced first, the caught machine's allies walking into reach of its hunters; then each machine
+## docs/briefs/long_wall_build.md section 5), plain and nothing cleverer: every catch first, one at a
+## time, each joined by the machines no hunter caught that can stand beside its hunter this turn
+## (catch_orders); then each machine
 ## with an action, in roster order, is ordered onto the pack it can stand beside this turn that
 ## reaches the wall soonest (one on the apron first, then by the turns its planned walk needs to
 ## reach the apron), ties by the larger threat rating, then the nearer; machines ordered onto one
@@ -80,21 +81,8 @@ func take_turn(b: Battle) -> void:
 	var guard := 0
 	while not b.forced.is_empty() and b.state == Battle.State.PLAN and guard < 16:
 		guard += 1
-		# The catch comes first, but the caught machine's allies may move before it opens (the
-		# prey alone cannot), so they walk into range of the hunters and join it rather than
-		# leave the prey to fight alone (26 October).
-		var hunters: Array[Unit] = []
-		for h in b.forced[0]["hunters"]:
-			hunters.append(h)
-		var prey: Unit = b.forced[0]["prey"]
-		for m in b.mechs():
-			if m == prey or not b.can_move(m) or hunters.is_empty():
-				continue
-			var near := _nearest(m.pos, hunters)
-			if Battlefield.unit_distance(m, near) > m.attack_range:
-				_close_on(b, m, near)
-		var r := b.roster()
-		_fight(b, b.attack(null, r.get("eligible", [])))
+		catch_orders(b)
+		_fight(b, b.engage())
 	if rule == Rule.MUSTER:
 		_muster_turn(b)
 		return
@@ -125,6 +113,24 @@ func take_turn(b: Battle) -> void:
 			if sk == null:
 				break
 			_fight(b, sk)
+
+
+## The free machines' orders onto the next catch (the header; Ryan, 20 December: "the player has to
+## resolve each catch one at a time, using the available resources", and "fix the bot so free
+## Frames join each catch"): every machine no hunter caught, with an action left and no order, that
+## can stand beside one of the catch's hunters this turn is ordered onto the nearest, walking there
+## first as a tap on the hunter orders it; one that cannot reach it keeps its action for after the
+## catches. Fights nothing: ENGAGE opens the catch, its prey in it whoever joins.
+static func catch_orders(b: Battle) -> void:
+	if b.forced.is_empty():
+		return
+	var hunters: Array[Unit] = []
+	for h in b.forced[0]["hunters"]:
+		hunters.append(h)
+	for m in b.mechs():
+		if b.is_pinned(m) or b.actions_left(m) <= 0 or b.order_of(m) != null:
+			continue
+		b.order_onto(m, _nearest(m.pos, hunters))
 
 
 ## The mustering player's turn past the catches (the header): orders as `muster_orders` gives
