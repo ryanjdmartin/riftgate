@@ -373,7 +373,12 @@ play line in the to-do's Ryan list.
 
 Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 
-1. **The foes' line** (`docs/briefs/foes_line.md`). Every domain's kit and sizing stand at the
+1. **The chassis powers** (`docs/chassis_powers_proposal.md`, Ryan's direction of 20 December: a
+   power on every chassis in the commander's place, and the turn's rerolls first): his answers to
+   its section 4, then the tier-one twelve's powers drafted in chat (his Storm Petrel, Echidna and
+   Clydesdale first), then the build; the reroll count after, read on the new turn. Tier one's
+   sizing in the foes' line reads again once the powers are in.
+2. **The foes' line** (`docs/briefs/foes_line.md`). Every domain's kit and sizing stand at the
    baseline, the first battle is built and the bot prices a purge. From here, in this order:
    - His marks on the rest of `docs/domain_statuses_proposal.md`, then its rows built and read (a
      foe's Sapped rider for the Ghost line); his read of the formations that rally.
@@ -397,29 +402,29 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
      (`docs/measurements.md`, 14 December, the fifth entry).
    - The scorches on every machine above tier one, then the scaling from the baseline: the first
      battle down, its sizing his ("I'll handle that one"), tiers two and three up.
-2. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
+3. **The design sessions, from the briefs**: each decision a bible row, each brief retired once
    its decisions are rows and content. The locked pieces' footing first (the tier twos and the
    Baboon; the Skua's and the Kite's wait on Kestrel's tier one), then the Swallowtail, the built
    but unfinished (the Swift, the Musk Ox) and the gunship, the tier-one fronts (an Aphelion tier
    one, the White Rhino's numbers, the Giant Sloth's numbers), Claude's first rounds on his
    directions of 5 and 6 November, the rest as its session comes (the to-do's roster grouped to
    match).
-3. **The refit pass's tail** (the to-do's refit line; its brief in git, `git show
+4. **The refit pass's tail** (the to-do's refit line; its brief in git, `git show
    0031c913:docs/briefs/refit_pass.md`): his word on the first battle's block, his marks on the
    flanks' second patrols, the stock re-deal as a table in chat first, the component pass, what
    prices a round (parked on his word).
-4. **The 200-seed matrix on the desk machine**, the first read of the roster as it stands, on the
+5. **The 200-seed matrix on the desk machine**, the first read of the roster as it stands, on the
    engine's own numbers since the skirmish audit (`git show e0dc187:docs/skirmish_audit.md`; its
    leftover the to-do's Engine line).
-5. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's next
+6. **The stock pass's tail**: Ryan's name pass; the Lammergeier's stock; the pricing pass's next
    reads (the bible's pricing row); the heat session (the to-do's heat line).
-6. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12: the
+7. **The foes' fresh start and the pacing session**: Ryan's marks (the bible's section 12: the
    elites' numbers, the compositions' partition, the escorts, roles) and the ramp's numbers; then
    his play of the clocks on the phone.
-7. **Balancing for real**, once the sizing, the stock pass and the formations are in: the
+8. **Balancing for real**, once the sizing, the stock pass and the formations are in: the
    runner's rows on the roster, prices and tier ladders, the heat report, and Ryan's play deciding
    feel.
-8. **The screens**: the campaign's stand in their places (the staging ground's four settings,
+9. **The screens**: the campaign's stand in their places (the staging ground's four settings,
    the briefing room's table, the bay) and a run plays end to end, the art direction his since
    13 December; next his read of the staging ground's seventh cut running (every setting made
    again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
@@ -427,8 +432,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    the rounds of tweaks that follow. The flow is built on the proposal's leans
    (`docs/campaign_flow_proposal.md`, What is left), his read of it running next; open is a module's blueprint; the showroom plays it straight (17 December, the bible's makers row).
    Engineering's design session; procurement after the economy pass.
-9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
-10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
+10. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
+11. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.
 
