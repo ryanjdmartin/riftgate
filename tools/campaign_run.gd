@@ -15,17 +15,19 @@ extends SceneTree
 ## personas went with the long wall brief: the map is the defence rule (BattleBot) unless --muster.
 ##
 ## The player it stands in for is plain: it defends the front nearest to falling (the
-## finale's capital once due) with every ready machine, rushes a wreck out of the shop with
-## Favour only when nobody is ready, passes the turn when it cannot rush, and puts all its
-## salvage into the capital's gate. On the map it plays the defence rule (BattleBot): every
+## finale's capital once due) with every ready machine and passes the turn when nobody is ready
+## and it cannot rush. Its spending, every visit between battles (the economy's policy,
+## docs/economy_pass.md's build step 3): a spare chassis off the shelf when it can afford one and
+## holds fewer than six; a wreck rushed when that fields a full squad (or when nobody is ready);
+## every machine bought up as the Convergence opens the tier; then the first piece on the shelf it
+## can afford. It sells nothing. On the map it plays the defence rule (BattleBot): every
 ## machine onto the pack it can reach that reaches the wall soonest.
 ## Its starting team is three of the run's tender at random (the draft, 7 October), and its
 ## first battle brings the fourth machine (19 November: won, it takes the first of the host
 ## maker's machines put up, drawn by the seed, so no preference; lost, the tender's leftover
-## comes unasked). Of every won battle's choices it takes the first: the token's first blueprint
-## and the first thing the host maker puts up, its chassis where it has one, so the roster
-## grows a machine a win and the four that deploy are the first four ready. It builds nothing,
-## fits nothing and brings no commander's powers.
+## comes unasked). Of every won battle's offer it takes the first thing the host maker puts up,
+## its chassis where it has one, so the roster grows a machine a win and the four that deploy are
+## the first four ready. It builds nothing, fits nothing and brings no commander's powers.
 
 const OUT := "res://docs/campaign_run.md"
 
@@ -98,10 +100,13 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 	for m in c.roster:
 		team.append(m.chassis)
 	var out := {"team": team, "won": false, "turns": 0, "reports": [], "passes": 0, "rushes": 0, "upgrades": 0, "stalled": 0,
-		"first_fall": -1, "finale": false, "fights": 0, "spends": {}, "fight_sizes": [], "party": c.party.duplicate()}
+		"first_fall": -1, "finale": false, "fights": 0, "spends": {}, "fight_sizes": [], "party": c.party.duplicate(),
+		"bought": {}}
 	var guard := 0
 	while c.state != Campaign.OVER and guard < 200:
 		guard += 1
+		if not c.first_battle_pending():
+			_shop(c, out)
 		var ready := c.ready_machines()
 		if ready.is_empty():
 			var rushed := false
@@ -186,29 +191,57 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 				int(r["turn"]), c.convergence, "won" if r["result"] == "won" else r["result"], r["city"], r["faction"],
 				(" + " + str(r["guest"])) if str(r["guest"]) != "" else "", "wiped" if r["wiped"] else "standing",
 				int(r["gate_left"]), uids.size(), str(r["wrecked"]), int(r["salvage"]), c.capital().gate])
-		# Everything above one rush goes on the capital's gate.
-		# Salvage goes into the capital's gate (nothing else can be built yet); Favour waits for
-		# rushes.
-		# The plain player buys every machine up as far as the Convergence opens first, its first
-		# branch offered each time (the hangar's upgrade verb, 20 November), then repairs.
-		if c.state == Campaign.PICK:
-			for m in c.roster:
-				while true:
-					var picks: Array = c.db.upgrade_picks(m.chassis, m.branches)
-					if not c.upgrade(m.uid, str(picks[0]) if not picks.is_empty() else ""):
-						break
-					out["upgrades"] += 1
-		if c.state == Campaign.PICK and c.salvage > 0:
-			c.repair_capital(c.salvage)
 	out["won"] = c.won
 	out["turns"] = c.turn
 	out["capital"] = c.capital().gate
 	out["salvage"] = c.salvage
-	out["favour"] = c.favour
+	out["ledger"] = c.ledger.duplicate()
 	out["fallen"] = c.fallen_count()
 	out["kit"] = _kit(c)
 	out["ms"] = Time.get_ticks_msec() - t0
 	return out
+
+
+## The plain player's spending between battles (the header's policy), in its order.
+func _shop(c: Campaign, out: Dictionary) -> void:
+	if c.state != Campaign.PICK:
+		return
+	# A spare chassis, while it holds fewer than six and can afford one.
+	if c.roster.size() < 6:
+		_buy_first(c, out, func(it: Dictionary) -> bool: return str(it["kind"]) == "chassis")
+	# A wreck rushed when that fields a full squad.
+	var ready := c.ready_machines().size()
+	var wrecks: Array = c.roster.filter(func(m) -> bool: return m.shop > 0)
+	if ready < Campaign.SQUAD and ready + wrecks.size() >= Campaign.SQUAD:
+		var cost := 0
+		for m in wrecks.slice(0, Campaign.SQUAD - ready):
+			cost += c.rush_price(m.uid)
+		if cost <= c.salvage:
+			for m in wrecks.slice(0, Campaign.SQUAD - ready):
+				if c.rush(m.uid):
+					out["rushes"] += 1
+	# Every machine bought up as far as the Convergence opens, its first branch offered each time.
+	for m in c.roster:
+		while true:
+			var picks: Array = c.db.upgrade_picks(m.chassis, m.branches)
+			if not c.upgrade(m.uid, str(picks[0]) if not picks.is_empty() else ""):
+				break
+			out["upgrades"] += 1
+	# Then the first piece on the shelf it can afford.
+	_buy_first(c, out, func(it: Dictionary) -> bool: return str(it["kind"]) != "chassis")
+
+
+## Buy the first piece on any shelf that `want` takes and the purse affords; false when none.
+func _buy_first(c: Campaign, out: Dictionary, want: Callable) -> bool:
+	for city_id in c.shelf.keys():
+		var stock: Array = c.shelf[city_id]
+		for i in range(stock.size()):
+			var it: Dictionary = stock[i]
+			if want.call(it) and c.shelf_price(it) <= c.salvage and c.buy(str(city_id), i):
+				var kind := str(it["kind"])
+				out["bought"][kind] = int(out["bought"].get(kind, 0)) + 1
+				return true
+	return false
 
 
 func _most_urgent(c: Campaign, fronts: Array) -> String:
@@ -258,7 +291,7 @@ func report() -> String:
 	if not asides.strip_edges().is_empty():
 		L.append(asides.strip_edges())
 	L.append("")
-	L.append("Every number the campaign uses is a placeholder (`sim/campaign.gd`); this measures them against a plain player, it does not tune them. The first battle is the opening domain's and brings the fourth machine (won, the first of the host maker's machines put up; lost, the tender's leftover); of every won battle's choices after it the player takes the first, the token's first blueprint and the first thing the host maker puts up (its chassis where it has one), and it builds and fits nothing, so a run is its machines in their stock. The player defends the front nearest to falling with every ready machine, rushes a wreck with Favour only when nobody is ready, buys every machine up a tier as the Convergence opens it, and puts the rest of its salvage into the capital's gate; on the map it plays %s Read the bands." % [
+	L.append("Every number the campaign uses is a placeholder (`sim/campaign.gd`); this measures them against a plain player, it does not tune them. The first battle is the opening domain's and brings the fourth machine (won, the first of the host maker's machines put up; lost, the tender's leftover); of every won battle's offer after it the player takes the first thing the host maker puts up (its chassis where it has one), and it builds and fits nothing, so a run is its machines in their stock. The player defends the front nearest to falling with every ready machine; between battles it buys a spare chassis off the shelf when it can afford one and holds fewer than six, rushes a wreck when that fields a full squad (or when nobody is ready), buys every machine up a tier as the Convergence opens it, then buys the first piece on the shelf it can afford, and sells nothing; on the map it plays %s Read the bands." % [
 		"the player that gathers (`--muster`, BattleBot.Rule.MUSTER): a hunter's catch first, then each pack in the order it reaches the wall takes as many machines as it is rated, the nearest that can reach it this turn, a pack short of its rating fought one short when it strikes the wall this coming turn and gathered on otherwise, the boss first once its seal breaks (the race for it), a machine left over taking a cache its move reaches or walking toward the pack that reaches the wall soonest, never the sealed boss, every fight fought out." if map_rule == BattleBot.Rule.MUSTER else
 		"the defence rule (the long wall brief, section 5): a hunter's catch first, then every machine onto the pack it can stand beside that reaches the wall soonest, ties by the larger threat rating and then the nearer, a machine with no pack in reach taking a cache its move reaches (the nearest, the higher kind on a tie) and the rest walking toward the pack that reaches the wall soonest, never the sealed boss, every fight fought out."])
 	L.append("")
@@ -308,8 +341,41 @@ func report() -> String:
 	L.append("| Turns passed with nobody ready | %d in all | |" % passes)
 	L.append("| Wrecks rushed | %d in all | |" % rushes)
 	L.append("| Machines taken from a maker's offer | %d in all | the first battle's fourth among them; the plain player takes the chassis whenever one is put up |" % taken)
-	L.append("| Machines bought up a tier | %d in all | the plain player buys each up as the Convergence opens it, its first pick each time, at UPGRADE_PRICE salvage |" % upgrades)
+	L.append("| Machines bought up a tier | %d in all | the plain player buys each up as the Convergence opens it, its first pick each time, at the difference between the two tiers' chassis |" % upgrades)
 	L.append("| Battles the bot could not finish (run abandoned) | %d | |" % stalled)
+	L.append("")
+	# The purse (the economy pass): a run's salvage earned, spent by kind and left, per run.
+	L.append("## The purse")
+	L.append("")
+	L.append("Salvage a run, banded over the runs (the purse's ledger, `Campaign.ledger`): earned from kills, loot (caches and the elites' and bosses' drops) and sales; spent on the damage fee, rushes, upgrades, basics built and the shelf (chassis, components, modules). The plain player sells and builds nothing. It starts with %d." % Campaign.START_SALVAGE)
+	L.append("")
+	L.append("| Salvage a run | Mean | Range |")
+	L.append("|---|---|---|")
+	for row in [["kills", "earned: kills"], ["loot", "earned: loot"], ["sold", "earned: sales"], ["fee", "spent: the damage fee"], ["rush", "spent: rushes"],
+			["upgrade", "spent: upgrades"], ["build", "spent: basics built"], ["chassis", "spent: chassis off the shelf"], ["component", "spent: components off the shelf"], ["module", "spent: modules off the shelf"]]:
+		var xs: Array[float] = []
+		for r in results:
+			xs.append(float((r.get("ledger", {}) as Dictionary).get(row[0], 0)))
+		L.append("| %s | %s |" % [row[1], _band(xs)])
+	var left: Array[float] = []
+	for r in results:
+		left.append(float(r["salvage"]))
+	L.append("| left at the run's end | %s |" % _band(left))
+	L.append("")
+	L.append("| Bought a run | Mean | Range |")
+	L.append("|---|---|---|")
+	for kind in ["chassis", "component", "module"]:
+		var xs: Array[float] = []
+		for r in results:
+			xs.append(float((r.get("bought", {}) as Dictionary).get(kind, 0)))
+		L.append("| %s | %s |" % [kind, _band(xs)])
+	var rush_n: Array[float] = []
+	var up_n: Array[float] = []
+	for r in results:
+		rush_n.append(float(r["rushes"]))
+		up_n.append(float(r["upgrades"]))
+	L.append("| rushes | %s |" % _band(rush_n))
+	L.append("| upgrades | %s |" % _band(up_n))
 	L.append("")
 	# Who started: each tier-one machine, the runs it started and how many of those were won.
 	L.append("Who started the runs (the draft's pick here is random, so this is coverage, not a preference):")
@@ -374,13 +440,14 @@ func report() -> String:
 	var battles: Array = []
 	for r in results:
 		battles.append_array(r["reports"])
-	var by := {"won": 0, "held": 0, "fell": 0}
+	var by := {"won": 0, "withdrew": 0, "fell": 0}
 	var wiped := 0
 	var wrecked_all: Array[float] = []
 	var salvage_won: Array[float] = []
 	var loot_salvage: Array[float] = []
 	var caches_all: Array[float] = []
-	var favour_won: Array[float] = []
+	var fee_won: Array[float] = []
+	var fee_paid: Array[float] = []
 	var phases_all: Array[float] = []
 	for b in battles:
 		by[b["result"]] = int(by[b["result"]]) + 1
@@ -388,24 +455,26 @@ func report() -> String:
 			wiped += 1
 		wrecked_all.append(float(b["wrecked"].size()))
 		phases_all.append(float(b["phases"]))
-		caches_all.append(float((b.get("loot", []) as Array).size()))   # claimed; banked on a won or held battle
+		caches_all.append(float((b.get("loot", []) as Array).size()))   # banked on a won or withdrawn battle
 		loot_salvage.append(float(b.get("loot_salvage", 0)))
 		if b["result"] == "won":
 			salvage_won.append(float(b["salvage"]))
-			favour_won.append(float(b.get("favour", 0)))
+			fee_won.append(float(b.get("fee", 0)))
+			fee_paid.append(float(b.get("fee_paid", 0)))
 	var n := maxi(1, battles.size())
 	L.append("## The battles")
 	L.append("")
-	L.append("%d battles. Won %d%%, held after a wipe %d%%, fell %d%%; %d%% of battles ended in a team wipe." % [
-		battles.size(), 100 * int(by["won"]) / n, 100 * int(by["held"]) / n, 100 * int(by["fell"]) / n, 100 * wiped / n])
+	L.append("%d battles. Won %d%%, withdrawn %d%%, fell %d%%; %d%% of battles ended in a team wipe (a wipe fells the city)." % [
+		battles.size(), 100 * int(by["won"]) / n, 100 * int(by["withdrew"]) / n, 100 * int(by["fell"]) / n, 100 * wiped / n])
 	L.append("")
 	L.append("| Measure | Mean | Range |")
 	L.append("|---|---|---|")
 	L.append("| Machines wrecked per battle | %s |" % _band(wrecked_all))
 	L.append("| Salvage banked per won battle (the kills' and the loot's) | %s |" % _band(salvage_won))
-	L.append("| Caches banked per battle (a fall loses what was claimed) | %s |" % _band(caches_all))
+	L.append("| Caches and drops banked per battle (a fall loses them) | %s |" % _band(caches_all))
 	L.append("| Salvage the loot banked per battle | %s |" % _band(loot_salvage))
-	L.append("| Favour paid per won battle, after the gate's docking, of %d | %s |" % [Campaign.FAVOUR_PER_WIN, _band(favour_won)])
+	L.append("| The damage fee billed per won battle | %s |" % _band(fee_won))
+	L.append("| The damage fee paid per won battle (never past the purse) | %s |" % _band(fee_paid))
 	L.append("| Phases a battle | %s |" % _band(phases_all))
 	L.append("")
 	# The Rupture meter and the mouths (the pacing session, 30 October): what the clocks did.
@@ -578,9 +647,10 @@ func report() -> String:
 	L.append("")
 	L.append("## The placeholders measured")
 	L.append("")
-	L.append("City gate %d, capital %d, bleed %d a turn, drain %d a fallen city a turn, a wipe's one unopposed strike a 1/%d share of the gate and %d more a point of Convergence, %d salvage a pip of menace killed in any fight (a pack's threat rating), %d to start, %d Favour a won battle less %d a point of gate damage, %d Favour to start, a rush %d Favour, %d salvage a point of the capital's gate, the finale at Convergence %d (one sooner a fallen city), %d rifts open at tier 0 and one more every %d of the Convergence, a guest from tier %d, a squad of %d." % [
-		Campaign.CITY_GATE, Campaign.CAPITAL_GATE, Campaign.BLEED, Campaign.DRAIN, Campaign.WIPE_SHARE, Campaign.WIPE_PER_CONVERGENCE,
-		Campaign.SALVAGE_PER_PIP, Campaign.START_SALVAGE, Campaign.FAVOUR_PER_WIN, Campaign.FAVOUR_DOCK, Campaign.START_FAVOUR, Campaign.RUSH_PRICE, Campaign.REPAIR_COST,
+	L.append("City gate %d, capital %d (a fallen city takes 1/%d of it), bleed %d a turn, %d salvage a pip of menace killed (banked on a win or a withdrawal), %d to start, a chassis %s by tier, a rush 1/%d of its chassis at the machine's tier, a component %s, a module %d, a basic %s, the damage fee %s a gate point by the rift's tier, a sale 1/%d of the price, the finale at Convergence %d (one sooner a fallen city), %d rifts open at tier 0 and one more every %d of the Convergence, a guest from tier %d, a squad of %d (`docs/economy_pass.md`)." % [
+		Campaign.CITY_GATE, Campaign.CAPITAL_GATE, Campaign.FALL_SHARE, Campaign.BLEED,
+		Campaign.SALVAGE_PER_PIP, Campaign.START_SALVAGE, str(Campaign.CHASSIS_PRICE), Campaign.RUSH_SHARE, str(Campaign.COMPONENT_PRICE), Campaign.MODULE_PRICE,
+		str(Campaign.BASIC_PRICE), str(Campaign.FEE_PER_POINT), Campaign.SELL_SHARE,
 		Campaign.FINALE_AT, Campaign.RIFTS_BASE, Campaign.TIER_EVERY, Campaign.GUEST_TIER, Campaign.SQUAD])
 	L.append("")
 	return "\n".join(L)

@@ -45,17 +45,16 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1937 tests, 450,092 checks, green on 4.8-beta4 (20 December, a move with no blow at every Frame
-  drawing a line to each, beside a gauge showing a gain the round takes back and every debuff card wearing
-  what its move lays, merged with the Frames' text to the standard and a Sprite's debuff move a hit that
-  When Hit answers). Read the checks' count, never
+- Tests: 1942 tests, 450,130 checks, green on 4.8-beta4 (20 December, a move with no blow at every Frame
+  drawing a line to each, a gauge showing a gain the round takes back and every debuff card wearing what
+  its move lays, merged with the economy's engine). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 54, the run's 46 and the quick run's 27 (`sim/save.gd`). A save
+- Saves: the battle's version is 54, the run's 47 and the quick run's 27 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -433,9 +432,22 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow is built on the proposal's leans
-   (`docs/campaign_flow_proposal.md`, What is left), his read of it running next; open is a module's blueprint; the showroom plays it straight (17 December, the bible's makers row).
-   Engineering's design session; procurement after the economy pass.
-9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
+   (`docs/campaign_flow_proposal.md`, What is left), under the economy's engine (a basic built at a
+   hardpoint, the inventory's SELL, the shelf in PROCUREMENT), his read of it running next; the
+   showroom plays it straight (17 December, the bible's makers row), and a module has no blueprint
+   (his call of 16 December).
+   Engineering waits on its design session.
+9. **The economy** (`docs/economy_pass.md`, its brief; decided 16 to 19 December): the engine's
+   side is built (19 December) to the brief's shape and placeholders: one purse of salvage, the
+   damage fee, no blueprints and no token, basics built, the shelf with selling, elites' and
+   bosses' drops, the capital by quarters, a lost battle a city fallen, the withdrawal from the
+   battle's menu, and the runner's spending policy (`docs/campaign_run.md`, which reads none of
+   the prices yet: its plain player wins no battle, as before the build, and with a wipe now a
+   city fallen its runs end by the fourth turn). The screens hold it
+   as plain lists until the flow's rework. Left: the siege's "dearer then rarer" shelf, each
+   chassis's stock re-dealt to basics (each its own session), tier-two basics in content, the
+   drops in the fight's summary and the bill at Save (`docs/rules.md`, Known gaps); then Ryan's
+   play moves the placeholders, and `docs/economy_proposal.md` retires.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.

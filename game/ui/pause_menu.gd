@@ -32,6 +32,7 @@ signal resumed
 signal display_changed(key: String, value: Variant)
 signal hud_changed
 signal quit_requested
+signal withdraw_requested   # WITHDRAW, asked first: a campaign's battle conceded (Campaign.withdraw)
 
 const WIDTH := 560.0
 const MUSIC_GAP := 18.0   # between the menu's panel and the music plate
@@ -54,6 +55,9 @@ var _music_prev: HudButton
 var _music_next: HudButton
 var _music_loop := "?"    # the loop the plate shows; "?" so the first poll draws it
 var _page := "paused"
+## Whether PAUSED offers WITHDRAW: a campaign's battle on the player's turn on the map
+## (Battle.can_withdraw), set by its host as the menu opens.
+var withdrawable := false
 var _busy := false
 var _list: ScrollContainer = null   # the keywords, colours or trials page's scroller, sized to the glass in _fit
 var _peeking := false     # the colours page's PEEK: the menu hidden until a tap
@@ -131,6 +135,8 @@ func _show_page(page: String) -> void:
 			_button("RESUME", close, true, "")   # close() plays the menu closing
 			_button("KEYWORDS", func() -> void: _show_page("keywords"))
 			_button("SETTINGS", func() -> void: _show_page("settings"))
+			if withdrawable:
+				_button("WITHDRAW", func() -> void: _show_page("withdraw"))
 			_button("QUIT", func() -> void: _show_page("quit"))
 		"settings":
 			_title("SETTINGS")
@@ -203,6 +209,17 @@ func _show_page(page: String) -> void:
 			_list = _keywords_list()
 			_rows.add_child(_list)
 			_button("BACK", func() -> void: _show_page("paused"), false, "ui_back")
+		"withdraw":
+			_title("WITHDRAW?")
+			var w := Hud.label("The city falls. The Frames standing come home, and the take so far is banked.", 18, Palette.MUTED)
+			w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			w.autowrap_mode = TextServer.AUTOWRAP_WORD
+			_rows.add_child(w)
+			_button("STAY", func() -> void: _show_page("paused"), true, "ui_back")
+			_button("WITHDRAW", func() -> void:
+				visible = false
+				Sound.duck(false)
+				withdraw_requested.emit(), false, "confirm")
 		"quit":
 			_title("QUIT?")
 			var l := Hud.label("Leave for the harness. A battle is kept where it stands.", 18, Palette.MUTED)

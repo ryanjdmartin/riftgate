@@ -44,7 +44,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   and equipment aimed at a foe, so a buff, a shield and a vent stay out of it. A
   component has a number (or none), heat, strikes, up to three authored keywords, and may
   carry a passive. An **Integrated** component is built into its chassis, uses no hardpoint, is
-  never a blueprint and has no tier.
+  never a loose piece (never found, built, bought or sold) and has no tier.
 - **Hits**: a rule reads one of three: damaging a foe with a weapon (its blow dealt
   something); hitting a foe with a weapon (any blow of a weapon, a blow of 0 included); hitting
   a foe with a weapon or equipment (anything spent on it, a debuff included).
@@ -68,13 +68,13 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   to 3, run as one passive nothing on the die can remove. The same module twice stacks.
   Fitted in the harness and the quick campaign's hangar (not in the campaign yet). Catalogue:
   `content/modules.json`.
-- **Tiers and blueprints**: every component that is not Integrated carries its tier, one to three, and
+- **Tiers and basics**: every component that is not Integrated carries its tier, one to three, and
   a chassis stocks components up to its own tier at tiers one and two, a tier three to tier two,
-  so a tier-three component is only ever found. A **basic** is a tier-one piece with a flag, what
-  comes off the assembly line: a run starts with every basic's blueprint, and a basic is never a
-  find. A tier-one chassis may stock found tier-one pieces beside its basics. Blueprints of every
-  piece but the basics are found; a bought chassis brings one copy of each component it
-  stocks, never its blueprint. An Integrated component has no tier; the Arsenal (the capital's
+  so a tier-three component is only ever found or bought. A **basic** is a piece with a flag, what
+  comes off the assembly line: the campaign's hangar builds it for salvage, and a basic is never a
+  find. A tier-one chassis may stock found tier-one pieces beside its basics. Every other piece
+  is one item, found, offered or bought; a bought chassis brings one copy of each component it
+  stocks. An Integrated component has no tier; the Arsenal (the capital's
   maker) makes no basics and fields no tier-one chassis, though its tier-one components exist
   and its tier-two chassis stock them. The basic kit is twelve pieces, three a maker's
   (the Arsenal's none). Minerva's: the Rivet Gun, Direct, 3 for 4 heat, the vanilla; the
@@ -205,7 +205,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   is the hold or the reboot (fire the cold entry, keep the hot one, or give the turn and come
   back cold and whole). The slottable shields and vents of tiers zero
   and one are retired; the three of tier two are kept in content as drafts nothing deals (no
-  blueprint, no loot, no basic) until a kit wants one; the engine still runs both kinds, for the
+  shelf, no loot, no basic) until a kit wants one; the engine still runs both kinds, for the
   Integrated components that are one (the Musk Ox's Quick Reload, the Sutler's Hoist) and the machines
   back in design. No piece grants a cooling or a shield regen today; the engine keeps both, the
   reboot's rulings on a granted one standing (The reboot, below).
@@ -494,8 +494,8 @@ whole. A second one renews to the larger count, never adds.
 
 ### The commander's powers
 - **The powers**: the squad brings two powers to every skirmish, the battle's and the quick
-  campaign's alike (`content/commander.json`'s `slots`), chosen in the campaign's hangar (its
-  COMMAND tab, every power open) and on the harness's Team page for a battle or a quick
+  campaign's alike (`content/commander.json`'s `slots`), chosen at the campaign's briefing
+  before DEPLOY (every power open) and on the harness's Team page for a battle or a quick
   campaign; content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
   as a component's cooldown does (Cooldown, above): the rest of the round it is used and its
   cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
@@ -2065,7 +2065,8 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   or waits for one. The corpses go with their core.
 
 ### Withdrawal
-There is no withdrawal: a fight ends in the pack's fall or the machines' wreck. Kills stay
+A fight has no withdrawal: it ends in the pack's fall or the machines' wreck (a campaign's battle
+is conceded only between its fights: The campaign). Kills stay
 counted however it ends; a pack whose fight wrecks the machines in it keeps its own survivors,
 who return whole (a foe that joined it in the fight, a Gel's half, a raised Revenant or a part,
 is no survivor, and each of them counts as a kill as any foe does: A kill, above).
@@ -2535,16 +2536,21 @@ a stat.
   seam does nothing to a cache. A machine standing on a cache as the player's turn ends, or as
   the battle is won, claims it (a move ending on one; claimed at the turn's end, so an undo never
   shows what it holds): it holds its kind's salvage (a range), so many components of the
-  battle's tier, and on its kind's chance (the Relic's) a blueprint of that tier the run holds
-  none of, drawn from the battle's seed and the cache. A tap on a cache shows its kind and its
+  battle's tier, and on its kind's chance (the Relic's, one in two) a module of that tier (the
+  highest tier under it with one where it has none), drawn from the battle's seed and the cache. A tap on a cache shows its kind and its
   likely contents, never the contents. On the map a cache is its kind's model while its hex is
   the reconstruction's (a wrecked machine, a skeleton of theirs, splinters of their stone round a
   lit core that turns) and a flat token where the painting has taken the hex, crossing over as
   the ground does; over it in both worlds a chest on a plate, which says how good it is by what
   it is made of (a bare chest, a strapped one with a lock, a solid treasure chest with a glint
   on a doubled plate) and carries no name. A machine standing on one hides the model and dims the chest. The campaign banks what was claimed as it banks the
-  kills: on a battle won or held, never on a fall; each component one copy in the stores, each
-  blueprint the run's.
+  kills: on a battle won or withdrawn, never on a fall; each component and each module one copy in
+  the stores.
+- **Drops**: an elite's pack and a boss's unit, as their fight ends with them fallen, drop loot
+  into the battle's take with no walk to fetch it, the kind content names for each (`drops` in
+  `content/loot.json`: an elite's a Carcass, a boss's a Relic), opened as a cache of it is, on a
+  stream of the battle's seed and the pack; the log says what dropped. They are banked and lost
+  with the rest of the take.
 - **Menace** is a pack's worth, its threat rating: a lone patrol 1, a heavier patrol 2, a
   formation 3, an elite 4 and a boss's unit 4, whoever is in it, in every domain and at every
   tier. The Rupture meter, Anathema and salvage count by it. A pack's fall pays its rating
@@ -2601,7 +2607,8 @@ a stat.
   the rift's depth: the final sortie's bait.
 - **The battle ends** when the gate reaches zero, every machine is wrecked, or the boss unit
   falls (every commander of the unit at the rift, its fight won); a wipe after the commander's
-  fall is a wipe.
+  fall is a wipe. A campaign's battle may also be conceded, a withdrawal from its menu on the
+  player's turn on the map, never inside a fight (The campaign).
 - Not built: city defences (wall segment upgrades, when they come), the Fracture's prize, rift tiles.
 
 ## The campaign
@@ -2611,14 +2618,18 @@ Campaign), in the places CARE works in: Its screens, below.
 
 - **Cities**: the capital (the Council and the Arsenal) and four around it, one for each city
   maker, and a city is named by its maker. A city's gate is 200, the capital's 300. The
-  capital's gate is the run's life: the run is lost at zero.
+  capital's gate is the run's life: each city that falls takes a quarter of its full gate at
+  once (75), so the fourth to fall loses the run; nothing else drains it and nothing mends it.
 - **Start**: a tender of one tier-one machine from each city maker (by seed, in stock
   loadout; a chassis whose passive or Integrated component is still planned is not dealt, so a maker
   whose only tier one is a draft offers nothing until it lands); the player takes three. Four
   squad slots; the first battle is fought by those three and brings the fourth machine (The
-  first battle, below). 0 salvage, 100 Favour, a blueprint for every basic, the twelve the
-  game deals, and the commander's two powers, content's first two until others are chosen
-  at a battle's briefing.
+  first battle, below). 200 salvage, and the commander's two powers, content's first two until
+  others are chosen at a battle's briefing.
+- **One currency, salvage**, the purse: earned in the field (kills and loot), spent on rushes,
+  upgrades, basics built, the shelf and the damage fee, never below 0. The Council pays nothing;
+  a win's one payment past its take is the maker's offer. Every price is a placeholder
+  (`sim/campaign.gd`'s table, `docs/economy_pass.md`).
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
   name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
   battle's pick and every offer deal only a chassis the roster lacks, the quick campaign's draft
@@ -2648,54 +2659,67 @@ Campaign), in the places CARE works in: Its screens, below.
   tier, its ground (the map's shape), its lead domain and guest, its boss, how far the lead
   domain stands from its final (its bosses beaten of the three that set it, the win that sets
   it, a final's win that beats it), the city's gate and
-  how many points of Convergence it holds if left alone, and what a win there brings: the
-  boss's token, where the run still lacks a blueprint it could unpack into, and what the city's
-  maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
+  how many points of Convergence it holds if left alone, and what a win there brings: what the
+  city's maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
   die's entry, a module with its words). So a rift deals its battle's seed, its boss and its
   maker's offer as it opens, never as the battle starts. A front chosen, every other front
   shows what the Convergence's next point leaves of its gate. The capital's sheet names its
-  gate, what the fallen cities' hordes take from it, its repair and the party's line.
+  gate, what each city's fall takes from it and the party's line.
 - **A battle or a stand-down**: the Convergence falls by one battle at a front, fought with one
   to four ready machines, or by a stand-down, which fights nothing. There is no stand-down before
   the run's first battle, none while a won battle's choice waits, and none once the
   finale is due (the Council demands the capital fought now), so the
   Convergence never runs past the finale's. The whole
-  roster goes to the one front; the open fronts left alone bleed (below). A battle is played
-  to its end and a team wipe is the graded loss; a withdrawal from a battle is not built (open:
-  the bible's section 4).
+  roster goes to the one front; the open fronts left alone bleed (below). A battle is won, lost
+  or withdrawn.
 - **Won** (the boss dies): the gate refills, the rift closes, no rift opens there at the
-  Convergence's next point;
-  18 salvage a pip of menace killed, the boss's included; 100 Favour less 1 per gate
-  point the city lost, never below 0. Then the win's choices, each taken before anything else
-  is done. First the boss's research token: one of three blueprints the run lacks, of the
-  rift's tier while that tier has them and of the tiers under it after, and no token where the
-  run holds them all (a domain's theme has no content, so the token draws from every maker's
-  pieces). Then the host maker's offer, the one its sheet showed, one taken free: a chassis the
+  Convergence's next point; the battle's take banks: 18 salvage a pip of menace killed, the
+  boss's included, and its loot (the caches claimed and the elites' and the boss's drops). Then
+  the city's maker bills the damage fee for the restored gate: 2, 3 or 4 salvage by the rift's
+  tier for every gate point the city lost in the battle, whatever the battle banked, taking the
+  purse to 0 at most (the finale bills nothing: winning it wins the run). Then the host maker's
+  offer, the one its sheet showed, one taken free before anything else is done: a chassis the
   roster lacks at the rift's tier or under, a component copy of the rift's tier (the highest
   under it where the maker makes none there) and a module at the rift's tier or under, fewer
   where the maker has fewer, less a chassis the roster has come to hold since. The first
-  battle's offer is the fourth machine instead (The first battle,
-  above), and the finale's rift brings neither.
-- **Fell** (the gate reached 0): the city falls, the battle's salvage is lost, the rift stays
-  open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the battle ends on its loss display, the gate's
-  gauge up whole, and the horde strikes the gate once, unopposed, for a quarter of its full
-  integrity and 5 more a point of Convergence the engine has counted (placeholders), the strike
-  falling off the gauge;
-  the city falls at zero or holds wounded, keeping the salvage; no Favour.
+  battle's offer is the fourth machine instead (The first battle, above), and the finale's rift
+  brings none. A won final pays nothing more.
+- **Lost** (every machine wrecked, or the gate at 0): the battle ends on its loss display, the
+  city falls and nothing of the battle's take banks; the rift stays open, as art: no front, and
+  nothing reads its domain. No city is held wounded.
+- **Withdrawn**: WITHDRAW, from the battle's menu, asks first, and only on the player's turn on
+  the map, never inside a fight. The city falls; the machines still standing come home whole,
+  the wrecks stay wrecks, and the take so far (kills and loot) banks. No fee and no offer.
 - **The hangar**, between battles: hull mends free; a wreck sits out the next battle or
-  stand-down unless rushed (100 Favour). Fitting and
-  stripping are instant, a hardpoint taking a piece from the stores and what it held going back
-  to them, and a module slot the same with the modules (a chassis's slots, and what its picks
-  add). A blueprint the run holds builds one copy into the stores for salvage, without limit:
-  30, 60 or 120 by the component's tier (placeholders), a basic at tier one's. A machine is
-  bought up a tier for 60 salvage, its branch's pick with it, never past the tier the
-  Convergence stands in. The squad is the ready machines the player has not
-  benched, four at most. The capital's gate repairs at 5 salvage a point, from its sheet.
+  stand-down, its kit with it, unless rushed, for a third of its chassis's price at the tier the
+  machine stands at, to the ten (200, 270, 330). Fitting and stripping are instant, a hardpoint
+  taking a piece from the stores and what it held going back to them, and a module slot the
+  same with the modules (a chassis's slots, and what its picks add). A **basic** builds one copy
+  into the stores for salvage, without limit: 50 at tier one, 100 at tier two, and none at tier
+  three, which is found only; nothing else is built, and every other piece and module is one
+  item, the maker's offer, a cache's, a drop's or the shelf's. A machine is bought up a tier,
+  its branch's pick with it, for the difference between the two tiers' chassis at the shelf
+  (200), never past the tier the Convergence stands in. The squad is the ready machines the
+  player has not benched, four at most.
+- **The shelf**: each standing city's maker stocks three components, two modules and one chassis
+  the roster lacks, drawn from its own catalogue (the pieces the game deals, never a basic, and
+  the chassis it fields, at or under the tier the Convergence opens) on a stream of the run's
+  seed, the point and the city, and drawn again at every point of the Convergence; a fallen
+  city's maker has none. The capital's maker, the Arsenal, stocks each of its slots on a chance
+  of 0.08 a point of the engine's Convergence count, none at the start. A chassis costs 600, 800
+  or 1,000 by its tier, a component 150, 225 or 300 by its tier, a module 150; a piece bought
+  goes to the stores and leaves the shelf, a chassis joins the roster ready in its stock (one of
+  each chassis stays the rule).
+- **Selling**: any unfitted component or module in the stores, and any machine but the roster's
+  last (what is fitted on it going back to the stores first), sells for a quarter of its price
+  at the shelf: a component 37, 56 or 75, a module 37, a basic a quarter of its build price, a
+  machine a quarter of its chassis's price at the tier it stands at. A wreck in the shop sells
+  with what it wears, nothing coming off it: the chassis's, the pieces' and the modules' sale
+  prices together, halved.
 - **As the Convergence falls** (a battle's end or a stand-down): each unfought open rift bleeds
-  its city 50 (falling it at zero); each fallen
-  city drains the capital 25; the engine's count rises 1; rifts open at standing cities that are
+  its city 50 (falling it at zero, and taking the capital's quarter); the engine's count rises 1; rifts open at standing cities that are
   not quiet, up to 2 + tier (two rifts at first,
-  three from the engine's 4 and four from 8, before the finale at 12). A rift keeps the tier it
+  three from the engine's 4 and four from 8, before the finale at 12); every shelf is drawn again. A rift keeps the tier it
   opened at, whatever the Convergence does after (the finale's is the Convergence's), so an old
   rift never hardens by waiting; the ramp a battle reads is the engine's count as it stands when
   the battle starts, the same for every open front and never reset.
@@ -2725,8 +2749,7 @@ Campaign), in the places CARE works in: Its screens, below.
   point, its gate stays as it stood (only a win
   restores one) and nothing is paid. The finale is due when the Convergence the player reads
   reaches 0, the engine's 12 less 1 per fallen city; the capital, which holds no rift before
-  then (a fallen city's horde
-  drains its gate from the fallen city), opens the finale's and is then the only front. It is fought against the
+  then, opens the finale's and is then the only front, fought on what its gate has left. It is fought against the
   party promoted, a column a domain in the content's order: each hero's promoted form (its
   hero's kit, massive, armour 2, and one move more, built for the Cleric alone: Reraise on an
   ally), and for a domain whose final was won a
@@ -2736,8 +2759,8 @@ Campaign), in the places CARE works in: Its screens, below.
 - **The commander's powers** a run brings are chosen at a battle's briefing, before DEPLOY, two (The commander's
   powers, above), and ride every fight of every battle. Every power the engine runs is open to
   every run; what unlocks one between runs is not decided, so nothing is locked.
-- **Between runs**: a finished run adds its blueprints to the pool and its chassis and beaten
-  domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
+- **Between runs**: a finished run adds the components it held at its end (basics aside) to the
+  pool and its chassis and beaten domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
   far).
 - **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
   HUD's own panels:
@@ -2801,7 +2824,7 @@ Campaign), in the places CARE works in: Its screens, below.
     never looped (`StagingGround`,
     `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
     Over it the
-    Convergence's band, the purse (salvage and Favour), how many fronts stand open, the Frames
+    Convergence's band, the purse (salvage), how many fronts stand open, the Frames
     in the shop, and MISSION SELECT and HANGAR. A battle's report and the run's end are pages
     over the staging ground: the battle's result, what it paid, and what the Convergence's fall did to
     every other city.
@@ -2824,24 +2847,32 @@ Campaign), in the places CARE works in: Its screens, below.
     rifts open at a time, the guest, the tier a machine can be bought up to).
   - **The bay**, the hangar: a maintenance bay with one Frame on its turning pad, between two
     gantries and under the crane (`MechBay`), turned by a drag and built again as each piece is
-    fitted. A row of the roster's Frames puts one on
-    the pad. Its panel's tabs are FRAME (its place in the squad or its rush, its plate, its die
-    an entry a row with FIT or SWAP on each hardpoint, its module slots the same, its
-    upgrade), STORES (the pieces and modules owned and not fitted, and every blueprint with
-    what one more copy costs and BUILD) and COMMAND (the two powers, CHANGE on each). What a
-    hardpoint, a module slot, an upgrade or a power's slot may take is listed in the panel,
-    under the Frame and never over it. The draft is taken in the bay, each maker's Frame on
-    the pad as it is looked at, and so are a win's choices: every choice a row, all on the
-    glass at once, a Frame put up standing on the pad and the one chosen showing its passive
-    and its die under the rows.
-  The run saves after every change and resumes where it stood, a battle under way included.
-  `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
+    fitted. The menu over the staging ground has five rooms: MISSION (the table, a front's
+    sheet, then its BRIEFING: the battle's intel, the squad, a wreck's rush, the two commander's
+    powers with CHANGE on each, and DEPLOY), HANGAR, INTEL (the party, Anathema, the run's
+    numbers, the codex), ENGINEERING (not built) and PROCUREMENT (the showroom, `Showroom`, to
+    look at, and under it each standing city's shelf, a piece a row with its price and BUY).
+    The hangar's floor lists the roster, a row a Frame with OPEN, beside the INVENTORY (the
+    pieces and modules owned and not fitted, each with SELL, and the machines with SELL while
+    more than one stands) and the BASICS (every basic with what a copy costs). A Frame opened
+    stands on the pad with its plate, its stats, its codex, its die an entry a row with FIT or
+    SWAP on each hardpoint, its module slots the same, and its upgrade with its price; a
+    hardpoint lists the stores' pieces, what the other ready Frames wear to TAKE, and every
+    basic to BUILD straight into it. Nothing on the page is kept until SAVE: it keeps a bill
+    against the purse, a basic built there and taken off again drops off it, a tier bought
+    there has UNDO, and BACK asks to save, discard or stay. A wreck's page changes nothing; its
+    rush, a sale and a purchase spend at once. What a hardpoint, a module slot, an upgrade or
+    a power's slot may take is listed in the panel, under the Frame and never over it. The
+    draft is taken in the bay, each maker's Frame on the pad as it is looked at, and so are a
+    win's choices: every choice a row, all on the glass at once, a Frame put up standing on
+    the pad and the one chosen showing its passive and its die under the rows.
+  The run saves after every change but a Frame's unsaved page, and resumes where it stood, a
+  battle under way included. `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
   keeps the pad's flyer flying, `RIFTGATE_YARD_SCENE` stands a scene by its parts, any of
   them in any order (`rail,night,busy,foot`), and `RIFTGATE_TABLE_DEBUG=1` shows every state
   of the table at once, to judge each running. The screens' words are
   furniture, drafts until the flow settles.
-- Not built: procurement (the shelf, bought with Favour), a domain's theme for its token, the
-  commander's unlocks, Sponsorship's offer at a run's end, livery.
+- Not built: the commander's unlocks, Sponsorship's offer at a run's end, livery.
 
 ## The quick campaign
 
@@ -2925,4 +2956,14 @@ and nothing scales a pack.
 ## Known gaps between these rules and the code
 
 - Jenny's foe-down lines are keyed by the retired families, so only the generic pool plays.
-- A cache holds no module (the bible's loot row: modules too) until the campaign holds modules.
+- Tier-two basics: the hangar builds a basic of tier two for 100, but content flags only tier-one
+  pieces `basic`, so none is built yet.
+- A chassis's stock is not yet basics alone (the bible's section 10, the shelf row, 17 December:
+  "a chassis stocks basics alone, of its tier or under"): thirteen of the higher chassis stock a
+  find today, so a machine bought, offered or sold brings or takes those pieces with it. Each
+  chassis's re-deal is its own design session.
+- A besieged maker's shelf is to be "dearer and then rarer" (the bible's section 10, the shelf
+  row); the shelf as built is the same price and size whatever the siege.
+- The screens hold the economy as plain lists and words, waiting on the campaign's flow
+  (`docs/campaign_flow_proposal.md`): the drops are not yet tallied in the fight's summary beside
+  its salvage, Anathema and meter, and the bill is not shown at a battle's save.
