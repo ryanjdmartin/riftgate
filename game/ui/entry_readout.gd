@@ -480,7 +480,9 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 			whom = at_target if live and not target.is_empty() else _anyone(word_for)
 	else:
 		var kind := Templates.say("kind." + Foe.kind_of(a)) if Templates.has("kind." + Foe.kind_of(a)) else capital(Foe.kind_of(a))
-		var key := "every_machine" if every_frame(a) else str(MOVE_TARGETS.get(str(a.get("effect", "")), "any_machine"))
+		# A move with no blow at every Frame (Foe.lands_on_every) says Every Frame, as a blow at every
+		# Frame does (Ryan, 19 December: "Yes, fix the cards that miss their marks").
+		var key := "every_machine" if Foe.lands_on_every(a) else str(MOVE_TARGETS.get(str(a.get("effect", "")), "any_machine"))
 		if key == "every_machine":
 			whom = everyone   # the term, as a blow at every machine says it
 		elif key == "any_machine" and falls:
@@ -562,20 +564,6 @@ const MOVE_TARGETS := {
 	"drain_rerolls": "team_rerolls", "brittle_all": "every_machine", "sap_all": "every_machine", "scorch_all": "every_machine", "corrupt_all": "every_machine",
 	"unready_all": "every_foe_readied", "phase": "self",
 }
-
-
-## Does a move with no blow land on every Frame: it holds no pick (Foe.lands_on_one) and a step of it
-## lands on every machine the foe reaches (Foe.MACHINE_AREA_EFFECTS: the Fell Rider's Shriek, its drain
-## the team's and its Sap on every Frame)? Its card wears the Every Frame mark and its readout's target
-## is Every Frame, as a blow at every Frame's are (Ryan, 19 December: "Yes, fix the cards that miss
-## their marks").
-static func every_frame(a: Dictionary) -> bool:
-	if Foe.is_attack_action(a) or Foe.lands_on_one(a):
-		return false
-	for st in Foe.effects_of(a):
-		if Foe.MACHINE_AREA_EFFECTS.has(str(st.get("effect", ""))):
-			return true
-	return false
 
 
 ## Whom a shield, a vent or a buff is spent on (Ryan's words, 26 October), Every Ally and Every

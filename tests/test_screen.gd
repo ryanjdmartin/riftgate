@@ -3325,7 +3325,7 @@ func test_every_debuff_card_wears_what_it_lays_and_how_much() -> void:
 		return str((EntryReadout.move_lines(foe, move, db).back() as Dictionary).get("text", ""))
 	assert_eq(target.call(shriek), Templates.say("move.target", {"whom": every}), "the drain's Sap at every Frame: its target Every Frame")
 	assert_eq(target.call(debuff.call("drain_rerolls", {"value": 1})), Templates.say("move.target", {"whom": Templates.say("foe_target.team_rerolls")}), "a drain alone: the team's rerolls")
-	assert_false(EntryReadout.every_frame(mug), "a blow says every Frame by its own keyword")
+	assert_false(Foe.lands_on_every(mug), "a blow says every Frame by its own keyword")
 	# The readout's targets say every Frame for the steps the fight lands on every machine, and no other.
 	var said_every: Array = EntryReadout.MOVE_TARGETS.keys().filter(func(e): return EntryReadout.MOVE_TARGETS[e] == "every_machine")
 	said_every.sort()
@@ -4091,6 +4091,32 @@ func test_a_sprites_plate_says_its_blow_and_its_line_what_lands() -> void:
 	assert_eq(dealt, {0: 3, 1: 5}, "the first's shield takes 3 and armour the 2 past it; the second has neither")
 	assert_eq(_labels_from(all, raker), ["3", "5"], "a line a Frame, each carrying its own")
 	all.free()
+
+
+## A move with no blow at every Frame draws a line to each Frame it reaches, as a blow at every Frame
+## does (Ryan, 20 December: "Yes, it should draw to everything, just like an attack all does"), each
+## with no number, since it deals no damage, and shown when asked, as every line is. Neither draws one
+## to a Swallowed Frame, out of the fight.
+func test_a_move_with_no_blow_at_every_frame_draws_a_line_to_each() -> void:
+	var s := _intent_fight([Face.attack(1)], {"id": "test_scream", "name": "Test Scream", "kind": "debuff", "effect": "sap_all", "value": 1, "weight": 1, "text": ""}, 5, 2)
+	var screamer: Foe = s.sk.front[0]
+	screamer.target = null
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 0, "no line unasked")
+	s.show_all_arrows = true
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 3, "the eye on: a line to each of the three Frames")
+	assert_eq(_labels_from(s, screamer), [], "none with a number")
+	Effects.lay_timer(s.sk.mechs[2].unit, Effects.STATUS["swallowed"], "test", 2)
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 2, "none to a Swallowed Frame")
+	var rake := {"id": "rake", "name": "Rake", "kind": "attack", "weight": 1, "keywords": ["all"]}
+	screamer.actions = [rake]
+	screamer.action = rake
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 2, "and a blow at every Frame passes it by too")
+	assert_eq(_labels_from(s, screamer), ["5", "5"], "its two lines each carrying what lands")
+	s.free()
 
 
 ## The lines onto one Frame stand apart along the top of its gauges in the order their blows land, so

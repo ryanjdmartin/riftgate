@@ -1022,8 +1022,8 @@ func attackers_of(ms: MechState) -> Array[Foe]:
 
 
 ## Every foe that will act on this mech when the round ends, whatever its action: alive, not
-## suppressed, showing intent on it (its pick, or a blow at every machine; a special that acts
-## on nobody in particular shows none, nor a foe that cannot reach the machine, a Phased one
+## suppressed, showing intent on it (its pick, or a move at every machine, a blow or a scream; a
+## special that acts on nobody in particular shows none, nor a foe that cannot reach the machine, a Phased one
 ## where the foe is not: Foe.intent_on). A foe its Ablating will fell strikes first: its ticks
 ## come as its turn ends (16 November; at its action's start until then, when a doomed foe's
 ## blow was left out here).
@@ -3840,7 +3840,8 @@ func _take_effect(use: Use) -> void:
 						_pull_heat(ms, w)
 			# The Retrocausal Shroud (the Baboon's, Ryan, 11 November: "Cleanse an ally. Disrupt all
 			# enemies targeting it"; "Targeting all means targeting the ally"): every foe showing intent
-			# on the machine, its pick or a blow at every machine, takes Disrupt, the keyword's effect.
+			# on the machine, its pick or a move at every machine (a blow, a scream), takes Disrupt, the
+			# keyword's effect.
 			# The spender lands it, so a Phased foe aiming at the machine is turned by a Phased
 			# spender alone (reaches).
 			if f.disrupts_attackers:
@@ -6300,7 +6301,7 @@ func _after_kills(ms: MechState, killed: int) -> void:
 
 
 ## The foes a Lure entry spent on `aimed` would turn on this machine, as the arrows show them:
-## every foe it reaches, alive, not suppressed, with an arrow to move (a blow at every machine
+## every foe it reaches, alive, not suppressed, with an arrow to move (a move at every machine
 ## and a special that acts on nobody keep theirs), and not on it already. A reach over every
 ## foe (the Shift Whistle) needs no aim. Empty for an entry without Lure. A foe that cannot
 ## target the machine keeps its arrow (_lure): none turns on a Phased machine but a Phased foe.

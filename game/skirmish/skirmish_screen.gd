@@ -2203,9 +2203,9 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = [], a = nul
 	var move: Dictionary = foe.action if a == null else a
 	if not Foe.is_attack_action(move):
 		# A move at every Frame wears the Every Frame mark first, as a blow at every Frame does (Ryan,
-		# 19 December: "Yes, fix the cards that miss their marks"): it holds no pick and draws no line,
-		# so its card says where it lands.
-		if EntryReadout.every_frame(move) and Terms.has("all"):
+		# 19 December: "Yes, fix the cards that miss their marks"): it holds no pick, so its card says
+		# where it lands, as its lines do (Foe.lands_on_every).
+		if Foe.lands_on_every(move) and Terms.has("all"):
 			out.append([Terms.glyph("all"), "", Terms.colour("all")])
 		# A move of its own that lays Exposed wears the mark all the same (16 November): the
 		# intent is the first of its two warnings, and a bare debuff mark would not say which.
@@ -3046,12 +3046,15 @@ func _refresh_arrows() -> void:
 			continue
 		if _turns.has(foe):
 			continue   # its arrow is the lure preview's, below
-		# A blow at every machine (`all`) draws an arrow to each live machine it reaches: none
-		# to a Phased one from a foe that is not Phased (Foe.intent_on).
+		# A move at every machine draws an arrow to each live machine it reaches in the fight: a blow
+		# at every machine (`all`), and a move with no blow that lands on each, its lines numberless
+		# (Ryan, 20 December: "it should draw to everything, just like an attack all does"). None to a
+		# Phased one from a foe that is not Phased (Foe.intent_on), nor to a Swallowed one, out of the
+		# fight, which a move at every machine passes by (Skirmish.is_out).
 		var targets: Array[int] = []
 		if foe.reaches_every_machine():
 			for i in range(sk.mechs.size()):
-				if sk.mechs[i].alive() and Skirmish.reaches(foe, sk.mechs[i]):
+				if sk.mechs[i].alive() and not Skirmish.is_out(sk.mechs[i], foe):
 					targets.append(i)
 		else:
 			var target_index := sk.mechs.find(foe.target)
