@@ -5592,6 +5592,12 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 				tw.tween_callback(_answer_needles.bind(answers, before["views"]))
 				after_blow = maxf(after_blow, _answer_end(answers) + 0.1)   # the needles land before the next foe acts
 			tw.tween_interval(after_blow)
+		elif not st.has("drain") and not st.has("skip"):
+			# A debuff move's hits answered (Skirmish._debuff_hit): its needles after its plaque.
+			var answers := _answer_plan(int(st["seq"]), [])
+			if not answers.is_empty():
+				tw.tween_callback(_answer_needles.bind(answers, before["views"]))
+				tw.tween_interval(_answer_end(answers) + 0.1)
 		if int(st.get("drain", 0)) > 0:
 			tw.tween_callback(_land_drain.bind(int(st["drain"])))
 			tw.tween_interval(beat * 0.5)
@@ -5670,16 +5676,19 @@ func _play_bursts(before: Dictionary) -> void:
 
 
 ## When the needles a struck machine answers a blow with play in the foes' turn's replay
-## (Skirmish.turn_needles: the Echidna's, a needle on the Sprite whose blow lands on it), in seconds
-## from the blow's move (`h`, as _land_blow lands it): [[it starts in, it is in, its record, when its
+## (Skirmish.turn_needles: the Echidna's, a needle on the Sprite whose blow or debuff move lands on
+## it), in seconds from the blow's move (`h`, as _land_blow lands it; empty for a debuff move, from
+## its plaque): [[it starts in, it is in, its record, when its
 ## bolt lands or -1], ...], the first in a NEEDLE_AFTER past the blow's landing, the next in a
 ## NEEDLE_GAP on, a bolt a STRIKE_GAP past its needle and the next needle a NEEDLE_AFTER past that,
 ## all quicker at a quicker ENEMY PACE. Empty for a blow nothing answered.
 func _answer_plan(seq: int, h: Array) -> Array:
 	var out: Array = []
 	var pace := minf(1.0, _enemy_beat() / ENEMY_BEAT)
-	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[8]))
-	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_AFTER * pace
+	var lands := NEEDLE_AFTER * pace   # a debuff move's hit (h empty): from its plaque
+	if not h.is_empty():
+		var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[8]))
+		lands += maxf(0.08, Sound.lands(foe_blow))
 	for r in sk.turn_needles:
 		if int(r["seq"]) != seq:
 			continue

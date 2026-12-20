@@ -586,6 +586,25 @@ const ACTION_EFFECTS := {
 ## Foe effects that act on nobody in particular, so a lure has nothing to turn and no machine
 ## is shown intent (the ambush read below). A heal, a cleanse and a revive pick one of the foe's
 ## own instead (ALLY_PICKED, ally_pick), drawn as the round opens.
+## The steps that land on every machine the foe reaches, with no pick (a scream, an eruption): a
+## debuff move doing one hits each (Skirmish._debuff_hit_all).
+const MACHINE_AREA_EFFECTS := ["brittle_all", "sap_all", "scorch_all", "corrupt_all"]
+
+
+## Does this round's move hit `u` with no blow: a debuff move aimed at it, or one with a step at every
+## machine it reaches (Skirmish._debuff_hit)? A stunned foe's does not; whether `u` is out of the
+## fight (Swallowed) is the caller's.
+func debuff_hits(u) -> bool:
+	if u == null or kind_of(action) != "debuff" or not shows_intent() or not Effects.reaches(self, u):
+		return false
+	if intent_on(u):
+		return true
+	for st in effects_of(action):
+		if MACHINE_AREA_EFFECTS.has(str(st.get("effect", ""))):
+			return true
+	return false
+
+
 const UNTARGETED_EFFECTS := ["brace", "recover", "heal", "brace_all", "brace_beside", "cleanse", "barrier", "regenerate", "revive_once", "revive_once_ally", "summon", "rally", "prime", "ward_all", "drain_rerolls", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "merge", "golden", "unready_all", "phase"]
 
 

@@ -899,9 +899,9 @@ func _apply_battle_pose() -> void:
 ## The campaign's poses (RIFTGATE_SEED picks the run): draft (the tender's first Frame on the bay's
 ## pad), picked (three taken), hub (the menu over the staging ground, the first battle ahead), map
 ## (mission select, no city chosen), chosen (a front's sheet), convergence (the band's sheet),
-## battle (its battle opened), report, token and offer (the first battle won: its boss's token,
-## then the fourth Frame's choice), hangar, stores and command (the bay's three tabs after it, a
-## piece in the stores and a Frame in the shop), chooser (a hardpoint's pieces), upgrade (a branch's
+## battle (its battle opened), report, offer (the first battle won: the fourth Frame's choice),
+## hangar (the roster's floor after it), stores (the inventory, a module in it), shelf (procurement:
+## the showroom and the shelves), chooser (a Frame's hardpoint's pieces), upgrade (a branch's
 ## picks), standdown (the question), lateoffer (a later win's offer), late (some of the Convergence
 ## gone: a city fallen, a final set, a front chosen), capital (its sheet then), latehub (the menu
 ## then) and over. RIFTGATE_TEAM=nemesis,skua,baboon starts the run on those Frames in place of the
@@ -937,7 +937,7 @@ func _apply_campaign_pose() -> void:
 	# The first battle won, as a battle ends it, with a cache claimed and a Frame wrecked.
 	var b := r.start_battle(s._front, s._squad)
 	b.menace_killed = 900
-	b.loot = [{"kind": "derelict", "tier": 1, "salvage": 15, "components": ["laser_carbine"], "blueprint": "", "by": 1}]
+	b.loot = [{"kind": "derelict", "tier": 1, "salvage": 15, "components": ["laser_carbine"], "module": "", "by": 1}]
 	b.field.gate_hp -= 30
 	b.field.units[0].hull = 0
 	b.outcome = Battle.Outcome.VICTORY
@@ -946,8 +946,6 @@ func _apply_campaign_pose() -> void:
 	if _pose == "report":
 		return
 	s._on_primary()
-	if _pose == "token":
-		return
 	if _pose == "offer":
 		while str(r.reward().get("kind", "offer")) != "offer":
 			s._select_reward(0)
@@ -964,23 +962,19 @@ func _apply_campaign_pose() -> void:
 			s._show_view("hangar")
 		"stores":
 			r.modules[str(r.db.modules.keys()[0])] = 1
-			s._tab = "stores"
-			s._show_view("hangar")
-		"command":
-			s._tab = "command"
-			s._show_view("hangar")
+			s._show_view("inventory")
+		"shelf":
+			s._show_view("procurement")
 		"chooser":
-			s._show_view("hangar")
-			var m: Campaign.Machine = r.roster[0]
+			var m: Campaign.Machine = r.ready_machines()[0]   # a wreck's page changes nothing
+			s._open_frame(m.uid)
 			s._open_hardpoint(m.uid, 0)
 		"upgrade":
 			r.convergence = Campaign.TIER_EVERY
 			r.salvage = 200
-			s._show_view("hangar")
-			for i in range(r.roster.size()):
-				var m: Campaign.Machine = r.roster[i]
+			for m in r.ready_machines():
 				if not r.db.upgrade_picks(m.chassis, m.branches).is_empty():
-					s._show_frame(i)
+					s._open_frame(m.uid)
 					s._open_upgrade(m.uid)
 					break
 		"standdown":

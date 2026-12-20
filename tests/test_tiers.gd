@@ -118,18 +118,22 @@ func test_the_hangar_buys_a_machine_up_a_tier_with_its_pick_behind_the_convergen
 	c.db = _db(1)
 	var m := c.add_machine("test_frame")
 	assert_eq(c.machine_tier(m), 1, "it arrives at its chassis's tier, stock")
-	c.salvage = Campaign.UPGRADE_PRICE * 3
+	var step := int(Campaign.CHASSIS_PRICE[1]) - int(Campaign.CHASSIS_PRICE[0])   # the difference between the two tiers' chassis
+	c.salvage = step * 3
+	assert_eq(c.upgrade_price(m.uid), step, "tier one to two costs the difference")
 	assert_eq(c.upgrade_error(m.uid, "arc"), "tier 2 opens with tier-2 rifts", "the Convergence is the gate")
 	c.convergence = Campaign.TIER_EVERY
 	assert_eq(c.upgrade_error(m.uid), "an upgrade takes a branch's pick", "its branch comes with it as the choice")
 	assert_eq(c.db.upgrade_picks("test_frame", m.branches), ["arc", "wide"], "either direction's first step")
 	assert_true(c.upgrade(m.uid, "arc"), "bought up to tier two")
-	assert_eq([c.machine_tier(m), m.branches, c.salvage], [2, ["arc"], Campaign.UPGRADE_PRICE * 2], "its tier, its pick and the price")
+	assert_eq([c.machine_tier(m), m.branches, c.salvage], [2, ["arc"], step * 2], "its tier, its pick and the price")
 	assert_false(c.upgrade(m.uid, "wide"), "tier three waits on tier-three rifts")
 	c.convergence = Campaign.TIER_EVERY * 2
-	c.salvage = Campaign.UPGRADE_PRICE - 1
-	assert_eq(c.upgrade_error(m.uid, "wide"), "%d salvage" % Campaign.UPGRADE_PRICE, "and on the price")
-	c.salvage = Campaign.UPGRADE_PRICE
+	var step2 := c.upgrade_price(m.uid)
+	assert_eq(step2, int(Campaign.CHASSIS_PRICE[2]) - int(Campaign.CHASSIS_PRICE[1]), "two to three the next difference")
+	c.salvage = step2 - 1
+	assert_eq(c.upgrade_error(m.uid, "wide"), "%d salvage" % step2, "and on the price")
+	c.salvage = step2
 	m.shop = 1
 	assert_true(c.upgrade(m.uid, "wide"), "a wreck in the shop may be bought up, mixed")
 	assert_eq(c.upgrade_error(m.uid, "arc"), "at the top tier", "and no further")
@@ -143,7 +147,7 @@ func test_a_chassis_with_no_branches_is_bought_up_without_a_pick() -> void:
 	c.db.chassis["test_frame"].erase("branches")
 	var m := c.add_machine("test_frame")
 	c.convergence = Campaign.TIER_EVERY
-	c.salvage = Campaign.UPGRADE_PRICE
+	c.salvage = c.upgrade_price(m.uid)
 	assert_eq(c.upgrade_error(m.uid, "arc"), "test_frame has no branches", "no pick where there is no branch")
 	assert_true(c.upgrade(m.uid), "the lift alone")
 	assert_eq(c.machine_tier(m), 2, "at tier two")
