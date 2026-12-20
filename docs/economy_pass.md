@@ -4,8 +4,8 @@ The shape was decided over 16 to 18 December and lives in the bible (section 1, 
 itself; section 3, the capital's row; section 10, the currency, shelf, wrecks and offers rows).
 This holds it in one place for the session that builds it, with the placeholders that session
 starts from. The engine's side, the shelf and the runner's policy are built (19 December):
-`docs/rules.md` states the campaign as the engine runs it and lists what is left under Known gaps. How it was argued is `docs/economy_proposal.md`, which
-retires when the build lands; the model is `tools/economy_model.py`, its reads in
+`docs/rules.md` states the campaign as the engine runs it and lists what is left under Known gaps. How it was argued is the proposal it came from, retired 20 December
+(`git show 0b983a82:docs/economy_proposal.md`); the model is `tools/economy_model.py`, its reads in
 `docs/measurements.md` (16 and 18 December).
 
 ## The shape

@@ -440,7 +440,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    as plain lists until the flow's rework. Left: the siege's "dearer then rarer" shelf, each
    chassis's stock re-dealt to basics (each its own session), tier-two basics in content, the
    drops in the fight's summary and the bill at Save (`docs/rules.md`, Known gaps); then Ryan's
-   play moves the placeholders, and `docs/economy_proposal.md` retires.
+   play moves the placeholders. The proposal it was argued in is retired (git keeps it: the
+   brief's head says where).
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.

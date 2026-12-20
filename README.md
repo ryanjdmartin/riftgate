@@ -171,8 +171,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     bench as tables for his marks, tier one sized against the reboot, the leaders and the
     bosses as fixed entries, what is open and the order; the refit pass and the numbers pass
     it folded are in git, its head says where); `economy_pass.md` (the economy's brief: its shape as decided 16 to 18 December, Claude's
-    placeholders and the order of its build) and `economy_proposal.md` (how it was argued, until
-    the build lands);
+    placeholders and the order of its build) (how it was argued is the retired proposal, in git: the brief's
+    head says where);
     `locked_pieces_proposal.md`;
     `tier_one_bench_proposal.md` (the tier-one components and modules on his frame of the tiers);
     `rules_sweep_proposal.md` (the
