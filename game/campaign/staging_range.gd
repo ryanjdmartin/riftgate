@@ -196,7 +196,7 @@ func _build_ground() -> void:
 		b.box(Vector3(24.3, 0.02, 0.3), at + Vector3(0.0, 0.045, 15.0), white)
 		b.box(Vector3(24.0, 0.02, 2.0), at + Vector3(0.0, 0.04, -14.0), YardKit.hazard(2.0))
 	# The firing line: a bar of red light across every lane at the line's front.
-	b.box(Vector3(5.0 * LANE, 0.04, 0.5), Vector3(0.0, 0.05, -FRONT), YardKit.glow(Color("ff3a2a"), 1.4))
+	b.box(Vector3(5.0 * LANE, 0.04, 0.5), Vector3(0.0, 0.06, -FRONT), YardKit.glow(Color("ff3a2a"), 1.4))
 	b.build(ground, false)
 
 
