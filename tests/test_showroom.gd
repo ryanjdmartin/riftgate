@@ -1,22 +1,83 @@
 extends TestCase
 
-## The showroom, procurement's place as a direction prototype: it stands whatever is in stock.
+## The showroom, procurement's shop: it stands whatever is on the shelf, throws the ware chosen
+## over its turntable, leaves a ware bought standing sold, and names the ware a tap lands on.
 
 
-func test_the_room_stands_content_s_stock_at_any_count() -> void:
+func _room(db: ContentDB, wares: Array) -> Showroom:
+	var room := Showroom.new()
+	room.setup(db, Vector2(720.0, 1280.0), 0.5)
+	room.cover(120.0, 560.0)
+	room.stock(wares)
+	for i in range(240):   # the eye settles where the cover puts it
+		room.tick(1.0 / 30.0)
+	return room
+
+
+func test_the_room_stands_whatever_is_on_the_shelf() -> void:
 	var db := ContentDB.load_default()
-	for count in [[2, 3], [8, 18]]:
-		var room := Showroom.new()
-		room.setup(db, Vector2(360.0, 780.0), 1.0, int(count[0]), int(count[1]))
-		assert_eq(room._chassis.size(), int(count[0]), "a plinth for every chassis asked for")
-		assert_eq(room._figures.size(), room._chassis.size(), "a figure of light on each")
-		assert_eq(room._rings.size(), room._chassis.size(), "and a ring to light when it is the one shown")
-		for id in room._chassis:
-			assert_true(db.chassis.has(id) and str(db.chassis[id].get("status", "")) != "planned", "%s is content's, and one the game deals" % id)
-		assert_true(room._feature != null, "one is thrown over the turntable as the room opens")
-		var first := room._featured
-		for i in range(int(Showroom.FEATURE_S * 30.0) + 2):
-			room.tick(1.0 / 30.0)
-		assert_true(room._featured != first, "and the next takes its place in turn")
-		assert_eq(room._rings.filter(func(r) -> bool: return r.visible).size(), 1, "one plinth's ring alight")
+	for count in [[1, 2, 1], [5, 15, 10]]:
+		var wares := Showroom.sample(db, int(count[0]), int(count[1]), int(count[2]))
+		var room := _room(db, wares)
+		assert_eq(room._displays.size(), wares.size(), "a display for every ware")
+		for w in wares:
+			var d: Dictionary = room._displays[str(w["key"])]
+			assert_true(bool(d["for_sale"]), "%s for sale" % w["key"])
+			assert_true(d["figure"] != null, "%s shown as a figure of light" % w["key"])
+			assert_true(d["price"] != null and (d["price"] as Label3D).text == str(w["price"]), "%s priced on its card" % w["key"])
+		assert_eq(room.featured(), str(wares[0]["key"]), "the first is thrown over the turntable as the room opens")
+		assert_true(room._feature != null, "as a figure of light")
 		room.free()
+
+
+func test_the_ware_chosen_is_featured_and_a_ware_sold_stands_empty() -> void:
+	var db := ContentDB.load_default()
+	var wares := Showroom.sample(db, 2, 3, 2)
+	var room := _room(db, wares)
+	for w in wares:
+		room.feature(str(w["key"]))
+		assert_eq(room.featured(), str(w["key"]), "%s over the turntable" % w["key"])
+		assert_true(room._feature != null, "%s thrown as a figure of light" % w["key"])
+		var lit: Array = room._displays.values().filter(func(d) -> bool: return (d["burn"] as Node3D).visible)
+		assert_eq(lit.size(), 1, "its display alone burns")
+	var sold := str(wares[wares.size() - 1]["key"])
+	var left: Array = wares.map(func(w) -> String: return str(w["key"])).filter(func(k) -> bool: return k != sold)
+	room.mark_sold(left)
+	var d: Dictionary = room._displays[sold]
+	assert_false(bool(d["for_sale"]), "the ware bought is sold")
+	assert_false((d["figure"] as Node3D).visible, "its display stands empty")
+	assert_false((d["price"] as Label3D).visible, "its price gone")
+	assert_eq(room.featured(), "", "and the turntable bare, it being the one shown")
+	room.stock(wares)
+	assert_false(bool(room._displays[sold]["for_sale"]), "the same stock lays nothing again: it stays sold")
+	room.free()
+
+
+func test_a_tap_names_the_ware_it_lands_on() -> void:
+	var db := ContentDB.load_default()
+	var wares := Showroom.sample(db, 3, 6, 4)
+	var room := _room(db, wares)
+	var seen := 0
+	for w in wares:
+		var at := room.anchor_px(str(w["key"]))
+		if at.x < 0.0 or at.x > 720.0 or at.y < 120.0 or at.y > 1280.0 - 560.0:
+			continue   # out of the band the head and the panel leave
+		seen += 1
+		var got := room.pick(at + Vector2(4.0, -3.0))
+		var near := room.anchor_px(got)
+		assert_true(got == str(w["key"]) or near.distance_to(at) < Showroom.PICK_PX, "a tap on %s names it, or one standing as near" % w["key"])
+	assert_true(seen >= wares.size() / 2, "most of the stock stands in the band, %d of %d" % [seen, wares.size()])
+	assert_eq(room.pick(Vector2(-500.0, -500.0)), "", "a tap on nothing names nothing")
+	room.mark_sold([])
+	assert_eq(room.pick(room.anchor_px(str(wares[0]["key"]))), "", "a ware sold is no longer named")
+	room.free()
+
+
+func test_the_eye_frames_the_turntable_between_the_head_and_the_panel() -> void:
+	var db := ContentDB.load_default()
+	var room := _room(db, Showroom.sample(db, 1, 0, 0))
+	var mid := room._project(room._eye, room._aim, room._shift, room._aim)
+	assert_true(mid.y > 120.0 and mid.y < 1280.0 - 560.0, "the turntable stands in the band (%.0f)" % mid.y)
+	var top := room._project(room._eye, room._aim, room._shift, Vector3(0.0, 0.75 + Showroom.FEATURE_M, Showroom.STAGE_Z))
+	assert_true(top.y >= 120.0, "a Frame thrown over it clears the head (%.0f)" % top.y)
+	room.free()

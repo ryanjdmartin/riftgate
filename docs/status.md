@@ -45,8 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1937 tests, 450,090 checks, green on 4.8-beta4 (20 December, the economy's engine merged with the Frames'
-  text to the standard and a Sprite's debuff move a hit that When Hit answers). Read the checks' count, never
+- Tests: 1941 tests, 450,234 checks, green on 4.8-beta4 (20 December, the showroom as the shop). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -426,9 +425,10 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow is built on the proposal's leans
    (`docs/campaign_flow_proposal.md`, What is left), under the economy's engine (a basic built at a
-   hardpoint, the inventory's SELL, the shelf in PROCUREMENT), his read of it running next; the
-   showroom plays it straight (17 December, the bible's makers row), and a module has no blueprint
-   (his call of 16 December).
+   hardpoint, the inventory's SELL, PROCUREMENT the showroom as the shop since 20 December, the
+   shelf stood in it and bought from it), his read of it running next; the showroom plays it
+   straight (17 December, the bible's makers row), and a module has no blueprint (his call of 16
+   December). BUY at a hardpoint waits on the page's bill.
    Engineering waits on its design session.
 9. **The economy** (`docs/economy_pass.md`, its brief; decided 16 to 19 December): the engine's
    side is built (19 December) to the brief's shape and placeholders: one purse of salvage, the

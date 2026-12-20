@@ -475,16 +475,41 @@ func test_procurement_buys_off_the_shelf() -> void:
 	var s := _past_the_first()
 	s.run.salvage = 100000
 	s._show_view("procurement")
-	assert_true(has_button(s._list, "BUY"), "the shelf lists its pieces")
-	var city_id := ""
-	for id in s.run.shelf.keys():
-		if not (s.run.shelf[id] as Array).is_empty():
-			city_id = str(id)
-			break
+	assert_true(has_button(s._list, "VIEWING"), "the shelf lists its wares, one chosen as the shop opens")
+	assert_true(has_button(s._list, "VIEW"), "and the rest to look at")
+	var first := s._ware
+	assert_false(first.is_empty(), "the first ware is chosen")
+	var at := s._ware_at(first)
+	var city_id := str(at[0])
 	var n := (s.run.shelf[city_id] as Array).size()
-	s._buy(city_id, 0)
+	assert_eq(s._primary.text, "BUY", "BUY takes the one chosen")
+	assert_eq(s._primary.badge, "%d" % s.run.shelf_price(s.run.shelf[city_id][int(at[1])]), "at its price")
+	s._on_primary()
 	assert_eq((s.run.shelf[city_id] as Array).size(), n - 1, "one bought off it")
 	assert_true(s.run.salvage < 100000, "for salvage")
+	assert_true(s._ware_at(first).is_empty(), "the ware bought is gone from the shelf")
+	assert_true(s._ware != first, "and another is chosen")
+	assert_true(s._shelf_wares.any(func(w) -> bool: return str(w["key"]) == first), "the room's layout keeps its place, sold")
+	s.free()
+
+
+func test_procurement_views_a_ware_and_refuses_what_the_purse_cannot_take() -> void:
+	var s := _past_the_first()
+	s.run.salvage = 100000
+	s._show_view("procurement")
+	var wares := s._wares_now()
+	assert_true(wares.size() >= 2, "a shelf with something to choose between")
+	var other := str(wares[wares.size() - 1]["key"])
+	s._show_ware(other)
+	assert_eq(s._ware, other, "a ware chosen from its row")
+	assert_false(s._primary.disabled, "and the purse takes it")
+	s.run.salvage = 0
+	s._refresh()
+	assert_eq(s._ware, other, "still chosen")
+	assert_true(s._primary.disabled, "but BUY is refused with the salvage short")
+	var before := (s.run.shelf[str(s._ware_at(other)[0])] as Array).size()
+	s._on_primary()
+	assert_eq((s.run.shelf[str(s._ware_at(other)[0])] as Array).size(), before, "and nothing is taken")
 	s.free()
 
 
@@ -742,9 +767,10 @@ func test_the_places_build_and_show_the_run() -> void:
 	s._show_view("procurement")
 	assert_eq(s._placed, "room", "Procurement is the showroom")
 	assert_true(s._room != null and s._room.render_target_update_mode != SubViewport.UPDATE_DISABLED, "drawn")
-	var eye := s._room._camera.position
-	s._look_at(1)
-	assert_ne(s._room._camera.position, eye, "and its eye moves to another view")
+	assert_eq(s._room.featured(), s._ware, "the ware chosen over its turntable")
+	var other := str(s._wares_now()[s._wares_now().size() - 1]["key"])
+	s._show_ware(other)
+	assert_eq(s._room.featured(), other, "and another as it is chosen")
 	s.free()
 
 

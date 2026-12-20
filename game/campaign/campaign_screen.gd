@@ -20,8 +20,11 @@ extends Control
 ##   INTEL        the party and each domain's road to its final, Anathema, the run's numbers, and
 ##                the codex
 ##   ENGINEERING  a room not built
-##   PROCUREMENT  the showroom (Showroom) to look at, and under it every standing city's shelf,
-##                each piece with BUY (Campaign.buy); a sale or a purchase spends at once
+##   PROCUREMENT  the showroom (Showroom), the shop: every standing city's shelf stood in it, a
+##                Frame on a plinth, a component in a case on the wall and a module in the
+##                counter, and listed under it by maker; the ware chosen, from the list or by a
+##                tap on its display, is thrown over the turntable and BUY takes it
+##                (Campaign.buy). A sale or a purchase spends at once
 ## and a battle is the battle screen's, over this one. Between them stand a battle's report and
 ## the run's end, each a page over the yard, and the choice a win owes (the maker's offer), taken
 ## in the bay with a Frame put up standing on the pad, as the draft is. The run saves after every
@@ -36,6 +39,7 @@ const BATTLE_SCENE := preload("res://game/battle/battle_screen.tscn")
 const ROW := FaceListView.ROW
 const SIDE_BTN := RunCards.SIDE_BTN
 const BAY_SHARE := 0.4      # the share of the glass's height the bay's panel scrolls in
+const SHOP_SHARE := 0.3     # and procurement's, so the showroom keeps the more of the glass
 const HUG_SHARE := 0.5      # and the most of it a page's lines take before they scroll
 const SCRIM_UNDER := 44.0   # the head's shade fades out this far under the head
 const VIEWS := ["hub", "map", "brief", "hangar", "frame", "inventory", "basics", "intel", "engineering", "procurement"]
@@ -78,7 +82,12 @@ var _battle: BattleScreen = null
 var _view := "hub"         # between battles, one of VIEWS: the menu ("hub") or a room of it
 var _room: Showroom = null
 var _room_tex: TextureRect = null
-var _look := 0             # the showroom's eye, one of Showroom.VIEWS
+var _room_tap: Control = null     # a tap on the room's glass picks the ware it lands on
+var _room_press := Vector2(-1.0, -1.0)   # where a press on it began
+var _ware := ""            # the ware chosen in procurement, by its key ("city|kind|id"), "" for none
+var _shelf_wares: Array = []   # the shelf as this visit found it, the room's layout: a ware bought since stands sold
+var _shelf_at := -1        # the run's turn that shelf was drawn at
+var _ware_row: Control = null  # the chosen ware's row, to scroll to
 var _open_uid := -1        # the Frame whose page is open in the hangar
 var _ledger: Dictionary = {}   # the run as that page found it (`_take_ledger`), {} with no page open
 var _built: Dictionary = {}    # component id -> copies of a basic built on that page and not yet saved
@@ -264,7 +273,7 @@ func _refresh() -> void:
 	if run != null:
 		_band.show_run(run)
 	_scroll.visible = listed or _hug
-	_scroll.custom_minimum_size = Vector2(0.0, roundf(_glass.y * BAY_SHARE) if listed else 0.0)
+	_scroll.custom_minimum_size = Vector2(0.0, roundf(_glass.y * (SHOP_SHARE if phase == "procurement" else BAY_SHARE)) if listed else 0.0)
 	_corner.visible = BACK_TO.has(phase)   # out of the run is the MENU's QUIT
 	_corner.queue_redraw()
 	_show_place("bay" if bay else ("table" if phase == "map" or phase == "brief" else ("room" if phase == "procurement" else "yard")))
@@ -387,6 +396,8 @@ func _on_primary() -> void:
 			_deploy()
 		"frame":
 			_save_frame()
+		"procurement":
+			_buy_ware()
 
 
 func _save() -> void:
@@ -432,12 +443,16 @@ func _show_place(place: String) -> void:
 				_scene.add_child(_room)
 				_room.setup(_db, _glass, Hud.density(self))
 				_room_tex = _picture(_room)
-			_room.look(str(Showroom.VIEWS[_look]))
+				_room_tap = Control.new()
+				_room_tap.gui_input.connect(_on_room_tap)
+				_scene.add_child(_room_tap)
 	_run_place(_yard, _yard_tex, place == "yard")
 	_run_place(_bay, _bay_tex, place == "bay")
 	_run_place(_room, _room_tex, place == "room")
 	if _bay_drag != null:
 		_bay_drag.visible = place == "bay"
+	if _room_tap != null:
+		_room_tap.visible = place == "room"
 	if _map != null:
 		_map.visible = place == "table"
 		_map.set_process(place == "table")
@@ -533,6 +548,29 @@ func _cover() -> void:
 				_bay.cover(top, foot)
 				_bay_drag.position = Vector2(0.0, top)
 				_bay_drag.size = Vector2(_glass.x, maxf(0.0, _glass.y - foot - top))
+		"room":
+			if _room != null:
+				_room.cover(top, foot)
+				_room_tap.position = Vector2(0.0, top)
+				_room_tap.size = Vector2(_glass.x, maxf(0.0, _glass.y - foot - top))
+
+
+## A tap on the showroom: the ware whose display it lands on is the one chosen. A press that
+## moves before it lifts is no tap.
+func _on_room_tap(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton) or (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT:
+		return
+	var e := event as InputEventMouseButton
+	var at := e.position + _room_tap.position
+	if e.pressed:
+		_room_press = at
+		return
+	if _room_press.x < 0.0 or at.distance_to(_room_press) > 18.0:
+		return
+	_room_press = Vector2(-1.0, -1.0)
+	var key := _room.pick(at)
+	if not key.is_empty():
+		_show_ware(key, true)
 
 
 func _on_bay_drag(event: InputEvent) -> void:
@@ -1561,30 +1599,89 @@ func _basics() -> Array:
 	return basics
 
 
-## Every standing city's shelf (Campaign.shelf), a section a city and a row a piece, with its price
-## and BUY.
-func _shelf_rows() -> void:
-	var any := false
+## The shelf as wares (Showroom.ware), every standing city's in turn, each keyed by its city, kind
+## and id: one maker makes a piece, so a key names one thing on the whole shelf.
+func _wares_now() -> Array:
+	var out: Array = []
 	for city_id in run.shelf.keys():
-		var stock: Array = run.shelf[city_id]
-		if stock.is_empty():
-			continue
-		any = true
-		_list.add_child(RunCards.section("THE SHELF  ·  %s" % MissionMap.city_name(_db, run.cities[city_id])))
-		for i in range(stock.size()):
-			var it: Dictionary = stock[i]
+		for it in (run.shelf[city_id] as Array):
+			var kind := str(it.get("kind", ""))
 			var id := str(it.get("id", ""))
-			var price := run.shelf_price(it)
-			var can := run.salvage >= price and (str(it.get("kind", "")) != "chassis" or not run.held_chassis().has(id))
-			match str(it.get("kind", "")):
-				"component":
-					_list.add_child(_piece_row(id, "%s  ·  T%d" % [_db.component_name(id).to_upper(), _db.component_tier(id)], "BUY", _buy.bind(str(city_id), i), can, false, "%d" % price))
-				"module":
-					_list.add_child(_word_row("MODULE  ·  %s: %s" % [_db.module_name(id).to_upper(), _db.module_description(id)], Palette.INK, "BUY", _buy.bind(str(city_id), i), can, false, "%d" % price))
-				_:
-					_list.add_child(_word_row("FRAME  ·  %s  ·  TIER %s" % [_chassis_name(id), Hud.roman(_db.chassis_tier(id))], Palette.INK, "BUY", _buy.bind(str(city_id), i), can, false, "%d" % price))
-	if not any:
-		_list.add_child(RunCards.hint("Nothing on the shelves."))
+			out.append(Showroom.ware(_db, "%s|%s|%s" % [city_id, kind, id], kind, id, run.shelf_price(it)))
+	return out
+
+
+## Where a ware stands on the shelf now: [city id, index], or [] once it is gone.
+func _ware_at(key: String) -> Array:
+	var parts := key.split("|")
+	if parts.size() != 3:
+		return []
+	var stock: Array = run.shelf.get(parts[0], [])
+	for i in range(stock.size()):
+		if str(stock[i].get("kind", "")) == parts[1] and str(stock[i].get("id", "")) == parts[2]:
+			return [parts[0], i]
+	return []
+
+
+## Can the purse take this ware off the shelf: the salvage for it, and a chassis the roster lacks.
+func _can_buy(w: Dictionary) -> bool:
+	return run.salvage >= int(w["price"]) and (str(w["kind"]) != "chassis" or not run.held_chassis().has(str(w["id"])))
+
+
+## Choose a ware: the room throws it over the turntable and the list marks its row. From a tap in
+## the room, the list scrolls to it.
+func _show_ware(key: String, scroll_to := false) -> void:
+	_ware = key
+	if scroll_to:
+		_refresh()
+		if _ware_row != null:
+			_scroll.ensure_control_visible.call_deferred(_ware_row)
+	else:
+		_refresh_in_place()
+
+
+## BUY: the ware chosen off its shelf for its price, at once; the next on the shelf is chosen.
+func _buy_ware() -> void:
+	var at := _ware_at(_ware)
+	if not at.is_empty() and run.buy(str(at[0]), int(at[1])):
+		_save()
+	_refresh_in_place()
+
+
+## One ware, a row with its price in its words and VIEW at its end, VIEWING on the one chosen: a
+## Frame by its name and plate with its codex, a component as its die's entry, a module with its
+## words.
+func _ware_line(w: Dictionary) -> Control:
+	var chosen := str(w["key"]) == _ware
+	var id := str(w["id"])
+	var word := "VIEWING" if chosen else "VIEW"
+	var price := "%d" % int(w["price"])
+	var row: Control   # the price rides the words: the button's word alone fits its width
+	match str(w["kind"]):
+		"chassis":
+			var u := _db.make_mech(id)
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 8)
+			var words := VBoxContainer.new()
+			words.add_theme_constant_override("separation", 2)
+			words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var called := Hud.label(u.display_name.to_upper(), 22, Palette.INK, Hud.display_bold())
+			called.clip_text = true
+			words.add_child(called)
+			var c: Dictionary = _db.chassis[id]
+			var plate := Hud.label("%s  ·  %s  ·  TIER %d  ·  HULL %d  ·  SHIELD %d" % [price, str(c.get("size", "")).to_upper(), int(c.get("tier", 0)), int(c.get("hull", 0)), int(c.get("shield", 0))], 13, Palette.MUTED, Hud.mono())
+			plate.clip_text = true
+			words.add_child(plate)
+			line.add_child(words)
+			line.add_child(_codex_button(func() -> void: _codex.open(_db.codex_for_unit(u))))
+			line.add_child(_side_button(word, _show_ware.bind(str(w["key"]))))
+			row = line
+		"module":
+			row = _word_row("%s  ·  MODULE  ·  %s: %s" % [price, _db.module_name(id).to_upper(), _db.module_description(id)], Palette.INK, word, _show_ware.bind(str(w["key"])))
+		_:
+			row = _piece_row(id, "%s  ·  %s  ·  T%d" % [price, _db.component_name(id).to_upper(), _db.component_tier(id)], word, _show_ware.bind(str(w["key"])))
+	(row.get_child(row.get_child_count() - 1) as HudButton).filled = chosen
+	return row
 
 
 func _sell(it: Dictionary) -> void:
@@ -1597,12 +1694,6 @@ func _sell(it: Dictionary) -> void:
 func _sell_machine(uid: int) -> void:
 	if run.sell_machine(uid):
 		_squad.erase(uid)
-		_save()
-	_refresh()
-
-
-func _buy(city_id: String, index: int) -> void:
-	if run.buy(city_id, index):
 		_save()
 	_refresh()
 
@@ -1750,23 +1841,49 @@ func _engineering() -> void:
 	_primary.visible = false
 
 
-## Procurement: the showroom, to look at, and under it every standing city's shelf to buy from.
+## Procurement, the shop: the showroom stood with the shelf as this visit found it (a ware bought
+## since stands sold), the ware chosen thrown over its turntable, and under it the shelf by maker,
+## a row a ware; BUY takes the one chosen. The first ware is chosen as the room opens, and the next
+## once one is bought.
 func _procurement() -> void:
 	_title.text = "PROCUREMENT"
 	_sub.text = _purse()
-	var names: Array = []
-	var marks: Array = []
-	for v in Showroom.VIEWS:
-		names.append(str(v).to_upper())
-		marks.append("")
-	_fixed.add_child(_chips(names, marks, _look, _look_at))
-	_shelf_rows()
-	_primary.visible = false
-
-
-func _look_at(index: int) -> void:
-	_look = clampi(index, 0, Showroom.VIEWS.size() - 1)
-	_refresh()
+	var now := _wares_now()
+	if _shelf_at != run.turn:
+		_shelf_at = run.turn
+		_shelf_wares = now
+	var left: Array = now.map(func(w) -> String: return str(w["key"]))
+	if not left.has(_ware):
+		_ware = str(left[0]) if not left.is_empty() else ""
+	if _room != null:
+		_room.stock(_shelf_wares)
+		_room.mark_sold(left)
+		_room.feature(_ware)
+	_ware_row = null
+	var chosen: Dictionary = {}
+	var city := ""
+	for w in now:
+		var city_id := str(w["key"]).split("|")[0]
+		if city_id != city:
+			city = city_id
+			_list.add_child(RunCards.section(MissionMap.city_name(_db, run.cities[city_id])))
+		var row := _ware_line(w)
+		_list.add_child(row)
+		if str(w["key"]) == _ware:
+			chosen = w
+			_ware_row = row
+			if str(w["kind"]) == "chassis":
+				var u := _db.make_mech(str(w["id"]))
+				if not u.passive.is_empty():
+					_list.add_child(RunCards.passive_block(u))
+				_list.add_child(RunCards.face_list(u.die.faces, RunCards.labels(_db, u.die.faces)))
+	if now.is_empty():
+		_fixed.add_child(RunCards.hint("Nothing on the shelves. They are stocked again as the Convergence falls."))
+		_primary.visible = false
+		return
+	_primary.text = "BUY"
+	_primary.badge = "%d" % int(chosen.get("price", 0))
+	_primary.set_enabled(not chosen.is_empty() and _can_buy(chosen))
 
 
 func _close_info() -> void:

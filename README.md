@@ -520,7 +520,8 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run,
 # RIFTGATE_TEAM its three Frames): draft, picked, hub (the menu over the yard), map, convergence
 # (the band's sheet), chosen, battle, report, offer, hangar, stores (the inventory), shelf
-# (procurement), chooser (a hardpoint's pieces), upgrade, standdown, lateoffer (a later maker's three kinds), late (a city
+# (procurement, the showroom; RIFTGATE_SHOT_WARE=chassis, component or module chooses the first of
+# that kind), chooser (a hardpoint's pieces), upgrade, standdown, lateoffer (a later maker's three kinds), late (a city
 # fallen, a final set), capital, latehub, over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
 # mid-flight; RIFTGATE_SHOT_H=<design height> renders a taller glass (a 1080x2424 phone is 1616)
@@ -620,6 +621,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_HEAT_GLOW_DEBUG  every heat glow (the Puffin's shield-lit parts) run from no heat to past its maximum and back, every 12 s
 #   RIFTGATE_YARD_DEBUG       the campaign's staging ground with no waiting: a Frame called out or back the moment the last has stood down, the pad's flyer kept flying, and its wheels, crane and trains never held (the campaign's menu)
 #   RIFTGATE_YARD_SCENE=rail,night,busy,foot   the staging ground's scene by its parts, any of them in any order: yard, rail or camp; dawn, day, dusk or night; quiet, steady or busy; foot, mast, roof or air (unnamed, a part is the run's step's own)
+#   RIFTGATE_SHOWROOM_DEBUG   the campaign's showroom throwing each ware on its shelf over the turntable in turn, nine seconds apart
 #   RIFTGATE_TABLE_DEBUG      the campaign's projection table showing every state at once: a rift of each tier, one of them a final, a gate half down, a city fallen and its horde on the road (mission select)
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part

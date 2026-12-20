@@ -2752,7 +2752,7 @@ Campaign), in the places CARE works in: Its screens, below.
 - **Between runs**: a finished run adds the components it held at its end (basics aside) to the
   pool and its chassis and beaten domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
   far).
-- **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
+- **Its screens** stand over four places, each a 3D scene built in code and drawn behind the
   HUD's own panels:
   - **The staging ground**, behind the menu between battles: one of four settings, each a permanent
     installation of CARE's built up inside its city, a reinforced compound wall of its own
@@ -2840,8 +2840,7 @@ Campaign), in the places CARE works in: Its screens, below.
     fitted. The menu over the staging ground has five rooms: MISSION (the table, a front's
     sheet, then its BRIEFING: the battle's intel, the squad, a wreck's rush, the two commander's
     powers with CHANGE on each, and DEPLOY), HANGAR, INTEL (the party, Anathema, the run's
-    numbers, the codex), ENGINEERING (not built) and PROCUREMENT (the showroom, `Showroom`, to
-    look at, and under it each standing city's shelf, a piece a row with its price and BUY).
+    numbers, the codex), ENGINEERING (not built) and PROCUREMENT (the showroom, below).
     The hangar's floor lists the roster, a row a Frame with OPEN, beside the INVENTORY (the
     pieces and modules owned and not fitted, each with SELL, and the machines with SELL while
     more than one stands) and the BASICS (every basic with what a copy costs). A Frame opened
@@ -2856,11 +2855,28 @@ Campaign), in the places CARE works in: Its screens, below.
     draft is taken in the bay, each maker's Frame on the pad as it is looked at, and so are a
     win's choices: every choice a row, all on the glass at once, a Frame put up standing on
     the pad and the one chosen showing its passive and its die under the rows.
+  - **The showroom**, procurement, the shop (`Showroom`): a dark hall of glossy black under
+    lamps, windowless and open down one side between columns onto more of itself, with brass,
+    benches and plants about it, a turntable at its middle behind a rope under a ring of
+    projectors, and the shelf of every standing city stood in it as the visit found it: each
+    chassis a small figure of light turning on a plinth about the turntable, a ring and a band
+    on the plinth in its maker's livery colour and its name and price on a card; each component
+    its silhouette turning in a lit case up the right wall, a column of cases a maker, its frame
+    in the maker's colour and its name and price under it; each module a token of light in the
+    glass counter at the wall's foot under its maker's column. The ware chosen is thrown large
+    over the turntable as a figure of light (a Frame its own, a component its silhouette or,
+    with none, a core of light in a ring, a module a ribbed block) and its display burns white;
+    a ware bought leaves its display empty until the shelf is drawn again. The eye stands at the
+    doors, framed between the head and the panel. Under it the shelf by maker, a row a ware with
+    its price and VIEW; the first is chosen as the room opens, a tap on a display in the room
+    or on a row's VIEW chooses another, and BUY takes it for its price, at once, the next on the
+    shelf chosen after.
   The run saves after every change but a Frame's unsaved page, and resumes where it stood, a
   battle under way included. `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
   keeps the pad's flyer flying, `RIFTGATE_YARD_SCENE` stands a scene by its parts, any of
-  them in any order (`rail,night,busy,foot`), and `RIFTGATE_TABLE_DEBUG=1` shows every state
-  of the table at once, to judge each running. The screens' words are
+  them in any order (`rail,night,busy,foot`), `RIFTGATE_TABLE_DEBUG=1` shows every state
+  of the table at once, and `RIFTGATE_SHOWROOM_DEBUG=1` throws each ware over the turntable in
+  turn, to judge each running. The screens' words are
   furniture, drafts until the flow settles.
 - Not built: the commander's unlocks, Sponsorship's offer at a run's end, livery.
 

@@ -60,9 +60,9 @@ Frame opened stands in the bay, turned by a drag alone, with its stats, codex, s
 to FIT, another Frame's piece to TAKE, a basic to BUILD) and its upgrade with UNDO, a bill kept
 until SAVE and BACK asking to save, discard or stay. A wreck's page changes nothing but by its
 rush, which spends at once, as a sale and a purchase do. INTEL reads the party, Anathema, the
-run's numbers and the codex. ENGINEERING says it is not built. PROCUREMENT shows the showroom
-from four views, and under it each standing city's shelf with BUY (the economy's engine, 19
-December: the showroom's own stock waits; the shelf is its panel's list). The draft and a win's
+run's numbers and the codex. ENGINEERING says it is not built. PROCUREMENT is the showroom as
+the shop (20 December): the shelf stood in it, a ware chosen from its row or by a tap on its
+display and thrown over the turntable, and BUY. The draft and a win's
 choices stay in the bay.
 
 Standing in for what is not built: the briefing is a list under the table as it stands (the
@@ -134,13 +134,18 @@ section 1, has his words): the jokes are in the presentation, never the lore. Th
 and shiny with catchy elevator music, as if this were the accepted way to buy weapons of war in
 the face of the apocalypse, and nothing in it pitches: "So no, no sales pitches. Text, dialogue,
 codex entries, flavour text, component names - everything needs to remain straight, grim,
-serious." A direction prototype stands (`game/campaign/showroom.gd`, 17 December, on his "maybe
-just a direction prototype?"): a dark hall of glossy black under lamps, windowless and open down one side between columns onto more of itself (his "Maybe no windows, actually"; "implying a much larger, more grand room"; "dark hall, polished floors, lots of glossy black. Makers livery colours for highlights where they make sense": a plinth's ring and a case's frame are its maker's), each chassis a small figure of
-light on a plinth with its name on a card, each component a lit case on the wall, the one looked
-at thrown full size over a roped turntable, and brass, benches and plants about it. No screen
-shows it yet and it has no music; `RIFTGATE_SHOWROOM_STOCK=16,36` stands it at another count and
-`RIFTGATE_SHOWROOM_VIEW=aisle`, `hall` or `wall` moves the eye. Its stock waits on the economy pass
-(`docs/economy_pass.md`), its place in the flow on the flow's build.
+serious." The room is built as the shop (17 December a direction prototype, on his "maybe just
+a direction prototype?"; 20 December the shop, on his "can you work on turning the showroom into
+a real shop?"; `game/campaign/showroom.gd`, docs/rules.md's The showroom): the dark hall, the
+run's shelf stood in it as the visit found it, a Frame on a plinth, a component in a case on the
+wall and a module in a glass counter under its maker's column, the ware chosen thrown large over
+the turntable, and under it the shelf by maker with VIEW on each ware and BUY. Claude's in
+building it, each for his read running (`RIFTGATE_SHOWROOM_DEBUG=1` throws each ware over the
+turntable in turn): the counter as the modules' place, which the prototype had none of; the
+plinths drawn in about the turntable and the wall's columns about its line, so the eye at the
+doors takes them all in; a ware chosen before it is bought, two taps, as a win's choice is
+taken; the overhead projectors a ring of lenses rather than a lit disc; the hall taller, so a
+Frame thrown large stands under them. No music plays in it yet.
 
 ## Bench: what a rule above keeps out
 
@@ -156,7 +161,7 @@ shows it yet and it has no music; `RIFTGATE_SHOWROOM_STOCK=16,36` stands it at a
 
 1. The table's zoom on a city for the briefing.
 2. The hangar floor as a place of its own.
-3. The showroom's detail, with procurement (and BUY at a slot) after the economy pass.
+3. BUY at a slot (his "buy from procurement without leaving the hangar"), on the page's bill.
 4. What Intel's codex has met, once progress is kept.
 
 Engineering waits on its own design session (his "Not designed yet, just conceptual"; the
