@@ -1754,8 +1754,9 @@ func _validate_templates(errs: Array[String]) -> void:
 
 ## The caches' kinds (content/loot.json): one a tier, from 1 up with none missing, each a shown
 ## name, a weight to be seeded by at [the wall's end, the rift's end] of the cache rows, salvage [lo, hi], a count of components and a module
-## chance from 0 to 1, its internal text under design; and `drops`, the kind an elite and a boss
-## drop as their packs fall (drop_kind), each a kind of the file.
+## chance from 0 to 1, its internal text under design; and `drops`, what an elite and a boss drop
+## as their packs fall (drop_rules): a kind of the file, or {"kind", and optionally "components"
+## [lo, hi] and "module", a chance}, which stand in for the kind's own count and chance.
 func _validate_loot(errs: Array[String]) -> void:
 	var tiers := {}
 	for id in loot.keys():
@@ -1793,17 +1794,40 @@ func _validate_loot(errs: Array[String]) -> void:
 			errs.append("loot: %s is 0 or more" % key)
 	var drops: Dictionary = loot_rules.get("drops", {})
 	for who in drops.keys():
+		var d = drops[who]
+		var kind := str(d.get("kind", "")) if d is Dictionary else str(d)
 		if not ["elite", "boss"].has(str(who)):
 			errs.append("loot: drops names an elite and a boss, not %s" % who)
-		elif not loot.has(str(drops[who])):
-			errs.append("loot: the %s's drop %s is no kind" % [who, drops[who]])
+		elif not loot.has(kind):
+			errs.append("loot: the %s's drop %s is no kind" % [who, kind])
+		if d is Dictionary:
+			var n = d.get("components", [0, 0])
+			if not (n is Array) or (n as Array).size() != 2 or not (n as Array).all(func(x) -> bool: return x is float or x is int) or int(n[0]) < 0 or int(n[0]) > int(n[1]):
+				errs.append("loot: the %s's drop's components is [lo, hi], 0 <= lo <= hi" % who)
+			var md = d.get("module", 0.0)
+			if not (md is float or md is int) or float(md) < 0.0 or float(md) > 1.0:
+				errs.append("loot: the %s's drop's module is a chance from 0 to 1" % who)
 
 
 ## The loot kind an elite (`who` "elite") or a boss ("boss") drops as its pack falls (content's
 ## `drops` in loot.json; economy_pass.md), "" for none.
 func drop_kind(who: String) -> String:
-	var kind := str((loot_rules.get("drops", {}) as Dictionary).get(who, ""))
-	return kind if loot.has(kind) else ""
+	return str(drop_rules(who).get("kind", ""))
+
+
+## What an elite (`who` "elite") or a boss ("boss") drops as its pack falls: {"kind", "components":
+## [lo, hi], "module": a chance}, the kind's own count and chance where content's `drops` names
+## none of its own (Ryan, 20 December: "in an ideal world I'd have elites drop 1-2 and bosses 2-3";
+## "they need to drop modules too"); {} for none.
+func drop_rules(who: String) -> Dictionary:
+	var d = (loot_rules.get("drops", {}) as Dictionary).get(who, "")
+	var kind := str(d.get("kind", "")) if d is Dictionary else str(d)
+	if not loot.has(kind):
+		return {}
+	var own := int(loot[kind].get("components", 0))
+	var n = d.get("components", [own, own]) if d is Dictionary else [own, own]
+	return {"kind": kind, "components": [int(n[0]), int(n[1])],
+		"module": float(d.get("module", loot[kind].get("module", 0.0))) if d is Dictionary else float(loot[kind].get("module", 0.0))}
 
 
 ## The modules a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the dealt

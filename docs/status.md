@@ -45,9 +45,9 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1946 tests, 450,274 checks, green on 4.8-beta4 (20 December, the showroom as the shop, merged with a move
-  with no blow at every Frame drawing a line to each, a gauge showing a gain the round takes back
-  and every debuff card wearing what its move lays). Read the checks' count, never
+- Tests: 1947 tests, 450,681 checks, green on 4.8-beta4 (20 December, the drops as Ryan set them, the
+  showroom as the shop, and main's move with no blow at every Frame drawing a line to each, a gauge
+  showing a gain the round takes back and every debuff card wearing what its move lays). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.

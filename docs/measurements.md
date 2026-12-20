@@ -15272,3 +15272,19 @@ battle. A battle is a coin and a purchase is counted, never valued.
   gate points.
 
 Cited by `docs/economy_pass.md` (its arithmetic and its watch list): a direction, no price.
+
+## 20 December: the drops as he set them, in the economy's model
+
+**The question** (Ryan, 20 December: "in an ideal world I'd have elites drop 1-2 and bosses 2-3";
+"they need to drop modules too"; "Selling as income is fine"). `python3 tools/economy_model.py`,
+its first three tables, with an elite's drop at the middle of one or two components and a module
+one time in two, a boss's of two or three and a module always; two caches claimed a won battle.
+
+- **A won battle** brings 7, 9 and 10 components and 1.8, 2.3 and 2.8 modules at tiers one, two
+  and three; its salvage is as before (450, 600, 730).
+- **A run that wins all twelve** finds about 105 components and 28 modules for a squad's 16
+  hardpoints and 8 module slots; its spare components sold at a quarter bring about 5,000, three
+  quarters of its 7,100 from the field; after the eight upgrades about 10,700 is left, four
+  tier-two pieces a visit.
+
+Cited by `docs/economy_pass.md` (its arithmetic and its watch list): a direction, no price.

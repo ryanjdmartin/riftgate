@@ -2547,10 +2547,11 @@ a stat.
   kills: on a battle won or withdrawn, never on a fall; each component and each module one copy in
   the stores.
 - **Drops**: an elite's pack and a boss's unit, as their fight ends with them fallen, drop loot
-  into the battle's take with no walk to fetch it, the kind content names for each (`drops` in
-  `content/loot.json`: an elite's a Carcass, a boss's a Relic), opened as a cache of it is, on a
-  stream of the battle's seed and the pack; the log says what dropped. They are banked and lost
-  with the rest of the take.
+  into the battle's take with no walk to fetch it, on a stream of the battle's seed and the pack;
+  the log says what dropped. Each drop is named for a kind of cache, whose salvage it holds, and
+  has slots of its own (`drops` in `content/loot.json`): an elite's, a Carcass, one or two
+  components of the battle's tier and a module one time in two; a boss's, a Relic, two or three
+  and always a module. They are banked and lost with the rest of the take.
 - **Menace** is a pack's worth, its threat rating: a lone patrol 1, a heavier patrol 2, a
   formation 3, an elite 4 and a boss's unit 4, whoever is in it, in every domain and at every
   tier. The Rupture meter, Anathema and salvage count by it. A pack's fall pays its rating

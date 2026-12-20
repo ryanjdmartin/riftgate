@@ -1392,7 +1392,7 @@ func test_elites_and_bosses_drop_loot_into_the_battles_take() -> void:
 	var dropped: Dictionary = b.loot.back()
 	assert_eq(str(dropped["kind"]), c.db.drop_kind("boss"), "the boss drops content's kind")
 	assert_eq(str(dropped["from"]), "boss", "marked a drop")
-	assert_eq(dropped, b.open_kind(c.db.drop_kind("boss"), int(c.db.loot[c.db.drop_kind("boss")]["tier"]), [b.seed_value, "drop", boss.id]).merged({"by": 0, "from": "boss"}), "drawn on its own stream")
+	assert_eq(dropped, b.open_kind(c.db.drop_kind("boss"), int(c.db.loot[c.db.drop_kind("boss")]["tier"]), [b.seed_value, "drop", boss.id], c.db.drop_rules("boss")).merged({"by": 0, "from": "boss"}), "drawn on its own stream")
 	var elite := Unit.pack(9001, "elite", Vector2i.ZERO, b.faction, Unit.PACK_MOVE, 4, "")
 	elite.composition_size = "elite"
 	b._drop(elite)
@@ -1762,3 +1762,31 @@ func test_an_escort_is_drawn_from_its_tiers_list() -> void:
 	var first: Dictionary = db.foes[str(tier_two[0][0])]
 	first["tier"] = 3
 	assert_eq(db.escort_units(faction, 1, 1)[0].content_id, str(tier_two[0][0]), "a unit's own tier decides nothing")
+
+
+## A drop holds as many components as content's range for it says, and a module on its chance:
+## its own slots, apart from the kind it is named for (Ryan, 20 December: "in an ideal world I'd
+## have elites drop 1-2 and bosses 2-3"; "they need to drop modules too").
+func test_a_drop_holds_its_range_of_components_and_a_module_on_its_chance() -> void:
+	var c := _run()
+	var b := _battle(c)
+	for who in ["elite", "boss"]:
+		var rules := c.db.drop_rules(who)
+		var lo := int(rules["components"][0])
+		var hi := int(rules["components"][1])
+		var counts := {}
+		var modules := 0
+		for i in range(200):
+			var got := b.open_kind(str(rules["kind"]), 1, [b.seed_value, "drop", 7000 + i], rules)
+			var n := (got["components"] as Array).size()
+			assert_true(n >= lo and n <= hi, "%s's drop holds %d to %d components, not %d" % [who, lo, hi, n])
+			counts[n] = true
+			modules += 0 if str(got["module"]).is_empty() else 1
+		assert_eq(counts.size(), hi - lo + 1, "%s's drop holds every count of its range" % who)
+		if float(rules["module"]) >= 1.0:
+			assert_eq(modules, 200, "%s's drop always holds a module" % who)
+		elif float(rules["module"]) > 0.0:
+			assert_true(modules > 0 and modules < 200, "%s's drop holds a module some of the time (%d of 200)" % [who, modules])
+	var cache_kind := str(c.db.loot_kinds()[0])
+	var plain := b.open_kind(cache_kind, 1, [b.seed_value, "cache", 1, 1])
+	assert_eq((plain["components"] as Array).size(), int(c.db.loot[cache_kind]["components"]), "a field cache keeps its kind's own count")

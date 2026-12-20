@@ -1610,19 +1610,25 @@ func open_cache(c: Dictionary) -> Dictionary:
 
 ## What a loot kind holds, drawn on the stream `key` names: its salvage, so many components of the
 ## battle's tier, and on its module chance one module of that tier (the highest under it where
-## none is dealt there; ContentDB.module_pool).
-func open_kind(kind: String, t: int, key: Array) -> Dictionary:
+## none is dealt there; ContentDB.module_pool). A drop's `rules` (ContentDB.drop_rules) stand in
+## for the kind's count, a number drawn from their [lo, hi], and for its module chance: the
+## components and the module are slots of their own, so how many modules drop is no share of the
+## benches' sizes.
+func open_kind(kind: String, t: int, key: Array, rules: Dictionary = {}) -> Dictionary:
 	var e: Dictionary = db.loot.get(kind, {})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(hash(key))
 	var sv: Array = e.get("salvage", [0, 0])
 	var out := {"kind": kind, "tier": t, "salvage": rng.randi_range(int(sv[0]), int(sv[1])), "components": [], "module": ""}
 	var pool := db.loot_pool(tier + 1)
-	for i in range(int(e.get("components", 0))):
+	var count := int(e.get("components", 0))
+	if rules.has("components"):
+		count = rng.randi_range(int(rules["components"][0]), int(rules["components"][1]))
+	for i in range(count):
 		if pool.is_empty():
 			break
 		(out["components"] as Array).append(str(pool[rng.randi_range(0, pool.size() - 1)]))
-	if rng.randf() < float(e.get("module", 0.0)):
+	if rng.randf() < float(rules.get("module", e.get("module", 0.0))):
 		var mods := db.module_pool(tier + 1)
 		if not mods.is_empty():
 			out["module"] = str(mods[rng.randi_range(0, mods.size() - 1)])
@@ -1630,15 +1636,17 @@ func open_kind(kind: String, t: int, key: Array) -> Dictionary:
 
 
 ## An elite's or a boss's drop as its pack falls (economy_pass.md: "Elites and bosses drop loot,
-## earned as the fight ends with no walk to fetch it"): the loot kind content names for it
-## (ContentDB.drop_kind), opened on a stream of the battle's seed and the pack, into the battle's
-## take. Nothing for a pack that is neither, or a kind content does not name.
+## earned as the fight ends with no walk to fetch it"): what content's `drops` names for it
+## (ContentDB.drop_rules: a kind, how many components, a module's chance), opened on a stream of
+## the battle's seed and the pack, into the battle's take. Nothing for a pack that is neither, or
+## one content names no drop for.
 func _drop(sq: Unit) -> void:
 	var from := "boss" if sq.is_boss else ("elite" if sq.is_elite() else "")
-	var kind := db.drop_kind(from) if not from.is_empty() else ""
-	if kind.is_empty():
+	var rules := db.drop_rules(from) if not from.is_empty() else {}
+	if rules.is_empty():
 		return
-	var opened := open_kind(kind, int(db.loot[kind].get("tier", 1)), [seed_value, "drop", sq.id])
+	var kind := str(rules["kind"])
+	var opened := open_kind(kind, int(db.loot[kind].get("tier", 1)), [seed_value, "drop", sq.id], rules)
 	opened["by"] = 0
 	opened["from"] = from
 	loot.append(opened)

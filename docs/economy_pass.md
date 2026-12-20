@@ -67,21 +67,22 @@ three with two caches claimed. That is the unit the rest is cut from.
 
 | What | Placeholder | Cut from |
 |---|---|---|
-| What a thing sells for | a quarter of its price | a chassis off the offer sells for a tier-one component's price, no more; meant to add a quarter to a run's take, it adds three quarters with today's drops (the watch list) |
+| What a thing sells for | a quarter of its price | a chassis off the offer sells for a tier-one component's price, no more; a run's spares add some three quarters to its field salvage, which is the design (his: "Selling as income is fine") |
 | A wreck sold from the shop | half the sale price of the chassis and all it wears, sold as one lot | his "reduced, and the components sold with it": the last resort |
 | A run's starting salvage | 200 | one rush of a tier-one Frame, as the 100 Favour was |
-| An elite's loot | as a Carcass: 20 to 30 salvage and two component copies of the battle's tier | better than a field's common cache, for a fight chosen |
-| A boss's loot | as a Relic: 30 to 40 salvage and two copies | the last fight's prize; its blueprint chance goes with blueprints |
+| An elite's loot | a Carcass's 20 to 30 salvage, one or two components of the battle's tier and a module one time in two | his "elites drop 1-2", and modules too, in a slot of their own |
+| A boss's loot | a Relic's 30 to 40 salvage, two or three components and a module always | his "bosses 2-3", the last fight's prize |
 | A cache's module | one in the Relic's place of the blueprint chance, one time in two | the loot row's "modules too" |
 | The capital's gate | 300, 75 a fallen city | a quarter |
 | The shelf's stock | each standing maker three components, two modules and a chassis the roster lacks, drawn again at every point of the Convergence | enough that a visit has something, few enough that it is not the catalogue |
 
 What these do to a run that wins all twelve (`tools/economy_model.py`, docs/measurements.md, 20
-December): about 7,000 salvage from the field, and another 5,000 from selling what it finds and
-cannot wear, since the elites' and the bosses' drops bring some sixty copies on top of the
-caches' forty. Buying four Frames up twice takes 1,600. What is left buys three or four
-tier-two pieces at every visit, more than the two or three this table was cut for: the drops'
-copies, not a price, are what is off (the watch list below).
+December): about 7,000 salvage from the field, and three quarters of that again from selling
+what it finds and cannot wear: some 105 components (forty from the caches, sixty from the drops)
+and some 28 modules for a squad's sixteen hardpoints and eight module slots. Buying four Frames
+up twice takes 1,600; what is left buys about four tier-two pieces at a visit. Plentiful on purpose: his
+of 20 December, "not all components are going to be good for the player's current team or be
+what they need ... It's very akin to an ARPG and that's cool, loot is fun".
 
 ## What the model says to watch
 
@@ -89,13 +90,9 @@ copies, not a price, are what is off (the watch list below).
   about three cities and one run in five before the finale; nine in ten barely feels it. The
   first battle, fought by three, is where a life is cheapest to lose.
 
-- **The field is rich, and the drops make it richer.** A run that wins all twelve finds about
-  110 component copies for sixteen hardpoints with two caches claimed a battle: some forty from
-  the caches, sixty from the elites' and bosses' drops (two copies each), the rest the offers.
-  Sold at a quarter, the spares bring about three quarters again of the field's salvage, where
-  this brief meant a quarter, and the shelf turns into a place to sell. Claude's lean: the drops
-  pay in salvage and one copy where they pay two, so a find stays a find; the sell rate stays
-  one number. Not changed in content until he says.
+- **Loot is plentiful, and selling is income.** About 105 components and 28 modules a run that
+  wins all twelve, most of them sold, the sales three quarters of the field's salvage again. If the shelf has nothing worth the purse at a visit, the shelf's stock or its prices
+  move, never the drops (his: "loot is fun").
 - **The rush is what a run in trouble pays.** A fifth machine in reach early is what keeps a
   wreck a choice (his: rushes "bite a lot - as long as the player has options"). The chassis's
   price is the number that decides it.

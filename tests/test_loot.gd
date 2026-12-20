@@ -270,7 +270,7 @@ func test_the_content_refuses_a_bad_kind() -> void:
 	db.loot[ids[1]]["tier"] = int(db.loot[ids[0]]["tier"])
 	db.loot[ids[0]]["salvage"] = [9, 3]
 	db.loot[ids[0]]["module"] = 1.5
-	db.loot_rules["drops"] = {"elite": "nothing", "minion": str(ids[0])}
+	db.loot_rules["drops"] = {"elite": "nothing", "minion": str(ids[0]), "boss": {"kind": str(ids[0]), "components": [3, 1], "module": 2.0}}
 	db.loot[ids[0]]["fantasy"] = "shown by mistake"
 	var errs := db.validate().filter(func(e) -> bool: return str(e).begins_with("loot"))
 	assert_true(errs.any(func(e) -> bool: return str(e).contains("one kind a tier")), "two kinds of one tier")
@@ -278,6 +278,8 @@ func test_the_content_refuses_a_bad_kind() -> void:
 	assert_true(errs.any(func(e) -> bool: return str(e).contains("module is a chance")), "a chance past one")
 	assert_true(errs.any(func(e) -> bool: return str(e).contains("drop nothing is no kind")), "a drop that names no kind")
 	assert_true(errs.any(func(e) -> bool: return str(e).contains("not minion")), "a drop for neither an elite nor a boss")
+	assert_true(errs.any(func(e) -> bool: return str(e).contains("drop's components is [lo, hi]")), "a drop's range the wrong way round")
+	assert_true(errs.any(func(e) -> bool: return str(e).contains("drop's module is a chance")), "a drop's module chance past one")
 	assert_true(errs.any(func(e) -> bool: return str(e).contains("belongs under design")), "internal text at the top")
 
 

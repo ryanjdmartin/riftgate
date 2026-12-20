@@ -55,13 +55,13 @@ FALL = 4            # a fallen city takes the capital's gate over this
 
 # What a won battle brings, by tier: the Rupture's size at the tier's middle and the boss's four
 # (docs/measurements.md, 11 November), the elites its Fractures call (sim/ramp.gd), and the
-# caches (content/loot.json): a field cache taken at the middle of its band's weights, a Carcass
-# an elite's drop and a Relic a boss's.
+# caches and the drops (content/loot.json): a field cache taken at the middle of its band's
+# weights, an elite's drop and a boss's at the middle of their ranges.
 PIPS = [15 + 4, 22 + 4, 28 + 4]
 ELITES = [1, 2, 3]
 CACHE = {"salvage": 24, "copies": 1.6, "module": 0.14}    # a field cache, the mix at mid depth
-CARCASS = {"salvage": 25, "copies": 2.0, "module": 0.0}
-RELIC = {"salvage": 35, "copies": 2.0, "module": 0.5}
+ELITE_DROP = {"salvage": 25, "copies": 1.5, "module": 0.5}   # a Carcass's salvage, one or two components, a module one time in two
+BOSS_DROP = {"salvage": 35, "copies": 2.5, "module": 1.0}    # a Relic's salvage, two or three components, a module always
 
 # The model's own guesses, each a parameter.
 WIN_GATE_LOSS = 30     # gate points a won battle has let through, for the fee
@@ -85,9 +85,9 @@ def upgrade_price(t):
 
 def take(t, caches):
     """What a won battle at tier t banks, by kind: its salvage, component copies and modules."""
-    salvage = PIPS[t] * SALVAGE_PER_PIP + caches * CACHE["salvage"] + ELITES[t] * CARCASS["salvage"] + RELIC["salvage"]
-    copies = caches * CACHE["copies"] + ELITES[t] * CARCASS["copies"] + RELIC["copies"]
-    modules = caches * CACHE["module"] + RELIC["module"]
+    salvage = PIPS[t] * SALVAGE_PER_PIP + caches * CACHE["salvage"] + ELITES[t] * ELITE_DROP["salvage"] + BOSS_DROP["salvage"]
+    copies = caches * CACHE["copies"] + ELITES[t] * ELITE_DROP["copies"] + BOSS_DROP["copies"]
+    modules = caches * CACHE["module"] + ELITES[t] * ELITE_DROP["module"] + BOSS_DROP["module"]
     return salvage, copies, modules
 
 
@@ -262,7 +262,7 @@ def main():
     for t in range(3):
         s, copies, mods = take(t, k)
         rows.append(["%d" % (t + 1), "%d" % (PIPS[t] * SALVAGE_PER_PIP), "%d" % round(k * CACHE["salvage"]),
-                     "%d" % (ELITES[t] * CARCASS["salvage"] + RELIC["salvage"]), tens(s), about(s / W[0]),
+                     "%d" % (ELITES[t] * ELITE_DROP["salvage"] + BOSS_DROP["salvage"]), tens(s), about(s / W[0]),
                      about(copies), about(mods), "%d to %d" % (FEE[t] * 15, FEE[t] * CITY_GATE)])
     table("1. What a won battle brings, by tier, and what its maker bills",
           ["Tier", "The kills' salvage", "The caches'", "The elites' and the boss's drops", "Salvage in all", "Against tier one's",
