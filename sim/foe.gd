@@ -621,10 +621,10 @@ static func step_value(a: Dictionary, effect: String) -> int:
 	return 0
 
 
-## Does this round's move act on nobody in particular (one of UNTARGETED_EFFECTS)? It draws
-## no pick: no arrow, no intent on anyone.
+## Does this round's move act on nobody in particular (one of UNTARGETED_EFFECTS, none of them
+## landing on every machine)? It draws no pick: no arrow, no intent on anyone.
 func acts_on_nobody() -> bool:
-	return climbing() or (not lands_on_one(action) and not is_attack_action(action))
+	return climbing() or (not lands_on_one(action) and not is_attack_action(action) and not lands_on_every(action))
 
 
 ## Is a move aimed at one machine: a blow that is no blow at every machine, or a special with
@@ -636,6 +636,20 @@ static func lands_on_one(a: Dictionary) -> bool:
 	for st in effects_of(a):
 		if not UNTARGETED_EFFECTS.has(str(st.get("effect", ""))):
 			return true   # one step of it lands on its pick: the move is aimed
+	return false
+
+
+## Does a move with no blow land on every machine the foe reaches, with no pick: none of its steps
+## lands on a pick (lands_on_one) and one lands on every machine (MACHINE_AREA_EFFECTS: the Fell
+## Rider's Shriek, its drain the team's and its Sap on every Frame)? It reaches every machine as a
+## blow at every machine does (reaches_every_machine): its card wears the Every Frame mark and its
+## line runs to each (Ryan, 20 December: "it should draw to everything, just like an attack all does").
+static func lands_on_every(a: Dictionary) -> bool:
+	if is_attack_action(a) or lands_on_one(a):
+		return false
+	for st in effects_of(a):
+		if MACHINE_AREA_EFFECTS.has(str(st.get("effect", ""))):
+			return true
 	return false
 
 
@@ -669,10 +683,11 @@ func stays_stunned() -> bool:
 
 ## Does this foe show intent on a machine (the funnel-web's ambush read, 18 October, as the
 ## HUD draws the arrows): alive, not suppressed or freed of its stun (shows_intent), and its
-## arrow on it, its pick or a blow at every machine. A foe on a
+## arrow on it, its pick or a move at every machine (a blow, or a move with no blow that lands on
+## each: Ryan, 20 December, "it should draw to everything, just like an attack all does"). A foe on a
 ## special that acts on nobody in particular shows intent on no machine, whatever its pick, and no
 ## foe shows any on a machine it cannot reach (Effects.reaches: a Phased machine, where the foe is
-## not Phased), a blow at every machine passing that one by. `u` is the machine's Unit.
+## not Phased), a move at every machine passing that one by. `u` is the machine's Unit.
 func intent_on(u) -> bool:
 	if u == null or not shows_intent() or not Effects.reaches(self, u):
 		return false
@@ -731,10 +746,13 @@ func hits_all() -> bool:
 	return attacks() and has_keyword(action, "all")
 
 
-## Does its move reach every machine? The screen's read for the arrows and the hold, where the
-## engine's own is hits_all.
+## Does its move reach every machine: a blow at every machine (`all`), or a move with no blow that
+## lands on each (lands_on_every)? The screen's read for the arrows and the hold, and the intent's
+## (intent_on), where the engine's own is hits_all for a blow and the step's own for the rest.
 func reaches_every_machine() -> bool:
-	return is_attack_action(action) and has_keyword(action, "all")
+	if is_attack_action(action):
+		return has_keyword(action, "all")
+	return lands_on_every(action)
 
 
 ## The move's text with {damage} and {value} filled in, so "Jaw Rend for {damage}" and

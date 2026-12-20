@@ -45,7 +45,9 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1941 tests, 450,234 checks, green on 4.8-beta4 (20 December, the showroom as the shop). Read the checks' count, never
+- Tests: 1946 tests, 450,274 checks, green on 4.8-beta4 (20 December, the showroom as the shop, merged with a move
+  with no blow at every Frame drawing a line to each, a gauge showing a gain the round takes back
+  and every debuff card wearing what its move lays). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -257,7 +259,13 @@ play line in the to-do's Ryan list.
   {blow} ({base} + {modifiers}), their hits a line of their own under it by their mark ("2
   hits", 19 December: the die's, then a Sprite's in its plate's colour); every change a held die makes to a plate pulses, and a line whose
   number it changes shows unasked, pulsing, and a weapon or a debuff held over a Sprite shows all
-  its lines (19 December, his "I want to see all its intent lines"); the target closes the Sprite's readout; the hangar's
+  its lines (19 December, his "I want to see all its intent lines"); every card says what its move lays and how
+  much (19 December, his "Yes, fix the cards that miss their marks": a doom by its own mark, a drain by REROLL's
+  at -1, a move with no blow at every Frame by the Every Frame mark), and such a move draws a line to
+  each Frame it reaches with no number, so its intent shows on each for the Ambush and the Shroud (20 December, his "it
+  should draw to everything, just like an attack all does"); a gauge shows a gain the held die brings that the
+  round takes back as both, hatched to the spend's height with the round's loss pulsing down from it (20 December,
+  his "The Storm petrel doesn't preview the shield it gains by heating"); the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
   (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in

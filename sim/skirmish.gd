@@ -1022,8 +1022,8 @@ func attackers_of(ms: MechState) -> Array[Foe]:
 
 
 ## Every foe that will act on this mech when the round ends, whatever its action: alive, not
-## suppressed, showing intent on it (its pick, or a blow at every machine; a special that acts
-## on nobody in particular shows none, nor a foe that cannot reach the machine, a Phased one
+## suppressed, showing intent on it (its pick, or a move at every machine, a blow or a scream; a
+## special that acts on nobody in particular shows none, nor a foe that cannot reach the machine, a Phased one
 ## where the foe is not: Foe.intent_on). A foe its Ablating will fell strikes first: its ticks
 ## come as its turn ends (16 November; at its action's start until then, when a doomed foe's
 ## blow was left out here).
@@ -1116,8 +1116,9 @@ func rallies_now(r: Foe) -> bool:
 ## drawn: a strike at a random foe among several is held back (`notes`), and a stun on a Numbed
 ## foe strips a stack as the fight would. Returns {"mechs": the forecast's keys for each machine by
 ## index, plus "coming" (the statuses the round lands on it, a spent entry's own cooldown no status:
-## {id: {"stacks", "name", "description", "modifier": the first grant's}}) and "overheat_break" (an
-## overheat the round brings takes its standing shield to nothing), "foes": {foe on the
+## {id: {"stacks", "name", "description", "modifier": the first grant's}}), "overheat_break" (an
+## overheat the round brings takes its standing shield to nothing) and "shield_spend", "hull_spend"
+## and "heat_spend" (each gauge as the die in hand's spend leaves it), "foes": {foe on the
 ## field: {"hp", "alive", "struck" (the machines its blows land on, by index), "coming", "returns"
 ## ("rises" for a foe the round fells that gets back up, "splits" for one whose halves step up, ""
 ## for none), "dealt" ({machine index: what its move's blows take off that machine's shield and
@@ -1166,6 +1167,12 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 					continue
 				var was: Dictionary = spend.get(mine, {"taken": 0, "hits": 0})
 				spend[mine] = {"taken": int(was["taken"]) + int(b["taken"]), "hits": int(was["hits"]) + 1}
+	# Each machine's gauges as the die in hand's spend leaves them, before the turn ends (Ryan, 20
+	# December: "The Storm petrel doesn't preview the shield it gains by heating"): a gain the spend
+	# brings that the round takes back (its heat's shield, the foes' blows taking it) shows from there.
+	var on_spend: Array = []
+	for cm in copy.mechs:
+		on_spend.append([cm.unit.shield, cm.unit.hull, cm.heat])
 	# The rerolls the die in hand would bring the team, or cost it (a piece that grants one, a
 	# kill's, an ally use's price): the REROLL button lights on a gain (Ryan, 15 November: "We
 	# can communicate by highlighting the reroll button as part of the preview, if one will be
@@ -1255,6 +1262,9 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			"incoming": incoming,
 			"shield_after": cm.unit.shield,
 			"hull_after": cm.unit.hull,
+			"shield_spend": int(on_spend[i][0]),   # each gauge as the die in hand's spend leaves it (as it stands with none)
+			"hull_spend": int(on_spend[i][1]),
+			"heat_spend": int(on_spend[i][2]),
 			"heat_end": heat_end[i],       # the gauge as the turn ends, uncapped: what the burn reads
 			"heat_after": cm.heat,         # the gauge after the round
 			"overheat": over[i],
@@ -3830,7 +3840,8 @@ func _take_effect(use: Use) -> void:
 						_pull_heat(ms, w)
 			# The Retrocausal Shroud (the Baboon's, Ryan, 11 November: "Cleanse an ally. Disrupt all
 			# enemies targeting it"; "Targeting all means targeting the ally"): every foe showing intent
-			# on the machine, its pick or a blow at every machine, takes Disrupt, the keyword's effect.
+			# on the machine, its pick or a move at every machine (a blow, a scream), takes Disrupt, the
+			# keyword's effect.
 			# The spender lands it, so a Phased foe aiming at the machine is turned by a Phased
 			# spender alone (reaches).
 			if f.disrupts_attackers:
@@ -6290,7 +6301,7 @@ func _after_kills(ms: MechState, killed: int) -> void:
 
 
 ## The foes a Lure entry spent on `aimed` would turn on this machine, as the arrows show them:
-## every foe it reaches, alive, not suppressed, with an arrow to move (a blow at every machine
+## every foe it reaches, alive, not suppressed, with an arrow to move (a move at every machine
 ## and a special that acts on nobody keep theirs), and not on it already. A reach over every
 ## foe (the Shift Whistle) needs no aim. Empty for an entry without Lure. A foe that cannot
 ## target the machine keeps its arrow (_lure): none turns on a Phased machine but a Phased foe.

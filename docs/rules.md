@@ -255,8 +255,12 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    passes the shield, a Barrier taking one whole), stands over that Frame's gauges through the
    player's turn, where its line ends, a number a Frame it lands on (The intent lines, below); a
    climb's blow, which lands in a round to come, carries none. A move with no blow wears the mark of what it lays as a
-   rider's (the Half-Gel's Engulf, Ablate 1), its number on that mark and none beside its kind's
-   where the mark carries it.
+   rider's (the Half-Gel's Engulf, Ablate 1), a doom the mark of the doom it names (the Reaper's
+   Death's Knell, Knell 2), its number on that mark and none beside its kind's where the mark
+   carries it: the stacks it lays, one where the move names none, as the fight lays them. A drain
+   wears REROLL's mark with the rerolls it takes ("-1", as REROLL's note says it), a blow's step as
+   a move's own. A move with no blow that draws no pick and lands on every Frame wears the Every
+   Frame mark first, as a blow at every Frame does.
 3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
    spend resolves fully before the next. UNDO takes back the last spend or reroll, in the order
    made, back to the last roll, its floor: the round's roll, a reroll that draws, a spend that
@@ -777,7 +781,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   strikes mark at its head in the plate's colour, the move's other lines at the edge), when it
   lands, its riders and its rule, a line an effect (a plain blow has none past these), and last
   the machine it is aimed at by name with its move's word after it ("Skua, the hottest Frame"); a move on one of its own names its
-  pick, and a Last Gasp at one Frame names its killer. The colours are the
+  pick, a Last Gasp at one Frame names its killer, and a move that draws no pick and lands on every
+  Frame says Every Frame, a blow or not (the Fell Rider's Shriek, its Sap on every Frame and its
+  drain the team's). The colours are the
   unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
   cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
 - **The codex** (hold a machine or a foe, on the map or in a fight) is the unit between fights, never a combat
@@ -799,8 +805,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   long, the fives alone where the ones would stand closer than four design pixels (the tens past
   that); a tick inside the fill is cut in the ground's dark, past it drawn in the bar's colour.
 - **The intent lines** run from under the middle of a foe's plate to the top of the gauges of
-  each Frame its blows land on, one a Frame (every Frame a blow at every Frame reaches, the Frame
-  it strikes once its own falls first, the Frame a lure in hand would turn it to), and each
+  each Frame its move lands on, one a Frame (every Frame a move at every Frame reaches, a blow or
+  a move with no blow alike, none to a Swallowed one; the Frame it strikes once its own falls first;
+  the Frame a lure in hand would turn it to), and each
   carries at its end what the foe's blows take off that Frame's shield and hull as the round
   forecast plays them (below), each blow meeting what the blows before it left. That number
   stands on a plate of its own over the Frame's gauges and shows through the player's turn,
@@ -813,15 +820,17 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   unasked, the changed number pulsing; a weapon or a debuff held over a Sprite it may be spent on
   shows every line of that Sprite's (the one standing in the slot a light is aimed at too), its
   line to the pick of a move on one of its own with them. A line whose blows land nothing there carries no number
-  (the pick a falling Frame leaves, a climb's, whose blow lands in a round to come) and takes a
-  place in the row only while it is drawn.
+  (a move with no blow, the pick a falling Frame leaves, a climb's, whose blow lands in a round to
+  come) and takes a place in the row only while it is drawn.
 - **The gauges forecast the round**: everything the rest of the round will do as it stands,
   played on a copy of the fight with every rule as it runs: the end of the player's turn (what
   Ablate takes, the burns and the overheats), the enemy's turn with each foe's move as announced (a heal, a brace, a
   rally, the ticks as its turn ends and a death they bring, the last act it sets off,
   a self-destruct) and
   the round's end, a web's burst with it. The die in hand counts only over somewhere it may be spent, as it would be
-  spent there. A foe whose machine falls before it acts strikes the next machine in line: its
+  spent there. A gain its spend brings that the round then takes back shows as both: hatched up to the
+  height the spend raises the gauge, the loss pulsing down from there to where the round leaves it (the
+  Storm Petrel's shield from its spend's heat, the foes' blows taking it). A foe whose machine falls before it acts strikes the next machine in line: its
   arrow stays on its pick, and a second, dashed, goes to the machine its blow lands on.
   Nothing a roll decides
   is promised: a strike at a random foe among several is left out (a lone foe takes it). A foe's gauge shows the HP the round will
@@ -915,7 +924,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   move alone.
   Disrupt resolves before Lure. The Baboon's
   Retrocausal Shroud, spent on itself or an ally, Cleanses it and gives Disrupt to every foe
-  showing intent on it, its pick or a blow at every machine: they change their move, not their
+  showing intent on it, its pick or a move at every machine: they change their move, not their
   pick.
 - **Purge N** (id `dispel`, the foes' word too; Aphelion's Null Field Emitter, Purge 2): every
   foe the entry reaches loses N stacks of every buff it carries (Armoured, Empowered, Enraged,
@@ -1860,8 +1869,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   The word is the move's: a foe has none of its own, and one may carry a seeking breath and a
   plain claw. The Red Dragon's Breath and the Black Mage's Fire and Flare go for the hottest
   and the Djinn's Unmake for the most buffed; no move carries the sturdiest or the flimsiest
-  yet. A move at every machine or at nobody (a brace, a regrow, a rally, a scorch all) draws no
-  pick and shows no arrow; one on one of its own draws its pick there (below). A
+  yet. A move at every machine or at nobody draws no pick: one at every machine (a blow at every
+  machine, a scorch all) shows a line to each machine it reaches (The intent lines), one at nobody
+  (a brace, a regrow, a rally) none, and one on one of its own draws its pick there (below). A
   machine that stands Exposed comes before every word (Exposed, above). The
   foes pick in the order they strike and never over-commit: a machine the blows already picked
   would wreck through its shield and armour is passed over while another stands (a blow at
@@ -2117,7 +2127,7 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
 - Conditions: the reach is direct or
   indirect; the target carries a debuff; an ally is in the fight; the component carries a tag;
   the target shows no intent on this machine (the funnel-web's: a foe shows intent as its
-  arrow is drawn, on its pick or on every machine, and none
+  arrow is drawn, on its pick or on every machine, a blow's or a move's with no blow, and none
   when aimed at another machine, Suppressed with no cleanse to free it first, or on a special
   that acts on nobody in particular; read at the spend, before the spend's own riders, each foe
   reached judged alone); the rank the spend is aimed at (the Cottonmouth's grants, judged on the aim), and on

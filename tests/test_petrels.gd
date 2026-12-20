@@ -84,6 +84,23 @@ func test_the_heat_a_spend_adds_stands_up_as_much_shield() -> void:
 	assert_eq([sk.mechs[1].heat, plain.shield], [3, 5], "heat and nothing more")
 
 
+## The round preview reads each gauge as the die in hand's spend leaves it, beside where the round
+## leaves it (Ryan, 20 December: "The Storm petrel doesn't preview the shield it gains by heating"):
+## the shield a spend's heat stands up shows though the foe's blow takes it back.
+func test_the_round_preview_reads_the_shield_a_spends_heat_stands_up_before_the_foes_take_it() -> void:
+	var u := _mech("Petrel", Die.single(_hot(4, 3)), 4, 24)
+	u.grant_passive(RIOT)
+	var sk := _fight([u], [_foe(90, 20)])
+	var none: Dictionary = sk.preview_round()["mechs"][0]
+	assert_eq([int(none["shield_spend"]), int(none["hull_spend"]), int(none["heat_spend"])], [4, 24, 0], "no die in hand: the gauges as they stand")
+	assert_eq(int(none["shield_after"]), 0, "the foe's blow takes the shield")
+	var held: Dictionary = sk.preview_round(0, sk.front[0])["mechs"][0]
+	assert_eq([int(held["shield_spend"]), int(held["heat_spend"])], [7, 3], "the gun's heat, and as much shield stood up")
+	assert_eq(int(held["shield_after"]), 0, "which the foe's blow takes back")
+	assert_eq(int(held["hull_after"]), int(none["hull_after"]) + 3, "the hull keeping what that shield took")
+	assert_eq([u.shield, sk.mechs[0].heat], [4, 0], "and the fight itself untouched")
+
+
 func test_any_heat_stands_up_shield_to_its_maximum_and_never_on_a_broken_one() -> void:
 	# Any source (Ryan, 11 November: "I did mean any source"): equipment's heat, Scorched's extra.
 	var probe := Face.attack(0, I, [K.SHOCK])
