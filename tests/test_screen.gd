@@ -3280,6 +3280,55 @@ func test_a_debuff_moves_chip_wears_what_it_lays() -> void:
 	s.free()
 
 
+## Every card says what its move lays and how much (Ryan, 19 December: "Yes, fix the cards that miss
+## their marks"): a doom by the doom it names, a swallow's and a purge's numbers on their marks (a purge
+## that names none its one, as the fight lays it), a drain by REROLL's mark and the rerolls it takes, on
+## a blow's card too, and a move at every Frame by the Every Frame mark first, its readout's target the
+## same.
+func test_every_debuff_card_wears_what_it_lays_and_how_much() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	sk.add_mech(db.make_mech("badger"))
+	var foe := Foe.make("revenant", 30, 4)
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var card := func(move: Dictionary) -> Array:
+		foe.actions = [move]
+		foe.action = move
+		foe.target = sk.mechs[0]
+		var chip := _plate(s, foe)
+		return [str(chip[1]), (chip[4] as Array).map(func(r) -> Array: return [str(r[0]), str(r[1])])]
+	var debuff := func(effect: String, more: Dictionary) -> Dictionary:
+		var move := {"id": "test_move", "name": "Test Move", "kind": "debuff", "effect": effect, "weight": 1, "text": ""}
+		move.merge(more, true)
+		return move
+	var doom := str(Effects.DOOMS[0])
+	assert_eq(card.call(debuff.call("doom", {"doom": doom, "value": 2})), ["", [[Terms.glyph(doom), "2"]]], "a doom wears the mark of the doom it names, its stacks on it")
+	assert_eq(card.call(debuff.call("swallow", {"value": 2})), ["", [[Terms.glyph("swallow"), "2"]]], "a swallow its rounds on its mark")
+	assert_eq(card.call(debuff.call("dispel", {})), ["", [[Terms.glyph("dispel"), "1"]]], "a purge that names no number its one, as the fight lays it")
+	var every_mark := Terms.glyph("all")
+	assert_eq(card.call(debuff.call("scorch_all", {"value": 4})), ["", [[every_mark, ""], [Terms.glyph("scorch"), "4"]]], "a move at every Frame wears the Every Frame mark first")
+	var shriek: Dictionary = debuff.call("drain_rerolls", {"value": 1, "also": [{"effect": "sap_all", "value": 1}]})
+	var reroll := Terms.glyph("team_rerolls")
+	assert_false(reroll.is_empty(), "REROLL's mark is a term's")
+	assert_eq(card.call(shriek), ["", [[every_mark, ""], [reroll, "-1"], [Terms.glyph("sap"), "1"]]], "a drain wears REROLL's mark and what it takes, and its Sap at every Frame the Every Frame mark")
+	assert_eq(card.call(debuff.call("drain_rerolls", {"value": 2})), ["", [[reroll, "-2"]]], "a drain alone lands on no Frame")
+	var mug := {"id": "test_blow", "name": "Test Blow", "kind": "attack", "weight": 1, "keywords": [], "also": [{"effect": "drain_rerolls", "value": 1}], "text": ""}
+	var blow: Array = card.call(mug)
+	assert_false(str(blow[0]).is_empty(), "a blow keeps its number")
+	assert_eq(blow[1], [[reroll, "-1"]], "and its drain step wears REROLL's mark")
+	assert_eq(card.call(debuff.call("ablate", {"value": 1, "also": [{"effect": "scorch_all", "value": 2}]}))[1], [[Terms.glyph("ablate"), "1"], [Terms.glyph("scorch"), "2"]], "a move aimed at one Frame wears no Every Frame mark")
+	# Its readout's target says the same as its card.
+	var every := str(db.vocabulary.get("all", {}).get("name", ""))
+	var target := func(move: Dictionary) -> String:
+		return str((EntryReadout.move_lines(foe, move, db).back() as Dictionary).get("text", ""))
+	assert_eq(target.call(shriek), Templates.say("move.target", {"whom": every}), "the drain's Sap at every Frame: its target Every Frame")
+	assert_eq(target.call(debuff.call("drain_rerolls", {"value": 1})), Templates.say("move.target", {"whom": Templates.say("foe_target.team_rerolls")}), "a drain alone: the team's rerolls")
+	assert_false(EntryReadout.every_frame(mug), "a blow says every Frame by its own keyword")
+	s.free()
+
+
 ## A unit's readout names its chips, never spells them out (Ryan, 2 November: "unit popups don't need
 ## the chips descriptions spelled out now that we can tap keywords"): each chip line its status's
 ## name and count, the name a term a tap opens.

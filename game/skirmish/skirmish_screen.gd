@@ -2200,6 +2200,11 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = [], a = nul
 		return out
 	var move: Dictionary = foe.action if a == null else a
 	if not Foe.is_attack_action(move):
+		# A move at every Frame wears the Every Frame mark first, as a blow at every Frame does (Ryan,
+		# 19 December: "Yes, fix the cards that miss their marks"): it holds no pick and draws no line,
+		# so its card says where it lands.
+		if EntryReadout.every_frame(move) and Terms.has("all"):
+			out.append([Terms.glyph("all"), "", Terms.colour("all")])
 		# A move of its own that lays Exposed wears the mark all the same (16 November): the
 		# intent is the first of its two warnings, and a bare debuff mark would not say which.
 		if Foe.exposes(move) and Terms.has("expose"):
@@ -2222,37 +2227,60 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = [], a = nul
 	return out
 
 
+## The term whose mark each step's effect wears on an intent: the word a rider of the same effect
+## wears, the status it grants, or for a drain REROLL's own mark, the reroll (Ryan, 19 December: "Yes,
+## fix the cards that miss their marks"). A doom wears the doom its move names (step_term).
+const STEP_TERMS := {"ablate": "ablate", "jam": "jam", "expose": "expose", "dispel": "dispel", "swallow": "swallow",
+	"brittle": "brittle", "brittle_all": "brittle", "sap_all": "sap", "scorch_all": "scorch", "corrupt_all": "corrupt", "appropriate": "appropriated", "phase": "phased",
+	"drain_rerolls": "team_rerolls"}
+## The steps whose mark carries their number: the stacks they lay (Purge's, the stacks it takes off;
+## Swallow's, the rounds its target is swallowed), and a drain's, the rerolls it takes (step_number).
+const NUMBERED_STEPS := ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel", "swallow", "doom", "drain_rerolls"]
+
+
 ## The marks of what a move does also (16 November: a move is a short list of steps), beside
-## its blow's own: each step's effect by the term it reads as, the word a rider of the same
-## effect wears or the status it grants, once each and never a mark the blow already shows.
+## its blow's own: each step's effect by the term it reads as (step_term), with its number where
+## its mark carries one (step_number), once each and never a mark the blow already shows.
 ## A step with no term of its own shows none: the move's text says it, and a step named in
 ## `idle` shows none either (it lays nothing this round: a fade on a foe Phased already).
-const STEP_TERMS := {"ablate": "ablate", "jam": "jam", "expose": "expose", "dispel": "dispel", "swallow": "swallow",
-	"brittle": "brittle", "brittle_all": "brittle", "sap_all": "sap", "scorch_all": "scorch", "corrupt_all": "corrupt", "appropriate": "appropriated", "phase": "phased"}
-## The steps whose mark carries their number, the stacks they lay (Dispel's, the stacks it takes off).
-const NUMBERED_STEPS := ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"]
 static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list: String = "also") -> Array:
 	var out: Array = []
 	var seen: Array = shown.map(func(row) -> String: return str(row[0]))
 	for st in a.get(list, []):
-		var term := str(STEP_TERMS.get(str(st.get("effect", "")), ""))
-		if term.is_empty() or idle.has(str(st.get("effect", ""))) or not Terms.has(term) or Terms.glyph(term).is_empty() or seen.has(Terms.glyph(term)):
+		var term := step_term(st)
+		if term.is_empty() or idle.has(str(st.get("effect", ""))) or seen.has(Terms.glyph(term)):
 			continue
 		seen.append(Terms.glyph(term))
-		var n := int(st.get("value", 0))
-		out.append([Terms.glyph(term), str(n) if n > 0 and NUMBERED_STEPS.has(str(st.get("effect", ""))) else "", Terms.colour(term)])
+		out.append([Terms.glyph(term), step_number(st), Terms.colour(term)])
 	return out
 
 
+## The term whose mark a step wears (STEP_TERMS), a doom's the doom its move names (the Reaper's
+## Knell, the Augur's Omen); "" for a step with no term of its own or one whose term draws no mark.
+static func step_term(st: Dictionary) -> String:
+	var effect := str(st.get("effect", ""))
+	var term := str(st.get("doom", "")) if effect == "doom" else str(STEP_TERMS.get(effect, ""))
+	return term if not term.is_empty() and Terms.has(term) and not Terms.glyph(term).is_empty() else ""
+
+
+## The number a step's mark carries: the stacks it lays as the fight lays them, one where it names
+## none (Skirmish._foe_acts: the Djinn's Unmake, Purge 1), and a drain's the rerolls it takes, as
+## REROLL's note says them ("-1", drain_note); "" for a step whose mark carries none.
+static func step_number(st: Dictionary) -> String:
+	var effect := str(st.get("effect", ""))
+	if not NUMBERED_STEPS.has(effect):
+		return ""
+	if effect == "drain_rerolls":
+		var n := int(st.get("value", 0))
+		return "-%d" % n if n > 0 else ""
+	return str(maxi(1, int(st.get("value", 0))))
+
+
 ## Whether a move's number is its own mark's: a move with no blow whose effect wears its term's mark
-## with its stacks (the Half-Gel's Engulf, Ablate 1), so its chip shows that number once, on the
-## mark, and none beside its kind's.
+## with its number (the Half-Gel's Engulf, Ablate 1; the Reaper's Death's Knell, Knell 2), so its chip
+## shows that number once, on the mark, and none beside its kind's.
 static func number_on_mark(a: Dictionary) -> bool:
-	if Foe.is_attack_action(a) or int(a.get("value", 0)) <= 0:
-		return false
-	var effect := str(a.get("effect", ""))
-	var term := str(STEP_TERMS.get(effect, ""))
-	return NUMBERED_STEPS.has(effect) and not term.is_empty() and Terms.has(term) and not Terms.glyph(term).is_empty()
+	return not Foe.is_attack_action(a) and not step_term(a).is_empty() and not step_number(a).is_empty()
 
 
 ## A foe's abilities (Ryan, 8 November: "Nob, and any other enemies with a passive ability, should

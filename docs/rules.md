@@ -255,8 +255,12 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    passes the shield, a Barrier taking one whole), stands over that Frame's gauges through the
    player's turn, where its line ends, a number a Frame it lands on (The intent lines, below); a
    climb's blow, which lands in a round to come, carries none. A move with no blow wears the mark of what it lays as a
-   rider's (the Half-Gel's Engulf, Ablate 1), its number on that mark and none beside its kind's
-   where the mark carries it.
+   rider's (the Half-Gel's Engulf, Ablate 1), a doom the mark of the doom it names (the Reaper's
+   Death's Knell, Knell 2), its number on that mark and none beside its kind's where the mark
+   carries it: the stacks it lays, one where the move names none, as the fight lays them. A drain
+   wears REROLL's mark with the rerolls it takes ("-1", as REROLL's note says it), a blow's step as
+   a move's own. A move with no blow that draws no pick and lands on every Frame wears the Every
+   Frame mark first, as a blow at every Frame does.
 3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
    spend resolves fully before the next. UNDO takes back the last spend or reroll, in the order
    made, back to the last roll, its floor: the round's roll, a reroll that draws, a spend that
@@ -777,7 +781,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   strikes mark at its head in the plate's colour, the move's other lines at the edge), when it
   lands, its riders and its rule, a line an effect (a plain blow has none past these), and last
   the machine it is aimed at by name with its move's word after it ("Skua, the hottest Frame"); a move on one of its own names its
-  pick, and a Last Gasp at one Frame names its killer. The colours are the
+  pick, a Last Gasp at one Frame names its killer, and a move that draws no pick and lands on every
+  Frame says Every Frame, a blow or not (the Fell Rider's Shriek, its Sap on every Frame and its
+  drain the team's). The colours are the
   unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
   cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
 - **The codex** (hold a machine or a foe, on the map or in a fight) is the unit between fights, never a combat
