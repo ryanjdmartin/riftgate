@@ -196,7 +196,7 @@ func mark_site(at: Vector3, yaw: float, number: String, colour: Color = Color("d
 	var room := StagingGround.SITE
 	var line := YardKit.flat(colour)
 	if floor != null:
-		b.box(Vector3(room.x, 0.05, room.y), Vector3(0.0, 0.02, 0.0), floor)
+		b.box(Vector3(room.x, 0.06, room.y), Vector3(0.0, DECK_TOP - 0.03, 0.0), floor)
 	for x in [-0.5, 0.5]:
 		b.box(Vector3(0.25, 0.02, room.y), Vector3(x * room.x, 0.06, 0.0), line)
 	b.box(Vector3(room.x, 0.02, 0.25), Vector3(0.0, 0.06, room.y * 0.5), line)
@@ -207,6 +207,12 @@ func mark_site(at: Vector3, yaw: float, number: String, colour: Color = Color("d
 	b.build(node, false)
 	YardKit.words(node, number, Vector3(-room.x * 0.5 + 3.2, 0.09, -room.y * 0.5 + 4.0), 3.4, ground.painted(colour), Vector3(-PI * 0.5, PI, 0.0))
 	return node
+
+
+## A deck's top stands DECK_TOP over the ground, clear of any paving a setting lays under it (the
+## settings' own slabs top out a centimetre lower at most): two tops at one height flicker on a
+## phone as each wins the pixel in turn.
+const DECK_TOP := 0.055
 
 
 ## The pad's marks, as a site's: a ring, and a point in it showing the way a flyer stands; on
@@ -220,7 +226,7 @@ func mark_pad(at: Vector3, yaw: float, colour: Color = Color("e8b820"), floor: M
 	var room := StagingGround.SITE
 	var line := YardKit.flat(colour)
 	if floor != null:
-		b.box(Vector3(room.x + 4.0, 0.05, room.y + 2.0), Vector3(0.0, 0.02, 0.0), floor)
+		b.box(Vector3(room.x + 4.0, 0.06, room.y + 2.0), Vector3(0.0, DECK_TOP - 0.03, 0.0), floor)
 	var r := room.x * 0.5 - 0.5
 	var n := 28
 	for k in range(n):

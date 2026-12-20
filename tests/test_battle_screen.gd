@@ -742,34 +742,40 @@ func test_a_packs_target_is_the_thing_it_attacks() -> void:
 ## from where it started; a new move replaces the planned one, one step on the undo where there
 ## was one; a tap on it takes its order back, lets it go and takes its step off the undo; and
 ## another machine's step given since keeps its own, forgetting the plan taken back.
-## The packs lit for an order are the ones the engine lets the machine fight now (the audit of
-## 1 December: the light asked the reach alone): while a hunter's catch waits its hunters alone,
-## and never a sealed boss, however near.
+## The packs lit for an order are the ones the engine lets the machine be ordered onto now (the
+## audit of 1 December: the light asked the reach alone): a caught machine its catch's hunters
+## alone, any other machine every pack its reach touches while the catch waits (Ryan, 19 December,
+## from play: the others could "not engage anything other than the reaper"), and never a sealed
+## boss, however near.
 func test_the_engage_light_falls_on_the_packs_the_engine_lets_it_fight() -> void:
 	var s := _screen()
 	var b := s.battle
 	var m: Unit = b.mechs()[0]
+	var helper: Unit = b.mechs()[1]
 	var hunter: Unit = b.field.packs()[0]
 	var other: Unit = b.field.packs()[1]
 	_engage(b, hunter, m)
 	_engage(b, other, m)
-	assert_true(b.can_target(other), "both beside it, both fightable with no catch waiting")
-	var lit := BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	assert_true(b.can_order(m, other), "both beside it, both fightable with no catch waiting")
+	var lit := BattleMapView.engage_candidates(b.field, m, {}, b.can_order)
 	assert_true(lit.has(hunter) and lit.has(other), "both lit")
 	hunter.behaviour = "hunt"
 	hunter.prey = m.id
 	b._new_turn()
 	assert_false(b.forced.is_empty(), "the catch waits")
-	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
-	assert_eq(lit, [hunter], "the catch's hunter alone is lit while the catch waits")
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_order)
+	assert_eq(lit, [hunter], "the caught machine's hunter alone is lit while the catch waits")
 	assert_eq(BattleMapView.engage_candidates(b.field, m, {}, Callable()).size(), 2, "with no engine to ask, the reach alone lights")
+	_engage(b, other, helper)
+	lit = BattleMapView.engage_candidates(b.field, helper, {}, b.can_order)
+	assert_true(lit.has(other), "another machine's light falls on another pack while the catch waits")
 	b.forced = []
 	_engage(b, b.boss, m)
 	b.boss.sealed = true
-	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_order)
 	assert_false(lit.has(b.boss), "a sealed boss beside it is never lit")
 	b.boss.sealed = false
-	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_target)
+	lit = BattleMapView.engage_candidates(b.field, m, {}, b.can_order)
 	assert_true(lit.has(b.boss), "and lit once the seal breaks")
 	s._select(m)
 	assert_true(s._map.may_fight.is_valid(), "the screen hands the map the engine's rule")
@@ -797,7 +803,8 @@ func test_dismissing_the_readout_clears_the_pack_looked_at_and_its_fight() -> vo
 ## A refused order flashes what stopped it over the pack tapped, and the readout writes no notice
 ## (Ryan, 2 December: "Red text, with a red box around it but no background, so it's fairly subtle,
 ## that flashes briefly above the invalid selection"; "It's not the panels job to give error
-## feedback, it shows information"): out of reach, and a pack refused while a catch waits.
+## feedback, it shows information"): out of reach, and a caught machine refused a pack other than
+## its hunter, while another machine is ordered onto that pack behind the catch.
 func test_a_refused_order_flashes_over_the_pack_and_writes_no_notice() -> void:
 	var s := _screen()
 	var b := s.battle
@@ -824,7 +831,10 @@ func test_a_refused_order_flashes_over_the_pack_and_writes_no_notice() -> void:
 	b._new_turn()
 	assert_false(b.forced.is_empty(), "a catch waits")
 	s._order_attack(m2, other, [])
-	assert_eq(s._map._flashes.size(), 2, "a second flash")
+	assert_eq(b.order_of(m2), other, "another machine is ordered onto another pack behind the catch")
+	assert_eq(s._map._flashes.size(), 1, "with no flash")
+	s._order_attack(m, other, [])
+	assert_eq(s._map._flashes.size(), 2, "the caught machine's order flashes")
 	assert_eq(str(s._map._flashes[1]["text"]), Templates.say("map.refuse_catch"), "the hunter's fight comes first")
 	assert_false(s._details.visible, "and no notice")
 	# The threat as chevrons pointing down, stacked as a rank's are (Ryan, 4 December: "Use the
@@ -1016,12 +1026,54 @@ func test_the_board_counts_packs_and_no_hostiles() -> void:
 	assert_false(line.contains("HOSTILES"), "no total of foes")
 
 
+## The board prints a pack's name whole (Ryan, 19 December: "Don't drop the The, just extend the
+## area so that it can print a whole formation name"), sized from content: every Frame's name fits
+## its column, and the widest rows a machine can show end inside the board with the longest pack's
+## name in both places, an order onto it and the hunter's line.
+func test_the_board_prints_the_longest_names_whole() -> void:
+	var s := _screen()
+	var db := ContentDB.load_default()
+	var mono := Hud.mono()
+	var wide := func(t: String) -> float: return mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	for id in db.chassis.keys():
+		if db.chassis_runnable(str(id)):
+			var frame := str(db.chassis[id]["name"]).to_upper()
+			assert_true(wide.call(frame) <= OrdersBoard.NAME_W, "%s fits the Frames' column" % frame)
+	# A pack goes by its lead's name, a boss by its own or the party's.
+	var longest := Templates.say("unit.party").to_upper()
+	for id in db.foes.keys():
+		var f: Dictionary = db.foes[id]
+		if not f.has("name") or str(f.get("status", "")) == "planned":
+			continue
+		var named := Templates.say("unit.pack", {"name": str(f["name"])}).to_upper()
+		if wide.call(named) > wide.call(longest):
+			longest = named
+	var right: float = s._board.size.x - 10.0
+	var fights := 4   # a fight a machine, four at most, the badge's widest number
+	var rows := [
+		{"order": Templates.say("hud.ordered", {"pack": longest}), "fight": fights, "meets": Templates.say("hud.hunted_by", {"hunter": longest})},
+		{"order": Templates.say("hud.caught_row"), "fight": fights, "meets": Templates.say("hud.caught_by_more", {"hunter": longest, "n": 3})},
+		{"order": Templates.say("hud.one_more"), "fight": 0, "meets": Templates.say("hud.hunted_by", {"hunter": longest})},
+	]
+	for r in rows:
+		var at := OrdersBoard.row_layout(mono, r)
+		assert_true(float(at["end"]) <= right, "%s | %s ends inside the board (%d of %d)" % [r["order"], r["meets"], int(at["end"]), int(right)])
+		assert_true(float(at["meets"]) > float(at["order"]) + wide.call(str(r["order"])), "and the hunter's line starts past the order")
+	s.free()
+
+
+## A hunter's catch is fought first, and another machine may be ordered onto another pack while it
+## waits, that fight opening after the catch (Ryan, 19 December, from play: "Petrel is caught by
+## reaper. Clydesdale and echidna are able to move, but not engage anything other than the reaper").
 func test_a_hunters_catch_is_fought_first() -> void:
 	var s := _screen()
 	var b := s.battle
 	var m: Unit = b.mechs()[0]
+	var helper: Unit = b.mechs()[1]
 	var hunter: Unit = b.field.packs()[0]
+	var other: Unit = b.field.packs()[1]
 	_engage(b, hunter, m)
+	_engage(b, other, helper)
 	hunter.behaviour = "hunt"
 	hunter.prey = m.id
 	b._new_turn()
@@ -1037,26 +1089,36 @@ func test_a_hunters_catch_is_fought_first() -> void:
 		if r["unit"] == m:
 			row = r
 	assert_eq(str(row.get("order", "")), "CAUGHT", "the board says it is caught")
-	assert_eq(str(row.get("meets", "")), "> " + s._board._short(hunter.display_name), "and names its fight as an order does, in HUNTED BY's place")
+	assert_eq(str(row.get("meets", "")), "> " + hunter.display_name.to_upper(), "and names its fight as an order does, in HUNTED BY's place, by the pack's whole name")
 	s._on_hex_tapped(m.pos)
 	s._on_hex_tapped(hunter.pos)
 	assert_eq(b.order_of(m), hunter, "ordered onto its hunter as well")
 	assert_eq(s._map.order_pairs().filter(func(p: Array) -> bool: return p[0] == m).size(), 1, "it is still the one line")
 	s._on_hex_tapped(hunter.pos)   # executed
-	var other: Unit = b.field.packs()[1]
-	s._on_hex_tapped(b.mechs()[1].pos)
+	s._on_hex_tapped(helper.pos)
 	s._on_hex_tapped(other.pos)
-	assert_eq(b.order_of(b.mechs()[1]), null, "another pack cannot be ordered on first")
-	s._on_hex_tapped(b.mechs()[1].pos)   # let go
+	assert_eq(b.order_of(helper), other, "another machine is ordered onto another pack while the catch waits")
+	s._on_hex_tapped(other.pos)   # executed
+	assert_true(s._map.selected == null, "and let go")
 	s._on_end_turn()
-	assert_eq(b.field.phase, 0, "nor the turn ended")
+	assert_eq(b.field.phase, 0, "the turn does not end before the catch")
+	assert_eq(s._resolve_btn.text, "ENGAGE 1 OF 2", "the catch and the fight behind it")
 	s._on_main_button()
 	assert_true(s._skirmish != null, "ENGAGE opens the catch")
+	assert_true(s._skirmish.sk.packs.has(hunter) and not s._skirmish.sk.packs.has(other), "the catch first")
 	for f in s._skirmish.sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
 	s._on_skirmish_back()
 	assert_true(b.forced.is_empty(), "fought")
+	assert_eq(b.order_of(helper), other, "the order behind it stands")
+	assert_eq(s._resolve_btn.text, "ENGAGE", "and its fight is next")
+	s._on_main_button()
+	assert_true(s._skirmish != null and s._skirmish.sk.packs.has(other), "ENGAGE opens it")
+	for f in s._skirmish.sk.field_foes():
+		f.hp = 0
+	s._skirmish._end_turn_now()
+	s._on_skirmish_back()
 	assert_eq(s._resolve_btn.text, "END TURN", "the turn may end")
 	s.free()
 
@@ -1556,7 +1618,7 @@ func test_nothing_ends_or_moves_while_a_move_plays() -> void:
 	s.free()
 
 
-func test_the_menu_survives_a_colour_change_and_quits_to_the_harness() -> void:
+func test_the_pause_menu_survives_a_colour_change_and_quits_to_the_main_menu() -> void:
 	var s := _screen()
 	s._open_menu()
 	var menu: PauseMenu = s._menu
@@ -1566,7 +1628,7 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_harness() -> void:
 	var quits: Array = []
 	s.quit_requested.connect(func() -> void: quits.append(true))
 	menu.quit_requested.emit()
-	assert_eq(quits.size(), 1, "the battle screen passes QUIT up to the harness")
+	assert_eq(quits.size(), 1, "the battle screen passes QUIT up to the main menu")
 	s.free()
 
 
@@ -1583,7 +1645,7 @@ func test_a_skirmish_quit_leaves_the_battle_too() -> void:
 	var quits: Array = []
 	s.quit_requested.connect(func() -> void: quits.append(true))
 	s._skirmish.quit_requested.emit()
-	assert_eq(quits.size(), 1, "the skirmish's QUIT goes straight out to the harness")
+	assert_eq(quits.size(), 1, "the skirmish's QUIT goes straight out to the main menu")
 	s.free()
 
 

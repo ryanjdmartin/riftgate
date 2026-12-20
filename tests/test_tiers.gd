@@ -153,16 +153,16 @@ func test_a_chassis_with_no_branches_is_bought_up_without_a_pick() -> void:
 	assert_eq(c.machine_tier(m), 2, "at tier two")
 
 
-func test_the_quick_campaign_buys_up_on_the_same_verb_at_no_price() -> void:
-	var r := QuickRun.new(1)
+func test_the_gauntlet_buys_up_on_the_same_verb_at_no_price() -> void:
+	var r := Gauntlet.new(1)
 	r.db = _db(1)
-	var m := QuickRun.Machine.new()
+	var m := Gauntlet.Machine.new()
 	m.uid = 99
 	m.chassis = "test_frame"
 	r.roster.append(m)
-	r.state = QuickRun.HANGAR
+	r.state = Gauntlet.HANGAR
 	r.battle = 0
 	assert_eq(r.upgrade_error(99, "arc"), "tier 2 opens with tier-2 rifts", "the first battles' tier opens none")
-	r.battle = QuickRun.TIER_EVERY
+	r.battle = Gauntlet.TIER_EVERY
 	assert_true(r.upgrade(99, "arc"), "the next battle at tier two opens it")
 	assert_eq([r.machine_tier(m), m.branches], [2, ["arc"]], "its tier and its pick")

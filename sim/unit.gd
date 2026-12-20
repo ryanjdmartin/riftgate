@@ -86,7 +86,7 @@ var boss_tier: int = 0       # a boss unit's battle tier, 0 to 2: its commanders
 ## The pack's members (the foes' fresh start, 30 October): [[foe_id, strength], ...] in content
 ## order, the first the lead, whose sprite the pack wears; `foe_id` is the lead's
 ## and `strength` the count of every member, kept in step by set_members. Empty is the one-type
-## pack, `foe_id` times `strength` (a test's, the harness's, a save's from before). A boss unit's
+## pack, `foe_id` times `strength` (a test's, the main menu's, a save's from before). A boss unit's
 ## members are its hand-tailored escort when one is written; empty, its escort is its `foe_id`
 ## times its `strength`, or the tier's units.
 var members: Array = []

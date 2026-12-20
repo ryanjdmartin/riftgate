@@ -1110,7 +1110,7 @@ func send_worth(from_rift: bool) -> int:
 	return (2 * end + 2 * two + rating_worth(3)) / BAND_RATING.size()
 
 
-## A composition as the tide's lists hold one, for the harness and the tests: one or more members
+## A composition as the tide's lists hold one, for the main menu and the tests: one or more members
 ## under a faction, a patrol unless named otherwise.
 static func composition(members: Array, faction: String, size: String = "patrol", id: String = "") -> Dictionary:
 	var list: Array = []
@@ -1150,8 +1150,8 @@ func emerge(c: Dictionary, mouth: Vector2i, band: int = -1) -> Unit:
 	return sq
 
 
-## A composition dealt as a pack, wherever it is fought (the field's emerge, the quick campaign's
-## encounters, the harness's fight; Ryan, 7 November: one code tree for both modes): its members as
+## A composition dealt as a pack, wherever it is fought (the field's emerge, the Gauntlet's
+## encounters, an instant skirmish; Ryan, 7 November: one code tree for both modes): its members as
 ## content writes them (the ramp scales no pack), its lead first (the long wall brief, section 6:
 ## the member whose sprite the pack wears; the first member when it names none), whether it hunts
 ## and whom (its `hunts`, the composition's to say and never its foes': Ryan, 8 November; else it
@@ -1185,7 +1185,7 @@ static func pack_of(c: Dictionary, fallback_faction: String = "") -> Unit:
 ## A pack with a layout is what the layout places (no reinforcement inside a fight, Ryan, 6
 ## November): its members recounted from the named cells, a kind's count capped at the strength
 ## the composition gives it, the lead first while one stands. Content's grid and its members
-## agree by construction (ContentDB.grid_members); the harness's and the tests' hand-made
+## agree by construction (ContentDB.grid_members); the main menu's and the tests' hand-made
 ## compositions may not, and are counted here. No layout keeps the members as given, and so
 ## does one that names nothing, which is dropped so the fight deploys them heaviest first.
 static func recount_by_layout(sq: Unit) -> void:

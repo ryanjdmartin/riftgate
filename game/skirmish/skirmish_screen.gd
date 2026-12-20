@@ -26,7 +26,7 @@ extends Control
 
 signal finished(outcome: int)
 signal back_requested
-signal quit_requested   # the menu's QUIT: the host leaves for the harness
+signal quit_requested   # the menu's QUIT: the host leaves for the main menu
 
 var back_label := "BACK"   # the outcome's button: the battle screen says where back leads
 ## What the host lays under the outcome's words, above its button: a maker of the control, called
@@ -499,7 +499,7 @@ func _ready() -> void:
 
 ## Standalone default, used when the scene runs on its own (screenshots, quick checks): two
 ## chained packs of the first faction in content. RIFTGATE_TEAM=badger,clydesdale,kite,baboon overrides the team,
-## and an id may carry its branch picks for a look (`macaque@duelist+duelist`, as the harness's UPG fields them);
+## and an id may carry its branch picks for a look (`macaque@duelist+duelist`, as a Frame's kit in the main menu fields them);
 ## RIFTGATE_BOSS=1 adds the faction's boss as a third unit; RIFTGATE_COLUMNS=4 widens the formation.
 static func _default_skirmish() -> Skirmish:
 	var db := ContentDB.load_default()

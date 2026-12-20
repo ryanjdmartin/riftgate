@@ -1366,6 +1366,72 @@ func test_the_bot_fights_out_a_hunters_catch() -> void:
 	assert_true(b.forced.is_empty() or b.outcome != Battle.Outcome.NONE, "the catch is answered")
 
 
+## A catch with two free machines: [the battle, the prey, the hunter, one that must walk to stand
+## beside the hunter and can, one that cannot reach it this turn].
+func _a_catch_with_helpers() -> Array:
+	var db := ContentDB.load_default()
+	var team: Array = []
+	for id in ["badger", "clydesdale", "kite"]:
+		team.append(db.make_mech(id))
+	var b := Battle.new(3)
+	b.setup(team, "marsh", Battle.DEFAULT_WIDTH, Battle.DEFAULT_HEIGHT)
+	quiet_start(b)
+	var prey: Unit = b.mechs()[0]
+	var near: Unit = b.mechs()[1]
+	var far: Unit = b.mechs()[2]
+	var hunter: Unit = b.field.packs().filter(func(sq: Unit) -> bool: return not sq.is_boss)[0]
+	_park(b, hunter, prey, true)
+	hunter.hunts = "nearest"
+	hunter.prey = prey.id
+	for sq in b.field.packs():
+		if sq != hunter and not sq.is_boss:
+			sq.behaviour = "push"   # the one catch
+	var placed := {}
+	for h in b.map.all_hexes():
+		var d := Hex.distance(h, hunter.pos)
+		if not placed.has("near") and d == 3 and Hex.distance(h, prey.pos) > 1 and b.field.can_stand(near, h):
+			near.pos = h
+			placed["near"] = true
+		elif not placed.has("far") and d >= 12 and b.field.can_stand(far, h):
+			far.pos = h
+			placed["far"] = true
+	b._new_turn()
+	return [b, prey, hunter, near, far]
+
+
+## Each catch is joined by the free machines that can reach it (Ryan, 20 December: "fix the bot so
+## free Frames join each catch"): one that must walk to the hunter is ordered onto it, walking there
+## as a tap on the hunter orders it, and fights the catch; one that cannot reach it this turn keeps
+## its place and its action for after the catches.
+func test_the_bots_free_machines_join_each_catch() -> void:
+	var laid := _a_catch_with_helpers()
+	var b: Battle = laid[0]
+	var prey: Unit = laid[1]
+	var hunter: Unit = laid[2]
+	var near: Unit = laid[3]
+	var far: Unit = laid[4]
+	assert_eq(b.catchers_of(prey), [hunter], "caught")
+	var walk := b.attack_hex(near, hunter)
+	assert_true(walk != Battlefield.NO_HEX and walk != near.pos, "one helper must walk to stand beside the hunter, and can")
+	assert_eq(b.attack_hex(far, hunter), Battlefield.NO_HEX, "the other cannot reach it this turn")
+	var start := far.pos
+	BattleBot.catch_orders(b)
+	assert_eq(b.order_of(near), hunter, "the one that can is ordered onto the hunter")
+	assert_eq(Battlefield.unit_distance(near, hunter), 1, "beside it")
+	assert_eq(b.order_of(far), null, "the one that cannot is not")
+	assert_eq(far.pos, start, "and stays where it stood")
+	var sk := b.engage()
+	assert_true(sk != null and sk.packs.has(hunter), "ENGAGE opens the catch")
+	assert_true(sk.mechs.any(func(ms) -> bool: return ms.unit == near), "the helper in it")
+	assert_false(sk.mechs.any(func(ms) -> bool: return ms.unit == far), "the far one not")
+	assert_eq(b.actions_left(far), 1, "its action kept for after the catch")
+	# The bot's turn plays the same: the catch fought by its prey and the helper.
+	var again := _a_catch_with_helpers()
+	var bot := BattleBot.make(Policy.GREEDY, 4)
+	bot.take_turn(again[0])
+	assert_eq(int(bot.fight_sizes[0][0]), 2, "the bot's turn fights the catch with both")
+
+
 ## The Council pays nothing (economy_pass.md: one currency, salvage, from the field): a win banks
 ## its take and pays its damage fee, and a battle not won is a city fallen with nothing banked.
 func test_the_council_pays_nothing_for_a_win() -> void:

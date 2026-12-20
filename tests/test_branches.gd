@@ -4,7 +4,7 @@ extends TestCase
 ## two directions each two steps deep, Ryan's shape; the Storm Petrel the first to carry them, 17
 ## November), on a synthetic frame: the picks a machine's tier allows, each step laid as a modifier
 ## sourced "branch" on its locked piece and read through the pipeline, what the codex, a save and
-## the harness keep of them, and the validator's hold on the shape.
+## the main menu keep of them, and the validator's hold on the shape.
 
 const K := Face.Keyword
 
@@ -126,7 +126,7 @@ func test_a_built_machine_lures_three_and_hardens_for_each_and_its_striker_arcs_
 	assert_eq(Effects.stacks_of(v, "hardened"), 1, "and the piece's own Hardened Light 1")
 
 
-func test_the_codex_a_save_and_the_harness_keep_the_picks() -> void:
+func test_the_codex_a_save_and_the_menu_keep_the_picks() -> void:
 	var db := _db(1)
 	var u := db.make_mech("test_frame", 1, Vector2i.ZERO, null, [], ["spark", "guard"])
 	var rules: Array = db.codex_for_unit(u)["face_rules"][0]
@@ -135,11 +135,11 @@ func test_the_codex_a_save_and_the_harness_keep_the_picks() -> void:
 	var back := SaveGame._unit_from(SaveGame._unit_dict(u))
 	assert_eq(Array(back.branches), ["spark", "guard"], "a save keeps its picks")
 	assert_eq(Effects.self_grants(back, back.die.faces[0]), Effects.self_grants(u, u.die.faces[0]), "and what they lay")
-	var setup := HarnessSetup.new(db)
+	var setup := MenuSetup.new(db)
 	setup.team = ["test_frame"]
 	setup.set_branches("test_frame", ["guard", "spark"])
-	var again := HarnessSetup.from_dict(setup.to_dict(), db)
-	assert_eq(again.branch_picks("test_frame"), ["guard", "spark"], "the harness keeps them between launches")
+	var again := MenuSetup.from_dict(setup.to_dict(), db)
+	assert_eq(again.branch_picks("test_frame"), ["guard", "spark"], "the menu keeps them between launches")
 	assert_eq(Array(again.make_team()[0].branches), ["guard", "spark"], "and fields the machine with them")
 	again.set_branches("test_frame", ["guard", "guard", "spark"])
 	assert_true(again.branch_picks("test_frame").is_empty(), "picks its chassis does not allow forget the edit")
@@ -279,30 +279,48 @@ func test_a_step_may_name_the_piece_it_upgrades() -> void:
 	assert_true(bad.any(func(e: String) -> bool: return e.contains("the name its piece takes")), "a name with no piece to name is refused")
 
 
-## The harness's UPG line (under a machine's hardpoints): every build its chassis allows, one pick,
-## the setup's and the row's at once; Stock takes it off with the rest.
-func test_the_harness_offers_every_build_and_the_row_names_the_one_picked() -> void:
+## The UPGRADES row on a Frame's kit in the main menu: every build its chassis allows, one pick,
+## the setup's and the kit's at once; STOCK takes it off with the rest.
+func test_the_menu_offers_every_build_and_the_kit_names_the_one_picked() -> void:
 	var db := _db(1)
-	var s := HarnessSetup.new(db)
-	s.team = []
-	var h: Control = preload("res://game/harness.gd").new()
-	h.build(s)
-	h._rows["test_frame"]["check"].button_pressed = true
-	h._toggle_loadout("test_frame")
-	var upg: OptionButton = null
-	for line in h._rows["test_frame"]["editor"].get_children():
-		if line.get_child_count() > 1 and line.get_child(0) is Label and (line.get_child(0) as Label).text == "UPG":
-			upg = line.get_child(1)
-	assert_true(upg != null, "a chassis with branches has its UPG line")
-	assert_eq(upg.item_count, 6, "the six builds, none first")
-	var at := -1
-	for i in range(upg.item_count):
-		if upg.get_item_metadata(i) == ["guard", "guard"]:
-			at = i
-	assert_true(at > 0 and upg.get_item_text(at) == "Guard I, Guard II", "each build by its steps' names")
-	upg.select(at)
-	upg.item_selected.emit(at)
+	var s := MenuSetup.new(db)
+	s.team = ["test_frame"]
+	var m: MainMenu = preload("res://game/main_menu.gd").new()
+	m.build(s)
+	m.open_kit("test_frame")
+	var row := _line(m._body, "AT ITS TIER, NO UPGRADE")
+	assert_true(row != null, "a chassis with branches has its UPGRADES row")
+	_tap(row, "CHANGE")
+	assert_eq(_taps(m._chooser, "PICK").size(), 6, "the six builds, none first")
+	var build := _line(m._chooser, "GUARD I, GUARD II")
+	assert_true(build != null, "each build by its steps' names")
+	_tap(build, "PICK")
 	assert_eq(s.branch_picks("test_frame"), ["guard", "guard"], "the pick is the setup's")
-	assert_true(h._rows["test_frame"]["status"].text.contains("upgrades: Guard I, Guard II"), "and the row names it: %s" % h._rows["test_frame"]["status"].text)
-	h.free()
+	assert_true(_line(m._body, "Guard I, Guard II") != null, "the row names it")
+	assert_true(m._kit_words("test_frame").contains("upgrades: Guard I, Guard II"), "and so does the kit: %s" % m._kit_words("test_frame"))
+	_tap(m._body, "STOCK")
+	assert_true(s.branch_picks("test_frame").is_empty(), "STOCK takes it off")
+	m.free()
+
+
+## The row under `n` holding a label that reads `text`.
+func _line(n: Node, text: String) -> Control:
+	for box in n.find_children("*", "HBoxContainer", true, false):
+		for c in box.get_children():
+			if c is Label and (c as Label).text == text:
+				return box
+	return null
+
+
+## Every HudButton under `n` reading `text`.
+func _taps(n: Node, text: String) -> Array:
+	return n.find_children("*", "", true, false).filter(func(b) -> bool: return b is HudButton and (b as HudButton).text == text)
+
+
+## Press the first HudButton under `n` reading `text`.
+func _tap(n: Node, text: String) -> void:
+	var found := _taps(n, text)
+	assert_false(found.is_empty(), "a button reads %s" % text)
+	if not found.is_empty():
+		(found[0] as HudButton).pressed.emit()
 

@@ -107,7 +107,7 @@ Two things the switch-over left as they stand, each waiting on a domain's table:
   (`docs/measurements.md`, 25 November). Until its table is written a domain is the harder
   for the switch-over.
 - **The Meadow's earlier formations and patrols are still in content**, unmarked, and no
-  battle deals them: the balance matrix, the harness's lone fights and the quick campaign
+  battle deals them: the balance matrix, the main menu's instant skirmish and the Gauntlet
   still read them. They retire, or take a place in the table, with his marks on section 3.
 
 ## 3. The Meadow's packs

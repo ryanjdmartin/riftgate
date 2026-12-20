@@ -231,14 +231,13 @@ static func label(text: String, size_px: int, color: Color, font: Font = null) -
 	return l
 
 
-## A scrolled list a finger drags from anywhere (Ryan, 2 November: the quick campaign's draft
-## was hard to scroll on the phone). On a touch screen a ScrollContainer scrolls on the touch
-## itself, and a touch goes no further than the first control under the finger that stops it (a
-## HudPanel's card, a HudButton), so only the gaps between the cards scrolled. Every control
-## under `list` that would stop it passes it on to the scroller instead. A button still takes the
-## touch first, so a tap presses it, and lets go of the press when the scroll begins, so a drag
-## never does; a picker, which opens on the touch itself, is set to open on the lift where a
-## list holds one (the harness's). Called again whenever the list is rebuilt.
+## A scrolled list a finger drags from anywhere (Ryan, 2 November: the Gauntlet's draft was hard
+## to scroll on the phone). On a touch screen a ScrollContainer scrolls on the touch itself, and
+## a touch goes no further than the first control under the finger that stops it (a HudPanel's
+## card, a HudButton), so only the gaps between the cards scrolled. Every control under `list`
+## that would stop it passes it on to the scroller instead. A button still takes the touch first,
+## so a tap presses it, and lets go of the press when the scroll begins, so a drag never does.
+## Called again whenever the list is rebuilt.
 static func pass_touches(list: Node) -> void:
 	if list is Control and (list as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
 		(list as Control).mouse_filter = Control.MOUSE_FILTER_PASS
@@ -286,15 +285,17 @@ static func box(ci: CanvasItem, rect: Rect2, c: float, fill: Color, border: Colo
 		stroke_poly(ci, pts, border, width)
 
 
-## Four bracket corners just outside a rect, the targeting-reticle look.
 ## A fight's badge (Ryan, 24 November: "The skirmish number label needs to change to a red icon that
 ## looks more engage-ey, like crossed swords or a target or something. The info panel should
 ## indicate that icon with the number"; then "The swords need to be centered in their chip. Put the
-## number in the center of the chip too"; "the number needs to be in the middle of those swords"): a
-## square tile of the engage red (Palette.ENGAGE) on a dark rim, the crossed swords cut out of it in
-## the dark about its middle, and the fight's place in the queue over their crossing, its ink centred
-## there (DIGIT_CAP), in the ink on a dark outline, `side` across, centred on `at` (or with its left
-## edge there, `from_left`). Returns the tile's rect. Hot, for the phone.
+## number in the center of the chip too"; "the number needs to be in the middle of those swords"),
+## hollow as a status's chip is (19 December: "Can you change the fight icon to hollow like
+## everything else?"; Death's is the one chip filled, UnitView._draw_tile): a dark square tile edged
+## in the engage red (Palette.ENGAGE), its edge a ring between two fills so its corners stay crisp,
+## on a dark rim, the crossed swords in the red about its middle, and the fight's place in the queue
+## over their crossing, its ink centred there (DIGIT_CAP), in the ink on a dark outline, `side`
+## across, centred on `at` (or with its left edge there, `from_left`). Returns the tile's rect. Hot,
+## for the phone.
 const DIGIT_CAP := 0.633   # a digit's ink in the display face, top to baseline, as a share of its size (measured: 76 px of ink at 120)
 
 static func engage_badge(ci: CanvasItem, at: Vector2, n: int, side: float, from_left: bool = false) -> Rect2:
@@ -302,16 +303,18 @@ static func engage_badge(ci: CanvasItem, at: Vector2, n: int, side: float, from_
 	if ci == null:
 		return rect
 	var cut_px := side * 0.2
+	var edge := maxf(2.0, side * 0.08)
 	var mid := rect.get_center()
 	ci.draw_colored_polygon(cut(rect.grow(2.5), cut_px + 1.5), Color(Palette.BG, 0.95))
 	ci.draw_colored_polygon(cut(rect, cut_px), Palette.ENGAGE)
-	Glyphs.draw(ci, "engage", mid, side * 0.76, Palette.BG, maxf(2.0, side * 0.09))
+	ci.draw_colored_polygon(cut(rect.grow(-edge), cut_px - edge * (2.0 - sqrt(2.0))), Palette.BG)   # the chamfer's inner line as far in as the sides'
+	Glyphs.draw(ci, "engage", mid, side * 0.64, Palette.ENGAGE, maxf(2.0, side * 0.09))   # clear of the edge, so they read as swords inside it
 	var font := display_bold()
 	var t := str(n)
 	var px := int(roundf(side * 0.56))
 	var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var p := Vector2(mid.x - tw * 0.5, mid.y + DIGIT_CAP * px * 0.5)   # the digit's ink about the middle: its baseline half its height below it
-	ci.draw_string_outline(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(4, int(side * 0.18)), Color(Palette.BG, 0.95))
+	ci.draw_string_outline(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, maxi(3, int(side * 0.12)), Color(Palette.BG, 0.95))   # thin, so the swords show round it
 	ci.draw_string(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.INK)
 	return rect
 
@@ -362,6 +365,7 @@ static func pip_outline(unit: Array, c: Vector2, s: float) -> PackedVector2Array
 	return out
 
 
+## Four bracket corners just outside a rect, the targeting-reticle look.
 static func brackets(ci: CanvasItem, rect: Rect2, len_px: float, color: Color, width: float = 1.0) -> void:
 	var p := rect.position
 	var e := rect.end

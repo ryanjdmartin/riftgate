@@ -316,7 +316,7 @@ static func draw_boxes(ci: CanvasItem, bar: Rect2, n: int, now: float, lit_from:
 
 ## The Fractures: the menace killed toward the last threshold as one fill, a notch at each
 ## Fracture, those earned drawn long and bright and those ahead short and dim; THE RUPTURE once
-## the seal is broken, full. A battle with no meter (the harness's with no boss) shows it empty.
+## the seal is broken, full. A battle with no meter (a quick battle's with no boss) shows it empty.
 func _draw_fractures(r: Rect2) -> void:
 	var col := Palette.ENEMY
 	var thresholds: Array = battle.thresholds

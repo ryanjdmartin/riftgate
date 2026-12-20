@@ -57,7 +57,7 @@ var flatten_at := Vector2.ZERO       # the handover into a skirmish: one more bl
 var flatten_r := 0.0                 # its radius in hexes; 0 is none (tweened by the screen)
 var destinations: Dictionary = {}    # hexes the selected mech may end on
 var threat: Dictionary = {}          # hexes past its move the selected mech may attack from there (Battle.threat_for), in the enemy's violet
-var may_fight: Callable              # Battle.can_target: whether a pack may be fought now (a sealed boss, a catch waiting); every pack may when unset
+var may_fight: Callable              # Battle.can_order(machine, pack): whether the machine may be ordered onto the pack now (never a sealed boss; a caught machine its catch's hunters alone); every pack may when unset
 var plans: Array = []                # the moves planned and not yet played (Battle.plan_pieces), drawn as routes
 var shown: Dictionary = {}           # machine id -> [hex, facing]: where a planned machine stands until its plan plays (Battle.shown_positions)
 var scroll_y: float = 0.0            # the map's offset on screen, in pixels
@@ -821,9 +821,9 @@ func _draw_map() -> void:
 	Hud.scanlines(self, Rect2(Vector2.ZERO, size))
 
 
-## A fight's place in the queue: its badge, the crossed swords and its number on the red
-## (Ryan, 24 November: "The skirmish number label needs to change to a red icon that looks more
-## engage-ey"; Hud.engage_badge), on the pack it opens on; drawn on screen at its place, so it holds
+## A fight's place in the queue: its badge, the crossed swords in the red and its number on a hollow
+## tile (Ryan, 24 November: "The skirmish number label needs to change to a red icon that looks more
+## engage-ey"; 19 December, hollow; Hud.engage_badge), on the pack it opens on; drawn on screen at its place, so it holds
 ## its size at every zoom. The orders board wears the same badge on each machine in the fight.
 const QUEUE_BADGE_H := 32.0
 
@@ -2632,17 +2632,18 @@ func _unit_gauges(u: Unit) -> void:
 
 
 ## The packs a selected machine could be ordered onto, lit in the engage red: one its reach or
-## its range from where it stands touches, and one the engine lets it fight now (Battle.can_target
-## as `may_fight`: never a sealed boss, and while a hunter's catch waits that fight's hunters alone;
-## the audit of 1 December found the light ignoring both). Every pack the reach touches when
-## `may_fight` is unset.
+## its range from where it stands touches, and one the engine lets it be ordered onto now
+## (Battle.can_order as `may_fight`, called with the machine and the pack: never a sealed boss, and
+## a caught machine its catch's hunters alone, while any other may be ordered onto any pack behind
+## the catch; the audit of 1 December found the light ignoring the engine). Every pack the reach
+## touches when `may_fight` is unset.
 static func engage_candidates(f: Battlefield, m: Unit, reach: Dictionary, may_fight_now: Callable) -> Array:
 	var out: Array = []
 	for sq in f.packs():
 		var hit := false
 		for x in sq.hexes():
 			hit = hit or reach.has(x) or Hex.distance(x, m.pos) <= m.attack_range
-		if hit and (not may_fight_now.is_valid() or bool(may_fight_now.call(sq))):
+		if hit and (not may_fight_now.is_valid() or bool(may_fight_now.call(m, sq))):
 			out.append(sq)
 	return out
 

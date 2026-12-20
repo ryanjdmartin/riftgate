@@ -272,7 +272,7 @@ func _build_sites() -> void:
 		ground.pad(at, PI, 0.0, 1.0)
 		mark_pad(at, PI, Color("e8b820"))
 		b.cyl(15.4, 15.4, 0.04, 8, at + Vector3(0.0, 0.02, 0.0), rim, Vector3(0.0, PI / 8.0, 0.0))
-		b.cyl(14.6, 14.6, 0.05, 8, at + Vector3(0.0, 0.025, 0.0), deck, Vector3(0.0, PI / 8.0, 0.0))
+		b.cyl(14.6, 14.6, 0.06, 8, at + Vector3(0.0, 0.03, 0.0), deck, Vector3(0.0, PI / 8.0, 0.0))
 		for k in range(16):   # the ring of light, in lengths
 			var a := TAU * (k + 0.5) / 16.0
 			b.box(Vector3(3.6, 0.06, 0.9), at + Vector3(sin(a) * 12.6, 0.07, cos(a) * 12.6), ring, Vector3(0.0, a, 0.0))
@@ -282,7 +282,7 @@ func _build_sites() -> void:
 	for st in STANDS:   # the other squadrons' stands: a smaller deck each, a stud of light at its corners
 		var at: Vector3 = st
 		b.cyl(12.4, 12.4, 0.04, 8, at + Vector3(0.0, 0.02, 0.0), rim, Vector3(0.0, PI / 8.0, 0.0))
-		b.cyl(11.8, 11.8, 0.05, 8, at + Vector3(0.0, 0.025, 0.0), deck, Vector3(0.0, PI / 8.0, 0.0))
+		b.cyl(11.8, 11.8, 0.06, 8, at + Vector3(0.0, 0.03, 0.0), deck, Vector3(0.0, PI / 8.0, 0.0))
 		for k in range(8):
 			var a := TAU * k / 8.0 + PI / 8.0
 			b.box(Vector3(1.0, 0.3, 1.0), at + Vector3(sin(a) * 11.4, 0.15, cos(a) * 11.4), ring, Vector3(0.0, a, 0.0))

@@ -40,19 +40,19 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     (the runners' `--refit`, the game's `RIFTGATE_REFIT`)
   - `policy.gd` a player for the headless skirmish: a ladder of skill (random, blind, greedy,
     a two-round planner) with personas on top
-  - `loadouts.gd` sample dice and packs for prototypes and tests; `harness_setup.gd` what the
-    harness launches, kept between launches in `user://harness.json`
+  - `loadouts.gd` sample dice and packs for prototypes and tests; `menu_setup.gd` what the main
+    menu launches, kept between launches in `user://menu_setup.json`
   - `battle.gd` one battle end to end: the two turns, the Rupture meter and its Fractures,
     the boss's seal
   - `battle_bot.gd` plays a whole battle headless (the map's defence rule, every fight by
     `policy.gd`), for the campaign runner
   - `campaign.gd` the run: five cities and their gates, rifts rolled as fronts, the roster and
     its shop, salvage, the between-battle rules, the finale
-  - `quick_run.gd` the quick campaign: battles without the map, each its fights back to back
+  - `gauntlet.gd` the Gauntlet: battles without the map, each its fights back to back
     and then its boss, with the loot and the hangar's verbs between
   - `profile.gd` what outlives a run: the pool, the codex, the tier, the favour piece
   - `save.gd` the battle to `user://battle.json` and back, the run to `user://campaign.json`,
-    the quick campaign to `user://quick_run.json`, the profile to `user://profile.json`
+    the Gauntlet to `user://gauntlet.json`, the profile to `user://profile.json`
 - `content/`: game data. `vocabulary.json` (every mechanic term; `codex` is the rule as the
   player reads it), `factions.json`, `foes.json`, `chassis.json`, `components.json`,
   `modules.json`, `loot.json` (the field's caches), `commander.json` (the commander's powers and
@@ -63,12 +63,15 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   is every machine name in BattleTech, Heavy Gear, Warhammer 40k and Halo: a chassis nickname
   or id on it fails the validator unless the entry records the clash under `design.name_clash`.
 - `game/`: scenes and presentation.
-  - `harness.tscn` the main scene, four tabs over launch buttons: TEAM (the commander's powers,
-    who deploys, each machine's hardpoints, modules and upgrade build), BATTLE (a battle as a run deals it),
-    FIGHT (a composition fought alone, or one unit built by hand) and SETUP (seed, map
-    shape, HUD colour). It also resumes a saved battle and starts or resumes a quick campaign
-    (TEAM's powers brought to every fight) and a campaign (its draft on SETUP's seed, its
-    powers chosen in its own hangar).
+  - `main_menu.tscn` the main scene (`main_menu.gd`): the title, with the four modes, the
+    codex and the settings. Each mode is a page of its own that starts it, with CONTINUE where a
+    save stands: CAMPAIGN (its draft on the page's seed, its powers chosen in its own hangar),
+    GAUNTLET (the commander's powers brought to every fight), QUICK BATTLE (a battle as a run
+    deals it: the squad, the powers, the domain, boss and guest, the tier and the Convergence,
+    the seed and the map shape) and INSTANT SKIRMISH (a composition fought alone, or one pack
+    built by hand). Their SQUAD page picks who deploys and opens each Frame's KIT (its
+    hardpoints, modules and upgrade build); CODEX lists the Frames, the Sprites and the
+    keywords; SETTINGS is the pause menu's page. A mode opens under the loading cover.
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
     dials (below)
   - `battle/` the battle screen (`battle_screen.gd`: the map with the turn around it, the
@@ -77,7 +80,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     and the painted other world, composited by `bleed.gd`), `map_orient.gd` (MAP VIEW),
     `orders_board.gd`, `top_bar.gd`, `boss_reveal.gd`, `map_tuner.gd`
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
-  - `quick/quick_run_screen.gd` the quick campaign's screens: the draft, the hangar, the track
+  - `gauntlet/gauntlet_screen.gd` the Gauntlet's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
   - `campaign/campaign_screen.gd` the campaign between its battles, over three places built in
     code: the staging ground behind the menu (`staging_ground.gd` conducts a scene of a
@@ -91,10 +94,11 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     Convergence's band over it (`convergence_band.gd`), and the bay, the hangar as a mechlab
     (`mech_bay.gd`), where the draft and a win's choices are taken too; `yard_kit.gd` is what
     the places are built from. A battle's report and the run's end stand over the yard, and
-    the battle screen is hosted over them all; `ui/run_cards.gd` holds the cards and the
-    chooser both runs' screens share
-  - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box and the
-    pause menu; `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
+    the battle screen is hosted over them all; `ui/run_cards.gd` holds the cards, the
+    chooser and the codex's lists that both runs' screens and the main menu share
+  - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box, the
+    pause menu and the loading cover (`loading_screen.gd`: it stands before a heavy screen is
+    built and lifts once that screen has drawn); `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
     joints and acts from the model's sidecar, its parts welded at load); `colour_tuner.gd` (a
     debug build's COLOURS page: COPY puts the picks on the clipboard as `KEY #rrggbb` lines);
     `terms.gd` (the one table of every term, its icon and colour group) and `keyword_tip.gd`
@@ -109,7 +113,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Generated documents: `export_vocabulary.gd`, `pages/bible_tables.py`,
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
     `pages/tide_marks_page.py`, `pages/tier_one_bench_page.py`, `synergy_map.py`
-  - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
+  - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `gauntlet_run.gd`,
     `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning), `front_model.gd` (the
     choice of front on the campaign's own engine, every battle won)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
@@ -163,7 +167,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Generated: `vocabulary.md` (from the vocabulary), `voice.md` (every shown text Ryan has
     signed as his own, read before a session drafts shown text), `synergy_map.md` (who sets
     and who reads every status and resource), `balance.md`, `campaign_run.md`, `battle_run.md`,
-    `quick_run.md` and `map_survey.md` (the runners').
+    `gauntlet_run.md` and `map_survey.md` (the runners').
   - Proposals and briefs, each a design's one home until its decisions are rows and content,
     then retired to git: `briefs/` (its README says what each waits on), among them
     `briefs/foes_line.md` (the foes' line, the battle's enemy side: Ryan's direction, locked on
@@ -254,7 +258,7 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd
 perl -e 'alarm 1200; exec @ARGV' godot --headless --path . -s tests/run_tests.gd -- loot rig   # only the files whose names hold one of those words
 
-# the harness: a battle, a lone fight, a saved battle, the quick campaign and the campaign
+# the main menu: the campaign, the Gauntlet, a quick battle and an instant skirmish
 godot --path .
 ```
 
@@ -340,7 +344,7 @@ perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/balance.gd --
 #   --seeds N, --policies random,greedy (blind and planner too; the planner costs about four
 #     greedy fights a fight, so run it on the team rows), --out path, --json path
 #   --rows badger,team     only those rows; --team badger,kite adds a row of exactly those machines,
-#     an id with its branch picks after an @ as the harness fields them (--team mole@glacial, row team:mole@glacial)
+#     an id with its branch picks after an @ as a Frame's kit in the main menu fields them (--team mole@glacial, row team:mole@glacial)
 #     and a tier after a # (--team nemesis#3: the tier's lift with no pick, to read a branch's row beside);
 #     one of each chassis, so a team naming one twice is refused unless --repeat-chassis asks the what-if
 #   --packs big | rank_and_file | elites | "treant x1,finale"   only those packs, by the JSON's ids;
@@ -396,11 +400,11 @@ perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/campaign_run
 # the map's player: it never fights a pack one short at the wall. The report names either.
 perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/battle_run.gd -- --seeds 20
 
-# the quick campaign's runner into docs/quick_run.md: whole quick campaigns played headless
+# the Gauntlet's runner into docs/gauntlet_run.md: whole Gauntlet runs played headless
 # by a plain player. --runs N, --seed S, --policy random|planner, --team a,b,c, --out path;
 # --trace SEED prints one run. In four parts, then the merge:
-for i in 0 1 2 3; do perl -e 'alarm 7200; exec @ARGV' godot --headless --path . -s tools/quick_run.gd -- --runs 40 --part $i/4 --json build/quick_$i.json & done; wait
-perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/quick_run.gd -- --merge build/quick_0.json,build/quick_1.json,build/quick_2.json,build/quick_3.json
+for i in 0 1 2 3; do perl -e 'alarm 7200; exec @ARGV' godot --headless --path . -s tools/gauntlet_run.gd -- --runs 40 --part $i/4 --json build/gauntlet_$i.json & done; wait
+perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/gauntlet_run.gd -- --merge build/gauntlet_0.json,build/gauntlet_1.json,build/gauntlet_2.json,build/gauntlet_3.json
 
 # the map survey into docs/map_survey.md: generated maps measured (each ground's share, the
 # water, the horde's narrowest crossing, the phases each way of moving takes, the relief), then
@@ -495,7 +499,8 @@ python3 tools/trace_compare.py --records build/fight_before.hash build/fight.has
 # a scene to a PNG at 720x1280 (needs a window); a third argument poses the screen first
 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/skirmish/skirmish_screen.tscn shot.png codex
 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/battle/battle_screen.tscn shot.png route
-godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/quick/quick_run_screen.tscn shot.png hangar
+godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/gauntlet/gauntlet_screen.tscn shot.png hangar
+godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/main_menu.tscn shot.png squad
 RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/battle/battle_screen.tscn phone.png
 # Skirmish poses: codex, mechcodex, dieview, termtip, hold (the second die's readout), mechhold, foehold,
 # mechtap, foetap (a machine's and a foe's readout, as a tap opens them),
@@ -515,8 +520,11 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # hunted, draft, carry, north, queue, attack, predict, caught, flyer, caches, cachesflat, zoom,
 # zoomlast, codex, formation, foecodex, resolve, rift, tear, peak, fracture, elite, foe, wallpack, bosstap, cachetap,
 # onprops, logfull, engage, contact, bosscontact, menu, settings, trials, tune.
-# Quick campaign poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
+# Gauntlet poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
+# Main menu poses: the title (no pose), a page by its name (campaign, gauntlet, battle, skirmish,
+# squad, codex), kit (the first Frame fielded), sprites and keywords (the codex's other tabs),
+# chooser (the quick battle's domain), settings, loading (the cover held up over the title).
 # Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run,
 # RIFTGATE_TEAM its three Frames): draft, picked, hub (the menu over the yard), map, convergence
 # (the band's sheet), chosen, battle, report, offer, hangar, stores (the inventory), shelf
@@ -543,14 +551,14 @@ godot --path . --audio-driver Dummy --resolution 360x640 --rendering-method gl_c
 ### Switches
 
 Each is an environment variable read as a run starts. "Standalone" is a scene run by itself
-(the screenshot tool, or `godot --path . <scene>`), not from the harness.
+(the screenshot tool, or `godot --path . <scene>`), not from the main menu.
 
 ```sh
 # What a standalone run fields
 #   RIFTGATE_TEAM=badger,clydesdale,kite,baboon   the team (the standalone skirmish and battle screens); in a skirmish an id may carry its branch picks, macaque@duelist+duelist
 #   RIFTGATE_FOES=warrior,goblin:3,cleric         the skirmish's foes by id and count, heroes included
 #   RIFTGATE_BOSS=1                               adds the faction's boss to the skirmish
-#   RIFTGATE_POWERS=recalibrate,retask            the commander's powers a scene run alone brings (skirmish, battle, quick campaign), none for none; content's first two by default
+#   RIFTGATE_POWERS=recalibrate,retask            the commander's powers a scene run alone brings (skirmish, battle, Gauntlet), none for none; content's first two by default
 #   RIFTGATE_COLUMNS=4                            the width of the skirmish's formation
 #   RIFTGATE_TERRAIN=<ground>                     dresses the skirmish's field for that ground
 #   RIFTGATE_PAINT=badger:ff8800/223344,kite:ffffff   repaints machines in the skirmish (primary/secondary)
@@ -623,6 +631,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_YARD_SCENE=rail,night,busy,foot   the staging ground's scene by its parts, any of them in any order: yard, rail or camp; dawn, day, dusk or night; quiet, steady or busy; foot, mast, roof or air (unnamed, a part is the run's step's own)
 #   RIFTGATE_SHOWROOM_DEBUG   the campaign's showroom throwing each ware on its shelf over the turntable in turn, nine seconds apart
 #   RIFTGATE_TABLE_DEBUG      the campaign's projection table showing every state at once: a rift of each tier, one of them a final, a gate half down, a city fallen and its horde on the road (mission select)
+#   RIFTGATE_LOADING_DEBUG    the loading cover held up, its ring turning, six seconds past each build it stands over (a mode opened from the main menu, the campaign's battle and the return from it, a Gauntlet's fight)
 # A look compared
 #   RIFTGATE_HALO=off|all     no halo round the lit parts, or one round every lit part
 #   RIFTGATE_PLUME=off        a booster's ring in place of its plume
