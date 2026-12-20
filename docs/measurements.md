@@ -15240,3 +15240,35 @@ three cities and a run in five to a quarter before the finale, and its run is a 
 shorter, each fall taking a point off the Convergence. Spares do not help here: the model's
 wipe wrecks whoever was fielded and the city is gone either way. Cited by the bible's row on a
 battle's ends (section 3).
+
+## 20 December: the economy as built, in its model
+
+**The question**: what the brief's placeholders do, now that the economy is decided and built
+(Ryan, 18 December: "set some placeholders for now"). `python3 tools/economy_model.py`, rewritten
+to the decided shape (one purse; the field's take with the elites' Carcasses and the boss's
+Relic; the shelf's prices; the fee by tier; a lost battle a city fallen; the capital by
+quarters), 4,000 runs a cell, seed 1, seed 7 within a point or two; two caches claimed a won
+battle. A battle is a coin and a purchase is counted, never valued.
+
+- **A won battle** brings about 450, 600 and 730 salvage at tiers one, two and three (the
+  kills 342, 468, 576; two caches 48; the drops 60, 85, 110), and 7, 9 and 11 component copies.
+- **The prices in wins of their tier**: a chassis 1.3 to 1.4, a rush 0.4, a component 0.3 to
+  0.4, a module 0.2 to 0.3; four machines up a tier 1.8 wins of tier one, 1.3 of tier two; a
+  win buys 2.4 to 3 shelf components of its tier.
+- **A run that wins all twelve** earns about 7,100 on the field and finds about 110 copies (40
+  from caches, 60 from drops) for 16 hardpoints; selling the spares at a quarter brings about
+  5,300 more. After the eight upgrades about 11,000 is left, four tier-two pieces a visit; with
+  a fifth and a sixth Frame bought, about 8,400, three a visit.
+- **What a run finds**, by the bench's size, every find one item: on today's 28 pieces past the
+  basics about 26 different and 89 repeats; on fifty, 43 and 72; on seventy-five, 55 and 59.
+- **A losing run**, the middle half: a full squad winning nine in ten wins 8 to 12, loses 0 to
+  2 cities, a run in a hundred lost before the finale, 2 to 5 rushes; three in four, 4 to 8
+  wins, 2 to 3 cities, one in twenty lost; three in five, 2 to 6 wins, 2 to 3 cities, one in
+  five lost. Spares bought when the purse allows cut the rushes to 0 to 2 and change the rest
+  little. Conceding a lost battle one time in two keeps the machines, so the squad fights more:
+  at three in five a run in four is lost where one in five was.
+- **The fee** at its tier's rate: a scratched gate (15 points) costs 7 to 8% of the win, half a
+  gate 44 to 54%, a whole gate all of it from tier two; a cache's salvage is worth 12, 8 and 6
+  gate points.
+
+Cited by `docs/economy_pass.md` (its arithmetic and its watch list): a direction, no price.

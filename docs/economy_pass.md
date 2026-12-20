@@ -67,7 +67,7 @@ three with two caches claimed. That is the unit the rest is cut from.
 
 | What | Placeholder | Cut from |
 |---|---|---|
-| What a thing sells for | a quarter of its price | a chassis off the offer sells for a tier-one component's price, no more; the spare copies of a run add about a quarter to its take |
+| What a thing sells for | a quarter of its price | a chassis off the offer sells for a tier-one component's price, no more; meant to add a quarter to a run's take, it adds three quarters with today's drops (the watch list) |
 | A wreck sold from the shop | half the sale price of the chassis and all it wears, sold as one lot | his "reduced, and the components sold with it": the last resort |
 | A run's starting salvage | 200 | one rush of a tier-one Frame, as the 100 Favour was |
 | An elite's loot | as a Carcass: 20 to 30 salvage and two component copies of the battle's tier | better than a field's common cache, for a fight chosen |
@@ -76,10 +76,12 @@ three with two caches claimed. That is the unit the rest is cut from.
 | The capital's gate | 300, 75 a fallen city | a quarter |
 | The shelf's stock | each standing maker three components, two modules and a chassis the roster lacks, drawn again at every point of the Convergence | enough that a visit has something, few enough that it is not the catalogue |
 
-What these do to a run that wins all twelve, by the arithmetic: about 6,000 salvage from the
-field and another 1,000 to 1,500 from what it sells. Buying its four tier-one Frames up twice
-takes 1,600. The rest is a spare or two, a dozen pieces and modules, and its rushes: two or
-three purchases at a visit.
+What these do to a run that wins all twelve (`tools/economy_model.py`, docs/measurements.md, 20
+December): about 7,000 salvage from the field, and another 5,000 from selling what it finds and
+cannot wear, since the elites' and the bosses' drops bring some sixty copies on top of the
+caches' forty. Buying four Frames up twice takes 1,600. What is left buys three or four
+tier-two pieces at every visit, more than the two or three this table was cut for: the drops'
+copies, not a price, are what is off (the watch list below).
 
 ## What the model says to watch
 
@@ -87,14 +89,24 @@ three purchases at a visit.
   about three cities and one run in five before the finale; nine in ten barely feels it. The
   first battle, fought by three, is where a life is cheapest to lose.
 
-- **The field is rich.** About fifty component copies a run for sixteen hardpoints before an
-  elite or a boss drops any. If selling them swamps the kills, the caches thin out or hold more
-  salvage and fewer copies; the sell rate stays one number.
+- **The field is rich, and the drops make it richer.** A run that wins all twelve finds about
+  110 component copies for sixteen hardpoints with two caches claimed a battle: some forty from
+  the caches, sixty from the elites' and bosses' drops (two copies each), the rest the offers.
+  Sold at a quarter, the spares bring about three quarters again of the field's salvage, where
+  this brief meant a quarter, and the shelf turns into a place to sell. Claude's lean: the drops
+  pay in salvage and one copy where they pay two, so a find stays a find; the sell rate stays
+  one number. Not changed in content until he says.
 - **The rush is what a run in trouble pays.** A fifth machine in reach early is what keeps a
   wreck a choice (his: rushes "bite a lot - as long as the player has options"). The chassis's
   price is the number that decides it.
-- **The fee against a cache.** At two salvage a gate point a field cache is worth some forty
-  gate points. If detours never cost, the fee rises, never the cache.
+- **The fee against a cache.** At two salvage a gate point a field cache's salvage is worth
+  about twelve gate points, six at tier three; its copies are worth more sold. If detours never
+  cost, the fee rises, never the cache.
+- **A weak squad and its battles.** With a lost battle a city fallen, a squad that wins three
+  in five loses fewer cities standing down than fighting, the bleed taking four points to fell
+  a gate; conceding keeps its machines, so it fights more and loses more cities (a run in four
+  lost before the finale, against one in five fighting to the wipe). The bleed and the stand-
+  down's price are the levers if his play finds waiting the better move.
 
 ## The build, in order
 
