@@ -120,7 +120,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `reboot_probe.gd`, `behaviour_trace.gd` with `trace_compare.py`, `death_floor.gd` (where each lost machine lies),
     `walk_floor.gd` (how a walker's feet meet the floor) with `walk_port.js` (the hangar's port against the game's rig)
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
-  - Models apart from content: `turn_loop.py`, `basics_model.py`, `shapes_model.py`, `cooldown_model.py`, `budget_model.py`, `tide_model.py`,
+  - Models apart from content: `turn_loop.py`, `basics_model.py`, `shapes_model.py`, `cooldown_model.py`, `budget_model.py`, `tide_model.py`, `economy_model.py`,
     `lure_duel_model.py`, `corner_model.py` (fed by `corner_drive.gd`)
   - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`, `yard_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
@@ -174,7 +174,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     25 November, the built numbers that are placeholders, the Meadow's packs and the tier-one
     bench as tables for his marks, tier one sized against the reboot, the leaders and the
     bosses as fixed entries, what is open and the order; the refit pass and the numbers pass
-    it folded are in git, its head says where); `economy_pass.md`;
+    it folded are in git, its head says where); `economy_pass.md` (the economy's brief: its shape as decided 16 to 18 December, Claude's
+    placeholders and the order of its build) and `economy_proposal.md` (how it was argued, until
+    the build lands);
     `locked_pieces_proposal.md`;
     `tier_one_bench_proposal.md` (the tier-one components and modules on his frame of the tiers);
     `rules_sweep_proposal.md` (the
@@ -449,6 +451,7 @@ python3 tools/shapes_model.py                      # a gun's shape against a for
 python3 tools/cooldown_model.py                    # a big gun on a die among tier-one basics, priced in heat and a cooldown, against tier one's elites and big bodies: plain play, rerolls fishing for it, two copies (--bench heat: what a point of heat costs on a die; --bench basics: the list's guns in the gun's place; --seed: a second sample; --die vanilla: the vanillas the first runs had)
 python3 tools/tide_model.py                        # what the tide asks of four machines on the long wall: packs sent, packs that struck and gate lost by the count, the pace, the depth, the mouths and the graded tide, fights for free (the coverage behind docs/tide_proposal.md)
 python3 tools/budget_model.py                      # what a fight costs a squad under the reboot, as the hull budget counts it: a horde, a massive in front, a lone flanker, a pack and an elite by blow and hit points, and how far it tracks the bot
+python3 tools/economy_model.py                     # the campaign's economy as a shape, apart from content: a win against the prices, purchases a run, the benches as parameters (--components, --modules, --hardpoints), modules both ways, how far a losing run falls behind
 python3 tools/lure_duel_model.py                   # the lure tank's drone under the reboot (the bible's White Rhino row; its brief in git: git show c607809a:docs/briefs/minerva_lure_tank.md): a squad of three against five of tier one's packs, the cage as Ryan wrote it, opened by another Frame's aim, or free, with the tank's edge, its lure and its seal by turns; --rework sets Ryan's two ideas of 11 December beside the built field, --enforcer the control kit of 14 December (docs/measurements.md)
 perl -e 'alarm 300; exec @ARGV' godot --headless --path . -s tools/corner_drive.gd -- polar_bear,clydesdale,ammit   # a walker's legs and one of the map's cornering moves into build/corner/ (--fit for another hex size)
 python3 tools/corner_model.py polar_bear clydesdale ammit   # can a walker's feet stay planted through that corner at its own cadence: the walk's own landing against a planned one, and what longer legs, a freer hip or a shorter stance buy (A new walker, step 6)
@@ -524,8 +527,8 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # chooser (the quick battle's domain), settings, loading (the cover held up over the title).
 # Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run,
 # RIFTGATE_TEAM its three Frames): draft, picked, hub (the menu over the yard), map, convergence
-# (the band's sheet), chosen, battle, report, token, offer, hangar, stores, command, chooser (a
-# hardpoint's pieces), upgrade, standdown, lateoffer (a later maker's three kinds), late (a city
+# (the band's sheet), chosen, battle, report, offer, hangar, stores (the inventory), shelf
+# (procurement), chooser (a hardpoint's pieces), upgrade, standdown, lateoffer (a later maker's three kinds), late (a city
 # fallen, a final set), capital, latehub, over.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
 # mid-flight; RIFTGATE_SHOT_H=<design height> renders a taller glass (a 1080x2424 phone is 1616)

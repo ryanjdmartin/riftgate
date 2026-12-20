@@ -20,7 +20,7 @@ extends RefCounted
 ##   0. suppression: shortest scope to longest, a live modifier's `suppress` effect turns off
 ##      every modifier whose id or tag it names; a suppressed modifier suppresses nothing
 ##   1. gate: a modifier takes part only if it is live, not suppressed, its trigger fires now
-##      (static: always; on_attack: any attack; on_struck: a foe's blow landing on it), and its
+##      (static: always; on_attack: any attack; on_struck: a foe's hit landing on it, a blow or a debuff move), and its
 ##      `when` holds
 ##   2. adds, every source summed
 ##   3. multiplies, every source multiplied
@@ -4156,7 +4156,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"lay_status":
 			var n := int(eff.get("stacks", 1))
 			if str(eff.get("trigger", "")) == "on_struck":
-				body = "lays %s on the striker, %s a blow" % [str(status_name(str(v))), "a stack" if n <= 1 else "%d stacks" % n]
+				body = "lays %s on the striker, %s a hit" % [str(status_name(str(v))), "a stack" if n <= 1 else "%d stacks" % n]
 			else:
 				body = "lays %s on each foe %s, %s a hit" % [str(status_name(str(v))), "a weapon hits" if bool(eff.get("damaging", false)) else "hit", "a stack" if n <= 1 else "%d stacks" % n]
 				if int(eff.get("overheated", 0)) > 0:
@@ -4274,7 +4274,7 @@ static func effect_text(eff: Dictionary) -> String:
 		body += " per stack of %s on the foe" % str(status_name(str(eff["per_target"])))
 	var lead := ""
 	match str(eff.get("trigger", "")):
-		"on_struck": lead = "on a foe's blow landing on it: "
+		"on_struck": lead = "on a foe's hit landing on it: "
 		"on_hull_damage": lead = "on losing hull: "
 		"on_turn_start": lead = "as its turn starts: "
 		"on_carriage_swap": lead = "as its Carriages swap: "

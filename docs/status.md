@@ -45,15 +45,17 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1932 tests, 450,136 checks, green on 4.8-beta4 (19 December, the main menu and the
-  loading cover). Read the checks' count, never
+- Tests: 1946 tests, 450,222 checks, green on 4.8-beta4 (20 December, the main menu and the loading
+  cover merged with main's economy engine, its move with no blow at every Frame drawing a line to each,
+  a gauge's gain the round takes back and every debuff card wearing what its move lays). Read the
+  checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 54, the run's 46 and the Gauntlet's 27 (`sim/save.gd`). A save
+- Saves: the battle's version is 54, the run's 47 and the Gauntlet's 27 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -262,7 +264,13 @@ play line in the to-do's Ryan list.
   {blow} ({base} + {modifiers}), their hits a line of their own under it by their mark ("2
   hits", 19 December: the die's, then a Sprite's in its plate's colour); every change a held die makes to a plate pulses, and a line whose
   number it changes shows unasked, pulsing, and a weapon or a debuff held over a Sprite shows all
-  its lines (19 December, his "I want to see all its intent lines"); the target closes the Sprite's readout; the hangar's
+  its lines (19 December, his "I want to see all its intent lines"); every card says what its move lays and how
+  much (19 December, his "Yes, fix the cards that miss their marks": a doom by its own mark, a drain by REROLL's
+  at -1, a move with no blow at every Frame by the Every Frame mark), and such a move draws a line to
+  each Frame it reaches with no number, so its intent shows on each for the Ambush and the Shroud (20 December, his "it
+  should draw to everything, just like an attack all does"); a gauge shows a gain the held die brings that the
+  round takes back as both, hatched to the spend's height with the round's loss pulsing down from it (20 December,
+  his "The Storm petrel doesn't preview the shield it gains by heating"); the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
   (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in
@@ -429,9 +437,22 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow is built on the proposal's leans
-   (`docs/campaign_flow_proposal.md`, What is left), his read of it running next; open is a module's blueprint; the showroom plays it straight (17 December, the bible's makers row).
-   Engineering's design session; procurement after the economy pass.
-9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
+   (`docs/campaign_flow_proposal.md`, What is left), under the economy's engine (a basic built at a
+   hardpoint, the inventory's SELL, the shelf in PROCUREMENT), his read of it running next; the
+   showroom plays it straight (17 December, the bible's makers row), and a module has no blueprint
+   (his call of 16 December).
+   Engineering waits on its design session.
+9. **The economy** (`docs/economy_pass.md`, its brief; decided 16 to 19 December): the engine's
+   side is built (19 December) to the brief's shape and placeholders: one purse of salvage, the
+   damage fee, no blueprints and no token, basics built, the shelf with selling, elites' and
+   bosses' drops, the capital by quarters, a lost battle a city fallen, the withdrawal from the
+   battle's menu, and the runner's spending policy (`docs/campaign_run.md`, which reads none of
+   the prices yet: its plain player wins no battle, as before the build, and with a wipe now a
+   city fallen its runs end by the fourth turn). The screens hold it
+   as plain lists until the flow's rework. Left: the siege's "dearer then rarer" shelf, each
+   chassis's stock re-dealt to basics (each its own session), tier-two basics in content, the
+   drops in the fight's summary and the bill at Save (`docs/rules.md`, Known gaps); then Ryan's
+   play moves the placeholders, and `docs/economy_proposal.md` retires.
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.

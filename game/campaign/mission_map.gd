@@ -96,9 +96,8 @@ func _read() -> void:
 			if front:
 				lines.append(["THE FINALE", bold, 16, Palette.ENEMY])
 			lines.append(["GATE %d/%d" % [c.gate, c.gate_max], mono, 14, Palette.HULL])
-			var hordes := _run.fallen_count()
-			if hordes > 0:
-				lines.append(["HORDES -%d" % (hordes * Campaign.DRAIN), mono, 14, Palette.LOSS])
+			if c.id != _chosen and after.has(c.id):
+				lines.append(["THEN GATE %d" % int(after[c.id]), mono, 14, Palette.LOSS])
 		elif not c.rift.is_empty():
 			var domain := str(_db.factions.get(str(c.rift.get("faction", "")), {}).get("name", "")).to_upper()
 			lines.append(["%s  ·  TIER %s%s" % [domain, Hud.roman(int(c.rift.get("tier", 0)) + 1), "  ·  FINAL" if bool(c.rift.get("final", false)) else ""], bold, 16, Palette.ENEMY])

@@ -50,6 +50,9 @@ var save_path: String = SaveGame.PATH   # where the autosave goes; the tests poi
 ## A host that keeps the battle inside a save of its own (the campaign's run) saves here in place
 ## of the battle's file, at every point the battle would have saved itself.
 var autosave: Callable = Callable()
+## A campaign's battle may be conceded from the menu (the campaign sets it): WITHDRAW, asked first,
+## ends the battle withdrawn (Battle.withdraw) and goes back, where the run takes it.
+var withdrawable := false
 
 var _top: TopBar
 var _map: BattleMapView
@@ -454,15 +457,6 @@ func _build_outcome() -> void:
 	_overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_overlay_text.custom_minimum_size = Vector2(420, 0)
 	ov.add_child(_overlay_text)
-	# A wipe's loss display carries the gate's gauge, and the horde's one unopposed strike falls
-	# off it as the display stands (Ryan, 2 December: "show a loss display, bring the walls health
-	# up on screen, and animate the health reducing by some amount that slightly scales with
-	# convergence"; Campaign.wipe_toll).
-	_overlay_gate = TopBar.new()
-	_overlay_gate.gate_only = true
-	_overlay_gate.custom_minimum_size = Vector2(420, 50)
-	_overlay_gate.visible = false
-	ov.add_child(_overlay_gate)
 	var back := HudButton.new("BACK", func() -> void: back_requested.emit())
 	back.sound = "ui_back"
 	back.custom_minimum_size = Vector2(0, 54)
@@ -1070,9 +1064,9 @@ static func cache_lines(c: Dictionary) -> Array:
 	var n := int(e.get("components", 0))
 	if n > 0:
 		out.append(_readout(Templates.say("map.components", {"n": n})))
-	var bp := float(e.get("blueprint", 0.0))
-	if bp > 0.0:
-		out.append(_readout(Templates.say("map.blueprint", {"n": roundi(bp * 100.0)})))
+	var mod := float(e.get("module", 0.0))
+	if mod > 0.0:
+		out.append(_readout(Templates.say("map.module", {"n": roundi(mod * 100.0)})))
 	if not str(e.get("codex", "")).is_empty():
 		out.append(EntryReadout.text_line("effect", Templates.with_self(str(e["codex"]), {"self": Templates.say("self.none")})))
 	return out   # how it is claimed goes unsaid (Ryan, 1 December: "remove")
@@ -1112,9 +1106,18 @@ func _open_menu() -> void:
 			_apply_display())
 		_menu.hud_changed.connect(_rebuild)
 		_menu.quit_requested.connect(func() -> void: quit_requested.emit())
+		_menu.withdraw_requested.connect(_withdraw)
 		add_child(_menu)
+	_menu.withdrawable = withdrawable and battle.can_withdraw()
 	_menu.move_to_front()
 	_menu.open()
+
+
+## WITHDRAW, from the menu: the battle conceded, and back to the run, which takes it.
+func _withdraw() -> void:
+	if battle.withdraw():
+		_autosave()
+		back_requested.emit()
 
 
 ## The player's display knobs onto the map: the compositor's uniforms, the scene's glow,
@@ -1207,8 +1210,8 @@ static func cache_codex(c: Dictionary) -> Dictionary:
 	var items: Array = [["salvage", "%d-%d" % [int(sv[0]), int(sv[1])]]]
 	if int(e.get("components", 0)) > 0:
 		items.append(["components", str(int(e["components"]))])
-	if float(e.get("blueprint", 0.0)) > 0.0:
-		items.append(["blueprint", "%d%%" % roundi(float(e["blueprint"]) * 100.0)])
+	if float(e.get("module", 0.0)) > 0.0:
+		items.append(["module", "%d%%" % roundi(float(e["module"]) * 100.0)])
 	return {"title": str(e.get("name", kind)), "subtitle": "CACHE // TIER %d" % t, "body": str(e.get("codex", "")), "stat_items": items, "faces": [], "current": -1}
 
 
@@ -1968,18 +1971,6 @@ func _newest_elite() -> Unit:
 	return found
 
 
-## The loss display's strike: the gate's gauge falls by the wipe's toll, flashing, once the display
-## has stood a moment with the gate whole.
-const WIPE_STRIKE_DELAY := 0.9
-var _overlay_gate: TopBar
-var _wipe_toll := 0
-
-func _wipe_strike() -> void:
-	if _overlay_gate != null and _wipe_toll > 0:
-		Sound.play("gate_hit")
-		_overlay_gate.strike(_wipe_toll)
-
-
 func _show_outcome() -> void:
 	var f := battle.field
 	Sound.play("victory" if battle.outcome == Battle.Outcome.VICTORY else "defeat")
@@ -1995,16 +1986,8 @@ func _show_outcome() -> void:
 			_overlay_title.text = Templates.say("hud.outcome_fallen_title")
 			_overlay_text.text = Templates.say("hud.outcome_fallen", {"n": f.phase + 1})
 		_:
-			var toll := Campaign.wipe_toll(f.gate_hp_max, battle.ramp)
-			var left := maxi(0, f.gate_hp - toll)
+			# A wipe fells the city (economy_pass.md: "A squad wiped or a gate at nothing fells the
+			# city and banks nothing").
 			_overlay_title.text = Templates.say("hud.outcome_wrecked_title")
-			_overlay_text.text = Templates.say("hud.outcome_wrecked", {"toll": toll, "after": Templates.say("hud.outcome_wrecked_falls") if left <= 0 else Templates.say("hud.outcome_wrecked_holds", {"n": left})})
-			_overlay_gate.battle = battle
-			_overlay_gate.visible = true
-			_overlay_gate.hold()   # the bar comes up whole, then the strike falls off it (WIPE_STRIKE_DELAY)
-			_wipe_toll = toll
-			if DisplayServer.get_name() == "headless":
-				_wipe_strike()
-			else:
-				create_tween().tween_callback(_wipe_strike).set_delay(WIPE_STRIKE_DELAY)
+			_overlay_text.text = Templates.say("hud.outcome_wrecked")
 	_overlay.visible = true

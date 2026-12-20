@@ -75,7 +75,7 @@ static func to_dict(b: Battle) -> Dictionary:
 		"thresholds": b.thresholds, "fractures": b.fractures, "rupture_turn": b.rupture_turn,
 		"elites_spawned": b.elites_spawned, "field_menace": b.field_menace,
 		"sponsorship": b.sponsorship,
-		"loot": b.loot, "blueprints_known": b.blueprints_known,   # the caches claimed and the run's blueprints (7 November)
+		"loot": b.loot,   # the caches claimed (7 November) and the elites' and the boss's drops
 		"action_hexes": _string_keys(b.action_hexes),
 		"move_used": _string_keys(b.move_used),   # the move points each machine's waypoints have spent this action (22 November)
 		"wrecks": _units(b.field.wrecks),   # where each fell, its hexes held for the battle (16 November)
@@ -143,9 +143,7 @@ static func from_dict(d: Dictionary) -> Battle:
 	b.field_menace = int(d.get("field_menace", 0))
 	for ld in d.get("loot", []):
 		if ld is Dictionary:
-			b.loot.append({"kind": str(ld.get("kind", "")), "tier": int(ld.get("tier", 1)), "salvage": int(ld.get("salvage", 0)),
-				"components": _strings(ld.get("components", [])), "blueprint": str(ld.get("blueprint", "")), "by": int(ld.get("by", 0))})
-	b.blueprints_known = _strings(d.get("blueprints_known", []))
+			b.loot.append(_loot_from(ld))
 	var tally: Dictionary = d.get("sponsorship", {})
 	for k in tally.keys():
 		b.sponsorship[str(k)] = int(tally[k])
@@ -905,7 +903,7 @@ static func _hexes_from(list) -> Array[Vector2i]:
 # ---------------------------------------------------------------- the run
 
 const RUN_PATH := "user://campaign.json"
-const RUN_VERSION := 46   # 2: the threat became the Convergence; 3: Favour and the starting blueprints (7 October); 4: the battle inside it in the redesigned round (8 October); 5: the battle inside it in hexes (28 October); 6: the battle inside it on the six map shapes (29 October); 7: the battle inside it with the fords and streets laid anew (29 October); 8: the battle inside it with the hunters at ring two (29 October); 9: the battle inside it on the long wall (6 November); 10: the battle inside it with no reinforcement inside a fight (7 November); 11: the battle inside it with the field's caches (7 November); 12: the battle inside it with a catch a fight a hunter (7 November); 13: its caches by depth (8 November); 14: its compositions grids (8 November); 15: its compositions saying whether they hunt, and no ring but the pounce (8 November); 16: the battle inside it on the relaid shapes (9 November); 17: the battle inside it, and its roster, with the Polar Bear's id (9 November); 18: the battle inside it, its roster and its fronts with every renamed id (9 November); 19: the battle inside it with the Lammergeier's Mines on foes (9 November); 20: the battle inside it and its roster on the refit pass's model (10 November): the stock dice, halo_projector, the regen; 21: the battle inside it with the rift's five hexes (10 November) and the formation pass's compositions; 22: the battle inside it with the boss holding its hex (10 November); 23: the battle inside it and its Anathema with menace a pack's threat rating (11 November); 24: the battle inside it and its roster with the cooldown counted after its spend, Rapid's own switch-off and Instant (12 November); 25: the battle inside it and its roster without Empowered a kill and the kept status (12 November); 26: the battle inside it and its roster under the reboot (15 November); 27: the battle inside it and its roster under the vocabulary pass's words (15 November); 28: the battle inside it and its roster under the pass's renames, the Ammit's pieces among them (16 November); 29: the battle inside it and its roster under the pass's first rule changes, Regenerating's stacks and Primed as a primer (16 November); 30: the battle inside it and its roster with Brittle in place of Flak and Crushed (16 November); 31: the battle inside it with a drain as its foe's own Ability (16 November); 32: the battle inside it on the four places a status ends (16 November); 33: the battle inside it with a foe's take as Appropriated (16 November); 34: its roster with each machine's tier and its branches' picks (20 November); 35: its roster with the Clydesdale a tier one in basics, and the battle inside it with the Cassowary's redesign (26 November); 36: the battle inside it with the countdown's rework (29 November); 37: the battle inside it with the Cottonmouth's Volatile Gas Canister (27 November); 38: the fight's record it holds, version 48 (30 November); 39: the battle inside it and its roster with the Swift's and the Giant Sloth's ids, and the fight's record it holds, version 49 (2 December); 40: the battle inside it and its roster with the Clydesdale's Carriages and its two module slots, version 50 (2 December); 41: the battle inside it and its roster with the Wild Boar's kit and branches, version 51 (3 December); 42: the battle inside it with the commander's powers, version 52 (3 December); 43: each rift with its battle's seed and its boss, dealt as it opened, and the run's commander's powers (11 December); 44: each rift with its maker's offer, a won battle's choices while they wait, and modules in the stores and on the roster (12 December); 45: the battle inside it and its roster with the basics reshaped and the renamed ids, version 53 (16 December); 46: the battle inside it with the Cassowary's second redesign, version 54 (18 December)
+const RUN_VERSION := 47   # 2: the threat became the Convergence; 3: Favour and the starting blueprints (7 October); 4: the battle inside it in the redesigned round (8 October); 5: the battle inside it in hexes (28 October); 6: the battle inside it on the six map shapes (29 October); 7: the battle inside it with the fords and streets laid anew (29 October); 8: the battle inside it with the hunters at ring two (29 October); 9: the battle inside it on the long wall (6 November); 10: the battle inside it with no reinforcement inside a fight (7 November); 11: the battle inside it with the field's caches (7 November); 12: the battle inside it with a catch a fight a hunter (7 November); 13: its caches by depth (8 November); 14: its compositions grids (8 November); 15: its compositions saying whether they hunt, and no ring but the pounce (8 November); 16: the battle inside it on the relaid shapes (9 November); 17: the battle inside it, and its roster, with the Polar Bear's id (9 November); 18: the battle inside it, its roster and its fronts with every renamed id (9 November); 19: the battle inside it with the Lammergeier's Mines on foes (9 November); 20: the battle inside it and its roster on the refit pass's model (10 November): the stock dice, halo_projector, the regen; 21: the battle inside it with the rift's five hexes (10 November) and the formation pass's compositions; 22: the battle inside it with the boss holding its hex (10 November); 23: the battle inside it and its Anathema with menace a pack's threat rating (11 November); 24: the battle inside it and its roster with the cooldown counted after its spend, Rapid's own switch-off and Instant (12 November); 25: the battle inside it and its roster without Empowered a kill and the kept status (12 November); 26: the battle inside it and its roster under the reboot (15 November); 27: the battle inside it and its roster under the vocabulary pass's words (15 November); 28: the battle inside it and its roster under the pass's renames, the Ammit's pieces among them (16 November); 29: the battle inside it and its roster under the pass's first rule changes, Regenerating's stacks and Primed as a primer (16 November); 30: the battle inside it and its roster with Brittle in place of Flak and Crushed (16 November); 31: the battle inside it with a drain as its foe's own Ability (16 November); 32: the battle inside it on the four places a status ends (16 November); 33: the battle inside it with a foe's take as Appropriated (16 November); 34: its roster with each machine's tier and its branches' picks (20 November); 35: its roster with the Clydesdale a tier one in basics, and the battle inside it with the Cassowary's redesign (26 November); 36: the battle inside it with the countdown's rework (29 November); 37: the battle inside it with the Cottonmouth's Volatile Gas Canister (27 November); 38: the fight's record it holds, version 48 (30 November); 39: the battle inside it and its roster with the Swift's and the Giant Sloth's ids, and the fight's record it holds, version 49 (2 December); 40: the battle inside it and its roster with the Clydesdale's Carriages and its two module slots, version 50 (2 December); 41: the battle inside it and its roster with the Wild Boar's kit and branches, version 51 (3 December); 42: the battle inside it with the commander's powers, version 52 (3 December); 43: each rift with its battle's seed and its boss, dealt as it opened, and the run's commander's powers (11 December); 44: each rift with its maker's offer, a won battle's choices while they wait, and modules in the stores and on the roster (12 December); 45: the battle inside it and its roster with the basics reshaped and the renamed ids, version 53 (16 December); 46: the battle inside it with the Cassowary's second redesign, version 54 (18 December); 47: the economy pass, one purse of salvage and no Favour, no blueprints and no token, the shelf and the purse's ledger, and a battle's loot holding modules and the drops (19 December)
 
 
 static func campaign_exists(path: String = RUN_PATH) -> bool:
@@ -945,7 +943,7 @@ static func campaign_to_dict(c: Campaign) -> Dictionary:
 		"rng": str(c.rng.state),
 		"state": c.state, "won": c.won, "turn": c.turn, "convergence": c.convergence,
 		"cities": cities, "roster": roster, "next_uid": c._next_uid,
-		"components": c.components, "modules": c.modules, "salvage": c.salvage, "favour": c.favour, "blueprints": c.blueprints,
+		"components": c.components, "modules": c.modules, "salvage": c.salvage, "shelf": c.shelf, "ledger": c.ledger,
 		"rewards": c.rewards, "bosses_beaten": c.bosses_beaten, "bosses_ended": c.bosses_ended, "finals_won": c.finals_won, "party": c.party,
 		"anathema": c.anathema,
 		"battle": to_dict(c.battle) if c.battle != null else null,
@@ -1000,9 +998,15 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 	for mid in stored.keys():
 		c.modules[str(mid)] = int(stored[mid])
 	c.salvage = int(d.get("salvage", 0))
-	c.favour = int(d.get("favour", 0))
-	c.blueprints = _strings(d.get("blueprints", []))
-	# A won battle's choices while they wait (the token's, then the maker's offer).
+	c.shelf.clear()
+	var stocked: Dictionary = d.get("shelf", {})
+	for cid in stocked.keys():
+		c.shelf[str(cid)] = _choices(stocked[cid])
+	c.ledger.clear()
+	var ledger: Dictionary = d.get("ledger", {})
+	for k in ledger.keys():
+		c.ledger[str(k)] = int(ledger[k])
+	# A won battle's choice while it waits (the maker's offer).
 	c.rewards = []
 	for rw in d.get("rewards", []):
 		if rw is Dictionary and not _choices(rw.get("choices", [])).is_empty():
@@ -1051,22 +1055,30 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 ## float, so the counts are cast back.
 static func _report_from(rd: Dictionary) -> Dictionary:
 	var r := rd.duplicate(true)
-	for k in ["turn", "gate_left", "phases", "salvage", "favour",
-			"menace", "kills", "fractures", "fractures_of", "rupture_turn", "elites", "peaks", "rift_spawns", "tear_spawns", "tears", "loot_salvage", "wipe_toll"]:
+	for k in ["turn", "gate_left", "phases", "salvage", "kill_salvage", "loot_salvage", "fee", "fee_paid",
+			"menace", "kills", "fractures", "fractures_of", "rupture_turn", "elites", "peaks", "rift_spawns", "tear_spawns", "tears"]:
 		if r.has(k):
 			r[k] = int(r[k])
 	if r.has("loot"):   # the caches the battle claimed (7 November)
 		var loot: Array = []
 		for l in r["loot"]:
 			if l is Dictionary:
-				loot.append({"kind": str(l.get("kind", "")), "tier": int(l.get("tier", 1)), "salvage": int(l.get("salvage", 0)),
-					"components": _strings(l.get("components", [])), "blueprint": str(l.get("blueprint", "")), "by": int(l.get("by", 0))})
+				loot.append(_loot_from(l))
 		r["loot"] = loot
 	var wrecked: Array = []
 	for uid in r.get("wrecked", []):
 		wrecked.append(int(uid))
 	r["wrecked"] = wrecked
 	return r
+
+
+## A claimed cache or a drop read back (Battle.loot's shape).
+static func _loot_from(l: Dictionary) -> Dictionary:
+	var out := {"kind": str(l.get("kind", "")), "tier": int(l.get("tier", 1)), "salvage": int(l.get("salvage", 0)),
+		"components": _strings(l.get("components", [])), "module": str(l.get("module", "")), "by": int(l.get("by", 0))}
+	if l.has("from"):
+		out["from"] = str(l["from"])
+	return out
 
 
 static func _strings(list) -> Array:
