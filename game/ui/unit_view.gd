@@ -59,12 +59,12 @@ const INTENT_RIDER_TEXT := 18
 var display_name: String = ""     # for the codex and readouts; never drawn here
 var is_enemy: bool = false
 var massive: bool = false
-var bars: Array = []              # [[value, max, Color, (pending), (points a notch), (broken), (a break point)], ...]
+var bars: Array = []              # [[value, max, Color, (pending), (points a notch), (broken), (a break point), (the die in hand's spend's height)], ...]
 var bars_above: bool = false      # true: full-width gauges above the sprite; false: floating
 var stacked: bool = false         # a Sprite's stack (STACK_CHIP_GAP): its chips over its full-width gauge (bars_above), its intent's plate under its feet line, so a finger aiming from below leaves the chips and the gauge's preview in view
 var stack_rows := 1               # the rows of chips a stacked view keeps room for over its gauge; a row past them stands higher, over what stands above it
 var intent_pad := 1.0             # the share of its plate's padding the view keeps (draw_intent's `pad`): all of it, but where a skirmish plate would touch its neighbour's (SkirmishScreen._fit_plates)
-var store: Array = []             # [count, cap, colour, glyph, glows]: a capped store's bar under the heat, a segment a stack up to its cap, lit to its count (the Honey Badger's hopper, the Nemesis's rage), the whole bar glowing and pulsing while full where it glows (the Cassowary's Sustained Recoil); empty for none
+var store: Array = []             # [count, cap, colour, glyph, glows]: a capped store's bar under the heat, a segment a stack up to its cap, lit to its count (the Honey Badger's hopper, the Nemesis's rage), the whole bar glowing and pulsing while full where it glows (the Cassowary's Spun Up); empty for none
 var sprite_density := 1.0         # a machine's render is this much larger than the frame it stands for (MechView3D.density); pixel art is 1
 var intent_kind: String = ""      # "attack", "defend", "heal", "buff", "debuff", "climb", or ""
 var intent_value: int = 0
@@ -349,7 +349,7 @@ func _has_pending() -> bool:
 	return _store_glows()
 
 
-## A full store whose bar glows while full (the Cassowary's Sustained Recoil): it pulses, so the
+## A full store whose bar glows while full (the Cassowary's Spun Up): it pulses, so the
 ## view keeps drawing.
 func _store_glows() -> bool:
 	return store.size() >= 5 and bool(store[4]) and int(store[1]) > 0 and int(store[0]) >= int(store[1])
@@ -983,13 +983,6 @@ static func row_gap() -> float:
 	return TILE_ROW_GAP
 
 
-## A chip's size: an intent's plate (draw_intent), or a status chip's square tile.
-static func chip_size(mono: Font, ch: Array) -> Vector2:
-	if _is_intent(ch):
-		return Vector2(chip_width(mono, ch), INTENT_H)
-	return Vector2(chip_width(mono, ch), chip_h())
-
-
 static func _is_intent(ch: Array) -> bool:
 	return ch.size() > 3 and str(ch[3]) == "intent"
 
@@ -1304,11 +1297,11 @@ func _draw_store(rect: Rect2) -> void:
 		_draw_full_glow(rect, col)
 
 
-## A store that glows whole while full (the Cassowary's Sustained Recoil, Ryan, 26 November: "When
-## all are filled, the whole bar should glow and pulse, indicating the next shot is the sixth"): a
-## halo round the whole row and a heavy border over it, breathing together. Hot, for the phone (the
-## rule: every glow judged on a device has come back hotter); judged running, RIFTGATE_RECOIL_DEBUG=1
-## holds every such bar full.
+## A store that glows whole while full (the Cassowary's Spun Up; Ryan, 26 November, of the store
+## before it: "When all are filled, the whole bar should glow and pulse, indicating the next shot is
+## the sixth"): a halo round the whole row and a heavy border over it, breathing together. Hot, for
+## the phone (the rule: every glow judged on a device has come back hotter); judged running,
+## RIFTGATE_FULL_GLOW_DEBUG=1 holds every such bar full.
 const FULL_GLOW_RATE := 6.0   # radians a second: a quick breath, so the bar reads as live
 func _draw_full_glow(rect: Rect2, col: Color) -> void:
 	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * FULL_GLOW_RATE)
@@ -1406,6 +1399,14 @@ func _gauge(rect: Rect2, b: Array) -> void:
 				at += 10.0
 	else:
 		Hud.stroke_poly(self, Hud.slant(rect, 4.0), Color(col, 0.95), 1.0)   # a full-strength edge, so an empty bar still shows
+	# Where the round leaves the gauge (a fourth element) and the most the die in hand's spend raises
+	# it before then (an eighth; Ryan, 20 December: "The Storm petrel doesn't preview the shield it
+	# gains by heating"): a gain the round takes back shows as both, hatched up to that height and
+	# pulsing down from it.
+	var now := int(b[0])
+	var after := int(b[3]) if b.size() >= 4 else now
+	var top := maxi(now, int(b[7])) if b.size() >= 8 else now
+	var still := after == now and top == now
 	# A banked bar's charges (the Swallowtail's Muster, a fifth element the points a charge): a
 	# notch at each charge across the bar, so its count reads by structure; every other bar
 	# wears its scale, a tick a point (Hud.ticks), drawn over its pending change so it holds.
@@ -1418,36 +1419,41 @@ func _gauge(rect: Rect2, b: Array) -> void:
 			var x := rect.position.x + rect.size.x * at
 			draw_line(Vector2(x + 2.4, rect.position.y - 1.0), Vector2(x - 2.4, rect.end.y + 1.0), Color(Palette.BG, 0.95), 3.0)
 			at += step
-	elif b.size() < 4 or int(b[3]) == int(b[0]):
+	elif still:
 		Hud.ticks(self, rect.grow(-2.0), int(b[0]), int(b[1]), col, 2.4)
 	if b.size() >= 7 and int(b[6]) > 0:
 		_break_notch(rect, clampf(float(b[6]) / mx, 0.0, 1.0))
-	if b.size() < 4 or int(b[3]) == int(b[0]):
+	if still:
 		return
-	var pending: float = clampf(float(b[3]) / mx, 0.0, 1.0)
-	var lo := minf(frac, pending)
-	var hi := maxf(frac, pending)
 	var inner := rect.grow(-2.0)
 	# One clock for every gauge on screen (Ryan, 22 September: bars that breathe together
 	# are easier to read), not this view's own, which starts when its first pending shows.
 	var clock := Time.get_ticks_msec() / 1000.0
 	var pulse := 0.72 + 0.22 * sin(clock * PENDING_RATE)
-	var seg := Rect2(inner.position + Vector2(inner.size.x * lo, 0), Vector2(maxf(3.0, inner.size.x * (hi - lo)), inner.size.y))
-	var pts := Hud.slant(seg, 2.4)
-	if pending < frac:
+	# The bar's part between two counts, slanted as the bar is.
+	var span := func(lo: int, hi: int) -> Rect2:
+		var from := clampf(float(lo) / mx, 0.0, 1.0)
+		var to := clampf(float(hi) / mx, 0.0, 1.0)
+		return Rect2(inner.position + Vector2(inner.size.x * from, 0), Vector2(maxf(3.0, inner.size.x * (to - from)), inner.size.y))
+	if after < top:
 		# A loss: the part about to go breathes between dimmed and lit in ink, a full swing,
 		# so it is seen to pulse on any bar colour (Ryan, 22 September: it had faded to a
 		# faint dimming).
 		var beat := 0.5 + 0.5 * sin(clock * PENDING_RATE)
+		var pts := Hud.slant(span.call(after, top), 2.4)
 		Hud.fill_poly(self, pts, Color(Palette.BG, 0.65 * (1.0 - beat)))
 		Hud.fill_poly(self, pts, Color(Palette.INK, 0.55 * beat))
 		Hud.stroke_poly(self, pts, Color(Palette.INK, 0.6 + 0.4 * beat), 1.0)
-	else:
-		# A gain: hatched in the bar's own colour, so it reads as "coming", not "there".
-		Hud.stroke_poly(self, pts, Color(col, pulse), 1.0)
+	if maxi(top, after) > now:
+		# A gain: hatched in the bar's own colour, so it reads as "coming", not "there". Over the loss
+		# that takes it back, each line at full strength and heavier, so it still reads as gained
+		# while the loss's ink is lit between them.
+		var taken := after < top
+		var seg: Rect2 = span.call(now, maxi(top, after))
+		Hud.stroke_poly(self, Hud.slant(seg, 2.4), Color(col, 1.0 if taken else pulse), 1.0)
 		var x := seg.position.x + 3.0
 		while x < seg.end.x:
-			draw_line(Vector2(x, seg.end.y), Vector2(x + seg.size.y, seg.position.y), Color(col, pulse * 0.8), 1.0)
+			draw_line(Vector2(x, seg.end.y), Vector2(x + seg.size.y, seg.position.y), col if taken else Color(col, pulse * 0.8), 1.5 if taken else 1.0)
 			x += 4.0
 	if b.size() < 5 or int(b[4]) <= 0:
 		Hud.ticks(self, rect.grow(-2.0), int(b[0]), int(b[1]), col, 2.4)

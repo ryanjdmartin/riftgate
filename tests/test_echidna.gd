@@ -131,6 +131,43 @@ func test_a_blow_on_it_lays_a_needle_on_its_striker_whatever_it_dealt() -> void:
 	assert_eq(u.shield, 8, "the second blow on the shield")
 
 
+## A foe's debuff move is a rider-only hit (the rules), so it lays the needle a blow does: once a
+## machine a move, a Ward turning its debuff away or not, and noted with the move it answers.
+func test_a_debuff_move_on_it_lays_a_needle_on_its_caster() -> void:
+	var u := _mech(Die.single(Face.blank()))
+	var foe := _foe(30, 2)
+	var sk := _fight([u], [foe])
+	foe.action = {"id": "stoke", "name": "Stoke", "kind": "debuff", "effect": "ablate", "value": 1, "text": ""}
+	foe.target = sk.mechs[0]
+	assert_true(foe.debuff_hits(u), "the forecast reads the move as a hit on it")
+	sk.end_round()
+	assert_eq(Effects.stacks_of(foe, NEEDLE), 1, "a needle on the foe whose debuff hit it")
+	assert_eq(sk.turn_needles.size(), 1, "noted for the screen")
+	if sk.turn_needles.size() == 1:
+		assert_eq(int(sk.turn_needles[0]["seq"]), int(sk.turn_specials[0]["seq"]), "with the move it answers")
+
+
+func test_a_debuff_move_at_every_machine_lays_a_needle_once_and_a_turned_one_still_hits() -> void:
+	var u := _mech(Die.single(Face.blank()))
+	var foe := _foe(30, 2)
+	var sk := _fight([u], [foe])
+	_status_mech(u, "ward")
+	foe.action = {"id": "erupt", "name": "Erupt", "kind": "debuff", "effect": "scorch_all", "value": 1, "text": "", "also": [{"effect": "sap_all", "value": 1}]}
+	foe.target = null
+	sk.end_round()
+	assert_eq(Effects.stacks_of(foe, NEEDLE), 1, "one needle for the move, its two steps one hit, the Ward's turning aside")
+
+
+func test_a_blows_commit_purge_is_no_hit_of_its_own() -> void:
+	var u := _mech(Die.single(Face.blank()))
+	var foe := _foe(30, 2)
+	var sk := _fight([u], [foe])
+	foe.action = {"id": "maw", "name": "Maw", "kind": "attack", "text": "", "before": [{"effect": "dispel", "value": 1}]}
+	foe.target = sk.mechs[0]
+	sk.end_round()
+	assert_eq(Effects.stacks_of(foe, NEEDLE), 1, "the blow's needle alone")
+
+
 func _status_mech(u: Unit, id: String) -> void:
 	Effects.stack(u, Effects.STATUS[id], Effects.SKIRMISH, "test", 1, Effects.DECAY_NONE)
 
@@ -306,6 +343,21 @@ func test_the_bot_prices_the_bolt_a_needle_brings() -> void:
 	assert_eq(Policy.needle_bolts(2, 2, 3, 0), [1, 1], "two on a foe at two: one bolt, one left")
 	assert_eq(Policy.needle_bolts(2, 2, 3, 1), [1, 2], "a bolt that leaves one: the first fires it, the second stands")
 	assert_eq(Policy.needle_bolts(2, 3, 3, 1), [2, 1], "and every second needle after fires it again")
+
+
+func test_the_bot_prices_the_needle_a_lured_debuff_caster_brings() -> void:
+	var lure := Face.attack(0, I, [K.LURE])
+	var u := _mech(Die.single(lure))
+	var other := Unit.mech(1, "Other", Vector2i.ZERO)
+	other.die = Die.single(Face.blank())
+	var foe := _foe(30, 2)
+	var sk := _fight([u, other], [foe])
+	foe.action = {"id": "hush", "name": "Hush", "kind": "debuff", "effect": "jam", "text": ""}
+	foe.target = sk.mechs[1]
+	var bot := Policy.new()
+	assert_true(bot.lured_needles(sk, sk.mechs[0], lure, [foe]) > 0.0, "a debuff caster turned onto it brings a needle")
+	foe.action = {"id": "knit", "name": "Knit", "kind": "defend", "effect": "regenerate", "value": 1, "text": ""}
+	assert_eq(bot.lured_needles(sk, sk.mechs[0], lure, [foe]), 0.0, "a move that lands on no machine brings none")
 
 
 func test_chain_strikes_a_needled_target_too() -> void:

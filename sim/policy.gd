@@ -1378,6 +1378,12 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		var rapid := f.duplicate_face()
 		rapid.add_keyword(Face.Keyword.RAPID)
 		score += turns * rapid_worth(ms, rapid, quick)
+	# Quickdraw II (the Cassowary's, Ryan, 18 December: "Resolve: If the target Sprite was defeated, gain
+	# Rapid"): a weapon's use whose target falls acts again, at the odds it falls.
+	if p_kill > 0.0 and not f.acts_again() and Effects.rapid_on_kill(ms.unit, f):
+		var drawn := f.duplicate_face()
+		drawn.add_keyword(Face.Keyword.RAPID)
+		score += p_kill * rapid_worth(ms, drawn, quick)
 	# The Forge (the Musk Ox's): the gun's price in ammo, at what an ammo buys; the cluster
 	# cannon's refund, an ammo for every foe its blows reach, as far as the magazine has room.
 	var price := sk.ammo_price_of(ms, f)
@@ -1551,8 +1557,8 @@ func bolt_worth(sk: Skirmish, ms: Skirmish.MechState, rule: Dictionary, from: Fo
 
 ## What a lure's turned blows lay on their strikers (on_struck: the Echidna's needles, Ryan, 20
 ## November: the Tether "theoretically ... should result in 2 stacks on that foe"): every foe it
-## turns onto this machine strikes it this round, a needle a blow, after the needles the spend lays
-## on it.
+## turns onto this machine hits it this round, a needle a blow, or one for a debuff move, a hit
+## once a move (Skirmish._debuff_hit), after the needles the spend lays on it.
 func lured_needles(sk: Skirmish, ms: Skirmish.MechState, f: Face, foes: Array) -> float:
 	var rule := Effects.needle_rule(ms.unit)
 	if rule.is_empty():
@@ -1566,13 +1572,16 @@ func lured_needles(sk: Skirmish, ms: Skirmish.MechState, f: Face, foes: Array) -
 		return 0.0
 	var worth := 0.0
 	for foe in foes:
-		if not foe.alive() or not foe.aims_at_one() or foe.target == ms or not foe.attacks() or foe.stays_stunned() or Skirmish.is_out(ms, foe):
-			continue   # a foe that cannot target it is not turned, and strikes it with nothing
+		if not foe.alive() or not foe.aims_at_one() or foe.target == ms or foe.stays_stunned() or Skirmish.is_out(ms, foe):
+			continue   # a foe that cannot target it is not turned, and hits it with nothing
+		var hits: int = foe.strikes() if foe.attacks() else (1 if Foe.kind_of(foe.action) == "debuff" else 0)
+		if hits <= 0:
+			continue
 		var own := 0
 		for pair in Effects.laid_statuses(ms.unit, f, foe):
 			if str(pair[0]) == sid:
 				own += int(pair[1]) * maxi(1, f.strikes)
-		worth += needle_worth(sk, ms, foe, per * foe.strikes(), foe.hp, own)
+		worth += needle_worth(sk, ms, foe, per * hits, foe.hp, own)
 	return worth
 
 
@@ -2306,6 +2315,10 @@ func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe 
 	var scale := Effects.heat_damage_multiple(ms.unit, ms.heat, ms.heat_max)   # the Whip Scorpion's heat scale, at the heat it holds
 	if scale != 1.0:
 		zctx["heat_scale"] = scale
+	# The Commit double its store would pay for (the Cassowary's Spun Up at 6): every blow of a weapon
+	# committed now doubles its number (Skirmish._commit).
+	if f.is_weapon() and Effects.commit_full(ms.unit):
+		zctx["base_times"] = float(Effects.commit_double(ms.unit)["times"])
 	# Every hit read as the use lands it (Skirmish.hit_number, then Skirmish.hit_taken): the Sprite's
 	# own reads, its missing HP on every hit and a consumer's stacks on its first, flat after the
 	# firer's pipeline; its Brittle; a Shocked Sprite's double on the first hit aimed at it alone (an
@@ -2347,10 +2360,6 @@ func damage_outcomes(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe 
 		# (the Parry's return, 19 November), as the hit is handed it.
 		var fctx := zctx.duplicate()
 		fctx["first_blow"] = true
-		# The store its weapon hits charge, full (the Cassowary's Sustained Recoil at 5): this use's
-		# first hit doubles, as the hit walks it (Skirmish._hit).
-		if damaging and Effects.charge_full(ms.unit):
-			fctx["charged"] = float(Effects.hit_charge(ms.unit)["times"])
 		var opening := int(Skirmish.hit_number(ms, f, base, target, fctx, own + eats)["damage"])
 		var first: int = taken.call(opening, true, true)
 		var popped: bool = barred.call(opening, true)
@@ -2482,6 +2491,9 @@ func machine_spend_score(sk: Skirmish, ms: Skirmish.MechState, who: Skirmish.Mec
 	if f.is_equipment():
 		score -= rage_cost(sk)   # a buff feeds a raging foe (3 November), never the engine's shield and vent kinds (1 December)
 	score += rapid_worth(ms, f, second_action(sk, ms, f))   # a plain Rapid entry's action again (4 November)
+	# The rerolls its use's Resolve gives the team, a passive's on the piece (the Cassowary's Quickdraw I on
+	# its Negentropy Spinner, Ryan, 18 December): each a team reroll more this round, as a buff's own.
+	score += REROLL_SHARE * _team_raw_attack_mean(sk) * float(Effects.sum_of(ms.unit, "on_use", "gain_rerolls", f))
 	return score - volatile_cost(sk, ms, f) - cooldown_cost(ms, f, score)
 
 
@@ -2559,12 +2571,12 @@ func second_action(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> bool:
 ## die rolls again, never onto the entry just spent for Rapid and itself included for Instant, and
 ## its machine acts again, about the die's own average blow, read plainly so the scorer never asks
 ## itself (as the reset gun's and the Horn's are). Nothing for a spend the Swift's turn
-## follows (`quick`, valued as its own), nor on a stepping die, whose cycle plan reads the chamber its
-## action again lands on (cycle_chain: a step, or the Negentropy Spinner's count). The bot had valued none, so the
+## follows (`quick`, valued as its own). A stepping die's lands at random too (the Cassowary's, Ryan, 18
+## December: "rapid or instant does a fully random roll"). The bot had valued none, so the
 ## Laminar Deflector, the Pulse Vacillator, the Cryo Flinger, the Musk Ox's Quick Reload and the
 ## Immelmann Booster's own action again were each worth only what they did once.
 static func rapid_worth(ms: Skirmish.MechState, f: Face, quick: bool) -> float:
-	if f == null or quick or not f.acts_again() or Effects.steps_die(ms.unit):
+	if f == null or quick or not f.acts_again():
 		return 0.0
 	if f.turns_die and Effects.folds_die(ms.unit) > 0:
 		return ROLL_AGAIN_WEIGHT * _raw_mean_of(_stowed_faces(ms))   # the Changeover's roll lands among the Carriage it swaps to, never on itself
@@ -3638,46 +3650,17 @@ func reroll_worth(sk: Skirmish, ms: Skirmish.MechState) -> float:
 	return die_mean(sk, ms)
 
 
-## A stepping die's cycle (the Cassowary's, 3 November): what spending from chamber `at` this
-## round is worth, and where the dial rests after, as {value, rest}. A chamber that acts again
-## (Rapid or Instant) moves the dial on by its jump, known in advance: a step, or the Negentropy
-## Spinner's count (Ryan, 26 November), never back onto itself. Chambers read at their worth now, a
-## dark one as blank. `read` is cycle_read's, so a plan scores each chamber once; a chain is read at
-## most a lap of the die, so an Instant that comes round again ends it.
-func cycle_chain(sk: Skirmish, ms: Skirmish.MechState, at: int, read: Dictionary = {}) -> Dictionary:
-	if read.is_empty():
-		read = cycle_read(sk, ms)
-	var n := ms.die.faces.size()
-	var jumps: Array = read["jumps"]
-	var vals: Array = read["values"]
-	var value := 0.0
-	for seen in range(n):
-		value += float(vals[at])
-		var jump := int(jumps[at])
-		if jump <= 0:
-			return {"value": value, "rest": at}
-		var next := (at + jump) % n
-		if next == at:
-			next = (next + 1) % n
-		at = next
-	return {"value": value, "rest": at}
-
-
-## Every chamber of a stepping die read once: its worth now and its jump (0 for a chamber that ends
-## the action, a dark one's included; a step of 1 for Rapid and Instant; the Negentropy Spinner's
-## count, at least 1, as it stands now).
+## Every chamber of a stepping die read once: its worth now (an action again's among it, rapid_worth)
+## and whether it rolls the die once spent (Rapid or Instant, landing at random: Ryan, 18 December), a
+## dark one read as blank and rolling nothing.
 func cycle_read(sk: Skirmish, ms: Skirmish.MechState) -> Dictionary:
-	var n := ms.die.faces.size()
 	var vals: Array = []
-	var jumps: Array = []
-	for i in range(n):
+	var rolls: Array = []
+	for i in range(ms.die.faces.size()):
 		var f := _chamber_face(sk, ms, i)
 		vals.append(face_value(sk, ms, f))
-		var jump := 0
-		if f != null and f.acts_again():
-			jump = maxi(1, Effects.stacks_of(ms.unit, f.advances_by)) if not f.advances_by.is_empty() else 1
-		jumps.append(jump)
-	return {"values": vals, "jumps": jumps}
+		rolls.append(f != null and f.acts_again())
+	return {"values": vals, "rolls": rolls}
 
 
 ## A chamber as it would be spent: the one showing as the spend goes out (a charged form), any
@@ -3691,19 +3674,24 @@ func _chamber_face(sk: Skirmish, ms: Skirmish.MechState, i: int) -> Face:
 
 
 ## A stepping die's plan for the round's opening rerolls (the Cassowary's cycle, 3 November):
-## for every count of steps the rerolls in hand allow, this round's chain from the chamber it
-## brings, plus the next round's from the chamber after where the dial rests, at CYCLE_AHEAD. Returns {steps, gain}: the steps worth taking
-## (the fewest on a tie) and what they add over standing.
+## for every count of steps the rerolls in hand allow, the chamber it brings, plus the next round's
+## opening chamber at CYCLE_AHEAD: the one after it, where the dial rests once it is spent, or the
+## die's mean where it rolls the die (cycle_read), its landing unknown. Returns {steps, gain}: the steps
+## worth taking (the fewest on a tie) and what they add over standing.
 func cycle_plan(sk: Skirmish, ms: Skirmish.MechState, budget: int) -> Dictionary:
 	var n := ms.die.faces.size()
 	if n == 0 or ms.face_index < 0 or not Effects.steps_die(ms.unit):
 		return {"steps": 0, "gain": 0.0}
 	var read := cycle_read(sk, ms)
+	var vals: Array = read["values"]
+	var mean := 0.0
+	for v in vals:
+		mean += float(v) / float(n)
 	var worth: Array[float] = []
 	for k in range(mini(budget, n - 1) + 1):
-		var c := cycle_chain(sk, ms, (ms.face_index + k) % n, read)
-		var ahead := float(cycle_chain(sk, ms, (int(c["rest"]) + 1) % n, read)["value"])
-		worth.append(float(c["value"]) + CYCLE_AHEAD * ahead)
+		var at := (ms.face_index + k) % n
+		var ahead := mean if bool(read["rolls"][at]) else float(vals[(at + 1) % n])
+		worth.append(float(vals[at]) + CYCLE_AHEAD * ahead)
 	var best := 0
 	for k in range(worth.size()):
 		if worth[k] > worth[best] + 0.001:

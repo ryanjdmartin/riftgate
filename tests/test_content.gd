@@ -172,7 +172,7 @@ func test_boss_unpacks_to_the_faction_boss() -> void:
 
 func test_spawn_table_lists_the_factions_units() -> void:
 	# Derived from the compositions since 30 October: the tier's formations' then patrols'
-	# members, each foe once, first seen first, for the harness, the runners and the escorts.
+	# members, each foe once, first seen first, for the menu, the runners and the escorts.
 	var db := _db()
 	for fac in db.factions.keys():
 		var table := db.spawn_table(str(fac), 1)
@@ -1318,10 +1318,10 @@ func test_a_compositions_ramp_gate_deals_it_and_its_tier_is_covered() -> void:
 	assert_true(db.validate().filter(func(e) -> bool: return str(e).contains("ramp")).is_empty(), "tier two's escort gated from its first Convergence: sound")
 	assert_eq(str(db.escort_composition("meadow", 2, "floraison", Campaign.TIER_EVERY).get("id", "")), "gate_court", "dealt at it")
 	assert_true(db.escort_composition("meadow", 2, "floraison", Campaign.TIER_EVERY - 1).get("boss", "") != "floraison", "and never under it")
-	var s := HarnessSetup.defaults(_fresh())
+	var s := MenuSetup.defaults(_fresh())
 	s.battle_tier = 3
 	s.ramp = 0
-	assert_eq(s.battle_ramp(), ContentDB.first_ramp_of(3), "the harness raises a battle's Convergence to its tier's first")
+	assert_eq(s.battle_ramp(), ContentDB.first_ramp_of(3), "the menu raises a quick battle's Convergence to its tier's first")
 	# A tier with none of a size has none: nothing stands in from the tier below (8 November).
 	var bare := _fresh()
 	bare.factions["meadow"]["compositions"] = (bare.factions["meadow"]["compositions"] as Array).filter(func(c) -> bool: return not (str(c.get("size", "")) == "formation" and ContentDB.composition_tiers(c).has(3)))
@@ -3005,25 +3005,23 @@ func test_a_turner_alone_needs_no_printed_limiter() -> void:
 			assert_true(mine.any(func(e: String) -> bool: return e.contains(want)), "%s is refused for '%s': %s" % [id, want, str(mine)])
 
 
-## A piece locked on a stepping die has the cylinder for its Instant's limiter (the Cassowary's
-## Negentropy Spinner, the Spin-Up until 26 November, its id kept: its move never lands back on it,
-## so only a reroll brings it round); anywhere else the same entry is refused, and a status a weapon
-## spends (Spun Up) is granted with no rounds.
-func test_a_stepping_die_is_its_locked_instant_pieces_limiter() -> void:
+## A buff whose rule is a Cleanse alone grants no status (the Cassowary's Negentropy Spinner, the
+## Spin-Up until 26 November, its id kept; Ryan, 18 December: "Buff, target: self. Rapid. Cleanse."),
+## and one with neither is refused. A stepping die lends no limiter since its Rapid and Instant rolls
+## land at random: the Spinner made Instant needs one of its own where it is locked.
+func test_a_cleanse_alone_is_a_buff_and_a_stepping_die_lends_no_limiter() -> void:
 	var db := _fresh()
 	assert_false(db.validate().any(func(e: String) -> bool: return e.begins_with("component spin_up")), "the Spinner validates where it is locked")
-	assert_true(db.build_face(db.components["spin_up"]["face"]).has(Face.Keyword.INSTANT), "the Spinner is Instant")
-	var loose: Dictionary = db.components["spin_up"].duplicate(true)
-	loose["tier"] = 1
-	db.components["test_loose_spin"] = loose
-	var timed: Dictionary = db.components["spin_up"].duplicate(true)
-	timed["tier"] = 1
-	timed["face"]["rounds"] = 1
-	timed["face"]["cooldown"] = 1
-	db.components["test_timed_spin"] = timed
+	var spin := db.build_face(db.components["spin_up"]["face"])
+	assert_true(spin.has(Face.Keyword.RAPID) and spin.has(Face.Keyword.CLEANSE), "the Spinner is Rapid and Cleanse")
+	var bare: Dictionary = db.components["spin_up"].duplicate(true)
+	bare["tier"] = 1
+	bare["face"]["keywords"] = ["rapid"]
+	db.components["test_bare_spin"] = bare
+	db.components["spin_up"]["face"]["keywords"] = ["instant", "cleanse"]
 	var errs := db.validate()
-	assert_true(errs.any(func(e: String) -> bool: return e.begins_with("component test_loose_spin") and e.contains("carries another limiter")), "off the cylinder it needs a limiter of its own")
-	assert_true(errs.any(func(e: String) -> bool: return e.begins_with("component test_timed_spin") and e.contains("no rounds")), "Spun Up takes no rounds")
+	assert_true(errs.any(func(e: String) -> bool: return e.begins_with("component test_bare_spin") and e.contains("a buff needs 'status'")), "a buff with no Cleanse and no status grants nothing, refused")
+	assert_true(errs.any(func(e: String) -> bool: return e.begins_with("component spin_up") and e.contains("carries another limiter")), "made Instant on the stepping die, it needs a limiter of its own")
 
 
 ## The drum's rewrite and the rank condition (the Cottonmouth's, 19 October): a rewrite says its

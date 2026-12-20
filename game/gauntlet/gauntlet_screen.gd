@@ -1,11 +1,11 @@
-class_name QuickRunScreen
+class_name GauntletScreen
 extends Control
 
-## The quick campaign's screens (Ryan, 25 October; sim/quick_run.gd, the bible's quick campaign
-## row): the draft, the hangar between battles (the game's first, trimmed: the squad, each
-## machine's hardpoints and module slots fitted from the stores, no economy), the battle's track
-## between its fights, the rewards when the boss falls, and the run's end. The fights are the
-## skirmish screen's. Built in code, 720 wide like the other screens; the
+## The Gauntlet's screens (Ryan, 25 October, the quick campaign until 19 December;
+## sim/gauntlet.gd, the bible's Gauntlet row): the draft, the hangar between battles (the game's
+## first, trimmed: the squad, each machine's hardpoints and module slots fitted from the stores, no
+## economy), the battle's track between its fights, the rewards when the boss falls, and the run's
+## end. The fights are the skirmish screen's. Built in code, 720 wide like the other screens; the
 ## run saves after every change and resumes where it stood, a fight under way included.
 
 signal back_requested   # the MENU's QUIT, or BACK at the run's end: the host goes back; the run stays saved
@@ -15,9 +15,9 @@ const SKIRMISH_SCENE := preload("res://game/skirmish/skirmish_screen.tscn")
 const ROW := FaceListView.ROW
 const SIDE_BTN := RunCards.SIDE_BTN
 
-var run: QuickRun = null
-var autosave_enabled := false   # the harness turns it on; tests and standalone runs never write
-var save_path: String = SaveGame.QUICK_PATH
+var run: Gauntlet = null
+var autosave_enabled := false   # the main menu turns it on; tests and standalone runs never write
+var save_path: String = SaveGame.GAUNTLET_PATH
 
 var _db: ContentDB
 var _title: Label
@@ -34,7 +34,7 @@ var _choice := -1          # the reward card selected, -1 for none
 
 ## Build over a run out of the tree (the tests); in the tree `_ready` builds again at the
 ## glass's real height and safe bands.
-func setup(r: QuickRun) -> void:
+func setup(r: Gauntlet) -> void:
 	run = r
 	_build()
 
@@ -44,10 +44,10 @@ func _ready() -> void:
 	add_child(FramePace.new("menu"))   # this screen's 3D at the pace the player set
 	Hud.oversample(get_window())
 	if run == null:
-		run = QuickRun.new(1 + randi() % 99999)
+		run = Gauntlet.new(1 + randi() % 99999)
 		run.powers = Commander.picks_from(OS.get_environment("RIFTGATE_POWERS"))   # a scene run alone: content's first, or RIFTGATE_POWERS
 	_build()
-	if run.state == QuickRun.BATTLE and run.current != null:
+	if run.state == Gauntlet.BATTLE and run.current != null:
 		_enter_fight(run.current)   # a fight resumed from the save
 	else:
 		Sound.music("map", true)   # a run picks its pair as it opens, as a battle does
@@ -138,13 +138,13 @@ func _refresh() -> void:
 	_primary.badge = ""
 	_primary.set_enabled(true)
 	match run.state:
-		QuickRun.DRAFT:
+		Gauntlet.DRAFT:
 			_draft()
-		QuickRun.HANGAR:
+		Gauntlet.HANGAR:
 			_hangar()
-		QuickRun.BATTLE:
+		Gauntlet.BATTLE:
 			_between_fights()
-		QuickRun.REWARDS:
+		Gauntlet.REWARDS:
 			_rewards()
 		_:
 			_over()
@@ -154,22 +154,22 @@ func _refresh() -> void:
 
 func _on_primary() -> void:
 	match run.state:
-		QuickRun.DRAFT:
+		Gauntlet.DRAFT:
 			if run.choose(_picked):
 				_picked = []
 				_save()
 				_refresh()
-		QuickRun.HANGAR:
+		Gauntlet.HANGAR:
 			Settings.field_trial(true)   # the field's trial as the settings stand now (a debug build's)
 			if run.start_battle():
 				_save()
 				_refresh()
-		QuickRun.BATTLE:
+		Gauntlet.BATTLE:
 			var sk := run.open_fight()
 			if sk != null:
 				_save()
 				_enter_fight(sk)
-		QuickRun.REWARDS:
+		Gauntlet.REWARDS:
 			if _choice >= 0 and run.take(_choice):
 				_choice = -1
 				_save()
@@ -183,19 +183,19 @@ func _on_primary() -> void:
 func _save() -> void:
 	if not autosave_enabled:
 		return
-	if run.state == QuickRun.OVER:
+	if run.state == Gauntlet.OVER:
 		SaveGame.clear(save_path)
 	else:
-		SaveGame.save_quick(run, save_path)
+		SaveGame.save_gauntlet(run, save_path)
 
 
 # ---------------------------------------------------------------- the draft
 
 func _draft() -> void:
-	_title.text = "QUICK CAMPAIGN"
-	_sub.text = "PICK THREE TIER-ONE MACHINES  %d/%d" % [_picked.size(), QuickRun.START_MACHINES]
-	_content.add_child(RunCards.hint("%d battles, a tier every %d, then the finale. A battle is its fights back to back, then its boss; nothing mends until the boss falls. Then the loot, the boss's token and a maker's offer, and the hangar refits between battles. A fourth machine comes from an offer." % [QuickRun.BATTLES, QuickRun.TIER_EVERY]))
-	for id in QuickRun.draft_choices(_db):
+	_title.text = "GAUNTLET"
+	_sub.text = "PICK THREE TIER-ONE MACHINES  %d/%d" % [_picked.size(), Gauntlet.START_MACHINES]
+	_content.add_child(RunCards.hint("%d battles, a tier every %d, then the finale. A battle is its fights back to back, then its boss; nothing mends until the boss falls. Then the loot, the boss's token and a maker's offer, and the hangar refits between battles. A fourth machine comes from an offer." % [Gauntlet.BATTLES, Gauntlet.TIER_EVERY]))
+	for id in Gauntlet.draft_choices(_db):
 		var picked := _picked.has(id)
 		var u := _db.make_mech(str(id))
 		var card := RunCards.machine_panel(_db, u, picked)
@@ -205,20 +205,20 @@ func _draft() -> void:
 		pick.filled = picked
 		pick.custom_minimum_size = Vector2(0, 52)
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pick.set_enabled(picked or _picked.size() < QuickRun.START_MACHINES)
+		pick.set_enabled(picked or _picked.size() < Gauntlet.START_MACHINES)
 		row.add_child(pick)
 		row.add_child(RunCards.codex_button(_db, _codex, u))
 		card.get_child(0).add_child(row)
 		_content.add_child(card)
 	_primary.text = "START"
-	_primary.badge = "%d/%d" % [_picked.size(), QuickRun.START_MACHINES]
-	_primary.set_enabled(_picked.size() == QuickRun.START_MACHINES)
+	_primary.badge = "%d/%d" % [_picked.size(), Gauntlet.START_MACHINES]
+	_primary.set_enabled(_picked.size() == Gauntlet.START_MACHINES)
 
 
 func _toggle_pick(id: String) -> void:
 	if _picked.has(id):
 		_picked.erase(id)
-	elif _picked.size() < QuickRun.START_MACHINES:
+	elif _picked.size() < Gauntlet.START_MACHINES:
 		_picked.append(id)
 	var keep := _scroll.scroll_vertical
 	_refresh()
@@ -228,11 +228,11 @@ func _toggle_pick(id: String) -> void:
 # ---------------------------------------------------------------- the hangar
 
 func _hangar() -> void:
-	_title.text = "THE FINALE" if run.is_finale() else "BATTLE %d OF %d" % [run.battle, QuickRun.BATTLES]
+	_title.text = "THE FINALE" if run.is_finale() else "BATTLE %d OF %d" % [run.battle, Gauntlet.BATTLES]
 	_sub.text = _battle_line() + "  ·  HANGAR"
 	_content.add_child(RunCards.section("THE BATTLE AHEAD"))
 	_content.add_child(_track(-1))
-	_content.add_child(RunCards.section("THE SQUAD  %d/%d" % [run.squad.size(), QuickRun.SQUAD]))
+	_content.add_child(RunCards.section("THE SQUAD  %d/%d" % [run.squad.size(), Gauntlet.SQUAD]))
 	_content.add_child(RunCards.hint("Tap SWAP beside an entry to fit a piece from the stores (the basics are free), or a module. The squad is up to four, in the order they deploy."))
 	for m in run.roster:
 		_content.add_child(_hangar_card(m))
@@ -249,7 +249,7 @@ func _battle_line() -> String:
 	return line
 
 
-func _hangar_card(m: QuickRun.Machine) -> HudPanel:
+func _hangar_card(m: Gauntlet.Machine) -> HudPanel:
 	var u := _db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate())
 	var in_squad := run.squad.has(m.uid)
 	var panel := HudPanel.new(16.0)
@@ -269,7 +269,7 @@ func _hangar_card(m: QuickRun.Machine) -> HudPanel:
 	toggle.filled = in_squad
 	toggle.font_size = 18
 	toggle.custom_minimum_size = Vector2(150, 48)
-	toggle.set_enabled((in_squad and run.squad.size() > 1) or (not in_squad and run.squad.size() < QuickRun.SQUAD))
+	toggle.set_enabled((in_squad and run.squad.size() > 1) or (not in_squad and run.squad.size() < Gauntlet.SQUAD))
 	head.add_child(toggle)
 	head.add_child(RunCards.codex_button(_db, _codex, u))
 	box.add_child(Hud.label(RunCards.plate(_db, m.chassis), 14, Palette.MUTED, Hud.mono()))
@@ -418,7 +418,7 @@ func _close_chooser() -> void:
 # ---------------------------------------------------------------- between fights
 
 func _between_fights() -> void:
-	_title.text = "THE FINALE" if run.is_finale() else "BATTLE %d OF %d" % [run.battle, QuickRun.BATTLES]
+	_title.text = "THE FINALE" if run.is_finale() else "BATTLE %d OF %d" % [run.battle, Gauntlet.BATTLES]
 	var enc: Dictionary = run.encounters[run.fight]
 	_sub.text = _battle_line() + "  ·  FIGHT %d OF %d" % [run.fight + 1, run.encounters.size()]
 	_content.add_child(RunCards.section("THE BATTLE"))
@@ -498,7 +498,7 @@ func _track(done: int) -> Control:
 	return box
 
 
-## Whom an encounter fields, in words: its unit as the fight deals it (QuickRun.encounter_unit:
+## Whom an encounter fields, in words: its unit as the fight deals it (Gauntlet.encounter_unit:
 ## one pack, as on the map) and the foes that stand.
 func _fielded(enc: Dictionary) -> String:
 	var domain := _domain_name(str(enc["domain"]))
@@ -620,22 +620,24 @@ func _over() -> void:
 
 # ---------------------------------------------------------------- a fight
 
+## The fight, built and first drawn under the loading cover (LoadingScreen).
 func _enter_fight(sk: Skirmish) -> void:
-	var screen: SkirmishScreen = SKIRMISH_SCENE.instantiate()
-	screen.sk = sk
-	screen.back_label = "BACK TO THE RUN"
-	var kind := str(run.encounters[run.fight]["kind"]) if run.fight < run.encounters.size() else ""
-	if kind == "boss" or kind == "final" or kind == "finale":
-		var bs := Sound.boss_set(run.lead)
-		if not bs.is_empty():
-			Sound.music(bs, true)
-			screen.music_set = bs
-	screen.setup(sk)
-	screen.back_requested.connect(_on_fight_back)
-	screen.quit_requested.connect(func() -> void: quit_requested.emit())
-	screen.autosave = _save
-	_skirmish = screen
-	add_child(screen)
+	LoadingScreen.cover(self, "FIGHT", func() -> void:
+		var screen: SkirmishScreen = SKIRMISH_SCENE.instantiate()
+		screen.sk = sk
+		screen.back_label = "BACK TO THE RUN"
+		var kind := str(run.encounters[run.fight]["kind"]) if run.fight < run.encounters.size() else ""
+		if kind == "boss" or kind == "final" or kind == "finale":
+			var bs := Sound.boss_set(run.lead)
+			if not bs.is_empty():
+				Sound.music(bs, true)
+				screen.music_set = bs
+		screen.setup(sk)
+		screen.back_requested.connect(_on_fight_back)
+		screen.quit_requested.connect(func() -> void: quit_requested.emit())
+		screen.autosave = _save
+		_skirmish = screen
+		add_child(screen))
 
 
 ## The fight's BACK: the run takes the result, then the next view.

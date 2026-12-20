@@ -7,7 +7,7 @@ extends RefCounted
 ## power the next run starts with but that one piece. Placeholder fields where the systems
 ## that fill them are not built yet (the Sponsorship measures, livery, the offers' catalogues).
 
-var pool: Array = []          # blueprint ids found in any run: what a later run's offers may show
+var pool: Array = []          # component ids found in any run (held at its end, basics aside): what a later run's offers may show
 var codex: Array = []         # chassis and foe ids the player has met
 var tier: int = 0             # difficulty tiers cleared
 var sponsorship_piece: String = "" # the rare component a sponsoring maker placed in the next run's kit ("" for none; the makers' favour was renamed Sponsorship 7 October, Favour being the currency now)
@@ -22,7 +22,7 @@ func absorb(c: Campaign) -> void:
 	if c.won:
 		runs_won += 1
 		tier += 1
-	for b in c.blueprints:
+	for b in found(c):
 		if not pool.has(b):
 			pool.append(b)
 	for m in c.roster:
@@ -31,6 +31,19 @@ func absorb(c: Campaign) -> void:
 	for f in c.bosses_beaten.keys():
 		if not codex.has(f):
 			codex.append(f)
+
+
+## The components a run held at its end, in the stores and fitted, basics aside (the hangar
+## builds those): its finds, now that nothing is a blueprint (economy_pass.md).
+static func found(c: Campaign) -> Array:
+	var out: Array = []
+	var held: Array = c.components.keys()
+	for m in c.roster:
+		held.append_array(m.loadout)
+	for cid in held:
+		if not out.has(str(cid)) and not c.db.is_basic(str(cid)):
+			out.append(str(cid))
+	return out
 
 
 func to_dict() -> Dictionary:

@@ -141,20 +141,23 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 		else:
 			out.append(marked(text_line("effect", Templates.say("readout.blank_empty"), "attr"), [main]))
 		return out
-	# Its number one strike's blow, its hits by the strikes mark after it, each read against the
-	# component's own (Ryan, 10 December: "going back to {modified base} x hits instead of total, but
-	# still using your new hits icon"; a split weapon's extra strike is a gain beside its smaller blow,
-	# 26 October), and what the fight moved off the component's own blow in a bracket after them (9
-	# December: "{total} ({base} + {total modifiers})").
+	# Its number one hit's, read against the component's own (Ryan, 10 December: "going back to
+	# {modified base} x hits instead of total"), and what the fight moved off the component's own blow
+	# in a bracket after it (9 December: "{total} ({base} + {total modifiers})"); its hits the line
+	# under it, headed by their mark as every other line is by its own (19 December: "On the die
+	# readout, put the hits marker the line under, just like any other icon"), a split weapon's extra
+	# hit a gain under its smaller number (26 October).
 	match f.kind:
 		Face.Kind.ATTACK:
-			var hits := strikes_parts(f.strikes, base.strikes)
 			if f.is_debuff():
-				out.append(marked(parts_line("effect", Templates.parts("kind.debuff") + hits, "attr"), [main]))
+				out.append(marked(parts_line("effect", Templates.parts("kind.debuff"), "attr"), [main]))
 			else:
 				var own := printed_blow(base)
 				var n: int = shown if shown >= 0 else printed_blow(f)
-				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": num(str(n), n, own)}) + hits + moved_by(n, own), "attr"), [main]))
+				out.append(marked(parts_line("effect", Templates.parts("kind.attack", {"n": num(str(n), n, own)}) + moved_by(n, own), "attr"), [main]))
+			var hits := hits_line(f.strikes, base.strikes, Palette.HUD)
+			if not hits.is_empty():
+				out.append(hits)
 		Face.Kind.BUFF:
 			# Its kind by its name, the word a Sprite's buff move says (Ryan's mark of 28 November, the
 			# text standard's rule 18: "Attack N, Buff or Debuff, the same three words on both sides");
@@ -422,11 +425,12 @@ static func joined(marks: Array) -> Array:
 
 
 ## A foe's move, a line a mark in the die's order (Ryan, 26 October: a foe's intent "in the same
-## format as the die hold press for a component"): its name, its blow and strikes (or what kind of
-## move it is), when it lands and on what condition, its riders, its text, then whom it is aimed at
-## last (Ryan, 9 December: "target closes the popup yes"). Its blow is one strike's, its hits by the
-## strikes mark (Ryan, 10 December: "going back to {modified base} x hits instead of total, but still
-## using your new hits icon"). `live` reads it in a fight: `blow` one strike's as its plate reads it
+## format as the die hold press for a component"): its name, its blow (or what kind of move it is) and
+## its hits, when it lands and on what condition, its riders, its text, then whom it is aimed at last
+## (Ryan, 9 December: "target closes the popup yes"). Its blow is one strike's, its hits the line under
+## it by the strikes mark (Ryan, 10 December: "going back to {modified base} x hits instead of total,
+## but still using your new hits icon"; 19 December: "Make the Sprite readout's hits match too"). `live`
+## reads it in a fight: `blow` one strike's as its plate reads it
 ## (SkirmishScreen._intent_read: its kin and the rallies on their way in it; -1, the blow as it would
 ## leave the foe now), and what moved it off the move's own number in a bracket after it (9 December:
 ## "{total} ({base} + {total modifiers})"), coloured relative to the foe (Ryan: "Positive and negative
@@ -451,17 +455,23 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 		var n := maxi(1, int(a.get("strikes", 1)))
 		var hit := blow if live and blow >= 0 else dmg
 		var line := Templates.parts("kind.attack", {"n": num(str(hit), hit, own) if live else str(hit)})
-		if not Foe.power_status(a).is_empty() and (not live or not Effects.has(f, Foe.power_status(a))):
+		var borrowed := not Foe.power_status(a).is_empty() and (not live or not Effects.has(f, Foe.power_status(a)))
+		if borrowed:
 			line = [word(Templates.say("move.attack_borrowed"))]   # a borrowed swing (30 October): its number is the piece it took
-		else:
-			line.append_array(strikes_parts(n, n))
-			if live:
-				line.append_array(moved_by(hit, own))
+		elif live:
+			line.append_array(moved_by(hit, own))
 		if int(a.get("swarm", 0)) > 0 and not live:
 			line.append(word(Templates.say("move.swarm", {"n": int(a["swarm"])})))
 		if int(a.get("per_kill", 0)) > 0 and not live:
 			line.append(word(Templates.say("move.per_kill", {"n": int(a["per_kill"])})))   # a grudge (30 October)
 		out.append(parts_line("effect", line, "attr"))
+		# Its hits the line under it, as the die's are (Ryan, 19 December: "Make the Sprite readout's hits
+		# match too"), the strikes mark in the colour its plate draws it; the only mark among the move's
+		# lines, so it takes its own room and the others keep the edge.
+		var hits := {} if borrowed else hits_line(n, n, Palette.ROLE_INTENT)
+		if not hits.is_empty():
+			hits["apart"] = true
+			out.append(hits)
 		if Array(a.get("keywords", [])).has("all"):
 			whom = everyone
 		elif falls:
@@ -470,7 +480,9 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 			whom = at_target if live and not target.is_empty() else _anyone(word_for)
 	else:
 		var kind := Templates.say("kind." + Foe.kind_of(a)) if Templates.has("kind." + Foe.kind_of(a)) else capital(Foe.kind_of(a))
-		var key := str(MOVE_TARGETS.get(str(a.get("effect", "")), "any_machine"))
+		# A move with no blow at every Frame (Foe.lands_on_every) says Every Frame, as a blow at every
+		# Frame does (Ryan, 19 December: "Yes, fix the cards that miss their marks").
+		var key := "every_machine" if Foe.lands_on_every(a) else str(MOVE_TARGETS.get(str(a.get("effect", "")), "any_machine"))
 		if key == "every_machine":
 			whom = everyone   # the term, as a blow at every machine says it
 		elif key == "any_machine" and falls:
@@ -543,7 +555,7 @@ static func codex_move_lines(f: Foe, a: Dictionary, db: ContentDB) -> Array:
 
 ## Whom a foe's move that is no blow acts on, by its effect (Foe.ACTION_EFFECTS): the template
 ## that says it (foe_target.<key>, content/templates.json); a debuff aimed at a machine is any
-## machine, as a blow is, and one at every machine is said by the term's name (Every Machine).
+## machine, as a blow is, and one at every machine is said by the term's name (Every Frame).
 const MOVE_TARGETS := {
 	"brace": "self", "recover": "self", "revive_once": "self", "barrier": "self", "regenerate": "self", "golden": "self",
 	"heal": "most_hurt_own", "brace_all": "every_foe", "brace_beside": "beside", "revive_once_ally": "one_of_own",
@@ -605,12 +617,6 @@ static func passive_width(m: Dictionary) -> float:
 	return maxf(CHIP, inner + 8.0)
 
 
-## A field's chip as a mark (UnitView.draw_chip's [glyph, text, Color, kind, riders]): a foe's
-## intent drawn in its readout as it stands under the foe, riders and all.
-static func chip_mark(chip: Array) -> Dictionary:
-	return {"chip": chip}
-
-
 ## `l` with `marks` at its head (mark()), after any it carries; returns it.
 static func marked(l: Dictionary, marks: Array) -> Dictionary:
 	var all: Array = l.get("marks", [])
@@ -670,14 +676,21 @@ static func chain_parts(label: String, total: int, base: int, sources: Array) ->
 	return out
 
 
-## The hits a blow lands (Ryan, 9 December: "have hits be an icon"; 10 December: "still using your
-## new hits icon since the X was ambiguous before"): the Strikes term's mark, its tip on a tap, then
-## how many, read against the piece's own `own`; nothing for a single hit.
-static func strikes_parts(n: int, own: int) -> Array:
+## A use's hits or a move's, a line of their own under its blow (Ryan, 19 December: "put the hits marker
+## the line under, just like any other icon. So it would have the icon, then "2 hits""; "Make the Sprite
+## readout's hits match too"): the strikes mark at its head in `ink`, the colour the die or the plate
+## draws it in beside its number, then how many, read against the piece's or the move's own `own`, its
+## words a tap on the Strikes term; none for a single hit.
+static func hits_line(n: int, own: int, ink: Color) -> Dictionary:
 	if n <= 1 and own <= 1:
-		return []
-	return [{"text": "", "label": str(Terms.entry("strikes").get("name", "")), "trend": 0, "gain": false, "glyph": Terms.glyph("strikes"),
-		"glyph_ink": Terms.colour("strikes"), "terms": ["strikes"]}, num(str(n), n, own)]
+		return {}
+	var count := num(str(n), n, own)
+	count["count"] = true
+	var said := Templates.parts("readout.hits", {"n": count})
+	for p in said:
+		if not p.has("count"):
+			p["terms"] = ["strikes"]
+	return marked(parts_line("effect", said, "attr"), [mark(Terms.glyph("strikes"), ink, false)])
 
 
 ## What moved a number off its base, in a bracket after it (Ryan, 9 December: "Maybe I'm overthinking
@@ -801,10 +814,10 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 	var pic_room := 0.0   # what the picture takes of the width, its gap included
 	# The marks' column (mark()): as wide as the most marks an effect or rule line carries, shared
 	# by every one of them so their words start together; a marked line of another kind (a state,
-	# a move's name) takes its own.
+	# a move's name) or one whose mark stands apart takes its own (_in_column).
 	var column := 0
 	for l in list:
-		if MARKED.has(str(l.get("style", ""))):
+		if _in_column(l):
 			column = maxi(column, (l.get("marks", []) as Array).size())
 	var y := 0.0
 	for i in range(list.size()):
@@ -839,7 +852,8 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 				y = maxf(_flow(_spans(l), room, y + 1.0, CHIP_INDENT), y + CHIP)
 			_:
 				var marks: Array = l.get("marks", [])
-				var n := column if MARKED.has(style) else marks.size()
+				var shares := _in_column(l)
+				var n := column if shares else marks.size()
 				if bool(l.get("block", false)):
 					# A grant's line: in from the line above, its bar joined to the one before it.
 					var joined := i > 0 and bool(list[i - 1].get("block", false))
@@ -849,23 +863,17 @@ func set_lines(list: Array, width: float = WIDTH) -> void:
 				elif n == 0:
 					y = _flow(_spans(l), room, y)
 				else:
-					# Each mark in its box at the head; a field's chip (a foe's intent, riders and
-					# all) at its own size, the words beside it centred on it.
+					# Each mark in its box at the head, the words beside it.
 					var x := 0.0
-					var tall := CHIP
 					for m in marks:
-						var chip: Array = m.get("chip", [])
-						var sz := UnitView.chip_size(Hud.mono(), chip) if not chip.is_empty() else Vector2(CHIP, CHIP)
-						if m.has("passive"):
-							sz = Vector2(passive_width(m), CHIP)
+						var sz := Vector2(passive_width(m), CHIP) if m.has("passive") else Vector2(CHIP, CHIP)
 						_chips.append({"rect": Rect2(Vector2(x, y), sz), "glyph": str(m.get("glyph", "")),
-							"colour": m.get("ink", Palette.INK), "box": bool(m.get("box", true)), "frame": str(m.get("frame", "")), "chip": chip, "passive": m.get("passive", [])})
+							"colour": m.get("ink", Palette.INK), "box": bool(m.get("box", true)), "frame": str(m.get("frame", "")), "passive": m.get("passive", [])})
 						x += sz.x + MARK_GAP
-						tall = maxf(tall, sz.y)
 					var own := x - MARK_GAP + (CHIP_INDENT - CHIP)   # past a wider mark (a passive box holding a number)
-					var indent := maxf(mark_indent(n), own) if MARKED.has(style) else own
-					var bottom := _flow(_spans(l), room, y + 1.0 + (tall - CHIP) * 0.5, indent)
-					y = maxf(bottom, y + tall) if not marks.is_empty() else bottom
+					var indent := maxf(mark_indent(n), own) if shares else own
+					var bottom := _flow(_spans(l), room, y + 1.0, indent)
+					y = maxf(bottom, y + CHIP) if not marks.is_empty() else bottom
 	y = maxf(y, pic_foot)
 	custom_minimum_size = Vector2(width, ceilf(y))
 	size = custom_minimum_size
@@ -973,6 +981,14 @@ static func _spans(l: Dictionary) -> Array:
 			sp["glyph_ink"] = p.get("glyph_ink", sp["ink"])
 			sp["terms"] = p.get("terms", [])
 			out.append(sp)
+		elif trend == 0 and not (p.get("terms", []) as Array).is_empty():
+			# Words that stand for a term they do not name (a use's hits, for Strikes: hits_line), bold
+			# in its colour as a term reads and a tap on them opening it, the line's mark their icon.
+			var terms: Array = p["terms"]
+			sp["font"] = Hud.display_bold()
+			sp["ink"] = Terms.colour(str(terms[0]))
+			sp["terms"] = terms
+			out.append(sp)
 		elif trend == 0:
 			out.append_array(_marked([sp], bool(p.get("icon", true))))
 		else:
@@ -1025,6 +1041,13 @@ static func _marked(spans: Array, icons: bool = true) -> Array:
 ## Where a line's words start after `n` marks at its head.
 static func mark_indent(n: int) -> float:
 	return 0.0 if n <= 0 else n * CHIP + (n - 1) * MARK_GAP + (CHIP_INDENT - CHIP)
+
+
+## Whether a line's words start in the marks' column every effect and rule line shares (MARKED): not
+## where its mark stands apart, the only one among lines with none (a Sprite's hits: move_lines), so it
+## takes its own room and the others keep the edge.
+static func _in_column(l: Dictionary) -> bool:
+	return MARKED.has(str(l.get("style", ""))) and not bool(l.get("apart", false))
 
 
 ## A term's icon's width before its word at `px`, the gap after it in.
@@ -1243,9 +1266,7 @@ func _draw() -> void:
 		Hud.ticks(self, r, int(b["now"]), int(b["top"]), b["colour"])   # the gauge's scale, as the field's bars wear it, over its change so it holds
 	for c in _chips:
 		var r: Rect2 = c["rect"]
-		if not (c.get("chip", []) as Array).is_empty():
-			UnitView.draw_chip(self, r, c["chip"], Hud.mono())   # the field's own chip
-		elif not (c.get("passive", []) as Array).is_empty():
+		if not (c.get("passive", []) as Array).is_empty():
 			_draw_passive(r, c["passive"], c["colour"])   # the die's passive box, dashed
 		elif bool(c.get("box", true)):
 			_draw_frame(r, str(c.get("frame", "")), c["colour"], str(c["glyph"]))

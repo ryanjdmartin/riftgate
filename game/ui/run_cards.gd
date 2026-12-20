@@ -1,10 +1,11 @@
 class_name RunCards
 extends RefCounted
 
-## The cards a run's screens share, between its battles (the campaign's and the quick campaign's:
-## one code tree, Ryan, 7 November): a machine's card with its plate, its passive and its die, a
-## list of die entries, a section's heading and a hint, and the chooser a hangar opens over a
-## hardpoint, a module slot or an upgrade's pick.
+## The cards a run's screens share, between its battles (the campaign's and the Gauntlet's: one
+## code tree, Ryan, 7 November), and the main menu with them: a machine's card with its plate, its
+## passive and its die, a list of die entries, a section's heading and a hint, the codex's lists of
+## Frames and Sprites, and the chooser a hangar opens over a hardpoint, a module slot or an
+## upgrade's pick (and the menu over each of its picks).
 
 const SIDE_BTN := Vector2(112, 46)   # a hangar's FIT and SWAP beside a row: a thumb's target
 const NO_PICK := "\u0001"            # a chooser's row that says something and takes nothing
@@ -47,11 +48,58 @@ static func plate(db: ContentDB, chassis_id: String) -> String:
 
 
 static func codex_button(db: ContentDB, codex: CodexBox, u: Unit) -> HudButton:
-	var b := HudButton.new("CODEX", func() -> void: codex.open(db.codex_for_unit(u)))
+	return opens_codex(func() -> void: codex.open(db.codex_for_unit(u)))
+
+
+## CODEX beside a row, opening what `on_pressed` opens.
+static func opens_codex(on_pressed: Callable) -> HudButton:
+	var b := HudButton.new("CODEX", on_pressed)
 	b.ghost = true
 	b.font_size = 17
 	b.custom_minimum_size = Vector2(120, 48)
 	return b
+
+
+## The codex's Frames under `list`: every chassis but a planned draft, by name, a row each with its
+## plate under its name and CODEX (the campaign's INTEL and the main menu's CODEX; nothing keeps
+## what a player has met yet, so all of it shows).
+static func codex_frames(db: ContentDB, codex: CodexBox, list: VBoxContainer) -> void:
+	var ids: Array = db.chassis.keys().filter(func(id) -> bool: return str(db.chassis[id].get("status", "")) != "planned")
+	ids.sort_custom(func(a, b) -> bool: return str(db.chassis[a]["name"]) < str(db.chassis[b]["name"]))
+	for id in ids:
+		var u := db.make_mech(str(id))
+		var words := VBoxContainer.new()
+		words.add_theme_constant_override("separation", 0)
+		for l in [Hud.label(u.display_name.to_upper(), 20, Palette.INK, Hud.display_bold()), Hud.label(plate(db, str(id)), 13, Palette.MUTED, Hud.mono())]:
+			l.clip_text = true
+			words.add_child(l)
+		list.add_child(_codex_row(words, codex_button(db, codex, u)))
+
+
+## The codex's Sprites under `list`: a heading a domain (`heading` before its name), then every foe
+## of it, a row each with CODEX; a promoted form, which shares its hero's name, says so.
+static func codex_sprites(db: ContentDB, codex: CodexBox, list: VBoxContainer, heading: String = "") -> void:
+	for fid in db.factions.keys():
+		list.add_child(section(heading + str(db.factions[fid].get("name", fid)).to_upper()))
+		for foe in db.foes.keys():
+			if str(db.foes[foe].get("faction", "")) != str(fid):
+				continue
+			var id := str(foe)
+			var words := Hud.label(str(db.foes[id].get("name", id)).to_upper() + ("  ·  PROMOTED" if db.foes[id].has("promotes") else ""), 16, Palette.INK)
+			words.clip_text = true
+			list.add_child(_codex_row(words, opens_codex(func() -> void: codex.open(db.codex_for_foe(db.make_foe(id))))))
+
+
+static func _codex_row(words: Control, button: HudButton) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.custom_minimum_size = Vector2(0, 54)
+	row.add_child(words)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(button)
+	return row
 
 
 ## A list of die entries; `die` false for pieces that are no machine's die (no places shown).
@@ -91,9 +139,10 @@ static func hint(text: String) -> Label:
 
 ## A chooser over `host`, the whole glass shaded: `options` a row each, [its words, a Face to draw
 ## as a die's entry or null for words alone, the id `on_pick` is called with], an id of "" reading
-## STRIP and NO_PICK a row with no button; `take` the button's word for the rest. CANCEL calls
+## STRIP and NO_PICK a row with no button; `take` the button's word for the rest. The row whose id
+## is `current` (the pick standing now, where there is one) wears its button filled. CANCEL calls
 ## `on_cancel`. Returns the shade, the host's to free.
-static func chooser(host: Control, title: String, options: Array, on_pick: Callable, on_cancel: Callable, take: String = "FIT") -> Control:
+static func chooser(host: Control, title: String, options: Array, on_pick: Callable, on_cancel: Callable, take: String = "FIT", current: String = NO_PICK) -> Control:
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.85)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -138,6 +187,7 @@ static func chooser(host: Control, title: String, options: Array, on_pick: Calla
 			continue
 		var b := HudButton.new(take if not str(opt[2]).is_empty() else "STRIP", on_pick.bind(str(opt[2])))
 		b.font_size = 17
+		b.filled = str(opt[2]) == current
 		b.custom_minimum_size = SIDE_BTN
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(b)

@@ -7588,6 +7588,40 @@ func test_an_ambush_lays_its_status_on_a_foe_showing_no_intent_on_it_a_stack_per
 	assert_false(at_a.intent_on(a), "and one aimed elsewhere shows none")
 
 
+## A move with no blow that lands on every machine (a scream, an eruption) shows intent on each it
+## reaches, as a blow at every machine does (Ryan, 20 December: "Yes, it should draw to everything,
+## just like an attack all does"): it acts on somebody, every machine counts it among the foes acting on
+## it (the Retrocausal Shroud's read), and the ambush finds it looking. It passes a Phased machine by,
+## as the blow does, and a drain alone, on the team's rerolls, acts on nobody.
+func test_a_move_with_no_blow_at_every_machine_shows_intent_on_each_as_a_blow_at_every_machine_does() -> void:
+	var sk := Skirmish.new(1, 3)
+	var a := _mech("A", Die.single(_strikes(Face.attack(10, L), 3)), 0, 500)
+	a.grant_passive(AMBUSH)
+	var b := _mech("B", Die.single(Face.blank()), 0, 500)
+	var p := _mech("P", Die.single(Face.blank()), 0, 500)
+	for u in [a, b, p]:
+		sk.add_mech(u)
+	var screamer := _ghoul(500, 10)
+	sk.add_foes([screamer])
+	sk.begin()
+	_phase(sk, p, 1)
+	sk.start_round()
+	var scream := {"id": "test_scream", "name": "Test Scream", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "sap_all", "value": 1}], "text": ""}
+	_set_move(sk, screamer, scream)
+	screamer.target = null
+	assert_true(Foe.lands_on_every(scream) and screamer.reaches_every_machine(), "its Sap lands on every machine, with no pick")
+	assert_false(screamer.acts_on_nobody(), "so it acts on somebody")
+	assert_eq([screamer.intent_on(a), screamer.intent_on(b), screamer.intent_on(p)], [true, true, false], "intent on every machine it reaches, none on the Phased one")
+	assert_true(sk.acting_on(sk.mechs[0]).has(screamer) and sk.acting_on(sk.mechs[1]).has(screamer), "every machine it reaches counts it acting on it")
+	assert_true(sk.attackers_of(sk.mechs[0]).is_empty(), "though it lands no blow")
+	assert_true(sk.assign(0, screamer), "the bite")
+	assert_eq(Effects.stacks_of(screamer, "vitriol"), 0, "a foe screaming at every machine looks at the ambusher: no acid")
+	var drain := {"id": "test_drain", "name": "Test Drain", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "text": ""}
+	_set_move(sk, screamer, drain)
+	assert_false(Foe.lands_on_every(drain) or screamer.reaches_every_machine(), "a drain alone lands on no machine")
+	assert_true(screamer.acts_on_nobody() and not screamer.intent_on(b), "it acts on nobody and shows intent on none")
+
+
 ## A passive's lay lands on every hit, a debuff's included, unless it asks for a weapon's
 ## weapon's hit (Ryan, 25 October: "that should be a vitriol specific rule, and documented in the
 ## passive text"): a debuff spent on the foe lays the plain lay and not the weapon's one.
@@ -8561,7 +8595,10 @@ const STEP_PASSIVE := {"id": "test_step", "name": "Step", "description": "", "ef
 ## A stepping die (the Cassowary's Syntropy Cylinder, Ryan, 26 November: "Skirmish Start: Start on a
 ## random component. On Roll: Move instead to the next component in slot order"; built 21 October):
 ## the fight's first roll spins it to a random entry, then every roll steps it to the next in
-## order: the round's roll, a reroll, Rapid's free reroll; a lock holds it.
+## order: the round's roll, a reroll, an ally's act again (the Reveille Horn's); a lock holds it. A
+## Rapid or Instant roll lands it at random (Ryan, 18 December: "rapid or instant does a fully
+## random roll. Every other type of roll or face swap just steps in order"), Rapid's never on the
+## entry spent.
 func test_a_stepping_die_spins_once_then_steps_on_every_roll() -> void:
 	var opened := {}
 	for seed_value in range(40):
@@ -8598,27 +8635,50 @@ func test_a_stepping_die_spins_once_then_steps_on_every_roll() -> void:
 	var from := ms.face_index
 	sk.reroll([0])
 	assert_eq(ms.face_index, (from + 1) % 4, "and every reroll after it steps one more")
+	# An ally's act again is a roll like any: it steps.
+	var horn := Face.buff("braced", 1)
+	horn.act_again = true
+	var s1 := Skirmish.new(1)
+	var hu := _mech("H", Die.single(horn), 40, 100)
+	var su := _mech("S", Die.of([Face.attack(10, L), Face.attack(20, L), Face.attack(30, L)]), 40, 100)
+	su.grant_passive(STEP_PASSIVE)
+	s1.add_mech(hu)
+	s1.add_mech(su)
+	s1.add_foes([_ghoul(500, 1)])
+	s1.begin()
+	s1.start_round()
+	var sm: Skirmish.MechState = s1.mechs[1]
+	sm.face_index = 0
+	assert_true(s1.assign(1, s1.front[0]), "the stepping machine fires")
+	assert_true(s1.assign(0, sm), "and the Horn gives it its turn back")
+	assert_false(sm.assigned, "its turn back")
+	assert_eq(sm.face_index, 1, "its die stepped to the next")
+	# Rapid's roll lands at random, never on the entry spent.
 	var fast := Face.attack(10, L, [K.RAPID])
-	var s2 := Skirmish.new(2)
-	var r := _mech("R", Die.of([fast, Face.attack(20, L), Face.attack(30, L)]), 40, 100)
-	r.grant_passive(STEP_PASSIVE)
-	s2.add_mech(r)
-	s2.add_foes([_ghoul(500, 1)])
-	s2.begin()
-	s2.start_round()
-	s2.mechs[0].face_index = 0
-	assert_true(s2.assign(0, s2.front[0]), "a Rapid chamber fires")
-	assert_eq(s2.mechs[0].face_index, 1, "and its free reroll steps the die to the next")
+	var landed := {}
+	for seed_value in range(40):
+		var s2 := Skirmish.new(seed_value)
+		var r := _mech("R", Die.of([fast, Face.attack(20, L), Face.attack(30, L), Face.attack(40, L)]), 40, 100)
+		r.grant_passive(STEP_PASSIVE)
+		s2.add_mech(r)
+		s2.add_foes([_ghoul(500, 1)])
+		s2.begin()
+		s2.start_round()
+		s2.mechs[0].face_index = 0
+		assert_true(s2.assign(0, s2.front[0]), "a Rapid chamber fires")
+		assert_false(s2.mechs[0].assigned, "and the machine acts again")
+		landed[s2.mechs[0].face_index] = true
+	var keys: Array = landed.keys()
+	keys.sort()
+	assert_eq(keys, [1, 2, 3], "its roll lands at random, anywhere but the entry spent: %s" % str(keys))
 
 
 ## Instant (Ryan, 12 November: "reroll after use, can land on itself"): spent, the die rolls true
-## over every entry, itself included, and the machine acts again. A stepping die never rolls (Ryan,
-## 26 November: the spin "fights against the rest of the machine, which is about breaking the random
-## die rule in favour of determinism"), so on one its Instant steps to the next entry.
+## over every entry, itself included, and the machine acts again; a stepping die rolls so too (the
+## Cassowary's, Ryan, 18 December: "rapid or instant does a fully random roll").
 func test_an_instant_entry_rolls_true_and_may_land_on_itself() -> void:
-	var spin := Face.from_dict({"kind": "buff", "status": "spun_up", "stacks": 1, "targets": "self", "keywords": ["instant"]})
+	var spin := Face.from_dict({"kind": "buff", "status": "ward", "stacks": 1, "targets": "self", "keywords": ["instant"]})
 	assert_true(spin.has(K.INSTANT) and not spin.has_unique_rule(), "a keyword, never the star")
-	assert_eq(spin.describe(), "Spun Up 1 Instant (Self only)", "the entry says it (Ryan, 8 November: \"we just need to make it clear\")")
 	for stepping in [true, false]:
 		var landed := {}
 		var said := ""
@@ -8636,290 +8696,164 @@ func test_an_instant_entry_rolls_true_and_may_land_on_itself() -> void:
 			assert_false(sk.mechs[0].assigned, "and the machine acts again")
 			landed[sk.mechs[0].face_index] = true
 			said = "\n".join(sk.log)
-		if stepping:
-			assert_eq(landed.keys(), [1], "a stepping die steps to the next entry, every fight")
-		else:
-			assert_eq(landed.size(), 3, "it lands anywhere, itself included: %s" % str(landed.keys()))
-		assert_true(said.contains("'s die steps on" if stepping else " rolls again"), "the log says how it moved")
+		assert_eq(landed.size(), 3, "%s lands anywhere, itself included: %s" % ["a stepping die" if stepping else "a die", str(landed.keys())])
+		assert_true(said.contains(" rolls again"), "the log says it rolls again")
 
 
-## The Negentropy Spinner (the Cassowary's, Ryan, 26 November: "Advance components a number of
-## places equal to current Sustained Recoil ({N}): {put resulting component here}"; the move exactly
-## the count, at least 1, in place of Instant's own): spent, its die moves on by the machine's
-## Sustained Recoil as the Spinner went out, at least one place, and never back onto the Spinner; its
-## readout names the count and the component it lands on.
-func test_the_negentropy_spinner_moves_a_stepping_die_by_its_count() -> void:
-	var spinner := Face.from_dict({"kind": "buff", "status": "spun_up", "stacks": 1, "targets": "self", "keywords": ["instant"], "advances_by": "sustained_recoil"})
-	assert_eq(spinner.advances_by, "sustained_recoil", "a buff carries its store")
-	assert_true(Face.from_dict(spinner.to_dict()).advances_by == "sustained_recoil", "and keeps it through the save")
-	assert_true(Face.from_dict({"kind": "attack", "power": 3, "advances_by": "sustained_recoil"}).advances_by.is_empty(), "a weapon carries none")
-	assert_true(spinner.has_unique_rule(), "its line is a rule of its own")
-	var faces: Array = [spinner]
-	for p in [1, 2, 3, 4, 5]:
-		var g := Face.attack(p, L)
-		g.component = "test_gun_%d" % p
-		faces.append(g)
-	for count in [0, 1, 3, 5]:
-		var sk := Skirmish.new(1)
-		var u := _mech("A", Die.of(faces), 40, 100)
-		u.grant_passive(STEP_PASSIVE)
-		sk.add_mech(u)
-		sk.add_foes([_ghoul(500, 1)])
-		sk.begin()
-		sk.start_round()
-		var ms: Skirmish.MechState = sk.mechs[0]
-		ms.face_index = 0
-		if count > 0:
-			Effects.stack(u, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", count, Effects.DECAY_NONE)
-		var moves := maxi(1, count)
-		var shown := sk.shown_face(ms, ms.face())
-		assert_eq(shown.advance_now, moves, "the readout's count, %d stacks" % count)
-		assert_eq(shown.advance_onto, "test gun %d" % moves, "and the component it lands on")
-		assert_true(" ".join(shown.rule_phrases()).contains("(%d): test gun %d" % [moves, moves]), "the line names both: %s" % str(shown.rule_phrases()))
-		assert_eq(sk.jump_face(ms).component, "test_gun_%d" % moves, "the jump's landing, as the die would show it there")
-		assert_eq(sk.next_face(ms).component, "test_gun_1", "its next chamber still the step's")
-		assert_true(sk.assign(0, ms), "spent")
-		assert_eq(ms.face_index, moves, "%d stacks move it %d" % [count, moves])
-		assert_false(ms.assigned, "and the machine acts again")
-		assert_true("\n".join(sk.log).contains("'s cylinder advances %d" % moves), "the log says how far")
-	# A count that would bring it round onto itself goes one more.
-	var s3 := Skirmish.new(1)
-	var u3 := _mech("A", Die.of([spinner, Face.attack(1, L), Face.attack(2, L)]), 40, 100)
-	u3.grant_passive(STEP_PASSIVE)
-	s3.add_mech(u3)
-	s3.add_foes([_ghoul(500, 1)])
-	s3.begin()
-	s3.start_round()
-	var m3: Skirmish.MechState = s3.mechs[0]
-	m3.face_index = 0
-	assert_eq(Skirmish.advance_index(m3, 3), 1, "three places on a die of three: back on itself, so one more")
-	assert_eq(Skirmish.advance_index(m3, 2), 2, "two: the last")
-	assert_eq(Skirmish.advance_index(m3, 0), 1, "none: still one")
-	# The count is read as the Spinner goes out: what its use's Resolve adds moves it nothing.
-	var s4 := Skirmish.new(1)
-	var u4 := _mech("A", Die.of(faces), 40, 100)
-	u4.grant_passive(STEP_PASSIVE)
-	u4.grant_passive({"id": "test_resolve", "name": "Resolve", "description": "", "effects": [
-		{"trigger": "static", "effect": "hit_charge", "value": "sustained_recoil", "cap": 5, "times": 2},
-		{"trigger": "on_use", "effect": "stack_status", "value": "sustained_recoil"}]})
-	s4.add_mech(u4)
-	s4.add_foes([_ghoul(500, 1)])
-	s4.begin()
-	s4.start_round()
-	var m4: Skirmish.MechState = s4.mechs[0]
-	m4.face_index = 0
-	Effects.stack(u4, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
-	assert_true(s4.assign(0, m4), "spent on two stacks")
-	assert_eq(m4.face_index, 2, "it moves two")
-	assert_eq(Effects.stacks_of(u4, "sustained_recoil"), 3, "and its Resolve's stack comes after")
+## The Cassowary's store and its double, by a synthetic passive: every roll of its die a stack of
+## Spun Up, up to six, and the weapon committed at six doubled (its Syntropy Cylinder's Roll and
+## Commit lines).
+const DOUBLE := {"id": "test_double", "name": "Double", "description": "", "effects": [
+	{"trigger": "on_rolled", "effect": "stack_status", "value": "spun_up"},
+	{"trigger": "static", "effect": "commit_double", "value": "spun_up", "cap": 6, "times": 2}]}
 
 
-## Spun Up (the Cassowary's, Ryan's go of 19 October; built 21 October): its number a stack on
-## the next weapon the machine spends, stacking, carried between turns until one takes it;
-## equipment leaves it standing (Ryan, 26 October: "Spun up only interacts with damage").
-func test_spun_up_lasts_until_a_weapon_takes_it_and_adds_its_number_a_stack() -> void:
+## Its Spun Up set to n stacks.
+func _spun(u: Unit, n: int) -> void:
+	Effects.remove(u, "spun_up")
+	if n > 0:
+		Effects.stack(u, Effects.STATUS["spun_up"], Effects.SKIRMISH, "test", n, Effects.DECAY_NONE)
+
+
+## Spun Up, the store (the Cassowary's, Ryan, 18 December: "Roll: Gain 1 Spun Up"; "I'm applying Spun
+## Up's name to the old recoil meter ... So it only consumes at 6, and only for the double"): every
+## roll of its die gains a stack, the fight's first, the round's, a reroll's and Rapid's alike, never
+## another die's, up to six; a weapon below six spends none, and the store goes with the fight.
+func test_every_roll_of_its_die_gains_a_stack_up_to_six() -> void:
 	var sk := Skirmish.new(1)
-	var u := _mech("A", Die.of([Face.attack(10, L), Face.attack(0, I, [K.LURE])]), 40, 100)
+	var u := _mech("A", Die.of([Face.attack(10, L, [K.RAPID]), Face.attack(20, L), Face.attack(30, L)]), 40, 100)
+	u.grant_passive(STEP_PASSIVE)
+	u.grant_passive(DOUBLE)
+	var other := _mech("B", Die.of([Face.attack(10, L), Face.attack(20, L)]), 40, 100)
 	sk.add_mech(u)
-	var g := _ghoul(500, 1)
-	sk.add_foes([g])
+	sk.add_mech(other)
+	sk.add_foes([_ghoul(500, 0)])
 	sk.begin()
-	sk.start_round()
-	Effects.grant_buff(u, "spun_up", 1, "buff", sk.round)
-	Effects.grant_buff(u, "spun_up", 1, "buff", sk.round)
-	assert_eq(Effects.stacks_of(u, "spun_up"), 2, "it stacks")
-	sk.end_round()
-	sk.start_round()
-	assert_eq(Effects.stacks_of(u, "spun_up"), 2, "and carries between turns")
 	var ms: Skirmish.MechState = sk.mechs[0]
-	ms.face_index = 0
-	var su := _rule("spun_up", "add_damage")
-	assert_eq(sk.shown_number_text(ms, ms.face(), g), str(10 + 2 * su), "the die shows what its two stacks add")
-	assert_true(sk.assign(0, g), "a shot")
-	assert_eq(g.hp, 500 - (10 + 2 * su), "ten and its two stacks'")
-	assert_false(Effects.has(u, "spun_up"), "spent whole")
-	sk.end_round()
+	assert_eq(Effects.store_cap(u, "spun_up"), 6, "it holds six")
 	sk.start_round()
-	Effects.grant_buff(u, "spun_up", 1, "buff", sk.round)
+	assert_eq(Effects.stacks_of(u, "spun_up"), 1, "the fight's first roll: one")
+	assert_true(sk.reroll([0]), "a reroll")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 2, "two")
+	assert_true(sk.reroll([1]), "the other die rerolled alone")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 2, "another die's roll is none of this one's")
 	ms.face_index = 1
-	assert_true(sk.assign(0, g), "a debuff")
-	assert_eq(Effects.stacks_of(u, "spun_up"), 1, "leaves it standing")
+	assert_true(sk.assign(0, sk.front[0]), "a weapon below six")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 2, "spends none")
 	sk.end_round()
 	sk.start_round()
+	assert_eq(Effects.stacks_of(u, "spun_up"), 3, "the round's roll: three")
 	ms.face_index = 0
-	var hp_before := g.hp
-	assert_true(sk.assign(0, g), "then a weapon")
-	assert_eq(g.hp, hp_before - (10 + su), "takes its stack")
-	assert_false(Effects.has(u, "spun_up"), "and spends it")
+	assert_true(sk.assign(0, sk.front[0]), "a Rapid weapon")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 4, "its roll: four")
+	sk.rerolls_left = 5
+	for k in range(4):
+		sk.reroll([0])
+	assert_eq(Effects.stacks_of(u, "spun_up"), 6, "never past six")
+	Effects.end_skirmish(u)
+	assert_eq(Effects.stacks_of(u, "spun_up"), 0, "the store goes with the fight")
 
 
-const RECOIL := {"id": "test_recoil", "name": "Recoil", "description": "", "effects": [
-	{"trigger": "static", "effect": "hit_charge", "value": "sustained_recoil", "cap": 5, "times": 2}]}
-
-
-func _recoil(u: Unit, n: int) -> void:
-	Effects.stack(u, Effects.STATUS["sustained_recoil"], Effects.SKIRMISH, "test", n, Effects.DECAY_NONE)
-
-
-## Sustained Recoil (the Cassowary's Syntropy Cylinder, Ryan, 26 November: "Weapons Gain: On Hit: If
-## Sustained Recoil is 5, consume all to double damage dealt. Otherwise, gain 1 Sustained Recoil"):
-## every weapon hit stacks one; the hit that finds five deals double and consumes them all, the die
-## and the bot reading it doubled; equipment stacks none, and the store goes with the fight.
-func test_sustained_recoil_stacks_a_weapon_hit_and_the_hit_that_finds_five_doubles() -> void:
+## The double (the Cassowary's Syntropy Cylinder, Ryan, 18 December: "Weapons Gain: Commit: If Spun Up
+## is 6, double base damage before modifiers. Then, remove all Spun Up"): the weapon committed at six
+## deals double its base with every add after it (Empowered's here), the die and the bot reading it
+## so, and the store empties whole; equipment committed at six spends none of it.
+func test_the_weapon_committed_at_six_doubles_its_base_and_empties_the_store() -> void:
 	var gun := Face.attack(10, L)
 	var probe := Face.attack(0, I, [K.EXPOSE])
 	var sk := Skirmish.new(1)
-	var u := _mech("A", Die.of([gun, probe, Face.buff("ward")]), 40, 100)
-	u.grant_passive(RECOIL)
+	var u := _mech("A", Die.of([gun, probe]), 40, 100)
+	u.grant_passive(DOUBLE)
 	sk.add_mech(u)
 	var g := _ghoul(500, 0)
 	sk.add_foes([g])
 	sk.begin()
-	var ms: Skirmish.MechState = sk.mechs[0]
-	assert_eq(Effects.store_cap(u, "sustained_recoil"), 5, "it holds five")
-	var spend := func(at: int, target) -> int:
-		sk.start_round()
-		ms.face_index = at
-		var was := g.hp
-		assert_true(sk.assign(0, target), "entry %d spent" % at)
-		sk.end_round()
-		return was - g.hp
-	for k in range(4):
-		assert_eq(spend.call(0, g), 10, "hit %d plain" % (k + 1))
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 4, "four hits, four stacks")
-	spend.call(1, g)
-	spend.call(2, ms)
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 4, "equipment, at a foe or on itself, stacks none")
-	assert_eq(spend.call(0, g), 10, "the fifth hit plain")
-	assert_true(Effects.charge_full(u), "five: the next hit doubles")
 	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	_spun(u, 5)
+	assert_false(Effects.commit_full(u), "five: not yet")
 	ms.face_index = 0
-	assert_eq(sk.shown_number_text(ms, ms.face(), g), "20", "the die shows it doubled")
-	assert_eq(Policy.make(Policy.GREEDY, 1).damage_outcomes(sk, ms, gun, g), [[20.0, 1.0]], "and the bot prices it so")
-	var was := g.hp
-	assert_true(sk.assign(0, g), "the sixth")
-	assert_eq(was - g.hp, 20, "deals double")
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 0, "and consumes them all")
-	assert_true("\n".join(sk.log).contains("Sustained Recoil discharges"), "the log says so")
+	assert_true(sk.assign(0, g), "a shot at five")
+	assert_eq(500 - g.hp, 10, "plain")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 5, "the five stay")
 	sk.end_round()
-	_recoil(u, 3)
-	Effects.end_skirmish(u)
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 0, "the store goes with the fight")
+	sk.start_round()
+	assert_true(Effects.commit_full(u), "the round's roll makes six: the next weapon doubles")
+	ms.face_index = 1
+	assert_true(sk.assign(0, g), "equipment at six")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 6, "spends none of it")
+	sk.end_round()
+	sk.start_round()
+	Effects.stack(u, Effects.STATUS["overcharged"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
+	var over := 2 * _rule("overcharged", "add_damage")
+	ms.face_index = 0
+	assert_eq(sk.shown_number_text(ms, ms.face(), g), str(20 + over), "the die shows its base doubled, Empowered's after")
+	assert_eq(Policy.make(Policy.GREEDY, 1).damage_outcomes(sk, ms, gun, g), [[float(20 + over), 1.0]], "and the bot prices it so")
+	var was := g.hp
+	assert_true(sk.assign(0, g), "the weapon at six")
+	assert_eq(was - g.hp, 20 + over, "doubles its base before modifiers")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 0, "and empties the store whole")
+	assert_true("\n".join(sk.log).contains("-6 Spun Up"), "the log says so")
 
 
-## The doubling is the hit's, never the spend's (Ryan, 26 November: "it boosts the hit, not the whole
-## spend, and further hits in the same spend start counting again"): of three strikes on four stacks
-## the first fills it, the second doubles and empties it and the third counts again. An area's hits
-## count among them, in the order they land (the extra hits fire every event but the target's, the
-## standard's rule 33), and a Ricochet's hit, the Frame's, counts none.
-func test_sustained_recoil_doubles_one_hit_and_the_hits_after_it_count_again() -> void:
+## The double is the use's: every blow of the weapon committed at six deals double its number, a
+## strike's and an area's side blows alike, and a Ricochet's hit, the Frame's own and no base damage
+## of the weapon's, deals its own.
+func test_the_double_lands_on_every_blow_of_the_use() -> void:
 	var twin := Face.attack(10, L)
 	twin.strikes = 3
 	var sk := Skirmish.new(1)
 	var u := _mech("A", Die.single(twin), 40, 100)
-	u.grant_passive(RECOIL)
+	u.grant_passive(DOUBLE)
 	sk.add_mech(u)
 	var g := _ghoul(500, 0)
 	sk.add_foes([g])
 	sk.begin()
 	sk.start_round()
-	_recoil(u, 4)
-	assert_true(sk.assign(0, g), "three strikes on four stacks")
-	assert_eq(500 - g.hp, 10 + 20 + 10, "the first fills it, the second doubles and empties it, the third counts again")
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 1, "one stack after")
+	_spun(u, 6)
+	assert_true(sk.assign(0, g), "three strikes at six")
+	assert_eq(500 - g.hp, 3 * 20, "every strike doubled")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 0, "the store spent once")
 	var sweep := Face.attack(10, L, K.CLEAVE)
 	sweep.cleave = 4
 	var s2 := Skirmish.new(1)
 	var u2 := _mech("A", Die.single(sweep), 40, 100)
-	u2.grant_passive(RECOIL)
+	u2.grant_passive(DOUBLE)
 	s2.add_mech(u2)
-	s2.add_foes([_ghoul(50, 0), _ghoul(50, 0), _ghoul(50, 0)])
+	var left := _ghoul(50, 0)
+	var mid := _ghoul(50, 0)
+	var right := _ghoul(50, 0)
+	s2.add_foes([left, mid, right])
 	s2.begin()
 	s2.start_round()
-	_recoil(u2, 4)
-	assert_true(s2.assign(0, s2.front[1]), "a Spread on four stacks")
-	assert_eq([50 - s2.front[1].hp, 50 - s2.front[0].hp, 50 - s2.front[2].hp], [10, 8, 4], "the target's hit fills it, its left's doubles, its right's counts again")
-	assert_eq(Effects.stacks_of(u2, "sustained_recoil"), 1, "one stack after")
+	_spun(u2, 6)
+	assert_true(s2.assign(0, mid), "a Spread at six")
+	assert_eq([50 - mid.hp, 50 - left.hp, 50 - right.hp], [20, 8, 8], "the target's blow and its sides' doubled")
 	var s3 := Skirmish.new(1)
 	var u3 := _mech("A", Die.single(Face.attack(10, L)), 40, 100)
-	u3.grant_passive(RECOIL)
+	u3.grant_passive(DOUBLE)
 	s3.add_mech(u3)
 	var g3 := _ghoul(500, 0)
 	s3.add_foes([g3])
 	s3.begin()
 	s3.start_round()
 	Effects.stack(u3, Effects.STATUS["ricochet"], Effects.SKIRMISH, "test", 2, Effects.DECAY_NONE)
-	_recoil(u3, 4)
-	assert_true(s3.assign(0, g3), "a shot and two Ricochets on four stacks")
-	assert_eq(500 - g3.hp, 10 + 1 + 1, "the shot fills it; the Ricochets neither double nor count")
-	assert_eq(Effects.stacks_of(u3, "sustained_recoil"), 5, "full for the next")
+	_spun(u3, 6)
+	assert_true(s3.assign(0, g3), "a shot and two Ricochets at six")
+	assert_eq(500 - g3.hp, 20 + 1 + 1, "the shot doubled; the Ricochets their own")
 
 
-## A use that kills keeps the Spun Up it consumed where a passive says so (restore_on_kill: the
-## Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill: Restore Spun Up if consumed");
-## a use that kills nothing spends it as ever.
-func test_a_kill_restores_the_spun_up_its_weapon_consumed() -> void:
-	var sk := Skirmish.new(1)
-	var u := _mech("A", Die.single(Face.attack(10, L)), 40, 100)
-	u.grant_passive({"id": "test_quick", "name": "Quick", "description": "", "effects": [
-		{"trigger": "static", "effect": "restore_on_kill", "value": "spun_up"}]})
-	sk.add_mech(u)
-	var weak := _ghoul(5, 0)
-	var tough := _ghoul(500, 0)
-	sk.add_foes([weak, tough])
-	sk.begin()
-	sk.start_round()
-	Effects.grant_buff(u, "spun_up", 2, "buff", sk.round)
-	assert_true(sk.assign(0, weak), "a shot that kills")
-	assert_false(weak.alive(), "it falls")
-	assert_eq(Effects.stacks_of(u, "spun_up"), 2, "and the Spun Up stays")
-	assert_true("\n".join(sk.log).contains("'s kill keeps its Spun Up"), "the log says so")
-	sk.end_round()
-	sk.start_round()
-	var was := tough.hp
-	assert_true(sk.assign(0, tough), "a shot that kills nothing")
-	assert_eq(was - tough.hp, 10 + 2 * _rule("spun_up", "add_damage"), "the stacks still add")
-	assert_false(Effects.has(u, "spun_up"), "and are spent")
-
-
-## A keyword granted while its machine carries a status (a self_status condition: the Cassowary's
-## Quickdraw II, Ryan, 26 November: "Spun Up: Weapons Gain: Commit: Consume all stacks to gain +1
-## damage per stack ({N}) and Rapid"): while Spun Up its weapons are Rapid, so the use that consumes
-## it acts again; without it they are not, and equipment never is.
-func test_a_weapon_is_rapid_while_its_machine_is_spun_up() -> void:
-	var sk := Skirmish.new(1)
-	var gun := Face.attack(10, L)
-	var probe := Face.attack(0, I, [K.EXPOSE])
-	var u := _mech("A", Die.of([gun, probe, Face.attack(20, L)]), 40, 100)
-	u.grant_passive({"id": "test_draw", "name": "Draw", "description": "", "effects": [
-		{"trigger": "static", "effect": "grant_keyword", "value": "rapid", "weapon_only": true, "when": "self_status", "status": "spun_up"}]})
-	sk.add_mech(u)
-	var g := _ghoul(500, 0)
-	sk.add_foes([g])
-	sk.begin()
-	sk.start_round()
-	var ms: Skirmish.MechState = sk.mechs[0]
-	ms.face_index = 0
-	assert_false(Effects.effective_face(u, gun, g).has(K.RAPID), "no Spun Up, no Rapid")
-	Effects.grant_buff(u, "spun_up", 1, "buff", sk.round)
-	assert_true(Effects.effective_face(u, gun, g).has(K.RAPID), "Spun Up: Rapid")
-	assert_false(Effects.effective_face(u, probe, g).has(K.RAPID), "equipment never")
-	assert_true(sk.assign(0, g), "the shot")
-	assert_false(Effects.has(u, "spun_up"), "consumes it")
-	assert_false(ms.assigned, "and acts again")
-	assert_false(Effects.effective_face(u, gun, g).has(K.RAPID), "the next is plain again")
-
-
-## What holds at a count of a store the machine carries (a self_status condition with stacks: the
-## Cassowary's Deadeye I, Ryan, 26 November: "All weapons gain: Commit: If Sustained Recoil is 3 or
-## more, Ignore Armour and Barrier"), read as the use is committed.
-func test_weapons_ignore_armour_and_barrier_at_three_sustained_recoil() -> void:
-	for stacks in [2, 3]:
+## What holds while the double's store is full (a commit_full condition: the Cassowary's Deadeye I,
+## Ryan, 18 December: "Commit: If Spun Up is 6, double base damage before modifiers, ignore Armour,
+## and ignore Barrier"), read as the use is committed, so the doubled use carries it.
+func test_weapons_ignore_armour_and_barrier_while_the_double_is_full() -> void:
+	for full in [false, true]:
 		var sk := Skirmish.new(1)
 		var u := _mech("A", Die.of([Face.attack(10, L), Face.attack(0, I, [K.EXPOSE])]), 40, 100)
+		u.grant_passive(DOUBLE)
 		u.grant_passive({"id": "test_eye", "name": "Eye", "description": "", "effects": [
-			{"trigger": "static", "effect": "ignore_armour", "value": 1, "weapon_only": true, "when": "self_status", "status": "sustained_recoil", "stacks": 3},
-			{"trigger": "static", "effect": "ignore_barrier", "value": 1, "weapon_only": true, "when": "self_status", "status": "sustained_recoil", "stacks": 3}]})
+			{"trigger": "static", "effect": "ignore_armour", "value": 1, "weapon_only": true, "when": "commit_full"},
+			{"trigger": "static", "effect": "ignore_barrier", "value": 1, "weapon_only": true, "when": "commit_full"}]})
 		sk.add_mech(u)
 		var plated := _ghoul(500, 0)
 		plated.armour = 4
@@ -8928,64 +8862,177 @@ func test_weapons_ignore_armour_and_barrier_at_three_sustained_recoil() -> void:
 		sk.begin()
 		sk.start_round()
 		var ms: Skirmish.MechState = sk.mechs[0]
-		_recoil(u, stacks)
-		var through: bool = int(stacks) >= 3
+		_spun(u, 6 if full else 5)
 		var face := Effects.effective_face(u, ms.die.faces[0], plated)
-		assert_eq(face.ignores_armour, through, "%d stacks: armour %s" % [stacks, "ignored" if through else "met"])
-		assert_eq(face.ignores_barrier, through, "%d stacks: a Barrier %s" % [stacks, "ignored" if through else "met"])
+		assert_eq(face.ignores_armour, full, "%s: armour %s" % ["six" if full else "five", "ignored" if full else "met"])
+		assert_eq(face.ignores_barrier, full, "%s: a Barrier %s" % ["six" if full else "five", "ignored" if full else "met"])
 		assert_false(Effects.effective_face(u, ms.die.faces[1], plated).ignores_barrier, "equipment never")
 		ms.face_index = 0
 		assert_true(sk.assign(0, plated), "a shot at the plated foe")
-		assert_eq(500 - plated.hp, 10 if through else 6, "its armour %s" % ("ignored" if through else "met"))
+		assert_eq(500 - plated.hp, 20 if full else 6, "doubled through its armour" if full else "its armour met")
 		sk.end_round()
 		sk.start_round()
+		_spun(u, 6 if full else 5)
 		Effects.stack(sheltered, Effects.STATUS["barrier"], Effects.ROUNDS, "test", 1, Effects.DECAY_NONE, sk.round)
 		ms.face_index = 0
 		assert_true(sk.assign(0, sheltered), "a shot at the sheltered foe")
-		assert_eq(500 - sheltered.hp, 10 if through else 0, "its Barrier %s" % ("ignored" if through else "takes it"))
+		assert_eq(500 - sheltered.hp, 20 if full else 0, "doubled through its Barrier" if full else "its Barrier takes it")
 
 
-## A stack at every use's Resolve (on_use: the Cassowary's Deadeye II, Ryan, 26 November: "All
-## Components gain: Resolve: Gain 1 Sustained Recoil"), whatever the component, after its hits, and
-## never past its store's most; a blank entry is no use.
-func test_every_use_gains_a_stack_at_its_resolve_up_to_the_store() -> void:
+## A weapon's use whose target fell gains Rapid at its Resolve (rapid_on_kill: the Cassowary's
+## Quickdraw II, Ryan, 18 December: "Weapons Gain: Resolve: If the target Sprite was defeated, gain
+## Rapid"): the entry dark for the round, the die rolled off it, the Frame acting again. The target
+## alone counts (his: "it's kill the target that was targeted"): a shot that kills nothing brings
+## none, nor an area's side kills.
+func test_a_weapon_that_defeats_its_target_gains_rapid() -> void:
+	var quick := {"id": "test_quick", "name": "Quick", "description": "", "effects": [{"trigger": "static", "effect": "rapid_on_kill"}]}
 	var sk := Skirmish.new(1)
-	var u := _mech("A", Die.of([Face.attack(10, L), Face.buff("ward"), Face.blank()]), 40, 100)
-	u.grant_passive(RECOIL)
-	u.grant_passive({"id": "test_resolve", "name": "Resolve", "description": "", "effects": [
-		{"trigger": "on_use", "effect": "stack_status", "value": "sustained_recoil"}]})
+	var u := _mech("A", Die.of([Face.attack(10, L), Face.attack(20, L), Face.attack(30, L)]), 40, 100)
+	u.grant_passive(quick)
+	sk.add_mech(u)
+	var weak := _ghoul(5, 0)
+	var tough := _ghoul(500, 0)
+	sk.add_foes([weak, tough])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.face_index = 0
+	assert_true(sk.assign(0, tough), "a shot that kills nothing")
+	assert_true(ms.assigned, "its turn spent")
+	sk.end_round()
+	sk.start_round()
+	ms.face_index = 0
+	assert_true(sk.assign(0, weak), "a shot that kills its target")
+	assert_false(weak.alive(), "it falls")
+	assert_false(ms.assigned, "Rapid: the Frame acts again")
+	assert_true(Effects.is_entry_disabled(u, 0), "the entry dark for the round")
+	assert_ne(ms.face_index, 0, "and the die rolled off it")
+	assert_true("\n".join(sk.log).contains("gains Rapid"), "the log says so")
+	var sweep := Face.attack(10, L, K.CLEAVE)
+	sweep.cleave = 4
+	var s2 := Skirmish.new(1)
+	var u2 := _mech("A", Die.of([sweep, Face.attack(20, L)]), 40, 100)
+	u2.grant_passive(quick)
+	s2.add_mech(u2)
+	var left := _ghoul(3, 0)
+	var mid := _ghoul(500, 0)
+	var right := _ghoul(3, 0)
+	s2.add_foes([left, mid, right])
+	s2.begin()
+	s2.start_round()
+	s2.mechs[0].face_index = 0
+	assert_true(s2.assign(0, mid), "a Spread at a tough target between two weak")
+	assert_true(not left.alive() and not right.alive() and mid.alive(), "its sides fall, its target stands")
+	assert_true(s2.mechs[0].assigned, "no kill of its target: its turn spent")
+
+
+## A weapon's use whose target fell fills the store to its most at its Resolve (fill_on_kill: the
+## Cassowary's Deadeye II, Ryan, 18 December: "Weapons Gain: Resolve: If the target Sprite was
+## defeated, fill Spun Up to maximum"), its Commit having emptied it, so the next weapon doubles
+## again; a use that kills nothing fills nothing, nor an area's side kills.
+func test_a_weapon_that_defeats_its_target_fills_the_store() -> void:
+	var eye := {"id": "test_fill", "name": "Fill", "description": "", "effects": [{"trigger": "static", "effect": "fill_on_kill", "value": "spun_up"}]}
+	var sk := Skirmish.new(1)
+	var u := _mech("A", Die.single(Face.attack(10, L)), 40, 100)
+	u.grant_passive(DOUBLE)
+	u.grant_passive(eye)
+	sk.add_mech(u)
+	var weak := _ghoul(15, 0)
+	var tough := _ghoul(500, 0)
+	sk.add_foes([weak, tough])
+	sk.begin()
+	sk.start_round()
+	assert_true(sk.assign(0, tough), "a shot that kills nothing")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 1, "fills nothing: its roll's one alone")
+	sk.end_round()
+	sk.start_round()
+	_spun(u, 6)
+	assert_true(sk.assign(0, weak), "the double kills its target")
+	assert_false(weak.alive(), "it falls, twenty on fifteen")
+	assert_eq(Effects.stacks_of(u, "spun_up"), 6, "emptied by its Commit, filled by its Resolve")
+	assert_true("\n".join(sk.log).contains("gains 6 Spun Up"), "the log says so")
+	var sweep := Face.attack(10, L, K.CLEAVE)
+	sweep.cleave = 4
+	var s2 := Skirmish.new(1)
+	var u2 := _mech("A", Die.single(sweep), 40, 100)
+	u2.grant_passive(DOUBLE)
+	u2.grant_passive(eye)
+	s2.add_mech(u2)
+	var left := _ghoul(3, 0)
+	var mid := _ghoul(500, 0)
+	var right := _ghoul(3, 0)
+	s2.add_foes([left, mid, right])
+	s2.begin()
+	s2.start_round()
+	assert_true(s2.assign(0, mid), "a Spread at a tough target between two weak")
+	assert_true(not left.alive() and not right.alive(), "its sides fall")
+	assert_eq(Effects.stacks_of(u2, "spun_up"), 1, "and fill nothing")
+
+
+## A reroll for the team at a named piece's Resolve (on_use gain_rerolls with its entry: the
+## Cassowary's Quickdraw I, Ryan, 18 December: "Negentropy Spinner Gains: Resolve: Gain 1 reroll"):
+## that piece's use gains one, any other piece's none, and a blank is no use.
+func test_a_use_of_the_named_piece_gains_the_team_a_reroll() -> void:
+	var spinner := Face.from_dict({"kind": "buff", "targets": "self", "keywords": ["cleanse"]})
+	spinner.component = "test_spinner"
+	var sk := Skirmish.new(1)
+	var u := _mech("A", Die.of([spinner, Face.attack(10, L), Face.blank()]), 40, 100)
+	u.grant_passive({"id": "test_draw", "name": "Draw", "description": "", "effects": [
+		{"trigger": "on_use", "effect": "gain_rerolls", "value": 1, "entry": "test_spinner"}]})
 	sk.add_mech(u)
 	var g := _ghoul(500, 0)
 	sk.add_foes([g])
 	sk.begin()
+	sk.start_round()
 	var ms: Skirmish.MechState = sk.mechs[0]
-	sk.start_round()
+	var before := sk.rerolls_left
 	ms.face_index = 1
-	assert_true(sk.assign(0, ms), "a buff")
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 1, "equipment's Resolve: one")
+	assert_true(sk.assign(0, g), "another piece")
+	assert_eq(sk.rerolls_left, before, "gains none")
 	sk.end_round()
 	sk.start_round()
+	before = sk.rerolls_left
 	ms.face_index = 0
-	assert_true(sk.assign(0, g), "a shot")
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 3, "its hit one, its Resolve one")
+	assert_true(sk.assign(0, ms), "the named piece")
+	assert_eq(sk.rerolls_left, before + 1, "gains the team one")
 	sk.end_round()
 	sk.start_round()
+	before = sk.rerolls_left
 	ms.face_index = 2
 	sk.assign(0, null)
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 3, "a blank is no use")
-	sk.end_round()
-	sk.start_round()
-	ms.face_index = 0
-	_recoil(u, 1)
-	assert_true(sk.assign(0, g), "a shot on four")
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 5, "its hit fills it; its Resolve adds nothing past five")
-	sk.end_round()
-	sk.start_round()
-	ms.face_index = 0
-	var was := g.hp
-	assert_true(sk.assign(0, g), "a shot on five")
-	assert_eq(was - g.hp, 20, "doubled")
-	assert_eq(Effects.stacks_of(u, "sustained_recoil"), 1, "consumed, then its Resolve's one")
+	assert_eq(sk.rerolls_left, before, "a blank is no use")
+
+
+## The Negentropy Spinner's shape (the Cassowary's, Ryan, 18 December: "Negentropy Spinner: Buff,
+## target: self / Rapid. / Cleanse."): equipment that grants no status, its Cleanse lifting what a
+## Sprite laid on its Frame and never the store, its Rapid darkening it for the round and rolling a
+## stepping die at random onto another entry, the Frame acting again, the roll a stack like any.
+func test_a_rapid_cleanse_buff_lifts_a_debuff_and_rolls_a_stepping_die_at_random() -> void:
+	var spinner := Face.from_dict({"kind": "buff", "targets": "self", "keywords": ["rapid", "cleanse"]})
+	assert_true(spinner.has(K.RAPID) and spinner.has(K.CLEANSE) and spinner.buff_status.is_empty(), "Rapid and Cleanse, and no status")
+	var landed := {}
+	for seed_value in range(40):
+		var sk := Skirmish.new(seed_value)
+		var u := _mech("A", Die.of([spinner, Face.attack(10, L), Face.attack(20, L), Face.attack(30, L)]), 40, 100)
+		u.grant_passive(STEP_PASSIVE)
+		u.grant_passive(DOUBLE)
+		sk.add_mech(u)
+		sk.add_foes([_ghoul(500, 1)])
+		sk.begin()
+		sk.start_round()
+		var ms: Skirmish.MechState = sk.mechs[0]
+		ms.face_index = 0
+		Effects.stack(u, Effects.STATUS["scorched"], Effects.SKIRMISH, "foe:x", 2, Effects.DECAY_TURN_ALL)
+		_spun(u, 3)
+		assert_true(sk.assign(0, ms), "spent on itself")
+		assert_eq(Effects.stacks_of(u, "scorched"), 0, "its Cleanse lifts what a Sprite laid")
+		assert_eq(Effects.stacks_of(u, "spun_up"), 4, "and never the store: its roll's stack on the three")
+		assert_false(ms.assigned, "the Frame acts again")
+		assert_true(Effects.is_entry_disabled(u, 0), "the Spinner dark for the round")
+		landed[ms.face_index] = true
+	var keys: Array = landed.keys()
+	keys.sort()
+	assert_eq(keys, [1, 2, 3], "at random, never on itself: %s" % str(keys))
 
 
 const DRUM_PASSIVE := {"id": "test_drum", "name": "Drum", "description": "", "effects": [

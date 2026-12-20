@@ -20,7 +20,7 @@ extends RefCounted
 ##   0. suppression: shortest scope to longest, a live modifier's `suppress` effect turns off
 ##      every modifier whose id or tag it names; a suppressed modifier suppresses nothing
 ##   1. gate: a modifier takes part only if it is live, not suppressed, its trigger fires now
-##      (static: always; on_attack: any attack; on_struck: a foe's blow landing on it), and its
+##      (static: always; on_attack: any attack; on_struck: a foe's hit landing on it, a blow or a debuff move), and its
 ##      `when` holds
 ##   2. adds, every source summed
 ##   3. multiplies, every source multiplied
@@ -54,7 +54,7 @@ const ROUNDS := 3
 const SUPPORTED_EFFECTS := {
 	"on_attack": ["multiply_damage", "add_damage", "min_damage", "multiply_heat", "add_heat", "lay_status", "multiply_stacks", "multiply_printed", "split_strikes", "hit_heat", "lure_enforced"],   # lure_enforced: the White Rhino's Drone (Ryan, 14 December), a weapon's or a debuff's Resolve Luring each Sprite hit that carries Enforced
 	"on_struck": ["lay_status", "gain_heat"],   # a foe's hit landing on this machine, whatever it dealt: what it lays on the striker (the echidna's Sonic Needles, 20 November), the heat it gains (the Nemesis's Crucible Capacitor, 24 November)
-	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "hit_charge", "ignore_barrier", "restore_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "drone_attach", "enforced_shuts_buffs", "enforced_lingers", "drawn_armour", "rapid_on_lure", "module_slot", "swap_and_act", "juggernaut_form", "armoured_carry", "armour_damage", "penetrate_suppress", "burn_share"],
+	"static": ["set_reach", "add_stat", "multiply_stat", "add_damage_taken", "multiply_damage_taken", "suppress", "grant_keyword", "ignore_armour", "spillover", "hold_all", "free_reroll", "one_of_each", "add_attack", "never_hunted", "extra_action", "hull_per_spend", "seal_form", "step_die", "fold_die", "rewrite_weapon", "rage_form", "heat_scale", "hot_hits", "reboot_piece", "mine_on_spend", "muster", "carry", "forge", "bank_rerolls", "fill_hopper", "hopper_max", "hopper_plate", "commit_double", "ignore_barrier", "rapid_on_kill", "fill_on_kill", "count_status", "piece_form", "hold_status", "self_status", "shield_zap", "add_power", "offhand", "side_strike", "strike_again", "buff_status", "burrow", "momentum", "needles", "immune", "pierce_armour", "bare_bonus", "shape_switch", "alone_strikes", "carry_last", "multiply_attack", "drone_attach", "enforced_shuts_buffs", "enforced_lingers", "drawn_armour", "rapid_on_lure", "module_slot", "swap_and_act", "juggernaut_form", "armoured_carry", "armour_damage", "penetrate_suppress", "burn_share"],
 	"on_hull_damage": ["stack_status", "add_shield", "vent_heat", "gain_heat"],
 	"on_blocked": ["stack_status", "gain_heat"],
 	"on_turn_start": ["gain_heat", "gain_rerolls"],   # as this machine's turn starts (the Whip Scorpion's Obliterator, Ryan, 24 November: "Turn Start: Gain 1 heat"; the Clydesdale's Versatile II, 2 December: "Turn Start: Gain 1 Reroll", the team's)
@@ -72,7 +72,7 @@ const SUPPORTED_EFFECTS := {
 	"on_stack": ["add_stacks"],
 	"on_damage": ["stack_status", "add_shield", "vent_heat"],
 	"on_kill": ["stack_status", "add_shield", "vent_heat", "refill_shield"],
-	"on_use": ["stack_status"],   # every use of a component, once its hits are done (Resolve; the Cassowary's Deadeye II, Ryan, 26 November: "All Components gain: Resolve: Gain 1 Sustained Recoil")
+	"on_use": ["stack_status", "gain_rerolls"],   # a use of a component, once its hits are done (Resolve), on the piece the effect's `entry` names where it names one (the Cassowary's Quickdraw I, Ryan, 18 December: "Negentropy Spinner Gains: Resolve: Gain 1 reroll", the team's)
 	"on_round_kill": ["stack_status"],   # the end of a round in which an attack of this machine's own killed, once however many fell (the Ammit's flare, Ryan, 16 November)
 	"on_foe_killed": ["stack_status", "add_shield"],   # every kill in this machine's fight, whoever made it, once for each foe (the Ammit's Essence, 12 November; the Buzzard's carrion, 18 November)
 }
@@ -597,8 +597,6 @@ const STATUS := {
 	# every hit of its weapons, an area's included; its bonus once (Face.pierces, Face.bare_bonus).
 	"caustic_coating": {"id": "caustic_coating", "decay": "none",
 		"tags": ["buff"], "effects": [{"trigger": "static", "effect": "pierce_armour", "value": 1, "weapon_only": true}, {"trigger": "static", "effect": "bare_bonus", "value": 2, "weapon_only": true}]},
-	"spun_up": {"id": "spun_up", "decay": "none", "spent_by": "weapon",
-		"tags": ["buff", "grantable"], "effects": [{"trigger": "on_attack", "effect": "add_damage", "value": 1}]},
 	# Ricochet (the Skua's, Ryan, 12 November: "After firing a weapon, it hits the primary target 1
 	# more time per stack, dealing 1 damage each time and applying all effects other than area
 	# keywords"; 11 November: "Lose half stacks of Ricochet on any hull damage"): a buff that lasts
@@ -607,12 +605,14 @@ const STATUS := {
 	# (`halves_on`, Skirmish._hull_damaged).
 	"ricochet": {"id": "ricochet", "decay": "none", "lasts": "fight", "halves_on": "hull_damage",
 		"tags": ["buff", "grantable"], "effects": []},
-	# The Cassowary's Sustained Recoil (Ryan, 26 November: "Max 5 stacks. At 5 stacks, the next weapon
-	# hit deals double damage"): a store its weapons' hits fill a stack each, every hit consuming it
-	# whole once it is full to double that hit (hit_charge, read by Skirmish._hit). It lasts the
-	# skirmish, never decays and nothing cleanses it; the screen draws it as a bar of its cap's cells,
-	# glowing and pulsing whole while full ("indicating the next shot is the sixth").
-	"sustained_recoil": {"id": "sustained_recoil", "decay": "none", "glows_full": true,
+	# The Cassowary's Spun Up (Ryan, 18 December: "I'm applying Spun Up's name to the old recoil meter,
+	# and removing Spun Up as it was. So it only consumes at 6, and only for the double"): a store every
+	# roll of its die fills a stack (its Syntropy Cylinder's Roll line, on_rolled), up to the most its
+	# passive's double names, and a weapon committed while it is full empties it whole to double its
+	# base damage (commit_double, read by Skirmish._commit). It lasts the skirmish, never decays and
+	# nothing cleanses it; the screen draws it as a bar of its cap's cells, glowing and pulsing whole
+	# while full.
+	"spun_up": {"id": "spun_up", "decay": "none", "glows_full": true,
 		"tags": ["store"], "effects": []},
 	# The block as a buff (Ryan, 14 October, the honest shield's upside; built 21 October), one
 	# machine at a time. A Barrier is Shocked's mirror on the machines' side: the next blow a
@@ -966,7 +966,9 @@ const ROUND_HOLDERS := {"overcharged": "essence_flare"}
 ## instead?"): the blow is its spend's first by the strike order, its first strike's on its target
 ## (the skirmish says so in `ctx`), so an add on the next strike lands on that blow alone and on
 ## none of its area's; a forecast of the entry's number reads it as no first blow.
-const SUPPORTED_WHEN := ["target_status", "self_status", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow", "carriage", "juggernaut"]
+## commit_full (the Cassowary's Deadeye I, 18 December): the store the machine's Commit double reads
+## stands at its most (commit_full), read as the use is committed, before the double empties it.
+const SUPPORTED_WHEN := ["target_status", "commit_full", "target_no_intent", "attacker_status", "target_rank", "target_unhurt", "shield_up", "sealed", "weapon", "first_blow", "carriage", "juggernaut"]
 ## Stats a static effect may change: the mech's base numbers by these names.
 const STATS := ["hull", "shield", "heat", "armour", "move", "cooling", "shield_regen"]
 
@@ -1690,11 +1692,11 @@ static func _holds(u, eff: Dictionary, face: Face, target = null, ctx: Dictionar
 				return false
 			var need := str(eff.get("reach", ""))
 			return need.is_empty() or (face != null and effective_reach(u, face) == Face.reach_from_name(need))
-		"self_status":
-			# The machine itself carries a status, at least so many stacks (the Cassowary's branches,
-			# Ryan, 26 November: Deadeye's "If Sustained Recoil is 3 or more", Quickdraw's Rapid while
-			# it carries Spun Up), read as the use is committed.
-			return u.get("modifiers") != null and stacks_of(u, str(eff.get("status", ""))) >= maxi(1, int(eff.get("stacks", 1)))
+		"commit_full":
+			# The store the machine's Commit double reads stands full (the Cassowary's Deadeye I, Ryan, 18
+			# December: "Commit: If Spun Up is 6, double base damage before modifiers, ignore Armour, and
+			# ignore Barrier"), read as the use is committed, before the double empties it.
+			return u.get("modifiers") != null and commit_full(u)
 	return false
 
 
@@ -1961,10 +1963,12 @@ static func attack(u, face: Face, dmg: int, heat: int, target = null, ctx: Dicti
 	# The Whip Scorpion's heat scale (Ryan, 23 November: "Deals -50% damage at zero heat to +100% damage
 	# at max heat, scaling linearly"), a multiply after every add (Skirmish.firer_ctx).
 	d_mult *= float(ctx.get("heat_scale", 1.0))
-	# A hit the machine's store discharges into (hit_charge: the Cassowary's Sustained Recoil, Ryan, 26
-	# November: "If Sustained Recoil is 5, consume all to double damage dealt"), a multiply after every
-	# add, so the hit's whole damage doubles; the Sprite's own reads come after (Skirmish._hit).
-	d_mult *= float(ctx.get("charged", 1.0))
+	# A blow of a use its Commit doubled (commit_double: the Cassowary's Syntropy Cylinder, Ryan, 18
+	# December: "Commit: If Spun Up is 6, double base damage before modifiers"), a multiply on the
+	# blow's own number before every add, as the Kite's finish is (Skirmish._commit lays it on the use);
+	# a Ricochet's hit is the Frame's, no base damage of the weapon's.
+	if not bool(ctx.get("plain", false)):
+		p_mult *= float(ctx.get("base_times", 1.0))
 	var out_dmg := maxi(d_floor, int(roundf((float(dmg) * p_mult + d_add) * d_mult)))
 	var out_heat := maxi(0, int(roundf((heat + h_add) * h_mult)))
 	if face != null and face.is_debuff():
@@ -3107,10 +3111,11 @@ static func blow_blocked(u) -> Dictionary:
 ## foe that falls, its caller firing it a foe at a time (a flag that chose between the two stood
 ## for a day, legal on one trigger only; Ryan, 12 November: "Makes no sense").
 ## Nothing here can fire itself: a shield gained here grants no more shield, heat shed here
-## grants no heat.
-static func fire(u, trigger: String, amount: int = 0, onto = null) -> Dictionary:
+## grants no heat. `face` is the entry a use's trigger (on_use) fires for, so an effect scoped to a
+## piece (`entry`) fires for that piece's uses alone; null for any other trigger.
+static func fire(u, trigger: String, amount: int = 0, onto = null, face: Face = null) -> Dictionary:
 	var out := {"shield": 0, "vent": 0, "pull": 0, "heat": 0, "rerolls": 0, "statuses": [] as Array[String], "cleansed": [] as Array[String]}
-	for pair in _taking_part(u, trigger, null):
+	for pair in _taking_part(u, trigger, face):
 		var eff: Dictionary = pair[0]
 		# An effect that fires once a round (its `once`: "round"; the Skua's stack of Ricochet for
 		# damaging a foe, Ryan, 11 November: "once per turn"): a mark on the unit says it has,
@@ -3140,7 +3145,8 @@ static func fire(u, trigger: String, amount: int = 0, onto = null) -> Dictionary
 						(out["cleansed"] as Array).append(gone)
 			"gain_rerolls":
 				# Rerolls for the team (the Clydesdale's Versatile II, Ryan, 2 December: "Turn Start: Gain 1
-				# Reroll"), the round's like any other, for the caller to add.
+				# Reroll"; the Cassowary's Quickdraw I on its Negentropy Spinner's Resolve, 18 December), the
+				# round's like any other, for the caller to add.
 				out["rerolls"] += v
 			"gain_heat":
 				# Heat for a blow (the Nemesis's Crucible Capacitor since 23 November, Ryan: "change rage
@@ -3166,8 +3172,8 @@ static func fire(u, trigger: String, amount: int = 0, onto = null) -> Dictionary
 					if eff.has("per_stack"):
 						n *= stack_steps(u, eff)
 					# A store's cap (the Nemesis's rage, five; Ryan, 22 October): it banks no more. An
-					# effect that names none fills up to the most its store holds (the Cassowary's Deadeye
-					# II to its Sustained Recoil's five).
+					# effect that names none fills up to the most its store holds (the Cassowary's Roll
+					# line to its Spun Up's six).
 					if int(eff.get("cap", 0)) > 0:
 						n = mini(n, int(eff["cap"]) - banked(who, id))
 					elif (STATUS[id].get("tags", []) as Array).has("store") and store_cap(who, id) > 0:
@@ -3298,8 +3304,8 @@ static func store_cap(u, id: String) -> int:
 				return int(eff["cap"])
 			if str(eff.get("effect", "")) == "stack_status" and str(eff.get("value", "")) == id and int(STATUS.get(id, {}).get("cap", 0)) > 0:
 				return int(STATUS[id]["cap"])   # the store's own, where a passive fills it (Power's two Charges: a status's numbers are its own)
-			if str(eff.get("effect", "")) == "hit_charge" and str(eff.get("value", "")) == id and int(eff.get("cap", 0)) > 0:
-				return int(eff["cap"])   # the store a weapon's hits charge (the Cassowary's Sustained Recoil)
+			if str(eff.get("effect", "")) == "commit_double" and str(eff.get("value", "")) == id and int(eff.get("cap", 0)) > 0:
+				return int(eff["cap"])   # the store a weapon's Commit doubles off (the Cassowary's Spun Up)
 	return 0
 
 
@@ -3607,36 +3613,52 @@ static func holds_form(u, id: String) -> bool:
 	return stacks_of(u, id) >= maxi(1, int(STATUS.get(id, {}).get("form_at", 1)))
 
 
-## Does this machine's die step instead of rolling (the Cassowary's Syntropy Cylinder, Ryan, 26
-## November: "On Roll: Move instead to the next component in slot order")?
+## Does this machine's die step instead of rolling (the Cassowary's Syntropy Cylinder, Ryan, 18
+## December: "Roll: Gain 1 Spun Up. Unless Rapid or Instant, move instead to the next component in slot
+## order")? Every roll of it steps but Rapid's and Instant's, which roll it as any die rolls
+## (Skirmish._act_again).
 static func steps_die(u) -> bool:
 	return any_of(u, "static", "step_die")
 
 
-## The store this machine's weapon hits charge (hit_charge, static: the Cassowary's Syntropy
-## Cylinder, Ryan, 26 November: "Weapons Gain: On Hit: If Sustained Recoil is 5, consume all to double
-## damage dealt. Otherwise, gain 1 Sustained Recoil"): {status, cap, times}, the first live one's;
-## empty when nothing charges. Each weapon hit, an area's and a hit again's among them, finds the
-## store full and consumes it whole to multiply its damage by `times`, or adds a stack.
-static func hit_charge(u) -> Dictionary:
+## The double this machine's weapons take at Commit (commit_double, static: the Cassowary's Syntropy
+## Cylinder, Ryan, 18 December: "Weapons Gain: Commit: If Spun Up is 6, double base damage before
+## modifiers. Then, remove all Spun Up"): {status, cap, times}, the first live one's; empty when none.
+## A weapon committed while the store holds its cap multiplies the number of every blow of its use by
+## `times`, before every modifier, and empties the store whole (Skirmish._commit).
+static func commit_double(u) -> Dictionary:
 	for pair in _taking_part(u, "static", null):
 		var eff: Dictionary = pair[0]
-		if str(eff.get("effect", "")) == "hit_charge" and STATUS.has(str(eff.get("value", ""))) and int(eff.get("cap", 0)) > 0:
+		if str(eff.get("effect", "")) == "commit_double" and STATUS.has(str(eff.get("value", ""))) and int(eff.get("cap", 0)) > 0:
 			return {"status": str(eff["value"]), "cap": int(eff["cap"]), "times": float(eff.get("times", 2))}
 	return {}
 
 
-## Whether the next weapon hit discharges this machine's charged store (hit_charge): it is full.
-static func charge_full(u) -> bool:
-	var c := hit_charge(u)
+## Whether a weapon committed now takes this machine's Commit double (commit_double): its store is full.
+static func commit_full(u) -> bool:
+	var c := commit_double(u)
 	return not c.is_empty() and stacks_of(u, str(c["status"])) >= int(c["cap"])
 
 
-## Does a live effect keep this status through a weapon use that kills (restore_on_kill, static:
-## the Cassowary's Quickdraw I, Ryan, 26 November: "Weapons Gain: On Kill: Restore Spun Up if
-## consumed")?
-static func restores_on_kill(u, status_id: String) -> bool:
-	return any_of(u, "static", "restore_on_kill", null, null, {"value": status_id})
+## Does a weapon's use whose target fell gain Rapid at its Resolve (rapid_on_kill, static: the
+## Cassowary's Quickdraw II, Ryan, 18 December: "Weapons Gain: Resolve: If the target Sprite was
+## defeated, gain Rapid")? The target alone counts, never a Sprite an area or a spill felled (his:
+## "It's not kill any sprite, it's kill the target that was targeted").
+static func rapid_on_kill(u, face: Face) -> bool:
+	return face != null and face.is_weapon() and any_of(u, "static", "rapid_on_kill", face)
+
+
+## The store a weapon's use whose target fell fills to its most at its Resolve (fill_on_kill, static:
+## the Cassowary's Deadeye II, Ryan, 18 December: "Weapons Gain: Resolve: If the target Sprite was
+## defeated, fill Spun Up to maximum"), its id; "" when none does. The target alone counts, as
+## rapid_on_kill's.
+static func fills_on_kill(u, face: Face) -> String:
+	if face == null or not face.is_weapon():
+		return ""
+	for pair in _taking_part(u, "static", face):
+		if str(pair[0].get("effect", "")) == "fill_on_kill" and STATUS.has(str(pair[0].get("value", ""))):
+			return str(pair[0]["value"])
+	return ""
 
 
 ## What the stacks a spend at a foe lays are multiplied by, through
@@ -4134,7 +4156,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"lay_status":
 			var n := int(eff.get("stacks", 1))
 			if str(eff.get("trigger", "")) == "on_struck":
-				body = "lays %s on the striker, %s a blow" % [str(status_name(str(v))), "a stack" if n <= 1 else "%d stacks" % n]
+				body = "lays %s on the striker, %s a hit" % [str(status_name(str(v))), "a stack" if n <= 1 else "%d stacks" % n]
 			else:
 				body = "lays %s on each foe %s, %s a hit" % [str(status_name(str(v))), "a weapon hits" if bool(eff.get("damaging", false)) else "hit", "a stack" if n <= 1 else "%d stacks" % n]
 				if int(eff.get("overheated", 0)) > 0:
@@ -4166,7 +4188,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"never_hunted": body = "no hunter ever picks it as its prey"
 		"extra_action": body = "may move and act %s during each turn of the map phase" % ("twice" if int(v) == 1 else "%d times" % (int(v) + 1))
 		"hull_per_spend": body = "every component it spends costs %s hull" % vs
-		"step_die": body = "its die never rolls: each fight opens on a random entry, and every roll steps it to the next in order"
+		"step_die": body = "each fight opens its die on a random entry, and every roll but Rapid's and Instant's steps it to the next in order"
 		"fold_die": body = "its die is two Carriages of %s hardpoints, Alpha and Bravo, one active at a time beside its Integrated pieces; a swap stays from fight to fight, and a battle opens on Alpha" % vs
 		"rewrite_weapon": body = "every weapon and equipment it aims at a foe fires as one %s %s blow, heat %s, its keywords and rules kept" % [str(eff.get("reach", "direct")), vs, str(eff.get("heat", 0))]
 		"rage_form": body = "starting its turn at its heat maximum or past it, it rages: its debuffs lifted and none lands on it, its %s all its die shows; at no heat it reboots at once" % str(eff.get("piece", "")).replace("_", " ")
@@ -4217,8 +4239,9 @@ static func effect_text(eff: Dictionary) -> String:
 		"hold_all": body = "no %s decays this round, any unit's" % str(status_name(str(v), v))
 		"ignore_armour": body = "its weapons ignore armour"
 		"ignore_barrier": body = "its weapons ignore Barrier"
-		"hit_charge": body = "each weapon hit adds a stack of %s, up to %d; at %d, the hit consumes them all for ×%s damage" % [str(status_name(str(eff.get("value", "")), vs)), int(eff.get("cap", 0)), int(eff.get("cap", 0)), str(eff.get("times", 2))]
-		"restore_on_kill": body = "a weapon use that kills keeps its %s" % str(status_name(str(eff.get("value", "")), vs))
+		"commit_double": body = "a weapon committed at %d %s deals ×%s base damage before modifiers, then every stack goes" % [int(eff.get("cap", 0)), str(status_name(str(eff.get("value", "")), vs)), str(eff.get("times", 2))]
+		"rapid_on_kill": body = "a weapon use that defeats its target gains Rapid"
+		"fill_on_kill": body = "a weapon use that defeats its target fills its %s to its most" % str(status_name(str(eff.get("value", "")), vs))
 		"multiply_stacks": body = "the stacks it lays ×%s" % vs
 		"free_reroll": body = "%s free reroll%s of this die a round" % [vs, "" if int(v) == 1 else "s"]
 		"shield_zap": body = "each weapon it fires pays %d shield, when it holds that much, for +%s on its every blow" % [int(eff.get("cost", 0)), vs]
@@ -4251,7 +4274,7 @@ static func effect_text(eff: Dictionary) -> String:
 		body += " per stack of %s on the foe" % str(status_name(str(eff["per_target"])))
 	var lead := ""
 	match str(eff.get("trigger", "")):
-		"on_struck": lead = "on a foe's blow landing on it: "
+		"on_struck": lead = "on a foe's hit landing on it: "
 		"on_hull_damage": lead = "on losing hull: "
 		"on_turn_start": lead = "as its turn starts: "
 		"on_carriage_swap": lead = "as its Carriages swap: "
@@ -4281,7 +4304,7 @@ static func effect_text(eff: Dictionary) -> String:
 		"sealed": lead += "while sealed: "
 		"juggernaut": lead += "while it holds Juggernaut: "
 		"carriage": lead += "to Bravo: " if int(eff.get("carriage", 1)) == 2 else "to Alpha: "
-		"self_status": lead += "with %s %d or more: " % [str(status_name(str(eff.get("status", "")), eff.get("status", ""))), maxi(1, int(eff.get("stacks", 1)))]
+		"commit_full": lead += "with its Commit double's store full: "
 		"target_rank":
 			var by := str(eff.get("reach", ""))
 			lead += ("%s blows aimed at the %s rank: " % [by, str(eff.get("rank", "front"))]) if not by.is_empty() else ("aimed at the %s rank: " % str(eff.get("rank", "front")))

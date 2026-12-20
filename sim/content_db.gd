@@ -99,7 +99,8 @@ func load_dir(dir: String) -> void:
 	power_slots = int(cf.get("slots", 2)) if (cf.get("slots", 2) is int or cf.get("slots", 2) is float) else 0
 	var lf := _read(dir + "loot.json")
 	loot = _index(lf)
-	loot_rules = {"per_battle": int(lf.get("per_battle", 0)), "rift_gap": int(lf.get("rift_gap", 3)), "wall_gap": int(lf.get("wall_gap", 2)), "behind_shell": int(lf.get("behind_shell", 0))}
+	loot_rules = {"per_battle": int(lf.get("per_battle", 0)), "rift_gap": int(lf.get("rift_gap", 3)), "wall_gap": int(lf.get("wall_gap", 2)), "behind_shell": int(lf.get("behind_shell", 0)),
+		"drops": (lf.get("drops", {}) as Dictionary).duplicate() if lf.get("drops", {}) is Dictionary else {}}
 	templates = _index(_read(dir + "templates.json"))
 	reserved_names = {}
 	var reserved := _read(dir + "reserved_names.json")
@@ -251,8 +252,8 @@ func make_mech(chassis_id: String, uid: int = 0, at: Vector2i = Vector2i.ZERO, l
 
 ## How many modules a machine of this chassis takes: its chassis's slots, and one more for each a
 ## step its tier has bought grants (module_slot, static: the Clydesdale's Versatile, Ryan, 2
-## December: "The Clydesdale gains 1 extra Module Slot"). The one count the hangars, the harness
-## and make_mech read; illegal picks grant none.
+## December: "The Clydesdale gains 1 extra Module Slot"). The one count the hangars, the main
+## menu and make_mech read; illegal picks grant none.
 func module_slots(chassis_id: String, picks: Array = [], tier: int = 0) -> int:
 	var n := int(chassis.get(chassis_id, {}).get("module_slots", 0))
 	var legal: Array = picks if branch_error(chassis_id, picks).is_empty() else []
@@ -313,7 +314,7 @@ func branch_steps(chassis_id: String, picks: Array) -> Array:
 
 
 ## Every set of picks a machine of this chassis may hold, the empty one first, then each in the
-## order a machine reaches it: what the harness offers.
+## order a machine reaches it: what a Frame's kit in the main menu offers.
 func branch_builds(chassis_id: String) -> Array:
 	var c: Dictionary = chassis.get(chassis_id, {})
 	var dirs: Array = c.get("branches", []) if c.get("branches", []) is Array else []
@@ -387,7 +388,7 @@ func tier_step(chassis_id: String, to_tier: int) -> Dictionary:
 
 ## Why a machine of this chassis, at `tier` with `picks` taken, may not be bought up a tier with
 ## `pick` while the Convergence opens machines up to `open_tier` (the hangar's upgrade, Campaign and
-## QuickRun; the bible's tiers row: "you can't upgrade to tier 2 until you reach tier 2 rifts"); ""
+## Gauntlet; the bible's tiers row: "you can't upgrade to tier 2 until you reach tier 2 rifts"); ""
 ## when it may. Each upgrade carries its branch's pick where the chassis has branches (Ryan, 20
 ## November: "Tier step should bring up stats, and then the branch comes with it as the choice"),
 ## and none where it has none yet.
@@ -479,7 +480,7 @@ func module_passive(module_id: String) -> Dictionary:
 
 
 ## What the player reads for a module: its stat lines, then its text, with {self} the unit in
-## context or "this Frame" (Templates.with_self: the stores and the harness list a module on no
+## context or "this Frame" (Templates.with_self: the stores and the main menu list a module on no
 ## machine); `fill` false leaves {self} for the machine the module is fitted to (module_passive).
 func module_description(module_id: String, fill: bool = true) -> String:
 	var m: Dictionary = modules.get(module_id, {})
@@ -1005,7 +1006,7 @@ const GRID_COLUMNS := 4
 
 
 ## Foes as a fight's slots hold them, in the order given (commanders and their parts first): a
-## foe its rank has no room for is left out. The harness's alone, for the fight it builds by hand,
+## foe its rank has no room for is left out. The main menu's alone, for the fight it builds by hand,
 ## so that fight is one the game could deal; content is validated to fit instead.
 static func fit_grid(list: Array[Foe]) -> Array[Foe]:
 	var out: Array[Foe] = []
@@ -1077,7 +1078,7 @@ func bench_of(faction_id: String) -> Array:
 
 ## Defaults come from the content in file order, never from a hardcoded id, so the ids are
 ## Ryan's to rename. The first chassis in the file are the starting team; the first faction
-## is the one the standalone screens and the harness fight.
+## is the one the standalone screens and the main menu fight.
 func default_team(count: int = 3) -> Array:
 	return chassis.keys().slice(0, count)
 
@@ -1085,7 +1086,8 @@ func default_team(count: int = 3) -> Array:
 ## The chassis a roster may field, one of each (Ryan, 27 November: "I want to lock in only ever
 ## having one of a chassis"; docs/rules.md, One of each chassis): `ids` in order, a chassis named a
 ## second time dropped with a warning. An id may carry its branch picks after an @ and its tier
-## after a #, as the harness and the runner write them; the chassis is what stands before them.
+## after a #, as RIFTGATE_TEAM and the balance runner write them; the chassis is what stands
+## before them.
 static func one_of_each_chassis(ids: Array) -> Array:
 	var out: Array = []
 	var seen := {}
@@ -1189,7 +1191,7 @@ func chassis_of_tier(t: int) -> Array:
 ## hands, and measured it would read the body without the kit. Nor while the chassis itself is
 ## back in design ("status": "planned" on its entry, the refit pass's four since 10 November):
 ## its kit still runs and its tests still build it, but nothing deals it until its session hands
-## it back. The tender, the harness, the campaign runner and the balance runner skip what this
+## it back. The tender, the main menu, the campaign runner and the balance runner skip what this
 ## refuses.
 func chassis_runnable(chassis_id: String) -> bool:
 	var c: Dictionary = chassis.get(chassis_id, {})
@@ -1241,7 +1243,7 @@ func default_faction() -> String:
 ## The domain a run opens against (its `opening`; Ryan, 19 November: the first battle is the
 ## Meadow's, the one battle fought by the draft's three machines, so one domain's first battle
 ## alone is sized for a trio): until a run's first battle is fought every rift that opens is its
-## (Campaign._roll_rift; the quick campaign's first battle too). "" when content marks none, and
+## (Campaign._roll_rift; the Gauntlet's first battle too). "" when content marks none, and
 ## the first rifts roll as any other: the mark is the whole rule, so dropping it is how the
 ## first battle from any domain is reopened.
 func opening_faction() -> String:
@@ -1307,7 +1309,7 @@ const COMPOSITION_SIZES := ["patrol", "formation", "elite", "escort"]
 ## For how many units it's intended for"; "a 'true' 4 should be reserved for elites and bosses,
 ## with formations a 3"): its own `squad` where content writes one, else by its size.
 const SQUAD_BY_SIZE := {"patrol": 1, "formation": 3, "elite": 4, "escort": 4}
-const SQUAD_DEFAULT := 3   # a pack of no composition (the harness's composed side)
+const SQUAD_DEFAULT := 3   # a pack of no composition (a battle's side composed by hand, the tests')
 
 
 static func squad_of(c: Dictionary) -> int:
@@ -1528,7 +1530,7 @@ func _validate_graded(errs: Array[String]) -> void:
 
 ## Whether a composition is dealt at a ramp: its optional gate, `ramp` [lo, hi], the Convergences
 ## it is dealt at, both ends held (Ryan, 7 November: variants placed "in the tier-ramp curve"); one
-## with no gate at every ramp. A ramp under 0 asks nothing (the harness's lists, the tools).
+## with no gate at every ramp. A ramp under 0 asks nothing (the main menu's lists, the tools).
 static func ramp_holds(c: Dictionary, ramp: int) -> bool:
 	var g = c.get("ramp", null)
 	if ramp < 0 or not (g is Array) or (g as Array).size() != 2:
@@ -1671,7 +1673,7 @@ func weight(foe_id: String) -> int:
 
 ## The units a faction sends through the rift at a tier (1 to 3, the shown number), as
 ## [[foe_id, strength], ...]: derived from its compositions since 30 October (the tier's
-## formations' then patrols' members, each foe once, first seen first), for the harness, the
+## formations' then patrols' members, each foe once, first seen first), for the main menu, the
 ## runners' cells and a boss's escort; the map places and sends the compositions themselves.
 func spawn_table(faction_id: String, tier: int) -> Array:
 	var out: Array = []
@@ -1752,8 +1754,9 @@ func _validate_templates(errs: Array[String]) -> void:
 
 
 ## The caches' kinds (content/loot.json): one a tier, from 1 up with none missing, each a shown
-## name, a weight to be seeded by at [the wall's end, the rift's end] of the cache rows, salvage [lo, hi], a count of components and a blueprint
-## chance from 0 to 1, its internal text under design.
+## name, a weight to be seeded by at [the wall's end, the rift's end] of the cache rows, salvage [lo, hi], a count of components and a module
+## chance from 0 to 1, its internal text under design; and `drops`, the kind an elite and a boss
+## drop as their packs fall (drop_kind), each a kind of the file.
 func _validate_loot(errs: Array[String]) -> void:
 	var tiers := {}
 	for id in loot.keys():
@@ -1778,9 +1781,9 @@ func _validate_loot(errs: Array[String]) -> void:
 		var n = e.get("components", null)
 		if not (n is float or n is int) or int(n) < 0:
 			errs.append("%s: components is a count, 0 or more" % w)
-		var bp = e.get("blueprint", null)
-		if not (bp is float or bp is int) or float(bp) < 0.0 or float(bp) > 1.0:
-			errs.append("%s: blueprint is a chance from 0 to 1" % w)
+		var md = e.get("module", null)
+		if not (md is float or md is int) or float(md) < 0.0 or float(md) > 1.0:
+			errs.append("%s: module is a chance from 0 to 1" % w)
 		if not (e.get("codex", "") is String):
 			errs.append("%s: codex is text" % w)
 	for k in range(1, tiers.size() + 1):
@@ -1789,6 +1792,32 @@ func _validate_loot(errs: Array[String]) -> void:
 	for key in ["per_battle", "rift_gap", "wall_gap", "behind_shell"]:
 		if int(loot_rules.get(key, 0)) < 0:
 			errs.append("loot: %s is 0 or more" % key)
+	var drops: Dictionary = loot_rules.get("drops", {})
+	for who in drops.keys():
+		if not ["elite", "boss"].has(str(who)):
+			errs.append("loot: drops names an elite and a boss, not %s" % who)
+		elif not loot.has(str(drops[who])):
+			errs.append("loot: the %s's drop %s is no kind" % [who, drops[who]])
+
+
+## The loot kind an elite (`who` "elite") or a boss ("boss") drops as its pack falls (content's
+## `drops` in loot.json; economy_pass.md), "" for none.
+func drop_kind(who: String) -> String:
+	var kind := str((loot_rules.get("drops", {}) as Dictionary).get(who, ""))
+	return kind if loot.has(kind) else ""
+
+
+## The modules a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the dealt
+## modules of that tier, or of the highest tier under it that has any.
+func module_pool(item_tier: int) -> Array:
+	for t in range(item_tier, 0, -1):
+		var out: Array = []
+		for mid in modules.keys():
+			if int(modules[mid].get("tier", 0)) == t and module_dealt(str(mid)):
+				out.append(str(mid))
+		if not out.is_empty():
+			return out
+	return []
 
 
 ## The caches' kinds by tier, lowest first.
@@ -1807,8 +1836,8 @@ func loot_kind_of_tier(t: int) -> String:
 
 
 ## The components a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the
-## tier's unlocked components the engine runs (a locked one is never loot, as never a blueprint),
-## and never a basic, whose blueprint the run already holds.
+## tier's unlocked components the engine runs (a locked one is never loot), and never a basic,
+## which the hangar builds.
 func loot_pool(item_tier: int) -> Array:
 	var out: Array = []
 	for cid in components.keys():
@@ -1903,7 +1932,7 @@ func _validate_charged(where: String, kind: String, cd, errs: Array[String]) -> 
 			errs.append("%s: charged keyword '%s' is no keyword the engine runs" % [where, k])
 
 
-func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned: bool = false, stepped: bool = false) -> void:
+func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned: bool = false) -> void:
 	var kind := str(fd.get("kind", ""))
 	if Face.kind_from_name(kind) < 0 or kind == "blank":
 		errs.append("%s: bad face kind '%s'" % [where, kind])
@@ -2158,12 +2187,8 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		errs.append("%s: heat_per_blow is retired (23 November): the heat a blow lays on its machine is a passive's gain_heat" % where)
 	if fd.has("spins"):
 		errs.append("%s: spins is retired (12 November): Instant is the roll that may land on itself" % where)
-	# The Negentropy Spinner's move (Ryan, 26 November): a buff on a stepping die that moves it by a
-	# store's count, at least 1, in place of its own roll.
 	if fd.has("advances_by"):
-		var st := str(fd["advances_by"])
-		if kind != "buff" or not Effects.STATUS.has(st) or not (Effects.STATUS[st].get("tags", []) as Array).has("store"):
-			errs.append("%s: advances_by names the store whose count moves the die, on a buff" % where)
+		errs.append("%s: advances_by is retired (18 December): a Rapid or Instant roll lands a stepping die at random" % where)
 	# The cooldown (Ryan, 14 October; counted after the round of the spend since 12 November,
 	# "change the count so 1 is how I intended"): a printed property, the rounds the entry sits
 	# out once spent, a cost the die prints by its clock, so an entry with none leaves it out.
@@ -2184,19 +2209,14 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# Every chain carries a limiter (Ryan, 15 October: no chain is free). Rapid's is its own, the
 	# entry dark for the rest of the round; Instant's roll may land on itself, so an Instant entry
 	# prints a cooldown or pays heat, hull or shield every spend; a piece Instant only while its
-	# machine rages has that machine's heat (the Nemesis's Knuckles of Fury). A piece locked on a stepping die
-	# has the cylinder for its limiter (the Cassowary's Negentropy Spinner, Ryan, 26 November: its
-	# move exactly its Sustained Recoil, at least 1, in place of Instant's own): the move never lands
-	# back on it, so only a team reroll brings it round to be spent again (his combo: at five, the
-	# Spinner to the chamber before it, a reroll, the Spinner again, and fire). The exit: a
-	# stepping-die piece that ever chains onto itself for free gets a limiter of its own. A piece that
+	# machine rages has that machine's heat (the Nemesis's Knuckles of Fury). A piece that
 	# only swaps its folded die's Carriages (the Clydesdale's Changeover, Ryan, 2 December: "Instant.
 	# Resolve: Swap Carriages.") prints none: its use deals and grants nothing, and its roll never
 	# lands back on it (9 December: "Clydesdale switchover shouldn't be able to roll switchover"), so
-	# only another roll brings it round to be used again, as the Spinner's. The exit: a turner that
-	# grants beside its swap, which takes a limiter like any Instant piece (the check below).
+	# only another roll brings it round to be used again. The exit: a turner that grants beside its
+	# swap, which takes a limiter like any Instant piece (the check below).
 	var turner := bool(fd.get("turns_die", false)) and int(fd.get("power", 0)) <= 0 and not fd.has("status")
-	if instant and not planned and not stepped and not turner and int(fd.get("cooldown", 0)) <= 0 \
+	if instant and not planned and not turner and int(fd.get("cooldown", 0)) <= 0 \
 			and int(fd.get("heat", 0)) <= 0 and int(fd.get("volatile", 0)) <= 0 and int(fd.get("shield_cost", 0)) <= 0:
 		errs.append("%s: an Instant entry with no cooldown carries another limiter, heat, Volatile or a shield cost (the bible's Rapid row)" % where)
 	# A reach over every foe or every ally is a targeting mode since 4 November (Ryan: "Silence
@@ -2321,12 +2341,13 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 	# positive number on a buff, which then grants no status.
 	if fd.has("team_rerolls") and (kind != "buff" or int(fd["team_rerolls"]) <= 0 or fd.has("status")):
 		errs.append("%s: team_rerolls is a buff's own rule, a positive number of rerolls, and it grants no status beside it" % where)
-	if kind == "buff" and not bool(fd.get("turns_die", false)) and not (int(fd.get("team_rerolls", 0)) > 0 and not fd.has("status")) and not (bool(fd.get("disrupts_attackers", false)) and not fd.has("status")):
+	if kind == "buff" and not bool(fd.get("turns_die", false)) and not (int(fd.get("team_rerolls", 0)) > 0 and not fd.has("status")) and not (bool(fd.get("disrupts_attackers", false)) and not fd.has("status")) \
+			and not (Array(fd.get("keywords", [])).has("cleanse") and not fd.has("status")):
 		# A buff grants one of the machines' statuses (the Changeover grants none: its rule is the
-		# turn of a folded die): it must exist and be theirs. A planned
-		# component may grant a machine status the vocabulary names but the engine lacks (the
-		# Spin-Up's Spun Up, 19 October, the Negentropy Spinner's since), as it may carry a planned keyword: spent, it grants
-		# nothing until the engine has the status.
+		# turn of a folded die; nor a Cleanse alone, the Negentropy Spinner's, Ryan, 18 December: "Rapid.
+		# Cleanse."): it must exist and be theirs. A planned
+		# component may grant a machine status the vocabulary names but the engine lacks, as it may carry
+		# a planned keyword: spent, it grants nothing until the engine has the status.
 		var st := str(fd.get("status", ""))
 		var drafted_status: bool = planned and vocabulary.has(st) and vocabulary[st].get("status") != "implemented" \
 			and vocabulary[st].get("category") == "status" and str(vocabulary[st].get("design", {}).get("table", {}).get("on", "")) == "machine"
@@ -2346,8 +2367,7 @@ func _validate_face(where: String, fd: Dictionary, errs: Array[String], planned:
 		# (Ryan, 18 October: "Things either decrease to zero, or are timed, not both").
 		if Effects.decays_to_zero(Effects.STATUS.get(st, {})) and fd.has("rounds"):
 			errs.append("%s: %s halves on its own clock, so a buff grants it stacks and no rounds" % [where, st])
-		# One a use spends (Spun Up, spent by the next weapon; a primer, a stack a weapon fired)
-		# lasts until then.
+		# One a use spends (a primer, a stack a weapon fired; Maximum Overdrive) lasts until then.
 		if Effects.STATUS.get(st, {}).has("spent_by") and fd.has("rounds"):
 			errs.append("%s: %s lasts until a use spends it, so a buff grants it stacks and no rounds" % [where, st])
 		if Effects.lasts_the_fight(Effects.STATUS.get(st, {})) and fd.has("rounds"):
@@ -2661,16 +2681,17 @@ func _validate_passive(where: String, p, errs: Array[String], one_off: bool = fa
 		# The Honey Badger's Ore Hopper (20 November): the Ore a foe damaged puts in and the most the
 		# hopper holds, a raise of that most, and what the Ore is worth: value at `at` held, and
 		# `past` more for each Ore past it.
-		# The store a machine's weapon hits charge (the Cassowary's Sustained Recoil, 26 November): a
-		# store's id, its most, and what the hit that finds it full multiplies its damage by.
-		if effect == "hit_charge":
+		# The double a machine's weapons take at Commit (the Cassowary's Spun Up, 18 December): a store's
+		# id, its most, and what a weapon committed while it is full multiplies its base by.
+		if effect == "commit_double":
 			var st := str(eff.get("value", ""))
 			if not Effects.STATUS.has(st) or not (Effects.STATUS[st].get("tags", []) as Array).has("store") or int(eff.get("cap", 0)) < 1 or float(eff.get("times", 2)) <= 1.0:
-				errs.append("%s: hit_charge names a store (value), its most (cap, 1 or more) and the multiply of the hit that finds it full (times, more than 1)" % where)
-		if effect == "restore_on_kill" and not Effects.STATUS.has(str(eff.get("value", ""))):
-			errs.append("%s: restore_on_kill names the status a killing weapon use keeps" % where)
-		if str(eff.get("when", "")) == "self_status" and not Effects.STATUS.has(str(eff.get("status", ""))):
-			errs.append("%s: self_status names a status its machine carries (status), at least stacks of it" % where)
+				errs.append("%s: commit_double names a store (value), its most (cap, 1 or more) and the multiply of a weapon committed while it is full (times, more than 1)" % where)
+		# What a weapon's use whose target fell fills (the Cassowary's Deadeye II): a store a passive caps.
+		if effect == "fill_on_kill":
+			var st := str(eff.get("value", ""))
+			if not Effects.STATUS.has(st) or not (Effects.STATUS[st].get("tags", []) as Array).has("store"):
+				errs.append("%s: fill_on_kill names the store a weapon's use whose target fell fills to its most" % where)
 		if effect == "fill_hopper" and (int(eff.get("value", 0)) < 1 or int(eff.get("cap", 0)) < 1):
 			errs.append("%s: fill_hopper needs value (the Ore a foe damaged puts in, positive) and cap (the most the hopper holds, positive)" % where)
 		if effect == "hopper_max" and int(eff.get("value", 0)) < 1:
@@ -2887,27 +2908,12 @@ func _validate_components(errs: Array[String]) -> void:
 		if not ACTION_STATUSES.has(status):
 			errs.append("%s: status must be implemented or planned" % where)
 		if c.get("face", null) is Dictionary:
-			_validate_face("%s face" % where, c["face"], errs, status == "planned", _locked_on_stepping_die(str(id)))
+			_validate_face("%s face" % where, c["face"], errs, status == "planned")
 		else:
 			errs.append("%s: face must be an object" % where)
 		if c.has("maker") and not makers.has(c["maker"]):
 			errs.append("%s: unknown maker %s" % [where, c["maker"]])
 		_validate_passive(where, c.get("passive", null), errs)
-
-
-## Whether a component is locked on a chassis whose die steps (the Cassowary's): its Rapid's
-## limiter is the cylinder and its odds, so it needs none of its own (the bible's Rapid row).
-func _locked_on_stepping_die(cid: String) -> bool:
-	for id in chassis.keys():
-		var ch: Dictionary = chassis[id]
-		if not Array(ch.get("fixed", [])).has(cid):
-			continue
-		var p = ch.get("passive", null)
-		if p is Dictionary and str(p.get("status", "implemented")) == "implemented":
-			for eff in p.get("effects", []):
-				if str(eff.get("effect", "")) == "step_die":
-					return true
-	return false
 
 
 ## Modules (built 9 October from the modules row's working rules): stats are any number of

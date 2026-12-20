@@ -19,13 +19,13 @@ extends RefCounted
 ##             END TURN (take_plan())
 ##   SKIRMISH  the fight attack() opened; the screen plays it, finish_skirmish() applies it
 ##             back to the map and the machines in it are spent; back to PLAN
-##   DONE      outcome is set
+##   DONE      outcome is set (WITHDRAWN: conceded from the menu on the map, withdraw)
 ##
 ## Hull never repairs during a battle; the shield is full as every fight opens and nothing
 ## returns on the map (the long wall brief 3.6); damaged faces persist on the unit.
 
 enum State { PLAN, SKIRMISH, DONE }
-enum Outcome { NONE, VICTORY, GATE_FALLEN, WRECKED }
+enum Outcome { NONE, VICTORY, GATE_FALLEN, WRECKED, WITHDRAWN }
 
 ## The old field's size, kept for the tests that pass a size of their own; a battle's own size is
 ## the ramp's (Ramp.wall_length_at, Ramp.depth_at; the long wall brief 3.1).
@@ -83,12 +83,12 @@ var columns: int = Skirmish.DEFAULT_COLUMNS   # formation width for every skirmi
 ## A guest faction (bible section 3: one lead and at most one guest a battle): set before
 ## setup, its packs join the tide's lists, in turn with the lead's. Empty for none.
 var guest: String = ""
-## The enemy side composed by hand (the harness, for play tests), set before setup: the
+## The enemy side composed by hand (the tests'), set before setup: the
 ## packs as [[foe_id, strength], ...], placed at the start and then dealt by the tide in turn
 ## to every band, each pack under its own foe's faction. Empty keeps the lead faction's packs.
 var formation: Array = []
 ## Whether the lead faction's boss takes the field. Without one the battle has no victory,
-## only the gate's fall or the team's (the harness, to watch the packs alone).
+## only the gate's fall or the team's (the tests', to watch the packs alone).
 var with_boss := true
 ## The rift's commanders composed by the campaign, set before setup (the party, bible section
 ## 9): the foes its boss unit unpacks into, in order (a final's dealt hero; the finale's line),
@@ -97,15 +97,15 @@ var with_boss := true
 var lineup: Array = []
 var escort: Array = []
 ## The commander's powers the squad brings to every fight of the battle, by id in slot order (the
-## bible's section 8; the harness's picks, the quick campaign's): each fight opens with them all
+## bible's section 8; the main menu's picks, the Gauntlet's): each fight opens with them all
 ## up. Empty for a battle no commander leads: the campaign and the runners, whose numbers stand
 ## without them.
 var powers: Array = []
-## The battle's tier, 0 to 2 (the campaign's, set before setup; 0 in the harness): its boss unit
+## The battle's tier, 0 to 2 (the campaign's and a quick battle's, set before setup): its boss unit
 ## stands at it, its commanders' numbers and its escort following (ContentDB.BOSS_TIERS), and
 ## its compositions, its Fractures and its elites are the tier's (Ramp).
 var tier: int = 0
-## The battle's ramp (the campaign's live Convergence, set before setup; 0 in the harness):
+## The battle's ramp (the campaign's live Convergence or a quick battle's, set before setup):
 ## the compositions on the field at the start, the timer, the tears a peak (Ramp, the one table
 ## of placeholders); it scales no pack.
 var ramp: int = 0
@@ -173,12 +173,11 @@ var action_hexes: Dictionary = {}   # mech id -> hexes moved in its current acti
 ## time until it plays (execute) or the move is spent.
 var move_used: Dictionary = {}
 ## The caches claimed this battle, in the order claimed (the bible's loot rows; built 7
-## November): each {"kind", "tier", "salvage", "components": [ids], "blueprint": an id or "",
-## "by": the machine's id}. The campaign banks them as the battle ends, as it banks the kills.
+## November), and the drops its elites and its boss left as their fights ended (economy_pass.md):
+## each {"kind", "tier", "salvage", "components": [ids], "module": an id or "", "by": the machine's
+## id, 0 for a drop, "from": "elite" or "boss" on a drop}. The campaign banks them with the kills on
+## a win or a withdrawal, and a fall loses them.
 var loot: Array = []
-## The run's blueprints as the battle opens (the campaign sets them before setup), so a cache's
-## blueprint is one the run holds none of.
-var blueprints_known: Array = []
 
 
 func _init(seed_arg: int = 1) -> void:
@@ -214,10 +213,10 @@ func setup(team: Array, faction_id: String = "", w: int = -1, h: int = -1) -> vo
 	# the domain's packs by rating (ContentDB.graded_packs), the guest's in turn with them, each
 	# list taken from a start of its own by the battle's seed; the hunting packs apart, so no
 	# hunter stands on the field at turn one (Ryan, 8 November: "no hunters should be on the field
-	# turn one"); and the tide's own opening (graded_opening). The harness's composed side
-	# (`formation`) is each entry a pack of one type under its own foe's faction, all placed and
-	# then dealt to every band in turn (a pack of no composition is for three, and next_graded
-	# takes the nearest rating that has any).
+	# turn one"); and the tide's own opening (graded_opening). The side composed by hand
+	# (`formation`, the tests') is each entry a pack of one type under its own foe's faction, all
+	# placed and then dealt to every band in turn (a pack of no composition is for three, and
+	# next_graded takes the nearest rating that has any).
 	var placed: Array = []   # [composition, hex, opening, band]: opening 0 places it on the hex, n that many of its own moves from the apron; band, the band of the wall it makes for, -1 with none
 	var w_cols := w
 	if not formation.is_empty():
@@ -315,8 +314,8 @@ func setup(team: Array, faction_id: String = "", w: int = -1, h: int = -1) -> vo
 	_new_turn()
 
 
-## A boss unit as a battle fields it, wherever it is fought (the battle's setup, the quick
-## campaign's boss, final and finale, the harness's fight; Ryan, 7 November: one code tree for both
+## A boss unit as a battle fields it, wherever it is fought (the battle's setup, the Gauntlet's
+## boss, final and finale, an instant skirmish's; Ryan, 7 November: one code tree for both
 ## modes): its commanders (`lineup_ids`: the boss, a final's hero, the finale's line; empty for the
 ## domain's first, `boss_id`), going by the party's name for a line, a true four (Ryan, 6 November;
 ## the long wall brief 3.7), at the tier (ContentDB.BOSS_TIERS: its numbers); its escort a named one
@@ -1594,8 +1593,6 @@ func claim_caches() -> Array:
 				continue
 			var opened := open_cache(c)
 			opened["by"] = m.id
-			if not str(opened["blueprint"]).is_empty():
-				blueprints_known.append(str(opened["blueprint"]))   # a second Relic finds another
 			loot.append(opened)
 			got.append(opened)
 			field.caches.erase(c)
@@ -1605,26 +1602,47 @@ func claim_caches() -> Array:
 
 ## What a cache holds, drawn as it is opened from a stream of its own (the battle's seed, the
 ## cache and the kind it stands as), so the same cache claimed as the same kind holds the same
-## whenever it is claimed: its kind's salvage, so many components of the battle's tier, and on
-## its kind's chance a blueprint of that tier the run holds none of (none when it holds all).
+## whenever it is claimed (open_kind).
 func open_cache(c: Dictionary) -> Dictionary:
 	var t := int(c.get("tier", 1))
-	var kind := Battlefield.cache_kind(c)
+	return open_kind(Battlefield.cache_kind(c), t, [seed_value, "cache", int(c.get("id", 0)), t])
+
+
+## What a loot kind holds, drawn on the stream `key` names: its salvage, so many components of the
+## battle's tier, and on its module chance one module of that tier (the highest under it where
+## none is dealt there; ContentDB.module_pool).
+func open_kind(kind: String, t: int, key: Array) -> Dictionary:
 	var e: Dictionary = db.loot.get(kind, {})
 	var rng := RandomNumberGenerator.new()
-	rng.seed = absi(hash([seed_value, "cache", int(c.get("id", 0)), t]))
+	rng.seed = absi(hash(key))
 	var sv: Array = e.get("salvage", [0, 0])
-	var out := {"kind": kind, "tier": t, "salvage": rng.randi_range(int(sv[0]), int(sv[1])), "components": [], "blueprint": ""}
+	var out := {"kind": kind, "tier": t, "salvage": rng.randi_range(int(sv[0]), int(sv[1])), "components": [], "module": ""}
 	var pool := db.loot_pool(tier + 1)
 	for i in range(int(e.get("components", 0))):
 		if pool.is_empty():
 			break
 		(out["components"] as Array).append(str(pool[rng.randi_range(0, pool.size() - 1)]))
-	if rng.randf() < float(e.get("blueprint", 0.0)):
-		var open: Array = pool.filter(func(cid) -> bool: return not blueprints_known.has(cid))
-		if not open.is_empty():
-			out["blueprint"] = str(open[rng.randi_range(0, open.size() - 1)])
+	if rng.randf() < float(e.get("module", 0.0)):
+		var mods := db.module_pool(tier + 1)
+		if not mods.is_empty():
+			out["module"] = str(mods[rng.randi_range(0, mods.size() - 1)])
 	return out
+
+
+## An elite's or a boss's drop as its pack falls (economy_pass.md: "Elites and bosses drop loot,
+## earned as the fight ends with no walk to fetch it"): the loot kind content names for it
+## (ContentDB.drop_kind), opened on a stream of the battle's seed and the pack, into the battle's
+## take. Nothing for a pack that is neither, or a kind content does not name.
+func _drop(sq: Unit) -> void:
+	var from := "boss" if sq.is_boss else ("elite" if sq.is_elite() else "")
+	var kind := db.drop_kind(from) if not from.is_empty() else ""
+	if kind.is_empty():
+		return
+	var opened := open_kind(kind, int(db.loot[kind].get("tier", 1)), [seed_value, "drop", sq.id])
+	opened["by"] = 0
+	opened["from"] = from
+	loot.append(opened)
+	field.log.append(Templates.say("log.drops", {"name": sq.display_name, "kind": str(db.loot[kind].get("name", kind)), "loot": loot_text(opened)}))
 
 
 ## A claimed cache's contents in words, for the log.
@@ -1632,8 +1650,8 @@ func loot_text(opened: Dictionary) -> String:
 	var parts: Array = [Templates.say("log.salvage", {"n": int(opened.get("salvage", 0))})]
 	for cid in opened.get("components", []):
 		parts.append(db.component_name(str(cid)))
-	if not str(opened.get("blueprint", "")).is_empty():
-		parts.append(Templates.say("log.blueprint", {"component": db.component_name(str(opened["blueprint"]))}))
+	if not str(opened.get("module", "")).is_empty():
+		parts.append(db.module_name(str(opened["module"])))
 	return ", ".join(parts)
 
 
@@ -1777,6 +1795,7 @@ func finish_skirmish() -> void:
 		var pay := _pay_of(sq, stands, Battlefield.heads(sq))
 		if not stands:
 			pack_paid.erase(sq.id)
+			_drop(sq)
 			if pack_bonus() > 0 and not sq.is_boss:
 				meter_bonus += pack_bonus()   # a pack's fall, once
 		elif pay > 0:
@@ -1820,6 +1839,24 @@ func fight_pay() -> Dictionary:
 		if not stands and pack_bonus() > 0 and not sq.is_boss:
 			out["bonus"] = int(out["bonus"]) + pack_bonus()
 	return out
+
+
+## Whether the battle can be conceded now (the campaign's withdrawal, from the battle's menu): on
+## the player's turn on the map, never inside a fight and never once it has ended.
+func can_withdraw() -> bool:
+	return state == State.PLAN and current == null and outcome == Outcome.NONE
+
+
+## Concede the battle (Campaign.withdraw reads it): it ends WITHDRAWN, the machines standing as
+## they stand. False when can_withdraw refuses.
+func withdraw() -> bool:
+	if not can_withdraw():
+		return false
+	outcome = Outcome.WITHDRAWN
+	for u in field.mechs():
+		Effects.end_battle(u)
+	state = State.DONE
+	return true
 
 
 func _check_outcome() -> bool:

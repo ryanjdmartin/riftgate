@@ -26,7 +26,7 @@ extends Control
 
 signal finished(outcome: int)
 signal back_requested
-signal quit_requested   # the menu's QUIT: the host leaves for the harness
+signal quit_requested   # the menu's QUIT: the host leaves for the main menu
 
 var back_label := "BACK"   # the outcome's button: the battle screen says where back leads
 ## What the host lays under the outcome's words, above its button: a maker of the control, called
@@ -168,10 +168,10 @@ var _act_debug_at := 0.0
 ## heat maximum, so it rages every turn: its flurry of Instant Knuckles and the reboot its Rage
 ## ends in are judged running.
 static var RAGE_DEBUG := OS.get_environment("RIFTGATE_RAGE_DEBUG") == "1"
-## A debug switch (RIFTGATE_RECOIL_DEBUG=1): every store whose bar glows while full is shown full, so
-## the Cassowary's Sustained Recoil glows and pulses all the time, to judge running (Ryan, 26
+## A debug switch (RIFTGATE_FULL_GLOW_DEBUG=1): every store whose bar glows while full is shown
+## full, so the Cassowary's Spun Up glows and pulses all the time, to judge running (Ryan, 26
 ## November: "When all are filled, the whole bar should glow and pulse").
-static var RECOIL_DEBUG := OS.get_environment("RIFTGATE_RECOIL_DEBUG") == "1"
+static var FULL_GLOW_DEBUG := OS.get_environment("RIFTGATE_FULL_GLOW_DEBUG") == "1"
 ## RIFTGATE_BREAK_DEBUG=1 draws a break point at three quarters of every foe's HP (the swallow's
 ## release, the golden rage's break), to judge the notch on a phone.
 static var BREAK_DEBUG := OS.get_environment("RIFTGATE_BREAK_DEBUG") == "1"
@@ -499,7 +499,7 @@ func _ready() -> void:
 
 ## Standalone default, used when the scene runs on its own (screenshots, quick checks): two
 ## chained packs of the first faction in content. RIFTGATE_TEAM=badger,clydesdale,kite,baboon overrides the team,
-## and an id may carry its branch picks for a look (`macaque@duelist+duelist`, as the harness's UPG fields them);
+## and an id may carry its branch picks for a look (`macaque@duelist+duelist`, as a Frame's kit in the main menu fields them);
 ## RIFTGATE_BOSS=1 adds the faction's boss as a third unit; RIFTGATE_COLUMNS=4 widens the formation.
 static func _default_skirmish() -> Skirmish:
 	var db := ContentDB.load_default()
@@ -1632,11 +1632,13 @@ func _refresh(save: bool = true) -> void:
 		# The forecast counts this die's own heat only while it is being dragged: shown
 		# unasked, it read as something done to the mech rather than by the player.
 		var fc: Dictionary = _forecast_for(i) if assigning and ms.alive() else {}
-		# Shield above hull: it is what the enemy meets first, and it drops first.
+		# Shield above hull: it is what the enemy meets first, and it drops first. The eighth: the gauge as
+		# the die in hand's spend leaves it, a gain the round then takes back shown from there (Ryan, 20
+		# December: "The Storm petrel doesn't preview the shield it gains by heating").
 		v.bars = [
-			[ms.unit.shield, ms.unit.shield_max, Palette.SHIELD, fc.get("shield_after", ms.unit.shield), 0, 1 if ms.shield_broken else 0],   # the sixth: a broken shield (the reboot's trial), drawn on the gauge as a dashed frame
-			[ms.unit.hull, ms.unit.hull_max, Palette.HULL, fc.get("hull_after", ms.unit.hull)],
-			[ms.heat, ms.heat_max, Palette.HEAT, fc.get("heat_after", ms.heat)],
+			[ms.unit.shield, ms.unit.shield_max, Palette.SHIELD, fc.get("shield_after", ms.unit.shield), 0, 1 if ms.shield_broken else 0, 0, fc.get("shield_spend", ms.unit.shield)],   # the sixth: a broken shield (the reboot's trial), drawn on the gauge as a dashed frame
+			[ms.unit.hull, ms.unit.hull_max, Palette.HULL, fc.get("hull_after", ms.unit.hull), 0, 0, 0, fc.get("hull_spend", ms.unit.hull)],
+			[ms.heat, ms.heat_max, Palette.HEAT, fc.get("heat_after", ms.heat), 0, 0, 0, fc.get("heat_spend", ms.heat)],
 		]
 		if _shown_gauges.has(i):
 			# A last act on its way: the gauges hold what they were until it lands.
@@ -1675,7 +1677,7 @@ func _refresh(save: bool = true) -> void:
 			if cap <= 0 or int(Effects.STATUS[id].get("step", 0)) > 0:
 				continue   # a store banked in Charges is the charge gauge above (Power), never cells
 			var glows := bool(Effects.STATUS[id].get("glows_full", false))
-			v.store = [cap if glows and RECOIL_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
+			v.store = [cap if glows and FULL_GLOW_DEBUG else Effects.banked(ms.unit, str(id)), cap, _chip_colour(str(id)), status_glyph(str(id)), glows]
 			break
 		v.highlight = support.has(ms) or power_aims.has(i)
 		v.statuses = []
@@ -1733,11 +1735,12 @@ func _refresh(save: bool = true) -> void:
 		d.under = sk.shown_face(ms, ms.die.faces[ms.face_index]) if sf != null and sf.disabled and ms.face_index >= 0 and ms.face_index < ms.die.faces.size() else null
 		d.jammed = d.under != null and Effects.cleansable_disable(ms.unit, ms.face_index)
 		d.cooldown = sf.cooldown_rounds() if sf != null else 0   # the rounds a spend darkens it: a cost along its foot
-		# A stepping die's next chamber; held over a target it may be spent on, where the entry's
-		# jump lands it instead (the Negentropy Spinner's, Ryan, 17 December: "spinner should keep the
-		# next, but change to the jump when its being hovered").
-		var jump: Face = sk.jump_face(ms) if _drag_from == i and _drag_over != null and not ms.assigned else null
-		d.next_face = jump if jump != null else (sk.next_face(ms) if ms.alive() else null)
+		# A stepping die's next chamber, where its next roll steps it; held over a target it may be
+		# spent on, a Rapid or Instant entry shows the random roll it acts again on in its place (the
+		# Cassowary's: Ryan, 17 December, "spinner should keep the next, but change to the jump when
+		# its being hovered"; 18 December, "rapid or instant does a fully random roll").
+		d.next_face = sk.next_face(ms) if ms.alive() else null
+		d.next_random = d.next_face != null and _drag_from == i and _drag_over != null and not ms.assigned and sf != null and sf.acts_again()
 		if d.next_face == null and ms.alive():
 			d.next_face = sk.turn_face(ms)   # the entry a one-of-each die turns to once this is spent (the Swift's), when one stands
 		d.next_number = sk.shown_number_text(ms, d.next_face) if d.next_face != null and d.next_face.is_weapon() else ""   # its blow as it would deal it now
@@ -2199,6 +2202,11 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = [], a = nul
 		return out
 	var move: Dictionary = foe.action if a == null else a
 	if not Foe.is_attack_action(move):
+		# A move at every Frame wears the Every Frame mark first, as a blow at every Frame does (Ryan,
+		# 19 December: "Yes, fix the cards that miss their marks"): it holds no pick, so its card says
+		# where it lands, as its lines do (Foe.lands_on_every).
+		if Foe.lands_on_every(move) and Terms.has("all"):
+			out.append([Terms.glyph("all"), "", Terms.colour("all")])
 		# A move of its own that lays Exposed wears the mark all the same (16 November): the
 		# intent is the first of its two warnings, and a bare debuff mark would not say which.
 		if Foe.exposes(move) and Terms.has("expose"):
@@ -2221,37 +2229,60 @@ static func intent_riders(foe: Foe, inert: Array = [], idle: Array = [], a = nul
 	return out
 
 
+## The term whose mark each step's effect wears on an intent: the word a rider of the same effect
+## wears, the status it grants, or for a drain REROLL's own mark, the reroll (Ryan, 19 December: "Yes,
+## fix the cards that miss their marks"). A doom wears the doom its move names (step_term).
+const STEP_TERMS := {"ablate": "ablate", "jam": "jam", "expose": "expose", "dispel": "dispel", "swallow": "swallow",
+	"brittle": "brittle", "brittle_all": "brittle", "sap_all": "sap", "scorch_all": "scorch", "corrupt_all": "corrupt", "appropriate": "appropriated", "phase": "phased",
+	"drain_rerolls": "team_rerolls"}
+## The steps whose mark carries their number: the stacks they lay (Purge's, the stacks it takes off;
+## Swallow's, the rounds its target is swallowed), and a drain's, the rerolls it takes (step_number).
+const NUMBERED_STEPS := ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel", "swallow", "doom", "drain_rerolls"]
+
+
 ## The marks of what a move does also (16 November: a move is a short list of steps), beside
-## its blow's own: each step's effect by the term it reads as, the word a rider of the same
-## effect wears or the status it grants, once each and never a mark the blow already shows.
+## its blow's own: each step's effect by the term it reads as (step_term), with its number where
+## its mark carries one (step_number), once each and never a mark the blow already shows.
 ## A step with no term of its own shows none: the move's text says it, and a step named in
 ## `idle` shows none either (it lays nothing this round: a fade on a foe Phased already).
-const STEP_TERMS := {"ablate": "ablate", "jam": "jam", "expose": "expose", "dispel": "dispel", "swallow": "swallow",
-	"brittle": "brittle", "brittle_all": "brittle", "sap_all": "sap", "scorch_all": "scorch", "corrupt_all": "corrupt", "appropriate": "appropriated", "phase": "phased"}
-## The steps whose mark carries their number, the stacks they lay (Dispel's, the stacks it takes off).
-const NUMBERED_STEPS := ["ablate", "brittle", "brittle_all", "sap_all", "scorch_all", "corrupt_all", "dispel"]
 static func _step_marks(a: Dictionary, shown: Array = [], idle: Array = [], list: String = "also") -> Array:
 	var out: Array = []
 	var seen: Array = shown.map(func(row) -> String: return str(row[0]))
 	for st in a.get(list, []):
-		var term := str(STEP_TERMS.get(str(st.get("effect", "")), ""))
-		if term.is_empty() or idle.has(str(st.get("effect", ""))) or not Terms.has(term) or Terms.glyph(term).is_empty() or seen.has(Terms.glyph(term)):
+		var term := step_term(st)
+		if term.is_empty() or idle.has(str(st.get("effect", ""))) or seen.has(Terms.glyph(term)):
 			continue
 		seen.append(Terms.glyph(term))
-		var n := int(st.get("value", 0))
-		out.append([Terms.glyph(term), str(n) if n > 0 and NUMBERED_STEPS.has(str(st.get("effect", ""))) else "", Terms.colour(term)])
+		out.append([Terms.glyph(term), step_number(st), Terms.colour(term)])
 	return out
 
 
+## The term whose mark a step wears (STEP_TERMS), a doom's the doom its move names (the Reaper's
+## Knell, the Augur's Omen); "" for a step with no term of its own or one whose term draws no mark.
+static func step_term(st: Dictionary) -> String:
+	var effect := str(st.get("effect", ""))
+	var term := str(st.get("doom", "")) if effect == "doom" else str(STEP_TERMS.get(effect, ""))
+	return term if not term.is_empty() and Terms.has(term) and not Terms.glyph(term).is_empty() else ""
+
+
+## The number a step's mark carries: the stacks it lays as the fight lays them, one where it names
+## none (Skirmish._foe_acts: the Djinn's Unmake, Purge 1), and a drain's the rerolls it takes, as
+## REROLL's note says them ("-1", drain_note); "" for a step whose mark carries none.
+static func step_number(st: Dictionary) -> String:
+	var effect := str(st.get("effect", ""))
+	if not NUMBERED_STEPS.has(effect):
+		return ""
+	if effect == "drain_rerolls":
+		var n := int(st.get("value", 0))
+		return "-%d" % n if n > 0 else ""
+	return str(maxi(1, int(st.get("value", 0))))
+
+
 ## Whether a move's number is its own mark's: a move with no blow whose effect wears its term's mark
-## with its stacks (the Half-Gel's Engulf, Ablate 1), so its chip shows that number once, on the
-## mark, and none beside its kind's.
+## with its number (the Half-Gel's Engulf, Ablate 1; the Reaper's Death's Knell, Knell 2), so its chip
+## shows that number once, on the mark, and none beside its kind's.
 static func number_on_mark(a: Dictionary) -> bool:
-	if Foe.is_attack_action(a) or int(a.get("value", 0)) <= 0:
-		return false
-	var effect := str(a.get("effect", ""))
-	var term := str(STEP_TERMS.get(effect, ""))
-	return NUMBERED_STEPS.has(effect) and not term.is_empty() and Terms.has(term) and not Terms.glyph(term).is_empty()
+	return not Foe.is_attack_action(a) and not step_term(a).is_empty() and not step_number(a).is_empty()
 
 
 ## A foe's abilities (Ryan, 8 November: "Nob, and any other enemies with a passive ability, should
@@ -2988,6 +3019,10 @@ func _refresh_arrows() -> void:
 	# During a lure preview every blow its machine would take shows: the foes on it already
 	# solid, the ones the lure would turn dashed (below).
 	var lurer := (_drag_from if _drag_from >= 0 else _read_die()) if not _turns.is_empty() else -1
+	# The Sprite a weapon or a debuff in hand is held over shows every line of its intent (Ryan, 19
+	# December: "When I hover a sprite that's a valid target with a weapon or debuff, I want to see all
+	# its intent lines").
+	var held := _held_over_foe()
 	# Every line the round holds onto a machine, drawn or not: {"from", "mech", "rank", "dashed",
 	# "label", "pulse", "wanted"}, laid out on its machine below.
 	var landing: Array = []
@@ -2997,12 +3032,12 @@ func _refresh_arrows() -> void:
 		# A move on one of its own (a heal, a cleanse, a revive) runs its line to its pick, drawn
 		# as the round opened (Ryan, 26 November: "Can't we run a dashed line to the sprite
 		# target?"): from under the caster's intent plate to the top of the one it lands on, shown
-		# with the rest and whenever either is open; none on itself.
+		# with the rest, whenever either is open and while the caster is held over; none on itself.
 		var pick := sk.ally_landing(foe)
 		if pick != null and pick != foe:
 			var cv := _foe_view_for(foe)
 			var pv := _foe_view_for(pick)
-			if cv != null and pv != null and (show_all_arrows or _pop.get("foe") == foe or _pop.get("foe") == pick):
+			if cv != null and pv != null and (show_all_arrows or _pop.get("foe") == foe or _pop.get("foe") == pick or held == foe):
 				list.append([inv * cv.intent_anchor_global(), inv * pv.bar_anchor_global(), line])
 		# A foe on a special that acts on nobody in particular (a regrow, a rally) has no arrow
 		# to a machine: it holds no pick there, and the ambush read says so too (Foe.intent_on,
@@ -3011,12 +3046,15 @@ func _refresh_arrows() -> void:
 			continue
 		if _turns.has(foe):
 			continue   # its arrow is the lure preview's, below
-		# A blow at every machine (`all`) draws an arrow to each live machine it reaches: none
-		# to a Phased one from a foe that is not Phased (Foe.intent_on).
+		# A move at every machine draws an arrow to each live machine it reaches in the fight: a blow
+		# at every machine (`all`), and a move with no blow that lands on each, its lines numberless
+		# (Ryan, 20 December: "it should draw to everything, just like an attack all does"). None to a
+		# Phased one from a foe that is not Phased (Foe.intent_on), nor to a Swallowed one, out of the
+		# fight, which a move at every machine passes by (Skirmish.is_out).
 		var targets: Array[int] = []
 		if foe.reaches_every_machine():
 			for i in range(sk.mechs.size()):
-				if sk.mechs[i].alive() and Skirmish.reaches(foe, sk.mechs[i]):
+				if sk.mechs[i].alive() and not Skirmish.is_out(sk.mechs[i], foe):
 					targets.append(i)
 		else:
 			var target_index := sk.mechs.find(foe.target)
@@ -3048,7 +3086,7 @@ func _refresh_arrows() -> void:
 			# pulsing.
 			var label := _line_result(foe, p_now, target_index)
 			var changes := label != _line_result(foe, p_was, target_index)
-			var wanted: bool = show_all_arrows or shifted or changes or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer
+			var wanted: bool = show_all_arrows or shifted or changes or _pop.get("foe") == foe or target_index == int(_pop.get("mech", -1)) or target_index == lurer or held == foe
 			landing.append({"from": inv * fv.intent_anchor_global(), "mech": target_index, "rank": foe.rank, "dashed": spill.has(target_index), "label": label, "pulse": changes, "wanted": wanted})
 	# The lure preview: every foe the die in hand would turn, dashed to its machine, shown unasked;
 	# one whose blow lands elsewhere as the round stands (the lurer falls before it acts, and it
@@ -3140,6 +3178,25 @@ func _line_result(foe: Foe, p: Dictionary, mech: int) -> String:
 	if p.is_empty() or not Foe.is_attack_action(p.get("move", foe.action)) or not (p.get("struck", []) as Array).has(mech):
 		return ""
 	return str(int((p.get("dealt", {}) as Dictionary).get(mech, 0)))
+
+
+## The Sprite the die in hand is held over while it may be spent there and its entry is a weapon or a
+## debuff (Face.is_attack, as the screen reads it there): the foe under the finger, or the one standing
+## in the slot its lights are aimed at (the Giant Sloth's). Null with no die in hand, or over a
+## machine, an empty slot or REBOOT.
+func _held_over_foe() -> Foe:
+	if _drag_from < 0 or _drag_from >= sk.mechs.size():
+		return null
+	var foe: Foe = null
+	if _drag_over is Foe:
+		foe = _drag_over
+	elif _drag_over is Vector2i:
+		foe = sk.foe_at(_drag_over.x, _drag_over.y)
+	if foe == null:
+		return null
+	var ms: Skirmish.MechState = sk.mechs[_drag_from]
+	var sf := sk.shown_face(ms, sk.spend_face(ms), foe)
+	return foe if sf != null and sf.is_attack() else null
 
 
 ## Readout over a control: a text block (a mined slot's), or lines (EntryReadout): a die's
@@ -5568,6 +5625,12 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 				tw.tween_callback(_answer_needles.bind(answers, before["views"]))
 				after_blow = maxf(after_blow, _answer_end(answers) + 0.1)   # the needles land before the next foe acts
 			tw.tween_interval(after_blow)
+		elif not st.has("drain") and not st.has("skip"):
+			# A debuff move's hits answered (Skirmish._debuff_hit): its needles after its plaque.
+			var answers := _answer_plan(int(st["seq"]), [])
+			if not answers.is_empty():
+				tw.tween_callback(_answer_needles.bind(answers, before["views"]))
+				tw.tween_interval(_answer_end(answers) + 0.1)
 		if int(st.get("drain", 0)) > 0:
 			tw.tween_callback(_land_drain.bind(int(st["drain"])))
 			tw.tween_interval(beat * 0.5)
@@ -5646,16 +5709,19 @@ func _play_bursts(before: Dictionary) -> void:
 
 
 ## When the needles a struck machine answers a blow with play in the foes' turn's replay
-## (Skirmish.turn_needles: the Echidna's, a needle on the Sprite whose blow lands on it), in seconds
-## from the blow's move (`h`, as _land_blow lands it): [[it starts in, it is in, its record, when its
+## (Skirmish.turn_needles: the Echidna's, a needle on the Sprite whose blow or debuff move lands on
+## it), in seconds from the blow's move (`h`, as _land_blow lands it; empty for a debuff move, from
+## its plaque): [[it starts in, it is in, its record, when its
 ## bolt lands or -1], ...], the first in a NEEDLE_AFTER past the blow's landing, the next in a
 ## NEEDLE_GAP on, a bolt a STRIKE_GAP past its needle and the next needle a NEEDLE_AFTER past that,
 ## all quicker at a quicker ENEMY PACE. Empty for a blow nothing answered.
 func _answer_plan(seq: int, h: Array) -> Array:
 	var out: Array = []
 	var pace := minf(1.0, _enemy_beat() / ENEMY_BEAT)
-	var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[8]))
-	var lands := maxf(0.08, Sound.lands(foe_blow)) + NEEDLE_AFTER * pace
+	var lands := NEEDLE_AFTER * pace   # a debuff move's hit (h empty): from its plaque
+	if not h.is_empty():
+		var foe_blow := Sound.family("heavy" if int(h[6]) >= HEAVY_DAMAGE else "hit", str(h[8]))
+		lands += maxf(0.08, Sound.lands(foe_blow))
 	for r in sk.turn_needles:
 		if int(r["seq"]) != seq:
 			continue

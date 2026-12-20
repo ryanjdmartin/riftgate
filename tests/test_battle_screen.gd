@@ -930,11 +930,9 @@ func test_the_gauges_ease_and_the_gate_falls_as_each_strike_is_shown() -> void:
 	s.free()
 
 
-## A team wipe ends the battle on its loss display, the gate's gauge up whole and the horde's one
-## unopposed strike falling off it (Ryan, 2 December: "show a loss display, bring the walls health
-## up on screen, and animate the health reducing by some amount that slightly scales with
-## convergence"): the same toll the campaign takes (Campaign.wipe_toll).
-func test_a_wipe_shows_the_loss_display_with_the_gate_falling_by_the_toll() -> void:
+## A team wipe ends the battle on its loss display, and the city falls with it (economy_pass.md:
+## "A squad wiped or a gate at nothing fells the city and banks nothing"): no strike on the gate.
+func test_a_wipe_shows_the_loss_display_and_the_city_falling() -> void:
 	var s := _screen()
 	var b := s.battle
 	var f := b.field
@@ -943,16 +941,10 @@ func test_a_wipe_shows_the_loss_display_with_the_gate_falling_by_the_toll() -> v
 		f.units.erase(u)
 	b._check_outcome()
 	assert_eq(b.outcome, Battle.Outcome.WRECKED, "a wipe")
-	var toll := Campaign.wipe_toll(f.gate_hp_max, b.ramp)
 	s._show_outcome()
-	assert_true(s._overlay.visible and s._overlay_gate.visible, "the loss display with the gate's gauge")
-	assert_true(s._overlay_text.text.contains("-%d" % toll), "the strike's number in its words: %s" % s._overlay_text.text)
-	assert_eq(f.gate_hp, gate, "the battle's own gate is untouched: the campaign takes the toll as it banks the battle")
-	s._overlay_gate._process(0.0)
-	assert_eq(s._overlay_gate._held_gate, gate - toll, "the gauge's goal is the gate less the toll")
-	for i in range(40):
-		s._overlay_gate._process(0.1)
-	assert_eq(s._overlay_gate.shown("gate"), float(gate - toll), "and the bar has fallen to it")
+	assert_true(s._overlay.visible, "the loss display")
+	assert_eq(s._overlay_text.text, Templates.say("hud.outcome_wrecked"), "the city falls in its words")
+	assert_eq(f.gate_hp, gate, "the battle's own gate is untouched")
 	s.free()
 
 
@@ -1564,7 +1556,7 @@ func test_nothing_ends_or_moves_while_a_move_plays() -> void:
 	s.free()
 
 
-func test_the_menu_survives_a_colour_change_and_quits_to_the_harness() -> void:
+func test_the_pause_menu_survives_a_colour_change_and_quits_to_the_main_menu() -> void:
 	var s := _screen()
 	s._open_menu()
 	var menu: PauseMenu = s._menu
@@ -1574,7 +1566,7 @@ func test_the_menu_survives_a_colour_change_and_quits_to_the_harness() -> void:
 	var quits: Array = []
 	s.quit_requested.connect(func() -> void: quits.append(true))
 	menu.quit_requested.emit()
-	assert_eq(quits.size(), 1, "the battle screen passes QUIT up to the harness")
+	assert_eq(quits.size(), 1, "the battle screen passes QUIT up to the main menu")
 	s.free()
 
 
@@ -1591,7 +1583,7 @@ func test_a_skirmish_quit_leaves_the_battle_too() -> void:
 	var quits: Array = []
 	s.quit_requested.connect(func() -> void: quits.append(true))
 	s._skirmish.quit_requested.emit()
-	assert_eq(quits.size(), 1, "the skirmish's QUIT goes straight out to the harness")
+	assert_eq(quits.size(), 1, "the skirmish's QUIT goes straight out to the main menu")
 	s.free()
 
 

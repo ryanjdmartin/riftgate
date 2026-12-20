@@ -15041,6 +15041,143 @@ table (mission select), a run's opening fronts on it: 149 draw calls, 33 k trian
 tool's first Frame, 465 and 24 k with the Giant Petrel. Against the staging ground's 870 to
 3,018, the battle's whole map at 1,578 and the 2,294 the Pixel held at 60 fps.
 
+## 16 December: the economy's shape, in a model apart from content
+
+**The question** (Ryan, 16 December: a first look at the campaign's economy, to "at least form a
+shape of how it's going to look"; "our component and module benches and such aren't actually
+done, so it would be really rough"). `python3 tools/economy_model.py`, 4,000 runs a cell, seed 1:
+the campaign's own arithmetic (the Convergence, the gates, the bleed and the drain, what a won
+and a held battle pay, the engine's prices, every one a placeholder) with a battle a coin and
+the benches as parameters. No piece, chassis or fight is in it, and a purchase is counted, never
+valued. The runner has no income to read: its plain player wins no battle on today's foes
+(`docs/campaign_run.md`, 12 December).
+
+- **A won battle's salvage grows by tier before any rate is set**: the Rupture's size and the
+  boss's four are about 19, 26 and 32 pips, so about 390, 520 and 630 salvage with two caches
+  claimed, 1 to 1.3 to 1.6.
+- **At the placeholders salvage decides nothing**: a tier-one win buys about 13 builds, a
+  tier-three win 5; one win and a bit builds every hardpoint of a squad anew at tier one, three
+  at tier three; a run that wins all twelve could make about a hundred builds for sixteen
+  hardpoints, and its eight upgrades take under a tenth of its salvage. Its Favour, about eleven
+  wins' worth, has the rush alone to go to.
+- **A shape where a win buys two or three things of its tier** (a build about two fifths of a
+  win, an upgrade a quarter of a win of the tier left) gives about 25 builds a run, two a visit,
+  the upgrades a seventh of the salvage or less. Held across the tiers either by prices that
+  rise as the meter does or by a ladder of 1, 2, 4 with a pip's pay lifted to match (about 18,
+  29 and 48), where last tier's builds cost half.
+- **The benches.** Twelve tokens hold over two fifths of today's 28 blueprints past the basics
+  (16, 10, 2), a quarter of fifty, a sixth of seventy-five; tier three's two leave half its
+  tokens to tier two. Eight module slots: the offer's module taken a win in three fills four in
+  a run, eight found fills them with none to spare, twelve leaves four to choose among; as
+  blueprints in the tokens they take four or five tokens of twelve from the components'.
+- **A losing run falls behind about twice as fast as it loses** (the middle half of the runs,
+  against the run that wins all twelve, no spare machine): a full squad winning nine in ten
+  keeps two thirds to all of the salvage left for its team; three in four, a third to two
+  thirds, with one or two cities fallen and up to a quarter of its salvage into the capital's
+  gate; three in five, a sixth to a half, two or three cities, up to half into the gate. A fifth
+  and a sixth machine lift the worst quarter at three in four from about a third to two fifths
+  and cut a nine-in-ten run's rushes from three to five to none to two; with no rush and no
+  spare, nine in ten keeps a half to two thirds. Where a run behind also fights the worse for it
+  (a slope of the model's own), three in five is one to four wins and three or four cities gone.
+- **One wipe**: the gate's strike 55 of 200 early and 95 late, so a whole gate stands three or
+  four; four wrecks are four wins' Favour or a stand-down. **One city fallen** early drains 225
+  of the capital's 300 by the finale, about a third of a tier-one win's salvage a point to mend.
+
+Seed 7 reads every band the same within a point or two. The short squad's price (a squad of
+three wins at nine sixteenths of its chance), a wreck in ten on a win and the half of a win's
+salvage a held battle keeps are the model's guesses, each a parameter. Cited by
+`docs/economy_proposal.md`: a direction and a shape, no price.
+
+## 16 December: the run without found blueprints, in the economy's model
+
+**The question** (Ryan, 16 December, of the shape above: "Do we even want blueprints anymore?
+... your build is going to be composed of, I don't know, 3/4 carbon copies of the blueprints
+that you found"; and "selling or scrapping components and modules, and playing up the
+procurement store more as a core piece"). `python3 tools/economy_model.py`, tables 8 to 10, the
+same model and its guesses: a cache holds one and a half component copies, a token is a piece,
+the offer's piece is taken a win in three, a shelf piece costs three quarters of a win's Favour.
+
+- **What a run that wins all twelve finds**: about 35, 50 and 70 component copies at one, two
+  and three caches claimed a battle, for sixteen hardpoints. At two caches about 30 of the 50
+  are a second or later copy on today's bench of 28, 20 on fifty, 15 on seventy-five.
+- **Where its salvage goes** at the second shape's prices: the eight upgrades about a seventh;
+  basics built at each tier two fifths more where a quarter of the hardpoints wear them and four
+  fifths where half do; with nothing built, five sixths has only the wall.
+- **A trade-in**, every copy past the hardpoints sold back, against twelve wins of fees: at two
+  caches a battle, 36 copies pay about 3, 7 and 14 wins' Favour at an eighth, a quarter and a
+  half of the shelf's price, a quarter, a half and all of the fees again; one cache a battle
+  halves that and three is half as much more.
+
+Cited by `docs/economy_proposal.md`, section 7: a direction, no price.
+
+## 16 December: tier one at its ratings on the twelve basics and the first stock deal, a direction
+
+`tools/balance.gd --packs rating --seeds 15 --policies greedy`, tier one, main at `8e2d14a2`'s
+content (the basics reshaped and tier one's stock dice dealt from them, 16 December): 3,960 fights,
+the pool the Honey Badger, the Skua, the Storm Petrel, the Prairie Dog, the Cassowary and the
+Funnel-web, the Barrier basic on the dice as dealt. Each cell: won, rounds, hull lost as a share of
+a four's hull. A direction, and of a deal Ryan called a first pass the same day ("It wasn't meant to
+be a set in stone thing"), so no foe's number is landed from it. The same read on the content of 9
+December was stopped at the session's time limit and is not here; the rows beside it are the
+brief's of 19 November (`tools/anchor_read.gd`, another pool by one machine), so a difference is a
+direction and no delta.
+
+| Domain | The fight | Tier | Rated | Budget | greedy |
+|---|---|---|---|---|---|
+| The Meadow | lone_whisker_cat | 1 | 1 | 3.3% | 100% · 6.4 r · 4.2% |
+| The Meadow | whisker_cat_pair | 1 | 2 | 10.0% | 100% · 6.1 r · 2.3% |
+| The Meadow | wolf_pack | 1 | 2 | 10.0% | 100% · 7.8 r · 14.6% |
+| The Meadow | goblin_horde | 1 | 3 | 5.0% | 100% · 5.7 r · 9.9% |
+| The Meadow | treant_grove | 1 | 3 | 5.0% | 100% · 7.8 r · 8.6% |
+| The Meadow | gel_wall | 1 | 3 | 5.0% | 100% · 5.7 r · 3.5% |
+| The Meadow | shamans_warband | 1 | 4 | 25.0% | 100% · 6.5 r · 32.7% |
+| The Meadow | the_nob | 1 | 4 | 25.0% | 100% · 6.1 r · 10.2% |
+| The Meadow | floraison (boss) | 1 | 4 | 25.0% | 99% · 7.4 r · 28.3% |
+| The Meadow | king_gel (boss) | 1 | 4 | 25.0% | 100% · 7.8 r · 18.5% |
+| The Meadow | mantis_ant (boss) | 1 | 4 | 25.0% | 100% · 7.3 r · 13.4% |
+| The Waste | lone_roc | 1 | 1 | 3.3% | 100% · 8.4 r · 4.7% |
+| The Waste | roc_pair | 1 | 2 | 10.0% | 100% · 7.5 r · 5.4% |
+| The Waste | antlion_trio | 1 | 2 | 10.0% | 98% · 5.4 r · 16.4% |
+| The Waste | needler_thicket | 1 | 3 | 5.0% | 100% · 5.9 r · 11.4% |
+| The Waste | sandworm_ambush | 1 | 3 | 5.0% | 100% · 7.7 r · 8.1% |
+| The Waste | old_mans_rising | 1 | 4 | 25.0% | 100% · 7.9 r · 20.4% |
+| The Waste | pilgrims_wake | 1 | 4 | 25.0% | 96% · 7.2 r · 46.5% |
+| The Waste | rust_monsters_scavenge | 1 | 4 | 25.0% | 100% · 6.5 r · 22.4% |
+| The Waste | gilgamesh_wanders | 1 | 4 | 25.0% | 100% · 8.2 r · 7.3% |
+| The Waste | ruby_colossus (boss) | 1 | 4 | 25.0% | 52% · 11.4 r · 67.7% |
+| The Waste | fallen_weapon (boss) | 1 | 4 | 25.0% | 83% · 11.3 r · 47.8% |
+| The Waste | emperor_scorpion (boss) | 1 | 4 | 25.0% | 100% · 8.3 r · 15.3% |
+| The Marsh | lone_dullahan | 1 | 1 | 3.3% | 100% · 8.6 r · 4.5% |
+| The Marsh | dullahan_pair | 1 | 2 | 10.0% | 100% · 6.9 r · 1.7% |
+| The Marsh | grave_throng | 1 | 3 | 5.0% | 100% · 6.5 r · 10.7% |
+| The Marsh | barrow_mound | 1 | 3 | 5.0% | 100% · 9.8 r · 9.8% |
+| The Marsh | knights_vigil | 1 | 3 | 5.0% | 100% · 7.2 r · 8.4% |
+| The Marsh | fell_riders_hunt | 1 | 4 | 25.0% | 100% · 5.5 r · 10.3% |
+| The Marsh | the_reaper | 1 | 4 | 25.0% | 97% · 7.3 r · 37.8% |
+| The Marsh | the_wild_hunt | 1 | 4 | 25.0% | 100% · 6.9 r · 18.2% |
+| The Marsh | matador (boss) | 1 | 4 | 25.0% | 100% · 7.6 r · 17.7% |
+| The Marsh | phantom_train (boss) | 1 | 4 | 25.0% | 94% · 11.9 r · 34.5% |
+| The Marsh | vampire_lord (boss) | 1 | 4 | 25.0% | 100% · 9.5 r · 11.1% |
+| The Marsh | marsh_serpent (boss) | 1 | 4 | 25.0% | 100% · 7.2 r · 26.9% |
+| The Peak | lone_cerberus | 1 | 1 | 3.3% | 100% · 5.4 r · 2.8% |
+| The Peak | cerberus_pair | 1 | 2 | 10.0% | 100% · 5.3 r · 1.3% |
+| The Peak | ember_pyre | 1 | 3 | 5.0% | 100% · 6.3 r · 9.8% |
+| The Peak | magma_vent | 1 | 3 | 5.0% | 100% · 7.9 r · 10.0% |
+| The Peak | cinder_tortoises_brood | 1 | 4 | 25.0% | 100% · 8.9 r · 10.9% |
+| The Peak | thunder_apes_rampage | 1 | 4 | 25.0% | 100% · 6.2 r · 15.6% |
+| The Peak | gargantuan_king (boss) | 1 | 4 | 25.0% | 100% · 6.7 r · 25.8% |
+| The Peak | fiend_of_fire (boss) | 1 | 4 | 25.0% | 99% · 7.1 r · 29.5% |
+| The Peak | obsidian_tyrant (boss) | 1 | 4 | 25.0% | 100% · 10.2 r · 25.9% |
+
+What it shows. The formations cost 8% to 11% of a four's hull against a budget of 5% and the
+brief's 3.3% to 6.9%, the gel wall alone cheaper (3.5%, from 4.9%: the two Spread basics), and the
+wolf pack 14.6% from 7.1%. The fights against plate run long: the Phantom Train 11.9 rounds, the
+Ruby Colossus 11.4 and the Fallen Weapon 11.3 (won 52% and 83%), the Obsidian Tyrant 10.2, the
+barrow mound 9.8, the Cinder Tortoise's brood 8.9, Gilgamesh 8.2, where an unplated leader's is 5.5
+to 7.8. The elites spread from 7.3% (Gilgamesh, long and harmless) to 46.5% (the Pilgrim's wake).
+Cited by the foes' line's discussion of 16 December: the armour a deal of small hits meets, and the
+order (the deal, then a read, then the foes' numbers).
+
 ## 17 December: the crew's shadows as dots from the far lenses, in a cloud session
 
 Whether a dot under each of the crew, in place of its cast shadow, helps (Ryan, 17 December: "Do
@@ -15049,3 +15186,57 @@ by 960 on the Compatibility renderer under llvmpipe, the cast shadows kept by
 `RIFTGATE_YARD_CREW_SHADOWS=real`. From the roof 1,847 draw calls cast and 1,377 dotted, the
 shadow pass's triangles 108 k and 42 k; from the air 3,105 and 2,327, and 200 k and 90 k. About a
 quarter of a far view's draw calls and over half its shadow pass. The phone's frame is unread.
+
+## 18 December: one purse, the damage fee and the capital by quarters, in the economy's model
+
+**The question** (Ryan, 18 December: "I think we collapse" into salvage; "lock in the 25%
+idea"; the damage fee "Yes, a bill"; the rush moved to salvage the day before). `python3
+tools/economy_model.py`, tables 11 and 12, 4,000 runs a cell, seed 1, seed 7 within a point or
+two: the model's run with one purse, a rush bought from it, a fallen city taking a quarter of
+the capital's gate with no drain and no repair, and a fee on a won battle's salvage for the 15
+gate points the model has a win lose. The engine does not play this yet. The model's player
+rushes whenever its purse fields a full squad by it, so the rush counts are a ceiling.
+
+- **By the rush's price**, no spare machine, the middle half of the runs against the run that
+  wins all twelve. A quarter of a tier-one win (100): a squad winning nine in ten rushes 5 to
+  10 times, stands down never, and keeps 69 to 86% of the clean run's salvage after them; three
+  in four, 8 to 14 rushes and 42 to 71%; three in five, 9 to 15 and 24 to 50%. A whole win
+  (390): 2 to 6 rushes and 40 to 69% at nine in ten; 2 to 6 and 20 to 48% at three in four; 1
+  to 5 and 15 to 32% at three in five. Half a win sits between.
+- **With a fifth and a sixth machine**, a rush a quarter of a win: 0 to 3 rushes and 79 to 95%
+  at nine in ten, 3 to 7 and 53 to 80% at three in four.
+- **The capital**: 225 to 300 of 300 at the finale at nine in ten, 150 to 300 at three in four,
+  150 to 225 at three in five (75 to 150 with no rush); the run lost to a fourth city under one
+  time in twenty, one in ten at three in five with a dear rush or none.
+- **The fee**, as a share of a won battle's salvage at tier one and at tier three: at one
+  salvage a gate point, 4 and 2% for 15 points, 13 and 8% for 50, 26 and 16% for 100, 51 and
+  32% for the whole 200; at two a point the whole gate takes all of a tier-one win. A cache's
+  25 salvage is worth 25 gate points at one a point, 12 at two.
+
+Cited by `docs/economy_proposal.md`, section 7: a direction, no price.
+
+## 19 December: a wiped squad's city falls outright, in the economy's model
+
+**The question** (Ryan, 18 December: "the situation of lose battle but city stands just isn't
+necessary. Why wouldn't the city fall?"). `python3 tools/economy_model.py`, table 13, 4,000
+runs a cell, seed 1, on the one purse with a rush at 200: the graded loss (a wipe's strike a
+quarter of the gate and 5 more a point) beside a wipe that fells the city. The middle half of
+the runs; no withdrawal is modelled, and a battle is a coin.
+
+| The rule | A full squad wins | Battles fought | Wins | Cities fallen | Runs lost before the finale |
+|---|---|---|---|---|---|
+| the graded loss, no spare | 90% | 11 to 12 | 9 to 12 | 0 to 1 | 0% |
+| | 75% | 9 to 11 | 6 to 9 | 1 to 2 | 2% |
+| | 60% | 7 to 10 | 3 to 7 | 1 to 3 | 7% |
+| a wipe fells the city, no spare | 90% | 10 to 12 | 8 to 12 | 0 to 2 | 0% |
+| | 75% | 8 to 10 | 5 to 8 | 2 to 3 | 6% |
+| | 60% | 6 to 9 | 3 to 6 | 3 | 20% |
+| a wipe fells the city, a fifth and a sixth | 90% | 10 to 12 | 8 to 12 | 0 to 2 | 0% |
+| | 75% | 8 to 10 | 5 to 8 | 2 to 3 | 7% |
+| | 60% | 6 to 9 | 3 to 6 | 3 to 4 | 25% |
+
+Read: a squad that mostly wins barely feels the rule; one that wins three in five loses about
+three cities and a run in five to a quarter before the finale, and its run is a battle or two
+shorter, each fall taking a point off the Convergence. Spares do not help here: the model's
+wipe wrecks whoever was fielded and the city is gone either way. Cited by the bible's row on a
+battle's ends (section 3).

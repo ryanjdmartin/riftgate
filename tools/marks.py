@@ -984,12 +984,6 @@ def m_changeover():
     return U([a, b, to_b, to_a])
 
 
-def m_advance():
-    # Components advanced along the die: three entries in a row, and the arrow over them.
-    entries = U([cbox(2.4 + i * 7.0, 14.0, 7.8 + i * 7.0, 19.4, 1.0) for i in range(3)])
-    return U([entries, arrow((3.0, 7.6), (21.4, 7.6), head=5.4, w=2.4)])
-
-
 def m_muster():
     # A charged form, bought with the Muster store: a cell, charged.
     cell = cbox(6.2, 5.0, 17.8, 22.0, 1.6).difference(cbox(8.4, 7.2, 15.6, 19.8, 0.8))

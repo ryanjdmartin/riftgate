@@ -474,7 +474,7 @@
    "codex": "Resolve: Reroll the die for free.\nThe die may land on the Instant component again.",
    "status": "implemented",
    "design": {
-    "holes": "Ryan, 12 November: \"the rapid no cooldown pieces change to a new keyword: Instant (reroll after use, can land on itself)\". Every Instant piece carries a limiter, which the validator holds content to: a cooldown, heat, Volatile or a shield cost, or the store a charged form spends; a piece locked on a stepping die has the cylinder's odds (the Spin-Up's), and a piece Instant only while its machine rages has its heat (the Nemesis's Knuckles of Fury). An entry is Rapid or Instant, never both."
+    "holes": "Ryan, 12 November: \"the rapid no cooldown pieces change to a new keyword: Instant (reroll after use, can land on itself)\". Every Instant piece carries a limiter, which the validator holds content to: a cooldown, heat, Volatile or a shield cost, or the store a charged form spends, and a piece Instant only while its machine rages has its heat (the Nemesis's Knuckles of Fury). A stepping die lends no limiter since 18 December: its Instant roll lands at random, as any die's. An entry is Rapid or Instant, never both."
    }
   },
   {
@@ -961,20 +961,20 @@
   },
   {
    "id": "spun_up",
-   "category": "status",
+   "category": "resource",
    "name": "Spun Up",
-   "codex": "Weapons Gain:\n  Commit: Gain +1 damage per stack ({N}), then remove all Spun Up.",
+   "codex": "Maximum 6 stacks.",
    "status": "implemented",
    "glossary": false,
    "design": {
-    "holes": "Ryan, 26 November: \"Spun up needs to go to 1 at base, the 2 was a holdover from larger numbers\", and his line \"Weapons Gain: Commit: Consume all stacks to gain +1 damage per stack ({N})\". Spent whole by the next weapon, equipment leaving it (26 October).",
+    "holes": "Ryan, 18 December: \"I'm applying Spun Up's name to the old recoil meter, and removing Spun Up as it was. So it only consumes at 6, and only for the double.\" The Cassowary's store: every roll of its die gains a stack (its Syntropy Cylinder's Roll line), up to six, and the weapon committed at six doubles its base damage and empties it (the passive's Commit line), so the status says its most alone, its numbers its own. Its bar has six cells, glowing and pulsing whole while full. Nothing cleanses it and no Purge takes it. The buff it was (+1 damage a stack, spent by the next weapon) and Sustained Recoil, the store it replaced, are git's.",
     "table": {
-     "kind": "buff",
+     "kind": "store",
      "on": "machine",
-     "stacks": "Yes: +1 damage a stack, every stack spent by the next weapon",
-     "lasts": "Until the next weapon it spends, across turns"
+     "stacks": "Yes: one a roll of its die, up to six",
+     "lasts": "The skirmish; never decays"
     },
-    "glossary": "Out of the keywords list: the Cassowary's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
+    "glossary": "Out of the keywords list: the Cassowary's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"), and a store, a kind the list has no heading for. Its tip stays on its name in the Cassowary's text."
    }
   },
   {
@@ -1137,22 +1137,6 @@
      "lasts": "Until the round's end"
     },
     "glossary": "Out of the keywords list: the Ammit's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
-   }
-  },
-  {
-   "id": "sustained_recoil",
-   "category": "resource",
-   "name": "Sustained Recoil",
-   "codex": "Maximum 5 stacks.\nAt 5 stacks, the next Weapon hit deals double damage.",
-   "status": "implemented",
-   "design": {
-    "holes": "Ryan, 26 November: \"Sustained Recoil (Resource): Max 5 stacks. At 5 stacks, the next weapon hit deals double damage.\" Every weapon hit, an area's included, adds a stack; the hit that finds five consumes them all. Its bar has five cells, glowing and pulsing whole while full (his: \"indicating the next shot is the sixth\"). The six-shot count it replaced (shots) is git's.",
-    "table": {
-     "kind": "store",
-     "on": "machine",
-     "stacks": "Yes: one a weapon hit, up to five",
-     "lasts": "The skirmish; never decays"
-    }
    }
   },
   {
@@ -1723,10 +1707,10 @@
    "id": "on_use",
    "category": "trigger",
    "name": "On use",
-   "codex": "Passive trigger.\nFires once after every use of this Frame's components, every hit done (Resolve), whatever the component.\nEffects: a status on this Frame (the Cassowary's Deadeye II, a Sustained Recoil).\nA die that comes up blank is no use and fires nothing.",
+   "codex": "Passive trigger.\nFires once after every use of this Frame's components, every hit done (Resolve), whatever the component.\nEffects: a status on this Frame, or rerolls (the Cassowary's Quickdraw I, on its Negentropy Spinner alone).\nA die that comes up blank is no use and fires nothing.",
    "status": "implemented",
    "design": {
-    "holes": "Built for the Cassowary's Deadeye II (Ryan, 26 November: \"All Components gain: Resolve: Gain 1 Sustained Recoil\"). It fires after the use's own reads: the Negentropy Spinner's advance reads the count before its Resolve adds one. A stack it lays on a store stops at the store's cap. Only stack_status runs on it today."
+    "holes": "Built for the Cassowary's Deadeye II of 26 November (a stack of its store a use, git's). Since 18 December it carries the Cassowary's Quickdraw I (Ryan: \"Negentropy Spinner Gains: Resolve: Gain 1 reroll\"), on its piece alone by the effect's entry. It fires after the use's own reads. A stack it lays on a store stops at the store's cap. stack_status and gain_rerolls run on it. The codex is a session's draft."
    }
   },
   {
@@ -1736,7 +1720,7 @@
    "codex": "Passive trigger.\nFires each time this Frame's own die rolls: the round's roll, a reroll it takes part in, a Rapid or Instant roll, and another Frame's piece that rolls it.",
    "status": "implemented",
    "design": {
-    "holes": "The Giant Sloth's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its stepping die's rule. Only stack_status runs on it today. The codex is a session's draft."
+    "holes": "The Giant Sloth's Power (Ryan, 29 November: \"every time its die rolls ... it gains Power\"). The Cassowary's \"Roll:\" reads the same event, its Spun Up a roll (18 December). Only stack_status runs on it today. The codex is a session's draft."
    }
   },
   {
@@ -1896,7 +1880,7 @@
    "codex": "Kit inside a Frame, not on its die: a few numbers up or down, and at most one rule of its own.\nA chassis has 2 module slots.\nA module needs no use: it is always working.",
    "status": "implemented",
    "design": {
-    "holes": "Fitted in the harness and the quick campaign's hangar: the campaign's roster, the loot that drops them and its hangar wait for the economy pass and the hangar screen."
+    "holes": "Fitted in a Frame's kit in the main menu and the Gauntlet's hangar: the campaign's roster, the loot that drops them and its hangar wait for the economy pass and the hangar screen."
    }
   },
   {
