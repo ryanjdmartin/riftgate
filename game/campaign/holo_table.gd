@@ -5,13 +5,12 @@ extends SubViewport
 ## be a map with cities on it, not an abstract...list...thing"; "Mission select can appear as 3D
 ## holo projections on an almost-full-screen table"). A dark room, a table that fills the glass,
 ## and over its bed the country in light, as the battlefield is CARE's reconstruction of a field:
-## hexes in relief wearing the battle's own ground as their grain, with no outline, the capital
-## walled at its middle and a city at each corner, a road from each to the capital. What the run
-## stands at is read off it. A city's gate is the ring about its wall; a rift stands beside the city
-## it besieges, taller a tier, a final's crowned, and its domain's ground bleeds out from it over
-## the hexes, flat as the rift's world is in a battle, further as the gate falls; a fallen city lies
-## broken under that ground and its horde marches its road on the capital; the Convergence is the
-## dial about the capital, a cell for each battle or stand-down left. The eye stands close (Ryan, 13
+## hexes in relief, the capital walled at its middle and a city at each corner, a road from each to
+## the capital. What the run stands at is read off it. A city's gate is the ring about its wall; a
+## rift stands beside the city it besieges, taller a tier, a final's crowned, and its domain's
+## ground bleeds out from it over the hexes, further as the gate falls; a fallen city lies broken
+## under that ground and its horde marches its road on the capital; the Convergence is the dial
+## about the capital, a cell for each battle or stand-down left. The eye stands close (Ryan, 13
 ## December: "mission select table looks great, but zoom into it, the humans can be moving about it
 ## not fully in frame"): the bed's glass fills what the band and the sheet leave of the screen, side
 ## to side, and CARE's officers work round it, lit by it and cut by the frame: leaning on its far
@@ -54,14 +53,6 @@ const WATER := 1
 const ROAD := 2
 const PAD := 3
 
-## The grounds whose tiles the land's tops wear as grain, a layer each (grain): the battle's own
-## tiles for them (Map3D.TILE), so the country in light is the reconstruction's ground.
-const GRAINS := [BattleMap.Terrain.PLAIN, BattleMap.Terrain.ROUGH, BattleMap.Terrain.WATER, BattleMap.Terrain.ROAD, BattleMap.Terrain.RUINS]
-const GRAIN_M := 0.3                  # metres of the bed one tile covers: a few hexes, its texels a pixel or two on the glass
-const GRAIN_GAIN := 1.0               # 1: each tile's own lightness over its mean
-
-static var _grain: Texture2DArray = null
-
 var debug := false                    # RIFTGATE_TABLE_DEBUG
 
 var _db: ContentDB
@@ -80,7 +71,6 @@ var _dial: Dictionary = {}
 var _chosen := ""
 var _holo: ShaderMaterial
 var _marks: ShaderMaterial
-var _ground: ShaderMaterial           # the land's: no rim, the grain on its tops
 var _hex_at := PackedVector2Array()
 var _hex_h := PackedFloat32Array()
 var _hex_kind := PackedByteArray()
@@ -114,12 +104,6 @@ func setup(db: ContentDB, view_size: Vector2, density: float = 1.0) -> void:
 	_marks = ShaderMaterial.new()
 	_marks.shader = HOLO
 	_marks.set_shader_parameter("gain", 1.25)
-	_ground = ShaderMaterial.new()
-	_ground.shader = HOLO
-	_ground.set_shader_parameter("rim_gain", 0.0)
-	_ground.set_shader_parameter("grain_gain", GRAIN_GAIN)
-	_ground.set_shader_parameter("grain_metres", GRAIN_M)
-	_ground.set_shader_parameter("grain", grain())
 	_place_cities()
 	_build_room()
 	_build_table()
@@ -561,55 +545,10 @@ func _build_land() -> void:
 			_land_ix.append_array([base, base + 1 + k, base + 1 + k1])
 			_land_ix.append_array([base + 7 + k, base + 7 + k1, base + 13 + k1, base + 7 + k, base + 13 + k1, base + 13 + k])
 	_land = MeshInstance3D.new()
-	_land.material_override = _ground
+	_land.material_override = _holo
 	_land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_stage.add_child(_land)
 	_colour_land()
-
-
-## The land's grain: each of GRAINS' tiles as a layer of its lightness over the tile's mean, half
-## at the mean, so a top's grain brightens and darkens it about its own colour as the tile does.
-static func grain() -> Texture2DArray:
-	if _grain == null:
-		var layers: Array[Image] = []
-		for t in GRAINS:
-			var src := YardKit.tile(str(Map3D.TILE[t])).get_image()
-			if src.is_compressed():
-				src.decompress()
-			var w := src.get_width()
-			var h := src.get_height()
-			var mean := 0.0
-			for y in range(h):
-				for x in range(w):
-					mean += _lightness(src.get_pixel(x, y))
-			mean = maxf(1e-3, mean / float(w * h))
-			var out := Image.create(w, h, false, Image.FORMAT_R8)
-			for y in range(h):
-				for x in range(w):
-					out.set_pixel(x, y, Color(clampf(0.5 * _lightness(src.get_pixel(x, y)) / mean, 0.0, 1.0), 0.0, 0.0))
-			out.generate_mipmaps()
-			layers.append(out)
-		_grain = Texture2DArray.new()
-		_grain.create_from_images(layers)
-	return _grain
-
-
-## A colour's lightness, by the eye's weights for its channels.
-static func _lightness(c: Color) -> float:
-	return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
-
-
-## What a hex of the land is as the battle's ground: a city's ground its ruins, as a domain's
-## tileset dresses it, and the high land rough.
-static func _ground_of(kind: int, lift: float) -> int:
-	match kind:
-		WATER:
-			return BattleMap.Terrain.WATER
-		ROAD:
-			return BattleMap.Terrain.ROAD
-		PAD:
-			return BattleMap.Terrain.RUINS
-	return BattleMap.Terrain.ROUGH if lift > 0.45 else BattleMap.Terrain.PLAIN
 
 
 ## How far `p` stands from the stretch from `a` to `b`.
@@ -620,13 +559,10 @@ static func _seg_distance(p: Vector2, a: Vector2, b: Vector2) -> float:
 
 
 ## The land's colours as the run stands: the projection's own teal by a hex's ground and height,
-## grained by the battle's tile for that ground, and over it each rift's domain's ground, out to
-## where its bleed has reached, flat as the rift's world is.
+## and over it each rift's domain's ground, out to where its bleed has reached.
 func _colour_land() -> void:
 	var colours := PackedColorArray()
 	colours.resize(_hex_at.size() * 19)
-	var layers := PackedVector2Array()   # UV2.x: the hex's grain layer, -1 for none
-	layers.resize(_hex_at.size() * 19)
 	var bleeds: Array = []   # [the middle, its reach, its domain's ground, the road it has taken (a city's place) or null]
 	for s in _sites:
 		var id := str(s["id"])
@@ -645,15 +581,14 @@ func _colour_land() -> void:
 		var at := _hex_at[i]
 		var kind := int(_hex_kind[i])
 		var lift := clampf((_hex_h[i] - 0.018) / 0.14, 0.0, 1.0)
-		var c := Color(0.05, 0.22, 0.24).lerp(Color(0.18, 0.6, 0.5), lift)
+		var c := Color(0.08, 0.36, 0.4).lerp(Color(0.2, 0.8, 0.66), lift)
 		match kind:
 			WATER:
-				c = Color(0.07, 0.14, 0.38)
+				c = Color(0.06, 0.2, 0.62)
 			ROAD:
-				c = Color(0.3, 0.5, 0.46)
+				c = Color(0.4, 0.66, 0.6)
 			PAD:
-				c = Color(0.08, 0.3, 0.3)
-		var layer := float(GRAINS.find(_ground_of(kind, lift)))
+				c = Color(0.12, 0.46, 0.46)
 		for bl in bleeds:
 			var reach := float(bl[1]) + _hex_edge[i] * 0.09
 			var taken := at.distance_to(bl[0]) < reach
@@ -661,15 +596,13 @@ func _colour_land() -> void:
 				taken = _seg_distance(at, bl[3], cap) < HEX_R * 2.1 + _hex_edge[i] * 0.03 and at.distance_to(cap) > CAPITAL_R + 0.1
 			if taken:
 				c = _bleed_colour(str(bl[2]), kind, lift, _hex_edge[i])
-				layer = -1.0
+		c = c.srgb_to_linear()
 		for k in range(19):
 			colours[i * 19 + k] = c
-			layers[i * 19 + k] = Vector2(layer, 0.0)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _land_v
 	arrays[Mesh.ARRAY_TEX_UV] = _land_uv
-	arrays[Mesh.ARRAY_TEX_UV2] = layers
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = _land_ix
 	var mesh := ArrayMesh.new()
@@ -685,9 +618,17 @@ func _colour_land() -> void:
 func _bleed_colour(bleed: String, kind: int, lift: float, vein: float) -> Color:
 	if bleed.is_empty():
 		return Color(0.42, 0.24, 0.7).lerp(Color(0.78, 0.64, 1.0), lift)
-	var ground := _ground_of(kind, lift)
-	if kind == LAND and vein > VEIN_FROM:
-		ground = BattleMap.Terrain.WATER
+	var ground: int = BattleMap.Terrain.ROUGH if lift > 0.45 else -1
+	match kind:
+		WATER:
+			ground = BattleMap.Terrain.WATER
+		ROAD:
+			ground = BattleMap.Terrain.ROAD
+		PAD:
+			ground = BattleMap.Terrain.RUINS
+		_:
+			if vein > VEIN_FROM:
+				ground = BattleMap.Terrain.WATER
 	var c := DomainGround.fill(bleed, ground)
 	var top := maxf(c.r, maxf(c.g, c.b))
 	if top < BLEED_LIT:
@@ -711,9 +652,10 @@ class Holo:
 	## A flat mark of four corners, in order round it.
 	func quad(a: Vector3, b: Vector3, cc: Vector3, d: Vector3, colour: Color, light: float = 0.92) -> void:
 		var base := v.size()
+		var lin := colour.srgb_to_linear()
 		for p in [a, b, cc, d]:
 			v.append(p)
-			c.append(colour)
+			c.append(lin)
 			uv.append(Vector2(light, 0.0))
 		ix.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
 
@@ -730,17 +672,18 @@ class Holo:
 
 	## A block standing from `y0` to `y1` on four corners of the bed, in order round it.
 	func prism(corners: Array, y0: float, y1: float, colour: Color) -> void:
+		var lin := colour.srgb_to_linear()
 		var mid := Vector2.ZERO
 		for p in corners:
 			mid += p as Vector2
 		mid /= float(corners.size())
 		var base := v.size()
 		v.append(Vector3(mid.x, y1, mid.y))
-		c.append(colour)
+		c.append(lin)
 		uv.append(Vector2(0.45, 0.0))
 		for p in corners:
 			v.append(Vector3((p as Vector2).x, y1, (p as Vector2).y))
-			c.append(colour)
+			c.append(lin)
 			uv.append(Vector2(1.0, 0.0))
 		var n := corners.size()
 		for k in range(n):
@@ -751,7 +694,7 @@ class Holo:
 			var s := v.size()
 			for q in [[p0, y1, 1.0], [p1, y1, 1.0], [p1, y0, 0.0], [p0, y0, 0.0]]:
 				v.append(Vector3((q[0] as Vector2).x, float(q[1]), (q[0] as Vector2).y))
-				c.append(colour)
+				c.append(lin)
 				uv.append(Vector2(2.0, float(q[2])))
 			ix.append_array([s, s + 1, s + 2, s, s + 2, s + 3])
 

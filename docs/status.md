@@ -172,11 +172,8 @@ play line in the to-do's Ryan list.
   a front's sheet names the ground, the boss, the domain's road to its final and what a win
   brings; every win brings the boss's token (blueprints of the rift's tier or under) and the
   maker's offer; a blueprint builds for salvage, modules fit, and the commander's two powers
-  are chosen in the hangar from every power the engine runs. The staging ground is a seventh cut,
-  the table a third (19 December, on his read that its tiles looked cartoonish beside the menu's
-  ground: its land grained by the battle's own ground tiles, no outline about a hex, and its
-  colours shown as written, where they had been made linear by hand and showed darker and more
-  saturated) and the bay a second, each to be judged running (`RIFTGATE_YARD_DEBUG=1`,
+  are chosen in the hangar from every power the engine runs. The staging ground is a seventh cut
+  and the table and the bay a second, each to be judged running (`RIFTGATE_YARD_DEBUG=1`,
   `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`; `tools/yard_clip.gd` makes a clip of the
   ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
   acts, at the bay's own smaller sizes (the to-do's call); a busy scene seen from the air draws
