@@ -5,22 +5,22 @@ extends TestCase
 ## its withdrawal and back, the rewards' chosen card, and the run's end.
 
 
-func _screen(seed_value: int = 5) -> QuickRunScreen:
-	var s := QuickRunScreen.new()
-	s.setup(QuickRun.new(seed_value))
+func _screen(seed_value: int = 5) -> GauntletScreen:
+	var s := GauntletScreen.new()
+	s.setup(Gauntlet.new(seed_value))
 	return s
 
 
-func _drafted(seed_value: int = 5) -> QuickRunScreen:
+func _drafted(seed_value: int = 5) -> GauntletScreen:
 	var s := _screen(seed_value)
-	for id in QuickRun.draft_choices(s.run.db).slice(0, QuickRun.START_MACHINES):
+	for id in Gauntlet.draft_choices(s.run.db).slice(0, Gauntlet.START_MACHINES):
 		s._toggle_pick(str(id))
 	s._on_primary()
 	return s
 
 
 ## End the open fight the way a skirmish does.
-func _end(r: QuickRun, outcome: int) -> void:
+func _end(r: Gauntlet, outcome: int) -> void:
 	var sk := r.open_fight()
 	sk.outcome = outcome
 	sk.state = Skirmish.State.DONE
@@ -30,17 +30,17 @@ func test_the_draft_takes_three_and_opens_the_hangar() -> void:
 	var s := _screen()
 	assert_eq(s._title.text, "GAUNTLET", "the draft first")
 	assert_true(s._primary.disabled, "nothing picked: START waits")
-	var offered := QuickRun.draft_choices(s.run.db)
+	var offered := Gauntlet.draft_choices(s.run.db)
 	assert_true(s._content.get_child_count() >= offered.size(), "a card a chassis")
-	for id in offered.slice(0, QuickRun.START_MACHINES):
+	for id in offered.slice(0, Gauntlet.START_MACHINES):
 		s._toggle_pick(str(id))
 	assert_eq(s._picked.size(), 3, "three picked")
-	s._toggle_pick(str(offered[QuickRun.START_MACHINES]))
+	s._toggle_pick(str(offered[Gauntlet.START_MACHINES]))
 	assert_eq(s._picked.size(), 3, "never a fourth")
 	assert_false(s._primary.disabled, "START is open")
 	s._on_primary()
-	assert_eq(s.run.state, QuickRun.HANGAR, "into the hangar")
-	assert_eq(s._title.text, "BATTLE 1 OF %d" % QuickRun.BATTLES, "the first battle ahead")
+	assert_eq(s.run.state, Gauntlet.HANGAR, "into the hangar")
+	assert_eq(s._title.text, "BATTLE 1 OF %d" % Gauntlet.BATTLES, "the first battle ahead")
 	assert_true(s._sub.text.contains("HANGAR"), "in the hangar")
 	s.free()
 
@@ -72,7 +72,7 @@ func test_a_machines_passive_stands_under_its_name() -> void:
 func test_the_hangar_fits_from_the_stores_and_sets_the_squad() -> void:
 	var s := _drafted()
 	var r := s.run
-	var m: QuickRun.Machine = r.roster[0]
+	var m: Gauntlet.Machine = r.roster[0]
 	var piece := ""
 	for it in r.pool(2):
 		if it["kind"] == "component":
@@ -100,7 +100,7 @@ func test_the_hangar_fits_from_the_stores_and_sets_the_squad() -> void:
 func test_a_fight_opens_and_comes_back_to_the_track() -> void:
 	var s := _drafted()
 	s._on_primary()
-	assert_eq(s.run.state, QuickRun.BATTLE, "into the battle")
+	assert_eq(s.run.state, Gauntlet.BATTLE, "into the battle")
 	assert_eq(s._primary.text, "FIGHT", "the first fight waits")
 	s._on_primary()
 	assert_true(s._skirmish != null, "the fight's screen")
@@ -122,7 +122,7 @@ func test_the_rewards_take_the_chosen_card() -> void:
 		_end(r, Skirmish.Outcome.VICTORY)
 		r.finish_fight()
 	s._refresh()
-	assert_eq(r.state, QuickRun.REWARDS, "the boss is down")
+	assert_eq(r.state, Gauntlet.REWARDS, "the boss is down")
 	assert_true(s._primary.disabled, "nothing chosen: TAKE waits")
 	var owed := r.rewards.size()
 	s._select_reward(0)
@@ -149,11 +149,11 @@ func _stoppers(n: Node) -> Array:
 func test_every_scrolled_list_passes_a_touch_on_to_its_scroller() -> void:
 	var s := _screen()
 	assert_eq(_stoppers(s._content).size(), 0, "the draft: nothing stops a touch")
-	s._toggle_pick(str(QuickRun.draft_choices(s.run.db)[0]))
+	s._toggle_pick(str(Gauntlet.draft_choices(s.run.db)[0]))
 	assert_eq(_stoppers(s._content).size(), 0, "nor once a pick has rebuilt it")
 	s.free()
 	s = _drafted()
-	var m: QuickRun.Machine = s.run.roster[0]
+	var m: Gauntlet.Machine = s.run.roster[0]
 	assert_eq(_stoppers(s._content).size(), 0, "the hangar")
 	s._open_hardpoint(m.uid, 0, s.run.db.chassis[m.chassis].get("fixed", []).size())
 	var lists: Array = s._chooser.find_children("*", "ScrollContainer", true, false)
@@ -161,19 +161,19 @@ func test_every_scrolled_list_passes_a_touch_on_to_its_scroller() -> void:
 	assert_eq(_stoppers((lists[0] as ScrollContainer).get_child(0)).size(), 0, "and nothing in it stops a touch")
 	s._close_chooser()
 	s._on_primary()
-	assert_eq(s.run.state, QuickRun.BATTLE, "between the fights")
+	assert_eq(s.run.state, Gauntlet.BATTLE, "between the fights")
 	assert_eq(_stoppers(s._content).size(), 0, "the track and the squad's rows")
 	for i in range(s.run.encounters.size()):
 		_end(s.run, Skirmish.Outcome.VICTORY)
 		s.run.finish_fight()
 	s._refresh()
-	assert_eq(s.run.state, QuickRun.REWARDS, "the rewards")
+	assert_eq(s.run.state, Gauntlet.REWARDS, "the rewards")
 	assert_eq(_stoppers(s._content).size(), 0, "the reward cards")
 	s.free()
 
 
 ## The first card's PICK (PICKED once it is picked).
-func _first_pick(s: QuickRunScreen) -> HudButton:
+func _first_pick(s: GauntletScreen) -> HudButton:
 	for b in s._content.find_children("*", "HudButton", true, false):
 		if (b as HudButton).text in ["PICK", "PICKED"]:
 			return b
@@ -189,8 +189,8 @@ func live_test_a_drag_over_a_card_scrolls_the_draft_and_never_picks() -> void:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(720, 1280)
 	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
-	var s := QuickRunScreen.new()
-	s.run = QuickRun.new(5)
+	var s := GauntletScreen.new()
+	s.run = Gauntlet.new(5)
 	vp.add_child(s)
 	_lay_out(vp)
 	var pick := _first_pick(s)

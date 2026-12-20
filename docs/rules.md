@@ -2876,7 +2876,7 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
 
 ## The Gauntlet
 
-A run of battles with no map and no cities, Slice and Dice's flow (`sim/quick_run.gd`; the
+A run of battles with no map and no cities, Slice and Dice's flow (`sim/gauntlet.gd`; the
 main menu's GAUNTLET). The campaign's rules hold where this part says nothing, and it
 follows the main content and code: every fight is one pack dealt as a battle deals it (its
 grid and its lead), a boss's the battle's boss unit,

@@ -211,7 +211,7 @@ func _title_page() -> void:
 	gap.custom_minimum_size = Vector2(0, 28)
 	_title_box.add_child(gap)
 	_mode_button("CAMPAIGN", "campaign", "A RUN IS SAVED" if SaveGame.campaign_exists() else "")
-	_mode_button("GAUNTLET", "gauntlet", "A RUN IS SAVED" if SaveGame.quick_exists() else "")
+	_mode_button("GAUNTLET", "gauntlet", "A RUN IS SAVED" if SaveGame.gauntlet_exists() else "")
 	_mode_button("QUICK BATTLE", "battle", "A BATTLE IS SAVED" if SaveGame.exists() else "")
 	_mode_button("INSTANT SKIRMISH", "skirmish", "")
 	var gap2 := Control.new()
@@ -274,7 +274,7 @@ func _gauntlet_page() -> void:
 	_body.add_child(_hint("Its first Frames are drafted on the seed. The first pick replaces the saved run."))
 	_seed_row()
 	_commander_section("The powers the squad brings to every fight of a new Gauntlet.")
-	_launch_row("CONTINUE", _on_quick_resume, SaveGame.quick_exists(), "NEW GAUNTLET", _on_quick)
+	_launch_row("CONTINUE", _on_gauntlet_resume, SaveGame.gauntlet_exists(), "NEW GAUNTLET", _on_gauntlet)
 
 
 ## CONTINUE beside a mode's start, when a run is saved; the start alone, filled, when none is.
@@ -1171,21 +1171,21 @@ func _battle_screen(b: Battle) -> BattleScreen:
 
 ## NEW GAUNTLET on the seed, bringing the powers picked (the saved run, if any, is replaced at its
 ## first pick).
-func _on_quick() -> void:
+func _on_gauntlet() -> void:
 	setup.save()
-	var r := QuickRun.new(setup.seed_value)
+	var r := Gauntlet.new(setup.seed_value)
 	r.powers = setup.powers.duplicate()
-	_launch("GAUNTLET", func() -> Node: return _quick_screen(r))
+	_launch("GAUNTLET", func() -> Node: return _gauntlet_screen(r))
 
 
-func _on_quick_resume() -> void:
-	var r := SaveGame.load_quick()
+func _on_gauntlet_resume() -> void:
+	var r := SaveGame.load_gauntlet()
 	if r != null:
-		_launch("GAUNTLET", func() -> Node: return _quick_screen(r))
+		_launch("GAUNTLET", func() -> Node: return _gauntlet_screen(r))
 
 
-func _quick_screen(r: QuickRun) -> QuickRunScreen:
-	var screen := QuickRunScreen.new()
+func _gauntlet_screen(r: Gauntlet) -> GauntletScreen:
+	var screen := GauntletScreen.new()
 	screen.run = r
 	screen.autosave_enabled = true
 	screen.back_requested.connect(_back)

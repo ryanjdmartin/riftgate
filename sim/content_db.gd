@@ -388,7 +388,7 @@ func tier_step(chassis_id: String, to_tier: int) -> Dictionary:
 
 ## Why a machine of this chassis, at `tier` with `picks` taken, may not be bought up a tier with
 ## `pick` while the Convergence opens machines up to `open_tier` (the hangar's upgrade, Campaign and
-## QuickRun; the bible's tiers row: "you can't upgrade to tier 2 until you reach tier 2 rifts"); ""
+## Gauntlet; the bible's tiers row: "you can't upgrade to tier 2 until you reach tier 2 rifts"); ""
 ## when it may. Each upgrade carries its branch's pick where the chassis has branches (Ryan, 20
 ## November: "Tier step should bring up stats, and then the branch comes with it as the choice"),
 ## and none where it has none yet.

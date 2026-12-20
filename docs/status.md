@@ -45,11 +45,11 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1946 tests, 450,222 checks, green on 4.8-beta4 (20 December, the main menu and the loading
-  cover merged with main's economy engine, its move with no blow at every Frame drawing a line to each,
-  a gauge's gain the round takes back and every debuff card wearing what its move lays). Read the
-  checks' count, never
-  the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
+- Tests: 1946 tests, 450,222 checks, green on 4.8-beta4 (20 December, the Gauntlet's code by its
+  name, the main menu and the loading cover merged with main's economy engine, its move with no blow
+  at every Frame drawing a line to each, a gauge's gain the round takes back and every debuff card
+  wearing what its move lays). Read the checks' count, never the exit code alone (the runner fails
+  a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
@@ -191,9 +191,11 @@ play line in the to-do's Ryan list.
   What a battle should leave a squad with is his, by his play of a second battle.
 - **The screens.** The main menu (`godot --path .`, 19 December, on Ryan's "cleaning up the
   harness into an actual main menu") is the game's title: CAMPAIGN, GAUNTLET (the quick campaign,
-  renamed), QUICK BATTLE (a battle as a run deals it) and INSTANT SKIRMISH (one fight), each a
-  page with its controls and CONTINUE where a save stands, then CODEX and SETTINGS; the squad, a
-  Frame's kit and the commander's powers are picked on the pages that field them. A mode, a
+  renamed, its code too: `sim/gauntlet.gd`, `game/gauntlet/`, still an experiment on his word of 20
+  December), QUICK BATTLE (a battle as a run deals it) and INSTANT SKIRMISH (one fight), each a
+  page with its controls and CONTINUE where a save stands, then CODEX (every Frame and Sprite, for
+  now) and SETTINGS; the squad, a Frame's kit and the commander's powers are picked on the pages
+  that field them. A mode, a
   campaign's battle and the return from it, and a Gauntlet's fight open under the loading cover
   (`LoadingScreen`), which lifts once the screen has drawn. The skirmish screen, the battle
   screen, the pause menu and its settings are built, and the campaign's screens in their three

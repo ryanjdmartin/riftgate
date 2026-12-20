@@ -1,18 +1,18 @@
 extends SceneTree
 
-## The Gauntlet's runner (25 October; sim/quick_run.gd, the bible's Gauntlet row): whole runs
+## The Gauntlet's runner (25 October; sim/gauntlet.gd, the bible's Gauntlet row): whole runs
 ## played headless by `Policy`, with a plain player picking and fitting what the runs deal, into
-## docs/quick_run.md. It reads what the campaign runner cannot: a squad
+## docs/gauntlet_run.md. It reads what the campaign runner cannot: a squad
 ## fighting every fight together, the wear a battle costs, the kit a run gathers by tier, the
 ## bosses and the finale against a squad built from what it found.
-##   perl -e 'alarm 7200; exec @ARGV' godot --headless --path . -s tools/quick_run.gd -- --runs 40
+##   perl -e 'alarm 7200; exec @ARGV' godot --headless --path . -s tools/gauntlet_run.gd -- --runs 40
 ## Options: --runs N (40), --seed S (1, the first run's seed), --policy greedy|random|planner,
-## --out path (docs/quick_run.md), --team id,id,id (every run starts with these three; by
+## --out path (docs/gauntlet_run.md), --team id,id,id (every run starts with these three; by
 ## default three different draft chassis at random by the run's seed), --trace SEED (one run fight by fight), --part i/n with --json path (this process plays runs
 ## i, i+n, ... into the JSON and writes no report) and --merge a.json,b.json (the report from the
 ## parts, with the options they ran under):
-##   for i in 0 1 2 3; do godot ... -s tools/quick_run.gd -- --part $i/4 --json build/quick_$i.json & done; wait
-##   godot ... -s tools/quick_run.gd -- --merge build/quick_0.json,build/quick_1.json,build/quick_2.json,build/quick_3.json
+##   for i in 0 1 2 3; do godot ... -s tools/gauntlet_run.gd -- --part $i/4 --json build/gauntlet_$i.json & done; wait
+##   godot ... -s tools/gauntlet_run.gd -- --merge build/gauntlet_0.json,build/gauntlet_1.json,build/gauntlet_2.json,build/gauntlet_3.json
 ##
 ## The player is plain, so a verdict on its picks and fits is a verdict on the bot: it starts
 ## with three draft chassis at random; takes a chassis from an offer while the roster is short
@@ -22,7 +22,7 @@ extends SceneTree
 ## tier and the same side (a weapon for a weapon, equipment for equipment); fills and upgrades
 ## its module slots the same way.
 
-const OUT := "res://docs/quick_run.md"
+const OUT := "res://docs/gauntlet_run.md"
 
 var runs := 40
 var first_seed := 1
@@ -108,13 +108,13 @@ func _init() -> void:
 ## "battles": [{battle, tier, lead, guest, won, fights: [...], kit, wrecked}], "roster", "ms"}.
 func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
-	var r := QuickRun.new(seed_value)
+	var r := Gauntlet.new(seed_value)
 	var start: Array = team.duplicate()
 	if start.is_empty():
-		var offered := QuickRun.draft_choices(db)
+		var offered := Gauntlet.draft_choices(db)
 		var pick := RandomNumberGenerator.new()
 		pick.seed = seed_value * 7907 + 3
-		while start.size() < QuickRun.START_MACHINES:
+		while start.size() < Gauntlet.START_MACHINES:
 			var id := str(offered[pick.randi_range(0, offered.size() - 1)])
 			if not start.has(id):
 				start.append(id)
@@ -122,10 +122,10 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 	var out := {"seed": seed_value, "team": start, "won": false, "battles_won": 0, "lost_at": {}, "stalled": false, "battles": []}
 	var battle_rec := {}
 	var guard := 0
-	while r.state != QuickRun.OVER and guard < 4000:
+	while r.state != Gauntlet.OVER and guard < 4000:
 		guard += 1
 		match r.state:
-			QuickRun.HANGAR:
+			Gauntlet.HANGAR:
 				_refit(r)
 				battle_rec = {"battle": r.battle, "tier": r.tier(), "lead": r.lead, "guest": r.guest, "won": false,
 					"fights": [], "kit": _kit(r), "finale": r.is_finale()}
@@ -133,7 +133,7 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 					print("battle %d, tier %d: %s%s; squad %s; kit %s" % [r.battle, r.tier() + 1, r.lead, (" + " + r.guest) if not r.guest.is_empty() else "",
 						str(r.squad.map(func(uid) -> String: return r.machine(int(uid)).chassis)), str(battle_rec["kit"])])
 				r.start_battle()
-			QuickRun.BATTLE:
+			Gauntlet.BATTLE:
 				var sk := r.open_fight()
 				sk.begin()
 				var pol := Policy.make(policy, seed_value * 1000 + guard)
@@ -148,14 +148,14 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 				if verbose:
 					print("  %s (%s): %s in %d rounds, %d standing, %.0f%% hull left" % [rep["kind"], rep["domain"], "won" if rep["won"] else "lost",
 						int(rep["rounds"]), int(rep["standing"]), float(rep["hull_left"])])
-				if r.state != QuickRun.BATTLE:
+				if r.state != Gauntlet.BATTLE:
 					var h: Dictionary = r.history[r.history.size() - 1]
 					battle_rec["won"] = bool(h["won"])
 					battle_rec["wrecked"] = h.get("wrecked", [])
 					out["battles"].append(battle_rec)
 					if bool(h["won"]):
 						out["battles_won"] = int(out["battles_won"]) + 1
-			QuickRun.REWARDS:
+			Gauntlet.REWARDS:
 				var reward: Dictionary = r.rewards[0]
 				var pick := _choose(r, reward)
 				if verbose:
@@ -170,9 +170,9 @@ func play_run(seed_value: int, verbose: bool = false) -> Dictionary:
 
 ## The plain player's pick: a chassis while the roster is short of a squad, else the piece of
 ## the highest tier, a component before a module.
-func _choose(r: QuickRun, reward: Dictionary) -> int:
+func _choose(r: Gauntlet, reward: Dictionary) -> int:
 	var choices: Array = reward["choices"]
-	if r.roster.size() < QuickRun.SQUAD:
+	if r.roster.size() < Gauntlet.SQUAD:
 		for i in range(choices.size()):
 			if choices[i]["kind"] == "chassis":
 				return i
@@ -189,7 +189,7 @@ func _choose(r: QuickRun, reward: Dictionary) -> int:
 	return best if best >= 0 else 0
 
 
-func _tier_of(r: QuickRun, it: Dictionary) -> int:
+func _tier_of(r: Gauntlet, it: Dictionary) -> int:
 	if it["kind"] == "component":
 		return r.db.component_tier(str(it["id"]))
 	if it["kind"] == "module":
@@ -197,21 +197,21 @@ func _tier_of(r: QuickRun, it: Dictionary) -> int:
 	return r.db.chassis_tier(str(it["id"]))
 
 
-func _is_weapon(r: QuickRun, cid: String) -> bool:
+func _is_weapon(r: Gauntlet, cid: String) -> bool:
 	return str(r.db.components.get(cid, {}).get("face", {}).get("kind", "attack")) == "attack"
 
 
 ## The plain player's hangar: the roster's first four; empty hardpoints filled with the stores'
 ## best piece; a fitted piece swapped for a stored one of a higher tier on the same side; the
 ## module slots filled and upgraded the same way.
-func _refit(r: QuickRun) -> void:
+func _refit(r: Gauntlet) -> void:
 	var uids: Array = []
 	for m in r.roster:
-		if uids.size() < QuickRun.SQUAD:
+		if uids.size() < Gauntlet.SQUAD:
 			uids.append(m.uid)
 	r.set_squad(uids)
 	for uid in uids:
-		var m: QuickRun.Machine = r.machine(int(uid))
+		var m: Gauntlet.Machine = r.machine(int(uid))
 		# Empty hardpoints first, with the best stored piece of any side.
 		while m.loadout.size() < r.hardpoints(m):
 			var best := _best_stored(r, func(_cid: String) -> bool: return true)
@@ -236,7 +236,7 @@ func _refit(r: QuickRun) -> void:
 				r.fit_module(m.uid, slot, best_mod)
 
 
-func _best_stored(r: QuickRun, ok: Callable) -> String:
+func _best_stored(r: Gauntlet, ok: Callable) -> String:
 	var best := ""
 	for cid in r.components.keys():
 		if int(r.components[cid]) > 0 and ok.call(str(cid)) and (best.is_empty() or r.db.component_tier(str(cid)) > r.db.component_tier(best)):
@@ -244,7 +244,7 @@ func _best_stored(r: QuickRun, ok: Callable) -> String:
 	return best
 
 
-func _best_module(r: QuickRun) -> String:
+func _best_module(r: Gauntlet) -> String:
 	var best := ""
 	for mid in r.modules.keys():
 		if int(r.modules[mid]) > 0 and (best.is_empty() or int(r.db.modules[mid]["tier"]) > int(r.db.modules[best]["tier"])):
@@ -254,10 +254,10 @@ func _best_module(r: QuickRun) -> String:
 
 ## The squad's kit as a battle opens: its hardpoint pieces by tier ("t0" the basics to "t3"),
 ## its empty hardpoints and its modules.
-func _kit(r: QuickRun) -> Dictionary:
+func _kit(r: Gauntlet) -> Dictionary:
 	var k := {"t0": 0, "t1": 0, "t2": 0, "t3": 0, "empty": 0, "modules": 0, "machines": r.squad.size()}
 	for uid in r.squad:
-		var m: QuickRun.Machine = r.machine(int(uid))
+		var m: Gauntlet.Machine = r.machine(int(uid))
 		for cid in m.loadout:
 			var t := 0 if r.db.is_basic(str(cid)) else r.db.component_tier(str(cid))   # "t0" the basics, a flag on tier one
 			k["t%d" % clampi(t, 0, 3)] = int(k["t%d" % clampi(t, 0, 3)]) + 1
@@ -270,13 +270,13 @@ func _kit(r: QuickRun) -> Dictionary:
 
 func report(results: Array, secs: float) -> String:
 	var L: Array[String] = []
-	L.append("# Quick run")
+	L.append("# Gauntlet run")
 	L.append("")
-	L.append("Generated by `tools/quick_run.gd` on %s: %d runs from seed %d in %.0f s, the %s rung, %s. Do not edit by hand." % [
+	L.append("Generated by `tools/gauntlet_run.gd` on %s: %d runs from seed %d in %.0f s, the %s rung, %s. Do not edit by hand." % [
 		Time.get_date_string_from_system(), results.size(), int(results[0]["seed"]) if not results.is_empty() else first_seed, secs, Policy.kind_name(policy),
 		("every run starting with " + ", ".join(team)) if not team.is_empty() else "each run starting with three different draft chassis at random"])
 	L.append("")
-	L.append("The Gauntlet (`sim/quick_run.gd`; the bible's Gauntlet row): twelve battles at a tier every four, then the finale; a battle's fights before its boss are the Rupture's Fractures (three, four, five), one, two and three of them elites, then the boss's fight, every fight one pack dealt as a battle deals it (the boss with its curated escort or alone, a final's hero with three of its domain's units, the finale's line), the shield full as each fight opens, nothing mended until the boss falls, a wipe ending the run. It follows the main content and code (Ryan, 7 November); every number is a placeholder. The player is plain (the runner's header): a verdict on its picks and fits is a verdict on the bot. Read the bands.")
+	L.append("The Gauntlet (`sim/gauntlet.gd`; the bible's Gauntlet row): twelve battles at a tier every four, then the finale; a battle's fights before its boss are the Rupture's Fractures (three, four, five), one, two and three of them elites, then the boss's fight, every fight one pack dealt as a battle deals it (the boss with its curated escort or alone, a final's hero with three of its domain's units, the finale's line), the shield full as each fight opens, nothing mended until the boss falls, a wipe ending the run. It follows the main content and code (Ryan, 7 November); every number is a placeholder. The player is plain (the runner's header): a verdict on its picks and fits is a verdict on the bot. Read the bands.")
 	L.append("")
 	var won := 0
 	var stalled := 0
@@ -321,7 +321,7 @@ func report(results: Array, secs: float) -> String:
 	L.append("")
 	L.append("| Battle | Tier | Reached | Won | Hull before the boss | Wrecked | Kit: t0 / t1 / t2 / t3 · empty · modules | Machines |")
 	L.append("|---|---|---|---|---|---|---|---|")
-	for n in range(1, QuickRun.BATTLES + 2):
+	for n in range(1, Gauntlet.BATTLES + 2):
 		var at_n: Array = []
 		for r in results:
 			for b in r["battles"]:
@@ -344,7 +344,7 @@ func report(results: Array, secs: float) -> String:
 				kit[k] = float(kit[k]) + float(b["kit"].get(k, 0))
 		var nb := float(at_n.size())
 		L.append("| %s | %d | %d | %d%% | %s | %.2f | %.1f / %.1f / %.1f / %.1f · %.1f · %.1f | %.1f |" % [
-			"finale" if n > QuickRun.BATTLES else str(n), mini(QuickRun.TOP_TIER, (n - 1) / QuickRun.TIER_EVERY) + 1, at_n.size(), roundi(100.0 * won_n / nb),
+			"finale" if n > Gauntlet.BATTLES else str(n), mini(Gauntlet.TOP_TIER, (n - 1) / Gauntlet.TIER_EVERY) + 1, at_n.size(), roundi(100.0 * won_n / nb),
 			("%.0f%%" % _mean(hull_boss)) if not hull_boss.is_empty() else "",
 			wrecked / nb, kit["t0"] / nb, kit["t1"] / nb, kit["t2"] / nb, kit["t3"] / nb, kit["empty"] / nb, kit["modules"] / nb, kit["machines"] / nb])
 	L.append("")
@@ -356,7 +356,7 @@ func report(results: Array, secs: float) -> String:
 	L.append("| Fight | Tier | Fights | Won | Rounds | Hull left after |")
 	L.append("|---|---|---|---|---|---|")
 	for kind in ["formation", "elite", "boss", "final", "finale"]:
-		for t in range(QuickRun.TOP_TIER + 1):
+		for t in range(Gauntlet.TOP_TIER + 1):
 			var n_f := 0
 			var n_won := 0
 			var rounds: Array[float] = []
@@ -398,7 +398,7 @@ func report(results: Array, secs: float) -> String:
 	L.append("")
 	L.append("| Machine | Runs started | Battles won, mean | Runs won |")
 	L.append("|---|---|---|---|")
-	for id in QuickRun.draft_choices(db):
+	for id in Gauntlet.draft_choices(db):
 		var started := 0
 		var bw := 0.0
 		var rw := 0

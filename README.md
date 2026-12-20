@@ -48,11 +48,11 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `policy.gd`), for the campaign runner
   - `campaign.gd` the run: five cities and their gates, rifts rolled as fronts, the roster and
     its shop, salvage, the between-battle rules, the finale
-  - `quick_run.gd` the Gauntlet: battles without the map, each its fights back to back
+  - `gauntlet.gd` the Gauntlet: battles without the map, each its fights back to back
     and then its boss, with the loot and the hangar's verbs between
   - `profile.gd` what outlives a run: the pool, the codex, the tier, the favour piece
   - `save.gd` the battle to `user://battle.json` and back, the run to `user://campaign.json`,
-    the Gauntlet to `user://quick_run.json`, the profile to `user://profile.json`
+    the Gauntlet to `user://gauntlet.json`, the profile to `user://profile.json`
 - `content/`: game data. `vocabulary.json` (every mechanic term; `codex` is the rule as the
   player reads it), `factions.json`, `foes.json`, `chassis.json`, `components.json`,
   `modules.json`, `loot.json` (the field's caches), `commander.json` (the commander's powers and
@@ -80,7 +80,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     and the painted other world, composited by `bleed.gd`), `map_orient.gd` (MAP VIEW),
     `orders_board.gd`, `top_bar.gd`, `boss_reveal.gd`, `map_tuner.gd`
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
-  - `quick/quick_run_screen.gd` the Gauntlet's screens: the draft, the hangar, the track
+  - `gauntlet/gauntlet_screen.gd` the Gauntlet's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
   - `campaign/campaign_screen.gd` the campaign between its battles, over three places built in
     code: the staging ground behind the menu (`staging_ground.gd` conducts a scene of a
@@ -113,7 +113,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Generated documents: `export_vocabulary.gd`, `pages/bible_tables.py`,
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
     `pages/tide_marks_page.py`, `pages/tier_one_bench_page.py`, `synergy_map.py`
-  - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `quick_run.gd`,
+  - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `gauntlet_run.gd`,
     `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning), `front_model.gd` (the
     choice of front on the campaign's own engine, every battle won)
   - Probes: `special_probe.gd` and `chain_probe.gd` (each with a `_read.py`),
@@ -167,7 +167,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Generated: `vocabulary.md` (from the vocabulary), `voice.md` (every shown text Ryan has
     signed as his own, read before a session drafts shown text), `synergy_map.md` (who sets
     and who reads every status and resource), `balance.md`, `campaign_run.md`, `battle_run.md`,
-    `quick_run.md` and `map_survey.md` (the runners').
+    `gauntlet_run.md` and `map_survey.md` (the runners').
   - Proposals and briefs, each a design's one home until its decisions are rows and content,
     then retired to git: `briefs/` (its README says what each waits on), among them
     `briefs/foes_line.md` (the foes' line, the battle's enemy side: Ryan's direction, locked on
@@ -400,11 +400,11 @@ perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/campaign_run
 # the map's player: it never fights a pack one short at the wall. The report names either.
 perl -e 'alarm 3600; exec @ARGV' godot --headless --path . -s tools/battle_run.gd -- --seeds 20
 
-# the Gauntlet's runner into docs/quick_run.md: whole Gauntlet runs played headless
+# the Gauntlet's runner into docs/gauntlet_run.md: whole Gauntlet runs played headless
 # by a plain player. --runs N, --seed S, --policy random|planner, --team a,b,c, --out path;
 # --trace SEED prints one run. In four parts, then the merge:
-for i in 0 1 2 3; do perl -e 'alarm 7200; exec @ARGV' godot --headless --path . -s tools/quick_run.gd -- --runs 40 --part $i/4 --json build/quick_$i.json & done; wait
-perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/quick_run.gd -- --merge build/quick_0.json,build/quick_1.json,build/quick_2.json,build/quick_3.json
+for i in 0 1 2 3; do perl -e 'alarm 7200; exec @ARGV' godot --headless --path . -s tools/gauntlet_run.gd -- --runs 40 --part $i/4 --json build/gauntlet_$i.json & done; wait
+perl -e 'alarm 600; exec @ARGV' godot --headless --path . -s tools/gauntlet_run.gd -- --merge build/gauntlet_0.json,build/gauntlet_1.json,build/gauntlet_2.json,build/gauntlet_3.json
 
 # the map survey into docs/map_survey.md: generated maps measured (each ground's share, the
 # water, the horde's narrowest crossing, the phases each way of moving takes, the relief), then
@@ -499,7 +499,7 @@ python3 tools/trace_compare.py --records build/fight_before.hash build/fight.has
 # a scene to a PNG at 720x1280 (needs a window); a third argument poses the screen first
 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/skirmish/skirmish_screen.tscn shot.png codex
 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/battle/battle_screen.tscn shot.png route
-godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/quick/quick_run_screen.tscn shot.png hangar
+godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/gauntlet/gauntlet_screen.tscn shot.png hangar
 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/main_menu.tscn shot.png squad
 RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . --resolution 360x640 -s tools/screenshot.gd -- res://game/battle/battle_screen.tscn phone.png
 # Skirmish poses: codex, mechcodex, dieview, termtip, hold (the second die's readout), mechhold, foehold,

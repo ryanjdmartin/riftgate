@@ -6,18 +6,18 @@ extends TestCase
 ## the loot, the token, the offer), the hangar's verbs and the save. Fights are forced to their
 ## ends here; the bot plays a battle for real once. Content ids come from the content.
 
-const TMP := "user://test_quick_run.json"
+const TMP := "user://test_gauntlet.json"
 
 
 ## A run past its draft: the first three chassis the draft offers.
-func _run(seed_value: int = 5) -> QuickRun:
-	var r := QuickRun.new(seed_value)
-	r.choose(QuickRun.draft_choices(r.db).slice(0, QuickRun.START_MACHINES))
+func _run(seed_value: int = 5) -> Gauntlet:
+	var r := Gauntlet.new(seed_value)
+	r.choose(Gauntlet.draft_choices(r.db).slice(0, Gauntlet.START_MACHINES))
 	return r
 
 
 ## End the open fight the way a skirmish does.
-func _end(r: QuickRun, outcome: int) -> Dictionary:
+func _end(r: Gauntlet, outcome: int) -> Dictionary:
 	var sk := r.open_fight()
 	sk.outcome = outcome
 	sk.state = Skirmish.State.DONE
@@ -25,10 +25,10 @@ func _end(r: QuickRun, outcome: int) -> Dictionary:
 
 
 ## Move a run to a battle of the given number (1 is the first) at the hangar.
-func _at_battle(r: QuickRun, n: int) -> void:
+func _at_battle(r: Gauntlet, n: int) -> void:
 	r.battle = n - 1
 	r._roll_battle()
-	r.state = QuickRun.HANGAR
+	r.state = Gauntlet.HANGAR
 
 
 ## The commander's powers the menu picked (the bible's section 8) come to every fight of the
@@ -45,22 +45,22 @@ func test_the_commanders_powers_come_to_every_fight_and_survive_a_save() -> void
 	var sk := r.open_fight()
 	assert_eq(sk.powers.map(func(p) -> String: return str(p["id"])), picks, "the fight brings the run's")
 	assert_true(sk.powers.all(func(p) -> bool: return int(p["ready"]) == 0), "every one up")
-	var back := SaveGame.quick_from_dict(JSON.parse_string(JSON.stringify(SaveGame.quick_to_dict(r))))
+	var back := SaveGame.gauntlet_from_dict(JSON.parse_string(JSON.stringify(SaveGame.gauntlet_to_dict(r))))
 	assert_eq(back.powers, picks, "and the run keeps them through a save")
 
 
 func test_the_draft_is_every_runnable_tier_one_and_takes_three_different() -> void:
 	var db := ContentDB.load_default()
-	var offered := QuickRun.draft_choices(db)
-	assert_true(offered.size() >= QuickRun.START_MACHINES, "enough to pick from")
+	var offered := Gauntlet.draft_choices(db)
+	assert_true(offered.size() >= Gauntlet.START_MACHINES, "enough to pick from")
 	for id in offered:
 		assert_eq(db.chassis_tier(str(id)), 1, "%s is a tier one" % id)
 		assert_true(db.chassis_runnable(str(id)), "%s can be fielded" % id)
 	for id in db.chassis_of_tier(1):
 		if db.chassis_runnable(str(id)):
 			assert_true(offered.has(str(id)), "every runnable tier one is offered: %s" % id)
-	var r := QuickRun.new(3)
-	assert_eq(r.state, QuickRun.DRAFT, "a run opens on the draft")
+	var r := Gauntlet.new(3)
+	assert_eq(r.state, Gauntlet.DRAFT, "a run opens on the draft")
 	assert_false(r.choose(offered.slice(0, 2)), "two are not enough")
 	assert_false(r.choose([offered[0], offered[0], offered[1]]), "three different ones")
 	var upper := ""
@@ -69,9 +69,9 @@ func test_the_draft_is_every_runnable_tier_one_and_takes_three_different() -> vo
 			upper = str(id)
 	if not upper.is_empty():
 		assert_false(r.choose([offered[0], offered[1], upper]), "a tier two is not in the draft")
-	assert_eq(r.state, QuickRun.DRAFT, "a refused pick starts nothing")
+	assert_eq(r.state, Gauntlet.DRAFT, "a refused pick starts nothing")
 	assert_true(r.choose(offered.slice(0, 3)), "three different tier ones start it")
-	assert_eq(r.state, QuickRun.HANGAR, "into the hangar, the first battle shown")
+	assert_eq(r.state, Gauntlet.HANGAR, "into the hangar, the first battle shown")
 	assert_eq(r.roster.size(), 3, "three machines")
 	assert_eq(r.squad.size(), 3, "all three in the squad")
 	for m in r.roster:
@@ -83,17 +83,17 @@ func test_the_draft_is_every_runnable_tier_one_and_takes_three_different() -> vo
 
 func test_a_battle_holds_its_fractures_with_the_elites_folded_in() -> void:
 	var r := _run()
-	for t in range(QuickRun.TOP_TIER + 1):
-		_at_battle(r, 1 + t * QuickRun.TIER_EVERY)
+	for t in range(Gauntlet.TOP_TIER + 1):
+		_at_battle(r, 1 + t * Gauntlet.TIER_EVERY)
 		assert_eq(r.tier(), t, "battle %d is tier %d" % [r.battle, t])
 		var enc: Array = r.encounters
-		assert_eq(enc.size(), QuickRun.FRACTURES[t] + 1, "the Fractures' fights, then the boss")
+		assert_eq(enc.size(), Gauntlet.FRACTURES[t] + 1, "the Fractures' fights, then the boss")
 		var elites := enc.filter(func(e) -> bool: return e["kind"] == "elite").size()
-		assert_eq(elites, QuickRun.ELITES[t], "elites folded into the count")
+		assert_eq(elites, Gauntlet.ELITES[t], "elites folded into the count")
 		assert_eq(enc[0]["kind"], "formation", "a formation opens the battle")
 		var last: Dictionary = enc[enc.size() - 1]
 		if str(last["kind"]) == "final":
-			assert_true(t >= QuickRun.FINAL_TIER, "a final closes a battle from tier two")
+			assert_true(t >= Gauntlet.FINAL_TIER, "a final closes a battle from tier two")
 			assert_eq(str(last["foe"]), str(r.party.get(r.lead, "")), "the lead's dealt hero")
 		else:
 			assert_eq(last["kind"], "boss", "the boss closes it")
@@ -127,7 +127,7 @@ func test_the_guest_joins_from_tier_two_and_takes_every_other_formation() -> voi
 		var r := _run(seed_value)
 		_at_battle(r, 1)
 		assert_eq(r.guest, "", "no guest at tier one")
-		_at_battle(r, 1 + QuickRun.GUEST_TIER * QuickRun.TIER_EVERY)
+		_at_battle(r, 1 + Gauntlet.GUEST_TIER * Gauntlet.TIER_EVERY)
 		assert_ne(r.guest, "", "a guest from tier two")
 		assert_ne(r.guest, r.lead, "another domain")
 		var formations: Array = r.encounters.filter(func(e) -> bool: return e["kind"] == "formation")
@@ -140,10 +140,10 @@ func test_the_guest_joins_from_tier_two_and_takes_every_other_formation() -> voi
 
 func test_twelve_battles_then_the_finale_on_the_partys_line() -> void:
 	var r := _run()
-	for n in range(1, QuickRun.BATTLES + 2):
+	for n in range(1, Gauntlet.BATTLES + 2):
 		_at_battle(r, n)
-		assert_eq(r.tier(), mini(QuickRun.TOP_TIER, (n - 1) / QuickRun.TIER_EVERY), "battle %d's tier" % n)
-		assert_eq(r.is_finale(), n > QuickRun.BATTLES, "battle %d is the finale or not" % n)
+		assert_eq(r.tier(), mini(Gauntlet.TOP_TIER, (n - 1) / Gauntlet.TIER_EVERY), "battle %d's tier" % n)
+		assert_eq(r.is_finale(), n > Gauntlet.BATTLES, "battle %d is the finale or not" % n)
 	var last: Dictionary = r.encounters[r.encounters.size() - 1]
 	assert_eq(last["kind"], "finale", "the finale's last fight")
 	var line: Array = last["line"]
@@ -161,13 +161,13 @@ func test_a_final_may_close_a_battle_from_tier_two_and_leaves_the_finales_line()
 		var r := _run(seed_value)
 		_at_battle(r, 1)
 		assert_ne(r.encounters[r.encounters.size() - 1]["kind"], "final", "never at tier one")
-		_at_battle(r, 1 + QuickRun.FINAL_TIER * QuickRun.TIER_EVERY)
+		_at_battle(r, 1 + Gauntlet.FINAL_TIER * Gauntlet.TIER_EVERY)
 		if r.encounters[r.encounters.size() - 1]["kind"] == "final":
 			finals += 1
 	assert_true(finals > 0, "a final turns up as a boss from tier two (%d of 12)" % finals)
 	# Its bosses beaten, a domain's next boss fight is its final while its hero stands.
 	var r := _run(4)
-	_at_battle(r, 1 + QuickRun.FINAL_TIER * QuickRun.TIER_EVERY)
+	_at_battle(r, 1 + Gauntlet.FINAL_TIER * Gauntlet.TIER_EVERY)
 	r.bosses_ended[r.lead] = Array(r.db.bosses_of(r.lead))
 	var enc := r._boss_encounter(r.tier())
 	assert_eq(enc["kind"], "final", "the final, the bosses all beaten")
@@ -194,7 +194,7 @@ func test_a_final_may_close_a_battle_from_tier_two_and_leaves_the_finales_line()
 			promoted += 1
 	assert_eq(promoted, r.party.size() - 1, "the others still promoted")
 	var r2 := _run(4)
-	_at_battle(r2, 1 + QuickRun.FINAL_TIER * QuickRun.TIER_EVERY)
+	_at_battle(r2, 1 + Gauntlet.FINAL_TIER * Gauntlet.TIER_EVERY)
 	r2.bosses_ended[r2.lead] = Array(r2.db.bosses_of(r2.lead))
 	r2.finals_won.append(r2.lead)
 	assert_eq(r2._boss_encounter(r2.tier())["kind"], "boss", "a won final never comes back: a boss again")
@@ -203,8 +203,8 @@ func test_a_final_may_close_a_battle_from_tier_two_and_leaves_the_finales_line()
 func test_a_boss_brings_its_curated_escort() -> void:
 	var r := _run(6)
 	var counts: Array = []
-	for t in range(QuickRun.TOP_TIER + 1):
-		_at_battle(r, 1 + t * QuickRun.TIER_EVERY)
+	for t in range(Gauntlet.TOP_TIER + 1):
+		_at_battle(r, 1 + t * Gauntlet.TIER_EVERY)
 		var boss := {"kind": "boss", "domain": r.lead, "foe": r.draw_boss(r.lead)}
 		var foes: Array = r.encounter_foes(boss)
 		var n: int = foes.filter(func(f) -> bool: return f.escorts).size()
@@ -232,7 +232,7 @@ func test_a_boss_brings_its_curated_escort() -> void:
 func test_a_fight_carries_its_damage_and_opens_the_next_on_a_full_shield() -> void:
 	var r := _run()
 	assert_true(r.start_battle(), "into the battle")
-	assert_eq(r.state, QuickRun.BATTLE, "a battle under way")
+	assert_eq(r.state, Gauntlet.BATTLE, "a battle under way")
 	var sk := r.open_fight()
 	sk.begin()
 	assert_eq(sk.mechs.size(), r.squad.size(), "the whole squad fights")
@@ -259,7 +259,7 @@ func test_a_wipe_ends_the_run_where_it_fell() -> void:
 	_end(r, Skirmish.Outcome.VICTORY)
 	var rep := _end(r, Skirmish.Outcome.DEFEAT)
 	assert_false(rep["won"], "lost")
-	assert_eq(r.state, QuickRun.OVER, "the run is over")
+	assert_eq(r.state, Gauntlet.OVER, "the run is over")
 	assert_false(r.won, "lost")
 	assert_eq(r.lost_at["battle"], 1, "in the first battle")
 	assert_eq(r.lost_at["fight"], 1, "at its second fight")
@@ -271,14 +271,14 @@ func test_the_boss_falling_mends_the_squad_and_owes_the_rewards() -> void:
 	r.start_battle()
 	var a: Unit = r.units[0]
 	var b: Unit = r.units[1]
-	var ma: QuickRun.Machine = r.machine(a.id)
-	var mb: QuickRun.Machine = r.machine(b.id)
+	var ma: Gauntlet.Machine = r.machine(a.id)
+	var mb: Gauntlet.Machine = r.machine(b.id)
 	assert_true(ma.loadout.size() >= 1 and mb.loadout.size() >= 1, "both carry a hardpoint piece")
 	b.hull = 0
 	var fights := r.encounters.size()
 	for i in range(fights):
 		_end(r, Skirmish.Outcome.VICTORY)
-	assert_eq(r.state, QuickRun.REWARDS, "the boss is down: the rewards")
+	assert_eq(r.state, Gauntlet.REWARDS, "the boss is down: the rewards")
 	assert_true(r.units.is_empty(), "the battle's machines are let go: the next is made whole")
 	var stock_a: Array = r.db.chassis[ma.chassis].get("loadout", [])
 	var stock_b: Array = r.db.chassis[mb.chassis].get("loadout", [])
@@ -290,7 +290,7 @@ func test_the_boss_falling_mends_the_squad_and_owes_the_rewards() -> void:
 	assert_eq(kinds[kinds.size() - 2], "token", "then the token")
 	assert_eq(kinds[kinds.size() - 1], "offer", "then the offer")
 	for reward in r.rewards:
-		assert_true(reward["choices"].size() >= 1 and reward["choices"].size() <= QuickRun.CHOICES, "one of up to three")
+		assert_true(reward["choices"].size() >= 1 and reward["choices"].size() <= Gauntlet.CHOICES, "one of up to three")
 	assert_eq(r.history[0]["won"], true, "the battle won")
 	assert_true(r.bosses_ended.has(str(r.history[0]["lead"])), "its boss marked beaten")
 
@@ -302,10 +302,10 @@ func test_the_loot_and_the_token_follow_the_tier() -> void:
 		for it in r._loot_choices():
 			var t: int = r.db.component_tier(it["id"]) if it["kind"] == "component" else int(r.db.modules[it["id"]]["tier"])
 			assert_eq(t, 1, "tier one's loot is tier one")
-	for battle_tier in range(QuickRun.TOP_TIER + 1):
-		_at_battle(r, 1 + battle_tier * QuickRun.TIER_EVERY)
+	for battle_tier in range(Gauntlet.TOP_TIER + 1):
+		_at_battle(r, 1 + battle_tier * Gauntlet.TIER_EVERY)
 		var token: Array = r._token_choices()
-		assert_eq(token.size(), QuickRun.CHOICES, "a choice of three at tier %d" % (battle_tier + 1))
+		assert_eq(token.size(), Gauntlet.CHOICES, "a choice of three at tier %d" % (battle_tier + 1))
 		var comps: Array = r.pool(battle_tier + 1).filter(func(it) -> bool: return it["kind"] == "component")
 		var shown := 0
 		for it in token:
@@ -314,7 +314,7 @@ func test_the_loot_and_the_token_follow_the_tier() -> void:
 				assert_eq(r.db.component_tier(it["id"]), battle_tier + 1, "the token's components at the battle's tier")
 			else:
 				assert_eq(int(r.db.modules[it["id"]]["tier"]), battle_tier + 1, "a module fills a thin tier")
-		assert_eq(shown, mini(QuickRun.CHOICES, comps.size()), "components first, all the tier holds")
+		assert_eq(shown, mini(Gauntlet.CHOICES, comps.size()), "components first, all the tier holds")
 	for i in range(30):
 		for it in r._loot_choices():
 			var t: int = r.db.component_tier(it["id"]) if it["kind"] == "component" else int(r.db.modules[it["id"]]["tier"])
@@ -326,7 +326,7 @@ func test_the_loot_and_the_token_follow_the_tier() -> void:
 
 func test_the_offer_is_one_makers_its_chassis_at_or_under_the_tier() -> void:
 	var r := _run(11)
-	for n in [1, 1 + QuickRun.TIER_EVERY, 1 + 2 * QuickRun.TIER_EVERY]:
+	for n in [1, 1 + Gauntlet.TIER_EVERY, 1 + 2 * Gauntlet.TIER_EVERY]:
 		_at_battle(r, n)
 		var shown := r.tier() + 1
 		for mk in r.db.makers.keys():
@@ -344,7 +344,7 @@ func test_the_offer_is_one_makers_its_chassis_at_or_under_the_tier() -> void:
 					"module":
 						assert_eq(str(r.db.modules[it["id"]]["maker"]), str(mk), "the maker's own module")
 						assert_true(int(r.db.modules[it["id"]]["tier"]) <= shown, "at or under the tier")
-	_at_battle(r, 1 + 2 * QuickRun.TIER_EVERY)
+	_at_battle(r, 1 + 2 * Gauntlet.TIER_EVERY)
 	var any_upper := false
 	for mk in r.db.makers.keys():
 		for it in r._offer_choices(str(mk)):
@@ -366,14 +366,14 @@ func test_the_first_battle_is_the_opening_domains_and_its_offer_the_fourth_machi
 		for e in r.encounters:
 			assert_eq(str(e["domain"]), opening, "every fight of it")
 		r.start_battle()
-		assert_eq(r.units.size(), QuickRun.START_MACHINES, "fought by the draft's three")
+		assert_eq(r.units.size(), Gauntlet.START_MACHINES, "fought by the draft's three")
 		for i in range(r.encounters.size()):
 			_end(r, Skirmish.Outcome.VICTORY)
 		var offer: Dictionary = r.rewards[r.rewards.size() - 1]
 		assert_eq(str(offer["kind"]), "offer", "the offer comes last")
 		var choices: Array = offer["choices"]
 		var held: Array = r.roster.map(func(m) -> String: return m.chassis)
-		assert_eq(choices.size(), mini(QuickRun.CHOICES, Campaign.machines_open(r.db, str(offer["maker"]), 0, held).size()), "three of the maker's machines, or as many as it has")
+		assert_eq(choices.size(), mini(Gauntlet.CHOICES, Campaign.machines_open(r.db, str(offer["maker"]), 0, held).size()), "three of the maker's machines, or as many as it has")
 		assert_true(choices.size() >= 1, "a maker with a machine to put up")
 		for it in choices:
 			assert_eq(str(it["kind"]), "chassis", "machines alone: the fourth is never weighed against kit")
@@ -384,8 +384,8 @@ func test_the_first_battle_is_the_opening_domains_and_its_offer_the_fourth_machi
 		while r.rewards.size() > 1:
 			r.take(0)
 		assert_true(r.take(0), "the machine taken")
-		assert_eq(r.roster.size(), QuickRun.SQUAD, "the fourth machine")
-		assert_eq(r.squad.size(), QuickRun.SQUAD, "in the squad")
+		assert_eq(r.roster.size(), Gauntlet.SQUAD, "the fourth machine")
+		assert_eq(r.squad.size(), Gauntlet.SQUAD, "in the squad")
 		later[r.lead] = true
 		# The second battle's offer is the catalogue's again: a chassis, a component, a module.
 		r.start_battle()
@@ -403,7 +403,7 @@ func test_taking_the_rewards_stocks_them_and_opens_the_hangar_on_the_next_battle
 		_end(r, Skirmish.Outcome.VICTORY)
 	var owed := r.rewards.size()
 	var stocked := 0
-	while r.state == QuickRun.REWARDS:
+	while r.state == Gauntlet.REWARDS:
 		var reward: Dictionary = r.rewards[0]
 		var pick := 0
 		for i in range(reward["choices"].size()):
@@ -422,14 +422,14 @@ func test_taking_the_rewards_stocks_them_and_opens_the_hangar_on_the_next_battle
 			assert_true(int(r.modules.get(item["id"], 0)) >= 1, "a module goes to the stores")
 		stocked += 1
 	assert_eq(stocked, owed, "every reward taken once")
-	assert_eq(r.state, QuickRun.HANGAR, "the hangar")
+	assert_eq(r.state, Gauntlet.HANGAR, "the hangar")
 	assert_eq(r.battle, 2, "the next battle shown")
 	assert_false(r.take(0), "nothing more owed")
 
 
 func test_the_hangar_fits_from_the_stores_and_the_basics_are_free() -> void:
 	var r := _run()
-	var m: QuickRun.Machine = r.roster[0]
+	var m: Gauntlet.Machine = r.roster[0]
 	var piece := ""
 	for it in r.pool(1):
 		if it["kind"] == "component":
@@ -478,8 +478,8 @@ func test_a_run_saves_and_resumes_mid_fight_alike() -> void:
 	pol.play_round(sk)
 	if sk.outcome == Skirmish.Outcome.NONE:
 		sk.end_round()
-	assert_true(SaveGame.save_quick(r, TMP), "written")
-	var back := SaveGame.load_quick(TMP)
+	assert_true(SaveGame.save_gauntlet(r, TMP), "written")
+	var back := SaveGame.load_gauntlet(TMP)
 	assert_true(back != null, "read back")
 	assert_eq(back.state, r.state, "the state")
 	assert_eq(back.battle, r.battle, "the battle")
@@ -511,14 +511,14 @@ func test_a_run_saves_and_resumes_mid_fight_alike() -> void:
 	assert_eq(rb["won"], ra["won"], "the run takes it alike")
 	assert_eq(back.state, r.state, "and stands alike")
 	SaveGame.clear(TMP)
-	assert_true(SaveGame.load_quick(TMP) == null, "cleared")
+	assert_true(SaveGame.load_gauntlet(TMP) == null, "cleared")
 
 
 func test_the_bot_plays_a_battle_to_its_end() -> void:
 	var r := _run(4)
 	r.start_battle()
 	var guard := 0
-	while r.state == QuickRun.BATTLE and guard < 16:
+	while r.state == Gauntlet.BATTLE and guard < 16:
 		guard += 1
 		var sk := r.open_fight()
 		sk.begin()
@@ -526,5 +526,5 @@ func test_the_bot_plays_a_battle_to_its_end() -> void:
 		pol.play(sk)
 		assert_false(pol.stalled, "the fight ends")
 		r.finish_fight()
-	assert_true(r.state == QuickRun.REWARDS or r.state == QuickRun.OVER, "won with rewards owed, or lost")
+	assert_true(r.state == Gauntlet.REWARDS or r.state == Gauntlet.OVER, "won with rewards owed, or lost")
 	assert_eq(r.history.size(), 1, "the battle reported")

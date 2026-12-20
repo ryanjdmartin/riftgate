@@ -1127,7 +1127,7 @@ func can_rush_any() -> bool:
 	return false
 
 
-## Refit a hardpoint (instant, section 3; QuickRun.fit's verb): `slot` counts the chassis's
+## Refit a hardpoint (instant, section 3; Gauntlet.fit's verb): `slot` counts the chassis's
 ## hardpoints from 0. A component id fits one copy from the stores there, what the slot held going
 ## back to them; "" strips it. A slot past the fitted ones takes the next free hardpoint. False when
 ## refused: no battle under way, a slot the chassis lacks, nothing to strip, or none in the stores.
@@ -1348,7 +1348,7 @@ func module_slots(m: Machine) -> int:
 
 
 ## Put a module from the stores in a slot of a machine, the one it replaces going back to them; ""
-## empties the slot (QuickRun.fit_module's verb). A slot past the filled ones takes the next free.
+## empties the slot (Gauntlet.fit_module's verb). A slot past the filled ones takes the next free.
 ## False when refused: a battle under way, a slot the machine lacks, nothing to take out, or none
 ## in the stores.
 func fit_module(uid: int, slot: int, module_id: String) -> bool:

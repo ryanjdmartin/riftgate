@@ -74,8 +74,8 @@ func _apply_pose() -> void:
 	if _node is BattleScreen:
 		_apply_battle_pose()
 		return
-	if _node is QuickRunScreen:
-		_apply_quick_pose()
+	if _node is GauntletScreen:
+		_apply_gauntlet_pose()
 		return
 	if _node is CampaignScreen:
 		_apply_campaign_pose()
@@ -1033,12 +1033,12 @@ func _apply_menu_pose() -> void:
 			m.show_page(_pose)
 
 
-func _apply_quick_pose() -> void:
-	var s: QuickRunScreen = _node
+func _apply_gauntlet_pose() -> void:
+	var s: GauntletScreen = _node
 	var r := s.run
 	if _pose == "draft":
 		return
-	for id in QuickRun.draft_choices(r.db).slice(0, QuickRun.START_MACHINES):
+	for id in Gauntlet.draft_choices(r.db).slice(0, Gauntlet.START_MACHINES):
 		s._toggle_pick(str(id))
 	if _pose == "picked":
 		return
@@ -1051,7 +1051,7 @@ func _apply_quick_pose() -> void:
 	s._refresh()
 	match _pose:
 		"chooser":
-			var m: QuickRun.Machine = r.roster[0]
+			var m: Gauntlet.Machine = r.roster[0]
 			s._open_hardpoint(m.uid, 0, r.db.chassis[m.chassis].get("fixed", []).size())
 		"fight":
 			s._on_primary()
@@ -1065,7 +1065,7 @@ func _apply_quick_pose() -> void:
 			sk.state = Skirmish.State.DONE
 			r.finish_fight()
 			if _pose == "rewards":
-				while r.state == QuickRun.BATTLE:
+				while r.state == Gauntlet.BATTLE:
 					var next := r.open_fight()
 					next.outcome = Skirmish.Outcome.VICTORY
 					next.state = Skirmish.State.DONE

@@ -1,4 +1,4 @@
-class_name QuickRun
+class_name Gauntlet
 extends RefCounted
 
 ## The Gauntlet (Ryan, 25 October, the quick campaign until 19 December; the bible's Gauntlet
@@ -8,7 +8,7 @@ extends RefCounted
 ## a maker's offer, and the hangar refits it for the next. A test bed for the curve and the
 ## enemy's tiers that reads a squad fighting every fight together, and perhaps a short campaign
 ## one day. Headless and seeded, like everything in sim/: the screens and the runner
-## (tools/quick_run.gd) drive it. It always follows the main content and code (Ryan, 7 November:
+## (tools/gauntlet_run.gd) drive it. It always follows the main content and code (Ryan, 7 November:
 ## one code tree for both modes): its fights are built by the battle's own builders
 ## (Battlefield.pack_of, Battle.make_boss_unit).
 ##
@@ -93,7 +93,7 @@ var history: Array = []           # one report a battle
 var lost_at: Dictionary = {}      # where a lost run ended: {"battle", "fight", "kind", "domain"}
 ## The commander's powers the squad brings to every fight, by id in slot order (the bible's
 ## section 8; the main menu's picks as the run starts): each fight opens with them all up. Empty
-## for a run no commander leads, the runner's (tools/quick_run.gd), whose numbers stand without
+## for a run no commander leads, the runner's (tools/gauntlet_run.gd), whose numbers stand without
 ## them.
 var powers: Array = []
 var _next_uid: int = 1

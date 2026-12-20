@@ -1100,42 +1100,42 @@ static func _choices(v) -> Array:
 
 # ---------------------------------------------------------------- the Gauntlet
 
-const QUICK_PATH := "user://quick_run.json"
-const QUICK_VERSION := 27   # 2: its roster with the Polar Bear's id, polar_bear in place of armadillo (9 November); 3: its roster and fights with every renamed id, kite and buzzard among them (9 November); 4: its fights with the Lammergeier's Mines on foes (9 November); 5: its roster and fights on the refit pass's model (10 November): the stock dice, halo_projector, the regen, the basics six; 6: its fights on the formation pass's compositions (10 November); 7: its roster and fights with the cooldown counted after its spend, Rapid's own switch-off and Instant (12 November); 8: its roster and fights without Empowered a kill and the kept status (12 November); 9: its roster and fights under the reboot (15 November); 10: its roster and fights under the vocabulary pass's words (15 November); 11: its roster and fights under the pass's renames (16 November); 12: its roster and fights under the pass's first rule changes (16 November); 13: its roster and fights with Brittle in place of Flak and Crushed (16 November); 14: its fights with a drain as its foe's own Ability (16 November); 15: its fights on the four places a status ends (16 November); 16: its fights with a foe's take as Appropriated (16 November); 17: its roster with each machine's tier and its branches' picks (20 November); 18: its roster with the Clydesdale a tier one in basics, and its fights with the Cassowary's redesign (26 November); 19: its fights with the countdown's rework (29 November); 20: its fights with the Cottonmouth's Volatile Gas Canister (27 November); 21: the fight's record it holds, version 48 (30 November); 22: its roster and fights with the Swift's and the Giant Sloth's ids, and the fight's record it holds, version 49 (2 December); 23: its roster and fights with the Clydesdale's Carriages and its two module slots, version 50 (2 December); 24: its roster and fights with the Wild Boar's kit and branches, version 51 (3 December); 25: its commander's powers, the run's picks and each fight's own, version 52 (3 December); 26: its roster, stores and fights with the basics reshaped and the renamed ids, version 53 (16 December); 27: its fight with the Cassowary's second redesign, version 54 (18 December)
+const GAUNTLET_PATH := "user://gauntlet.json"
+const GAUNTLET_VERSION := 27   # 2: its roster with the Polar Bear's id, polar_bear in place of armadillo (9 November); 3: its roster and fights with every renamed id, kite and buzzard among them (9 November); 4: its fights with the Lammergeier's Mines on foes (9 November); 5: its roster and fights on the refit pass's model (10 November): the stock dice, halo_projector, the regen, the basics six; 6: its fights on the formation pass's compositions (10 November); 7: its roster and fights with the cooldown counted after its spend, Rapid's own switch-off and Instant (12 November); 8: its roster and fights without Empowered a kill and the kept status (12 November); 9: its roster and fights under the reboot (15 November); 10: its roster and fights under the vocabulary pass's words (15 November); 11: its roster and fights under the pass's renames (16 November); 12: its roster and fights under the pass's first rule changes (16 November); 13: its roster and fights with Brittle in place of Flak and Crushed (16 November); 14: its fights with a drain as its foe's own Ability (16 November); 15: its fights on the four places a status ends (16 November); 16: its fights with a foe's take as Appropriated (16 November); 17: its roster with each machine's tier and its branches' picks (20 November); 18: its roster with the Clydesdale a tier one in basics, and its fights with the Cassowary's redesign (26 November); 19: its fights with the countdown's rework (29 November); 20: its fights with the Cottonmouth's Volatile Gas Canister (27 November); 21: the fight's record it holds, version 48 (30 November); 22: its roster and fights with the Swift's and the Giant Sloth's ids, and the fight's record it holds, version 49 (2 December); 23: its roster and fights with the Clydesdale's Carriages and its two module slots, version 50 (2 December); 24: its roster and fights with the Wild Boar's kit and branches, version 51 (3 December); 25: its commander's powers, the run's picks and each fight's own, version 52 (3 December); 26: its roster, stores and fights with the basics reshaped and the renamed ids, version 53 (16 December); 27: its fight with the Cassowary's second redesign, version 54 (18 December)
 
 
-static func quick_exists(path: String = QUICK_PATH) -> bool:
+static func gauntlet_exists(path: String = GAUNTLET_PATH) -> bool:
 	return FileAccess.file_exists(path)
 
 
-static func save_quick(r: QuickRun, path: String = QUICK_PATH) -> bool:
+static func save_gauntlet(r: Gauntlet, path: String = GAUNTLET_PATH) -> bool:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(quick_to_dict(r)))
+	f.store_string(JSON.stringify(gauntlet_to_dict(r)))
 	f.close()
 	return true
 
 
-## The saved quick run, or null when there is none or it cannot be read.
-static func load_quick(path: String = QUICK_PATH) -> QuickRun:
+## The saved Gauntlet run, or null when there is none or it cannot be read.
+static func load_gauntlet(path: String = GAUNTLET_PATH) -> Gauntlet:
 	if not FileAccess.file_exists(path):
 		return null
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (parsed is Dictionary) or int(parsed.get("version", 0)) != QUICK_VERSION:
+	if not (parsed is Dictionary) or int(parsed.get("version", 0)) != GAUNTLET_VERSION:
 		return null
-	return quick_from_dict(parsed)
+	return gauntlet_from_dict(parsed)
 
 
 ## The run whole: its roster and stores, the battle ahead or under way with the squad's machines
 ## as they stand (their damage, dice and live modifiers) and the fight open, if one is, with its
 ## random stream, so a resumed fight plays on exactly as it would have.
-static func quick_to_dict(r: QuickRun) -> Dictionary:
+static func gauntlet_to_dict(r: Gauntlet) -> Dictionary:
 	var roster: Array = []
 	for m in r.roster:
 		roster.append({"uid": m.uid, "chassis": m.chassis, "loadout": m.loadout, "modules": m.modules, "tier": m.tier, "branches": m.branches})
 	return {
-		"version": QUICK_VERSION,
+		"version": GAUNTLET_VERSION,
 		"seed": r.seed_value,
 		"rng": str(r.rng.state),
 		"state": r.state, "won": r.won, "battle": r.battle,
@@ -1150,14 +1150,14 @@ static func quick_to_dict(r: QuickRun) -> Dictionary:
 	}
 
 
-static func quick_from_dict(d: Dictionary) -> QuickRun:
-	var r := QuickRun.new(int(d.get("seed", 1)))
+static func gauntlet_from_dict(d: Dictionary) -> Gauntlet:
+	var r := Gauntlet.new(int(d.get("seed", 1)))
 	r.rng.state = str(d.get("rng", "0")).to_int()
-	r.state = int(d.get("state", QuickRun.DRAFT))
+	r.state = int(d.get("state", Gauntlet.DRAFT))
 	r.won = bool(d.get("won", false))
 	r.battle = int(d.get("battle", 0))
 	for md in d.get("roster", []):
-		var m := QuickRun.Machine.new()
+		var m := Gauntlet.Machine.new()
 		m.uid = int(md.get("uid", 0))
 		m.chassis = str(md.get("chassis", ""))
 		m.loadout = _strings(md.get("loadout", []))
