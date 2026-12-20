@@ -1467,6 +1467,54 @@ func test_a_fight_is_a_hard_stop_and_a_second_action_comes_after_it() -> void:
 	assert_true(b.can_order(m, other), "and its fight to order now, from where the catch left it")
 
 
+## Each catch is resolved in turn with the machines free to join it (Ryan, 20 December: "hold a
+## caught Frame for its own catch. Basically, the player has to resolve each catch one at a time,
+## using the available resources"): a machine a second hunter caught, standing beside the first
+## hunter too, joins no catch but its own, so it fights once on its one action.
+func test_a_caught_machine_is_held_for_its_own_catch() -> void:
+	var b := _battle()
+	var first: Unit = b.mechs()[0]
+	var held: Unit = b.mechs()[1]
+	var packs: Array = b.field.packs().filter(func(sq: Unit) -> bool: return not sq.is_boss)
+	var h1: Unit = packs[0]
+	var h2: Unit = packs[1]
+	for n in Hex.neighbors(first.pos):
+		if b.field.can_stand(held, n):
+			held.pos = n
+			break
+	for n in Hex.neighbors(first.pos):
+		if Hex.distance(n, held.pos) == 1 and b.field.can_stand(h1, n):
+			h1.pos = n
+			break
+	for n in Hex.neighbors(held.pos):
+		if Hex.distance(n, first.pos) > 1 and n != h1.pos and b.field.can_stand(h2, n):
+			h2.pos = n
+			break
+	for pair in [[h1, first], [h2, held]]:
+		var h: Unit = pair[0]
+		h.movespeed = 0
+		h.behaviour = "hunt"
+		h.hunts = "nearest"
+		h.prey = (pair[1] as Unit).id
+	b._new_turn()
+	assert_eq(b.catchers_of(first), [h1], "the first machine caught")
+	assert_eq(b.catchers_of(held), [h2], "and the second, by another hunter")
+	assert_eq(Hex.distance(held.pos, h1.pos), 1, "standing beside the first hunter too")
+	assert_false(b.can_order(held, h1), "it is not ordered into the first catch")
+	assert_false(b.order(held, h1), "the order refused")
+	assert_false((b.roster(h1)["eligible"] as Array).has(held), "nor does it join it")
+	assert_true(b.can_order(held, h2), "it is ordered onto the hunter that caught it")
+	var sk := b.engage()
+	assert_true(sk != null and sk.packs.has(h1), "the first catch opens")
+	assert_false(sk.mechs.any(func(ms) -> bool: return ms.unit == held), "without it")
+	_win(sk)
+	b.finish_skirmish()
+	assert_eq(b.actions_left(held), 1, "its action kept for its own catch")
+	var sk2 := b.engage()
+	assert_true(sk2 != null and sk2.packs.has(h2), "which opens next")
+	assert_true(sk2.mechs.any(func(ms) -> bool: return ms.unit == held), "with it")
+
+
 func test_finish_skirmish_removes_the_pack_and_keeps_shields_as_they_were() -> void:
 	var b := _battle()
 	b.thresholds = []   # no meter here, so no Fracture's elite joins the count

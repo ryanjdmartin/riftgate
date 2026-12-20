@@ -1242,9 +1242,10 @@ func next_fight_is_boss() -> bool:
 ## the next catch when it is null, else the pack's own, a catch waiting or not (a fight ordered
 ## behind a catch shows its own; attack() opens the next catch first, whatever it is asked):
 ## {"targets": the pack attacked, or the hunter that caught a machine, "in_range": the machines
-## whose attack range covers a target, "eligible": those of them with an action left (a caught
-## machine always), "pinned": the caught machine or null, "forced": whether this is a forced
-## fight}. Empty when there is none.
+## whose attack range covers a target, "eligible": those of them with an action left that no other
+## hunter caught (a caught machine is held for its own catch, can_order), and this catch's own prey
+## always, "pinned": the caught machine or null, "forced": whether this is a forced fight}. Empty
+## when there is none.
 func roster(target: Unit = null) -> Dictionary:
 	if state != State.PLAN:
 		return {}
@@ -1269,7 +1270,7 @@ func roster(target: Unit = null) -> Dictionary:
 	# target.
 	var all_in := boss != null and targets.has(boss)
 	for m in (mechs() if all_in else r["in_range"]):
-		if m != pinned and not m.is_static() and (all_in or actions_left(m) > 0):
+		if m != pinned and not m.is_static() and (all_in or actions_left(m) > 0) and not is_pinned(m):
 			eligible.append(m)
 	r["eligible"] = eligible
 	# The fight's threat rating, the machines it is intended for: its pack's (the long wall brief
@@ -1420,13 +1421,15 @@ func can_target(target: Unit) -> bool:
 
 ## Whether `m` may be ordered onto `target` now: a pack that may be fought (can_target), any of
 ## them while a catch waits (the rules' queue: a catch first, then the packs in the order their
-## orders were given), but a caught machine onto the next catch's hunters alone (any machine beside
-## them may join it): an order onto a pack would wait behind its own catch, which spends its action.
+## orders were given), but a caught machine onto the hunter that caught it alone, held for its own
+## catch, which spends its action (Ryan, 20 December: "hold a caught Frame for its own catch.
+## Basically, the player has to resolve each catch one at a time, using the available
+## resources"): never onto another pack, nor into another machine's catch.
 func can_order(m: Unit, target: Unit) -> bool:
 	if m == null or not can_target(target):
 		return false
 	if is_pinned(m):
-		return (forced[0]["hunters"] as Array).has(target)
+		return catchers_of(m).has(target)
 	return true
 
 

@@ -2345,7 +2345,7 @@ a stat.
   onto it.
 - **A fight** is one pack: nothing joins it and it joins nothing; a hunter's
   catch is a fight a hunter, one hunter a machine. The machines whose engage range covers
-  it (1: beside it, the one range everyone on the map has) may join. Orders onto several packs queue, ENGAGE opening them one at a
+  it (1: beside it, the one range everyone on the map has) may join, a caught machine its own catch alone (below). Orders onto several packs queue, ENGAGE opening them one at a
   time, a catch first; the order changes nothing a fight opens on, its dice included: a fight's
   seed is the battle's seed, the turn, its packs and its machines. Afterwards each machine in it has used its action, a wrecked machine lies on the hex it fell on for the battle, held as
   any unit holds one: every walk passes it and none ends on it, no tear opens on it, and a cache
@@ -2408,7 +2408,8 @@ a stat.
   and the board says HUNTED BY. A hunter with what it comes for beside it at the start of the
   player's turn has caught it: that fight comes first and is fought to its end, the caught
   machine cannot move first, others in range may join; another hunter's catch (of another
-  machine) is a fight of its own after it. Its prey is the only machine it catches, however near
+  machine) is a fight of its own after it, and the machine it caught is held for it, joining no
+  fight before it, so each catch is fought in turn by its prey and the machines no hunter caught. Its prey is the only machine it catches, however near
   the others stand: short of it, it walks as near as it gets. A prey no hex beside can be stood
   on (every one a wall, water a ground pack cannot stand in, or another unit's) is not caught
   that turn, which is a screen the player paid for with those units' places; nothing stands in
