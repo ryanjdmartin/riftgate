@@ -344,6 +344,18 @@ static func is_attack_action(a: Dictionary) -> bool:
 	return kind_of(a) == "attack"
 
 
+## The doom a special lays on its target (the Reaper's Knell, the Augur's Omen), from the step of
+## it that lays one; "" for a move that lays none, and for a blow, which picks as a blow whatever
+## it also lays.
+static func doom_of(a: Dictionary) -> String:
+	if is_attack_action(a):
+		return ""
+	for st in effects_of(a):
+		if str(st.get("effect", "")) == "doom":
+			return str(st.get("doom", ""))
+	return ""
+
+
 ## Is this round's chosen action a blow at a machine? A climb lands none (climbing).
 func attacks() -> bool:
 	return is_attack_action(action) and not climbing()

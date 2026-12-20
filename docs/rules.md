@@ -1433,7 +1433,7 @@ On a machine:
   machine; a stack goes as its turn ends, and the last strikes it as that turn ends, before the
   foes' turn, a hit of the doom's own number through its Barrier, shield and armour, shown with the
   turn's end. Its caster's fall leaves it standing; a Cleanse lifts it; a Ward turns it away as it
-  is laid.
+  is laid. No foe announces it onto a machine that carries it (Foes, Its move and Its target).
 - **Corrupted** (debuff): each spend of the entry bites its owner 3 a stack, shield first,
   no armour off it; it lasts until the machine reboots, the reboot's drop healing every
   corrupted entry as it lights a jam, or a Cleanse lifts it. The machine wears one Corrupted chip,
@@ -1849,7 +1849,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   roll decides. A swallow is never drawn while fewer than two machines stand
   in the fight, whatever its reach, nor while none stands in its reach, nor a merge while nothing of its kinds stands on the field, nor Exposed while
   another foe's is out this round or a machine stands Exposed: one machine at a time, and the
-  whole field's fire every other round at the most.
+  whole field's fire every other round at the most. Nor is a doom (Knell, Omen) while every
+  machine in its reach carries it, its last stack too, or is the pick of a foe ahead of it laying
+  the same doom this round.
 - **Its target**, for a move aimed at one machine, drawn as the round opens and shown as its
   arrow: any machine, level, unless the move carries a word for whom it goes for. The words
   are the sturdiest and the flimsiest (the most and the least Shield and Hull together), the
@@ -1860,7 +1862,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   and the Djinn's Unmake for the most buffed; no move carries the sturdiest or the flimsiest
   yet. A move at every machine or at nobody (a brace, a regrow, a rally, a scorch all) draws no
   pick and shows no arrow; one on one of its own draws its pick there (below). A
-  machine that stands Exposed comes before every word (Exposed, above). The
+  machine that stands Exposed comes before every word (Exposed, above). A doom picks among the
+  machines in its reach that carry none of it, its last stack too, and that no foe ahead of it
+  has picked for the same doom, an Exposed machine carrying it passed over, while one stands. The
   foes pick in the order they strike and never over-commit: a machine the blows already picked
   would wreck through its shield and armour is passed over while another stands (a blow at
   every machine counts on each; a special and a suppressed foe no cleanse frees count nothing). The pick is a commitment, smart as it is made and never after (Slice and Dice's model): during the player's turn it moves only by a Lure, by the

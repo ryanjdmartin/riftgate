@@ -67,6 +67,123 @@ func test_a_doom_is_a_hit_a_barrier_negates_and_a_ward_turns_its_move_away() -> 
 	assert_false(Effects.has(u, "omen"), "a Ward turns the doom away as it is laid")
 
 
+# ---------------------------------------------------------------- never on a Frame that carries it
+# Ryan, 20 December, of the Reaper: "The reaper shouldn't try to give a unit with knell more
+# knell. It just prolongs the timer."
+
+## A foe with a doom of its own and a plain blow.
+func _doomer(doom: String = "knell") -> Foe:
+	var f := Foe.make("doomer", 500, 1)
+	f.actions = [{"id": "doom", "name": "Doom", "kind": "debuff", "effect": "doom", "doom": doom, "value": 2, "weight": 1, "text": ""}, Foe.basic_action()]
+	return f
+
+
+func _ids(list: Array) -> Array:
+	return list.map(func(x): return str(x.get("id", "")))
+
+
+func _lay(u: Unit, n: int, doom: String = "knell") -> void:
+	Effects.stack(u, Effects.STATUS[doom], Effects.SKIRMISH, "foe:doomer", n, Effects.DECAY_NONE)
+
+
+func test_a_doom_is_not_announced_while_every_frame_in_reach_carries_it() -> void:
+	var a := _mech("A")
+	var b := _mech("B")
+	var foe := _doomer()
+	var seer := _doomer("omen")
+	var sk := _fight([a, b], [foe, seer])
+	sk.start_round()
+	foe.last_special = ""
+	seer.last_special = ""
+	assert_true(_ids(sk.legal_actions(foe, [])).has("doom"), "both free of it: the doom is open")
+	_lay(a, 2)
+	assert_true(_ids(sk.legal_actions(foe, [])).has("doom"), "one carries it: open, for the other")
+	_lay(b, 1)
+	assert_false(_ids(sk.legal_actions(foe, [])).has("doom"), "both carry it, one on its last stack: shut")
+	assert_eq(_ids(sk.legal_actions(foe, [])), ["attack"], "and the blow stands in for it")
+	assert_true(_ids(sk.legal_actions(seer, [])).has("doom"), "another doom is its own: an Omen is open on Frames that carry Knell")
+
+
+func test_a_doom_is_aimed_at_a_frame_free_of_it_exposed_or_not() -> void:
+	var a := _mech("A")
+	var b := _mech("B")
+	var c := _mech("C")
+	var foe := _doomer()
+	var sk := _fight([a, b, c], [foe])
+	sk.start_round()
+	foe.action = foe.actions[0]
+	_lay(a, 2)
+	Effects.grant_for_rounds(a, Effects.STATUS["exposure_mech"], "test", sk.round + 1)
+	var seen := {}
+	for i in range(40):
+		var t := sk._pick_mech_target(foe, [], [])
+		seen[t.unit.display_name] = true
+	assert_eq(seen.keys().size(), 2, "drawn level between the two free of it: %s" % str(seen.keys()))
+	assert_false(seen.has("A"), "never the Frame that carries it, though it stands Exposed")
+	foe.action = foe.actions[1]
+	assert_eq(sk._pick_mech_target(foe, [], []).unit, a, "a blow still turns on the Exposed Frame")
+	_lay(b, 2)
+	_lay(c, 1)
+	foe.action = foe.actions[0]
+	assert_true(sk._pick_mech_target(foe, [], []) != null, "a doom that came another way and finds every Frame carrying it picks as any move")
+
+
+func test_two_foes_never_lay_one_doom_on_one_frame_in_a_round() -> void:
+	var a := _mech("A")
+	var b := _mech("B")
+	var first := _doomer()
+	var second := _doomer()
+	var seer := _doomer("omen")
+	var sk := _fight([a, b], [first, second, seer])
+	sk.start_round()
+	first.action = first.actions[0]
+	first.target = sk.mechs[0]
+	second.action = second.actions[0]
+	second.last_special = ""
+	seer.last_special = ""
+	var free := sk.doom_free(second, second.action, [first])
+	assert_true(free.size() == 1 and free[0].unit == b, "the first's Knell out on A leaves the second B alone")
+	b.hull = 0
+	assert_false(_ids(sk.legal_actions(second, [first])).has("doom"), "with B gone the second announces none")
+	assert_true(_ids(sk.legal_actions(seer, [first])).has("doom"), "while an Omen may still go on A")
+	# Over whole fights: no doom on a Frame that carries it, and never two of one doom on one Frame.
+	for seed in range(1, 9):
+		var s2 := Skirmish.new(seed)
+		for n in ["A", "B", "C"]:
+			s2.add_mech(_mech(n, 0, 5000))
+		s2.add_foes([_doomer(), _doomer(), _doomer()])
+		s2.begin()
+		var laid := 0
+		for r in range(8):
+			s2.start_round()
+			var picked: Array = []
+			for f in s2.field_foes():
+				if Foe.doom_of(f.action).is_empty():
+					continue
+				assert_false(Effects.has(f.target.unit, "knell"), "seed %d round %d: never on a Frame that carries it" % [seed, r + 1])
+				assert_false(picked.has(f.target), "seed %d round %d: never two on one Frame" % [seed, r + 1])
+				picked.append(f.target)
+			laid += picked.size()
+			s2.end_round()
+		assert_true(laid >= 3, "seed %d: and the doom is still announced (%d in eight rounds)" % [seed, laid])
+
+
+## The pick is smart as it is made and never after: a doom whose Frame falls before it acts goes
+## on the next in line, carrying it or not (Its target's rule: "whatever its move's word").
+func test_a_doom_picked_again_as_it_acts_takes_the_next_in_line() -> void:
+	var a := _mech("A")
+	var b := _mech("B")
+	var c := _mech("C")
+	var foe := _doomer()
+	var sk := _fight([a, b, c], [foe])
+	sk.start_round()
+	foe.action = foe.actions[0]
+	foe.target = sk.mechs[0]
+	_lay(b, 2)
+	a.hull = 0
+	assert_eq(sk._repick(foe).unit, b, "the next in line, though it carries the doom")
+
+
 func test_the_pilgrims_knife_opens_after_its_approach_and_is_its_only_move_after() -> void:
 	var db := ContentDB.load_default()
 	var pilgrim := db.make_foe("pilgrim")

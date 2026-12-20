@@ -2052,7 +2052,7 @@ func start_round() -> void:
 		if not f.aims_at_one():
 			f.target = null   # nothing of it lands on one machine: no pick, and no draw
 		else:
-			f.target = _pick_mech_target(f, _doomed(ahead))
+			f.target = _pick_mech_target(f, _doomed(ahead), announced)
 		_draw_blows(f, ahead)
 	# The White Rhino's Drone attaches once every Sprite has announced its move and its pick, so it
 	# reads each move as the intents show it (_attach_drones).
@@ -2122,6 +2122,8 @@ func legal_actions(f: Foe, announced = null) -> Array:
 			continue   # never the last machine in the fight, and never with none in its reach
 		if Foe.exposes(a) and (expose_announced(f, announced) or _any_exposed()):
 			continue   # one at a time (Ryan, 15 November): none while another's Expose is out, nor while a machine stands Exposed, so the whole field's fire comes every other round at most
+		if not Foe.doom_of(a).is_empty() and doom_free(f, a, announced).is_empty():
+			continue   # every machine in its reach carries its doom, or another's same doom is out on it (Ryan, 20 December: "The reaper shouldn't try to give a unit with knell more knell. It just prolongs the timer")
 		if str(a.get("effect", "")) == "merge" and mergeable(f, a).is_empty():
 			continue   # nothing of its kinds stands to take in
 		if str(a.get("effect", "")) == "summon" and not _summon_has_room(f, a):
@@ -2244,6 +2246,35 @@ func drain_announced(f: Foe, announced = null) -> int:
 		for st in Foe.effects_of(o.action):
 			if str(st.get("effect", "")) == "drain_rerolls":
 				out += maxi(0, int(st.get("value", 0)))
+	return out
+
+
+## The machines a foe's doom may still go on (Ryan, 20 December, of the Reaper: "The reaper
+## shouldn't try to give a unit with knell more knell. It just prolongs the timer"): those in its
+## reach (targetable_mechs) that carry none of the doom the move lays, its last stack included,
+## and that no foe whose move lays the same doom has picked this round. `announced` as
+## legal_actions takes it: unsaid, every foe on the field. Every machine in its reach, for a move
+## that lays no doom. What the rule of announcing reads (legal_actions) and the pick draws from
+## (_pick_mech_target).
+func doom_free(f: Foe, a: Dictionary, announced = null) -> Array[MechState]:
+	var live := targetable_mechs(f)
+	var doom := Foe.doom_of(a)
+	if doom.is_empty():
+		return live
+	var said: Array = announced if announced is Array else Array(field_foes())
+	var out: Array[MechState] = []
+	for ms in live:
+		if Effects.has(ms.unit, doom):
+			continue
+		var taken := false
+		for o in said:
+			if o == f or not o.alive() or not o.on_field() or o.fresh or o.is_suppressed():
+				continue   # stepped up this round with no move out, or held this round: it lays nothing
+			if o.target == ms and Foe.doom_of(o.action) == doom:
+				taken = true
+				break
+		if not taken:
+			out.append(ms)
 	return out
 
 
@@ -9166,10 +9197,20 @@ static func _blow(shield: int, armour: int, amount: int) -> Dictionary:
 ## pick lands on a machine in `avoid`, which the blows already drawn this round would wreck,
 ## while another stands. The pick is a commitment: a foe whose target shields up or vents its
 ## heat still swings at it. A pick made again mid-round is _repick's, and draws nothing.
-func _pick_mech_target(f: Foe, avoid: Array = []) -> MechState:
+## `announced` is doom_free's: the foes whose picks are out, unsaid every foe on the field.
+func _pick_mech_target(f: Foe, avoid: Array = [], announced = null) -> MechState:
 	var live := targetable_mechs(f)   # the machines it reaches: a foe that is not Phased never picks a Phased one, and a Phased foe picks among them all
 	if live.is_empty():
 		return null
+	# A doom goes on a machine free of it, Exposed or not (Ryan, 20 December: "The reaper
+	# shouldn't try to give a unit with knell more knell. It just prolongs the timer"), while one
+	# stands in its reach. The rule of announcing holds the move back when none does
+	# (legal_actions); a move that came another way (a follow-up, a Countdown's) or a pick drawn
+	# again mid-round may find none, and picks as any move.
+	if not Foe.doom_of(f.action).is_empty():
+		var free := doom_free(f, f.action, announced)
+		if not free.is_empty():
+			live = free
 	# Never over-commit: a machine the blows already drawn would wreck is passed over while
 	# another stands.
 	var open: Array[MechState] = []
