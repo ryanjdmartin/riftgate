@@ -74,9 +74,9 @@ The 28 chassis fall into four kinds. Rides the die and Waits on one entry carry 
 - **Macaque** (tier one; his example): every weapon takes the offhand in turn (Rifle, Sword,
   Shield), so the choice each turn is which weapon meets which offhand. Four of its five entries
   are weapons.
-- **Skua** (tier one; his example): the first weapon to deal damage each round adds a Ricochet,
-  and every Ricochet makes each later weapon hit again. The Hypersonic Swoop is Rapid. The ramp
-  is certain; the choice is where to focus it.
+- **Skua** (tier one; his example; its branches wait on Kestrel's tier one): the first weapon to
+  deal damage each round adds a Ricochet, and every Ricochet makes each later weapon hit again.
+  The Hypersonic Swoop is Rapid. The ramp is certain; the choice is where to focus it.
 - **Honey Badger** (tier one): all five entries are weapons. Each foe a spend damages adds an Ore,
   and three Ore (one cleave can do it) is +1 Armour for the fight. It arrives in a round or two
   and never decays, so after that the fantasy asks for no further choice.
@@ -89,8 +89,8 @@ The 28 chassis fall into four kinds. Rides the die and Waits on one entry carry 
   December and waiting on his play test.
 - **Kite** (tier two; its branches wait on Kestrel's tier one): double damage on an untouched foe,
   and a kill refills its shield. The choice is opening before the team touches anything.
-- **Buzzard** (tier two): every weapon spends 2 shield for +2 damage, and every fall refills it. It
-  is paid unasked, so it is always reached and carries no choice of its own.
+- **Buzzard** (tier two): every weapon spends 2 shield for +2 damage, and every fall gives 2 back.
+  It is paid unasked, so it is always reached and carries no choice of its own.
 - **Nemesis** (tier two): hits and spends heat it, and at maximum heat it gains Rage. Reached by
   mid-fight.
 - **Puffin** (tier two): three of its five entries are equipment that takes an ally's heat.
@@ -101,7 +101,7 @@ The 28 chassis fall into four kinds. Rides the die and Waits on one entry carry 
 - **Giant Sloth** (tier three): every roll adds Power, and every buff two.
 - **Musk Ox** (tier three; its rework waits): ammo in place of heat on every weapon.
 
-### Waits on one entry: the fantasy hangs on one piece showing when it matters (9)
+### Waits on one entry: the fantasy hangs on one piece showing when it matters (8)
 
 - **Clydesdale** (tier one; his read): the swap is the Changeover, one entry in five, so about 55%
   of rounds with both rerolls on it, and less when it matters. Workhorse II puts the swap on any
@@ -122,8 +122,6 @@ The 28 chassis fall into four kinds. Rides the die and Waits on one entry carry 
 - **Stingray** (tier two; its branches are next): its weapons lay no status, so the amplifier
   needs the Lance or the Halo (two of six). It also needs them late in the turn, once the heat has
   built.
-- **Mole** (tier two): the Burrow is its reboot, a choice that needs no die. The Drill, which spends
-  what it banks, is one in five (Rapid).
 - **Ammit** (tier three; its pitch waits): every fall adds Essence. Spending it is the
   Quintessence Tap, one in six, on a cooldown of 3.
 - **Lammergeier** (tier three): every spend leaves Mines. Gathering them is the Lorentz Contractor,
@@ -139,9 +137,11 @@ The 28 chassis fall into four kinds. Rides the die and Waits on one entry carry 
   stun comes at five on one foe. Its own die lays one debuff, the Redshift Emitter's Sap, so with
   a team that lays few the foe falls first.
 
-### Off the die (2)
+### Off the die (3)
 
 - **Dingo** (tier two): its passive is the map's (it moves and acts twice).
+- **Mole** (tier two): the Burrow is its reboot, a choice. Once under, its die rolls the Inertia
+  Drill alone, so the Drill fires when the player chooses to surface.
 - **Giant Petrel** (tier three): its fantasy is the reroll economy itself: banking rerolls,
   granting them, and buying an ally's second act. A rerolls-first turn rewrites it (section 3).
 
@@ -152,7 +152,8 @@ hang a choice on it each turn: the order of the weapons, or the target. The rest
 three ways:
 
 - **One entry**: the fantasy is one piece showing when it matters (the Clydesdale, the Petrel's
-  tank half, the Wild Boar, and six more). No reroll count gets that past two rounds in three.
+  tank half, the Wild Boar, and five more). Two or three rerolls leave it between about half the
+  rounds and three in four, before "when it matters".
 - **No choice**: the passive fires on every spend but asks nothing, so the player stops seeing
   it. This is the Petrel's shield, his "never notice"; the Buzzard's spend and the Badger's
   filled hopper are the same shape.
@@ -169,9 +170,9 @@ A power answers each shape in its own way:
 
 ## 3. What still rolls mid-turn
 
-Mid-turn randomness is not yet purged.
+Rolls still land mid-turn, whatever the turn's order:
 
-- **Rapid** re-rolls its die after the spend and the machine acts again. Eight live pieces carry
+- **Rapid** rolls its die again after the spend, and the machine acts again. Eight live pieces carry
   it: the Pulse Vacillator (a find), the Mole's Inertia Drill, the Wild Boar's Breaching Plow,
   the Macaque's Aile Booster, the Cassowary's Negentropy Spinner, the Musk Ox's Quick Reload, the
   Skua's Hypersonic Swoop and the Giant Petrel's Immelmann Booster.
