@@ -441,7 +441,7 @@ func _build_matrix() -> void:
 	for ids in custom_teams:
 		var team_ids: Array = []
 		for id in ids:
-			var cid := str(id).strip_edges()   # a chassis id, with its branch picks after an @ (mole@glacial, macaque@duelist+duelist), as the harness fields them, and a tier after a # (_entry)
+			var cid := str(id).strip_edges()   # a chassis id, with its branch picks after an @ (mole@glacial, macaque@duelist+duelist), as a Frame's kit in the main menu fields them, and a tier after a # (_entry)
 			if not db.chassis.has(_entry(cid)["id"]):
 				push_error("--team: no chassis '%s' (chassis: %s)" % [cid, ", ".join(db.chassis.keys())])
 				quit(1)

@@ -1,146 +1,122 @@
-# The economy pass: notes for its session
+# The economy: its brief
 
-The numbers quoted below are the 7 October run, before the domains; `docs/campaign_run.md` of 13
-October (3 of 40 runs won, most fights one machine alone) and `docs/measurements.md` are the
-current reads, and the campaign's fall is understood before any price is set.
+The shape was decided over 16 to 18 December and lives in the bible (section 1, CARE supplies
+itself; section 3, the capital's row; section 10, the currency, shelf, wrecks and offers rows).
+This holds it in one place for the session that builds it, with the placeholders that session
+starts from. The engine's side, the shelf and the runner's policy are built (19 December):
+`docs/rules.md` states the campaign as the engine runs it and lists what is left under Known gaps. How it was argued is `docs/economy_proposal.md`, which
+retires when the build lands; the model is `tools/economy_model.py`, its reads in
+`docs/measurements.md` (16 and 18 December).
 
-Ryan, 7 October: the first estimate of every price, worked out from what the run pays in,
-gets a session of its own. These notes are its starting brief. The ledger is in bible
-section 10 (the ledger row, the loop row, the numbers row). Every constant named here is in
-`sim/campaign.gd` and is a placeholder.
+## The shape
 
-## What the run pays in today (measured)
+- **One currency, salvage.** It comes from the field: kills, by the pip of menace, and loot.
+  The Council pays nothing. A win's one payment is the maker's offer, one taken free of a
+  chassis, a component and a module. There is no boss's token.
+- **The damage fee.** When a won battle restores the gate, the city's maker bills CARE for what
+  the gate took, by the rift's tier and the damage. It may take more than the battle banked. It
+  never takes the purse into debt (Claude's reading), and a battle not won bills nothing
+  (Claude's reading).
+- **Nothing is built from a find.** Every component and module found is one item: looted,
+  offered or bought. A second of one is another found or bought.
+- **Basics are built**, for salvage, at tiers one and two. Tier three is found-only. A chassis
+  stocks basics alone, of its tier or under.
+- **The shelf is the core.** It sells components, modules and chassis, the Arsenal's among them
+  at the capital, and buys any of them back for one share of its price. The last chassis is
+  never sold.
+- **Elites and bosses drop loot**, earned as the fight ends with no walk to fetch it, tallied in
+  the fight's summary beside its salvage, Anathema and meter, and banked with the battle's take,
+  lost with a fall. It is the reason to take an elite on.
+- **A machine up a tier** costs the difference between the two tiers' chassis at the shelf.
+- **A wreck** sits out one point of the Convergence, its kit with it. A rush costs a share of
+  its own chassis's price. A refit costs nothing.
+- **The capital** loses a quarter of its gate to each city that falls, and the fourth loses the
+  run. Nothing drains it between falls and nothing mends it.
+- **A won final** pays nothing; the hero gone from the finale's line is its reward.
+- **A battle is won, conceded or lost.** Won, it banks its take and its offer. A squad wiped
+  or a gate at nothing fells the city and banks nothing. A withdrawal, from the battle's menu,
+  concedes the city, keeps the machines standing and banks the take so far. No city is held
+  wounded.
+- **No catch-up.** Nothing is added to soften a loss (his lean: "Slay the Spire doesn't
+  rubberband you"); a run that is behind is poorer for it.
+- **The Arsenal** reaches the shelf more often as the Convergence falls. As he pictures it, not
+  yet a rule: a gift from the Council between missions, a bundle to choose from, backhanded,
+  for "failing" to stop the Convergence, which is the player winning; and perhaps boons, their
+  trigger open. None of it reads how the run is going.
 
-`docs/campaign_run.md`, 7 October: 40 runs, greedy rung, the tier-one start (Badger,
-Sparrowhawk, Baboon), a plain player. That player defends the front nearest to falling,
-hunts the nearest enemy, puts all its salvage into the capital's gate and rushes a wreck
-with Favour when nobody is ready.
+## The placeholders
 
-| Measure | Reading | From |
+Ryan, 18 December: "there's no way for me to actually choose it, so I think you just need to set
+some placeholders for now. You can do whatever you think ... It's just completely a stab in the
+dark until we get something in place and actually try it." So these are Claude's, set to the
+shape and to nothing finer, and his play moves them. Every one is a round number on purpose.
+
+What a battle brings is left as the engine has it: 18 salvage a pip. A won battle kills the
+Rupture's size and the boss, so it banks about 400, 500 and 600 salvage at tiers one, two and
+three with two caches claimed. That is the unit the rest is cut from.
+
+| What | Tier one | Tier two | Tier three | Cut from |
+|---|---|---|---|---|
+| A chassis at the shelf | 600 | 800 | 1,000 | a win and a half or so: a spare in reach by a run's third or fourth battle |
+| A machine up a tier | | 200 | 200 | the difference between the two chassis; the four at a step are two wins of the tier left |
+| A rush | 200 | 270 | 330 | a third of the machine's chassis at the tier it stands at; three rushes cost a spare |
+| A component at the shelf | 150 | 225 | 300 | a win buys two or three of its tier |
+| A module at the shelf | 150 | 150 | 150 | flat, as modules are |
+| A basic built | 50 | 100 | none | a Frame's four hardpoints dressed for half a win or less; under any find |
+| The damage fee, a gate point | 2 | 3 | 4 | a whole gate (200 points) costs about a whole win |
+
+| What | Placeholder | Cut from |
 |---|---|---|
-| Battles a run | about 12.9 (514 in 40 runs) | |
-| Won battles a run | about 10.7 (83%) | |
-| Salvage banked per won battle | 111 (20 to 300) | `SALVAGE_PER_FOE` 10, every kill on any outcome but a fall |
-| Favour per won battle | 94 of 100 (2 to 100) | `FAVOUR_PER_WIN` 100, less `FAVOUR_DOCK` 1 a gate point |
-| Components destroyed per won battle | 0.07 (0.11 any outcome) | the loss the inflow must beat |
-| Machines wrecked per battle | 0.53 | each one rushed (Favour) or sat out (a battle) |
-| Wrecks rushed | 8 in 40 runs | `RUSH_PRICE` 100 Favour |
+| What a thing sells for | a quarter of its price | a chassis off the offer sells for a tier-one component's price, no more; the spare copies of a run add about a quarter to its take |
+| A wreck sold from the shop | half the sale price of the chassis and all it wears, sold as one lot | his "reduced, and the components sold with it": the last resort |
+| A run's starting salvage | 200 | one rush of a tier-one Frame, as the 100 Favour was |
+| An elite's loot | as a Carcass: 20 to 30 salvage and two component copies of the battle's tier | better than a field's common cache, for a fight chosen |
+| A boss's loot | as a Relic: 30 to 40 salvage and two copies | the last fight's prize; its blueprint chance goes with blueprints |
+| A cache's module | one in the Relic's place of the blueprint chance, one time in two | the loot row's "modules too" |
+| The capital's gate | 300, 75 a fallen city | a quarter |
+| The shelf's stock | each standing maker three components, two modules and a chassis the roster lacks, drawn again at every point of the Convergence | enough that a visit has something, few enough that it is not the catalogue |
 
-Since the draft (7 October, later): with each run's three drawn from its tender instead of the
-fixed Badger, Sparrowhawk and Baboon, runs get harder. 32 of 40 are won, 75% of battles, and
-0.17 components are destroyed per won battle. Salvage is 123 per won battle and Favour 92.
-Re-read these against the new report before pricing.
+What these do to a run that wins all twelve, by the arithmetic: about 6,000 salvage from the
+field and another 1,000 to 1,500 from what it sells. Buying its four tier-one Frames up twice
+takes 1,600. The rest is a spare or two, a dozen pieces and modules, and its rushes: two or
+three purchases at a visit.
 
-So one run pays about **1,200 salvage** from won battles alone, plus the kills in held and
-withdrawn ones. It also pays about **1,000 Favour** on top of `START_FAVOUR` 100. Read those
-as the budget every price is cut from.
+## What the model says to watch
 
-Three caveats before trusting them:
+- **Four lives.** With a wipe felling the city, a squad that wins three battles in five loses
+  about three cities and one run in five before the finale; nine in ten barely feels it. The
+  first battle, fought by three, is where a life is cheapest to lose.
 
-- **Salvage will rise.** The loot on the map is built (7 November: Derelicts, Carcasses,
-  Relics, `content/loot.json`), and the runner's bot takes a cache its move reaches when no pack
-  is in reach, so the runs read it from then on.
-- **Favour runs high.** The bot bunches and rarely lets a pack reach the gate, so the docking
-  hardly bites. A player who splits lanes, or takes a detour for loot, will pay more of it.
-- **Kills don't scale with danger yet.** Salvage is a flat 10 a foe, unweighted. Section 4's
-  pacing calculation, which also fills the Rupture meter and Anathema, may weight kills by
-  danger. Settle that first, since it moves the salvage rate.
+- **The field is rich.** About fifty component copies a run for sixteen hardpoints before an
+  elite or a boss drops any. If selling them swamps the kills, the caches thin out or hold more
+  salvage and fewer copies; the sell rate stays one number.
+- **The rush is what a run in trouble pays.** A fifth machine in reach early is what keeps a
+  wreck a choice (his: rushes "bite a lot - as long as the player has options"). The chassis's
+  price is the number that decides it.
+- **The fee against a cache.** At two salvage a gate point a field cache is worth some forty
+  gate points. If detours never cost, the fee rises, never the cache.
 
-## Every sink, and what it costs today
+## The build, in order
 
-| Sink | Currency | Today | Notes |
-|---|---|---|---|
-| Building a component from a blueprint | salvage | not built, no price | by tier? one price per tier is the simplest start |
-| The capital's gate | salvage | `REPAIR_COST` 5 a point (300 points: 1,500 for a full gate) | the bot's only sink today, so it spends everything here |
-| Procurement: a component | Favour | not built | each standing city's maker, a few a turn |
-| Procurement: a chassis (the fifth machine and later) | Favour | not built | now and then; the fourth slot is empty at the start and filled by the first battle's offer, a choice among the host maker's chassis (Ryan, 11 November; the bible's squad row), so the shelf's chassis is a bench or a swap |
-| The Arsenal's trickle at the capital | Favour | not built | gated by the Convergence's tier |
-| Rushing a wreck | Favour | `RUSH_PRICE` 100 | each wreck its own cost (Ryan, 7 October) |
+1. `sim/campaign.gd`: one purse; no fee for a win and the damage fee; the capital by quarters,
+   no drain, no repair; the rush by its chassis; an upgrade by the difference; no blueprints, no
+   token; basics built; a chassis's stock re-dealt to basics (thirteen of the higher chassis
+   stock a find today, each its own chassis's session); elites' and bosses' loot; selling; a
+   wipe felling the city, and the withdrawal (the battle's menu is the screens').
+2. The shelf: its stock, its draw at each point, a fallen city's maker gone from it, a besieged
+   maker's stock "dearer and then rarer".
+3. The runner's spending policy (`tools/campaign_run.gd`), so the placeholders are read on the
+   bands: it buys everything it sees, too cheap; it never affords a spare, too dear; it ends
+   every run hoarding, nothing worth buying.
+4. The screens, with the flow's rework (`docs/campaign_flow_proposal.md`): a slot shows the
+   stores and the shelf, a basic built from it, a sale from it, the bill at Save.
+5. `docs/rules.md` rewritten to the build and its Known gaps cleared; the proposal retired.
 
-Free, and staying free: the host maker's offer after a won battle, a research token
-unpacked, hull and cracked repairs, refits. Starting stock: `START_SALVAGE` 0,
-`START_FAVOUR` 100, the tier-one blueprints, three tier-one machines.
+## Open
 
-## The method proposed
-
-1. **Count the decisions.** The loop row asks for 15 to 25 real decisions across twelve
-   battles. Split them between the two currencies by what each buys: salvage makes things,
-   Favour buys services and stock.
-2. **Cut prices from the budget.** A run's salvage divided by the builds it should
-   afford gives the base build price. Tier two and three multiply it. Do the same for Favour
-   with procurement, where a chassis should cost several wins' fees.
-3. **Anchor the trade-offs to a battle's pay:**
-   - Rushing a wreck should cost about one battle's Favour, the price of its seat for a battle.
-   - Is a point of capital gate worth more than a build?
-   - What is a pack reaching a city's gate worth in lost Favour? That decides whether loot
-     detours pay.
-4. **Measure, then read bands.** Run each price set and read the bands, never a decimal:
-   - The bot buys everything it sees: too cheap.
-   - It never affords a tier two: too dear.
-   - Every run ends hoarding one currency: that currency has no sink worth it.
-
-## What the runner needs first
-
-The runner has nothing to buy yet, so the first job is a spending policy, an inflow bot:
-
-- **Procurement in the sim:** what each maker stocks and at what Favour, refreshed each turn,
-  with a fallen city's maker leaving the shelf.
-- **Builds and fitting:** building from blueprints and fitting the best component to an open
-  hardpoint (what refills a hardpoint whose component was destroyed).
-- **Offers and tokens:** taking the host maker's offer, and unpacking research tokens (the boss
-  drops one).
-- **Loot on the map:** seeded and claimed, once its density is decided.
-- **The report:** end-of-run inventory (unspent salvage and Favour, unfitted components,
-  blueprints), hardpoints filled over the run, and the tier of what the squad fields by
-  the finale.
-
-## Open going in
-
-- Price per tier, and whether a tier-three build needs anything beyond salvage.
-- The docking rate. At `FAVOUR_DOCK` 1, a city gate of 200 can zero a win's fee.
-- The procurement shelf: how many items, the refresh, the chassis rate, and the Arsenal's
-  gate by the Convergence's tier.
-- The breadth of components a run deals (Ryan, 24 October: breadth, not quantity, since a
-  blueprint is more of one piece): the loot wrecks on the map beefed up, more plentiful or more
-  bountiful, and more for the player to buy from the shelf with, loot at a battle's end waiting
-  to see (`git show 85e28fd:docs/curve_proposal.md`, the pay).
-- The capital's repair price, against what the finale needs the gate to be.
-- Starting salvage and Favour, and whether the starting draft spends either.
-- Deferred here from the bible's section 12 (Ryan, 4 November): what makes a Sponsorship piece
-  rare now that tiers exist, and what a domain-themed research token draws from; whether a
-  module is ever a blueprint or each one a single item, and whether its stat line is rolled or
-  the catalogue's; whether a starting chassis is replaced or kept through a run; the roster's
-  turnover (machines easier to scrap), read with the foes' damage axis.
-- Whether a held battle (a wipe the city survives) should pay any Favour. Today it pays
-  none, and the ledger says only a win pays unless that proves terrible for balance.
-
-## From the roster analysis's go (14 and 15 October)
-
-Raised in Ryan's go on the roster analysis and left for this pass; the offer's and the token's
-kinds are settled (22 October), the rest is not.
-
-- **The host maker's offer after a win** (Ryan's latest shape): a module, a component one tier
-  above the shelf's and a chassis, all from its catalogue, the guaranteed chassis being the
-  rebound after a bad battle. Settled (Ryan, 22 October): the component is a copy, never a
-  blueprint, since the boss's token already yields a blueprint a win; the bible's offer row and
-  the rules say so. If the chassis is guaranteed, the Recommended chassis offer rate
-  (one every two or three battles, bible section 3) retires.
-- **The boss's research token** unpacks into a choice of three blueprints of the domain's
-  theme at the Convergence's tier, so tier-three blueprints come only from late bosses (Claude's
-  proposal; Ryan's reading too, 22 October: settled).
-- **Procurement**: tier ones early (Ryan asked whether the shelf and the offer should deal tier
-  ones early in a run, 14 October); Claude's proposal around it: a shelf slot for each standing
-  maker, the Arsenal's at the capital by the Convergence, the tier gated by the Convergence, a
-  blueprint on it rarely and at a premium, repeats allowed.
-- **Where blueprints come from, and what each currency buys.** Blueprints were meant to be
-  Salvage's main sink, so if they come mostly from tokens and the offer, the sinks are re-read
-  (Ryan's concern in the go). Claude's proposal: Salvage builds copies of owned blueprints,
-  replaces destroyed pieces and repairs the gate; Favour buys the shelf, rushes and rare
-  blueprints. Rates, not a redesign.
-- **The roster's size**: about ten chassis a city maker at the top end (Ryan's counts, in
-  `docs/briefs/README.md`), so the offer and the shelf deal from a catalogue far larger than
-  a run fields.
-
-Out of scope: the two shields no chassis stocks (the Halo Shield and the Corona Shield) keep
-their placeholder tiers, one and two. They wait for the content revision and expansion
-(Ryan, 7 October).
+- Whether the fifteen to twenty-five decisions of the loop's row count picks alone (the bible's
+  section 12).
+- The Council's gift and any boons: what triggers them and what is in them, proposed in chat
+  before anything lands.
+- A domain's drop of its own, with the domains' themes.
+- What a boss is worth in Anathema.

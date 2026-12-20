@@ -1,10 +1,10 @@
 extends SceneTree
 
-## Formations back to back (25 October, for the quick campaign's proposal: how many complete
-## formations a squad gets through in a row, docs/quick_campaign_proposal.md). A squad fights
-## one domain's formation (its whole spawn list in one fight, as tools/balance.gd builds it) up
-## to CHAIN times, carrying hull and wrecks from fight to fight, the shield full and the
-## heat at zero as each fight opens, as a battle's fights open (the long wall brief 3.6: the
+## Formations back to back (25 October, for the Gauntlet's proposal: how many complete
+## formations a squad gets through in a row, `git show 2b64715:docs/quick_campaign_proposal.md`).
+## A squad fights one domain's formation (its whole spawn list in one fight, as tools/balance.gd
+## builds it) up to CHAIN times, carrying hull and wrecks from fight to fight, the shield full and
+## the heat at zero as each fight opens, as a battle's fights open (the long wall brief 3.6: the
 ## shield is the fight's; the probe's two variants of 25 October, no shield back and one field
 ## recharge between fights, went with the field recharge); greedy play, every fight fought out.
 ## Squads: every trio the tender can deal or every four (one tier-one machine from each city

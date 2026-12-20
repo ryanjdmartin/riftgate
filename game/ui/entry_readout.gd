@@ -480,7 +480,9 @@ static func move_lines(f: Foe, a: Dictionary, db: ContentDB, live: bool = false,
 			whom = at_target if live and not target.is_empty() else _anyone(word_for)
 	else:
 		var kind := Templates.say("kind." + Foe.kind_of(a)) if Templates.has("kind." + Foe.kind_of(a)) else capital(Foe.kind_of(a))
-		var key := str(MOVE_TARGETS.get(str(a.get("effect", "")), "any_machine"))
+		# A move with no blow at every Frame (Foe.lands_on_every) says Every Frame, as a blow at every
+		# Frame does (Ryan, 19 December: "Yes, fix the cards that miss their marks").
+		var key := "every_machine" if Foe.lands_on_every(a) else str(MOVE_TARGETS.get(str(a.get("effect", "")), "any_machine"))
 		if key == "every_machine":
 			whom = everyone   # the term, as a blow at every machine says it
 		elif key == "any_machine" and falls:
@@ -553,7 +555,7 @@ static func codex_move_lines(f: Foe, a: Dictionary, db: ContentDB) -> Array:
 
 ## Whom a foe's move that is no blow acts on, by its effect (Foe.ACTION_EFFECTS): the template
 ## that says it (foe_target.<key>, content/templates.json); a debuff aimed at a machine is any
-## machine, as a blow is, and one at every machine is said by the term's name (Every Machine).
+## machine, as a blow is, and one at every machine is said by the term's name (Every Frame).
 const MOVE_TARGETS := {
 	"brace": "self", "recover": "self", "revive_once": "self", "barrier": "self", "regenerate": "self", "golden": "self",
 	"heal": "most_hurt_own", "brace_all": "every_foe", "brace_beside": "beside", "revive_once_ally": "one_of_own",

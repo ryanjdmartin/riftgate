@@ -175,7 +175,7 @@ written for his marks, the massive lines, and the Cinder Tortoise's armour by th
 calls of 2 November, on the review: the Ruby Colossus in the Djinn's place and the Djinn to the
 ranks; the wanderer drawn by chance and elites reusable across battles; the worms' and the
 Antlion Queen's bites renamed Maw and Devour, since Swallow is the vocabulary's word for
-Floraison's move; Withdraw 2; the King Gel's court six at tier three; the quick campaign's
+Floraison's move; Withdraw 2; the King Gel's court six at tier three; the Gauntlet's
 bosses bringing their own escorts; the Dusk Treant off violet; and no foe flees but a
 loot-runner, so the Needler's Scatter is struck. Every name and number above waits on his
 content pass. Open:

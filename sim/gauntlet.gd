@@ -1,15 +1,16 @@
-class_name QuickRun
+class_name Gauntlet
 extends RefCounted
 
-## The quick campaign (Ryan, 25 October; the bible's quick campaign row, section 3): a run of
-## battles with no map and no cities, Slice and Dice's flow. A battle is its fights back to back
-## against one domain's formations and elites, then its boss; when the boss falls the squad is
-## mended, the battle's loot is handed out with the token's component and a maker's offer, and
-## the hangar refits it for the next. A test bed for the curve and the enemy's tiers that reads
-## a squad fighting every fight together, and perhaps a short campaign one day. Headless and
-## seeded, like everything in sim/: the screens and the runner (tools/quick_run.gd) drive it. It
-## always follows the main content and code (Ryan, 7 November: one code tree for both modes): its
-## fights are built by the battle's own builders (Battlefield.pack_of, Battle.make_boss_unit).
+## The Gauntlet (Ryan, 25 October, the quick campaign until 19 December; the bible's Gauntlet
+## row, section 3): a run of battles with no map and no cities, Slice and Dice's flow. A battle is
+## its fights back to back against one domain's formations and elites, then its boss; when the
+## boss falls the squad is mended, the battle's loot is handed out with the token's component and
+## a maker's offer, and the hangar refits it for the next. A test bed for the curve and the
+## enemy's tiers that reads a squad fighting every fight together, and perhaps a short campaign
+## one day. Headless and seeded, like everything in sim/: the screens and the runner
+## (tools/gauntlet_run.gd) drive it. It always follows the main content and code (Ryan, 7 November:
+## one code tree for both modes): its fights are built by the battle's own builders
+## (Battlefield.pack_of, Battle.make_boss_unit).
 ##
 ## Rules, in one place (every number a placeholder):
 ##   the start     three different tier-one chassis, picked freely, in their stock; the party
@@ -90,9 +91,10 @@ var current: Skirmish = null
 var rewards: Array = []           # owed after the boss, in order: {"kind": loot, token or offer, "choices": [...], "maker"}
 var history: Array = []           # one report a battle
 var lost_at: Dictionary = {}      # where a lost run ended: {"battle", "fight", "kind", "domain"}
-## The commander's powers the squad brings to every fight, by id in slot order (the bible's section
-## 8; the harness's picks as the run starts): each fight opens with them all up. Empty for a run no
-## commander leads, the runner's (tools/quick_run.gd), whose numbers stand without them.
+## The commander's powers the squad brings to every fight, by id in slot order (the bible's
+## section 8; the main menu's picks as the run starts): each fight opens with them all up. Empty
+## for a run no commander leads, the runner's (tools/gauntlet_run.gd), whose numbers stand without
+## them.
 var powers: Array = []
 var _next_uid: int = 1
 
@@ -187,7 +189,7 @@ func module_slots(m: Machine) -> int:
 
 
 ## Basics are free and without limit in the hangar: the run starts with their blueprints and
-## has no salvage to build with (bible section 3's quick campaign row).
+## has no salvage to build with (bible section 3's Gauntlet row).
 func is_basic(component_id: String) -> bool:
 	return db.is_basic(component_id)
 
@@ -251,7 +253,7 @@ func open_tier() -> int:
 
 ## Why this machine may not be bought up a tier now with `pick`, "" when it may: in the hangar, the
 ## Convergence's gate and its branch's pick (the campaign's verb, ContentDB.upgrade_error). The
-## quick campaign has no salvage, so an upgrade costs nothing here.
+## Gauntlet has no salvage, so an upgrade costs nothing here.
 func upgrade_error(uid: int, pick: String = "") -> String:
 	var m := machine(uid)
 	if m == null:

@@ -3280,6 +3280,61 @@ func test_a_debuff_moves_chip_wears_what_it_lays() -> void:
 	s.free()
 
 
+## Every card says what its move lays and how much (Ryan, 19 December: "Yes, fix the cards that miss
+## their marks"): a doom by the doom it names, a swallow's and a purge's numbers on their marks (a purge
+## that names none its one, as the fight lays it), a drain by REROLL's mark and the rerolls it takes, on
+## a blow's card too, and a move at every Frame by the Every Frame mark first, its readout's target the
+## same.
+func test_every_debuff_card_wears_what_it_lays_and_how_much() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	sk.add_mech(db.make_mech("badger"))
+	var foe := Foe.make("revenant", 30, 4)
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var card := func(move: Dictionary) -> Array:
+		foe.actions = [move]
+		foe.action = move
+		foe.target = sk.mechs[0]
+		var chip := _plate(s, foe)
+		return [str(chip[1]), (chip[4] as Array).map(func(r) -> Array: return [str(r[0]), str(r[1])])]
+	var debuff := func(effect: String, more: Dictionary) -> Dictionary:
+		var move := {"id": "test_move", "name": "Test Move", "kind": "debuff", "effect": effect, "weight": 1, "text": ""}
+		move.merge(more, true)
+		return move
+	var doom := str(Effects.DOOMS[0])
+	assert_eq(card.call(debuff.call("doom", {"doom": doom, "value": 2})), ["", [[Terms.glyph(doom), "2"]]], "a doom wears the mark of the doom it names, its stacks on it")
+	assert_eq(card.call(debuff.call("swallow", {"value": 2})), ["", [[Terms.glyph("swallow"), "2"]]], "a swallow its rounds on its mark")
+	assert_eq(card.call(debuff.call("dispel", {})), ["", [[Terms.glyph("dispel"), "1"]]], "a purge that names no number its one, as the fight lays it")
+	var every_mark := Terms.glyph("all")
+	assert_eq(card.call(debuff.call("scorch_all", {"value": 4})), ["", [[every_mark, ""], [Terms.glyph("scorch"), "4"]]], "a move at every Frame wears the Every Frame mark first")
+	var shriek: Dictionary = debuff.call("drain_rerolls", {"value": 1, "also": [{"effect": "sap_all", "value": 1}]})
+	var reroll := Terms.glyph("team_rerolls")
+	assert_false(reroll.is_empty(), "REROLL's mark is a term's")
+	assert_eq(card.call(shriek), ["", [[every_mark, ""], [reroll, "-1"], [Terms.glyph("sap"), "1"]]], "a drain wears REROLL's mark and what it takes, and its Sap at every Frame the Every Frame mark")
+	assert_eq(card.call(debuff.call("drain_rerolls", {"value": 2})), ["", [[reroll, "-2"]]], "a drain alone lands on no Frame")
+	var mug := {"id": "test_blow", "name": "Test Blow", "kind": "attack", "weight": 1, "keywords": [], "also": [{"effect": "drain_rerolls", "value": 1}], "text": ""}
+	var blow: Array = card.call(mug)
+	assert_false(str(blow[0]).is_empty(), "a blow keeps its number")
+	assert_eq(blow[1], [[reroll, "-1"]], "and its drain step wears REROLL's mark")
+	assert_eq(card.call(debuff.call("ablate", {"value": 1, "also": [{"effect": "scorch_all", "value": 2}]}))[1], [[Terms.glyph("ablate"), "1"], [Terms.glyph("scorch"), "2"]], "a move aimed at one Frame wears no Every Frame mark")
+	# Its readout's target says the same as its card.
+	var every := str(db.vocabulary.get("all", {}).get("name", ""))
+	var target := func(move: Dictionary) -> String:
+		return str((EntryReadout.move_lines(foe, move, db).back() as Dictionary).get("text", ""))
+	assert_eq(target.call(shriek), Templates.say("move.target", {"whom": every}), "the drain's Sap at every Frame: its target Every Frame")
+	assert_eq(target.call(debuff.call("drain_rerolls", {"value": 1})), Templates.say("move.target", {"whom": Templates.say("foe_target.team_rerolls")}), "a drain alone: the team's rerolls")
+	assert_false(Foe.lands_on_every(mug), "a blow says every Frame by its own keyword")
+	# The readout's targets say every Frame for the steps the fight lands on every machine, and no other.
+	var said_every: Array = EntryReadout.MOVE_TARGETS.keys().filter(func(e): return EntryReadout.MOVE_TARGETS[e] == "every_machine")
+	said_every.sort()
+	var lands_every: Array = Foe.MACHINE_AREA_EFFECTS.duplicate()
+	lands_every.sort()
+	assert_eq(said_every, lands_every, "the readout's every-Frame targets are the fight's every-machine steps")
+	s.free()
+
+
 ## A unit's readout names its chips, never spells them out (Ryan, 2 November: "unit popups don't need
 ## the chips descriptions spelled out now that we can tap keywords"): each chip line its status's
 ## name and count, the name a term a tap opens.
@@ -3916,6 +3971,45 @@ func test_a_sap_aimed_at_a_foe_lowers_its_intent_while_aimed() -> void:
 	s.free()
 
 
+## A gain the die in hand brings that the round takes back shows on the gauge as both (Ryan, 20
+## December: "The Storm petrel doesn't preview the shield it gains by heating"): the gauge's height on
+## the spend, the shield its heat stands up, beside where the round leaves it, the foe's blow taking it.
+func test_a_gauge_shows_the_shield_a_spends_heat_stands_up_though_the_round_takes_it() -> void:
+	var sk := Skirmish.new(1)
+	var u := Unit.mech(0, "Test", Vector2i.ZERO)
+	u.shield = 4
+	u.shield_max = 12
+	u.hull = 24
+	u.hull_max = 24
+	u.heat_max = 12
+	u.die = Die.single(Face.attack(2, Face.Reach.DIRECT, [], 3))
+	u.grant_passive({"id": "hot_shield", "name": "Hot Shield", "description": "", "effects": [{"trigger": "on_heat_gain", "effect": "shield_per_heat", "value": 1}]})
+	sk.add_mech(u)
+	var foe := Foe.make("revenant", 300, 20)
+	sk.add_foes([foe])
+	sk.begin()
+	sk.start_round()
+	foe.target = sk.mechs[0]
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	s._refresh()
+	var bars: Array = s._mech_views[0].bars
+	assert_eq([int(bars[0][3]), int(bars[0][7])], [0, 4], "no die in hand: the blow takes the shield, and nothing raises it first")
+	var hull_plain := int(bars[1][3])
+	s._drag_from = 0
+	s._drag_over = foe
+	s._refresh()
+	bars = s._mech_views[0].bars
+	assert_eq([int(bars[0][3]), int(bars[0][7])], [0, 7], "the gun over the foe: its heat's 3 stood up, then taken")
+	assert_eq(int(bars[1][3]), hull_plain + 3, "the hull keeping what that shield took")
+	assert_eq([int(bars[2][3]), int(bars[2][7])], [3, 3], "and its heat on its gauge")
+	s._drag_from = -1
+	s._drag_over = null
+	s._refresh()
+	assert_eq(int(s._mech_views[0].bars[0][7]), 4, "the die off it, the gauge as it stands")
+	s.free()
+
+
 ## A plain machine and a foe, in the player's turn, for the intent's tests: the machine's die the
 ## faces given, the foe's move the one given, aimed at the machine; `frames` more plain machines
 ## beside it and `foes` more foes, with no blow, beside the first.
@@ -3997,6 +4091,32 @@ func test_a_sprites_plate_says_its_blow_and_its_line_what_lands() -> void:
 	assert_eq(dealt, {0: 3, 1: 5}, "the first's shield takes 3 and armour the 2 past it; the second has neither")
 	assert_eq(_labels_from(all, raker), ["3", "5"], "a line a Frame, each carrying its own")
 	all.free()
+
+
+## A move with no blow at every Frame draws a line to each Frame it reaches, as a blow at every Frame
+## does (Ryan, 20 December: "Yes, it should draw to everything, just like an attack all does"), each
+## with no number, since it deals no damage, and shown when asked, as every line is. Neither draws one
+## to a Swallowed Frame, out of the fight.
+func test_a_move_with_no_blow_at_every_frame_draws_a_line_to_each() -> void:
+	var s := _intent_fight([Face.attack(1)], {"id": "test_scream", "name": "Test Scream", "kind": "debuff", "effect": "sap_all", "value": 1, "weight": 1, "text": ""}, 5, 2)
+	var screamer: Foe = s.sk.front[0]
+	screamer.target = null
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 0, "no line unasked")
+	s.show_all_arrows = true
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 3, "the eye on: a line to each of the three Frames")
+	assert_eq(_labels_from(s, screamer), [], "none with a number")
+	Effects.lay_timer(s.sk.mechs[2].unit, Effects.STATUS["swallowed"], "test", 2)
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 2, "none to a Swallowed Frame")
+	var rake := {"id": "rake", "name": "Rake", "kind": "attack", "weight": 1, "keywords": ["all"]}
+	screamer.actions = [rake]
+	screamer.action = rake
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 2, "and a blow at every Frame passes it by too")
+	assert_eq(_labels_from(s, screamer), ["5", "5"], "its two lines each carrying what lands")
+	s.free()
 
 
 ## The lines onto one Frame stand apart along the top of its gauges in the order their blows land, so

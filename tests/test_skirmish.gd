@@ -7588,6 +7588,40 @@ func test_an_ambush_lays_its_status_on_a_foe_showing_no_intent_on_it_a_stack_per
 	assert_false(at_a.intent_on(a), "and one aimed elsewhere shows none")
 
 
+## A move with no blow that lands on every machine (a scream, an eruption) shows intent on each it
+## reaches, as a blow at every machine does (Ryan, 20 December: "Yes, it should draw to everything,
+## just like an attack all does"): it acts on somebody, every machine counts it among the foes acting on
+## it (the Retrocausal Shroud's read), and the ambush finds it looking. It passes a Phased machine by,
+## as the blow does, and a drain alone, on the team's rerolls, acts on nobody.
+func test_a_move_with_no_blow_at_every_machine_shows_intent_on_each_as_a_blow_at_every_machine_does() -> void:
+	var sk := Skirmish.new(1, 3)
+	var a := _mech("A", Die.single(_strikes(Face.attack(10, L), 3)), 0, 500)
+	a.grant_passive(AMBUSH)
+	var b := _mech("B", Die.single(Face.blank()), 0, 500)
+	var p := _mech("P", Die.single(Face.blank()), 0, 500)
+	for u in [a, b, p]:
+		sk.add_mech(u)
+	var screamer := _ghoul(500, 10)
+	sk.add_foes([screamer])
+	sk.begin()
+	_phase(sk, p, 1)
+	sk.start_round()
+	var scream := {"id": "test_scream", "name": "Test Scream", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "also": [{"effect": "sap_all", "value": 1}], "text": ""}
+	_set_move(sk, screamer, scream)
+	screamer.target = null
+	assert_true(Foe.lands_on_every(scream) and screamer.reaches_every_machine(), "its Sap lands on every machine, with no pick")
+	assert_false(screamer.acts_on_nobody(), "so it acts on somebody")
+	assert_eq([screamer.intent_on(a), screamer.intent_on(b), screamer.intent_on(p)], [true, true, false], "intent on every machine it reaches, none on the Phased one")
+	assert_true(sk.acting_on(sk.mechs[0]).has(screamer) and sk.acting_on(sk.mechs[1]).has(screamer), "every machine it reaches counts it acting on it")
+	assert_true(sk.attackers_of(sk.mechs[0]).is_empty(), "though it lands no blow")
+	assert_true(sk.assign(0, screamer), "the bite")
+	assert_eq(Effects.stacks_of(screamer, "vitriol"), 0, "a foe screaming at every machine looks at the ambusher: no acid")
+	var drain := {"id": "test_drain", "name": "Test Drain", "kind": "debuff", "effect": "drain_rerolls", "value": 1, "weight": 1, "text": ""}
+	_set_move(sk, screamer, drain)
+	assert_false(Foe.lands_on_every(drain) or screamer.reaches_every_machine(), "a drain alone lands on no machine")
+	assert_true(screamer.acts_on_nobody() and not screamer.intent_on(b), "it acts on nobody and shows intent on none")
+
+
 ## A passive's lay lands on every hit, a debuff's included, unless it asks for a weapon's
 ## weapon's hit (Ryan, 25 October: "that should be a vitriol specific rule, and documented in the
 ## passive text"): a debuff spent on the foe lays the plain lay and not the weapon's one.
