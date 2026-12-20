@@ -3971,6 +3971,45 @@ func test_a_sap_aimed_at_a_foe_lowers_its_intent_while_aimed() -> void:
 	s.free()
 
 
+## A gain the die in hand brings that the round takes back shows on the gauge as both (Ryan, 20
+## December: "The Storm petrel doesn't preview the shield it gains by heating"): the gauge's height on
+## the spend, the shield its heat stands up, beside where the round leaves it, the foe's blow taking it.
+func test_a_gauge_shows_the_shield_a_spends_heat_stands_up_though_the_round_takes_it() -> void:
+	var sk := Skirmish.new(1)
+	var u := Unit.mech(0, "Test", Vector2i.ZERO)
+	u.shield = 4
+	u.shield_max = 12
+	u.hull = 24
+	u.hull_max = 24
+	u.heat_max = 12
+	u.die = Die.single(Face.attack(2, Face.Reach.DIRECT, [], 3))
+	u.grant_passive({"id": "hot_shield", "name": "Hot Shield", "description": "", "effects": [{"trigger": "on_heat_gain", "effect": "shield_per_heat", "value": 1}]})
+	sk.add_mech(u)
+	var foe := Foe.make("revenant", 300, 20)
+	sk.add_foes([foe])
+	sk.begin()
+	sk.start_round()
+	foe.target = sk.mechs[0]
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	s._refresh()
+	var bars: Array = s._mech_views[0].bars
+	assert_eq([int(bars[0][3]), int(bars[0][7])], [0, 4], "no die in hand: the blow takes the shield, and nothing raises it first")
+	var hull_plain := int(bars[1][3])
+	s._drag_from = 0
+	s._drag_over = foe
+	s._refresh()
+	bars = s._mech_views[0].bars
+	assert_eq([int(bars[0][3]), int(bars[0][7])], [0, 7], "the gun over the foe: its heat's 3 stood up, then taken")
+	assert_eq(int(bars[1][3]), hull_plain + 3, "the hull keeping what that shield took")
+	assert_eq([int(bars[2][3]), int(bars[2][7])], [3, 3], "and its heat on its gauge")
+	s._drag_from = -1
+	s._drag_over = null
+	s._refresh()
+	assert_eq(int(s._mech_views[0].bars[0][7]), 4, "the die off it, the gauge as it stands")
+	s.free()
+
+
 ## A plain machine and a foe, in the player's turn, for the intent's tests: the machine's die the
 ## faces given, the foe's move the one given, aimed at the machine; `frames` more plain machines
 ## beside it and `foes` more foes, with no blow, beside the first.

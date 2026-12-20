@@ -45,9 +45,9 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1933 tests, 450,066 checks, green on 4.8-beta4 (20 December, every debuff card wearing what
-  its move lays and how much, merged with the Frames' text to the standard and a Sprite's debuff move
-  a hit that When Hit answers). Read the checks' count, never
+- Tests: 1935 tests, 450,077 checks, green on 4.8-beta4 (20 December, a gauge showing a gain the round
+  takes back, beside every debuff card wearing what its move lays and how much, merged with the Frames'
+  text to the standard and a Sprite's debuff move a hit that When Hit answers). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -261,7 +261,9 @@ play line in the to-do's Ryan list.
   number it changes shows unasked, pulsing, and a weapon or a debuff held over a Sprite shows all
   its lines (19 December, his "I want to see all its intent lines"); every card says what its move lays and how
   much (19 December, his "Yes, fix the cards that miss their marks": a doom by its own mark, a drain by REROLL's
-  at -1, a move with no blow at every Frame by the Every Frame mark); the target closes the Sprite's readout; the hangar's
+  at -1, a move with no blow at every Frame by the Every Frame mark); a gauge shows a gain the held die brings that the
+  round takes back as both, hatched to the spend's height with the round's loss pulsing down from it (20 December,
+  his "The Storm petrel doesn't preview the shield it gains by heating"); the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
   (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in

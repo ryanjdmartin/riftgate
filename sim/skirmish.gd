@@ -1116,8 +1116,9 @@ func rallies_now(r: Foe) -> bool:
 ## drawn: a strike at a random foe among several is held back (`notes`), and a stun on a Numbed
 ## foe strips a stack as the fight would. Returns {"mechs": the forecast's keys for each machine by
 ## index, plus "coming" (the statuses the round lands on it, a spent entry's own cooldown no status:
-## {id: {"stacks", "name", "description", "modifier": the first grant's}}) and "overheat_break" (an
-## overheat the round brings takes its standing shield to nothing), "foes": {foe on the
+## {id: {"stacks", "name", "description", "modifier": the first grant's}}), "overheat_break" (an
+## overheat the round brings takes its standing shield to nothing) and "shield_spend", "hull_spend"
+## and "heat_spend" (each gauge as the die in hand's spend leaves it), "foes": {foe on the
 ## field: {"hp", "alive", "struck" (the machines its blows land on, by index), "coming", "returns"
 ## ("rises" for a foe the round fells that gets back up, "splits" for one whose halves step up, ""
 ## for none), "dealt" ({machine index: what its move's blows take off that machine's shield and
@@ -1166,6 +1167,12 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 					continue
 				var was: Dictionary = spend.get(mine, {"taken": 0, "hits": 0})
 				spend[mine] = {"taken": int(was["taken"]) + int(b["taken"]), "hits": int(was["hits"]) + 1}
+	# Each machine's gauges as the die in hand's spend leaves them, before the turn ends (Ryan, 20
+	# December: "The Storm petrel doesn't preview the shield it gains by heating"): a gain the spend
+	# brings that the round takes back (its heat's shield, the foes' blows taking it) shows from there.
+	var on_spend: Array = []
+	for cm in copy.mechs:
+		on_spend.append([cm.unit.shield, cm.unit.hull, cm.heat])
 	# The rerolls the die in hand would bring the team, or cost it (a piece that grants one, a
 	# kill's, an ally use's price): the REROLL button lights on a gain (Ryan, 15 November: "We
 	# can communicate by highlighting the reroll button as part of the preview, if one will be
@@ -1255,6 +1262,9 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			"incoming": incoming,
 			"shield_after": cm.unit.shield,
 			"hull_after": cm.unit.hull,
+			"shield_spend": int(on_spend[i][0]),   # each gauge as the die in hand's spend leaves it (as it stands with none)
+			"hull_spend": int(on_spend[i][1]),
+			"heat_spend": int(on_spend[i][2]),
 			"heat_end": heat_end[i],       # the gauge as the turn ends, uncapped: what the burn reads
 			"heat_after": cm.heat,         # the gauge after the round
 			"overheat": over[i],

@@ -827,7 +827,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   rally, the ticks as its turn ends and a death they bring, the last act it sets off,
   a self-destruct) and
   the round's end, a web's burst with it. The die in hand counts only over somewhere it may be spent, as it would be
-  spent there. A foe whose machine falls before it acts strikes the next machine in line: its
+  spent there. A gain its spend brings that the round then takes back shows as both: hatched up to the
+  height the spend raises the gauge, the loss pulsing down from there to where the round leaves it (the
+  Storm Petrel's shield from its spend's heat, the foes' blows taking it). A foe whose machine falls before it acts strikes the next machine in line: its
   arrow stays on its pick, and a second, dashed, goes to the machine its blow lands on.
   Nothing a roll decides
   is promised: a strike at a random foe among several is left out (a lone foe takes it). A foe's gauge shows the HP the round will

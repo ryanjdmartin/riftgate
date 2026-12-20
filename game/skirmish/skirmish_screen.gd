@@ -1632,11 +1632,13 @@ func _refresh(save: bool = true) -> void:
 		# The forecast counts this die's own heat only while it is being dragged: shown
 		# unasked, it read as something done to the mech rather than by the player.
 		var fc: Dictionary = _forecast_for(i) if assigning and ms.alive() else {}
-		# Shield above hull: it is what the enemy meets first, and it drops first.
+		# Shield above hull: it is what the enemy meets first, and it drops first. The eighth: the gauge as
+		# the die in hand's spend leaves it, a gain the round then takes back shown from there (Ryan, 20
+		# December: "The Storm petrel doesn't preview the shield it gains by heating").
 		v.bars = [
-			[ms.unit.shield, ms.unit.shield_max, Palette.SHIELD, fc.get("shield_after", ms.unit.shield), 0, 1 if ms.shield_broken else 0],   # the sixth: a broken shield (the reboot's trial), drawn on the gauge as a dashed frame
-			[ms.unit.hull, ms.unit.hull_max, Palette.HULL, fc.get("hull_after", ms.unit.hull)],
-			[ms.heat, ms.heat_max, Palette.HEAT, fc.get("heat_after", ms.heat)],
+			[ms.unit.shield, ms.unit.shield_max, Palette.SHIELD, fc.get("shield_after", ms.unit.shield), 0, 1 if ms.shield_broken else 0, 0, fc.get("shield_spend", ms.unit.shield)],   # the sixth: a broken shield (the reboot's trial), drawn on the gauge as a dashed frame
+			[ms.unit.hull, ms.unit.hull_max, Palette.HULL, fc.get("hull_after", ms.unit.hull), 0, 0, 0, fc.get("hull_spend", ms.unit.hull)],
+			[ms.heat, ms.heat_max, Palette.HEAT, fc.get("heat_after", ms.heat), 0, 0, 0, fc.get("heat_spend", ms.heat)],
 		]
 		if _shown_gauges.has(i):
 			# A last act on its way: the gauges hold what they were until it lands.
