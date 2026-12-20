@@ -45,10 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1933 tests, 450,082 checks, green on 4.8-beta4 (19 December, main merged under the economy's engine:
-  Retask a roll and Direct Order a set, beside a Sprite a weapon is held over showing all its
-  lines, the die's and a Sprite's readout with their hits a line of their own and the Echidna's
-  Tether without its Sap). Read the checks' count, never
+- Tests: 1937 tests, 450,090 checks, green on 4.8-beta4 (20 December, the economy's engine merged with the Frames'
+  text to the standard and a Sprite's debuff move a hit that When Hit answers). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.

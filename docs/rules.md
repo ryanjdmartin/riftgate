@@ -403,7 +403,7 @@ whole. A second one renews to the larger count, never adds.
   the Sprite alone, nothing crossing the field, and the Sprite does not flinch, its chip stepping
   as the needle goes in. The bolt its third fires leaves the whole bristle for every conductor a
   beat after it; in the enemy's turn's replay, the needle a struck Echidna answers a blow with goes
-  in a beat after the blow lands, its bolt after it, and a Sprite the bolt fells falls there. A new spend
+  in a beat after the blow lands, or after a debuff move's name, its bolt after it, and a Sprite the bolt fells falls there. A new spend
   or the turn's end lands whatever is still waiting at once.
 - **On a machine**: a shield adds its number up to the target's maximum; a vent removes its
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:
@@ -1383,7 +1383,8 @@ On a machine:
   and stands.
 - **Rage** (Ability, the Nemesis's): its Crucible Capacitor heats it 1 for each foe's blow that
   lands on it, whatever the blow dealt, one its shield, its armour or its own Barrier takes whole
-  included, and one from a striker already down; a tick, a bite and a burn are no blow. Its
+  included, and one from a striker already down, and 1 for each debuff move that lands on it (on
+  struck, below); a tick, a bite and a burn are no blow. Its
   branches heat it for more (Branches, above). A turn it opens at its heat maximum or past it, it
   gains Rage, before its die rolls. Gaining it cleanses it, once (what a Cleanse lifts), and while
   it rages it is immune to every Debuff, none landing on it, a foe's riders and its moves that lay
@@ -2061,9 +2062,11 @@ who return whole (a foe that joined it in the fight, a Gel's half, a raised Reve
 is no survivor, and each of them counts as a kill as any foe does: A kill, above).
 
 ### Passives: triggers and conditions
-- Triggers: static, on attack, on struck (a foe's blow landing on this machine, a time a blow
-  whatever it dealt, laying a status on the striker: the Echidna's needle; a blow that wrecks it
-  lays nothing), on skirmish start,
+- Triggers: static, on attack, on struck (a foe's hit landing on this machine, a time a blow
+  whatever it dealt, and once a move for a debuff move that lands on it, a rider-only hit, its
+  debuff turned away by a Ward or a Rage or not; a step of a blow's move, a Commit's Purge or a
+  take, is no hit of its own; laying a status on the striker: the Echidna's needle; a hit that
+  wrecks it lays nothing), on skirmish start,
   on hull damage (any hull lost: a blow, a bite or an overheat), on shield gain, on shield
   granted (an ally this machine shields), on buffing an ally (equipment this machine spends on an
   ally, once for each ally it lands on, whatever it did there), Buffed (a buff this machine gains,
