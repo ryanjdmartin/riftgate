@@ -565,14 +565,15 @@ const MOVE_TARGETS := {
 
 
 ## Does a move with no blow land on every Frame: it holds no pick (Foe.lands_on_one) and a step of it
-## is one MOVE_TARGETS says is every machine (the Fell Rider's Shriek, its drain the team's and its Sap
-## on every Frame)? Its card wears the Every Frame mark and its readout's target is Every Frame, as a
-## blow at every Frame's are (Ryan, 19 December: "Yes, fix the cards that miss their marks").
+## lands on every machine the foe reaches (Foe.MACHINE_AREA_EFFECTS: the Fell Rider's Shriek, its drain
+## the team's and its Sap on every Frame)? Its card wears the Every Frame mark and its readout's target
+## is Every Frame, as a blow at every Frame's are (Ryan, 19 December: "Yes, fix the cards that miss
+## their marks").
 static func every_frame(a: Dictionary) -> bool:
 	if Foe.is_attack_action(a) or Foe.lands_on_one(a):
 		return false
 	for st in Foe.effects_of(a):
-		if str(MOVE_TARGETS.get(str(st.get("effect", "")), "")) == "every_machine":
+		if Foe.MACHINE_AREA_EFFECTS.has(str(st.get("effect", ""))):
 			return true
 	return false
 

@@ -45,7 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1932 tests, 450,052 checks, green on 4.8-beta4 (20 December, every debuff card wearing what
+- Tests: 1933 tests, 450,066 checks, green on 4.8-beta4 (20 December, every debuff card wearing what
   its move lays and how much, merged with the Frames' text to the standard and a Sprite's debuff move
   a hit that When Hit answers). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every

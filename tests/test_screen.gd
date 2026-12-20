@@ -3326,6 +3326,12 @@ func test_every_debuff_card_wears_what_it_lays_and_how_much() -> void:
 	assert_eq(target.call(shriek), Templates.say("move.target", {"whom": every}), "the drain's Sap at every Frame: its target Every Frame")
 	assert_eq(target.call(debuff.call("drain_rerolls", {"value": 1})), Templates.say("move.target", {"whom": Templates.say("foe_target.team_rerolls")}), "a drain alone: the team's rerolls")
 	assert_false(EntryReadout.every_frame(mug), "a blow says every Frame by its own keyword")
+	# The readout's targets say every Frame for the steps the fight lands on every machine, and no other.
+	var said_every: Array = EntryReadout.MOVE_TARGETS.keys().filter(func(e): return EntryReadout.MOVE_TARGETS[e] == "every_machine")
+	said_every.sort()
+	var lands_every: Array = Foe.MACHINE_AREA_EFFECTS.duplicate()
+	lands_every.sort()
+	assert_eq(said_every, lands_every, "the readout's every-Frame targets are the fight's every-machine steps")
 	s.free()
 
 
