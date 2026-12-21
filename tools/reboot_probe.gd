@@ -296,9 +296,9 @@ func _fight(cid: String, mates: Array, c: Dictionary, seed_value: int, agg: Dict
 			agg["stacks_lost"] += held_stacks - left_stacks
 			if was_rebooting:
 				agg["halved_rebooting"] += 1
-		for o in sk.overheats:
+		for o in sk.turn_end_of("burn"):
 			if int(o["mech"]) == 0:
-				agg["burn"] += int(o.get("burn", o["over"]))
+				agg["burn"] += int(o["n"])
 				if bool(o.get("first", false)):
 					agg["overheats"] += 1
 	agg["peak"] += maxi(peak, Effects.stacks_of(me.unit, "ricochet"))

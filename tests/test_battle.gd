@@ -1763,8 +1763,24 @@ func test_the_engine_says_a_machines_state_the_fights_group_and_the_turns_doings
 	assert_eq(b.last_turn["starts"], starts, "where each pack stood")
 	assert_eq(bool(b.last_turn["struck"]), b.field.gate_hp < gate, "whether the gate took a hit")
 	assert_eq((b.last_turn["strikes"] as Array).size(), b.field.strikes_of(played).size(), "and the strikes as the one query gives them")
-	for p in b.last_turn["sent"]:
-		assert_false(starts.has((p as Unit).id), "a pack sent this turn stood nowhere before")
+	assert_eq(b.last_turn["sends"], b.field.last_sends, "the tide's sends, mouth by mouth")
+	for s in b.last_turn["sends"]:
+		for p in s["packs"]:
+			assert_false(starts.has((p as Unit).id), "a pack sent this turn stood nowhere before")
+	# A turn that peaks: what each mouth sent, and the tears it opened.
+	var tears := b.field.tears.size()
+	b.field.rift_pressure = b.field.rift_pressure_max - 1
+	b.forced = []
+	assert_false(b.end_turn().is_empty(), "the next turn ends")
+	assert_true(b.last_spawned, "on a peak")
+	var sent := 0
+	for s in b.last_turn["sends"]:
+		sent += (s["packs"] as Array).size()
+		for p in s["packs"]:
+			assert_true(b.field.units.has(p), "each pack sent stands on the field")
+	assert_true(sent > 0, "the tide sent")
+	assert_eq(b.last_turn["sends"][0]["mouth"], b.field.map.rift, "the rift's first")
+	assert_eq(b.last_turn["tears"], range(tears, b.field.tears.size()), "and the tears it opened, by their places in the field's")
 
 
 ## A fight folds the plan's rule whoever opens it (the battle screen audit, Bug 3): a machine

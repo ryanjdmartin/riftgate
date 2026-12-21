@@ -57,7 +57,9 @@ var _t := 0.0
 ## floats, each a stretch behind the number until it arrives, the stretch it is gaining or losing
 ## drawn bright (rising) for RISE_S after. While the screen holds the bar (hold), the gate eases
 ## only toward what the strikes shown so far have taken (strike), so the bar falls as each hit is
-## shown on the map and not as the engine resolves the turn; release lets it read the battle again.
+## shown on the map and not as the engine resolves the turn; and the rift stands as it was, its
+## boxes too, until the round's tick is shown (tick_rift) and the rift is seen to send
+## (release_rift). release lets the bar read the battle again.
 const EASE := 7.0          # the easing's rate: most of the way in about a third of a second
 const RISE_S := 1.4        # the highlight on a stretch just gained or lost, seconds (0.9 until 9 December's "don't draw enough attention")
 var _shown: Dictionary = {}   # key -> the value drawn
@@ -65,6 +67,9 @@ var _from: Dictionary = {}    # key -> the value the current move began from
 var _moved: Dictionary = {}   # key -> seconds since the shown value last moved
 var _held := false
 var _held_gate := 0
+var _held_rift := false
+var _held_pressure := 0.0
+var _held_boxes := 1
 
 
 ## The numbers the gauges ease toward now.
@@ -72,7 +77,12 @@ func targets() -> Dictionary:
 	if battle == null:
 		return {}
 	var f := battle.field
-	return {"gate": float(_held_gate if _held else f.gate_hp), "pressure": float(f.rift_pressure), "meter": preview_meter if preview_meter >= 0.0 else float(battle.meter())}
+	return {"gate": float(_held_gate if _held else f.gate_hp), "pressure": _held_pressure if _held_rift else float(f.rift_pressure), "meter": preview_meter if preview_meter >= 0.0 else float(battle.meter())}
+
+
+## The rift's boxes, a box a turn of the beat: as they stood while the rift is held.
+func rift_boxes() -> int:
+	return _held_boxes if _held_rift else maxi(1, battle.field.rift_pressure_max)
 
 
 ## What a gauge draws now.
@@ -85,12 +95,16 @@ func rising(key: String) -> bool:
 	return _moved.has(key)
 
 
-## The gate's bar stands as it is while the round plays, however the engine has moved the gate.
+## The gate's bar and the rift's stand as they are while the enemy's turn plays, however the engine
+## has moved them: called before the engine takes the turn.
 func hold() -> void:
 	if battle == null:
 		return
 	_held_gate = int(shown("gate"))
 	_held = true
+	_held_pressure = float(battle.field.rift_pressure)
+	_held_boxes = maxi(1, battle.field.rift_pressure_max)
+	_held_rift = true
 
 
 ## A strike shown on the map: the bar falls by its hit, flashing.
@@ -99,9 +113,22 @@ func strike(n: int) -> void:
 	flash("gate")
 
 
-## The round shown: the bar reads the battle again.
+## The round's tick shown (its plate's rift filling to `to`): the held rift fills to it, its boxes
+## full at most; at a peak it stands full until the rift sends.
+func tick_rift(to: float) -> void:
+	if _held_rift:
+		_held_pressure = minf(to, float(_held_boxes))
+
+
+## The rift seen to send: its gauge reads the battle again, its boxes emptying.
+func release_rift() -> void:
+	_held_rift = false
+
+
+## The enemy's turn shown: the bar reads the battle again.
 func release() -> void:
 	_held = false
+	_held_rift = false
 
 
 ## The gauges stand at their numbers at once, as at first sight, with nothing lit (the fight's
@@ -287,9 +314,8 @@ func _draw_gate(r: Rect2) -> void:
 
 ## The rift: a box a turn of the beat, filled as Rift Pressure builds; when the last fills, it sends.
 func _draw_rift(r: Rect2) -> void:
-	var f := battle.field
-	var n := maxi(1, f.rift_pressure_max)
-	var left := maxi(0, f.rift_pressure_max - f.rift_pressure)
+	var n := rift_boxes()
+	var left := maxi(0, n - int(targets()["pressure"]))
 	var col := Palette.ENEMY
 	var bar := _plate(r, col, "rift", Templates.say("hud.rift"), Templates.say("hud.spawn_in", {"n": left}))
 	var now := shown("pressure")   # a box fills as the pressure eases up, the one filling lit white

@@ -285,6 +285,13 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    machine neither burns nor overheats, its heat staying for the turn it is back, and
    everything it carries waits; a Phased machine burns and ticks as any other, what it carries
    being its own. A machine the tick or the burn wrecks is lost on its own turn, before the enemy acts.
+   On screen the turn's end plays a step a beat in that order, before the enemy acts, a pause
+   before each machine's first and nothing lighting the machine: the status's chip flares with
+   the stacks the step takes off it, each gauge the step moves steps to what it leaves with the
+   number it moved rising off it, a broken shield shattering and a blow on the hull flashing; a
+   doom's stack going is a short beat on its chip, and its strike is named on the plaque first,
+   as a foe's named move is. What moves no gauge (Scorched and Sapped going, Empowered halving,
+   a dark entry lighting) has no beat: it shows as the replay ends.
 5. The enemy's turn (below). It starts with every foe's Armoured, Barrier and Ward going, its
    Brittle halving and its Exposed losing a stack; each foe's own turn then
    ends with its ticks and its Golden losing a stack, its action done or lost.
@@ -407,8 +414,16 @@ whole. A second one renews to the larger count, never adds.
   the Sprite alone, nothing crossing the field, and the Sprite does not flinch, its chip stepping
   as the needle goes in. The bolt its third fires leaves the whole bristle for every conductor a
   beat after it; in the enemy's turn's replay, the needle a struck Echidna answers a blow with goes
-  in a beat after the blow lands, or after a debuff move's name, its bolt after it, and a Sprite the bolt fells falls there. A new spend
-  or the turn's end lands whatever is still waiting at once.
+  in a beat after the blow lands, or after a debuff move's name, its bolt after it, and a Sprite the bolt fells falls there.
+  The spend's own steps on its machine land a beat each in the order the engine takes them, its
+  gauges held where they stood as the die was let go until each lands: its price before it turns
+  to fire (a shield cost, a corrupted entry's bite, a Volatile's hull), and after its hits and any
+  last act its heat, then a shield the heat stands up. On each the cause flares (Corrupted's chip
+  for its bite; the Overheated chip as the heat first passes the maximum, the shield shattering
+  there; what has no chip of its own, a passive or a printed Volatile, its name rising off the
+  machine) and each gauge the step moves steps with the number it moved rising off it; nothing
+  lights the machine. The undo opens once the last has landed. A new spend or the turn's end
+  lands whatever is still waiting at once.
 - **On a machine**: a shield adds its number up to the target's maximum; a vent removes its
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:
   the cooling first, then the shield); a buff grants its status, so many stacks, through so many rounds, or with
@@ -2030,7 +2045,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   just before its move lands until the next acts. Each foe makes its move, every step of it,
   and then its own turn ends (When a status ends, above): its Ablate takes its points, which
   may fell it, then Vitriol what that leaves, and each loses a stack; its Regenerating pays;
-  its Empowered halves; its Sapped goes; its Numbed loses a stack. A
+  its Empowered halves; its Sapped goes; its Numbed loses a stack. On screen its Ablate, its
+  Vitriol and its Regenerating are a beat each after its move, while it is still lit, its chip
+  flaring and its gauge stepping with the number rising off it; the rest shows as the replay ends. A
   suppressed foe does nothing and its turn ends the same way, its Suppressed spent and its stun
   resist landing as Numbed; on screen it is lit at its place all the same, lurches toward the
   machines and is caught short, shuddering, while its Suppressed chip flares and the status's name
@@ -2511,22 +2528,33 @@ a stat.
   round it, wider than a pack does (a pack's painting reaches about a hex round it, a tear's
   nearly two).
 - **The round is shown** as the player's turn ends: the machines' planned moves play where the
-  player is looking; then the map glides out to the whole field, the round's number stands
-  mid-map (ROUND N, the round opening) while every pack walks and the seam grows together, a
-  ring riding the seam's edge, and the rift's gauge stands centred under the number, the turn's
-  box filling white as the seam grows (a tick that fills the beat floods it white, rings going
-  out, the rift sending); then the wall's strikes, each in turn: the map glides in on the
-  pack that struck, the hit's number bursts on the wall hex it hit with a ring and a wash in the
-  loss colour, and the gate's gauge flashes and falls by that hit as each is shown (the gauge
-  stands through the round until then); the packs the tide sent this turn burst in where they landed,
-  still in view; and the map glides back to where the player was looking at the zoom they had.
-  The three gauges ease to their numbers, the stretch gained or lost lit until it settles.
-  **A peak is shown** after it: the map glides in on each new tear, zoomed, as it bursts open,
-  its painting growing round it, and back. Nothing on the screen takes
-  a touch while the map plays one of these, and nothing skips it.
-- **A hunter's lock is shown** after it: for every hunter that turned on a machine this turn,
-  in turn, the map glides in on the hunter, zoomed, and the band says HUNTED and who turns on
-  whom; then back to the player's view. A catch's band follows.
+  player is looking, a cache a machine claims standing until its move has reached it; then the
+  map glides out to the whole field, the round's number stands mid-map (ROUND N, the round
+  opening) while every pack walks and the seam grows together, a ring riding the seam's edge,
+  and the rift's gauge stands centred under the number, the turn's box filling white as the seam
+  grows (a tick that fills the beat floods it white, rings going out), the top bar's rift filling
+  with it; the number goes as the walks end. Then each thing the turn did, in turn, the map
+  gliding to it and holding while it shows:
+  - each strike on the wall: the map between the pack that struck and the wall hex it hit, the
+    hit's number bursting on that hex with a ring and a wash in the loss colour, and the gate's
+    gauge flashing and falling by that hit;
+  - each mouth's sends, the rift's first and then each tear's in the order the tears opened: the
+    mouth and every pack it sent in view, the packs bursting in where they landed one after
+    another, the top bar's rift emptying as the first bursts in;
+  - each new tear: the map zoomed in on it as it bursts open, its painting growing round it;
+  - each hunter that turned on a machine: the map zoomed in on the hunter, the band saying HUNTED
+    and who turns on whom;
+  - each catch: the map between the hunter and its prey, the band saying CAUGHT and who caught
+    whom.
+  Then the map glides back to where the player was looking at the zoom they had, and the board,
+  which kept the turn the player ended, reads the new one. A turn that fells the gate shows its
+  strikes and no more, and the battle's outcome follows them. The glides and holds go at the
+  ENEMY PACE setting, as the bands do, and a band's hold lasts until the band is over. The three
+  gauges ease to their numbers, the stretch gained or lost lit until it settles. Nothing on the
+  screen takes a touch while the map plays this, and nothing skips it.
+- **A hunter's lock is shown** before it walks: a hunter that turns on a machine during the
+  player's turn, as a fight frees one, is declared as above once the screen is at rest, and the
+  map glides back to the player's view.
 - **Caches** (the field's loot; `content/loot.json`): the field holds its caches from the first
   turn, so many seeded with the map, one in each of as many bands along the wall, in the rows
   from the third past the rift's to the second short of the apron (never that close to the

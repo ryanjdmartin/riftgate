@@ -150,8 +150,8 @@ func play(sk: Skirmish) -> int:
 			break
 		sk.end_round()
 		banked += sk.banked
-		for o in sk.overheats:
-			overheat_hull += int(o.get("burn", o["over"]))
+		for o in sk.turn_end_of("burn"):
+			overheat_hull += int(o["n"])
 			overheats += 1
 		_read_stalemate(sk)
 	return sk.outcome

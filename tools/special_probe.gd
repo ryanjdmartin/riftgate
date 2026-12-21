@@ -152,9 +152,9 @@ func _run(trio: Array, cell: Dictionary, opened: bool) -> Dictionary:
 			if sk.outcome != Skirmish.Outcome.NONE:
 				break
 			sk.end_round()
-			for o in sk.overheats:
+			for o in sk.turn_end_of("burn"):
 				agg["overheats"] += 1
-				agg["over_hull"] += int(o.get("burn", o["over"]))
+				agg["over_hull"] += int(o["n"])
 				burnt = true
 		if burnt:
 			agg["fights_overheated"] += 1

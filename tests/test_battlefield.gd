@@ -491,6 +491,9 @@ func test_a_peak_sends_from_the_rift_and_a_tear_sends_from_the_peak_after_it_ope
 	f.peak()
 	assert_eq(f.peaks, 1, "one peak")
 	assert_eq(f.packs().size(), sends, "the rift sent its packs and the new tear sent nothing yet")
+	var ids := func(list: Array) -> Array: return list.map(func(u: Unit) -> int: return u.id)
+	assert_eq(f.last_sends.map(func(s: Dictionary) -> Vector2i: return s["mouth"]), [f.map.rift], "what it sent, mouth by mouth: the rift alone")
+	assert_eq(ids.call(f.last_sends[0]["packs"]), ids.call(f.packs()), "every pack, in the order it came out")
 	assert_eq([f.rift_spawns, f.tear_spawns], [sends, 0], "all of them the rift's")
 	var drawn := {}
 	for sent in f.packs():
@@ -517,6 +520,13 @@ func test_a_peak_sends_from_the_rift_and_a_tear_sends_from_the_peak_after_it_ope
 	var hunt: Unit = second_wave[second_wave.size() - 1]   # after the rift's own and the tears'
 	assert_eq([hunt.composition, hunt.behaviour, hunt.hunts], ["wolves", "hunt", "nearest"], "the hunting pack, dressed to hunt by its composition's caveat")
 	assert_eq(hunt.goal_col, -1, "it draws no stretch of wall")
+	assert_eq(f.last_sends.map(func(s: Dictionary) -> Vector2i: return s["mouth"]), [f.map.rift, f.tears[0]["pos"]], "the rift's sends first, then the tear's")
+	assert_eq(ids.call(f.last_sends[0]["packs"]), ids.call(second_wave.slice(0, sends) + [hunt]), "the rift's own with its hunting pack, though the tear's came out between")
+	assert_eq(ids.call(f.last_sends[1]["packs"]), ids.call(second_wave.slice(sends, second_wave.size() - 1)), "and the tear's")
+	f.rift_pressure_max = 5
+	f.rift_pressure = 0
+	assert_false(f.tick_pressure(1), "a tick short of the peak")
+	assert_true(f.last_sends.is_empty(), "sends nothing")
 	assert_true(Hex.distance(hunt.pos, f.map.rift) <= 3 and not f.machine_adjacent(hunt.pos), "out of the rift, beside no machine")
 	var tear_band := f.band_of(Hex.axial_to_offset(first).x)
 	var tear_bands := {}

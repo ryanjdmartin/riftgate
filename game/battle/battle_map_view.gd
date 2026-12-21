@@ -116,6 +116,7 @@ func _init() -> void:
 func set_field(f: Battlefield) -> void:
 	field = f
 	_end_cutscene()
+	_caches_held = null
 	_layout()
 	scroll_to_bottom()
 	# The battlefield is geometry with the other world bleeding in (decided 19 September):
@@ -462,7 +463,7 @@ func _redraw() -> void:
 ## that edge in the order they stand, never overlapping. [[Rect2, the Unit, "top" | "bottom" |
 ## "left" | "right"], ...]. A tear has none, as the rift has none (Ryan, 10 November: "Tear
 ## doesn't need an edge tag, same way the rift doesn't"): its opening is shown as it happens
-## (play_peak).
+## (play_turn).
 func offscreen_tags() -> Array:
 	var out: Array = []
 	if field == null:
@@ -548,6 +549,7 @@ func _draw_map() -> void:
 		_map3d.held = shown
 		_map3d.seam_shown = seam_shown
 		_map3d.tears_shown = tears_shown
+		_map3d.caches = caches_shown()
 		_map3d.sync()
 		var mat: ShaderMaterial = _composite.material
 		var src := _bleed_sources()
@@ -953,6 +955,27 @@ var inspected := Battlefield.NO_HEX
 ## the chest alone, larger. Under the units: a machine standing on one draws over its dimmed
 ## mark, and claims it as the turn ends. First cuts, judged on the phone.
 const CACHE_TOKEN := 3.0   # a cache's token, in screen pixels a texel at zoom 1: a little over a foe's (2.6), hot for the phone
+var _caches_held = null    # the caches as they lay when the turn ended, drawn until the machines' moves have played (hold_caches); null, the field's
+
+
+## The caches stand as they lie now until let_caches_go: the battle claims those the machines will
+## end on as the turn ends, before their moves play, so a cache stays until its machine has reached it.
+func hold_caches() -> void:
+	if field != null:
+		_caches_held = field.caches.duplicate()
+
+
+## The caches drawn as the field has them again.
+func let_caches_go() -> void:
+	_caches_held = null
+	queue_redraw()
+
+
+## The caches the map draws: those held (hold_caches), or the field's.
+func caches_shown() -> Array:
+	if _caches_held != null:
+		return _caches_held
+	return field.caches if field != null else []
 const CHEST := 26.0        # the chest's plate on screen, held at every zoom (36 at first; Ryan, 10 November: "Loot chest icons can be smaller")
 
 ## One cache on its hex, drawn in the field's order down the glass (_draw_field_units), so the
@@ -1200,22 +1223,33 @@ func _tear_opening(h: Vector2i, c: Vector2, age: float) -> float:
 ##
 ## The enemy's turn: the field has already taken it when the screen plays it, so the screen calls
 ## hold_peak before it (the map keeps the seam where it stood and the new tears unseen) and then
-## play_round, the whole field in view while the packs walk and the seam grows, and play_peak,
-## the map gliding in on each new tear as it bursts open (RIFTGATE_PEAK_DEBUG=1 peaks every enemy
-## turn; RIFTGATE_ROUND_DEBUG=1 plays the round's view over and over). A hunter's lock: play_locks
-## glides in on each hunter that turned on a machine, in turn, and the screen declares it there.
-signal peak_beat(what: String)   # "tear" as each opens, "spawn" as the tide's packs burst in: the screen's sounds
+## play_turn: the whole field in view while the packs walk and the seam grows, then each thing the
+## turn did in its turn, the map gliding to it and holding while it shows (Ryan, 20 December:
+## "Tears, attacks, hunts, spawns, all highlighted in order, slow enough to not feel rushed"), then
+## home (RIFTGATE_PEAK_DEBUG=1 peaks every enemy turn; RIFTGATE_ROUND_DEBUG=1 plays a turn staged
+## from what stands over and over). A hunter that turns on a machine while the player plans is
+## declared the same way, play_events on its lock alone.
+signal peak_beat(what: String)   # "tear" as each opens, "spawn" as each of the tide's packs bursts in: the screen's sounds
 signal wall_struck(n: int)       # a pack's strike on the wall shown, with its hit: the screen's sound and the gate's gauge
 signal cutscene_changed(playing: bool)   # one began or ended: the screen takes no input while one plays
 
-const CUT_GLIDE := 0.45          # the map's glide to a thing and back
+const CUT_GLIDE := 0.45          # the map's glide to a thing and back, outside the enemy's turn (a Fracture's elite)
 const CUT_ZOOM := 1.6            # the zoom on what stands on one hex, a tear or a hunter; a player zoomed further in keeps their own
 const SEAM_FADE := 0.5           # the ring on the seam's edge fading once it stands
-const LOCK_HOLD := 2.0           # the map held on a hunter while its declaration shows
-const ROUND_GLIDE := 0.55        # the glide out to the whole field, and back
 const ROUND_HOLD := 1.2          # the least the whole field stands in view, whatever walks
 const ROUND_AFTER := 0.3         # a beat after the last pack stops
-const ROUND_SPAWN := 0.75        # the tide's packs bursting in, in view, once the walks are done
+## The enemy's turn's pace on the map (Ryan, 20 December: "slow enough to not feel rushed"; the
+## sequencing proposal's numbers, placeholders until judged running): every glide of it, out to the
+## field, from one thing to the next and home, and the least the view holds on each thing it shows.
+## The ENEMY PACE setting divides both (enemy_pace), as it does the fight's replay; the walks keep
+## MOVE PACE (pace), and a band's hold is its whole length however long that is (band_seconds).
+const TURN_GLIDE := 0.8
+const TURN_HOLD := 2.0
+const SPAWN_STAGGER := 0.4       # between two packs bursting in at one mouth
+const BAND_AFTER := 0.15         # the view holds on past a band's end before it moves
+static var enemy_pace := 1.0     # the ENEMY PACE setting (BattleScreen._apply_display)
+var band_seconds := 0.0          # the screen's band's whole length at ENEMY PACE 1 (BattleScreen.WARN_BAND_S)
+var band_clear_y := -1.0         # how far down the view a declared hunter stands, clear under the screen's band; under 0, mid-view
 
 var _cut_tween: Tween = null
 var _cut_done := Callable()
@@ -1226,6 +1260,17 @@ var _seam_front := -1.0          # the clock the seam's growth began at; under 0
 var _seam_grow := 0.0            # the seconds that growth takes
 var _spawn_hidden: Dictionary = {}   # a pack's id -> true: unseen until its arrival is played (hold_spawn)
 var _spawn_born: Dictionary = {}     # a pack's id -> the clock (_ring_t) its arrival began at
+
+
+## Seconds of the enemy's turn at ENEMY PACE 1, at the setting's pace.
+static func turn_s(seconds: float) -> float:
+	return seconds / turn_speed()
+
+
+## The ENEMY PACE setting as a speed: the enemy's turn's glides and holds are divided by it, and
+## the screen's bands play at it.
+static func turn_speed() -> float:
+	return clampf(enemy_pace, 0.1, 10.0)
 
 
 ## Keep the seam and the tears as they stand now, through whatever the field does next.
@@ -1241,26 +1286,14 @@ func cutscene_playing() -> bool:
 	return _cut_tween != null
 
 
-## The round's turn of the enemy, shown whole (Ryan, 23 November: "At End Turn, we center the
-## camera on the battlefield, zoom out as far as we can go, show 'Round {N}' on the middle of the
-## screen while the enemies move and the seam expands simultaneously. Then zoom back in to show the
-## usual tear and spawn stuff as now"; of the seam, "every round, but not a big fuss about it"): the
-## map glides out to the whole field (zoom_min), calls `called` with the seconds the view will
-## stand (the screen's banner), plays the packs' walks (`pack_moves`, play_phases' moves) and grows
-## the seam to the field's own turn together, a ring riding its edge, then glides back to where the
-## player was looking, and `done`. The packs the tide sent this turn (`sent`) are unseen until they
-## burst in, once the walks are done, still in view. The tears' hold stands through it, for
-## play_peak. With nothing to play on, `done` at once. `to_turn` is the turn the seam grows to, the
-## field's own unless given (the debug loop's).
-## The wall's strikes shown with the round (Ryan, 2 December: "it needs to be made very apparent
-## when the wall is being attacked in battle. Focus the screen briefly on each pack that attacks,
-## show the hit number on the wall segment with some kind of attack effect or animation, while the
-## wall HP bar at the top flashes"): after the walks, the map glides in on each pack that struck,
-## between it and the wall hex it hit, the hit bursts on that hex (_show_strike: a ring out of it,
-## the hex washed, the number rising) and wall_struck says so for the gauge and the sound, holds
-## STRIKE_HOLD, then the next. `strikes` (play_round): [{"id": the pack's, "hit": its damage, "at":
-## the wall hex, "from": the pack's hex}]. First cuts for his eye.
-const STRIKE_HOLD := 1.0
+## The wall's strikes (Ryan, 2 December: "it needs to be made very apparent when the wall is being
+## attacked in battle. Focus the screen briefly on each pack that attacks, show the hit number on
+## the wall segment with some kind of attack effect or animation, while the wall HP bar at the top
+## flashes"): the map glides in on each pack that struck, between it and the wall hex it hit, and
+## the hit bursts on that hex (_show_strike: a ring out of it, the hex washed, the number rising),
+## wall_struck saying so for the gauge and the sound. A strike is
+## {"id": the pack's, "hit": its damage, "at": the wall hex, "from": the pack's hex}
+## (Battlefield.strikes_of). First cuts for his eye.
 const STRIKE_MARK_S := 1.3
 const STRIKE_ZOOM_K := 1.9       # the glide's zoom over the whole field's
 var _strike_marks: Array = []    # {"at": Vector2i, "n": int, "born": the clock}
@@ -1299,35 +1332,35 @@ func _draw_strike_marks() -> void:
 	_strike_marks = keep
 
 
-func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable, to_turn: float = -1.0, strikes: Array = []) -> void:
-	var held_tears := tears_shown
+## The enemy's turn, shown (Ryan, 23 November: "At End Turn, we center the camera on the
+## battlefield, zoom out as far as we can go, show 'Round {N}' on the middle of the screen while
+## the enemies move and the seam expands simultaneously"; of the seam, "every round, but not a big
+## fuss about it"; 20 December: "Tears, attacks, hunts, spawns, all highlighted in order, slow
+## enough to not feel rushed"): the map glides out to the whole field (zoom_min), calls `called`
+## with the seconds the walks stand in view (the screen's round plate, gone as they end), and plays
+## the packs' walks (`pack_moves`, play_phases' moves) while the seam grows to the field's own turn,
+## a ring riding its edge; then shows what the turn did, each in its turn (`events`, the order the
+## screen gives: play_events), and glides back to where the player was looking, and `done`. What
+## the events show is unseen until then (the screen holds the tide's packs, hold_spawn, and the
+## tears, hold_peak). `to_turn` is the turn the seam grows to, the field's own unless given (the
+## debug loop's). With nothing to play on, every event is shown at once and `done` follows.
+func play_turn(pack_moves: Array, events: Array, called: Callable, declare: Callable, done: Callable, to_turn: float = -1.0) -> void:
 	if not _can_play():
-		seam_shown = -1.0
-		_held_px = {}
-		_spawn_hidden = {}
+		_show_events_now(events, declare)
+		_end_cutscene()
 		if done.is_valid():
 			done.call()
 		return
-	for u in sent:
-		hold_spawn(u)
-	var after := func() -> void:
-		tears_shown = held_tears   # the round's end let every hold go (_end_cutscene): the tears wait on for their opening
-		if done.is_valid():
-			done.call()
-	var tw := _begin_cutscene(after)
+	var tw := _begin_cutscene(done)
 	var walk_s := 0.0
 	for mv in pack_moves:
 		if (mv[1] as Array).size() >= 2:
 			walk_s = maxf(walk_s, _curve_for(mv[0], mv[1]).duration / maxf(0.01, pace))
 	var stand := maxf(ROUND_HOLD, walk_s + ROUND_AFTER)
-	var bursts := not sent.is_empty()
-	var strikes_s := float(strikes.size()) * (CUT_GLIDE + STRIKE_HOLD)
-	var mid := _scroll_rect().get_center()
-	tw.tween_method(_glide.bind(_cut_cam, Vector3(mid.x, mid.y, zoom_min())), 0.0, 1.0, ROUND_GLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_cut_cam = Vector3(mid.x, mid.y, zoom_min())
+	_glide_to(tw, _scroll_rect().get_center(), zoom_min(), turn_s(TURN_GLIDE))
 	tw.tween_callback(func() -> void:
 		if called.is_valid():
-			called.call(stand + strikes_s + (ROUND_SPAWN if bursts else 0.0), stand)   # how long it stands, and how long the seam grows
+			called.call(stand)   # how long the walks and the seam's growth stand in view
 		_seam_front = _ring_t
 		_seam_grow = stand
 		_held_px = {}   # the walks take them from here
@@ -1337,73 +1370,138 @@ func play_round(pack_moves: Array, sent: Array, called: Callable, done: Callable
 		tw.tween_property(self, "seam_shown", to_turn if to_turn >= 0.0 else float(field.phase), stand).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	else:
 		tw.tween_interval(stand)
-	# The wall's strikes, each in turn: the glide in between the pack and the hex it struck, the burst.
-	var strike_zoom := clampf(zoom_min() * STRIKE_ZOOM_K, zoom_min(), ZOOM_MAX)
-	for st in strikes:
-		_glide_to(tw, center(st["at"]).lerp(center(st["from"]), 0.5), strike_zoom)
-		tw.tween_callback(_show_strike.bind(st))
-		tw.tween_interval(STRIKE_HOLD)
-	if bursts:
-		tw.tween_callback(func() -> void: _burst_in(sent))
-		tw.tween_interval(ROUND_SPAWN)
-	tw.tween_method(_glide.bind(_cut_cam, Vector3((size.x * 0.5 - _cut_home.x) / _cut_home.z, (size.y * 0.5 - _cut_home.y) / _cut_home.z, _cut_home.z)), 0.0, 1.0, ROUND_GLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_callback(_finish_cutscene)
+	_tween_events(tw, events, declare)
+	_glide_home(tw, turn_s(TURN_GLIDE))
 
 
-## The packs held unseen burst in where they stand, each out of a tear's own burst (_draw_unit).
+## Show `events` one after another, then `done`: for each the map glides to it (_event_cam) and
+## holds there while it shows (_event_hold), then home, at the enemy's turn's pace. An event is a
+## Dictionary by its "kind":
+##   "strike"  a pack's strike on the wall, the strike's own keys (Battlefield.strikes_of)
+##   "spawn"   a mouth's sends: "mouth" (its hex) and "packs", each bursting in, one after another
+##   "tear"    a tear opening: "index", its place in the field's tears
+##   "hunt"    a hunter turning on a machine: "hunter" and "prey"; the screen declares it (`declare`)
+##   "catch"   a hunter that has caught its prey: "hunter" and "prey"; the screen declares it
+## A declared event's hold is the screen's band's whole length and a beat (band_seconds), so a band
+## is over before the map moves. With nothing to play on, every event is shown at once.
+func play_events(events: Array, declare: Callable, done: Callable) -> void:
+	if not _can_play() or events.is_empty():
+		_show_events_now(events, declare)
+		if done.is_valid():
+			done.call()
+		return
+	var tw := _begin_cutscene(done)
+	_tween_events(tw, events, declare)
+	_glide_home(tw, turn_s(TURN_GLIDE))
+
+
+## Each event onto the cutscene's tween: the glide to it, what it shows as the map arrives, its hold.
+func _tween_events(tw: Tween, events: Array, declare: Callable) -> void:
+	for ev in events:
+		var cam := _event_cam(ev)
+		_glide_to(tw, Vector2(cam.x, cam.y), cam.z, turn_s(TURN_GLIDE))
+		match str(ev["kind"]):
+			"strike":
+				tw.tween_callback(_show_strike.bind(ev))
+			"spawn":
+				var packs: Array = ev["packs"]
+				for k in range(packs.size()):
+					if k > 0:
+						tw.tween_interval(turn_s(SPAWN_STAGGER))
+					tw.tween_callback(_burst_in.bind([packs[k]]))
+			"tear":
+				tw.tween_callback(_open_tear.bind(int(ev["index"])))
+			_:
+				if declare.is_valid():
+					tw.tween_callback(declare.bind(ev))
+		tw.tween_interval(turn_s(_event_hold(ev)))
+
+
+## Every event shown at once in its order, with nothing to watch it (headless): what each tells the
+## screen is told all the same.
+func _show_events_now(events: Array, declare: Callable) -> void:
+	for ev in events:
+		match str(ev["kind"]):
+			"strike":
+				_show_strike(ev)
+			"spawn":
+				_burst_in(ev["packs"])
+			"tear":
+				_open_tear(int(ev["index"]))
+			_:
+				if declare.is_valid():
+					declare.call(ev)
+
+
+## Where the map looks for an event, a map point at mid-screen (x, y) and a zoom (z): a strike
+## between the pack and the wall hex it hit; a mouth's sends with the mouth and every pack it sent
+## in view; a tear on its hex; a hunter on its hex, and a catch between the hunter and its prey,
+## standing clear under the screen's band (band_clear_y). What stands on one hex is looked at
+## zoomed in (CUT_ZOOM), a player zoomed further in keeping their own.
+func _event_cam(ev: Dictionary) -> Vector3:
+	var close := maxf(_cut_home.z, CUT_ZOOM)
+	match str(ev["kind"]):
+		"strike":
+			var at := center(ev["at"]).lerp(center(ev["from"]), 0.5)
+			return Vector3(at.x, at.y, clampf(zoom_min() * STRIKE_ZOOM_K, zoom_min(), ZOOM_MAX))
+		"spawn":
+			var points: Array = [center(ev["mouth"])]
+			for u in ev["packs"]:
+				points.append(center((u as Unit).pos))
+			return _framing(points, close)
+		"tear":
+			var tear := center(field.tears[int(ev["index"])]["pos"])
+			return Vector3(tear.x, tear.y, close)
+	var at := center((ev["hunter"] as Unit).pos)
+	if str(ev["kind"]) == "catch":
+		at = at.lerp(center((ev["prey"] as Unit).pos), 0.5)
+	var drop := (band_clear_y - size.y * 0.5) if band_clear_y >= 0.0 else 0.0
+	return Vector3(at.x, at.y - drop / close, close)
+
+
+## The view that holds every map point of `points` with a hex and a half's room round them: their
+## middle at mid-screen, as close as holds them all, never closer than `most` nor farther out than
+## the whole field.
+func _framing(points: Array, most: float) -> Vector3:
+	var box := Rect2(points[0], Vector2.ZERO)
+	for p in points:
+		box = box.expand(p)
+	box = box.grow(HEX_SIZE * 1.5)
+	var fit := minf(size.x / maxf(1.0, box.size.x), size.y / maxf(1.0, box.size.y))
+	var c := box.get_center()
+	return Vector3(c.x, c.y, clampf(fit, zoom_min(), maxf(zoom_min(), most)))
+
+
+## How long the map holds on an event at ENEMY PACE 1: TURN_HOLD, a mouth's sends until its last
+## pack's burst has played (TEAR_OPEN_SECONDS), a declared one until the band is over.
+func _event_hold(ev: Dictionary) -> float:
+	match str(ev["kind"]):
+		"spawn":
+			var after := SPAWN_STAGGER * float(maxi(0, (ev["packs"] as Array).size() - 1))
+			return maxf(TURN_HOLD - after, TEAR_OPEN_SECONDS + 0.2)
+		"hunt", "catch":
+			return maxf(TURN_HOLD, band_seconds + BAND_AFTER)
+	return TURN_HOLD
+
+
+## The packs held unseen burst in where they stand, each out of a tear's own burst (_draw_unit),
+## each heard (peak_beat).
 func _burst_in(packs: Array) -> void:
-	var any := false
 	for u in packs:
 		if u != null and _spawn_hidden.has((u as Unit).id):
 			_spawn_hidden.erase((u as Unit).id)
 			_spawn_born[(u as Unit).id] = _ring_t
-			any = true
-	if any:
-		peak_beat.emit("spawn")
+			peak_beat.emit("spawn")
 	queue_redraw()
 
 
-## Play the tears the field opened since hold_peak, then `done`: the map glides in on each new
-## tear as it bursts open, its painting growing round it with its ring.
-func play_peak(done: Callable) -> void:
-	var opened: int = (field.tears.size() - tears_shown) if field != null and tears_shown >= 0 else 0
-	if not _can_play() or opened <= 0:
-		_end_cutscene()
-		if done.is_valid():
-			done.call()
-		return
-	var tw := _begin_cutscene(done)
-	for i in range(maxi(0, tears_shown), field.tears.size()):
-		_glide_to(tw, center(field.tears[i]["pos"]), maxf(zoom, CUT_ZOOM))
-		tw.tween_callback(func() -> void:
-			tears_shown = i + 1
-			_tear_born[i] = _ring_t
-			peak_beat.emit("tear"))
-		tw.tween_interval(TEAR_OPEN_SECONDS + 0.2)
-	_glide_home(tw)
-
-
-## The hunters that turned on a machine, shown one after another ([[hunter, prey], ...]): the
-## map glides in on each hunter, `each` is called with the pair as it arrives (the screen's
-## declaration) and the map holds there while it shows; then home, then `done`. The hunter
-## stands `at_y` down the view (under the screen's band; the middle when not given). With
-## nothing to play `each` is still called for every pair, at once.
-func play_locks(locks: Array, each: Callable, done: Callable, at_y: float = -1.0) -> void:
-	if not _can_play() or locks.is_empty():
-		for pair in locks:
-			each.call(pair[0], pair[1])
-		if done.is_valid():
-			done.call()
-		return
-	var tw := _begin_cutscene(done)
-	for pair in locks:
-		var hunter: Unit = pair[0]
-		var z := maxf(zoom, CUT_ZOOM)
-		var drop := (at_y - size.y * 0.5) if at_y >= 0.0 else 0.0
-		_glide_to(tw, center(shown_hex(hunter)) - Vector2(0.0, drop / z), z)
-		tw.tween_callback(each.bind(hunter, pair[1]))
-		tw.tween_interval(LOCK_HOLD)
-	_glide_home(tw)
+## A tear the field opened since hold_peak bursts open: its painting grows round it with its ring.
+func _open_tear(i: int) -> void:
+	if tears_shown >= 0:
+		tears_shown = maxi(tears_shown, i + 1)
+	_tear_born[i] = _ring_t
+	peak_beat.emit("tear")
+	queue_redraw()
 
 
 ## A pack shown as it arrives (Ryan, 10 November: "After fracture, we should zoom and introduce
@@ -1433,7 +1531,7 @@ func play_spawn(u: Unit, shown_cb: Callable, done: Callable, at_y: float = -1.0)
 		_spawn_born[u.id] = _ring_t
 		if shown_cb.is_valid():
 			shown_cb.call())
-	tw.tween_interval(LOCK_HOLD + 0.4)
+	tw.tween_interval(maxf(TURN_HOLD, band_seconds + BAND_AFTER))   # the band that names it is over before the map moves
 	_glide_home(tw)
 
 
@@ -1462,17 +1560,17 @@ func _begin_cutscene(done: Callable) -> Tween:
 	return _cut_tween
 
 
-## A glide from where the last one ended to the map point `at` at mid-screen, at zoom `z`.
-func _glide_to(tw: Tween, at: Vector2, z: float) -> void:
+## A glide of `seconds` from where the last one ended to the map point `at` at mid-screen, at zoom `z`.
+func _glide_to(tw: Tween, at: Vector2, z: float, seconds: float = CUT_GLIDE) -> void:
 	var to := Vector3(at.x, at.y, z)
-	tw.tween_method(_glide.bind(_cut_cam, to), 0.0, 1.0, CUT_GLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_method(_glide.bind(_cut_cam, to), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_cut_cam = to
 
 
 ## The last glide, back to the view the cutscene began on, and its end.
-func _glide_home(tw: Tween) -> void:
+func _glide_home(tw: Tween, seconds: float = CUT_GLIDE) -> void:
 	var mid := (size * 0.5 - Vector2(_cut_home.x, _cut_home.y)) / _cut_home.z
-	_glide_to(tw, mid, _cut_home.z)
+	_glide_to(tw, mid, _cut_home.z, seconds)
 	tw.tween_callback(_finish_cutscene)
 
 
@@ -1513,12 +1611,12 @@ func _end_cutscene() -> void:
 	_cut_done = Callable()
 	seam_shown = -1.0
 	tears_shown = -1
-	_tear_born = {}
 	_held_px = {}
 	_spawn_hidden = {}
-	for id in _spawn_born.keys():
-		if _ring_t - float(_spawn_born[id]) >= TEAR_OPEN_SECONDS:
-			_spawn_born.erase(id)   # a burst still playing plays out; one done is forgotten
+	for born in [_tear_born, _spawn_born]:
+		for id in born.keys():
+			if _ring_t - float(born[id]) >= TEAR_OPEN_SECONDS:
+				born.erase(id)   # an opening or a burst still playing plays out; one done is forgotten
 	queue_redraw()
 
 
@@ -1799,7 +1897,7 @@ func _ledge(h: Vector2i, corner: Vector2, inside: Dictionary) -> float:
 func _draw_field_units(map: BattleMap) -> void:
 	var items: Array = []
 	# Caches and wrecks first at a row, the units standing over them; each in its hex's place.
-	for c in field.caches:
+	for c in caches_shown():
 		items.append([center(c["pos"]).y - 0.02, c])
 	for w in field.wrecks:
 		items.append([center(w.pos).y - 0.01, w])

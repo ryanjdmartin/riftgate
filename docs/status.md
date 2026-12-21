@@ -40,17 +40,13 @@ and every command `README.md`. A stale line is replaced, never appended to.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
   from a cloud container's shell: read the godot-website repository's article sources on GitHub,
-  or the site through a session's page fetch). Checked 7 December: 4.8-beta5 (24 November),
-  4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none naming the Compatibility
-  renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
-  dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
-  this line again after each.
-- Tests: 1958 tests, 450,900 checks, green on 4.8-beta4 (21 December, a slot buying off the shelf, the
-  siege's shelf and the drops in the summary; before them the drops as Ryan set them and the showroom as the
-  shop, merged with the Gauntlet's code by its name, the main menu and the catch's queue: the other
-  machines ordered onto other packs while a hunter's catch waits, a caught machine held for its own
-  catch and the runner's player joining each catch with every free machine that can reach it; the
-  orders board printing a pack's whole name and the fight's badge hollow). Read the checks' count,
+  or the site through a session's page fetch). Checked 21 December: 4.8-rc3 (8 December) and
+  **4.8 stable (10 December)** are out, the move agreed (the to-do's Godot line, his to start: the
+  desk's install and the phone's templates). Its notes name no MSAA change; the Compatibility
+  renderer gains decals, Android an AAR library export and an SDK manager, GDScript a warning on a
+  string used as a comment, the importer an alpha-coverage option. The next check is due 4
+  January; date this line again after each.
+- Tests: 1972 tests, 451,020 checks, green on 4.8-beta4 (21 December, no Frame lit as its turn's end or its spend lands). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -297,7 +293,17 @@ play line in the to-do's Ryan list.
   (`RoundRift`); then a stunned foe's lost action played at its place in the foes' turn
   (`Skirmish.turn_skips`, `UnitView.stall`), a move with no blow wearing the mark of what it lays
   (the Half-Gel's Engulf, its Ablate 1 on the mark) and the Changeover's roll never landing back on
-  it (the rules' The folded die).
+  it (the rules' The folded die). The sequencing (20 December, his "Things all happen
+  simultaneously"; his go on the 21st) is in three parts: the turn's end is built, a step a beat
+  Frame by Frame before the foes act and a Sprite's own ticks a beat each after its move
+  (`Skirmish.turn_end`, `Skirmish.turn_ticks`; the rules' The round and The enemy's turn); a spend's
+  own steps are built, its price before it fires and its heat and what the heat stands up after its
+  hits (`Skirmish.spend_steps`; the rules' Spending), neither lighting its Frame (21 December, his
+  "You don't need those highlight boxes. It's distracting"); and the battlefield's enemy turn shows what it
+  did a thing at a time after ROUND N and the walks: each strike, each mouth's sends with the rift's
+  first, each new tear, each hunt and each catch, the map on each in turn at ENEMY PACE, the gauges
+  and the board held until then (`Battle.last_turn`'s sends and tears, `BattleMapView.play_turn`;
+  the rules' The round is shown).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);

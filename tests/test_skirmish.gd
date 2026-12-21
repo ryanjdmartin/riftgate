@@ -2422,7 +2422,8 @@ func test_the_overheat_burns_before_the_enemy_acts() -> void:
 	assert_eq(sk.end_round(), Skirmish.Outcome.NONE, "one machine still stands")
 	assert_false(sk.mechs[0].alive(), "the burn wrecked it as the turn ended")
 	assert_eq(other.hull, 90, "so the blow aimed at it landed on the other")
-	assert_eq(sk.overheats.size(), 1, "the burn is on record for the replay")
+	assert_eq(sk.turn_end_of("burn").size(), 1, "the burn is on record for the replay")
+	assert_true(int(sk.turn_end_of("burn")[0]["hull"]) <= 0, "with the hull it left, so the replay fells it there")
 	assert_eq(int(sk.turn_events[0]["mech"]), 1, "and the enemy's only blow fell on the survivor")
 
 
@@ -2445,7 +2446,7 @@ func test_the_overheat_scale_burns_its_multiple_and_the_forecast_reads_it() -> v
 	assert_eq(int(fc["overheat"]), 10, "ten past a cap of thirty")
 	assert_eq(int(fc["hull_after"]), 80, "the forecast burns twenty")
 	assert_eq(hot.hull, 80, "and so does the turn's end")
-	assert_eq([int(sk.overheats[0]["over"]), int(sk.overheats[0]["burn"])], [10, 20], "the record keeps the excess and the burn")
+	assert_eq([int(sk.turn_end_of("burn")[0]["over"]), int(sk.turn_end_of("burn")[0]["n"])], [10, 20], "the record keeps the excess and the burn")
 
 
 ## The overheat's other what-if (Ryan, 30 October; the runner's --overheat-corrupt N), on the

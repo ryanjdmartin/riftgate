@@ -151,9 +151,13 @@ const MECH_POWERS_GAP := 20.0  # with the controls at the bottom, from the machi
 const MECH_POWERS_GAP_MIN := 10.0   # what it keeps on a glass short of room
 const PITCH := 172.0
 const ENEMY_BEAT := 0.45   # seconds between the enemy's blows at ENEMY PACE 1; the setting divides it
-const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands
+const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands, and the pause before a machine's steps of the turn's end
 const PLAQUE_HOLD := 1.0   # seconds the replay holds on a named move's plaque (decided 9 October; a placeholder, judged running); the pace setting does not shorten a read
 const SKIP_HOLD := 1.0     # seconds the replay holds on a foe whose action a stun took (_land_skip), a read as the plaque's is
+const DOOM_TICK_BEAT := 0.6   # a doom's stack going as the player's turn ends, in beats: a short one on its chip (_land_end_step)
+const GAUGE_POP_SIZE := 36    # a change rising off a machine's gauge as its turn ends (_pop_gauge): louder than a chip's count, a blow's number's size short
+const GAUGE_POP_RISE := 44.0  # how far it rises, clearing the gauges over it
+const GAUGE_POP_GAP := 0.15   # seconds between the changes of one step on two gauges (the shield's, then the hull's)
 const PLAQUE_Y := -10.0    # the plaque's top, from 14 under the foes' ground's top: over the foes, where the other world is
 ## RIFTGATE_PLAQUE_DEBUG=1: the plaque fires one of the field's move names after another.
 static var PLAQUE_DEBUG := OS.get_environment("RIFTGATE_PLAQUE_DEBUG") == "1"
@@ -203,6 +207,25 @@ static var STALL_DEBUG := OS.get_environment("RIFTGATE_STALL_DEBUG") == "1"
 const STALL_DEBUG_EVERY := 2.0
 var _stall_debug_at := 0.0
 var _stall_debug_n := 0
+## RIFTGATE_TURN_END_DEBUG=1: every TURN_END_DEBUG_EVERY seconds the next machine plays a turn's end a
+## step a beat (_land_end_step): its Ablating, Regenerating and Coolant, a Knell's stack going and then
+## its strike named on the plaque, the seal's heat and the burn, each chip worn for the moment where it
+## has none; then the next foe ticks its Ablating and Regenerating (_land_tick), to judge them running.
+## Nothing in the fight changes: the screen reads the fight again after each.
+static var TURN_END_DEBUG := OS.get_environment("RIFTGATE_TURN_END_DEBUG") == "1"
+const TURN_END_DEBUG_EVERY := 8.0
+var _turn_end_debug_at := 1.0 - TURN_END_DEBUG_EVERY   # the first a second in
+var _turn_end_debug_n := 0
+## RIFTGATE_SPEND_DEBUG=1: every SPEND_DEBUG_EVERY seconds the next machine plays a spend's own steps a
+## beat each (_land_spend_step), a pause standing in for its fire between its price and its heat, in
+## turn: a Corrupted bite, then its heat and the shield the heat stands up with its passive's name
+## rising; a shield cost, then heat past the maximum, the Overheated chip flaring as the shield
+## shatters; a hull cost, then its heat. Each chip is worn for the moment where it has none. Nothing in
+## the fight changes: the screen reads the fight again after each.
+static var SPEND_DEBUG := OS.get_environment("RIFTGATE_SPEND_DEBUG") == "1"
+const SPEND_DEBUG_EVERY := 5.0
+var _spend_debug_at := 1.0 - SPEND_DEBUG_EVERY   # the first a second in
+var _spend_debug_n := 0
 ## RIFTGATE_MINE_DEBUG=1: every foe opens the fight carrying a Mine of 3 with Ablate 1 and Shock (the
 ## Lammergeier's, 9 November), so any kill shows its blast land round the slot and the chips, to
 ## judge them running.
@@ -361,6 +384,12 @@ func _process(delta: float) -> void:
 	if STALL_DEBUG and not _replay_shade.visible and _fight_t - _stall_debug_at > STALL_DEBUG_EVERY:
 		_stall_debug_at = _fight_t
 		_stall_debug()
+	if TURN_END_DEBUG and not _replay_shade.visible and _fight_t - _turn_end_debug_at > TURN_END_DEBUG_EVERY:
+		_turn_end_debug_at = _fight_t
+		_turn_end_debug()
+	if SPEND_DEBUG and not _replay_shade.visible and _fight_t - _spend_debug_at > SPEND_DEBUG_EVERY:
+		_spend_debug_at = _fight_t
+		_spend_debug()
 	if OVERHEAT_DEBUG and not _replay_shade.visible and _fight_t - _overheat_debug_at > OVERHEAT_DEBUG_EVERY:
 		_overheat_debug_at = _fight_t
 		for k in range(mini(sk.mechs.size(), _mech_views.size())):
@@ -1641,10 +1670,13 @@ func _refresh(save: bool = true) -> void:
 			[ms.heat, ms.heat_max, Palette.HEAT, fc.get("heat_after", ms.heat), 0, 0, 0, fc.get("heat_spend", ms.heat)],
 		]
 		if _shown_gauges.has(i):
-			# A last act on its way: the gauges hold what they were until it lands.
+			# A last act on its way, or a spend's own steps (_land_spend_step): the gauges hold what
+			# they were until it lands.
 			var held: Array = _shown_gauges[i]
 			v.bars[0] = [int(held[0]), ms.unit.shield_max, Palette.SHIELD, int(held[0])]
 			v.bars[1] = [int(held[1]), ms.unit.hull_max, Palette.HULL, int(held[1])]
+			if held.size() > 2:
+				v.bars[2] = [int(held[2]), ms.heat_max, Palette.HEAT, int(held[2])]
 		# The Charges it banks (the Swallowtail's Muster, 21 October; the Giant Sloth's Power, Ryan, 29
 		# November: "two separate segments on its resource bar"): a filling gauge under the heat, a
 		# notch a Charge, the points it holds against its cap.
@@ -3559,13 +3591,16 @@ func _mech_hold_lines(i: int) -> Array:
 	var fc: Dictionary = _forecast_for(i) if sk.state == Skirmish.State.ASSIGN else {}
 	var shield := u.shield
 	var hull := u.hull
+	var heat := ms.heat
 	if _shown_gauges.has(i):
 		shield = int(_shown_gauges[i][0])
 		hull = int(_shown_gauges[i][1])
+		if (_shown_gauges[i] as Array).size() > 2:
+			heat = int(_shown_gauges[i][2])
 		fc = {}
 	out.append(EntryReadout.coming(EntryReadout.bar_line("Shield", shield, u.shield_max, int(u.base["shield"]), Palette.SHIELD), int(fc.get("shield_after", shield))))
 	out.append(EntryReadout.coming(EntryReadout.bar_line("Hull", hull, u.hull_max, int(u.base["hull"]), Palette.HULL), int(fc.get("hull_after", hull))))
-	out.append(EntryReadout.coming(EntryReadout.bar_line("Heat", ms.heat, ms.heat_max, int(u.base["heat"]), Palette.HEAT), int(fc.get("heat_after", ms.heat)), true))
+	out.append(EntryReadout.coming(EntryReadout.bar_line("Heat", heat, ms.heat_max, int(u.base["heat"]), Palette.HEAT), int(fc.get("heat_after", heat)), true))
 	if ms.ammo_max > 0:
 		out.append(EntryReadout.bar_line("Ammo", ms.ammo, ms.ammo_max, ms.ammo_max, Palette.SELECT))
 	var stats: Array = [_armour_parts(Effects.stat(u, "armour", Effects.BATTLE), u.armour, Effects.stat_sources(u, "armour", Effects.BATTLE))]
@@ -4661,6 +4696,27 @@ func _use_die(i: int, target, second = null) -> bool:
 		if is_inside_tree():
 			_undo_from = Time.get_ticks_msec() + int((BLOW_AT + 2.0) * 1000.0)   # until the blow's timing is known, below
 	var blows: Array = sk.spend_blows.duplicate() if ok else []
+	# The spend's own steps on its machine (Skirmish.spend_steps), a beat each in the order the engine
+	# took them (Ryan, 20 December: "Petrel uses a corrupted face, gains shield from heat, those should
+	# happen in order"): its price before it turns to fire, its heat and what the heat brings after its
+	# hits, its gauges held meanwhile (_shown_gauges).
+	var own := _own_steps(i) if ok and is_inside_tree() else []
+	var price: Array = own.filter(func(st: Dictionary) -> bool: return PRICE_STEPS.has(str(st["kind"])))
+	var paid: Array = own.filter(func(st: Dictionary) -> bool: return not PRICE_STEPS.has(str(st["kind"])))
+	var lead := SPEND_BEAT * price.size()
+	var own_break := paid.any(func(st: Dictionary) -> bool: return bool(st["broke"]))
+	# What its gauges show as it turns to fire: as its work leaves them before its heat, or, where a
+	# foe it felled struck it as it fell (a last act, before the heat in the engine's order), as that
+	# act met them until the act lands (_land_last_act), then as the act left them (_after_acts).
+	var met: Array = []
+	for act in (sk.last_acts if ok else []):
+		var k: int = (act["mechs"] as Array).find(i)
+		if k >= 0 and k < (act["gauges"] as Array).size():
+			met = act["gauges"][k]
+			break
+	var fires_hold: Array = (paid[0]["before"] as Array).duplicate() if not paid.is_empty() else []
+	if not met.is_empty():
+		fires_hold = [int(met[0]), int(met[1])] + (fires_hold.slice(2) if fires_hold.size() > 2 else [])
 	var dead: Array = []
 	# The foes the spend felled that got back up, as the engine says (its returns; the audit's
 	# eleventh bug, 8 November: never inferred from a lost Undying, which a Purge takes too).
@@ -4689,12 +4745,19 @@ func _use_die(i: int, target, second = null) -> bool:
 	var heat_broke: Array[int] = []
 	if ok:
 		for e in sk.overheat_log.slice(breaks_from):
-			if bool(e["broke"]) and not heat_broke.has(int(e["mech"])):
+			# The spender's own heat shatters its shield on that heat's step (_land_spend_step).
+			if bool(e["broke"]) and not heat_broke.has(int(e["mech"])) and not (int(e["mech"]) == i and own_break):
 				heat_broke.append(int(e["mech"]))
 		if is_inside_tree():
 			for k in heat_broke:
 				if k < shields_before.size() and not _shown_gauges.has(k):
 					_shown_gauges[k] = [int(shields_before[k]), sk.mechs[k].unit.hull]
+			if not price.is_empty():
+				_shown_gauges[i] = (price[0]["before"] as Array).duplicate()   # as they stood before its first step
+			elif not fires_hold.is_empty():
+				_shown_gauges[i] = fires_hold.duplicate()
+			if not met.is_empty() and not paid.is_empty():
+				_after_acts[i] = (paid[0]["before"] as Array).duplicate()
 	_refresh()
 	if ok:
 		Sound.play("die_spend")   # the console letting the die go; the component's own sound lands after
@@ -4706,7 +4769,7 @@ func _use_die(i: int, target, second = null) -> bool:
 	var blow := _blow_sound(spent)
 	var heat_hook := _heat_hook(heat_before) if ok and not won else ""
 	var quiet := won or not heat_hook.is_empty()   # nothing but the heat may take her line
-	var fire_at := BLOW_AT
+	var fire_at := BLOW_AT + lead   # its price paid first, a beat a step
 	# A machine turns onto what it fires at before its weapon fires (Ryan, 2 November: "make sure
 	# that the turns or aims happen before the sound effects. It's part of the whole immersion
 	# package"): the blow, its kick and its sound wait on the turn.
@@ -4785,20 +4848,35 @@ func _use_die(i: int, target, second = null) -> bool:
 			var hook := "heat_vented" if vent else ("shield" if spent.kind == Face.Kind.SHIELD else "buff")
 			if not quiet:
 				Sound.claim_line(hook, PRE_LINE_AT)   # over the buff, which never waits on her
-			Sound.play(effect, -3.0 if spent.kind == Face.Kind.BUFF else 0.0)
-			landed = Sound.lands(effect)
+			if lead > 0.0:
+				Sound.play_after(lead, effect, -3.0 if spent.kind == Face.Kind.BUFF else 0.0)   # once its price is paid
+			else:
+				Sound.play(effect, -3.0 if spent.kind == Face.Kind.BUFF else 0.0)
+			landed = lead + Sound.lands(effect)
 			# A fixed piece of equipment moves as it is used, with its slice of an act where the
 			# model names one (Ryan's go of 3 November: the Puffin's Ionizer, the Giant Petrel's
 			# boosters and uplink), starting with its sound.
 			if i < _mech_3d.size() and _mech_3d[i] != null and is_inside_tree():
-				_mech_3d[i].use(spent.component)
+				if lead > 0.0:
+					var used := create_tween()
+					used.tween_interval(lead)
+					used.tween_callback(_mech_3d[i].use.bind(spent.component))
+				else:
+					_mech_3d[i].use(spent.component)
 	if ok and Effects.is_sealed(sk.mechs[i].unit) != sealed_before:
 		# Its form shifts as the spend lands (Ryan, 2 November: "It also needs some highlight or
 		# something when it is transforming").
 		_form_shift_at(landed, i, not sealed_before)
 	var ends := landed
 	if ok:
-		var deaths := _land_blows(blows, landed, was, dead, hp_before)
+		# Its own steps on the blows' clock (_spend_schedule), the undo opening after the last.
+		var hits_end := landed + _beat(beats, strikes - 1)
+		for b in blows:
+			hits_end = maxf(hits_end, _blow_time(b, landed, beats))
+		var steps_at := _spend_schedule(i, price, paid, fires_hold, hits_end, not sk.last_acts.is_empty())
+		if not paid.is_empty():
+			ends = maxf(ends, float(steps_at.back()[0]) + SPEND_BEAT * 0.8)   # its last step read
+		var deaths := _land_blows(blows, landed, was, dead, hp_before, null, steps_at)
 		for b in blows:
 			ends = maxf(ends, _blow_time(b, landed, beats))
 		for k in range(dead.size()):
@@ -4850,6 +4928,10 @@ func _use_die(i: int, target, second = null) -> bool:
 
 
 const STRIKE_GAP := 0.24   # seconds between a spend's strikes, each its own flash, tick and number (Ryan, 2 November; a placeholder, judged running)
+const SPEND_BEAT := 0.4    # seconds a spend's own step holds on its machine, its price before it turns to fire and its heat after its hits (Ryan, 20 December: "Petrel uses a corrupted face, gains shield from heat, those should happen in order"); a placeholder, judged running
+const PRICE_AT := 0.05     # seconds from the die let go to its price's first step
+const PRICE_STEPS := ["toll", "bite", "volatile"]   # a spend's steps paid before it fires (Skirmish.spend_steps); the rest land after its hits
+const LAST_ACT_AFTER := 0.35   # seconds from a felled foe's death to its last act landing (_land_blows)
 const RICOCHET_GAP := 0.09   # seconds from a shot to its Ricochet's strike, and from one to the next (the Skua's, 11 November): quicker than a strike follows a strike, so a long burst stays a burst; a placeholder, never judged running
 const NEEDLE_GAP := 0.14   # seconds between Sonic Needles landing one on another's heels (the Echidna's volley off its bristle, 2 December): quicker than a strike follows a strike; a placeholder, not yet judged running
 const NEEDLE_AFTER := 0.4   # seconds from the hit before it to a Sonic Needle going in, a spend's last strike or the blow it answers (Ryan, 3 December, of 0.24 and 0.06: "it can be a little more delayed after the hit"); judged running that day ("looks good")
@@ -4859,7 +4941,7 @@ const BOLT_FLIGHT := 0.12   # seconds the bolt's arcs take from the bristle to t
 const NEEDLE_COLOUR := Color("4cbcff")   # a needle's streak, its ring and the bolt's arcs: electric blue, the beads' (Ryan, 2 December, of the first cut in amber: "the needle colour, the glows, the zaps, all need to be in an electric blue"); an effect, no meaning in play: unchecked, never on the tuner
 var _shown_hp: Dictionary = {}       # Foe -> the HP its gauge shows while a spend's blows land
 var _shown_needles: Dictionary = {}  # Foe -> the Sonic Needles its chip shows while a spend's needles land
-var _shown_gauges: Dictionary = {}   # machine index -> [shield, hull] its gauges show until a last act lands on it
+var _shown_gauges: Dictionary = {}   # machine index -> [shield, hull] its gauges show until a last act lands on it, or [shield, hull, heat] through its spend's own steps
 var _stand_ins: Dictionary = {}      # Foe -> the view standing in for it, killed by a spend, until its death plays
 var _blows_tw: Tween = null          # the spend's blows as they land
 
@@ -4990,7 +5072,7 @@ func _attack_at(t: float, attacker: UnitView, aimed, ranged: bool, lands: float 
 ## foe's death, and the gauges let go after the last. Returns Foe -> when each killed foe dies.
 ## Off the tree it all lands at once (the gauges already read the fight). `acts`, the last acts the
 ## kills brought: the spend's (the fight's last_acts) unless the caller gives a burst's.
-func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_before: Dictionary, acts = null) -> Dictionary:
+func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_before: Dictionary, acts = null, extra: Array = []) -> Dictionary:
 	var deaths := {}
 	var last := landed
 	# The death check (Ryan, 7 November: "check death(s)" once the hits
@@ -5046,9 +5128,12 @@ func _land_blows(blows: Array, landed: float, was: Dictionary, dead: Array, hp_b
 		events.append([float(deaths[foe]) + 0.01, _stand_in_dies.bind(foe)])
 		last = maxf(last, float(deaths[foe]))
 	for act in (acts if acts != null else sk.last_acts):
-		var at := float(deaths.get(act["foe"], last)) + 0.35
+		var at := float(deaths.get(act["foe"], last)) + LAST_ACT_AFTER
 		events.append([at, _land_last_act.bind(act)])
 		last = maxf(last, at)
+	for e in extra:
+		events.append(e)   # the spend's own steps on its machine (_use_die), [time, callable]
+		last = maxf(last, float(e[0]))
 	events.append([last + 0.05, _release_blows])
 	events.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	_blows_tw = create_tween()
@@ -5181,7 +5266,13 @@ func _bolt_arcs(mi: int, sid: String, targets: Array, flight: float) -> void:
 ## A blow's number rising off the unit it struck, in ink on a dark edge (a blow that did nothing in
 ## grey), each after the first on that unit set a little aside so a burst's numbers stand apart.
 func _pop_damage(v: UnitView, taken: int, n: int) -> void:
-	var l := Hud.label(str(taken), 40, Palette.INK if taken > 0 else Palette.MUTED, Hud.mono())
+	_pop_number(v, str(taken), Palette.INK if taken > 0 else Palette.MUTED, n)
+
+
+## A number rising off a unit as _pop_damage's does, `text` in `col`: what a Sprite's own turn's end
+## stood up (_land_tick).
+func _pop_number(v: UnitView, text: String, col: Color, n: int) -> void:
+	var l := Hud.label(text, 40, col, Hud.mono())
 	l.add_theme_constant_override("outline_size", 8)
 	l.add_theme_color_override("font_outline_color", Color(Palette.BG, 0.9))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -5226,12 +5317,16 @@ func _stand_in_dies(foe: Foe) -> void:
 
 
 ## A last act lands (15 October): named on the plaque after its foe's death, and the machines it
-## struck take it now, their gauges let go to what it left.
+## struck take it now, their gauges let go to what it left (its killer's short of its spend's heat,
+## which lands after it: _use_die).
 func _land_last_act(act: Dictionary) -> void:
 	_announce(str(act["name"]))
 	for mi in act["mechs"]:
 		if int(mi) >= 0 and int(mi) < _mech_views.size():
-			_shown_gauges.erase(int(mi))
+			if _after_acts.has(int(mi)):
+				_shown_gauges[int(mi)] = _after_acts[int(mi)]   # its spend's heat still to land (_use_die)
+			else:
+				_shown_gauges.erase(int(mi))
 			_animate_hit(_mech_views[int(mi)], 0.1)
 	_refresh(false)
 
@@ -5239,6 +5334,7 @@ func _land_last_act(act: Dictionary) -> void:
 ## The spend's blows have all landed: the gauges read the fight again.
 func _release_blows() -> void:
 	_blows_tw = null
+	_after_acts.clear()
 	_shown_hp.clear()
 	_shown_needles.clear()
 	_shown_gauges.clear()
@@ -5251,6 +5347,7 @@ func _flush_blows() -> void:
 	if _blows_tw != null and _blows_tw.is_valid():
 		_blows_tw.kill()
 	_blows_tw = null
+	_after_acts.clear()
 	var lagged := not _shown_hp.is_empty() or not _shown_gauges.is_empty() or not _shown_needles.is_empty()
 	_shown_hp.clear()
 	_shown_needles.clear()
@@ -5262,6 +5359,98 @@ func _flush_blows() -> void:
 	_stand_ins.clear()
 	if lagged:
 		_refresh(false)
+
+
+var _after_acts := {}   # machine index -> its gauges as a last act that struck it left them, its spend's heat still to land (_use_die, _land_last_act)
+
+
+## When a spend's own steps land on its machine `i` (_use_die), [[seconds from the die let go, callable],
+## ...] on the blows' clock (_land_blows), so a new spend lands what is left of them at once
+## (_flush_blows): its price a beat a step, then its turn to fire with its gauges as `fires_hold` has
+## them; its heat and what the heat brings a beat a step after its last hit (`hits_end`) and after any
+## last act (`acts`), which came before its heat.
+func _spend_schedule(i: int, price: Array, paid: Array, fires_hold: Array, hits_end: float, acts: bool) -> Array:
+	var out: Array = []
+	for k in range(price.size()):
+		out.append([PRICE_AT + SPEND_BEAT * k, _land_spend_step.bind(i, price[k])])
+	if not price.is_empty():
+		out.append([SPEND_BEAT * price.size(), _spend_fires.bind(i, fires_hold)])
+	var t := hits_end + (LAST_ACT_AFTER if acts else 0.0)
+	for st in paid:
+		t += SPEND_BEAT
+		out.append([t, _land_spend_step.bind(i, st)])
+	return out
+
+
+## Machine `i`'s own steps of the spend just made (Skirmish.spend_steps), in order, heat after heat one
+## step (the Incinerator's with the spend's first hit and the spend's own climb, one climb).
+func _own_steps(i: int) -> Array:
+	var out: Array = []
+	for st in sk.spend_steps:
+		if int(st["mech"]) != i:
+			continue
+		var last: Dictionary = out.back() if not out.is_empty() else {}
+		if str(st["kind"]) == "heat" and str(last.get("kind", "")) == "heat":
+			last["n"] = int(last["n"]) + int(st["n"])
+			last["after"] = st["after"]
+			last["broke"] = bool(last["broke"]) or bool(st["broke"])
+			continue
+		out.append((st as Dictionary).duplicate(true))
+	return out
+
+
+## One of a spend's own steps landing on its machine `i` (Skirmish.spend_steps; Ryan, 20 December:
+## "Petrel uses a corrupted face, gains shield from heat, those should happen in order"): the cause
+## flaring (Corrupted's chip; what has no chip of its own, a passive or a printed Volatile, its name
+## rising off the machine; the Overheated chip as the heat first passes the maximum), its gauges
+## stepping to what the step left with the number each moved rising off it (_step_gauges), held there
+## until the next step or the spend's end. Nothing lights the machine (Ryan, 21 December: "You don't
+## need those highlight boxes. It's distracting").
+func _land_spend_step(i: int, st: Dictionary) -> void:
+	if i < 0 or i >= _mech_views.size():
+		return
+	var mv := _mech_views[i]
+	var kind := str(st["kind"])
+	var cause := str(st["cause"])
+	var was: Array = st["before"]
+	var now: Array = st["after"]
+	_shown_gauges[i] = now.duplicate()
+	var broke := bool(st["broke"])
+	_step_gauges(mv, was, now, kind == "heat", broke)
+	if kind == "bite":
+		mv.spend_chip(status_glyph("corrupted"), "")
+	elif kind == "heat" and i < sk.mechs.size() and int(was[2]) <= sk.mechs[i].heat_max and int(now[2]) > sk.mechs[i].heat_max:
+		mv.spend_chip("heat", "")   # the Overheated chip, as the gauge first passes its maximum
+	elif not cause.is_empty() and (kind == "heat_gain" or kind == "volatile"):
+		mv.rise_word(cause, _spend_word_colour(kind))   # what has no chip of its own names itself: a passive (the Hardlight Generator, the Tithe Coupling), a printed Volatile
+	var maker := _maker_of(sk.mechs[i]) if i < sk.mechs.size() else ""
+	match kind:
+		"toll":
+			Sound.play("shield_hit", -6.0)
+		"bite", "volatile":
+			Sound.play(Sound.struck("hit", maker) if int(now[1]) < int(was[1]) else "shield_hit", -4.0)
+		"heat":
+			Sound.play("overheat", -6.0)
+		"heat_gain":
+			Sound.play("w_dish_shield", -4.0)
+	if broke:
+		Sound.play("shield_break")
+
+
+## The colour a cause's name rises in off its machine in a step of a spend (_land_spend_step): the
+## gauge it moves, the hull's for a printed Volatile, the shield's for what the heat stands up.
+static func _spend_word_colour(kind: String) -> Color:
+	return Palette.HULL if kind == "volatile" else Palette.SHIELD
+
+
+## Machine `i` turns to fire, its price paid (_use_die): its gauges stand as the spend's work leaves
+## them before its heat (`held`), or as the fight has them where nothing waits.
+func _spend_fires(i: int, held: Array) -> void:
+	if held.is_empty():
+		_shown_gauges.erase(i)
+	else:
+		_shown_gauges[i] = held.duplicate()
+	_refresh(false)
 
 
 # ---------------------------------------------------------------- filler animation
@@ -5525,7 +5714,7 @@ func _death_debug() -> void:
 
 ## What the replay needs before the sim runs the enemy's turn: every field foe's view now (a
 ## slot an arrival takes afterwards, a summon's, must never lunge as if it had struck), and every
-## mech's shield and hull as they stand, for the gauges to wind back to.
+## mech's shield, hull and heat as they stand, for the gauges to wind back to.
 func _before_enemy_turn() -> Dictionary:
 	var views: Dictionary = {}
 	var looks: Dictionary = {}   # each foe's view, look and place, for a stand-in where the lights' burst kills it (_play_bursts)
@@ -5536,7 +5725,7 @@ func _before_enemy_turn() -> Dictionary:
 			looks[foe] = [fv, fv.look(), _home.get(fv, fv.position)]
 	var gauges: Array = []
 	for ms in sk.mechs:
-		gauges.append([ms.unit.shield, ms.unit.hull])
+		gauges.append([ms.unit.shield, ms.unit.hull, ms.heat])
 	return {"views": views, "looks": looks, "gauges": gauges}
 
 
@@ -5546,10 +5735,11 @@ func _enemy_beat() -> float:
 	return ENEMY_BEAT / clampf(float(Settings.display.get("enemy_pace", 1.0)), 0.1, 10.0)
 
 
-## The enemy's turn the sim just resolved, replayed one blow a beat: the foe lunges down at
-## its mech, and as the blow lands the mech's shield and hull step down to what it left, a
-## broken shield shattering. Then `then` runs: the next round, or the outcome. Off the tree
-## (tests, headless) it all happens at once.
+## The enemy's turn the sim just resolved, replayed a beat a step: first the player's turn's end,
+## a machine at a time (_land_end_step), then the foes, one blow a beat: the foe lunges down at its
+## mech, and as the blow lands the mech's shield and hull step down to what it left, a broken shield
+## shattering, and each foe's own turn's end ticks on it after its move (_land_tick). Then `then`
+## runs: the next round, or the outcome. Off the tree (tests, headless) it all happens at once.
 func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	var steps := _replay_steps(before)
 	var hits: Array = []
@@ -5558,7 +5748,7 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	for st in steps:
 		if not (st["blow"] as Array).is_empty():
 			hits.append(st["blow"])
-	if not is_inside_tree() or (steps.is_empty() and sk.overheats.is_empty() and sk.ablations.is_empty() and sk.light_bursts.is_empty()):
+	if not is_inside_tree() or (steps.is_empty() and sk.turn_end.is_empty() and sk.light_bursts.is_empty()):
 		then.call()
 		return
 	for st in steps:
@@ -5575,22 +5765,17 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 			v.bars[0] = [gauges[i][0], v.bars[0][1], v.bars[0][2]]
 			v.bars[1] = [gauges[i][1], v.bars[1][1], v.bars[1][2]]
 			if v.bars.size() >= 3:
-				v.bars[2] = v.bars[2].slice(0, 3)
+				v.bars[2] = [gauges[i][2], v.bars[2][1], v.bars[2][2]]
 			v.queue_redraw()
-	# The machines that fall this turn, to a blow or to the burn, in the order they fall: each
+	# The machines that fall this turn, to its end or to a blow, in the order they fall: each
 	# dies at the end of the turn, one after another, with nothing over it (Ryan, 9 October).
 	var deaths: Array = []
 	_dying.clear()
-	for ab in sk.ablations:
-		var ai: int = ab["mech"]
-		if ai >= 0 and ai < _mech_views.size() and int(ab["hull"]) <= 0 and not _mech_views[ai].dead and not _dying.has(_mech_views[ai]):
-			_dying[_mech_views[ai]] = true
-			deaths.append([_mech_views[ai], _maker_of(sk.mechs[ai])])
-	for ov in sk.overheats:
-		var oi: int = ov["mech"]
-		if oi >= 0 and oi < _mech_views.size() and int(ov["hull"]) <= 0 and not _mech_views[oi].dead and not _dying.has(_mech_views[oi]):
-			_dying[_mech_views[oi]] = true
-			deaths.append([_mech_views[oi], _maker_of(sk.mechs[oi])])
+	for st in sk.turn_end:
+		var di := int(st["mech"])
+		if di >= 0 and di < _mech_views.size() and int(st["hull"]) <= 0 and not _mech_views[di].dead and not _dying.has(_mech_views[di]):
+			_dying[_mech_views[di]] = true
+			deaths.append([_mech_views[di], _maker_of(sk.mechs[di])])
 	for h in hits:
 		if int(h[5]) <= 0 and not h[1].dead and not _dying.has(h[1]):
 			_dying[h[1]] = true
@@ -5601,12 +5786,29 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	# comes out of the beat after the last blow, so the turn keeps its pace.
 	var lead := beat * ACT_LEAD
 	var tw := create_tween()
-	if not sk.ablations.is_empty():
-		tw.tween_callback(_land_ablations)
-		tw.tween_interval(beat)
-	if not sk.overheats.is_empty():
-		tw.tween_callback(_land_overheats)
-		tw.tween_interval(beat)
+	# The player's turn's end first, a step a beat in the order it resolved (Ryan, 20 December: "end
+	# of turn effects, like getting ablate and knell and overheat should happen in order, breaking it
+	# down"): each step's chip flaring on its machine and the number each gauge moved rising off it,
+	# a pause before each machine's first, a doom's strike named on the plaque first, as a Sprite's
+	# named move is, and a doom's stack going a short beat. Nothing lights the machine (Ryan, 21
+	# December: "You don't need those highlight boxes. It's distracting").
+	var shown: Array = []
+	for g in gauges:
+		shown.append((g as Array).duplicate())
+	var last_mech := -1
+	for st in sk.turn_end:
+		var mi := int(st["mech"])
+		if mi < 0 or mi >= _mech_views.size() or mi >= shown.size():
+			continue
+		if mi != last_mech:
+			tw.tween_interval(lead)
+			last_mech = mi
+		if str(st["kind"]) == "doom":
+			tw.tween_callback(_announce.bind(str(Effects.status_name(str(st["status"])))))
+			tw.tween_interval(PLAQUE_HOLD)
+		tw.tween_callback(_land_end_step.bind(st, shown[mi]))
+		shown[mi] = [int(st["shield"]), int(st["hull"]), int(st["heat"])]
+		tw.tween_interval(beat * (DOOM_TICK_BEAT if str(st["kind"]) == "doom_tick" else 1.0))
 	for k in range(steps.size()):
 		var st: Dictionary = steps[k]
 		var actor = before["views"].get(st["foe"])
@@ -5625,6 +5827,10 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 				tw.tween_callback(_answer_needles.bind(answers, before["views"]))
 				after_blow = maxf(after_blow, _answer_end(answers) + 0.1)   # the needles land before the next foe acts
 			tw.tween_interval(after_blow)
+		elif st.has("tick"):
+			# Its own turn's end, a tick a beat on it while it is still lit (_land_tick).
+			tw.tween_callback(_land_tick.bind(st["tick"], actor))
+			tw.tween_interval(beat - lead if switching else beat)
 		elif not st.has("drain") and not st.has("skip"):
 			# A debuff move's hits answered (Skirmish._debuff_hit): its needles after its plaque.
 			var answers := _answer_plan(int(st["seq"]), [])
@@ -5847,12 +6053,15 @@ func _replay_steps(before: Dictionary) -> Array:
 	for lost in sk.turn_skips:
 		# A foe whose action a stun took, lit at its place in the order and shown held (_land_skip).
 		steps.append({"seq": int(lost.get("seq", 0)), "foe": lost["foe"], "name": "", "named": false, "announce": "", "blow": [], "skip": true})
+	for t in sk.turn_ticks:
+		# A foe's own turn's end, a tick at its place in the order, after its move (_land_tick).
+		steps.append({"seq": int(t.get("seq", 0)), "foe": t["foe"], "name": "", "named": false, "announce": "", "blow": [], "tick": t})
 	steps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["seq"]) < int(b["seq"]))
 	var last_foe = null
 	var last_name := ""
 	for st in steps:
-		if st.has("drain") or st.has("skip"):
-			continue   # a landing or a lost action, no move of its own: the names either side of it read as one
+		if st.has("drain") or st.has("skip") or st.has("tick"):
+			continue   # a landing, a lost action or a tick, no move of its own: the names either side of it read as one
 		if bool(st["named"]) and not (st["foe"] == last_foe and str(st["name"]) == last_name):
 			st["announce"] = str(st["name"])
 		last_foe = st["foe"]
@@ -5993,6 +6202,160 @@ func _stall_debug() -> void:
 	_land_skip(v)
 
 
+## The turn's end's debug beat (TURN_END_DEBUG): the next machine plays a made-up turn's end from its
+## gauges as they show, then the next foe its ticks, as the replay lands them, and the screen reads
+## the fight again.
+func _turn_end_debug() -> void:
+	var live: Array = []
+	for k in range(mini(sk.mechs.size(), _mech_views.size())):
+		if sk.mechs[k].alive() and _mech_views[k].bars.size() >= 3:
+			live.append(k)
+	if live.is_empty():
+		return
+	var i: int = live[_turn_end_debug_n % live.size()]
+	var mv := _mech_views[i]
+	for id in ["ablating_mech", "regenerating", "coolant", "knell", "sealed"]:
+		var glyph := status_glyph(id)
+		if not mv.statuses.any(func(c) -> bool: return str(c[0]) == glyph):
+			mv.statuses = mv.statuses + [[glyph, stack_count(id, 2), _chip_colour(id), "status", Effects.status_kind(id)]]
+	if not mv.statuses.any(func(c) -> bool: return str(c[0]) == "heat"):
+		mv.statuses = mv.statuses + [["heat", "2", Palette.HEAT, "status", "debuff"]]
+	mv.queue_redraw()
+	var g := [int(mv.bars[0][0]), int(mv.bars[1][0]), int(mv.bars[2][0])]
+	var top := int(mv.bars[0][1])
+	var steps: Array = []
+	var hit := func(kind: String, status: String, n: int, left: int) -> void:
+		var off := mini(int(g[0]), n)
+		var stood: int = g[0]
+		g[0] = int(g[0]) - off
+		g[1] = maxi(1, int(g[1]) - (n - off))
+		steps.append({"mech": i, "kind": kind, "status": status, "n": n, "shield": g[0], "hull": g[1], "heat": g[2], "broke": stood > 0 and int(g[0]) == 0, "left": left})
+	hit.call("ablate", "ablating_mech", 2, 1)
+	g[0] = mini(top, int(g[0]) + 1)
+	steps.append({"mech": i, "kind": "regen", "status": "regenerating", "n": 1, "shield": g[0], "hull": g[1], "heat": g[2], "broke": false, "left": 1})
+	g[2] = maxi(0, int(g[2]) - 2)
+	steps.append({"mech": i, "kind": "cool", "status": "coolant", "n": 2, "shield": g[0], "hull": g[1], "heat": g[2], "broke": false, "left": 1})
+	steps.append({"mech": i, "kind": "doom_tick", "status": "knell", "n": 1, "shield": g[0], "hull": g[1], "heat": g[2], "broke": false, "left": 1})
+	hit.call("doom", "knell", 4, 0)
+	g[2] += 3
+	steps.append({"mech": i, "kind": "heat", "status": "sealed", "n": 3, "shield": g[0], "hull": g[1], "heat": g[2], "broke": false, "left": 2})
+	g[1] = maxi(1, int(g[1]) - 2)
+	steps.append({"mech": i, "kind": "burn", "status": "overheated", "n": 2, "shield": g[0], "hull": g[1], "heat": g[2], "broke": false, "left": 0})
+	var beat := _enemy_beat()
+	var tw := create_tween()
+	var was := [int(mv.bars[0][0]), int(mv.bars[1][0]), int(mv.bars[2][0])]
+	tw.tween_interval(beat * ACT_LEAD)
+	for st in steps:
+		if str(st["kind"]) == "doom":
+			tw.tween_callback(_announce.bind(str(Effects.status_name("knell"))))
+			tw.tween_interval(PLAQUE_HOLD)
+		tw.tween_callback(_land_end_step.bind(st, was))
+		was = [int(st["shield"]), int(st["hull"]), int(st["heat"])]
+		tw.tween_interval(beat * (DOOM_TICK_BEAT if str(st["kind"]) == "doom_tick" else 1.0))
+	var foes := _live_foe_views()
+	if not foes.is_empty():
+		var fv: UnitView = foes[_turn_end_debug_n % foes.size()]
+		var hp := int(fv.bars[0][0]) if not fv.bars.is_empty() else 10
+		tw.tween_callback(func() -> void:
+			for id in ["ablating", "regenerating"]:
+				var glyph := _foe_glyph(id)
+				if not fv.statuses.any(func(c) -> bool: return str(c[0]) == glyph):
+					fv.statuses = fv.statuses + [[glyph, stack_count(id, 2), _foe_chip_colour(id), "status", Effects.status_kind(id)]]
+			fv.queue_redraw()
+			_spotlight(fv))
+		tw.tween_interval(beat * ACT_LEAD)
+		tw.tween_callback(_land_tick.bind({"status": "ablating", "n": 2, "hp": maxi(1, hp - 2), "left": 1}, fv))
+		tw.tween_interval(beat)
+		tw.tween_callback(_land_tick.bind({"status": "regenerating", "n": 1, "hp": maxi(1, hp - 1), "left": 1}, fv))
+		tw.tween_interval(beat)
+	tw.tween_callback(_spotlight.bind(null))
+	tw.tween_interval(1.0)
+	tw.tween_callback(func() -> void:
+		_turn_end_debug_n += 1
+		_refresh(false))
+
+
+func _spend_debug() -> void:
+	var live: Array = []
+	for k in range(mini(sk.mechs.size(), _mech_views.size())):
+		if sk.mechs[k].alive() and _mech_views[k].bars.size() >= 3 and not _shown_gauges.has(k):
+			live.append(k)
+	if live.is_empty():
+		return
+	var i: int = live[_spend_debug_n % live.size()]
+	var case := _spend_debug_n % 3
+	var mv := _mech_views[i]
+	var ms: Skirmish.MechState = sk.mechs[i]
+	if case == 0:
+		var glyph := status_glyph("corrupted")
+		if not mv.statuses.any(func(c) -> bool: return str(c[0]) == glyph):
+			mv.statuses = mv.statuses + [[glyph, stack_count("corrupted", 1), _chip_colour("corrupted"), "status", Effects.status_kind("corrupted")]]
+			mv.queue_redraw()
+	var top := int(mv.bars[0][1])
+	var g := [int(mv.bars[0][0]), int(mv.bars[1][0]), int(mv.bars[2][0])]
+	var price: Array = []
+	var paid: Array = []
+	var step := func(into: Array, kind: String, n: int, shield: int, hull: int, heat: int, cause: String = "") -> void:
+		var before: Array = g.duplicate()
+		g[0] = shield
+		g[1] = hull
+		g[2] = heat
+		into.append({"mech": i, "kind": kind, "cause": cause, "n": n, "before": before, "after": g.duplicate(), "broke": int(before[0]) > 0 and shield <= 0})
+	match case:
+		0:   # a Corrupted bite, then its heat and the shield the heat stands up
+			var off := mini(int(g[0]), 3)
+			step.call(price, "bite", 3, int(g[0]) - off, maxi(1, int(g[1]) - (3 - off)), int(g[2]))
+			var climb := maxi(1, mini(4, ms.heat_max - int(g[2])))
+			step.call(paid, "heat", climb, int(g[0]), int(g[1]), int(g[2]) + climb)
+			var stood := mini(top, int(g[0]) + 3)
+			step.call(paid, "heat_gain", stood - int(g[0]), stood, int(g[1]), int(g[2]), _debug_cause(ms, "on_heat_gain", "shield_per_heat"))
+		1:   # a shield cost, then heat past the maximum, the shield shattering
+			if int(g[0]) <= 0:
+				g[0] = mini(top, 4)
+			g[2] = maxi(int(g[2]), ms.heat_max - 1)   # standing a point under its maximum for the moment
+			step.call(price, "toll", 2, maxi(0, int(g[0]) - 2), int(g[1]), int(g[2]))
+			step.call(paid, "heat", 3, 0, int(g[1]), int(g[2]) + 3)
+		_:   # a hull cost, then its heat
+			step.call(price, "volatile", 3, int(g[0]), maxi(1, int(g[1]) - 3), int(g[2]), _debug_cause(ms, "static", "hull_per_spend"))
+			step.call(paid, "heat", 2, int(g[0]), int(g[1]), int(g[2]) + 2)
+	_shown_gauges[i] = (price[0]["before"] as Array).duplicate()
+	var tw := create_tween()
+	for st in price:
+		tw.tween_callback(_land_spend_step.bind(i, st))
+		tw.tween_interval(SPEND_BEAT)
+	tw.tween_callback(_spend_fires.bind(i, (paid[0]["before"] as Array).duplicate()))
+	tw.tween_callback(_animate_attack.bind(mv, null, true, false))
+	tw.tween_interval(0.9)   # standing in for its fire and its hits
+	for st in paid:
+		tw.tween_interval(SPEND_BEAT)
+		tw.tween_callback(_land_spend_step.bind(i, st))
+	tw.tween_interval(SPEND_BEAT * 0.8 + 1.0)   # its last step read, then a rest before the next
+	tw.tween_callback(func() -> void:
+		_spend_debug_n += 1
+		_shown_gauges.erase(i)
+		_refresh(false))
+
+
+## The name of what answers `effect` on its `trigger` for the debug switches: the machine's own, else
+## the first dealt chassis's passive or module that carries it, by content, so a rename follows.
+static func _debug_cause(ms: Skirmish.MechState, trigger: String, effect: String) -> String:
+	var own := Effects.source_name(ms.unit, trigger, effect)
+	if not own.is_empty():
+		return own
+	var db := ContentDB.load_default()
+	var carries := func(effects) -> bool:
+		return effects is Array and (effects as Array).any(func(e) -> bool: return e is Dictionary and str(e.get("effect", "")) == effect)
+	for id in db.chassis:
+		var p = db.chassis[id].get("passive")
+		if str(db.chassis[id].get("status", "")) != "planned" and p is Dictionary and carries.call(p.get("effects", [])):
+			return str(p.get("name", ""))
+	for id in db.modules:
+		var m: Dictionary = db.module_passive(str(id))
+		if str(db.modules[id].get("status", "")) != "planned" and carries.call(m["effects"]):
+			return str(m["name"])
+	return ""
+
+
 ## The plaque: the move's name in the other world's window, centred over the foes' rows,
 ## above everything but the menu.
 func _announce(name: String) -> void:
@@ -6070,45 +6433,175 @@ func _land_death(mv: UnitView, maker: String) -> float:
 	return MechRig.GUTTER
 
 
-## What the machines' Ablating took as the player's turn ended (15 November) lands together,
-## before the overheats and the enemy's blows: each machine flinches, its shield steps down and
-## then its hull, a shield taken to nothing shattering as a blow's would.
-func _land_ablations() -> void:
-	Sound.play("overheat")
-	for ab in sk.ablations:
-		var i: int = ab["mech"]
-		if i < 0 or i >= _mech_views.size():
-			continue
-		var mv := _mech_views[i]
-		_animate_hit(mv)
-		if mv.bars.size() >= 2:
-			mv.bars[0][0] = int(ab["shield"])
-			mv.bars[1][0] = int(ab["hull"])
-		mv.queue_redraw()   # one it fells dies at the end of the turn (`_land_death`)
-
-
-## The turn's overheats land together before the enemy's blows (the sim burns them as the
-## player's turn ends, all at once): the machines that ran hot flinch and their hull steps
-## down. Heard once, however many burn.
-func _land_overheats() -> void:
-	Sound.play("overheat")
-	var broke := false
-	for ov in sk.overheats:
-		var i: int = ov["mech"]
-		if i < 0 or i >= _mech_views.size():
-			continue
-		var mv := _mech_views[i]
-		_animate_hit(mv)
-		if mv.bars.size() >= 2:
-			mv.bars[1][0] = int(ov["hull"])
-			if bool(ov.get("broke", false)):
-				mv.bars[0][0] = 0   # an overheat the turn's end brought (a seal's heat, a tick's) broke it
-		if bool(ov.get("broke", false)):
-			mv.shatter_shield()
-			broke = true
-		mv.queue_redraw()   # one the burn fells dies at the end of the turn (`_land_death`)
+## One step of the player's turn's end (Skirmish.turn_end) lands on its machine, lit for it
+## (_play_enemy_turn): the status's chip flares and counts off the stacks that went (the turn's
+## decay, a doom's stack), every gauge it moved steps to what it left with the change rising off it
+## (_pop_gauge), and the machine answers as a blow's would: a shield taken whole ripples, one taken to
+## nothing shatters, the hull jolts, a shield stood up ripples, and a doom's strike that moved nothing
+## is turned on the armour. `was`, its gauges [shield, hull, heat] as the step found them.
+func _land_end_step(st: Dictionary, was: Array) -> void:
+	var i := int(st["mech"])
+	if i < 0 or i >= _mech_views.size():
+		return
+	var mv := _mech_views[i]
+	var kind := str(st["kind"])
+	var status := str(st["status"])
+	var now := [int(st["shield"]), int(st["hull"]), int(st["heat"])]
+	var glyph := _end_step_glyph(status)
+	var counted := Effects.is_status(status)
+	var gone := _chip_gone(mv, glyph, int(st.get("left", 0))) if counted else 0
+	mv.spend_chip(glyph, ("-%d" % gone) if gone > 0 else "")
+	if counted:
+		_patch_end_chip(mv, glyph, status, int(st.get("left", 0)))
+	var shield_lost: bool = int(now[0]) < int(was[0])
+	var hull_lost: bool = int(now[1]) < int(was[1])
+	var broke := bool(st.get("broke", false))
+	_step_gauges(mv, was, now, kind == "heat" or kind == "cool", broke)
+	if kind == "doom" and not shield_lost and not hull_lost and int(now[0]) == int(was[0]):
+		_pop_gauge(mv, 1, now[1], now[1], Palette.MUTED, 0.0)   # struck and turned: a nought off the hull
+		_animate_hit(mv, 0.0, "block")
+	var maker := _maker_of(sk.mechs[i])
+	match kind:
+		"ablate", "burn":
+			Sound.play("overheat", -4.0)
+		"heat":
+			Sound.play("overheat", -6.0)
+		"regen":
+			Sound.play("w_dish_shield", -4.0)
+		"cool":
+			Sound.play("vent", -2.0)
+		"doom_tick":
+			Sound.play("die_lock", -4.0)
+		"doom":
+			if not broke:
+				Sound.play("shield_hit" if shield_lost and not hull_lost else Sound.struck("hit" if hull_lost else "block", maker), -3.0)
 	if broke:
 		Sound.play("shield_break")
+
+
+## Machine view `mv`'s gauges stepping from `was` to `now` ([shield, hull, heat]) as a step lands on
+## it (_land_end_step, _land_spend_step): each to what the step left, with no change pending on it, the
+## number each moved rising off it a moment after the last (the heat first where `heat_first`, what
+## it brought after it), and the step's reaction: a broken shield shattering, a blow on the hull or
+## the shield flashing, a shield stood up rippling.
+func _step_gauges(mv: UnitView, was: Array, now: Array, heat_first: bool, broke: bool) -> void:
+	for k in range(mini(3, mv.bars.size())):
+		mv.bars[k][0] = int(now[k])
+		if (mv.bars[k] as Array).size() > 3:
+			mv.bars[k][3] = int(now[k])
+	mv.queue_redraw()
+	var order := [2, 0, 1] if heat_first else [0, 1, 2]
+	var cols := [Palette.SHIELD, Palette.HULL, Palette.HEAT]
+	var at := 0.0
+	for k in order:
+		if k < mv.bars.size() and int(now[k]) != int(was[k]):
+			_pop_gauge(mv, k, int(was[k]), int(now[k]), cols[k], at)
+			at += GAUGE_POP_GAP
+	if broke:
+		mv.shatter_shield()
+	if int(now[1]) < int(was[1]):
+		_animate_hit(mv, 0.0, "hull")
+	elif int(now[0]) < int(was[0]) and not broke:
+		_animate_hit(mv, 0.0, "shield")
+	elif int(now[0]) > int(was[0]):
+		mv.ripple_shield()   # a shield stood up
+
+
+## The chip a step of the turn's end flares (_land_end_step): its status's, or the Overheated chip's
+## for the burn (_mech_status_rows).
+static func _end_step_glyph(status: String) -> String:
+	return "heat" if status == "overheated" else status_glyph(status)
+
+
+## The stacks a status's chip on `v` shows going to `left`: what its count drops by, nought for a
+## chip it does not wear or one that only previews (a coming chip's number is the round's).
+static func _chip_gone(v: UnitView, glyph: String, left: int) -> int:
+	for row in v.statuses:
+		if str(row[0]) == glyph:
+			if row.size() > 3 and str(row[3]) == "preview":
+				return 0
+			return maxi(0, _chip_number(str(row[1])) - left)
+	return 0
+
+
+## A status's chip on `v` steps to `left` stacks as its step lands, gone at none (its flare bursts
+## where it was): the count the next refresh draws, early. A chip that only previews is the round's
+## and stays.
+static func _patch_end_chip(v: UnitView, glyph: String, status: String, left: int) -> void:
+	for k in range(v.statuses.size()):
+		var row: Array = v.statuses[k]
+		if str(row[0]) != glyph:
+			continue
+		if row.size() > 3 and str(row[3]) == "preview":
+			return
+		if left <= 0:
+			v.statuses.remove_at(k)
+		else:
+			row[1] = stack_count(status, left)
+		v.queue_redraw()
+		return
+
+
+## A machine's gauge `k` moved from `from` to `to` (a step of its turn's end): the change rises off
+## the part of the bar that moved, signed, in the gauge's own colour (`col`; a nought in grey) on a
+## dark edge, `delay` seconds on, so a step that moves two gauges reads them in turn.
+func _pop_gauge(v: UnitView, k: int, from: int, to: int, col: Color, delay: float = 0.0) -> void:
+	var row := v.bar_rect(k)
+	if row.size.x <= 0.0 or not is_inside_tree():
+		return
+	var mx := float(maxi(1, int(v.bars[k][1])))
+	var mid := (clampf(float(from) / mx, 0.0, 1.0) + clampf(float(to) / mx, 0.0, 1.0)) * 0.5
+	var l := Hud.label("%+d" % (to - from) if to != from else "0", GAUGE_POP_SIZE, col, Hud.mono())
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color(Palette.BG, 0.9))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(120.0, GAUGE_POP_SIZE + 12.0)
+	var base: Vector2 = _home.get(v, v.position)
+	var at := base + Vector2(row.position.x + row.size.x * mid - 60.0, row.get_center().y - l.size.y * 0.5)
+	l.position = at
+	l.modulate.a = 0.0
+	add_child(l)
+	var tw := create_tween()
+	tw.tween_interval(delay)
+	tw.tween_property(l, "modulate:a", 1.0, 0.0)
+	tw.set_parallel(true)
+	tw.tween_property(l, "position:y", at.y - GAUGE_POP_RISE, 0.9).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.5)
+	tw.set_parallel(false)
+	tw.tween_callback(l.queue_free)
+
+
+## One tick of a Sprite's own turn's end in the foes' turn's replay (Skirmish.turn_ticks), on it while
+## it is still lit after its move: the status's chip flares and counts off the stacks that went, its
+## gauge steps to what the tick left with the change rising off it (a regrowth signed, in the hull's
+## colour), and one it fells falls there (_replay_foe_falls). `v`, its view as the turn found it.
+func _land_tick(t: Dictionary, v) -> void:
+	if not (v is UnitView) or not is_instance_valid(v) or (v as UnitView).dead or not (v as UnitView).visible:
+		return
+	var fv := v as UnitView
+	var status := str(t["status"])
+	var glyph := _foe_glyph(status)
+	var left := int(t.get("left", 0))
+	var gone := _chip_gone(fv, glyph, left)
+	fv.spend_chip(glyph, ("-%d" % gone) if gone > 0 else "")
+	_patch_end_chip(fv, glyph, status, left)
+	var hp := int(t["hp"])
+	if not fv.bars.is_empty():
+		var bar: Array = fv.bars[0]
+		bar[0] = maxi(0, hp)
+		if bar.size() >= 4:
+			bar[3] = bar[0]
+	fv.queue_redraw()
+	if status == "regenerating":
+		_pop_number(fv, "+%d" % int(t["n"]), Palette.HULL, 0)
+		return
+	_pop_damage(fv, int(t["n"]), 0)
+	Sound.play("overheat", -6.0)
+	var foe = t.get("foe")
+	if hp <= 0 and foe is Foe and not (foe as Foe).alive():
+		_replay_foe_falls(fv, 0)
+	else:
+		_animate_hit(fv)
 
 
 ## Every animation on a control returns it to where it was placed. Whatever is still
