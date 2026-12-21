@@ -40,12 +40,17 @@ and every command `README.md`. A stale line is replaced, never appended to.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
   from a cloud container's shell: read the godot-website repository's article sources on GitHub,
-  or the site through a session's page fetch). Checked 7 December: 4.8-beta5 (24 November),
-  4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none naming the Compatibility
-  renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
-  dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
+  or the site through a session's page fetch). Checked 21 December: 4.8-stable is out (10 December, after
+  4.8-rc3 on the 8th), the move already agreed (the to-do) and Ryan's to make, since it costs the
+  desk's install and the phone's export templates; its notes name decals for the Compatibility
+  renderer, an Android library export, a GDScript warning for a string used as a comment and an
+  import option for alpha coverage, and no known issue for ours (the notes' end read through a
+  summary, so read them again at the move). The next check is due 4 January; date
   this line again after each.
-- Tests: 1931 tests, 450,058 checks, green on 4.8-beta4 (21 December, MAP LOOK's trial).
+- Tests: 1931 tests, 450,058 checks, green on 4.8-beta4 (21 December, MAP LOOK's trial). Read the
+  checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
+  SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
+  cloud session (at times past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
