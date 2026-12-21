@@ -1414,8 +1414,8 @@ func _close_pick() -> void:
 	_refresh()
 
 
-## A hardpoint opened: what it holds, the stores' pieces to fit there, what the other Frames wear
-## to take, and the basics the hangar would build into it. Each rebuilds the Frame on the pad, and
+## A hardpoint opened: what it holds, and a tab each for the stores' pieces to fit there, what the
+## other Frames wear to take, the basics the hangar would build into it and the shops' pieces. Each rebuilds the Frame on the pad, and
 ## the picker stays for the next.
 func _open_hardpoint(uid: int, slot: int) -> void:
 	_pick = {"kind": "hardpoint", "uid": uid, "slot": slot}
@@ -1431,27 +1431,69 @@ func _pick_hardpoint(m: Campaign.Machine) -> void:
 		_list.add_child(_piece_row(held, "%s  ·  FITTED" % _db.component_name(held).to_upper(), "STRIP", _fit.bind(m.uid, slot, ""), true, true))
 	else:
 		_list.add_child(RunCards.hint("An empty hardpoint."))
-	_list.add_child(RunCards.section("IN INVENTORY"))
 	var ids := _stored()
-	if ids.is_empty():
-		_list.add_child(RunCards.hint("Nothing in inventory. Build a basic or buy below."))
-	for cid in ids:
-		_list.add_child(_piece_row(str(cid), _stored_label(str(cid)), "FIT", _fit.bind(m.uid, slot, str(cid))))
-	var worn := false
+	var worn: Array = []   # [other, index] of every piece a standing Frame wears
 	for other in run.roster:
 		if other.uid == m.uid or other.shop > 0:
 			continue   # a wreck's kit sits the battle out with it
 		for k in other.loadout.size():
-			if not worn:
-				_list.add_child(RunCards.section("ON OTHER FRAMES"))
-				worn = true
-			var cid := str(other.loadout[k])
-			_list.add_child(_piece_row(cid, "%s  ·  ON THE %s" % [_db.component_name(cid).to_upper(), _chassis_name(other.chassis)], "TAKE", _take_piece.bind(m.uid, slot, other.uid, k), true, true))
-	_list.add_child(RunCards.section("BASICS  ·  SALVAGE %d" % run.salvage))
-	for cid in _basics():
-		var price := run.build_price(str(cid))
-		_list.add_child(_piece_row(str(cid), "%s  ·  T%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid))], "BUILD", _build_into.bind(m.uid, slot, str(cid)), run.salvage >= price, false, "%d" % price))
-	_shelf_for_slot(m.uid, slot, "component")
+			worn.append([other, k])
+	var basics := _basics()
+	var items := _slot_items("component")
+	match _pick_tabs([["inventory", "INVENTORY", ids.size()], ["frames", "OTHER FRAMES", worn.size()], ["build", "BUILD", basics.size()], ["shop", "SHOP", items.size()]]):
+		"inventory":
+			if ids.is_empty():
+				_list.add_child(RunCards.hint("Nothing in inventory."))
+			for cid in ids:
+				_list.add_child(_piece_row(str(cid), _stored_label(str(cid)), "FIT", _fit.bind(m.uid, slot, str(cid))))
+		"frames":
+			if worn.is_empty():
+				_list.add_child(RunCards.hint("No other Frame has a piece fitted."))
+			for w in worn:
+				var other: Campaign.Machine = w[0]
+				var cid := str(other.loadout[int(w[1])])
+				_list.add_child(_piece_row(cid, "%s  ·  ON THE %s" % [_db.component_name(cid).to_upper(), _chassis_name(other.chassis)], "TAKE", _take_piece.bind(m.uid, slot, other.uid, int(w[1])), true, true))
+		"build":
+			_list.add_child(RunCards.section("BASICS  ·  SALVAGE %d" % run.salvage))
+			for cid in basics:
+				var price := run.build_price(str(cid))
+				_list.add_child(_piece_row(str(cid), "%s  ·  T%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid))], "BUILD", _build_into.bind(m.uid, slot, str(cid)), run.salvage >= price, false, "%d" % price))
+		"shop":
+			_shelf_for_slot(m.uid, slot, "component")
+
+
+## The picker's tabs, one list each: `tabs` is [key, word, count] in order. The tab shown is the
+## one the player chose, or the first with anything in it as the picker opens (Ryan, 21 December,
+## of a list whose shop sat a long scroll down: "Can't it be tabs?"). A tab with nothing is dimmed
+## and stays in its place. Returns the key shown.
+func _pick_tabs(tabs: Array) -> String:
+	var shown := str(_pick.get("tab", ""))
+	if not tabs.any(func(t) -> bool: return str(t[0]) == shown):
+		shown = str(tabs[0][0])
+		for t in tabs:
+			if int(t[2]) > 0:
+				shown = str(t[0])
+				break
+		_pick["tab"] = shown
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	for t in tabs:
+		var b := HudButton.new(str(t[1]), _pick_tab.bind(str(t[0])))
+		b.badge = str(int(t[2]))
+		b.font_size = 14
+		b.filled = str(t[0]) == shown
+		b.ghost = not b.filled
+		b.custom_minimum_size = Vector2(0, 46)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.set_enabled(b.filled or int(t[2]) > 0)
+		row.add_child(b)
+	_list.add_child(row)
+	return shown
+
+
+func _pick_tab(key: String) -> void:
+	_pick["tab"] = key
+	_refresh_in_place()
 
 
 func _fit(uid: int, slot: int, component_id: String) -> void:
@@ -1497,13 +1539,15 @@ func _pick_module(m: Campaign.Machine) -> void:
 		_list.add_child(_word_row("%s  ·  FITTED: %s" % [_db.module_name(held).to_upper(), _db.module_description(held)], Palette.INK, "STRIP", _fit_module.bind(m.uid, slot, ""), true, true))
 	else:
 		_list.add_child(RunCards.hint("An empty slot."))
-	_list.add_child(RunCards.section("IN INVENTORY"))
 	var mods := _stored_modules()
-	if mods.is_empty():
-		_list.add_child(RunCards.hint("No modules in inventory. Modules for sale are below."))
-	for mid in mods:
-		_list.add_child(_word_row("%s  ·  ×%d: %s" % [_db.module_name(str(mid)).to_upper(), int(run.modules[mid]), _db.module_description(str(mid))], Palette.INK, "FIT", _fit_module.bind(m.uid, slot, str(mid))))
-	_shelf_for_slot(m.uid, slot, "module")
+	match _pick_tabs([["inventory", "INVENTORY", mods.size()], ["shop", "SHOP", _slot_items("module").size()]]):
+		"inventory":
+			if mods.is_empty():
+				_list.add_child(RunCards.hint("No modules in inventory."))
+			for mid in mods:
+				_list.add_child(_word_row("%s  ·  ×%d: %s" % [_db.module_name(str(mid)).to_upper(), int(run.modules[mid]), _db.module_description(str(mid))], Palette.INK, "FIT", _fit_module.bind(m.uid, slot, str(mid))))
+		"shop":
+			_shelf_for_slot(m.uid, slot, "module")
 
 
 func _fit_module(uid: int, slot: int, module_id: String) -> void:
@@ -1514,11 +1558,16 @@ func _fit_module(uid: int, slot: int, module_id: String) -> void:
 	_refresh_in_place()
 
 
+## Every shop's items of a slot's `kind` ("component" or "module").
+func _slot_items(kind: String) -> Array:
+	return _items_now().filter(func(w) -> bool: return str(w["kind"]) == kind)
+
+
 ## The shelf's items of a slot's `kind` ("component" or "module"), each with BUY at its price: a
 ## item bought here goes straight into the slot, on the page's bill (Ryan's flow, 14 December: "buy
 ## from procurement without leaving the hangar").
 func _shelf_for_slot(uid: int, slot: int, kind: String) -> void:
-	var items: Array = _items_now().filter(func(w) -> bool: return str(w["kind"]) == kind)
+	var items := _slot_items(kind)
 	_list.add_child(RunCards.section("FOR SALE  ·  SALVAGE %d" % run.salvage))
 	if items.is_empty():
 		_list.add_child(RunCards.hint("Nothing for sale fits this slot."))

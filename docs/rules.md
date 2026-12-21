@@ -2732,7 +2732,11 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   stand-down, its kit with it, unless rushed, for a third of its chassis's price at the tier the
   machine stands at, to the ten (200, 270, 330). Fitting and stripping are instant, a hardpoint
   taking a piece from the stores and what it held going back to them, and a module slot the
-  same with the modules (a chassis's slots, and what its picks add). A **basic** builds one copy
+  same with the modules (a chassis's slots, and what its picks add). A slot opened lists what
+  may go in it under tabs, one list at a time: INVENTORY, OTHER FRAMES (a standing Frame's
+  pieces, to take), BUILD (the basics) and SHOP (every shop's pieces for the slot), a module
+  slot's INVENTORY and SHOP; each tab shows its count, and the slot opens on the first with
+  anything in it. A **basic** builds one copy
   into the stores for salvage, without limit: 50 at tier one, 100 at tier two, and none at tier
   three, which is found only; nothing else is built, and every other piece and module is one
   item, the maker's offer, a cache's, a drop's or the shelf's. A machine is bought up a tier,
