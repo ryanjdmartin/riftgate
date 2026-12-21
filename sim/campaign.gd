@@ -18,8 +18,8 @@ extends RefCounted
 ##   won battle     the city's gate is restored to full (the siege is lifted) and its rift
 ##                  closes; the city opens no new rift for QUIET_TURNS; the battle's take (its
 ##                  kills' salvage and its loot, the elites' and the boss's drops among it) banks,
-##                  then the city's maker bills the damage fee (FEE_PER_POINT by the rift's tier,
-##                  a point of gate the city lost in the battle; never below an empty purse); the
+##                  and the city's maker pays a performance bonus (WIN_BONUS by the rift's tier,
+##                  times the share of its gate still standing as the battle ends); the
 ##                  host maker's offer is owed, one taken before the run goes on (rewards, take;
 ##                  the first battle's offer is the fourth machine, below)
 ##   a rift's offer what its city's maker puts up for a win there, dealt as the rift opens so
@@ -75,7 +75,8 @@ const RUSH_SHARE := 3                 # a rush costs this share of its wreck's c
 const COMPONENT_PRICE := [150, 225, 300]  # a component at the shelf by its tier (economy_pass.md)
 const MODULE_PRICE := 150             # a module at the shelf, flat (economy_pass.md)
 const BASIC_PRICE := [50, 100]        # a basic built, one copy, by its tier; tier three builds none (economy_pass.md)
-const FEE_PER_POINT := [1, 2, 2]      # the damage fee: salvage for each gate point a win restores, by the rift's tier; halved from 2, 3, 4 once the fee billed the bleed too, which every front with a neighbour takes (economy_pass.md)
+const WIN_BONUS := [100, 150, 200]    # the performance bonus a city's maker pays for a won battle at a whole gate, by the rift's tier; paid in the share of the gate still standing (Ryan, 21 December; economy_pass.md)
+const REPAIR_PER_POINT := 1           # salvage a gate point to repair a city with no rift open (economy_pass.md)
 const SELL_SHARE := 4                 # anything sold fetches its price over this: a quarter (economy_pass.md)
 const WRECK_SELL_SHARE := 2           # a wreck sold from the shop goes with its kit, the lot for its sale price over this (Ryan, 19 December: "it would have to be reduced, and the components sold with it"; a placeholder, economy_pass.md)
 const FALL_SHARE := 4                 # each city that falls takes the capital's full gate over this: a quarter, the fourth the last (economy_pass.md)
@@ -145,7 +146,7 @@ var rewards: Array = []
 ## Convergence, and a piece bought leaves it.
 var shelf: Dictionary = {}
 ## The run's purse, tallied by what moved it (the runner reads it; never shown): "kills", "loot",
-## "sold" earned; "fee", "rush", "upgrade", "build", "chassis", "component", "module" spent.
+## "sold", "bonus" earned; "rush", "upgrade", "build", "repair", "chassis", "component", "module" spent.
 var ledger: Dictionary = {}
 var bosses_beaten: Dictionary = {}   # faction id -> bosses beaten this run
 var anathema: Dictionary = {}        # faction id -> the menace of its foes killed this run, every battle however it ended (the Rupture meter's weight; recorded beside the count of three bosses, which still decides the final)
@@ -422,8 +423,8 @@ func start_battle(city_id: String, uids: Array) -> Battle:
 
 ## Apply a finished battle to the run, end the turn, and report what happened:
 ## {"turn", "city", "faction", "guest", "result" ("won", "withdrew" or "fell"), "wiped",
-##  "gate_left", "salvage" (the take banked), "kill_salvage", "loot_salvage", "loot", "fee" (the
-##  damage fee billed), "fee_paid" (what the purse held of it), "wrecked" (uids), "phases"},
+##  "gate_left", "salvage" (the take banked), "kill_salvage", "loot_salvage", "loot", "bonus" (the
+##  maker's performance bonus paid), "bonus_full" (what a whole gate would have paid), "wrecked" (uids), "phases"},
 ## and after the run's first battle "offer" (the machines its maker puts up, one to be taken) or
 ## "sent" (the machine that came unasked). A won battle's choice waits in `rewards`. Empty when no
 ## battle has finished.
@@ -435,7 +436,7 @@ func finish_battle() -> Dictionary:
 	var first := first_battle_pending() and not c.capital   # the run's first battle: it brings the fourth machine
 	var wiped := b.outcome == Battle.Outcome.WRECKED
 	var report := {"turn": turn, "city": c.id, "faction": b.faction, "guest": b.guest, "wiped": wiped,
-		"phases": b.field.phase, "wrecked": [], "salvage": 0, "kill_salvage": 0, "loot_salvage": 0, "loot": [], "fee": 0, "fee_paid": 0,
+		"phases": b.field.phase, "wrecked": [], "salvage": 0, "kill_salvage": 0, "loot_salvage": 0, "loot": [], "bonus": 0, "bonus_full": 0,
 		"final": bool(c.rift.get("final", false)) and not c.capital, "finale": c.capital, "closed": [], "finals": [],
 		"menace": b.menace_killed, "kills": b.foes_killed, "fractures": b.fractures, "fractures_of": b.thresholds.size(),
 		"rupture_turn": b.rupture_turn, "elites": b.elites_spawned.size(),
@@ -455,8 +456,8 @@ func finish_battle() -> Dictionary:
 		report["wrecked"].append(m.uid)
 	# The city.
 	var faction := b.faction
-	var gate_damage := maxi(0, c.gate_max - b.field.gate_hp)   # everything a win restores: this battle's damage and what the gate had lost before it (Ryan, 21 December: "All damage restored")
-	c.gate = maxi(0, b.field.gate_hp)
+	var gate_end := maxi(0, b.field.gate_hp)   # the gate as the battle leaves it: what it took in the battle and what it had lost before it
+	c.gate = gate_end
 	if b.outcome == Battle.Outcome.VICTORY:
 		report["result"] = "won"
 		c.gate = c.gate_max
@@ -466,13 +467,12 @@ func finish_battle() -> Dictionary:
 		c.rift = {}
 		c.quiet = QUIET_TURNS
 		_bank_take(b, report)
-		# The damage fee (economy_pass.md): the city's maker bills the restored gate, by the rift's
-		# tier and every point restored, whatever the battle banked; the purse never goes below 0.
+		# The performance bonus (economy_pass.md): the city's maker pays for its defence, less for
+		# the damage, by the share of the gate still standing as the battle ended.
 		if not c.capital:
-			var fee := fee_for(b.tier, gate_damage)
-			report["fee"] = fee
-			report["fee_paid"] = mini(fee, salvage)
-			_spend(int(report["fee_paid"]), "fee")
+			report["bonus_full"] = bonus_for(b.tier, c.gate_max, c.gate_max)
+			report["bonus"] = bonus_for(b.tier, gate_end, c.gate_max)
+			_earn(int(report["bonus"]), "bonus")
 		bosses_beaten[faction] = int(bosses_beaten.get(faction, 0)) + 1
 		if not final and not c.capital and b.lineup.size() == 1:
 			var ended: Array = bosses_ended.get(faction, [])
@@ -529,10 +529,36 @@ func withdraw() -> Dictionary:
 	return finish_battle()
 
 
-## The damage fee for a won battle (economy_pass.md): FEE_PER_POINT at the rift's tier (from 0) for
-## each gate point the win restores.
-static func fee_for(rift_tier: int, gate_lost: int) -> int:
-	return int(FEE_PER_POINT[clampi(rift_tier, 0, FEE_PER_POINT.size() - 1)]) * maxi(0, gate_lost)
+## The performance bonus for a won battle (economy_pass.md; Ryan, 21 December: "bring back the
+## victory fee as a 'performance bonus' from which damage gets subtracted for the health of the gate
+## at the end"): WIN_BONUS at the rift's tier (from 0), times the share of the gate standing.
+static func bonus_for(rift_tier: int, gate: int, gate_max: int) -> int:
+	if gate_max <= 0:
+		return 0
+	return int(WIN_BONUS[clampi(rift_tier, 0, WIN_BONUS.size() - 1)]) * clampi(gate, 0, gate_max) / gate_max
+
+
+## What it costs to repair a city's gate to whole: REPAIR_PER_POINT a point. 0 where there is
+## nothing to repair or it may not be: the capital, a fallen city, a whole gate, or a city under an
+## open rift (a siege is lifted by a win, never bought off).
+func repair_price(city_id: String) -> int:
+	var c: City = cities.get(city_id, null)
+	if c == null or c.capital or c.fallen or not c.rift.is_empty() or c.gate >= c.gate_max:
+		return 0
+	return (c.gate_max - c.gate) * REPAIR_PER_POINT
+
+
+## Repair a city's gate to whole for repair_price (Ryan, 21 December: "The repair can then be an
+## independently scaled cost"). False when refused: not between battles, nothing to repair, or the
+## salvage short.
+func repair(city_id: String) -> bool:
+	var price := repair_price(city_id)
+	if state != PICK or price <= 0 or salvage < price:
+		return false
+	_spend(price, "repair")
+	var c: City = cities[city_id]
+	c.gate = c.gate_max
+	return true
 
 
 ## The battle's take banked (a win or a withdrawal, never a fall): its kills' salvage, and every

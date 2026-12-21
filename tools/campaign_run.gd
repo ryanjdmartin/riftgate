@@ -347,11 +347,11 @@ func report() -> String:
 	# The purse (the economy pass): a run's salvage earned, spent by kind and left, per run.
 	L.append("## The purse")
 	L.append("")
-	L.append("Salvage a run, banded over the runs (the purse's ledger, `Campaign.ledger`): earned from kills, loot (caches and the elites' and bosses' drops) and sales; spent on the damage fee, rushes, upgrades, basics built and the shelf (chassis, components, modules). The plain player sells and builds nothing. It starts with %d." % Campaign.START_SALVAGE)
+	L.append("Salvage a run, banded over the runs (the purse's ledger, `Campaign.ledger`): earned from kills, loot (caches and the elites' and bosses' drops), the makers' performance bonus and sales; spent on rushes, gate repairs, upgrades, basics built and the shelf (chassis, components, modules). The plain player sells and builds nothing. It starts with %d." % Campaign.START_SALVAGE)
 	L.append("")
 	L.append("| Salvage a run | Mean | Range |")
 	L.append("|---|---|---|")
-	for row in [["kills", "earned: kills"], ["loot", "earned: loot"], ["sold", "earned: sales"], ["fee", "spent: the damage fee"], ["rush", "spent: rushes"],
+	for row in [["kills", "earned: kills"], ["loot", "earned: loot"], ["sold", "earned: sales"], ["bonus", "earned: the performance bonus"], ["rush", "spent: rushes"], ["repair", "spent: gate repairs"],
 			["upgrade", "spent: upgrades"], ["build", "spent: basics built"], ["chassis", "spent: chassis off the shelf"], ["component", "spent: components off the shelf"], ["module", "spent: modules off the shelf"]]:
 		var xs: Array[float] = []
 		for r in results:
@@ -446,8 +446,8 @@ func report() -> String:
 	var salvage_won: Array[float] = []
 	var loot_salvage: Array[float] = []
 	var caches_all: Array[float] = []
-	var fee_won: Array[float] = []
-	var fee_paid: Array[float] = []
+	var bonus_won: Array[float] = []
+	var bonus_share: Array[float] = []
 	var phases_all: Array[float] = []
 	for b in battles:
 		by[b["result"]] = int(by[b["result"]]) + 1
@@ -459,8 +459,8 @@ func report() -> String:
 		loot_salvage.append(float(b.get("loot_salvage", 0)))
 		if b["result"] == "won":
 			salvage_won.append(float(b["salvage"]))
-			fee_won.append(float(b.get("fee", 0)))
-			fee_paid.append(float(b.get("fee_paid", 0)))
+			bonus_won.append(float(b.get("bonus", 0)))
+			bonus_share.append(100.0 * float(b.get("bonus", 0)) / maxf(1.0, float(b.get("bonus_full", 0))))
 	var n := maxi(1, battles.size())
 	L.append("## The battles")
 	L.append("")
@@ -473,8 +473,8 @@ func report() -> String:
 	L.append("| Salvage banked per won battle (the kills' and the loot's) | %s |" % _band(salvage_won))
 	L.append("| Caches and drops banked per battle (a fall loses them) | %s |" % _band(caches_all))
 	L.append("| Salvage the loot banked per battle | %s |" % _band(loot_salvage))
-	L.append("| The damage fee billed per won battle | %s |" % _band(fee_won))
-	L.append("| The damage fee paid per won battle (never past the purse) | %s |" % _band(fee_paid))
+	L.append("| The performance bonus paid per won battle | %s |" % _band(bonus_won))
+	L.append("| Its share of the whole bonus, per cent (the gate standing at the end) | %s |" % _band(bonus_share))
 	L.append("| Phases a battle | %s |" % _band(phases_all))
 	L.append("")
 	# The Rupture meter and the mouths (the pacing session, 30 October): what the clocks did.
@@ -647,10 +647,10 @@ func report() -> String:
 	L.append("")
 	L.append("## The placeholders measured")
 	L.append("")
-	L.append("City gate %d, capital %d (a fallen city takes 1/%d of it), bleed %d a turn, %d salvage a pip of menace killed (banked on a win or a withdrawal), %d to start, a chassis %s by tier, a rush 1/%d of its chassis at the machine's tier, a component %s, a module %d, a basic %s, the damage fee %s a gate point by the rift's tier, a sale 1/%d of the price, the finale at Convergence %d (one sooner a fallen city), %d rifts open at tier 0 and one more every %d of the Convergence, a guest from tier %d, a squad of %d (`docs/economy_pass.md`)." % [
+	L.append("City gate %d, capital %d (a fallen city takes 1/%d of it), bleed %d a turn, %d salvage a pip of menace killed (banked on a win or a withdrawal), %d to start, a chassis %s by tier, a rush 1/%d of its chassis at the machine's tier, a component %s, a module %d, a basic %s, the performance bonus %s at a whole gate by the rift's tier, a repair %d a gate point, a sale 1/%d of the price, the finale at Convergence %d (one sooner a fallen city), %d rifts open at tier 0 and one more every %d of the Convergence, a guest from tier %d, a squad of %d (`docs/economy_pass.md`)." % [
 		Campaign.CITY_GATE, Campaign.CAPITAL_GATE, Campaign.FALL_SHARE, Campaign.BLEED,
 		Campaign.SALVAGE_PER_PIP, Campaign.START_SALVAGE, str(Campaign.CHASSIS_PRICE), Campaign.RUSH_SHARE, str(Campaign.COMPONENT_PRICE), Campaign.MODULE_PRICE,
-		str(Campaign.BASIC_PRICE), str(Campaign.FEE_PER_POINT), Campaign.SELL_SHARE,
+		str(Campaign.BASIC_PRICE), str(Campaign.WIN_BONUS), Campaign.REPAIR_PER_POINT, Campaign.SELL_SHARE,
 		Campaign.FINALE_AT, Campaign.RIFTS_BASE, Campaign.TIER_EVERY, Campaign.GUEST_TIER, Campaign.SQUAD])
 	L.append("")
 	return "\n".join(L)

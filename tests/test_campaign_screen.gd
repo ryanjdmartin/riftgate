@@ -632,6 +632,36 @@ func test_the_capitals_sheet_shows_the_party_and_what_a_fall_takes() -> void:
 	s.free()
 
 
+## A damaged city with no rift open offers REPAIR with its price on its sheet, and the tap mends it.
+func test_a_city_with_no_rift_offers_its_repair() -> void:
+	var s := _past_the_first()
+	s._show_view("map")
+	var quiet := ""
+	for id in s.run.cities:
+		var c: Campaign.City = s.run.cities[id]
+		if not c.capital and not c.fallen and c.rift.is_empty():
+			quiet = str(id)
+			break
+	if quiet.is_empty():
+		quiet = str(s.run.fronts()[0])
+		s.run.cities[quiet].rift = {}
+	s._choose_front(quiet)
+	assert_false(_words(s._panel).contains("REPAIR"), "a whole gate offers none")
+	s.run.cities[quiet].gate = Campaign.CITY_GATE - 80
+	s.run.salvage = 500
+	s._refresh()
+	var said := _words(s._panel)
+	assert_true(said.contains("REPAIR"), "a damaged one offers it")
+	assert_true(said.contains("GATE %d/%d" % [Campaign.CITY_GATE - 80, Campaign.CITY_GATE]), "with the gate as it stands")
+	var badges: Array = s._panel.find_children("*", "HudButton", true, false).filter(func(n) -> bool: return (n as HudButton).text == "REPAIR").map(func(n) -> String: return (n as HudButton).badge)
+	assert_eq(badges, [str(s.run.repair_price(quiet))], "and its price on the button")
+	s._repair(quiet)
+	assert_eq(s.run.cities[quiet].gate, Campaign.CITY_GATE, "the tap mends it")
+	assert_eq(s.run.salvage, 500 - 80 * Campaign.REPAIR_PER_POINT, "for its price")
+	assert_false(_words(s._panel).contains("REPAIR"), "and the offer is gone")
+	s.free()
+
+
 func test_a_stand_down_asks_first_and_reports_what_it_took() -> void:
 	var s := _past_the_first()
 	s._show_view("map")

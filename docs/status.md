@@ -449,7 +449,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    Engineering waits on its design session.
 9. **The economy** (`docs/economy_pass.md`, its brief; decided 16 to 19 December): the engine's
    side is built (19 December) to the brief's shape and placeholders: one purse of salvage, the
-   damage fee, no blueprints and no token, basics built, the shelf with selling, elites' and
+   maker's performance bonus for a win (by the gate standing) and the paid repair of a city
+   with no rift (both 21 December, in the damage fee's place), no blueprints and no token, basics built, the shelf with selling, elites' and
    bosses' drops, the capital by quarters, a lost battle a city fallen, the withdrawal from the
    battle's menu, and the runner's spending policy (`docs/campaign_run.md`, which reads none of
    the prices yet: its plain player wins no battle, as before the build, and with a wipe now a

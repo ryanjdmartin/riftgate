@@ -797,7 +797,21 @@ func _mission_select() -> void:
 	else:
 		_fixed.add_child(Hud.label(MissionMap.city_name(_db, c), 24, Palette.INK if not c.fallen else Palette.MUTED, Hud.display_bold()))
 		_fixed.add_child(RunCards.hint("Fallen. Its horde marches on the capital." if c.fallen else ("Besieged, and the Council's demand comes first." if not c.rift.is_empty() else "No rift stands open here.")))
+		var fix := run.repair_price(_front)
+		if fix > 0:
+			var siege := _siege_word(_front)
+			_fixed.add_child(Hud.label("GATE %d/%d%s" % [c.gate, c.gate_max, ("  ·  " + siege.trim_prefix("UNDER SIEGE  ·  ")) if not siege.is_empty() else ""], 14, Palette.LOSS, Hud.mono()))
+			var b := _side_button("REPAIR", _repair.bind(_front), run.salvage >= fix, false, "%d" % fix)
+			b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			_fixed.add_child(b)
 		_fixed.add_child(_stand_down_button())
+
+
+## REPAIR on a damaged city with no rift open: its gate whole again for salvage, at once.
+func _repair(city_id: String) -> void:
+	if run.repair(city_id):
+		_save()
+	_refresh()
 
 
 func _stand_down_button() -> HudButton:
@@ -873,9 +887,8 @@ func _front_sheet(f: Dictionary) -> void:
 	var siege := _siege_word(id)
 	if not siege.is_empty():
 		_fixed.add_child(Hud.label(siege, 14, Palette.LOSS, Hud.mono()))
-	var owed := Campaign.fee_for(int(f["tier"]), int(f["gate_max"]) - int(f["gate"]))
-	if owed > 0:
-		_fixed.add_child(Hud.label("DAMAGE FEE ON A WIN  ·  %d SO FAR" % owed, 14, Palette.LOSS, Hud.mono()))
+	var full := Campaign.bonus_for(int(f["tier"]), int(f["gate_max"]), int(f["gate_max"]))
+	_fixed.add_child(Hud.label("PERFORMANCE BONUS  ·  %d OF %d AT THIS GATE" % [Campaign.bonus_for(int(f["tier"]), int(f["gate"]), int(f["gate_max"])), full], 14, Palette.HUD, Hud.mono()))
 	var offer: Array = f["offer"]
 	if not offer.is_empty():
 		_fixed.add_child(Hud.label("A WIN BRINGS %s" % ("ONE OF" if offer.size() > 1 else ""), 15, Palette.HUD, Hud.mono()))
@@ -2092,8 +2105,8 @@ func _battle_lines(r: Dictionary) -> Array:
 		out.append(["THE CITY FALLS, AND THE BATTLE'S TAKE IS LOST. THE CAPITAL'S GATE -%d" % run.fall_toll(), Palette.LOSS])
 	if int(r.get("salvage", 0)) > 0:
 		out.append(["SALVAGE +%d" % int(r["salvage"]), Palette.INK])
-	if int(r.get("fee", 0)) > 0:
-		out.append(["DAMAGE FEE -%d" % int(r.get("fee_paid", 0)), Palette.LOSS])
+	if int(r.get("bonus_full", 0)) > 0:
+		out.append(["PERFORMANCE BONUS +%d OF %d" % [int(r.get("bonus", 0)), int(r.get("bonus_full", 0))], Palette.GAIN])
 	for l in r.get("loot", []):
 		var got: Array = []
 		for cid in l.get("components", []):

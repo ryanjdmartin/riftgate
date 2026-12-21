@@ -15308,3 +15308,22 @@ defence. At the rates set while it billed the battle alone it takes over half of
 field salvage, and a squad winning nine in ten ends with a few hundred in hand and loses a city
 more. The placeholder moves to 1, 2, 2 (Claude's, on his word that the placeholders are Claude's
 to set). Cited by `docs/economy_pass.md`.
+
+## 21 December: the performance bonus in the damage fee's place, in the economy's model
+
+**The question** (Ryan, 21 December: "bring back the victory fee as a 'performance bonus' from
+which damage gets subtracted for the health of the gate at the end"): what a bonus of 100, 150,
+200 by the rift's tier, paid in the share of the gate standing, is against the rest of a run's
+salvage. `python3 tools/economy_model.py` (4,000 runs a cell, seed 1, two caches a battle, 30
+gate points let through a win, its tables 1, 3, 5 and 6).
+
+- **At a whole gate** the bonus is about a quarter of the battle's field salvage again (100 on
+  450, 150 on 600, 200 on 730); a run winning all twelve at whole gates is paid 1,800 on 7,100.
+- **As runs go**, a front waits while another is fought and bleeds 50 a point, so a squad
+  winning nine in ten is paid 600 to 830 of it over the run (the middle half), about a tenth of
+  what it earns; three in four, 270 to 650.
+- **Against the fee**: a 90% squad with no spare ends with 2,250 to 4,900 in hand, where the fee
+  at 2, 3, 4 a point left it a few hundred.
+
+Cited by `docs/economy_pass.md` (the bonus's placeholder and its watch list): a direction, no
+price.

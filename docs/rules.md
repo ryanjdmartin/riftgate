@@ -2629,9 +2629,9 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   squad slots; the first battle is fought by those three and brings the fourth machine (The
   first battle, below). 200 salvage, and the commander's two powers, content's first two until
   others are chosen at a battle's briefing.
-- **One currency, salvage**, the purse: earned in the field (kills and loot), spent on rushes,
-  upgrades, basics built, the shelf and the damage fee, never below 0. The Council pays nothing;
-  a win's one payment past its take is the maker's offer. Every price is a placeholder
+- **One currency, salvage**, the purse: earned in the field (kills and loot) and from a win's
+  performance bonus, spent on rushes, upgrades, basics built, the shelf and gate repairs, never
+  below 0. The Council pays nothing; a win is paid by the city's maker, in the bonus and the offer. Every price is a placeholder
   (`sim/campaign.gd`'s table, `docs/economy_pass.md`).
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
   name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
@@ -2662,7 +2662,8 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   tier, its ground (the map's shape), its lead domain and guest, its boss, how far the lead
   domain stands from its final (its bosses beaten of the three that set it, the win that sets
   it, a final's win that beats it), the city's gate and
-  how many points of Convergence it holds if left alone, how much its gate damage has raised its
+  how many points of Convergence it holds if left alone, the performance bonus a win would pay
+  at the gate as it stands, of the whole, how much its gate damage has raised its
   maker's shop prices (and cut its stock, past half the gate), and what a win there brings: what the
   city's maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
   die's entry, a module with its words). So a rift deals its battle's seed, its boss and its
@@ -2679,9 +2680,10 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
 - **Won** (the boss dies): the gate refills, the rift closes, no rift opens there at the
   Convergence's next point; the battle's take banks: 18 salvage a pip of menace killed, the
   boss's included, and its loot (the caches claimed and the elites' and the boss's drops). Then
-  the city's maker bills the damage fee for the restored gate: 1, 2 or 2 salvage by the rift's
-  tier for every gate point the win restores (the damage of this battle and of the points the
-  front was left alone before it), whatever the battle banked, taking the purse to 0 at most (the finale bills nothing: winning it wins the run). Then the host maker's
+  the city's maker pays the performance bonus: 100, 150 or 200 salvage by the rift's tier, in
+  the share of the gate still standing when the battle ends (a gate at half pays half, the
+  damage of this battle and of the points the front was left alone before it alike), never
+  below nothing (the finale pays none: winning it wins the run). Then the host maker's
   offer, the one its sheet showed, one taken free before anything else is done: a chassis the
   roster lacks at the rift's tier or under, a component copy of the rift's tier (the highest
   under it where the maker makes none there) and a module at the rift's tier or under, fewer
@@ -2693,7 +2695,11 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   nothing reads its domain. No city is held wounded.
 - **Withdrawn**: WITHDRAW, from the battle's menu, asks first, and only on the player's turn on
   the map, never inside a fight. The city falls; the machines still standing come home whole,
-  the wrecks stay wrecks, and the take so far (kills and loot) banks. No fee and no offer.
+  the wrecks stay wrecks, and the take so far (kills and loot) banks. No bonus and no offer.
+- **A repair**, between battles: a standing city with no rift open and a damaged gate is
+  repaired to whole for 1 salvage a gate point, from its sheet on the map (REPAIR, with its
+  price), and its shop's prices and stock come back with the gate. A city under an open rift is
+  not repaired (its win restores it), nor a fallen city, nor the capital.
 - **The hangar**, between battles: hull mends free; a wreck sits out the next battle or
   stand-down, its kit with it, unless rushed, for a third of its chassis's price at the tier the
   machine stands at, to the ten (200, 270, 330). Fitting and stripping are instant, a hardpoint
@@ -2755,8 +2761,8 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   when the hero's fight is won, the hero and its escort down, and a won final beats the domain: it leads and guests no new rift (a
   rift it already guests keeps it), and every rift it leads at a standing city around the
   capital closes at once, a free reprieve: that city opens no rift at the Convergence's next
-  point, its gate stays as it stood (only a win
-  restores one) and nothing is paid. The finale is due when the Convergence the player reads
+  point, its gate stays as it stood (a win
+  restores one, and a repair, below) and nothing is paid. The finale is due when the Convergence the player reads
   reaches 0, the engine's 12 less 1 per fallen city; the capital, which holds no rift before
   then, opens the finale's and is then the only front, fought on what its gate has left. It is fought against the
   party promoted, a column a domain in the content's order: each hero's promoted form (its

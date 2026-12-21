@@ -48,7 +48,8 @@ CHASSIS = [600, 800, 1000]
 COMPONENT = [150, 225, 300]
 MODULE = 150
 BASIC = [50, 100, 0]
-FEE = [1, 2, 2]
+WIN_BONUS = [100, 150, 200]   # the performance bonus at a whole gate, by the rift's tier
+REPAIR = 1                    # salvage a gate point, a city with no rift open
 SELL = 4            # a sale fetches a price over this
 WRECK_SELL = 2      # and a wreck's lot its sale over this again
 FALL = 4            # a fallen city takes the capital's gate over this
@@ -64,7 +65,7 @@ ELITE_DROP = {"salvage": 25, "copies": 1.5, "module": 0.5}   # a Carcass's salva
 BOSS_DROP = {"salvage": 35, "copies": 2.5, "module": 1.0}    # a Relic's salvage, two or three components, a module always
 
 # The model's own guesses, each a parameter.
-WIN_GATE_LOSS = 30     # gate points a won battle has let through; the fee bills these and what the gate had bled before
+WIN_GATE_LOSS = 30     # gate points a won battle has let through; the bonus is paid in the share of the gate standing after these and what it had bled before
 WRECK_ON_WIN = 0.1     # each fielded machine's chance of a wreck in a won battle
 SHORT_COST = 2.0       # a squad of n wins p * (n / 4) ** this
 WITHDRAWN_TAKE = 0.5   # the share of a win's take a battle conceded has banked by then
@@ -142,7 +143,8 @@ class Run:
         self.capital = CAPITAL_GATE
         self.purse = START_SALVAGE
         self.earned = 0
-        self.spent = {"rush": 0, "chassis": 0, "upgrade": 0, "fee": 0}
+        self.spent = {"rush": 0, "chassis": 0, "upgrade": 0}
+        self.bonus = 0
         self.roster = SQUAD
         self.tier_paid = 0          # the tiers every machine has been bought up to
         self.shop = []              # points each wreck still sits out
@@ -197,8 +199,10 @@ class Run:
                 self.wins += 1
                 self.earned += salvage
                 self.purse += salvage
-                fee = min(self.purse, FEE[t] * (CITY_GATE - self.gates[fought] + WIN_GATE_LOSS))   # all the damage the win restores
-                self.spend(fee, "fee")
+                bonus = WIN_BONUS[t] * max(0, self.gates[fought] - WIN_GATE_LOSS) // CITY_GATE   # the share of the gate standing at the end
+                self.earned += bonus
+                self.bonus += bonus
+                self.purse += bonus
                 self.gates[fought] = CITY_GATE
                 self.rift[fought] = False
                 self.quiet[fought] = 2   # counted down once below, so quiet through the next point
@@ -263,10 +267,10 @@ def main():
         s, copies, mods = take(t, k)
         rows.append(["%d" % (t + 1), "%d" % (PIPS[t] * SALVAGE_PER_PIP), "%d" % round(k * CACHE["salvage"]),
                      "%d" % (ELITES[t] * ELITE_DROP["salvage"] + BOSS_DROP["salvage"]), tens(s), about(s / W[0]),
-                     about(copies), about(mods), "%d to %d" % (FEE[t] * 15, FEE[t] * CITY_GATE)])
-    table("1. What a won battle brings, by tier, and what its maker bills",
+                     about(copies), about(mods), "%d to %d" % (WIN_BONUS[t] * 50 // CITY_GATE, WIN_BONUS[t] * (CITY_GATE - 15) // CITY_GATE)])
+    table("1. What a won battle brings, by tier, and what its maker pays",
           ["Tier", "The kills' salvage", "The caches'", "The elites' and the boss's drops", "Salvage in all", "Against tier one's",
-           "Component copies", "Modules", "The fee, a scratched gate to a whole one"], rows)
+           "Component copies", "Modules", "The bonus, a gate at a third to a scratched one"], rows)
 
     # 2. The prices in wins.
     rows = []
@@ -283,16 +287,17 @@ def main():
     rows = []
     field = sum(W[tier_of(c)] for c in range(FINALE_AT))
     copies = sum(take(tier_of(c), k)[1] for c in range(FINALE_AT))
+    bonus = sum(WIN_BONUS[tier_of(c)] for c in range(FINALE_AT))
     for roster in (4, 5, 6):
         spare_cost = sum(CHASSIS[min(2, n)] for n in range(roster - SQUAD))   # a spare at tier one, the next at two
         ups = roster * (upgrade_price(1) + upgrade_price(2))
         worn = roster * hp
         sold = max(0.0, copies - worn) * COMPONENT[1] / SELL
-        left = START_SALVAGE + field + sold - ups - spare_cost
-        rows.append(["%d" % roster, tens(field), tens(sold), "%d" % ups, "%d" % spare_cost, tens(left),
+        left = START_SALVAGE + field + bonus + sold - ups - spare_cost
+        rows.append(["%d" % roster, tens(field), "%d" % bonus, tens(sold), "%d" % ups, "%d" % spare_cost, tens(left),
                      about(left / (FINALE_AT * COMPONENT[1])), "%d of %d" % (min(worn, round(copies)), worn)])
     table("3. A run that wins all twelve with no gate lost: its purse, by the roster it keeps",
-          ["Roster", "Salvage from the field", "From the spare copies sold", "Upgrades", "The spares", "Left for the shelf",
+          ["Roster", "Salvage from the field", "The bonus, every one whole", "From the spare copies sold", "Upgrades", "The spares", "Left for the shelf",
            "Tier-two pieces a visit it buys", "Hardpoints the finds alone fill"], rows)
 
     # 4. The benches: what a run finds when every find is one item.
@@ -319,18 +324,19 @@ def main():
             rs = runs(T, a.seed, p, caches=k, **kw)
             rows.append([label if p == 0.9 else "", "%d%%" % round(p * 100), band([r.battles for r in rs]), band([r.wins for r in rs]),
                          band([sum(r.fallen) for r in rs]), "%d%%" % round(sum(1 for r in rs if r.lost) * 100.0 / len(rs)),
-                         band([r.earned for r in rs]), band([r.rushed for r in rs]), band([r.bought for r in rs]),
+                         band([r.earned for r in rs]), band([r.bonus for r in rs]), band([r.rushed for r in rs]), band([r.bought for r in rs]),
                          band([r.spent["upgrade"] for r in rs]), band([r.purse for r in rs])])
     table("5. A run that loses battles: the middle half of %d runs" % T,
-          ["The player", "A full squad wins", "Battles", "Wins", "Cities fallen", "Runs lost before the finale", "Salvage earned",
+          ["The player", "A full squad wins", "Battles", "Wins", "Cities fallen", "Runs lost before the finale", "Salvage earned", "Of it, the bonus",
            "Rushes", "Spares bought", "Spent on upgrades", "Left at the end"], rows)
 
-    # 6. The damage fee against a win.
+    # 6. The performance bonus against a win's field salvage, and a repair.
     rows = []
-    for points in (15, 50, 100, 200):
-        rows.append(["%d of %d" % (points, CITY_GATE)] + ["%s%%" % about(min(1.0, FEE[t] * points / W[t]) * 100) for t in range(3)])
-    rows.append(["a cache's salvage is worth"] + ["%d gate points" % round(CACHE["salvage"] / FEE[t]) for t in range(3)])
-    table("6. The damage fee as a share of the won battle's salvage, by tier", ["Gate lost", "Tier one", "Tier two", "Tier three"], rows)
+    for points in (0, 15, 50, 100, 150):
+        rows.append(["%d of %d" % (points, CITY_GATE)] + ["%d (%s%%)" % (WIN_BONUS[t] * (CITY_GATE - points) // CITY_GATE, about(WIN_BONUS[t] * (CITY_GATE - points) / CITY_GATE / W[t] * 100)) for t in range(3)])
+    rows.append(["a cache's salvage is worth"] + ["%d gate points of bonus" % round(CACHE["salvage"] * CITY_GATE / WIN_BONUS[t]) for t in range(3)])
+    rows.append(["repairing that much with no rift open"] + ["%d salvage a point" % REPAIR] * 3)
+    table("6. The performance bonus by the gate lost at the battle's end (and as a share of the battle's field salvage), by tier", ["Gate lost", "Tier one", "Tier two", "Tier three"], rows)
 
 
 if __name__ == "__main__":
