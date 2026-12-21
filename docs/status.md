@@ -40,14 +40,12 @@ and every command `README.md`. A stale line is replaced, never appended to.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
   from a cloud container's shell: read the godot-website repository's article sources on GitHub,
-  or the site through a session's page fetch). Checked 7 December: 4.8-beta5 (24 November),
-  4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none naming the Compatibility
-  renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
-  dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
-  this line again after each.
-- Tests: 1941 tests, 450,233 checks, green on 4.8-beta4 (20 December, a doom never laid on a Frame
-  that carries it, beside the economy's engine, the Frames' text to the standard and a Sprite's
-  debuff move a hit that When Hit answers). Read the checks' count, never
+  or the site through a session's page fetch). Checked 21 December: 4.8 stable shipped on 10
+  December, after 4.8-rc3 (8 December), and no 4.9 build is out; Ryan told that day, the move his
+  (the to-do). The next check is due 4 January; date this line again after each.
+- Tests: 1944 tests, 450,246 checks, green on 4.8-beta4 (21 December, the round preview landing a
+  grant on what the turn's end leaves, beside a doom never laid on a Frame that carries it, the
+  economy's engine and the Frames' text to the standard). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -374,11 +372,13 @@ play line in the to-do's Ryan list.
 
 Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 
-1. **The chassis powers** (`docs/chassis_powers_proposal.md`, Ryan's direction of 20 December: a
-   power on every chassis in the commander's place, and the turn's rerolls first): his answers to
-   its section 4, then the tier-one twelve's powers drafted in chat (his Storm Petrel, Echidna and
-   Clydesdale first), then the build; the reroll count after, read on the new turn. Tier one's
-   sizing in the foes' line reads again once the powers are in.
+1. **The chassis abilities** (`docs/chassis_powers_proposal.md`; Ryan's direction of 20 December,
+   its shape settled on the 21st, the bible's row in section 7: an ability on every chassis, on a
+   cooldown, in the commander's powers' place): his call on the roll phase, Rapid's form under it
+   and the word (its section 4), then the chassis pass, every chassis read critically, tier one's
+   twelve first (his Storm Petrel, Echidna and Clydesdale first), drafted in chat, then the build;
+   the reroll count after, read on the new turn. Tier one's sizing in the foes' line reads again
+   once the abilities are in.
 2. **The foes' line** (`docs/briefs/foes_line.md`). Every domain's kit and sizing stand at the
    baseline, the first battle is built and the bot prices a purge. From here, in this order:
    - His marks on the rest of `docs/domain_statuses_proposal.md`, then its rows built and read (a

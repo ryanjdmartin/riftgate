@@ -1,20 +1,21 @@
-# Chassis powers in place of the commander's: a proposal
+# Chassis abilities in place of the commander's powers: a proposal
 
 Ryan's direction of 20 December, from his play: much of the game's jank comes from "designing
 features INTO the randomness - the die", which kills the power fantasy, while the chassis he
 enjoys most make him "optimize the die to the situation and powers, not try and play around the
 die". His answer has three parts:
 
-- every chassis gets a power the player activates;
-- the powers take the commander's place, on screen and in the game;
+- every chassis gets an ability the player activates;
+- the abilities take the commander's powers' place, on screen and in the game;
 - the turn finishes its rerolls first, as Slice and Dice's does.
 
 Before the reroll count moves, he asked for a look at how easily each chassis reaches its fantasy:
-section 2. His words carry his name and the day; everything else is Claude's for him to move.
-Nothing here is built. The commander's powers, the two rerolls and the turn stand as
-`docs/rules.md` has them.
+section 2. His answers of 21 December settle the abilities' shape (the bible's row, section 7);
+the turn's order, Rapid's form under it, the reroll count and the word stay open (section 4).
+His words carry his name and the day; everything else is Claude's for him to move. Nothing here is
+built: the commander's powers, the two rerolls and the turn stand as `docs/rules.md` has them.
 
-## 1. Ryan's words, 20 December
+## 1. Ryan's words, 20 and 21 December
 
 - **Rerolls**: "I wonder about going back up to 3 rerolls. Even with the commander powers it
   feels like battles drag just because I can't find a gun. That can be mitigated by builds but
@@ -45,6 +46,35 @@ Nothing here is built. The commander's powers, the two rerolls and the turn stan
   purged the randomness mid-turn, if we can match the Slice and Dice flow of finishing rerolls
   first. I know that probably breaks a few things. But it might help to break up the decision
   making."
+
+On 21 December, answering section 4:
+
+- **The turn**: "The main reason we went with reroll mid turn was because we had ranges, so
+  lethal wasn't guaranteed. That's gone now. Rerolls granted can be banked for next turn, so
+  that's easy enough. So really, the only thing left is the rapid and instant keywords, and any
+  roll-and-act again effects, right? Way I see it, if we wanted to go down this path, we have two
+  options: We use the Slice and Dice version and have the Rapid pieces fire in the Roll phase
+  somehow - or we make rapid deterministic." "If- still an if - we go to a roll phase, some
+  abilities would apply there, yes."
+- **The abilities**: "These powers - abilities, rather - would be cooldown gated, like the
+  commander ones were. I expect it to be a net power boost to the team, and that's ok - it's kind
+  of the point, really. Raise the threat level on both sides, player and enemy. The ability is
+  really just me moving a random element that's part of the chassis identity to an on-demand
+  element, giving execution satisfaction from being less passive and feeling in the background,
+  for things that feel like that currently. The changeover is an excellent example."
+- **The die and the slots**: "I think making the die smaller or adding another hardpoint is
+  really a case by case decision. Not all chassis as designed need this ability slot right now,
+  and those are the ones that can either get something new that helps their game plan, or some
+  kind of utility perhaps inspired by a commander power."
+- **The supports**: "I also like that it blows open a huge new design space for the capstone
+  support chassis, like the swallowtail and giant petrel, that lets them actually feel like
+  commanding vessels."
+- **Identity and the Integrated pieces**: "The ability should be treated like any other part of
+  the chassis identity - a possible target for upgrades, for one. It means that the pressure I
+  felt for having locked pieces on every chassis in order to diversify their build options is way
+  less, so only integrated pieces that are actually unique integrated pieces that fit the kit need
+  to stay. Ammit claws, for instance. Again this needs to be a case by case analysis - we need to
+  go over every chassis critically."
 
 ## 2. The look: how each chassis reaches its fantasy
 
@@ -170,80 +200,112 @@ A power answers each shape in its own way:
 
 ## 3. What still rolls mid-turn
 
-Rolls still land mid-turn, whatever the turn's order:
+Read from the engine on 21 December. Once the commander's layer goes (Retask, Direct Order, Lock
+In and Recalibrate with it), these roll, set or act again after spending has begun:
 
-- **Rapid** rolls its die again after the spend, and the machine acts again. Eight live pieces carry
-  it: the Pulse Vacillator (a find), the Mole's Inertia Drill, the Wild Boar's Breaching Plow,
-  the Macaque's Aile Booster, the Cassowary's Negentropy Spinner, the Musk Ox's Quick Reload, the
-  Skua's Hypersonic Swoop and the Giant Petrel's Immelmann Booster.
-- **Instant** rolls like the opening roll: the Clydesdale's Changeover.
-- **Granted rerolls** arrive mid-turn:
-  - the Reveille Horn (the Swallowtail's, back in design);
-  - the Immelmann Booster;
-  - the Spindrift Salvo's kill;
-  - the Clydesdale's Versatile II (one at turn start);
-  - the Cassowary's Quickdraw I;
-  - the Trim Tabs module.
-- The **Giant Petrel** banks the unspent ones into the next round.
+- **Rapid, printed** (eight live): the die rerolls onto another entry and the machine acts again,
+  the entry spent dark for the round. Five aim at themselves: the Wild Boar's Breaching Plow, the
+  Macaque's Aile Booster, the Cassowary's Negentropy Spinner, the Musk Ox's Quick Reload and the
+  Skua's Hypersonic Swoop. Three need an aim: the Pulse Vacillator (a find), the Mole's Inertia
+  Drill and the Giant Petrel's Immelmann Booster.
+- **Rapid, granted by a spend's result** (three): the Prairie Dog's Flakker I (its first weapon
+  on a Brittle Sprite each round), Warden II (a Lure) and Quickdraw II (a kill).
+- **Instant** (four): the Clydesdale's Changeover; the Nemesis's Knuckles of Fury while it rages;
+  the Echidna's Hypersonic Spike Tether, on its branch; and the Honey Badger's Chainsaw Claw, whose
+  "used twice per turn" runs as Instant on its first use each round.
+- **Other act-agains** (three): the Clydesdale's Workhorse II (the Carriages swap, then it acts
+  again), the Swift's Quick-turn Avionics Relay (a random entry of the other kind, then it acts
+  again) and the Immelmann Booster's ally use (the ally's die rerolls and it acts again, for 3 of
+  the team's rerolls).
+- **A roll with no second act**: the Giant Petrel's Reheat Uplink rerolls an ally's unspent die.
+- **A set**: the Whip Scorpion's reboot turns its die to the Death Ray and back, before it spends.
+- **Rerolls granted mid-turn**: the Immelmann Booster on itself (1), the Spindrift Salvo's kill
+  (2) and Quickdraw I (1). His rule banks them for the next turn; today only the Giant Petrel
+  banks, the pool left unspent, up to 3.
+- **Rolls counted**: the Giant Sloth's Cold Fusion Accumulator (a Power a roll) and the
+  Cassowary's Syntropy Cylinder (a Spun Up a roll, and a step for every roll but Rapid's and
+  Instant's) read every roll wherever it falls, so a roll phase only moves where they fill.
+- **The foes**: the Gorgon's Dying Gaze jams the entry its killer shows, mid-turn; a jam is no
+  roll.
 
-In a rerolls-first turn, Rapid's and Instant's rolls still land mid-turn, after the roll phase.
-Claude's lean: they stay as random upside the player cannot reroll, a gift and not a decision. A
-granted reroll needs a home of its own (question 4).
+So his three kinds hold every mid-turn roll, with more in them than named: three Instants beyond
+the Changeover, the Swift's turn and the Booster's ally act among the act-agains, the Uplink's roll
+and the Death Ray's set. The bot rerolls only as the round opens (`sim/policy.gd`), so the runner
+plays the team's rerolls first today.
 
-What rerolls-first changes:
+### Rapid's form: his two options
 
-- **What goes**: the reroll after a spend's result (a kill, a Lure that moves an intent).
-- **What it gains**:
-  - the two decisions split, his point: build the hand, then play it;
-  - the reroll stops sealing the spends before it (the controls row keeps Reroll far from Undo
-    for that reason);
-  - the undo's floor becomes the roll phase's end.
-- **Fits as it is**:
-  - the Cassowary steps its cylinder in the roll phase, a chamber and a Spun Up a reroll;
-  - the Giant Sloth's Power still comes a roll;
-  - the Giant Petrel's bank still carries what the phase left unspent.
+**A. Rapid fires in the roll phase** (his "Slice and Dice version"): a printed Rapid entry fires
+as the die lands on it, then the die rolls again free.
 
-## 4. The questions only Ryan can answer
+- The roll phase gains a decision: a reroll fishes for a Rapid's effect as well as a better face,
+  and the face Rapid leaves is the team's rerolls to improve.
+- Five of the eight fire on themselves; three stop the roll phase for an aim.
+- A Rapid weapon fires before any spend, so it never finishes what another machine started.
+- The three granted Rapids, the four Instants and the three act-agains fire on a spend's result,
+  after the roll phase, so they need a rule of their own: A is two rules.
 
-1. **A power's price.** The options:
-   - free, on top of the die: four more acts a round against the commander's one or so, so the
-     foes' sizing moves with it;
-   - in place of its machine's die that round: a face the player can always choose, with no
-     action added;
-   - paid in the chassis's own count (heat, shield, Ore, needles, Paradox, Essence, Mines,
-     Momentum), so the passive becomes the fuel;
-   - a cooldown, as the commander's.
+**B. Rapid is deterministic**: after the spend the die moves without a draw, and the machine acts
+again.
 
-   Claude's lean: its own count where the chassis has one, a cooldown where it has none.
-2. **The piece the fantasy hangs on.** Does it leave the die to become the power (the Changeover,
-   the Hardlight Pulse, the Breaching Plow), or does the power stand beside it?
-   - Leaving shrinks the die, which makes every other entry likelier, the guns included: one entry
-     in five becomes one in four. That answers some of "can't find a gun".
-   - The Integrated pieces that already ride the die (the Aile Booster, the Swoop) would stay.
-3. **One power a chassis, or a choice?** A power could be fixed, grown by the branches, or picked
-   from a short list in the hangar. The briefing's pick and the commander unlocks of meta
-   progression go with the commander.
-4. **A rerolls-first turn.**
-   - May a power be used in the roll phase? One that sets a die, a Direct Order copy, belongs there.
-   - Does a reroll granted mid-turn spend at once on its own die, or bank to the next roll phase?
-     Banking makes the Giant Petrel's whole kit a supplier for next round.
-5. **The reroll count.** Set it after the powers, since they change what rerolls are for?
-   Direct Order was the commander layer's answer to finding a set-up piece (3 December). The
-   powers answer that for each chassis's own pieces. A third reroll is one answer for a build's
-   found pieces, which no chassis power covers.
+- **B1, the next entry in slot order**: the build sets where Rapid leads. In the fight the player
+  sees it and cannot change it, the shape he found agonising in the Spinner's count (18 December:
+  "random with an agonizing 'I wish I could change this' mentality"). And every die would step as
+  the Cassowary's cylinder does, which is that chassis's own mechanic.
+- **B2, an entry the player picks**: the most control and the most power, a Rapid entry worth its
+  effect and the best other entry; each copy still acts once a round.
+- Either keeps Rapid in the action phase, sequenced, and one rule covers the granted Rapids and
+  the act-agains: the machine acts again, its die on an entry the rule names.
+- Instant's form beside it, the die staying where it is: the Knuckles punch again while the heat
+  holds, and the Chainsaw Claw goes twice, as its text says.
+
+With either, nothing in the action phase waits on a draw: the undo reaches every spend, and the
+preview can promise every kill.
+
+Claude's lean: B2, one rule for every act-again, priced back piece by piece in the chassis pass
+where it runs too strong. The Negentropy Spinner's printed "Reroll to a random component" is then
+the one draw left after the roll phase, the Cassowary's own, for its pass.
+
+Bench:
+- Rapid random after the roll phase, a gift and not a decision (Claude's lean of 20 December):
+  a draw in the action phase, outside his two options.
+
+## 4. Where the questions stand
+
+Settled by Ryan on 21 December (the bible's row, section 7):
+
+1. **The price**: a cooldown, as the commander's powers had; a net power boost, the foes'
+   threat raised with it.
+2. **What an ability is**: a random element of the chassis's identity moved on demand, the
+   Changeover his example; a chassis with none gets something for its game plan or a utility, a
+   commander power's copy among them. Whether the die shrinks or gains a hardpoint is case by case.
+3. **One a chassis**: part of its identity, a target for upgrades like the rest of it.
+4. **Granted rerolls** bank for the next turn, and an ability may act in a roll phase, if one
+   comes.
+
+Still open:
+
+1. **The roll phase**: "still an if".
+2. **Rapid's form** under it: A or B (section 3).
+3. **The reroll count**, set after the abilities, since they change what rerolls are for.
+4. **The word**: Ability already names the hexagon chips (the Polar Bear's seal, the Ammit's
+   Essence, the Clydesdale's Changed Over, a foe's Enrage or Guarded), filed under ABILITIES, and
+   the planned City ability. Either the new thing takes the word and the chips take another, or
+   the new thing takes another.
 
 ## 5. What the change touches
 
 These costs are for planning, not argument (sunk costs never count):
 
-- **Content**: `content/commander.json`'s seventeen powers; a power on each live chassis, with its
-  shown text, which is Ryan's to write.
+- **Content**: `content/commander.json`'s seventeen powers; an ability on each live chassis, with
+  its shown text, which is Ryan's to write.
 - **The engine**:
   - the commander layer in `sim/skirmish.gd`: its powers, cooldowns and targets;
-  - a power on each machine;
+  - an ability on each machine;
   - the turn's two phases, with the reroll's seal and the undo's floor.
 - **The screen**:
-  - the commander's strip, and Reroll's place between its powers;
+  - the commander's strip, and Reroll's place between its powers, the abilities above or below
+    the dice row;
   - the briefing's pick;
   - the controls row the player sets.
 - **The runner**: `--powers`, the planner's and the policies' reading of powers, the to-do's
@@ -252,17 +314,20 @@ These costs are for planning, not argument (sunk costs never count):
 - **The bible's commander rows**: the layer of 3 December, the strip, a power that sets a die,
   the controls, the briefing's pick and the pinned Pin Down row. Also `docs/rules.md`'s
   commander section and its turn order.
-- **Words**: the Giant Sloth's resource is named Power already, so a chassis power wants a name
-  of its own.
+- **Words**: the Giant Sloth's resource is named Power already, and Ability the hexagon chips
+  (section 4).
 - **The foes' line**: tier one's sizing reads what the squad deals. Ryan's effective-HP targets
   of 9 December came from play with the commander's powers, so the sizing reads again once the
-  powers are in.
+  abilities are in.
 
 ## 6. The order of work, Claude's lean
 
-1. Ryan's answers to section 4.
-2. The tier-one twelve's powers drafted in chat, his three first.
-3. The engine and the screen: powers in, rerolls first, the commander out, the runner reading
-   the new turn.
+1. Ryan's call on the roll phase and Rapid's form (section 4), and the word.
+2. The chassis pass, every chassis read critically, tier one's twelve first and his three first
+   (the Storm Petrel, the Echidna, the Clydesdale): the random element its ability moves on demand,
+   or what it gets in its place; its die's size and hardpoints; which Integrated pieces stay.
+   Drafted in chat a chassis at a time, since abilities are content ideas.
+3. The engine and the screen: the abilities in, the turn's order, the commander's layer out, the
+   runner reading the new turn.
 4. The reroll count, read on the new turn.
 5. Tier one's foes sized against it.
