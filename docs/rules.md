@@ -285,13 +285,13 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    machine neither burns nor overheats, its heat staying for the turn it is back, and
    everything it carries waits; a Phased machine burns and ticks as any other, what it carries
    being its own. A machine the tick or the burn wrecks is lost on its own turn, before the enemy acts.
-   On screen the turn's end plays a step a beat in that order, before the enemy acts: each machine
-   is lit while its own steps land, in the colour of the status acting (heat's for the burn); the
-   status's chip flares with the stacks the step takes off it, each gauge the step moves steps to
-   what it leaves with the number it moved rising off it, a broken shield shattering and a blow on
-   the hull flashing; a doom's stack going is a short beat on its chip, and its strike is named on
-   the plaque first, as a foe's named move is. What moves no gauge (Scorched and Sapped going,
-   Empowered halving, a dark entry lighting) has no beat: it shows as the replay ends.
+   On screen the turn's end plays a step a beat in that order, before the enemy acts, a pause
+   before each machine's first and nothing lighting the machine: the status's chip flares with
+   the stacks the step takes off it, each gauge the step moves steps to what it leaves with the
+   number it moved rising off it, a broken shield shattering and a blow on the hull flashing; a
+   doom's stack going is a short beat on its chip, and its strike is named on the plaque first,
+   as a foe's named move is. What moves no gauge (Scorched and Sapped going, Empowered halving,
+   a dark entry lighting) has no beat: it shows as the replay ends.
 5. The enemy's turn (below). It starts with every foe's Armoured, Barrier and Ward going, its
    Brittle halving and its Exposed losing a stack; each foe's own turn then
    ends with its ticks and its Golden losing a stack, its action done or lost.
@@ -418,12 +418,12 @@ whole. A second one renews to the larger count, never adds.
   The spend's own steps on its machine land a beat each in the order the engine takes them, its
   gauges held where they stood as the die was let go until each lands: its price before it turns
   to fire (a shield cost, a corrupted entry's bite, a Volatile's hull), and after its hits and any
-  last act its heat, then a shield the heat stands up. Each lights the machine in the colour of
-  what acts, the cause flaring (Corrupted's chip for its bite; the Overheated chip as the heat
-  first passes the maximum, the shield shattering there; what has no chip of its own, a passive or
-  a printed Volatile, its name rising off the machine), and each gauge the step moves steps with
-  the number it moved rising off it. The undo opens once the last has landed. A new spend
-  or the turn's end lands whatever is still waiting at once.
+  last act its heat, then a shield the heat stands up. On each the cause flares (Corrupted's chip
+  for its bite; the Overheated chip as the heat first passes the maximum, the shield shattering
+  there; what has no chip of its own, a passive or a printed Volatile, its name rising off the
+  machine) and each gauge the step moves steps with the number it moved rising off it; nothing
+  lights the machine. The undo opens once the last has landed. A new spend or the turn's end
+  lands whatever is still waiting at once.
 - **On a machine**: a shield adds its number up to the target's maximum; a vent removes its
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:
   the cooling first, then the shield); a buff grants its status, so many stacks, through so many rounds, or with

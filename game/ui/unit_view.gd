@@ -92,11 +92,8 @@ var highlight: bool = false       # valid drop target while dragging a die
 ## The foe acting in the enemy's turn, lit from just before its move until the next acts (Ryan, 2
 ## November: "enemies need to highlight during their attacks, starting right before"): a glow in
 ## the enemy's violet behind its drawing and heavy corners breathing round it, so it reads by
-## structure and motion as well as hue. A machine its turn's end acts on is lit the same way, in
-## the colour of the status acting (`act_colour`; Ryan, 20 December: "end of turn effects ... should
-## happen in order, breaking it down").
+## structure and motion as well as hue.
 var acting: bool = false
-var act_colour := Color(0, 0, 0, 0)   # the light's colour while `acting`; clear for the enemy's
 ## A machine in its sealed form (the Polar Bear's Lockdown; Ryan, 2 November: "a better indication
 ## of what form it's in"): a heavy hexagon shell round its drawing in the shield's blue, steady,
 ## and a burst as it seals or opens (form_shift), rings closing in or thrown off with the word.
@@ -725,11 +722,10 @@ func _draw() -> void:
 	var sil := _silhouette()
 	var vis := _visible()
 	var act := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * ACT_RATE) if acting and not dead else -1.0
-	var act_col := act_colour if act_colour.a > 0.0 else Palette.ENEMY
 	if act >= 0.0:
 		# The acting foe's glow, behind everything it draws.
-		Hud.fill_poly(self, Hud.cut(vis.grow(12.0), 12.0), Color(act_col, 0.18 + 0.17 * act))
-		Hud.stroke_poly(self, Hud.cut(vis.grow(12.0), 12.0), Color(act_col, 0.35 + 0.3 * act), 2.0)
+		Hud.fill_poly(self, Hud.cut(vis.grow(12.0), 12.0), Color(Palette.ENEMY, 0.18 + 0.17 * act))
+		Hud.stroke_poly(self, Hud.cut(vis.grow(12.0), 12.0), Color(Palette.ENEMY, 0.35 + 0.3 * act), 2.0)
 	if sprite != null and ground_shadow:
 		var foot := ground_at if ground_at.x >= 0.0 else Vector2(vis.get_center().x, vis.end.y + hover - 1.0)
 		var rx := shadow_rx if shadow_rx > 0.0 else vis.size.x * (0.4 if hover > 0.0 else 0.5)
@@ -772,7 +768,7 @@ func _draw() -> void:
 		# Heavy corners breathing round the acting foe, on a dark edge so they hold on any ground.
 		var r := vis.grow(14.0 + 4.0 * act)
 		Hud.brackets(self, r, 22.0, Color(Palette.BG, 0.8), 7.0)
-		Hud.brackets(self, r, 22.0, act_col, 4.0)
+		Hud.brackets(self, r, 22.0, Palette.ENEMY, 4.0)
 	if _shatter >= 0.0:
 		_draw_shatter(vis)
 	if (shell or _shift >= 0.0) and not dead:

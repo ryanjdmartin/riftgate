@@ -151,7 +151,7 @@ const MECH_POWERS_GAP := 20.0  # with the controls at the bottom, from the machi
 const MECH_POWERS_GAP_MIN := 10.0   # what it keeps on a glass short of room
 const PITCH := 172.0
 const ENEMY_BEAT := 0.45   # seconds between the enemy's blows at ENEMY PACE 1; the setting divides it
-const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands
+const ACT_LEAD := 0.45     # how much of a beat the next foe is lit before its move lands, and the pause before a machine's steps of the turn's end
 const PLAQUE_HOLD := 1.0   # seconds the replay holds on a named move's plaque (decided 9 October; a placeholder, judged running); the pace setting does not shorten a read
 const SKIP_HOLD := 1.0     # seconds the replay holds on a foe whose action a stun took (_land_skip), a read as the plaque's is
 const DOOM_TICK_BEAT := 0.6   # a doom's stack going as the player's turn ends, in beats: a short one on its chip (_land_end_step)
@@ -4875,7 +4875,7 @@ func _use_die(i: int, target, second = null) -> bool:
 			hits_end = maxf(hits_end, _blow_time(b, landed, beats))
 		var steps_at := _spend_schedule(i, price, paid, fires_hold, hits_end, not sk.last_acts.is_empty())
 		if not paid.is_empty():
-			ends = maxf(ends, float(steps_at.back()[0]))
+			ends = maxf(ends, float(steps_at.back()[0]) + SPEND_BEAT * 0.8)   # its last step read
 		var deaths := _land_blows(blows, landed, was, dead, hp_before, null, steps_at)
 		for b in blows:
 			ends = maxf(ends, _blow_time(b, landed, beats))
@@ -5334,7 +5334,6 @@ func _land_last_act(act: Dictionary) -> void:
 ## The spend's blows have all landed: the gauges read the fight again.
 func _release_blows() -> void:
 	_blows_tw = null
-	_spend_lights_out()
 	_after_acts.clear()
 	_shown_hp.clear()
 	_shown_needles.clear()
@@ -5348,7 +5347,6 @@ func _flush_blows() -> void:
 	if _blows_tw != null and _blows_tw.is_valid():
 		_blows_tw.kill()
 	_blows_tw = null
-	_spend_lights_out()
 	_after_acts.clear()
 	var lagged := not _shown_hp.is_empty() or not _shown_gauges.is_empty() or not _shown_needles.is_empty()
 	_shown_hp.clear()
@@ -5363,7 +5361,6 @@ func _flush_blows() -> void:
 		_refresh(false)
 
 
-var _spend_lit := false   # a spend's own step has lit its machine (_land_spend_step), until its light goes
 var _after_acts := {}   # machine index -> its gauges as a last act that struck it left them, its spend's heat still to land (_use_die, _land_last_act)
 
 
@@ -5371,7 +5368,7 @@ var _after_acts := {}   # machine index -> its gauges as a last act that struck 
 ## ...] on the blows' clock (_land_blows), so a new spend lands what is left of them at once
 ## (_flush_blows): its price a beat a step, then its turn to fire with its gauges as `fires_hold` has
 ## them; its heat and what the heat brings a beat a step after its last hit (`hits_end`) and after any
-## last act (`acts`), which came before its heat; its light going once the last is read.
+## last act (`acts`), which came before its heat.
 func _spend_schedule(i: int, price: Array, paid: Array, fires_hold: Array, hits_end: float, acts: bool) -> Array:
 	var out: Array = []
 	for k in range(price.size()):
@@ -5382,8 +5379,6 @@ func _spend_schedule(i: int, price: Array, paid: Array, fires_hold: Array, hits_
 	for st in paid:
 		t += SPEND_BEAT
 		out.append([t, _land_spend_step.bind(i, st)])
-	if not paid.is_empty():
-		out.append([t + SPEND_BEAT * 0.8, _spend_lights_out])
 	return out
 
 
@@ -5405,11 +5400,12 @@ func _own_steps(i: int) -> Array:
 
 
 ## One of a spend's own steps landing on its machine `i` (Skirmish.spend_steps; Ryan, 20 December:
-## "Petrel uses a corrupted face, gains shield from heat, those should happen in order"): the machine
-## lit in the colour of what acts, the cause flaring (Corrupted's chip; what has no chip of its own, a
-## passive or a printed Volatile, its name rising off the machine; the Overheated chip as the heat
-## first passes the maximum), its gauges stepping to what the step left with the number each moved
-## rising off it (_step_gauges), held there until the next step or the spend's end.
+## "Petrel uses a corrupted face, gains shield from heat, those should happen in order"): the cause
+## flaring (Corrupted's chip; what has no chip of its own, a passive or a printed Volatile, its name
+## rising off the machine; the Overheated chip as the heat first passes the maximum), its gauges
+## stepping to what the step left with the number each moved rising off it (_step_gauges), held there
+## until the next step or the spend's end. Nothing lights the machine (Ryan, 21 December: "You don't
+## need those highlight boxes. It's distracting").
 func _land_spend_step(i: int, st: Dictionary) -> void:
 	if i < 0 or i >= _mech_views.size():
 		return
@@ -5418,8 +5414,6 @@ func _land_spend_step(i: int, st: Dictionary) -> void:
 	var cause := str(st["cause"])
 	var was: Array = st["before"]
 	var now: Array = st["after"]
-	_spotlight(mv, _spend_step_colour(kind))
-	_spend_lit = true
 	_shown_gauges[i] = now.duplicate()
 	var broke := bool(st["broke"])
 	_step_gauges(mv, was, now, kind == "heat", broke)
@@ -5428,7 +5422,7 @@ func _land_spend_step(i: int, st: Dictionary) -> void:
 	elif kind == "heat" and i < sk.mechs.size() and int(was[2]) <= sk.mechs[i].heat_max and int(now[2]) > sk.mechs[i].heat_max:
 		mv.spend_chip("heat", "")   # the Overheated chip, as the gauge first passes its maximum
 	elif not cause.is_empty() and (kind == "heat_gain" or kind == "volatile"):
-		mv.rise_word(cause, _spend_step_colour(kind))   # what has no chip of its own names itself: a passive (the Hardlight Generator, the Tithe Coupling), a printed Volatile
+		mv.rise_word(cause, _spend_word_colour(kind))   # what has no chip of its own names itself: a passive (the Hardlight Generator, the Tithe Coupling), a printed Volatile
 	var maker := _maker_of(sk.mechs[i]) if i < sk.mechs.size() else ""
 	match kind:
 		"toll":
@@ -5443,35 +5437,20 @@ func _land_spend_step(i: int, st: Dictionary) -> void:
 		Sound.play("shield_break")
 
 
-## The light on a machine for a step of its own spend (_land_spend_step): the colour of what acts, the
-## gauge a price comes off or the heat's, Corrupted's chip's for its bite.
-static func _spend_step_colour(kind: String) -> Color:
-	match kind:
-		"bite":
-			return _chip_colour("corrupted")
-		"volatile":
-			return Palette.HULL
-		"heat":
-			return Palette.HEAT
-	return Palette.SHIELD   # a shield cost, and a shield the heat stood up
+## The colour a cause's name rises in off its machine in a step of a spend (_land_spend_step): the
+## gauge it moves, the hull's for a printed Volatile, the shield's for what the heat stands up.
+static func _spend_word_colour(kind: String) -> Color:
+	return Palette.HULL if kind == "volatile" else Palette.SHIELD
 
 
-## Machine `i` turns to fire, its price paid (_use_die): its light goes and its gauges stand as the
-## spend's work leaves them before its heat (`held`), or as the fight has them where nothing waits.
+## Machine `i` turns to fire, its price paid (_use_die): its gauges stand as the spend's work leaves
+## them before its heat (`held`), or as the fight has them where nothing waits.
 func _spend_fires(i: int, held: Array) -> void:
-	_spend_lights_out()
 	if held.is_empty():
 		_shown_gauges.erase(i)
 	else:
 		_shown_gauges[i] = held.duplicate()
 	_refresh(false)
-
-
-## The light a spend's own step put on its machine goes (_land_spend_step).
-func _spend_lights_out() -> void:
-	if _spend_lit:
-		_spend_lit = false
-		_spotlight(null)
 
 
 # ---------------------------------------------------------------- filler animation
@@ -5809,28 +5788,27 @@ func _play_enemy_turn(before: Dictionary, then: Callable) -> void:
 	var tw := create_tween()
 	# The player's turn's end first, a step a beat in the order it resolved (Ryan, 20 December: "end
 	# of turn effects, like getting ablate and knell and overheat should happen in order, breaking it
-	# down"): each machine lit while its own steps land, in the colour of the status acting, a doom's
-	# strike named on the plaque first, as a Sprite's named move is, and a doom's stack going a short beat.
+	# down"): each step's chip flaring on its machine and the number each gauge moved rising off it,
+	# a pause before each machine's first, a doom's strike named on the plaque first, as a Sprite's
+	# named move is, and a doom's stack going a short beat. Nothing lights the machine (Ryan, 21
+	# December: "You don't need those highlight boxes. It's distracting").
 	var shown: Array = []
 	for g in gauges:
 		shown.append((g as Array).duplicate())
-	var lit_mech := -1
+	var last_mech := -1
 	for st in sk.turn_end:
 		var mi := int(st["mech"])
 		if mi < 0 or mi >= _mech_views.size() or mi >= shown.size():
 			continue
-		tw.tween_callback(_spotlight.bind(_mech_views[mi], _end_step_colour(str(st["status"]))))
-		if mi != lit_mech:
+		if mi != last_mech:
 			tw.tween_interval(lead)
-			lit_mech = mi
+			last_mech = mi
 		if str(st["kind"]) == "doom":
 			tw.tween_callback(_announce.bind(str(Effects.status_name(str(st["status"])))))
 			tw.tween_interval(PLAQUE_HOLD)
 		tw.tween_callback(_land_end_step.bind(st, shown[mi]))
 		shown[mi] = [int(st["shield"]), int(st["hull"]), int(st["heat"])]
 		tw.tween_interval(beat * (DOOM_TICK_BEAT if str(st["kind"]) == "doom_tick" else 1.0))
-	if lit_mech >= 0:
-		tw.tween_callback(_spotlight.bind(null))
 	for k in range(steps.size()):
 		var st: Dictionary = steps[k]
 		var actor = before["views"].get(st["foe"])
@@ -6169,18 +6147,14 @@ func _land_drain(n: int) -> void:
 	_reroll_btn.set_draining(str(landed_note[0]), bool(landed_note[1]))
 
 
-## Light `v` as the foe acting now, and put out the one lit before; null puts it out. A machine its
-## turn's end acts on is lit in `colour`, the status acting's (UnitView.act_colour); a foe in the
-## enemy's own (clear).
-func _spotlight(v, colour: Color = Color(0, 0, 0, 0)) -> void:
+## Light `v` as the foe acting now, and put out the one lit before; null puts it out.
+func _spotlight(v) -> void:
 	if _lit != null and is_instance_valid(_lit):
 		_lit.acting = false
-		_lit.act_colour = Color(0, 0, 0, 0)
 		_lit.queue_redraw()
 	_lit = v if v is UnitView and is_instance_valid(v) else null
 	if _lit != null:
 		_lit.acting = true
-		_lit.act_colour = colour
 		_lit.set_process(true)
 		_lit.queue_redraw()
 
@@ -6270,10 +6244,8 @@ func _turn_end_debug() -> void:
 	var beat := _enemy_beat()
 	var tw := create_tween()
 	var was := [int(mv.bars[0][0]), int(mv.bars[1][0]), int(mv.bars[2][0])]
-	tw.tween_callback(_spotlight.bind(mv, _end_step_colour("ablating_mech")))
 	tw.tween_interval(beat * ACT_LEAD)
 	for st in steps:
-		tw.tween_callback(_spotlight.bind(mv, _end_step_colour(str(st["status"]))))
 		if str(st["kind"]) == "doom":
 			tw.tween_callback(_announce.bind(str(Effects.status_name("knell"))))
 			tw.tween_interval(PLAQUE_HOLD)
@@ -6357,9 +6329,7 @@ func _spend_debug() -> void:
 	for st in paid:
 		tw.tween_interval(SPEND_BEAT)
 		tw.tween_callback(_land_spend_step.bind(i, st))
-	tw.tween_interval(SPEND_BEAT * 0.8)
-	tw.tween_callback(_spend_lights_out)
-	tw.tween_interval(1.0)
+	tw.tween_interval(SPEND_BEAT * 0.8 + 1.0)   # its last step read, then a rest before the next
 	tw.tween_callback(func() -> void:
 		_spend_debug_n += 1
 		_shown_gauges.erase(i)
@@ -6541,12 +6511,6 @@ func _step_gauges(mv: UnitView, was: Array, now: Array, heat_first: bool, broke:
 ## for the burn (_mech_status_rows).
 static func _end_step_glyph(status: String) -> String:
 	return "heat" if status == "overheated" else status_glyph(status)
-
-
-## The light on a machine for a step of its turn's end (_spotlight): its status's colour, or the
-## heat's for the burn (the Overheated chip's).
-static func _end_step_colour(status: String) -> Color:
-	return Palette.HEAT if status == "overheated" else _chip_colour(status)
 
 
 ## The stacks a status's chip on `v` shows going to `left`: what its count drops by, nought for a
