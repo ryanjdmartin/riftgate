@@ -29,7 +29,7 @@ Calls and marks:
 - [ ] The content name pass: the stock pass's working names (the Decoherence Veil, the Airburst Shell, the Flak Cannon, the Stoker, the Susceptibility Tensor, and three planned drafts, the Canopy, the Bleed Valve and the Oblation Mantle), the Ore Hopper and the Magpie
 - [ ] Judge the hangar's tabs in use (Chassis, the Bench renamed, and Components, Modules and Foes on its pattern since 20 November; the briefs read only with your notes, a machine's on its sheet and the rest on a tab's Briefs; each sheet's codex and flavour, written as the Text tab writes them; the Text tab a chunk at a time): whether the roster's states are the right ones, whether the sheet holds what you reach for, what is missing and what is in the way
 - [ ] Slottable pieces that grant Charged and Supercooled: none does (Primed has the Aurora Lattice). Ideas in chat first, then your notes, then content
-- [ ] Godot 4.8 stable once it ships: the desk's editor, templates, `~/bin/godot` link (the README's watchdog paragraph) and `~/bin/godot.cmd`, the cloud's fetch (the session-start hook), and the version in README, CLAUDE.md and the phone scripts
+- [ ] Godot 4.8 stable on the desk and for the phone (out 10 December; the cloud's hook and every document moved 21 December): the desk's editor and export templates, the `~/bin/godot` link (the README's watchdog paragraph) and `~/bin/godot.cmd`
 
 Judge (a deliberate test, with its switch):
 

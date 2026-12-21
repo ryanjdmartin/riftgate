@@ -37,17 +37,13 @@ and every command `README.md`. A stale line is replaced, never appended to.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's Running
   section), drawing with the phone's renderer (gl_compatibility). The Mac is out of reach (the
   to-do's Art line): of the foeforge renders only the Augur's are kept, the rest `git show fb45141`.
-- Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
-  (installed as the README's Running section says). Release notes are godotengine.org's (blocked
-  from a cloud container's shell: read the godot-website repository's article sources on GitHub,
-  or the site through a session's page fetch). Checked 21 December: 4.8-stable is out (10 December, after
-  4.8-rc3 on the 8th), the move already agreed (the to-do) and Ryan's to make, since it costs the
-  desk's install and the phone's export templates; its notes name decals for the Compatibility
-  renderer, an Android library export, a GDScript warning for a string used as a comment and an
-  import option for alpha coverage, and no known issue for ours (the notes' end read through a
-  summary, so read them again at the move). The next check is due 4 January; date
-  this line again after each.
-- Tests: 1931 tests, 450,058 checks, green on 4.8-beta4 (21 December, MAP LOOK's trial). Read the
+- Godot: 4.8 stable (published 10 December) since 21 December in the cloud hook, the suite green
+  on it and the battle drawn alike; the desk and the phone's templates are still 4.8-beta4 until
+  Ryan moves them (the to-do's line), and the project opens in either. Release notes are
+  godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
+  article sources on GitHub, or the site through a session's page fetch). The next check for a
+  newer build is due 4 January; date this line again after each.
+- Tests: 1931 tests, 450,061 checks, green on 4.8 stable (21 December, MAP LOOK's trial). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
