@@ -306,6 +306,17 @@ var returned: Array = []
 ## `status`, `from` (the foe it fired in) and `left` (what it left there). Cleared as a spend begins;
 ## the rules never read it.
 var spend_blows: Array = []
+## What the latest spend did to its own machine's gauges, step by step in the order it resolved,
+## for the screen to play a beat each (Ryan, 20 December: "Petrel uses a corrupted face, gains
+## shield from heat, those should happen in order"): {mech, kind, cause, n, before, after, broke},
+## `before` and `after` the machine's [shield, hull, heat] either side of the step. Its price, paid
+## at its Commit before any hit: "toll" (a shield cost), "bite" (a corrupted entry's), "volatile"
+## (a volatile entry's hull, or a passive's price per spend, `cause` its name); then, after its
+## hits, "heat" (the use's own heat, `broke` where its overheat broke a standing shield) and
+## "heat_gain" (the shield gaining it stood up, `cause` the passive's name). Cleared as a spend
+## begins; the rules never read it.
+var spend_steps: Array = []
+var _using := false   # a use is resolving (_assign): the heat its own entry lays is a step of it
 ## The foes the latest spend at a foe reached, felled or not (Hits.reached): what a grant on its
 ## own machine counts a stack for (Face.self_statuses' per_foe). The rules never read it otherwise.
 var _reached_last := 0
@@ -3548,13 +3559,18 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 		return false
 	last_acts.clear()
 	spend_blows.clear()
+	spend_steps.clear()
 	_blow_event = []
 	_turned_by_use = 0
 	var held := _juggernauts()   # who holds Juggernaut as the use begins, so its Resolve can tell who gained it
+	_using = true
 	var use := _commit(mech_index, target, second)
 	if use == null:
+		_using = false
+		spend_steps.clear()
 		return false
 	if use.wrecked:
+		_using = false
 		use.ms.assigned = true
 		_check_outcome()
 		return true
@@ -3562,7 +3578,20 @@ func _assign(mech_index: int, target = null, second = null) -> bool:
 	_resolve(use)
 	_juggernauts_gained(held)
 	_after_use(use)
+	_using = false
 	return true
+
+
+## A machine's gauges as a spend's step reads them (spend_steps): [shield, hull, heat].
+static func _gauges(ms: MechState) -> Array:
+	return [ms.unit.shield, ms.unit.hull, ms.heat]
+
+
+## One step of a spend on its own machine on record (spend_steps), the gauges `before` it and as it
+## leaves them; it broke the shield where it took a standing one to nothing.
+func _spend_step(ms: MechState, kind: String, n: int, before: Array, cause: String = "", broke: bool = false) -> void:
+	broke = broke or (int(before[0]) > 0 and ms.unit.shield <= 0)
+	spend_steps.append({"mech": mechs.find(ms), "kind": kind, "cause": cause, "n": n, "before": before, "after": _gauges(ms), "broke": broke})
 
 
 ## Who holds Juggernaut now (the Wild Boar's ability: a Barrier or Armoured standing on it), by squad
@@ -3635,20 +3664,24 @@ func _commit(mech_index: int, target, second) -> Use:
 	if toll > 0:
 		if ms.unit.shield < toll:
 			return null
+		var paying := _gauges(ms)
 		ms.unit.shield -= toll
 		_note_break(ms)   # a cost may take its own machine's last point ("you can break yourself")
 		log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.shield_loss", {"n": toll})}))
+		_spend_step(ms, "toll", toll, paying)
 	# A corrupted entry bites its owner as it is spent (shield first, no armour: the rot is
 	# inside the machine), before the component does its work. A machine it finishes acts
 	# no further.
 	var bite := pending_bite(ms)
 	if bite > 0:
+		var bitten := _gauges(ms)
 		var b := _bite(ms.unit.shield, ms.unit.hull, bite)
 		_log_change(ms.unit.display_name, said_losses(ms.unit.shield - int(b["shield"]), ms.unit.hull - int(b["hull"])), str(Effects.status_name("corrupted")))
 		var hull_lost: bool = int(b["hull"]) < ms.unit.hull
 		ms.unit.shield = b["shield"]
 		ms.unit.hull = b["hull"]
 		_note_break(ms)
+		_spend_step(ms, "bite", bite, bitten, "corrupted")
 		if hull_lost:
 			_hull_damaged(ms)
 		if not ms.alive():
@@ -3660,14 +3693,19 @@ func _commit(mech_index: int, target, second) -> Use:
 	# shield costs hull to raise. A machine it finishes acts no further.
 	var volatile := pending_volatile(ms)
 	if volatile > 0:
+		var costing := _gauges(ms)
 		ms.unit.hull -= volatile
+		# What takes it, by name: the keyword printed on the entry, else the passive that charges every
+		# spend (the Tithe Coupling's).
+		var cause := ContentDB.load_default().term_name("volatile") if f.volatile > 0 else Effects.source_name(ms.unit, "static", "hull_per_spend")
 		if f.volatile > 0:
 			log.append(Templates.say("log.use_cost", {"name": ms.unit.display_name, "component": entry_word(ms.unit, f), "result": Templates.say("log.hull_loss", {"n": volatile})}))
 		else:
-			_log_change(ms.unit.display_name, Templates.say("log.hull_loss", {"n": volatile}), Effects.source_name(ms.unit, "static", "hull_per_spend"))   # the Tithe Coupling's, by its name
+			_log_change(ms.unit.display_name, Templates.say("log.hull_loss", {"n": volatile}), cause)
+		_spend_step(ms, "volatile", volatile, costing, cause)
 		_hull_damaged(ms)
 		if not ms.alive():
-			log.append(Templates.say("log.wrecked_by", {"name": ms.unit.display_name, "cause": ContentDB.load_default().term_name("volatile") if f.volatile > 0 else Effects.source_name(ms.unit, "static", "hull_per_spend")}))
+			log.append(Templates.say("log.wrecked_by", {"name": ms.unit.display_name, "cause": cause}))
 			use.wrecked = true
 			return use
 	if charged:
@@ -5790,7 +5828,7 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 			if hh > 0:
 				riders.append(func() -> void:
 					if ms.alive():
-						_add_heat(ms, hh)
+						_add_heat(ms, hh, -1, true)
 						h.hit_heated += hh)
 			# The killing strike: what it had past the kill carries on.
 			if spills and was_alive and not foe.alive():
@@ -8569,13 +8607,26 @@ static func _bite(shield: int, hull: int, amount: int) -> Dictionary:
 ## the gauge first passes the maximum (_overheat; Ryan, 9 December: "change overheat to blow the
 ## shield immediately on gain"), before anything answers the gain. Gaining heat then fires the
 ## on_heat_gain passives (which may raise shield, never heat).
-func _add_heat(ms: MechState, amount: int, entry: int = -1) -> void:
+func _add_heat(ms: MechState, amount: int, entry: int = -1, own: bool = false) -> void:
 	if amount > 0:
+		# The heat a use's own entry lays is a step of the use (spend_steps), and so is the shield
+		# gaining it stands up, after it; `own` marks a use's heat that names no entry (the
+		# Incinerator's, with the spend's first hit).
+		var stepped := _using and (entry >= 0 or own)
+		var heating := _gauges(ms)
 		if entry >= 0 and ms.heat <= ms.heat_max and ms.heat + amount > ms.heat_max:
 			ms.hot_entry = entry   # a spend took the gauge past its maximum: the overheat's what-ifs land on it
 		ms.heat += amount
 		_overheat(ms, ms.hot_entry)
+		if stepped:
+			_spend_step(ms, "heat", amount, heating)
+		var gaining := _gauges(ms)
 		_fired(ms, Effects.fire(ms.unit, "on_heat_gain", amount), Templates.say("log.on_heat"))
+		if stepped and ms.unit.shield > int(gaining[0]):
+			var hook := Effects.source_name(ms.unit, "on_heat_gain", "shield_per_heat")
+			if hook.is_empty():
+				hook = Effects.source_name(ms.unit, "on_heat_gain", "add_shield")
+			_spend_step(ms, "heat_gain", ms.unit.shield - int(gaining[0]), gaining, hook)
 
 
 ## The overheat (Ryan, 9 December: "We need to make it clear that overheating is going to kill the
@@ -8949,6 +9000,7 @@ func reboot_mech(mech_index: int) -> bool:
 	var snap := SaveGame.snapshot_skirmish(self) if keeps_undo and not previewing else {}
 	last_acts.clear()
 	spend_blows.clear()
+	spend_steps.clear()
 	var ms := mechs[mech_index]
 	if Effects.burrows(ms.unit):
 		_burrow(ms)

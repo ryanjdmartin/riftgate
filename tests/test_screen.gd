@@ -2676,6 +2676,75 @@ func test_the_turns_end_lands_a_step_at_a_time_on_its_machine() -> void:
 	s.free()
 
 
+## A spend's own steps on its machine a beat each (Ryan, 20 December: "Petrel uses a corrupted face,
+## gains shield from heat, those should happen in order"): lit in the colour of what acts, the cause
+## flaring (Corrupted's chip for its bite, the Overheated chip as heat first passes the maximum, a
+## passive's name rising where it has no chip), its gauges stepping and held there.
+func test_a_spends_own_steps_land_a_beat_each_on_its_machine() -> void:
+	var s := _screen(5)
+	var v := s._mech_views[0]
+	var top: int = s.sk.mechs[0].heat_max
+	s._land_spend_step(0, {"mech": 0, "kind": "bite", "cause": "corrupted", "n": 3, "before": [10, 50, 2], "after": [7, 50, 2], "broke": false})
+	assert_eq([int(v.bars[0][0]), int(v.bars[1][0]), int(v.bars[2][0])], [7, 50, 2], "its gauges step to what the bite left")
+	assert_eq(s._shown_gauges[0], [7, 50, 2], "and hold there")
+	assert_eq([v._spend_glyph, v._spend_text], [SkirmishScreen.status_glyph("corrupted"), ""], "Corrupted's chip flares, counting nothing off it")
+	assert_true(v.acting and v.act_colour == SkirmishScreen._chip_colour("corrupted"), "lit in Corrupted's colour")
+	s._land_spend_step(0, {"mech": 0, "kind": "heat", "cause": "", "n": 4, "before": [7, 50, top - 1], "after": [0, 50, top + 3], "broke": true})
+	assert_eq([v._spend_glyph, int(v.bars[0][0]), int(v.bars[2][0])], ["heat", 0, top + 3], "heat past the maximum flares the Overheated chip, the shield gone")
+	assert_true(v.act_colour == Palette.HEAT, "lit in the heat's colour")
+	s._land_spend_step(0, {"mech": 0, "kind": "heat_gain", "cause": "Riot", "n": 3, "before": [4, 50, 6], "after": [7, 50, 6], "broke": false})
+	assert_eq([v._word_text, int(v.bars[0][0])], ["Riot", 7], "a passive with no chip names itself rising off the machine, the shield standing up")
+	assert_true(v.act_colour == Palette.SHIELD, "lit in the shield's colour")
+	s._spend_lights_out()
+	assert_false(v.acting, "its light goes once the last is read")
+	s.free()
+
+
+## Its steps are its own, heat on heat one climb (the Incinerator's with its first hit and the spend's
+## own), and land on the blows' clock (_spend_schedule): its price a beat a step from the die let go,
+## its turn to fire once the price is paid, its heat and what the heat brings a beat a step after its
+## last hit, after any last act; its light going once the last is read.
+func test_a_spends_steps_are_its_own_and_land_price_first_and_heat_after_its_hits() -> void:
+	var s := _screen(5)
+	var toll := {"mech": 0, "kind": "toll", "cause": "", "n": 2, "before": [9, 50, 0], "after": [7, 50, 0], "broke": false}
+	var first := {"mech": 0, "kind": "heat", "cause": "", "n": 2, "before": [7, 50, 0], "after": [7, 50, 2], "broke": false}
+	var rest := {"mech": 0, "kind": "heat", "cause": "", "n": 3, "before": [7, 50, 2], "after": [0, 50, 5], "broke": true}
+	var gain := {"mech": 0, "kind": "heat_gain", "cause": "Riot", "n": 1, "before": [0, 50, 5], "after": [1, 50, 5], "broke": false}
+	s.sk.spend_steps = [toll, {"mech": 1, "kind": "heat", "cause": "", "n": 1, "before": [5, 40, 0], "after": [5, 40, 1], "broke": false}, first, rest, gain]
+	var own := s._own_steps(0)
+	assert_eq(own.map(func(st: Dictionary) -> String: return str(st["kind"])), ["toll", "heat", "heat_gain"], "its own, heat on heat one step")
+	assert_eq([int(own[1]["n"]), own[1]["before"], own[1]["after"], bool(own[1]["broke"])], [5, [7, 50, 0], [0, 50, 5], true], "the climb whole, from its first to its last")
+	assert_eq(int(first["n"]), 2, "the record itself untouched")
+	var beat := SkirmishScreen.SPEND_BEAT
+	var sch := s._spend_schedule(0, [toll], [own[1], gain], [7, 50, 0], 2.0, false)
+	var at: Array = sch.map(func(e: Array) -> float: return float(e[0]))
+	var what: Array = sch.map(func(e: Array) -> String: return (e[1] as Callable).get_method())
+	assert_eq(what, ["_land_spend_step", "_spend_fires", "_land_spend_step", "_land_spend_step", "_spend_lights_out"], "its price, its fire, its heat, the shield, its light out")
+	var want := [SkirmishScreen.PRICE_AT, beat, 2.0 + beat, 2.0 + 2.0 * beat, 2.0 + 2.8 * beat]
+	for k in range(want.size()):
+		assert_true(is_equal_approx(float(at[k]), float(want[k])), "%s at %.2f s (%.2f)" % [what[k], float(want[k]), float(at[k])])
+	var acted := s._spend_schedule(0, [], [own[1]], [7, 50, 0], 2.0, true)
+	assert_eq(acted.size(), 2, "no price, no turn of its own to fire")
+	assert_true(is_equal_approx(float(acted[0][0]), 2.0 + SkirmishScreen.LAST_ACT_AFTER + beat), "its heat after a last act lands")
+	s.free()
+
+
+## A last act that struck the spend's own machine lets its gauges go to what the act left, its spend's
+## heat still to land (_after_acts); a machine with nothing to come to what the fight has.
+func test_a_last_act_on_the_spender_leaves_its_heat_to_land_after() -> void:
+	var s := _screen(5)
+	var foe: Foe = s.sk.field_foes()[0]
+	s._shown_gauges[0] = [5, 50, 2]
+	s._shown_gauges[1] = [4, 30]
+	s._after_acts[0] = [3, 40, 2]
+	s._land_last_act({"foe": foe, "name": "Throes", "mechs": [0, 1], "gauges": [[5, 50], [4, 30]]})
+	assert_eq(s._shown_gauges.get(0), [3, 40, 2], "its killer as the act left it, its heat to come")
+	assert_false(s._shown_gauges.has(1), "the other let go to what the fight has")
+	s._release_blows()
+	assert_true(s._after_acts.is_empty() and s._shown_gauges.is_empty(), "the spend's end lets both go")
+	s.free()
+
+
 func test_the_plaque_shows_a_name_in_its_pixel_face() -> void:
 	var p := Plaque.new()
 	p.px = 4.0
@@ -5153,3 +5222,40 @@ func test_the_round_s_turn_plays_on_the_top_bar() -> void:
 	assert_true(s._round_cue.playing(), "the number turns and the bar plays the cue")
 	assert_eq(str(s._header.text), Templates.say("hud.round", {"n": sk.round}), "the header shows the new round")
 	s.free()
+
+
+## A spend let go in a live fight (_use_die): the fight has it all at once, and its machine's gauges
+## hold where they stood as the die was let go until its own steps land, its price before it fires and
+## its heat after its hits; the next spend lands what is left of them at once (_flush_blows).
+func live_test_a_spend_holds_its_machines_gauges_until_its_steps_land() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var chassis := ""
+	for id in db.chassis.keys():
+		if db.chassis_runnable(str(id)):
+			chassis = str(id)
+			break
+	var m := db.make_mech(chassis)
+	var gun := Face.attack(4, Face.Reach.DIRECT)
+	gun.heat = 3
+	gun.volatile = 2
+	m.die = Die.single(gun)
+	sk.add_mech(m)
+	sk.add_foes([Foe.make("dummy", 900, 0)])
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s: SkirmishScreen = load("res://game/skirmish/skirmish_screen.tscn").instantiate()
+	s.setup(sk)
+	vp.add_child(s)
+	var v := s._mech_views[0]
+	var was := [m.shield, m.hull, sk.mechs[0].heat]
+	assert_true(s._use_die(0, sk.front[0]), "spent")
+	assert_eq([m.hull, sk.mechs[0].heat], [int(was[1]) - 2, int(was[2]) + 3], "the fight has its hull cost and its heat at once")
+	assert_eq(s._shown_gauges.get(0), was, "its gauges held where they stood as the die was let go")
+	assert_eq([int(v.bars[1][0]), int(v.bars[2][0])], [int(was[1]), int(was[2])], "and drawn so")
+	assert_true(s._blows_tw != null, "its steps waiting on the blows' clock")
+	s._flush_blows()
+	assert_eq([int(v.bars[1][0]), int(v.bars[2][0])], [m.hull, sk.mechs[0].heat], "the next spend lands them at once")
+	assert_false(v.acting, "its light out")
+	vp.free()

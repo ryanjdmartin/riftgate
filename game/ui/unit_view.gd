@@ -144,6 +144,11 @@ var _stall_glyph := ""           # the stun's chip, flaring
 var _stall_word := ""            # the word rising off it
 const STALL_SECONDS := 1.2
 const STALL_FLARES := [0.0, 0.3]   # when the stun's chip flares, seconds into the stall: twice, loud on a phone
+var _word: float = -1.0           # seconds since a name began rising off the drawing (rise_word); negative when idle
+var _word_text := ""              # the name rising
+var _word_col := Color.WHITE      # its plate's edge and its letters
+const WORD_SECONDS := 1.2
+const WORD_PX := 16               # a name's size: smaller than a stun's, so a passive's long name sits over its machine (a placeholder, judged running)
 var chips_apart := false          # its chips and intent plate drawn by a ChipLayer over the intent lines, not in its own _draw
 var _chip_rects := {}             # glyph -> [rect, colour, an Ability's hexagon] as last drawn, so a chip's last stack bursts where the chip was, in its outline
 
@@ -424,10 +429,15 @@ func _process(delta: float) -> void:
 		if _stall > STALL_SECONDS:
 			_stall = -1.0
 		queue_redraw()
+	if _word >= 0.0:
+		_word += delta
+		if _word > WORD_SECONDS:
+			_word = -1.0
+		queue_redraw()
 	if (_has_pending() or breathe or acting) and visible and not dead:
 		_t += delta
 		queue_redraw()
-	elif not _pressed and _shatter < 0.0 and _ripple < 0.0 and _acquire < 0.0 and _glitch < 0.0 and _spend < 0.0 and _shift < 0.0 and _stall < 0.0:
+	elif not _pressed and _shatter < 0.0 and _ripple < 0.0 and _acquire < 0.0 and _glitch < 0.0 and _spend < 0.0 and _shift < 0.0 and _stall < 0.0 and _word < 0.0:
 		set_process(false)
 
 
@@ -549,15 +559,27 @@ func _draw_shell(vis: Rect2) -> void:
 
 ## A word rising from `from_y` on a dark plate edged in `col`, centred on the drawing, `t` from 0 to 1
 ## over its life, fading in its last part: the form's SEALED or OPEN off a machine's top, a stun's
-## name off a foe's middle (its chips stand over its top).
-func _draw_rising_word(vis: Rect2, word: String, col: Color, t: float, from_y: float) -> void:
+## name off a foe's middle (its chips stand over its top), a cause's name off its machine's (rise_word),
+## `px` its letters' size.
+func _draw_rising_word(vis: Rect2, word: String, col: Color, t: float, from_y: float, px: int = 22) -> void:
 	var font := Hud.display_bold()
-	var w := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	var w := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var y := from_y - 26.0 * t
-	var plate := Rect2(vis.get_center().x - w * 0.5 - 8.0, y - 22.0, w + 16.0, 30.0)
+	var plate := Rect2(vis.get_center().x - w * 0.5 - 8.0, y - float(px), w + 16.0, float(px) + 8.0)
 	var fade := 1.0 - maxf(0.0, t - 0.6) / 0.4
 	Hud.box(self, plate, 4.0, Color(Palette.BG, 0.9 * fade), Color(col, fade), 2.0)
-	draw_string(font, Vector2(plate.position.x, plate.end.y - 8.0), word, HORIZONTAL_ALIGNMENT_CENTER, plate.size.x, 22, Color(col, fade))
+	draw_string(font, Vector2(plate.position.x, plate.end.y - roundf(float(px) * 0.36)), word, HORIZONTAL_ALIGNMENT_CENTER, plate.size.x, px, Color(col, fade))
+
+
+## A name rising off the drawing on its plate, edged and lettered in `col`: what has no chip of its own
+## naming itself as it acts (Ryan, 20 December, of a spend's steps in order): a passive, the Storm
+## Petrel's Hardlight Generator standing up shield from the spend's heat; a printed Volatile's hull.
+func rise_word(word: String, col: Color) -> void:
+	_word = 0.0
+	_word_text = word
+	_word_col = col
+	set_process(true)
+	queue_redraw()
 
 
 ## The opaque part of the drawing, in this view's pixels, for anything drawn around the
@@ -802,6 +824,8 @@ func _draw() -> void:
 		draw_chips(self)
 	_draw_spend(mono)
 	_draw_stall(vis)
+	if _word >= 0.0:
+		_draw_rising_word(vis, _word_text, _word_col, clampf(_word / WORD_SECONDS, 0.0, 1.0), vis.get_center().y + 20.0, WORD_PX)
 
 
 ## The chips round the drawing, the statuses, centred in rows that wrap at the view's width

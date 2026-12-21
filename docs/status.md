@@ -46,7 +46,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer gains decals, Android an AAR library export and an SDK manager, GDScript a warning on a
   string used as a comment, the importer an alpha-coverage option. The next check is due 4
   January; date this line again after each.
-- Tests: 1957 tests, 450,883 checks, green on 4.8-beta4 (21 December, the turn's end a step a beat). Read the checks' count,
+- Tests: 1963 tests, 450,939 checks, green on 4.8-beta4 (21 December, a spend's own steps in order). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -297,7 +297,9 @@ play line in the to-do's Ryan list.
   simultaneously"; his go on the 21st) is in three parts: the turn's end is built, a step a beat
   Frame by Frame before the foes act and a Sprite's own ticks a beat each after its move
   (`Skirmish.turn_end`, `Skirmish.turn_ticks`; the rules' The round and The enemy's turn); a spend's
-  own steps and the battlefield's events one at a time are the to-do's sequencing line.
+  own steps are built, its price before it fires and its heat and what the heat stands up after its
+  hits (`Skirmish.spend_steps`; the rules' Spending); the battlefield's events one at a time are the
+  to-do's sequencing line.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);

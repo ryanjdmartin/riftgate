@@ -414,7 +414,15 @@ whole. A second one renews to the larger count, never adds.
   the Sprite alone, nothing crossing the field, and the Sprite does not flinch, its chip stepping
   as the needle goes in. The bolt its third fires leaves the whole bristle for every conductor a
   beat after it; in the enemy's turn's replay, the needle a struck Echidna answers a blow with goes
-  in a beat after the blow lands, or after a debuff move's name, its bolt after it, and a Sprite the bolt fells falls there. A new spend
+  in a beat after the blow lands, or after a debuff move's name, its bolt after it, and a Sprite the bolt fells falls there.
+  The spend's own steps on its machine land a beat each in the order the engine takes them, its
+  gauges held where they stood as the die was let go until each lands: its price before it turns
+  to fire (a shield cost, a corrupted entry's bite, a Volatile's hull), and after its hits and any
+  last act its heat, then a shield the heat stands up. Each lights the machine in the colour of
+  what acts, the cause flaring (Corrupted's chip for its bite; the Overheated chip as the heat
+  first passes the maximum, the shield shattering there; what has no chip of its own, a passive or
+  a printed Volatile, its name rising off the machine), and each gauge the step moves steps with
+  the number it moved rising off it. The undo opens once the last has landed. A new spend
   or the turn's end lands whatever is still waiting at once.
 - **On a machine**: a shield adds its number up to the target's maximum; a vent removes its
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:
