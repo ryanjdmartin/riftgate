@@ -39,6 +39,8 @@ func test_the_projection_turns_what_is_lit_to_light() -> void:
 		var on_it: Array = [MapOrient.to_pixel(Vector2i(3, 3), m.hex_px)]
 		assert_eq(m.standing(Vector2i(3, 3), on_it), 0.0, "a machine on a hex presses its props flat under the game's own look")
 		assert_eq(m._stands(Vector2i(3, 3), on_it), 1.0, "and walks through them where they are made of light")
+		assert_eq(m._dressing(Vector2i(3, 3), on_it, {Vector2i(3, 3): "wreck"}), 1.0, "nothing lies flat, a wreck's hex among it")
+		assert_eq(m._dressing(Vector2i(3, 3), [], {Vector2i(3, 3): "cache"}), 0.0, "and a cache's hex wears none while the cache is there")
 		assert_true(float((m._trace_material("unit") as ShaderMaterial).get_shader_parameter("base")) == 0.0, "a machine keeps its ink, lit by the scan")
 		var was := OS.get_environment("RIFTGATE_INK")
 		OS.unset_environment("RIFTGATE_INK")
@@ -55,4 +57,5 @@ func test_the_textured_ground_is_built_as_it_was() -> void:
 		assert_eq(float(m._terrain_material("dirt").get_shader_parameter("projected")), 0.0, "the ground lit as ever")
 		m.hex_px = 44.0
 		assert_eq(m._stands(Vector2i(3, 3), [MapOrient.to_pixel(Vector2i(3, 3), m.hex_px)]), 0.0, "a prop lies flat under a machine")
+		assert_eq(m._dressing(Vector2i(3, 3), [], {Vector2i(3, 3): "wreck"}), 0.0, "and on a wreck's hex")
 		m.free())

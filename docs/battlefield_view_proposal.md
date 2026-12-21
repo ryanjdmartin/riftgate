@@ -55,8 +55,9 @@ A debug build's MAP LOOK (MENU, SETTINGS; `RIFTGATE_MAP_LOOK=projection` for a r
 - A machine and a wreck stay the solid, lit models they are, inked and outlined as ever. The
   painting, the seam and every mark are untouched.
 - A prop stands as a machine passes through it, light through a solid (his, 21 December: "I'd
-  like to see it back with the chassis clipping through it, but intentionally this time"); a
-  wreck's hex and a cache's still lie flat.
+  like to see it back with the chassis clipping through it, but intentionally this time").
+  Nothing lies flat: a wreck's hex keeps its props, and a cache's wears none while the cache is
+  there.
 - The skirmish's near ground is lit as a real place's: its tile whole, paling into the air toward
   the seam, its grid fainter.
 

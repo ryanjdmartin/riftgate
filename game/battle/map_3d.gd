@@ -989,7 +989,7 @@ const FLAT_FAR := 0.95   # and standing whole this far
 
 func _flatten_props(grounded: Array, held: Dictionary) -> void:
 	for h in _prop_meshes.keys():
-		var k := 0.0 if held.has(h) else _stands(h, grounded)
+		var k := _dressing(h, grounded, held)
 		if absf(float(_laid.get(h, 1.0)) - k) < 0.001:
 			continue
 		_laid[h] = k
@@ -1008,6 +1008,17 @@ func _flatten_props(grounded: Array, held: Dictionary) -> void:
 ## time").
 func _stands(h: Vector2i, grounded: Array) -> float:
 	return 1.0 if _projected else standing(h, grounded)
+
+
+## How much of a hex's own dressing shows: flat for good on a hex `held` by a wreck or a cache and
+## pressed by a machine near it; under the projection nothing lies flat (Ryan, 21 December: "I
+## think the easiest way is not not lie anything flat, and remove props on a hex with a cache. The
+## wreck is fine to keep props, probably"), so it stands whole, a wreck's hex too, and is gone from
+## a cache's while the cache is there.
+func _dressing(h: Vector2i, grounded: Array, held: Dictionary) -> float:
+	if _projected:
+		return 0.0 if str(held.get(h, "")) == "cache" else 1.0
+	return 0.0 if held.has(h) else standing(h, grounded)
 
 
 ## How much of what stands on hex `h` stays up beside the grounded machines at `grounded` (map
@@ -2232,7 +2243,7 @@ func sync() -> void:
 	for h in _columns.keys():
 		_lift[h] = _height_of(h) * _cos * _ppu
 	var seen := {}
-	var occupied: Dictionary = {}   # the hexes whose dressing lies flat for good: a wreck's, a cache's
+	var occupied: Dictionary = {}   # the hexes whose dressing lies flat for good, each with what holds it: "wreck" or "cache" (_dressing)
 	var grounded: Array = []        # where each grounded machine stands or passes, in map pixels
 	for u in field.units:
 		seen[u.id] = true
@@ -2351,7 +2362,7 @@ func _sync_wrecks(occupied: Dictionary) -> void:
 			else:
 				_settle_wreck(made)   # down already: lie as it lies
 		for h in u.hexes():
-			occupied[h] = true   # its hex's dressing would stand through it: hidden, as under a machine
+			occupied[h] = "wreck"   # its hex's dressing would stand through it: hidden, as under a machine (_dressing)
 		var w: Dictionary = _wrecks[u.id]
 		(w["seat"] as Node3D).position = _hex_world(u.pos, _height_of(u.pos))   # on its hex's centre: the living machine's set south read wrong on a wreck (Ryan, 2 December)
 	_wrecks_seen = true
@@ -2487,7 +2498,7 @@ func _sync_caches(occupied: Dictionary, grounded: Array, wall: Vector2, seam: Ve
 			if core != null:
 				_cache_cores[cid] = [core, core.position.y]
 		# Its hex's own dressing would stand through it: laid flat for good.
-		occupied[h] = true
+		occupied[h] = "cache"
 		# As the painting takes the hex the model sinks into it, as the ground's height does
 		# (Bleed.solid, the compositor's threshold), and is gone where the hex is flat; and a
 		# machine on it presses it down as a hex's dressing (standing), never blinking out.
