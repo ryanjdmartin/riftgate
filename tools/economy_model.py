@@ -9,7 +9,7 @@ The shape is Ryan's of 16 to 19 December (docs/economy_pass.md, the brief; the b
     Council pays nothing. A won battle banks its take; a battle lost (a squad wiped or a gate at
     nothing) is a city fallen and banks none of it; a withdrawal concedes the city, keeps the
     machines standing and banks the take so far.
-  - A won battle restores the gate, and the city's maker bills for what it took: 2, 3 or 4
+  - A won battle restores the gate, and the city's maker bills for all it restores: 1, 2 or 2
     salvage a gate point by the rift's tier, never into debt.
   - Every find is one item. The shelf sells a chassis (600, 800, 1,000 by tier), a component
     (150, 225, 300) and a module (150); a basic is built (50, 100); everything sells back for a
@@ -48,7 +48,7 @@ CHASSIS = [600, 800, 1000]
 COMPONENT = [150, 225, 300]
 MODULE = 150
 BASIC = [50, 100, 0]
-FEE = [2, 3, 4]
+FEE = [1, 2, 2]
 SELL = 4            # a sale fetches a price over this
 WRECK_SELL = 2      # and a wreck's lot its sale over this again
 FALL = 4            # a fallen city takes the capital's gate over this
@@ -64,7 +64,7 @@ ELITE_DROP = {"salvage": 25, "copies": 1.5, "module": 0.5}   # a Carcass's salva
 BOSS_DROP = {"salvage": 35, "copies": 2.5, "module": 1.0}    # a Relic's salvage, two or three components, a module always
 
 # The model's own guesses, each a parameter.
-WIN_GATE_LOSS = 30     # gate points a won battle has let through, for the fee
+WIN_GATE_LOSS = 30     # gate points a won battle has let through; the fee bills these and what the gate had bled before
 WRECK_ON_WIN = 0.1     # each fielded machine's chance of a wreck in a won battle
 SHORT_COST = 2.0       # a squad of n wins p * (n / 4) ** this
 WITHDRAWN_TAKE = 0.5   # the share of a win's take a battle conceded has banked by then
@@ -197,7 +197,7 @@ class Run:
                 self.wins += 1
                 self.earned += salvage
                 self.purse += salvage
-                fee = min(self.purse, FEE[t] * WIN_GATE_LOSS)
+                fee = min(self.purse, FEE[t] * (CITY_GATE - self.gates[fought] + WIN_GATE_LOSS))   # all the damage the win restores
                 self.spend(fee, "fee")
                 self.gates[fought] = CITY_GATE
                 self.rift[fought] = False

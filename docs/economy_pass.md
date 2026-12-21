@@ -14,10 +14,9 @@ starts from. The engine's side, the shelf and the runner's policy are built (19 
   Council pays nothing. The only payment for a win is the host maker's offer: one free pick from
   a chassis, a component and a module. There is no boss token.
 - **The damage fee.** When a win restores a city's gate, the city's maker bills for the damage,
-  at a rate set by the rift's tier. The fee can be more than the battle earned. As built, it
-  counts only the gate points lost in that battle (open: the bible's section 12), it never puts
-  the balance below zero, and a battle that is not won bills nothing (the last two are Claude's
-  readings).
+  at a rate set by the rift's tier. The fee can be more than the battle earned. It bills all the damage the win
+  restores, including what the gate lost while the front was left alone. It never puts the
+  balance below zero, and a battle that is not won bills nothing (both Claude's readings).
 - **Nothing is built from a find.** Every component and module is a single item: looted, offered
   or bought. A second copy is another one found or bought.
 - **Basics are built** for salvage, at tiers one and two. Tier three has no basics; its pieces
@@ -63,7 +62,7 @@ three with two caches claimed. That is the unit the rest is cut from.
 | A component at the shelf | 150 | 225 | 300 | a win buys two or three of its tier |
 | A module at the shelf | 150 | 150 | 150 | flat, as modules are |
 | A basic built | 50 | 100 | none | a Frame's four hardpoints dressed for half a win or less; under any find |
-| The damage fee, a gate point | 2 | 3 | 4 | a whole gate (200 points) costs about a whole win |
+| The damage fee, a gate point | 1 | 2 | 2 | it bills all the damage a win restores, and a front waits its turn while another is fought, so most wins restore 50 to 100 points of bleed: at these rates the fee takes about three tenths of a run's field salvage (at 2, 3, 4 it took over half) |
 
 | What | Placeholder | Cut from |
 |---|---|---|
@@ -97,9 +96,10 @@ what they need ... It's very akin to an ARPG and that's cool, loot is fun".
 - **The rush is what a run in trouble pays.** A fifth machine in reach early is what keeps a
   wreck a choice (his: rushes "bite a lot - as long as the player has options"). The chassis's
   price is the number that decides it.
-- **The fee against a cache.** At two salvage a gate point a field cache's salvage is worth
-  about twelve gate points, six at tier three; its copies are worth more sold. If detours never
-  cost, the fee rises, never the cache.
+- **The fee is a steady cost, not a penalty for neglect.** With two to four rifts open, every
+  front but the one fought bleeds 50 a point, so nearly every win restores bled damage. The fee
+  takes about three tenths of a run's field salvage even when every battle is won. A cache's
+  salvage is worth about 24 gate points at tier one and 12 above.
 - **A weak squad and its battles.** With a lost battle a city fallen, a squad that wins three
   in five loses fewer cities standing down than fighting, the bleed taking four points to fell
   a gate; conceding keeps its machines, so it fights more and loses more cities (a run in four

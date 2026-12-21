@@ -75,7 +75,7 @@ const RUSH_SHARE := 3                 # a rush costs this share of its wreck's c
 const COMPONENT_PRICE := [150, 225, 300]  # a component at the shelf by its tier (economy_pass.md)
 const MODULE_PRICE := 150             # a module at the shelf, flat (economy_pass.md)
 const BASIC_PRICE := [50, 100]        # a basic built, one copy, by its tier; tier three builds none (economy_pass.md)
-const FEE_PER_POINT := [2, 3, 4]      # the damage fee: salvage a gate point the city lost in a won battle, by the rift's tier (economy_pass.md)
+const FEE_PER_POINT := [1, 2, 2]      # the damage fee: salvage for each gate point a win restores, by the rift's tier; halved from 2, 3, 4 once the fee billed the bleed too, which every front with a neighbour takes (economy_pass.md)
 const SELL_SHARE := 4                 # anything sold fetches its price over this: a quarter (economy_pass.md)
 const WRECK_SELL_SHARE := 2           # a wreck sold from the shop goes with its kit, the lot for its sale price over this (Ryan, 19 December: "it would have to be reduced, and the components sold with it"; a placeholder, economy_pass.md)
 const FALL_SHARE := 4                 # each city that falls takes the capital's full gate over this: a quarter, the fourth the last (economy_pass.md)
@@ -455,7 +455,7 @@ func finish_battle() -> Dictionary:
 		report["wrecked"].append(m.uid)
 	# The city.
 	var faction := b.faction
-	var gate_damage := maxi(0, c.gate - b.field.gate_hp)   # what the city's gate took in this battle
+	var gate_damage := maxi(0, c.gate_max - b.field.gate_hp)   # everything a win restores: this battle's damage and what the gate had lost before it (Ryan, 21 December: "All damage restored")
 	c.gate = maxi(0, b.field.gate_hp)
 	if b.outcome == Battle.Outcome.VICTORY:
 		report["result"] = "won"
@@ -467,7 +467,7 @@ func finish_battle() -> Dictionary:
 		c.quiet = QUIET_TURNS
 		_bank_take(b, report)
 		# The damage fee (economy_pass.md): the city's maker bills the restored gate, by the rift's
-		# tier and the points it lost, whatever the battle banked; the purse never goes below 0.
+		# tier and every point restored, whatever the battle banked; the purse never goes below 0.
 		if not c.capital:
 			var fee := fee_for(b.tier, gate_damage)
 			report["fee"] = fee
@@ -529,8 +529,8 @@ func withdraw() -> Dictionary:
 	return finish_battle()
 
 
-## The damage fee for a won battle (economy_pass.md): FEE_PER_POINT at the rift's tier (from 0) a
-## gate point the city lost in it.
+## The damage fee for a won battle (economy_pass.md): FEE_PER_POINT at the rift's tier (from 0) for
+## each gate point the win restores.
 static func fee_for(rift_tier: int, gate_lost: int) -> int:
 	return int(FEE_PER_POINT[clampi(rift_tier, 0, FEE_PER_POINT.size() - 1)]) * maxi(0, gate_lost)
 

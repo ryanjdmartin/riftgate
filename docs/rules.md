@@ -2679,9 +2679,9 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
 - **Won** (the boss dies): the gate refills, the rift closes, no rift opens there at the
   Convergence's next point; the battle's take banks: 18 salvage a pip of menace killed, the
   boss's included, and its loot (the caches claimed and the elites' and the boss's drops). Then
-  the city's maker bills the damage fee for the restored gate: 2, 3 or 4 salvage by the rift's
-  tier for every gate point the city lost in the battle, whatever the battle banked, taking the
-  purse to 0 at most (the finale bills nothing: winning it wins the run). Then the host maker's
+  the city's maker bills the damage fee for the restored gate: 1, 2 or 2 salvage by the rift's
+  tier for every gate point the win restores (the damage of this battle and of the points the
+  front was left alone before it), whatever the battle banked, taking the purse to 0 at most (the finale bills nothing: winning it wins the run). Then the host maker's
   offer, the one its sheet showed, one taken free before anything else is done: a chassis the
   roster lacks at the rift's tier or under, a component copy of the rift's tier (the highest
   under it where the maker makes none there) and a module at the rift's tier or under, fewer

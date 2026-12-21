@@ -15288,3 +15288,23 @@ one time in two, a boss's of two or three and a module always; two caches claime
   tier-two pieces a visit.
 
 Cited by `docs/economy_pass.md` (its arithmetic and its watch list): a direction, no price.
+
+## 21 December: the damage fee billing all the damage a win restores, in the economy's model
+
+**The question** (Ryan, 21 December, of whether the fee bills a battle's gate damage or
+everything the win restores: "All damage restored"). `python3 tools/economy_model.py`, its run
+with the fee on the gate's whole loss (the bleed before the battle and 30 points let through in
+it), 3,000 runs, seed 1.
+
+| The fee a gate point, by tier | A run that wins all twelve: the fee's share of its field salvage | Nine in ten |
+|---|---|---|
+| 2, 3, 4 (as it stood) | 54% | 47 to 54% |
+| 1, 2, 2 | 30% | 28 to 30% |
+| 1, 1, 2 | 24% | 19 to 24% |
+
+Read: with two to four rifts open every front but the one fought bleeds 50 a point, so a win
+restores bled damage as a matter of course and the fee is a steady cost, never a mark of a late
+defence. At the rates set while it billed the battle alone it takes over half of a clean run's
+field salvage, and a squad winning nine in ten ends with a few hundred in hand and loses a city
+more. The placeholder moves to 1, 2, 2 (Claude's, on his word that the placeholders are Claude's
+to set). Cited by `docs/economy_pass.md`.

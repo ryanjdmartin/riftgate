@@ -235,7 +235,7 @@ func test_a_won_battle_lifts_the_siege_and_banks_its_salvage() -> void:
 	assert_eq(c.cities[front].gate, Campaign.CITY_GATE, "the gate is restored to full")
 	assert_true(c.cities[front].rift.is_empty(), "its rift is closed")
 	var kills := (350 * Campaign.SALVAGE_PER_PIP) / ContentDB.MENACE_PER_PIP
-	var fee := Campaign.fee_for(b.tier, 60 - b.field.gate_hp)
+	var fee := Campaign.fee_for(b.tier, Campaign.CITY_GATE - b.field.gate_hp)   # every point the win restores
 	assert_eq(int(r["kill_salvage"]), kills, "the salvage banks, by the pips of menace killed")
 	assert_eq(c.salvage, maxi(0, Campaign.START_SALVAGE + kills - fee), "less the damage fee")
 	assert_eq(Campaign.salvage_for(ContentDB.worth_of(3)), 3 * Campaign.SALVAGE_PER_PIP, "a formation's fall three pips' worth")
@@ -546,9 +546,9 @@ func test_a_withdrawal_concedes_the_city_and_banks_the_take_so_far() -> void:
 ## The damage fee (economy_pass.md): a won battle's restored gate is billed by the rift's tier and
 ## the points lost; it may take more than the battle banked and never takes the purse below 0.
 func test_a_won_battle_pays_the_damage_fee_by_tier_and_damage() -> void:
-	assert_eq(Campaign.fee_for(0, 50), 2 * 50, "two a point at tier one")
-	assert_eq(Campaign.fee_for(1, 50), 3 * 50, "three at tier two")
-	assert_eq(Campaign.fee_for(2, 50), 4 * 50, "four at tier three")
+	for t in range(3):
+		assert_eq(Campaign.fee_for(t, 50), int(Campaign.FEE_PER_POINT[t]) * 50, "tier %d's rate a point" % (t + 1))
+	assert_true(Campaign.fee_for(2, 50) >= Campaign.fee_for(0, 50), "a higher tier bills no less")
 	assert_eq(Campaign.fee_for(0, 0), 0, "an untouched gate bills nothing")
 	var c := _run()
 	var b := _battle(c)
@@ -560,6 +560,16 @@ func test_a_won_battle_pays_the_damage_fee_by_tier_and_damage() -> void:
 	assert_eq(int(r["fee"]), Campaign.fee_for(b.tier, 40), "billed for the forty points")
 	assert_eq(c.salvage, Campaign.START_SALVAGE + Campaign.salvage_for(100) - int(r["fee"]), "paid from the purse")
 	assert_eq(int(c.ledger.get("fee", 0)), int(r["fee"]), "the ledger keeps it")
+	# Damage from before the battle is billed too: the fee is for everything the win restores.
+	var c3 := _run()
+	var front3 := str(c3.fronts()[0])
+	c3.cities[front3].gate = Campaign.CITY_GATE - 50   # as a front left alone a point would stand
+	c3.salvage = 100000
+	var b3 := c3.start_battle(front3, c3.ready_machines().map(func(m) -> int: return m.uid))
+	b3.field.gate_hp -= 10
+	_end(b3, Battle.Outcome.VICTORY)
+	var r3 := c3.finish_battle()
+	assert_eq(int(r3["fee"]), Campaign.fee_for(b3.tier, 60), "the fifty lost before the battle and the ten lost in it")
 	# A fee past the purse empties it and no more.
 	var c2 := _run()
 	c2.salvage = 10

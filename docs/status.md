@@ -45,7 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1958 tests, 450,898 checks, green on 4.8-beta4 (21 December, a slot buying off the shelf, the
+- Tests: 1958 tests, 450,900 checks, green on 4.8-beta4 (21 December, a slot buying off the shelf, the
   siege's shelf and the drops in the summary; before them the drops as Ryan set them and the showroom as the
   shop, merged with the Gauntlet's code by its name, the main menu and the catch's queue: the other
   machines ordered onto other packs while a hunter's catch waits, a caught machine held for its own

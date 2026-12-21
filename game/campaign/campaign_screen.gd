@@ -873,6 +873,9 @@ func _front_sheet(f: Dictionary) -> void:
 	var siege := _siege_word(id)
 	if not siege.is_empty():
 		_fixed.add_child(Hud.label(siege, 14, Palette.LOSS, Hud.mono()))
+	var owed := Campaign.fee_for(int(f["tier"]), int(f["gate_max"]) - int(f["gate"]))
+	if owed > 0:
+		_fixed.add_child(Hud.label("DAMAGE FEE ON A WIN  ·  %d SO FAR" % owed, 14, Palette.LOSS, Hud.mono()))
 	var offer: Array = f["offer"]
 	if not offer.is_empty():
 		_fixed.add_child(Hud.label("A WIN BRINGS %s" % ("ONE OF" if offer.size() > 1 else ""), 15, Palette.HUD, Hud.mono()))
