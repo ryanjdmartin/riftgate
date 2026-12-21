@@ -671,7 +671,11 @@ func _apply_battle_pose() -> void:
 			sq.behaviour = "hunt"
 			sq.prey = m.id
 			b._new_turn()
-			s._after_step()
+			b.take_locks()
+			var caught: Array = []
+			for f in b.forced:
+				caught.append({"kind": "catch", "hunter": (f["hunters"] as Array)[0], "prey": f["prey"]})
+			s._map.play_events(caught, s._declare, s._refresh)
 		"flyer":
 			# The flyer parked two rows south of the rift, in the other world's ground, zoomed.
 			for m in b.mechs():
@@ -768,19 +772,25 @@ func _apply_battle_pose() -> void:
 				s._map._clamp_scroll()
 			s._map.queue_redraw()
 		"peak":
-			# A peak's cutscene (10 November): the map gliding in on the new tear as it bursts
-			# open, then back where it was; RIFTGATE_SHOT_FRAME picks the moment (a cloud session
-			# draws few frames a second: the tear's burst near 12).
+			# A peak shown (10 November; 20 December, one thing at a time): the map gliding to each
+			# mouth as its packs burst in, then in on the new tear as it bursts open, then back
+			# where it was; RIFTGATE_SHOT_FRAME picks the moment.
 			s._map.hold_peak()
 			b.field.peak()
 			s._refresh()
-			s._map.play_peak(Callable())
+			var shown: Array = []
+			for sent in b.field.last_sends:
+				for sq in sent["packs"]:
+					s._map.hold_spawn(sq)
+				shown.append({"kind": "spawn", "mouth": sent["mouth"], "packs": sent["packs"]})
+			for i in range(s._map.tears_shown, b.field.tears.size()):
+				shown.append({"kind": "tear", "index": i})
+			s._map.play_events(shown, s._declare, s._refresh)
 		"hunted":
 			# A hunter turns on a machine (10 November): the map gliding in on it, zoomed, the
-			# HUNTED band over it, then back; RIFTGATE_SHOT_FRAME picks the moment (in a cloud
-			# session the band over the hunter near 9).
+			# HUNTED band over it, then back; RIFTGATE_SHOT_FRAME picks the moment.
 			var lm: Unit = b.mechs()[0]
-			s._map.play_locks([[b.field.packs()[0], lm]], s._show_lock, s._after_locks, maxf(s._map.size.y * 0.5, s.WARN_BAND_Y + s.WARN_BAND_H + 130.0))
+			s._map.play_events([{"kind": "hunt", "hunter": b.field.packs()[0], "prey": lm}], s._declare, s._refresh)
 		"fracture":
 			# A Fracture announced as a fight's tally earns it (Ryan, 9 November: "Fractures need to
 			# be announced"): the band over the map and the top bar's gauge flashing (the default

@@ -2528,22 +2528,33 @@ a stat.
   round it, wider than a pack does (a pack's painting reaches about a hex round it, a tear's
   nearly two).
 - **The round is shown** as the player's turn ends: the machines' planned moves play where the
-  player is looking; then the map glides out to the whole field, the round's number stands
-  mid-map (ROUND N, the round opening) while every pack walks and the seam grows together, a
-  ring riding the seam's edge, and the rift's gauge stands centred under the number, the turn's
-  box filling white as the seam grows (a tick that fills the beat floods it white, rings going
-  out, the rift sending); then the wall's strikes, each in turn: the map glides in on the
-  pack that struck, the hit's number bursts on the wall hex it hit with a ring and a wash in the
-  loss colour, and the gate's gauge flashes and falls by that hit as each is shown (the gauge
-  stands through the round until then); the packs the tide sent this turn burst in where they landed,
-  still in view; and the map glides back to where the player was looking at the zoom they had.
-  The three gauges ease to their numbers, the stretch gained or lost lit until it settles.
-  **A peak is shown** after it: the map glides in on each new tear, zoomed, as it bursts open,
-  its painting growing round it, and back. Nothing on the screen takes
-  a touch while the map plays one of these, and nothing skips it.
-- **A hunter's lock is shown** after it: for every hunter that turned on a machine this turn,
-  in turn, the map glides in on the hunter, zoomed, and the band says HUNTED and who turns on
-  whom; then back to the player's view. A catch's band follows.
+  player is looking, a cache a machine claims standing until its move has reached it; then the
+  map glides out to the whole field, the round's number stands mid-map (ROUND N, the round
+  opening) while every pack walks and the seam grows together, a ring riding the seam's edge,
+  and the rift's gauge stands centred under the number, the turn's box filling white as the seam
+  grows (a tick that fills the beat floods it white, rings going out), the top bar's rift filling
+  with it; the number goes as the walks end. Then each thing the turn did, in turn, the map
+  gliding to it and holding while it shows:
+  - each strike on the wall: the map between the pack that struck and the wall hex it hit, the
+    hit's number bursting on that hex with a ring and a wash in the loss colour, and the gate's
+    gauge flashing and falling by that hit;
+  - each mouth's sends, the rift's first and then each tear's in the order the tears opened: the
+    mouth and every pack it sent in view, the packs bursting in where they landed one after
+    another, the top bar's rift emptying as the first bursts in;
+  - each new tear: the map zoomed in on it as it bursts open, its painting growing round it;
+  - each hunter that turned on a machine: the map zoomed in on the hunter, the band saying HUNTED
+    and who turns on whom;
+  - each catch: the map between the hunter and its prey, the band saying CAUGHT and who caught
+    whom.
+  Then the map glides back to where the player was looking at the zoom they had, and the board,
+  which kept the turn the player ended, reads the new one. A turn that fells the gate shows its
+  strikes and no more, and the battle's outcome follows them. The glides and holds go at the
+  ENEMY PACE setting, as the bands do, and a band's hold lasts until the band is over. The three
+  gauges ease to their numbers, the stretch gained or lost lit until it settles. Nothing on the
+  screen takes a touch while the map plays this, and nothing skips it.
+- **A hunter's lock is shown** before it walks: a hunter that turns on a machine during the
+  player's turn, as a fight frees one, is declared as above once the screen is at rest, and the
+  map glides back to the player's view.
 - **Caches** (the field's loot; `content/loot.json`): the field holds its caches from the first
   turn, so many seeded with the map, one in each of as many bands along the wall, in the rows
   from the third past the rift's to the second short of the apron (never that close to the

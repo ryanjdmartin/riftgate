@@ -1590,21 +1590,21 @@ func end_turn() -> Dictionary:
 	for sq in field.packs():
 		starts[sq.id] = sq.pos
 	var gate_before := field.gate_hp
+	var tears_before := field.tears.size()
 	var walks := field.enemy_turn()
 	field.phase += 1
 	last_spawned = field.tick_pressure(1)
-	var sent: Array = []
-	for sq in field.packs():
-		if not starts.has(sq.id):
-			sent.append(sq)
-	last_turn = {"walks": walks, "starts": starts, "sent": sent, "struck": field.gate_hp < gate_before, "strikes": field.strikes_of(walks)}
+	last_turn = {"walks": walks, "starts": starts, "sends": field.last_sends, "tears": range(tears_before, field.tears.size()), "struck": field.gate_hp < gate_before, "strikes": field.strikes_of(walks)}
 	_new_turn()
 	return walks
 
 
-## What the last enemy turn did, for the round's showing (end_turn): "walks" (pack id -> Walk),
-## "starts" (pack id -> where each stood), "sent" (the packs the tide sent this turn), "struck"
-## (the gate took a hit) and "strikes" (Battlefield.strikes_of). Empty before the first.
+## What the last enemy turn did, for the round's showing (end_turn), in the order it did it:
+## "walks" (pack id -> Walk), "starts" (pack id -> where each stood), "struck" (the gate took a
+## hit) and "strikes" (Battlefield.strikes_of), then "sends" (the packs the tide sent, mouth by
+## mouth: Battlefield.last_sends) and "tears" (the indices in the field's tears of those opened).
+## The hunters that turned on a machine are the locks (take_locks) and its catches the forced
+## fights. Empty before the first.
 var last_turn: Dictionary = {}
 
 

@@ -22,8 +22,9 @@ static var hud: String = DEFAULT_HUD
 static var _loaded := false
 
 ## The display knobs: key -> default. Ranges for the sliders alongside. `enemy_pace` is the
-## speed of the enemy turn's replay in the skirmish: its top is the old instant replay
-## (Ryan, 23 September: that should be the fastest the slider goes).
+## speed of the enemy's turn: the skirmish's replay, its top the old instant replay (Ryan, 23
+## September: that should be the fastest the slider goes), and the battlefield's showing of what
+## the turn did (BattleMapView.enemy_pace).
 const DISPLAY_DEFAULTS := {
 	"brightness": 1.0, "glitch": true, "pace": 1.0, "enemy_pace": 1.0, "scan": true,
 	"music": 1.0, "effects": 1.0, "voice": 1.0,   # Hold The Line at the full knob matches other games on the phone (Ryan, 8 October); the effects and the voice mastered up to sit over it

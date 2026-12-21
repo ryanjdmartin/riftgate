@@ -29,6 +29,34 @@ const BADGE_H := 19.0 # a fight's badge on a machine's row (Hud.engage_badge), i
 var _t := 0.0
 var _last: Dictionary = {}    # line key -> text last drawn, to see a change
 var _changed: Dictionary = {} # line key -> when it changed
+var _held_rows = null         # the machines' rows and the field's lines as they read when the turn ended (hold); null, the battle's
+var _held_lines: Array = []
+
+
+## The rows and the field's lines stand as they read now until release: the battle has taken the
+## enemy's turn before the map shows it, so the board keeps the turn the player ended, its packs,
+## catches and strikes, until the new one opens with what the map has shown.
+func hold() -> void:
+	if battle == null:
+		return
+	_held_rows = _rows()
+	_held_lines = _field_lines()
+
+
+## The board reads the battle again.
+func release() -> void:
+	_held_rows = null
+	_held_lines = []
+
+
+## The machines' rows the board draws: those held (hold), or the battle's.
+func rows_shown() -> Array:
+	return _held_rows if _held_rows != null else _rows()
+
+
+## The field's lines the board draws, held with the rows.
+func lines_shown() -> Array:
+	return _held_lines if _held_rows != null else _field_lines()
 
 
 func _init() -> void:
@@ -58,7 +86,7 @@ func _draw() -> void:
 	# board's width, so a pack's name is printed whole (Ryan, 19 December: "just extend the area so
 	# that it can print a whole formation name"), and the field's lines stand under the rows.
 	var right := size.x - 10.0
-	var rows := _rows()
+	var rows := rows_shown()
 	for i in range(rows.size()):
 		var r: Dictionary = rows[i]
 		var key := "m%d" % i
@@ -78,7 +106,7 @@ func _draw() -> void:
 			_text(mono, Vector2(float(at["meets"]), y), _settled(key + "c", r["meets"], frame), 13, Color(Palette.ENEMY, 0.9), right - float(at["meets"]))
 		y += ROW_H
 	# The field, under the machines, past a rule as the header's.
-	var lines := _field_lines()
+	var lines := lines_shown()
 	if not rows.is_empty():
 		var ry := y - ROW_H + 8.0
 		draw_line(Vector2(10.0, ry), Vector2(right, ry), Color(hud, 0.22), 1.0)

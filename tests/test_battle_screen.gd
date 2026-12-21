@@ -1077,7 +1077,7 @@ func test_a_hunters_catch_is_fought_first() -> void:
 	hunter.behaviour = "hunt"
 	hunter.prey = m.id
 	b._new_turn()
-	s._after_step()
+	s._after_turn()
 	assert_eq(s._resolve_btn.text, "ENGAGE", "the button reads ENGAGE with nobody ordered")
 	assert_true(s._board._rows().any(func(r: Dictionary) -> bool: return r["order"] == "CAUGHT"), "the board says so")
 	assert_false(s._map.attack.is_empty(), "the catch's fight shows")
@@ -1234,10 +1234,11 @@ func test_a_tear_has_no_edge_tag() -> void:
 
 
 ## The enemy's turn is held until it is shown (Ryan, 10 November: a tear "needs ... an
-## animation/cutscene when one opens"; 23 November: the seam grows under the round's view): the map
-## holds the seam at the turn it stood at and the new tear unseen, the round's view lets the seam
-## go to the field's own turn and keeps the tear's hold, and the peak's cutscene lets that go.
-## Headless nothing plays, so each hands on at once.
+## animation/cutscene when one opens"; 23 November: the seam grows under the round's view; 20
+## December: "Tears, attacks, hunts, spawns, all highlighted in order"): the map holds the seam at
+## the turn it stood at and the new tear unseen, and the turn's view lets the seam go to the field's
+## own turn and opens the tear by its own event. Headless nothing plays, so it hands on at once with
+## all of it shown.
 func test_the_enemys_turn_is_held_until_its_views_play() -> void:
 	var s := _screen()
 	var f: Battlefield = s.battle.field
@@ -1250,52 +1251,51 @@ func test_the_enemys_turn_is_held_until_its_views_play() -> void:
 	assert_eq(s._map.tears_shown, tears, "the new tear not drawn yet")
 	assert_true(Bleed.seam_radius(f, 48.0) > Bleed.seam_radius(f, 48.0, s._map.seam_shown), "the seam as held stands short of the field's")
 	assert_eq(Bleed.sources(f, Vector2.ZERO, 48.0, {}, s._map.tears_shown).size(), Bleed.sources(f, Vector2.ZERO, 48.0).size() - 1, "and the held tear bleeds nothing yet")
+	var beats: Array = []
+	s._map.peak_beat.connect(func(what: String) -> void: beats.append(what))
 	var handed := [false]
-	s._map.play_round([], [], Callable(), func() -> void: handed[0] = true)
-	assert_true(handed[0], "the round's view hands on")
-	assert_eq(s._map.seam_shown, -1.0, "the seam drawn as the field has it")
-	assert_eq(s._map.tears_shown, tears, "the tear still waits for its opening")
-	handed[0] = false
-	s._map.play_peak(func() -> void: handed[0] = true)
-	assert_true(handed[0], "the peak's cutscene hands on")
+	s._map.play_turn([], [{"kind": "tear", "index": tears}], Callable(), Callable(), func() -> void: handed[0] = true)
+	assert_true(handed[0], "the turn's view hands on")
 	assert_false(s._map.cutscene_playing(), "and is over")
+	assert_eq(s._map.seam_shown, -1.0, "the seam drawn as the field has it")
 	assert_eq(s._map.tears_shown, -1, "every tear drawn")
-	# A turn with no peak hands on the same way.
+	assert_eq(beats, ["tear"], "the tear opened by its own event, heard")
+	# A turn with nothing to show hands on the same way.
 	s._map.hold_peak()
 	handed[0] = false
-	s._map.play_round([], [], Callable(), func() -> void: handed[0] = true)
-	s._map.play_peak(func() -> void: handed[0] = true)
+	s._map.play_turn([], [], Callable(), Callable(), func() -> void: handed[0] = true)
 	assert_true(handed[0], "nothing to show: at once")
+	assert_eq(s._map.tears_shown, -1, "and nothing left held")
 	s.free()
 
 
-## Every hunter that turns on a machine in a turn is declared, each in its turn (Ryan, 10
-## November: "We should pan and zoom to hunters when they acquire as well"; one a turn before,
-## the first lock's): the map hands each pair to the screen's declaration and then hands on.
-## Headless nothing glides, so all of it happens at once and the view is left as it was.
+## Every hunter that turns on a machine is declared, each in its turn (Ryan, 10 November: "We
+## should pan and zoom to hunters when they acquire as well"; 20 December: "hunts ... highlighted
+## in order"): the map hands each event to the screen's declaration and then hands on. Headless
+## nothing glides, so all of it happens at once and the view is left as it was.
 func test_every_lock_of_a_turn_is_declared() -> void:
 	var s := _screen()
 	var packs: Array = s.battle.field.packs()
 	var m: Unit = s.battle.mechs()[0]
-	var locks := [[packs[0], m], [packs[1], m]]
+	var events := [{"kind": "hunt", "hunter": packs[0], "prey": m}, {"kind": "hunt", "hunter": packs[1], "prey": m}]
 	var told: Array = []
 	var handed := [false]
 	var view := Vector3(s._map.scroll_x, s._map.scroll_y, s._map.zoom)
-	s._map.play_locks(locks, func(h: Unit, p: Unit) -> void: told.append([h, p]), func() -> void: handed[0] = true)
+	s._map.play_events(events, func(ev: Dictionary) -> void: told.append([ev["hunter"], ev["prey"]]), func() -> void: handed[0] = true)
 	assert_eq(told.size(), 2, "both locks declared")
 	assert_true(told[0][0] == packs[0] and told[1][0] == packs[1] and told[1][1] == m, "each hunter with its prey, in order")
 	assert_true(handed[0], "then it hands on")
 	assert_false(s._map.cutscene_playing(), "nothing left playing")
 	assert_eq(Vector3(s._map.scroll_x, s._map.scroll_y, s._map.zoom), view, "the view where the player had it")
 	handed[0] = false
-	s._map.play_locks([], func(_h: Unit, _p: Unit) -> void: told.append([]), func() -> void: handed[0] = true)
+	s._map.play_events([], func(_ev: Dictionary) -> void: told.append([]), func() -> void: handed[0] = true)
 	assert_true(handed[0] and told.size() == 2, "no lock: it hands on and declares nothing")
 	s.free()
 
 
-## The field has taken the enemy's turn before the map shows it, so until the round's view plays
+## The field has taken the enemy's turn before the map shows it, so until the turn's view plays
 ## them every pack that will walk is drawn where it stood, and what the tide sent is unseen and
-## paints no ground; the round's view lets both go (headless it plays nothing and does so at once).
+## paints no ground; the turn's view lets both go (headless it plays nothing and does so at once).
 func test_the_packs_stand_where_they_stood_until_the_round_plays_them() -> void:
 	var s := _screen()
 	var f: Battlefield = s.battle.field
@@ -1315,13 +1315,254 @@ func test_the_packs_stand_where_they_stood_until_the_round_plays_them() -> void:
 	s._map.hold_spawn(sent)
 	var with_sent := Bleed.sources(f, Vector2.ZERO, 48.0)
 	assert_eq(s._map._bleed_sources().size(), with_sent.size() - 1, "a pack unseen paints no ground")
-	s._map.play_round([], [sent], Callable(), Callable())
-	assert_eq(s._map._unit_center(walker), s._map.center(to), "the round played: where the field has it")
+	s._map.play_turn([], [{"kind": "spawn", "mouth": f.map.rift, "packs": [sent]}], Callable(), Callable(), Callable())
+	assert_eq(s._map._unit_center(walker), s._map.center(to), "the turn played: where the field has it")
 	assert_eq(s._map._bleed_sources().size(), with_sent.size(), "and what the tide sent is seen")
 	# END TURN leaves nothing held once its views have played.
 	s._on_end_turn()
 	assert_true(s._map._held_px.is_empty() and s._map._spawn_hidden.is_empty(), "nothing left held after a turn")
 	assert_eq(s._map.seam_shown, -1.0, "the seam as the field has it")
+	assert_true(s._map._caches_held == null, "the caches as the field has them")
+	assert_false(s._top._held or s._top._held_rift, "the gauges read the battle")
+	assert_true(s._board._held_rows == null, "and so does the board")
+	s.free()
+
+
+## What the enemy's turn did is shown in its order (Ryan, 20 December: "Tears, attacks, hunts,
+## spawns, all highlighted in order, slow enough to not feel rushed"): each strike on the wall,
+## each mouth's sends with the rift's first, each tear opened, each hunter that turned on a machine,
+## each catch. The turn's locks are taken as it is read. A turn that fells the gate shows its
+## strikes and no more, the outcome following them.
+func test_the_enemys_turn_shows_what_it_did_in_order() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	var packs: Array = []
+	for k in range(7):
+		packs.append(f.add_unit(Unit.pack(0, "p%d" % k, Vector2i(k, 8), "marsh")))
+	var m: Unit = b.mechs()[0]
+	var m2: Unit = b.mechs()[1]
+	var tear_at := Vector2i(f.map.rift.x, f.map.rift.y + 4)
+	b.last_turn = {
+		"strikes": [{"id": packs[0].id, "hit": 2, "at": Vector2i(0, 0), "from": Vector2i(1, 0)}, {"id": packs[1].id, "hit": 3, "at": Vector2i(0, 1), "from": Vector2i(1, 1)}],
+		"sends": [{"mouth": f.map.rift, "packs": [packs[2]]}, {"mouth": tear_at, "packs": [packs[3], packs[4]]}],
+		"tears": [0],
+	}
+	f.locks = [[packs[5].id, m.id]]
+	b.forced = [{"prey": m2, "hunters": [packs[6]]}]
+	var events := s._turn_events()
+	assert_eq(events.map(func(ev: Dictionary) -> String: return str(ev["kind"])), ["strike", "strike", "spawn", "spawn", "tear", "hunt", "catch"], "strikes, sends, tears, hunts, catches")
+	assert_eq([int(events[0]["hit"]), int(events[1]["hit"])], [2, 3], "each strike with its hit")
+	assert_true(events[2]["mouth"] == f.map.rift and events[2]["packs"] == [packs[2]], "the rift's sends first")
+	assert_true(events[3]["mouth"] == tear_at and events[3]["packs"] == [packs[3], packs[4]], "then the tear's, its packs together")
+	assert_eq(int(events[4]["index"]), 0, "the tear the turn opened")
+	assert_true(events[5]["hunter"] == packs[5] and events[5]["prey"] == m, "the hunter that turned, on its prey")
+	assert_true(events[6]["hunter"] == packs[6] and events[6]["prey"] == m2, "the catch, its hunter and its prey")
+	assert_true(f.locks.is_empty(), "the turn's locks are taken")
+	# The gate fell: its strikes, and no more.
+	f.locks = [[packs[5].id, m.id]]
+	f.gate_hp = 0
+	b._check_outcome()
+	assert_eq(b.state, Battle.State.DONE, "the battle is over")
+	events = s._turn_events()
+	assert_eq(events.map(func(ev: Dictionary) -> String: return str(ev["kind"])), ["strike", "strike"], "the strikes alone")
+	assert_true(f.locks.is_empty(), "the locks taken all the same")
+	s._after_turn()
+	assert_true(s._overlay.visible, "the outcome follows the strikes")
+	s.free()
+
+
+## END TURN on a peak shows the rift's sends before any tear's, each pack heard as it bursts in, and
+## a tear the turn opened after them; the rift's gauge is let go as its first pack bursts in, and
+## the gauges and the board read the battle again once the turn has shown. Headless it all happens
+## at once, in its order.
+func test_an_end_turn_shows_its_peak_mouth_by_mouth() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	f.rift_pressure = f.rift_pressure_max - 1
+	var beats: Array = []
+	var held_before: Array = []   # the rift's gauge held as each beat comes, before the screen hears it
+	var held_after: Array = []
+	s._map.peak_beat.disconnect(s._on_peak_beat)
+	s._map.peak_beat.connect(func(_what: String) -> void: held_before.append(s._top._held_rift))
+	s._map.peak_beat.connect(s._on_peak_beat)
+	s._map.peak_beat.connect(func(what: String) -> void:
+		beats.append(what)
+		held_after.append(s._top._held_rift))
+	s._on_end_turn()
+	assert_true(b.last_spawned, "the turn peaked")
+	var sent := 0
+	for mouth in b.last_turn["sends"]:
+		sent += (mouth["packs"] as Array).size()
+	assert_true(sent > 0, "the tide sent packs")
+	var spawns := beats.filter(func(w: String) -> bool: return w == "spawn")
+	assert_eq(spawns.size(), sent, "each heard as it burst in")
+	assert_eq(beats.count("tear"), (b.last_turn["tears"] as Array).size(), "each tear the turn opened, heard")
+	assert_eq(beats.slice(0, sent), spawns, "the sends before any tear")
+	assert_true(held_before[0] and not held_after[0], "the rift's gauge held until the first pack burst in, and let go as it did")
+	assert_false(s._top._held or s._top._held_rift, "the gauges read the battle again")
+	assert_true(s._board._held_rows == null, "and the board")
+	assert_true(s._map._spawn_hidden.is_empty() and s._map.tears_shown == -1, "nothing left unseen")
+	s.free()
+
+
+## The gauges and the board wait for what the map shows (the sequencing proposal, 20 December):
+## the battle has taken the enemy's turn at the press, so the top bar holds the gate and the rift
+## as they stood (the rift's boxes too, which a peak may change), the rift ticking with the round
+## and let go when the tide bursts in, the gate falling by each strike shown; the board keeps its
+## rows and lines until the turn has shown.
+func test_the_gauges_and_the_board_wait_for_the_turns_view() -> void:
+	var s := _screen()
+	var b := s.battle
+	var f := b.field
+	var bar := s._top
+	f.rift_pressure = 2
+	var boxes := maxi(1, f.rift_pressure_max)
+	var gate := f.gate_hp
+	bar.hold()
+	f.rift_pressure = 0          # the field peaked and began again
+	f.rift_pressure_max = boxes + 3
+	f.gate_hp = gate - 5
+	assert_eq(bar.targets()["pressure"], 2.0, "the rift as it stood at the press")
+	assert_eq(bar.rift_boxes(), boxes, "in the boxes it stood in")
+	assert_eq(bar.targets()["gate"], float(gate), "and the gate")
+	bar.tick_rift(3.0)
+	assert_eq(bar.targets()["pressure"], 3.0, "the rift ticks with the round")
+	bar.tick_rift(float(boxes + 10))
+	assert_eq(bar.targets()["pressure"], float(boxes), "never past its boxes")
+	bar.strike(2)
+	assert_eq(bar.targets()["gate"], float(gate - 2), "the gate falls by a strike shown")
+	bar.release_rift()
+	assert_eq(bar.targets()["pressure"], 0.0, "the rift let go reads the field")
+	assert_eq(bar.rift_boxes(), boxes + 3, "in the field's boxes")
+	assert_eq(bar.targets()["gate"], float(gate - 2), "the gate still held")
+	bar.release()
+	assert_eq(bar.targets()["gate"], float(gate - 5), "and let go, the battle's")
+	# The board.
+	var board := s._board
+	var rows := board.rows_shown()
+	var lines := board.lines_shown()
+	board.hold()
+	f.gate_hp = 1
+	var m: Unit = b.mechs()[0]
+	b.forced = [{"prey": m, "hunters": [f.packs()[0]]}]
+	assert_eq(board.rows_shown(), rows, "the rows as they read at the press")
+	assert_eq(board.lines_shown(), lines, "and the field's lines")
+	assert_true(board._rows() != rows or board._field_lines() != lines, "though the battle has moved on")
+	board.release()
+	assert_eq(board.rows_shown(), board._rows(), "let go, the battle's rows")
+	assert_eq(board.lines_shown(), board._field_lines(), "and lines")
+	s.free()
+
+
+## A cache a machine will end on is claimed as the turn ends, before the machine's move plays; the
+## map keeps drawing it until that move has played (the sequencing survey, 20 December: it vanished
+## at the press).
+func test_a_cache_stays_until_its_machine_has_reached_it() -> void:
+	var s := _screen()
+	var f := s.battle.field
+	var c := {"id": 99, "kind": str(s.battle.db.loot.keys()[0]), "tier": 1, "pos": Vector2i(2, 2)}
+	f.caches.append(c)
+	s._map.hold_caches()
+	f.caches.erase(c)   # claimed as the turn ends
+	assert_true(s._map.caches_shown().has(c), "drawn while the machine's move plays")
+	s._map.let_caches_go()
+	assert_false(s._map.caches_shown().has(c), "gone once it has played")
+	assert_eq(s._map.caches_shown(), f.caches, "the field's caches again")
+	s.free()
+
+
+## A hunter that turns on a machine while the player plans (its prey freed by a fight) is declared
+## once the screen is at rest, before it walks (the sequencing survey, 20 December: it was declared
+## after it had walked): over an overlay, a shade or the menu it waits.
+func test_a_hunter_that_turns_while_the_player_plans_is_declared_at_rest() -> void:
+	var s := _screen()
+	var b := s.battle
+	var hunter: Unit = b.field.packs()[0]
+	var m: Unit = b.mechs()[0]
+	b.field.locks = [[hunter.id, m.id]]
+	s._overlay.visible = true
+	s._process(0.016)
+	assert_eq(b.field.locks.size(), 1, "under the overlay it waits")
+	s._overlay.visible = false
+	s._process(0.016)
+	assert_true(b.field.locks.is_empty(), "at rest it is taken")
+	assert_true(s._band != null and is_instance_valid(s._band), "and declared on the band")
+	var said := Templates.say("hud.hunted", {"hunter": hunter.display_name.to_upper(), "prey": m.display_name.to_upper()})
+	var named := false
+	for c in s._band.get_children():
+		if c is Label and (c as Label).text == said:
+			named = true
+	assert_true(named, "naming the hunter and its prey")
+	s.free()
+
+
+## The enemy's turn holds each thing long enough to read (Ryan, 20 December: "slow enough to not
+## feel rushed"): the turn's hold on a strike, a hunt and a catch held until the band declaring it
+## is over, a mouth's sends until its last pack has burst in; the ENEMY PACE setting divides every
+## glide and hold of it.
+func test_the_enemys_turn_holds_each_thing_long_enough_to_read() -> void:
+	var s := _screen()
+	var map := s._map
+	var p: Unit = s.battle.field.packs()[0]
+	var m: Unit = s.battle.mechs()[0]
+	assert_eq(map.band_seconds, BattleScreen.WARN_BAND_S, "the map knows the band's length")
+	assert_eq(map._event_hold({"kind": "strike"}), BattleMapView.TURN_HOLD, "a strike holds the turn's hold")
+	for kind in ["hunt", "catch"]:
+		assert_true(map._event_hold({"kind": kind, "hunter": p, "prey": m}) >= BattleScreen.WARN_BAND_S + BattleMapView.BAND_AFTER, "a %s holds until its band is over" % kind)
+	var three := {"kind": "spawn", "mouth": Vector2i.ZERO, "packs": [p, p, p]}
+	assert_true(BattleMapView.SPAWN_STAGGER * 2.0 + map._event_hold(three) >= BattleMapView.TURN_HOLD, "a mouth's sends stand the turn's hold from the first burst")
+	assert_true(map._event_hold(three) >= BattleMapView.TEAR_OPEN_SECONDS, "and the last burst plays out before the view moves")
+	var was := float(Settings.display["enemy_pace"])
+	Settings.display["enemy_pace"] = 2.0
+	s._apply_display()
+	assert_eq(BattleMapView.turn_s(2.0), 1.0, "ENEMY PACE divides the turn's glides and holds")
+	assert_eq(BattleMapView.turn_speed(), 2.0, "and the bands play at it")
+	Settings.display["enemy_pace"] = was
+	s._apply_display()
+	s.free()
+
+
+## Where the map looks for each thing: a mouth's sends with the mouth and every pack it sent in
+## view, and a hunter declared standing clear under the band (BattleMapView.band_clear_y).
+func test_the_map_looks_at_each_thing_the_turn_shows() -> void:
+	var s := _screen()
+	var map := s._map
+	var f := s.battle.field
+	var rift := f.map.rift
+	var sent: Array = []
+	for d in [Vector2i(2, 0), Vector2i(-2, 1), Vector2i(0, -2)]:
+		sent.append(Unit.pack(0, "sent", rift + d, "marsh", 2))
+	var cam := map._event_cam({"kind": "spawn", "mouth": rift, "packs": sent})
+	var view := Rect2(Vector2.ZERO, map.size)
+	for pt in [map.center(rift)] + sent.map(func(u: Unit) -> Vector2: return map.center(u.pos)):
+		var at: Vector2 = (pt - Vector2(cam.x, cam.y)) * cam.z + map.size * 0.5
+		assert_true(view.has_point(at), "the mouth and each pack it sent in view (%s)" % str(at))
+	assert_true(cam.z >= map.zoom_min(), "no farther out than the whole field")
+	var hunter: Unit = f.packs()[0]
+	var hunt := map._event_cam({"kind": "hunt", "hunter": hunter, "prey": s.battle.mechs()[0]})
+	var y := (map.center(hunter.pos).y - hunt.y) * hunt.z + map.size.y * 0.5
+	assert_true(absf(y - map.band_clear_y) < 0.5, "the hunter stands where the band leaves clear (%.1f, %.1f)" % [y, map.band_clear_y])
+	assert_true(map.band_clear_y >= BattleScreen.WARN_BAND_Y + BattleScreen.WARN_BAND_H, "under the band")
+	s.free()
+
+
+## The debug switch's turn (RIFTGATE_ROUND_DEBUG=1) plays what stands over again and moves nothing
+## in the battle: the gauges fall and fill for the show and read the battle again after.
+func test_the_debug_turn_moves_nothing_in_the_battle() -> void:
+	var s := _screen()
+	var f := s.battle.field
+	var before := [f.gate_hp, f.rift_pressure, f.phase, f.tears.size()]
+	var where := {}
+	for u in f.units:
+		where[u.id] = u.pos
+	s._play_debug_turn()
+	assert_eq([f.gate_hp, f.rift_pressure, f.phase, f.tears.size()], before, "nothing in the battle moves")
+	for u in f.units:
+		assert_eq(u.pos, where[u.id], "%s where it stood" % u.display_name)
+	assert_false(s._top._held or s._top._held_rift, "the gauges read the battle again")
+	assert_true(s._map._spawn_hidden.is_empty() and s._map.tears_shown == -1 and s._map.seam_shown == -1.0, "nothing left held")
 	s.free()
 
 
@@ -1705,7 +1946,7 @@ func test_the_battle_is_saved_as_it_goes_and_resumes() -> void:
 	s._on_skirmish_back()
 	b.field.gate_hp = 0
 	b._check_outcome()
-	s._after_step()
+	s._after_turn()
 	assert_eq(b.state, Battle.State.DONE, "over")
 	assert_false(SaveGame.exists(TMP), "and the save is gone")
 	s.free()
@@ -2012,7 +2253,7 @@ func test_the_rounds_overlay_carries_the_rifts_gauge_growing_as_the_seam_grows()
 	var b := s.battle
 	var f := b.field
 	s._round_rift = {"from": 2, "to": 3, "boxes": 6}
-	s._show_round(3.0, 1.2)
+	s._show_round(1.2)
 	var plate: Control = s._round_plate
 	var rift: RoundRift = null
 	for c in plate.get_children():
@@ -2029,7 +2270,7 @@ func test_the_rounds_overlay_carries_the_rifts_gauge_growing_as_the_seam_grows()
 	assert_eq(rift.shown(), 3.0, "and full as the seam stops")
 	assert_false(rift.peaked(), "short of the beat, no peak")
 	s._round_rift = {"from": 5, "to": 6, "boxes": 6}
-	s._show_round(3.0, 1.2)
+	s._show_round(1.2)
 	var peak: RoundRift = null
 	for c in s._round_plate.get_children():
 		if c is RoundRift:

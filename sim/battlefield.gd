@@ -107,6 +107,11 @@ var locks: Array = []
 ## as the battle is won (Battle). The seam does nothing to a cache.
 var caches: Array = []
 var peaks: int = 0        # Rift Pressure's peaks so far this battle
+## What the last tick of Rift Pressure sent, mouth by mouth, for the screen to show each mouth's
+## sends in turn: [{"mouth": Vector2i, "packs": [Unit, ...]}], the rift first and then each tear in
+## the order it opened, each mouth's packs in the order they came out; a mouth that sent nothing is
+## left out, and a tick with no peak leaves it empty (tick_pressure).
+var last_sends: Array = []
 var rift_spawns: int = 0  # packs the rift has sent (the runner reads both)
 var tear_spawns: int = 0
 const TIMER_FLOOR := 1    # the interval never shortens below this (the long wall brief 3.2)
@@ -986,6 +991,7 @@ static func unit_distance(a: Unit, b: Unit) -> int:
 
 ## Feed the Rift Pressure clock. A peak when it fills. Returns true on a peak.
 func tick_pressure(ticks: int) -> bool:
+	last_sends = []
 	rift_pressure += ticks
 	if rift_pressure < rift_pressure_max:
 		return false
@@ -1004,16 +1010,22 @@ func tick_pressure(ticks: int) -> bool:
 func peak() -> void:
 	peaks += 1
 	var n := sends_a_peak()
-	_graded_sends(map.rift, range(BAND_RATING.size()), n, true)
+	last_sends = [{"mouth": map.rift, "packs": []}]
 	for t in tears:
+		last_sends.append({"mouth": t["pos"], "packs": []})
+	_graded_sends(map.rift, range(BAND_RATING.size()), n, true, last_sends[0]["packs"])
+	for k in range(tears.size()):
+		var t: Dictionary = tears[k]
 		var b := band_of(Hex.axial_to_offset(t["pos"]).x)
-		_graded_sends(t["pos"], range(maxi(0, b - 1), mini(BAND_RATING.size(), b + 2)), n, false)
+		_graded_sends(t["pos"], range(maxi(0, b - 1), mini(BAND_RATING.size(), b + 2)), n, false, last_sends[k + 1]["packs"])
 	if peaks >= 2 and peaks % 2 == 0 and not hunters.is_empty():
 		var hunt := emerge(hunters[_hunter_index % hunters.size()], map.rift)
 		_hunter_index += 1
 		if hunt != null:
 			rift_spawns += 1
+			(last_sends[0]["packs"] as Array).append(hunt)
 			log.append(Templates.say("log.pressure_peaks", {"name": hunt.display_name, "at": hex_word(hunt.pos)}))
+	last_sends = last_sends.filter(func(s: Dictionary) -> bool: return not (s["packs"] as Array).is_empty())
 	for i in range(Ramp.tears_at(ramp)):
 		var at := tear_hex()
 		if at == NO_HEX:
@@ -1032,8 +1044,8 @@ func band_of(col: int) -> int:
 ## One mouth's sends at a peak: `n` packs, each to a band of its own drawn
 ## from `bands` by the battle's seed, the peak and the mouth (so a resumed battle sends as the
 ## unbroken one did), the band's rating's next pack; an end's pack is for two one time in
-## END_TWO_IN.
-func _graded_sends(mouth: Vector2i, bands: Array, n: int, from_rift: bool) -> void:
+## END_TWO_IN. Each pack sent is added to `into` (its mouth's entry in last_sends).
+func _graded_sends(mouth: Vector2i, bands: Array, n: int, from_rift: bool, into: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, peaks, mouth])
 	var order: Array = bands.duplicate()
@@ -1055,6 +1067,7 @@ func _graded_sends(mouth: Vector2i, bands: Array, n: int, from_rift: bool) -> vo
 		var sq := emerge(c, mouth, band)
 		if sq == null:
 			continue
+		into.append(sq)
 		if from_rift:
 			rift_spawns += 1
 			log.append(Templates.say("log.pressure_peaks", {"name": sq.display_name, "at": hex_word(sq.pos)}))

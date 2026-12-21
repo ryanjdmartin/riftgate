@@ -46,7 +46,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer gains decals, Android an AAR library export and an SDK manager, GDScript a warning on a
   string used as a comment, the importer an alpha-coverage option. The next check is due 4
   January; date this line again after each.
-- Tests: 1963 tests, 450,939 checks, green on 4.8-beta4 (21 December, a spend's own steps in order). Read the checks' count,
+- Tests: 1971 tests, 451,025 checks, green on 4.8-beta4 (21 December, the battlefield's enemy turn a thing at a time). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -298,8 +298,11 @@ play line in the to-do's Ryan list.
   Frame by Frame before the foes act and a Sprite's own ticks a beat each after its move
   (`Skirmish.turn_end`, `Skirmish.turn_ticks`; the rules' The round and The enemy's turn); a spend's
   own steps are built, its price before it fires and its heat and what the heat stands up after its
-  hits (`Skirmish.spend_steps`; the rules' Spending); the battlefield's events one at a time are the
-  to-do's sequencing line.
+  hits (`Skirmish.spend_steps`; the rules' Spending); and the battlefield's enemy turn shows what it
+  did a thing at a time after ROUND N and the walks: each strike, each mouth's sends with the rift's
+  first, each new tear, each hunt and each catch, the map on each in turn at ENEMY PACE, the gauges
+  and the board held until then (`Battle.last_turn`'s sends and tears, `BattleMapView.play_turn`;
+  the rules' The round is shown).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
