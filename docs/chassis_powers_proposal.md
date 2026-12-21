@@ -259,7 +259,20 @@ again.
 - Instant's form beside it, the die staying where it is: the Knuckles punch again while the heat
   holds, and the Chainsaw Claw goes twice, as its text says.
 
-With either, Rapid and the act-agains draw nothing in the action phase, so the undo reaches every
+**C. Rapid queues** (Ryan, 21 December: "What if rapid added to a queue that gets spent in the
+next phase? Like a stack of dice?"): a die that lands on a Rapid entry in the roll phase sets it
+aside on its machine's stack and rolls again, never back onto it; the action phase spends the
+stack and the last face.
+
+- A's fishing without A's costs: nothing is aimed in the roll phase, and a Rapid weapon fires
+  when the player chooses, after another machine's set-up if he likes.
+- The Spinner's random reroll falls in the roll phase, so it is no draw after it.
+- Open in it: the stack's order (free, Claude's lean, or Rapid first as today); whether a team
+  reroll may give a queued entry back; and the acts a spend's result grants (the three granted
+  Rapids, the Instants, the act-agains), which fall after the roll phase and want a form of their
+  own: the die stays where it is, or a die more on the next round's stack.
+
+With B or C, Rapid and the act-agains draw nothing in the action phase, so the undo reaches every
 spend and the preview can promise every kill, but for two printed draws: the Negentropy Spinner's
 "Reroll to a random component" (the Cassowary's) and the Reheat Uplink's roll of an ally's die (the
 Giant Petrel's, which a set would turn into Direct Order's copy). Each is its chassis pass's.
