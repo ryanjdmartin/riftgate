@@ -969,10 +969,10 @@ func _apply_campaign_pose() -> void:
 			s._show_view("inventory")
 		"shelf":
 			s._show_view("procurement")
-			var kind := OS.get_environment("RIFTGATE_SHOT_WARE")   # chassis, component or module: the first of that kind chosen
-			for w in s._wares_now():
+			var kind := OS.get_environment("RIFTGATE_SHOT_ITEM")   # chassis, component or module: the first of that kind chosen
+			for w in s._items_now():
 				if str(w["kind"]) == kind:
-					s._show_ware(str(w["key"]))
+					s._show_item(str(w["key"]))
 					break
 		"chooser":
 			var m: Campaign.Machine = r.ready_machines()[0]   # a wreck's page changes nothing

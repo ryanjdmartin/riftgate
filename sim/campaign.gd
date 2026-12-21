@@ -82,8 +82,8 @@ const FALL_SHARE := 4                 # each city that falls takes the capital's
 const SHELF_COMPONENTS := 3           # a standing city's maker stocks this many components (economy_pass.md)
 const SHELF_MODULES := 2              # and this many modules
 const SHELF_CHASSIS := 1              # and this many chassis the roster lacks
-const SIEGE_MARKUP := 0.5             # a city's damage marks its maker's shelf up by as much as this share, its gate at nothing: "dearer" (the bible's row on rifts that never close; a placeholder, economy_pass.md)
-const SIEGE_THIN := 0.5               # and past this share of its gate lost, its stock drawn at each point thins to none at nothing: "then rarer"
+const SIEGE_MARKUP := 0.5             # a damaged city's maker raises its shop prices by up to this share, reached as the gate nears nothing (the bible's row on rifts that never close; a placeholder, economy_pass.md)
+const SIEGE_THIN := 0.5               # and once this share of the gate is lost, the maker stocks less at each restock, down to nothing at a gate of nothing
 const ARSENAL_PER_POINT := 0.08       # the chance each slot of the capital's shelf holds an Arsenal piece, this much a point of the Convergence the engine has counted (a simple ramp: 0 at the start, 0.96 at 12; economy_pass.md, "the Arsenal reaches the shelf more often as the Convergence falls")
 
 const START_MACHINES := 3     # a run starts with three machines and all SQUAD slots; the fourth is the first battle's offer, a choice among the host maker's chassis (Ryan, 11 November; bought when the player chose, 7 October, until then)
@@ -1195,7 +1195,7 @@ func build(component_id: String) -> bool:
 ## What a piece costs at the shelf (economy_pass.md), {"kind", "id"}: a component by its tier
 ## (COMPONENT_PRICE; a basic its build price), a module MODULE_PRICE, a chassis by its tier
 ## (CHASSIS_PRICE). 0 for nothing the game deals. On `city_id`'s shelf, its siege marks it up
-## (siege_markup); with none named, the price as it stands unbesieged, which a sale is a share of.
+## (siege_markup); with no city named, the base price, which a sale is a share of.
 func shelf_price(it: Dictionary, city_id: String = "") -> int:
 	var base := _base_price(it)
 	if city_id.is_empty() or base <= 0:
@@ -1204,10 +1204,10 @@ func shelf_price(it: Dictionary, city_id: String = "") -> int:
 	return base if k <= 1.0 else int(round(base * k / 5.0)) * 5
 
 
-## How much dearer a city's shelf stands for the damage its gate has taken (Ryan, 24 October: "city
-## damage costs its maker's stock on the shelf, dearer and then rarer while the siege lasts and gone
-## at the fall"): 1 whole, up to 1 + SIEGE_MARKUP as the gate nears nothing. The capital's shelf,
-## the Arsenal's, is never marked up: its odds follow the Convergence.
+## How much a city's gate damage raises its maker's shop prices: 1 for a whole gate, up to
+## 1 + SIEGE_MARKUP as the gate nears nothing. The bible's row on rifts that never close has the
+## reason: neglecting a city costs its maker's stock, "a discrete reason to go fix it" (Ryan, 24
+## October). The capital's shop, the Arsenal's, is never marked up: its odds follow the Convergence.
 func siege_markup(city_id: String) -> float:
 	return 1.0 + SIEGE_MARKUP * siege_of(city_id)
 
@@ -1221,8 +1221,8 @@ func siege_of(city_id: String) -> float:
 	return clampf(1.0 - float(c.gate) / float(c.gate_max), 0.0, 1.0)
 
 
-## How much of a city's stock is drawn at a point for its siege: all of it until SIEGE_THIN of its
-## gate is lost, then less, to none at nothing.
+## The chance each slot of a city's shop is stocked at a restock: certain until SIEGE_THIN of its
+## gate is lost, then falling to none at a gate of nothing.
 func siege_stock(city_id: String) -> float:
 	var s := siege_of(city_id)
 	return 1.0 if s <= SIEGE_THIN else clampf((1.0 - s) / (1.0 - SIEGE_THIN), 0.0, 1.0)

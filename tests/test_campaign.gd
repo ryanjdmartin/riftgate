@@ -1858,10 +1858,10 @@ func test_a_drop_holds_its_range_of_components_and_a_module_on_its_chance() -> v
 	assert_eq((plain["components"] as Array).size(), int(c.db.loot[cache_kind]["components"]), "a field cache keeps its kind's own count")
 
 
-## A besieged maker's shelf is dearer for its city's damage, then rarer past half of it, and gone at
-## the fall (Ryan, 24 October: "city damage costs its maker's stock on the shelf, dearer and then
-## rarer while the siege lasts and gone at the fall"); a sale stays a share of the price unbesieged.
-func test_a_besieged_makers_shelf_is_dearer_then_rarer() -> void:
+## A damaged city's maker raises its shop prices, stocks less once half the gate is gone, and has no
+## shop once the city falls (the bible's row on rifts that never close: "a discrete reason to go fix
+## it"); a sale stays a share of the base price.
+func test_a_damaged_citys_shop_costs_more_then_stocks_less() -> void:
 	var c := _past_the_first(_run())
 	var city_id := ""
 	for id in c.shelf.keys():
@@ -1872,14 +1872,14 @@ func test_a_besieged_makers_shelf_is_dearer_then_rarer() -> void:
 	var it: Dictionary = c.shelf[city_id][0]
 	city.gate = city.gate_max
 	var whole := c.shelf_price(it, city_id)
-	assert_eq(whole, c.shelf_price(it), "a whole city's shelf at the price unbesieged")
+	assert_eq(whole, c.shelf_price(it), "an undamaged city sells at the base price")
 	city.gate = city.gate_max / 2
 	var hurt := c.shelf_price(it, city_id)
-	assert_true(hurt > whole, "dearer as its gate falls (%d over %d)" % [hurt, whole])
+	assert_true(hurt > whole, "prices rise as its gate falls (%d over %d)" % [hurt, whole])
 	city.gate = 1
-	assert_true(c.shelf_price(it, city_id) > hurt, "dearer still near nothing")
-	assert_eq(c.sale_price(it), c.shelf_price(it) / Campaign.SELL_SHARE, "a sale is a share of the price unbesieged")
-	assert_eq(c.siege_stock(city_id), clampf((1.0 - c.siege_of(city_id)) / (1.0 - Campaign.SIEGE_THIN), 0.0, 1.0), "and its stock thins past half its gate")
+	assert_true(c.shelf_price(it, city_id) > hurt, "and rise further near nothing")
+	assert_eq(c.sale_price(it), c.shelf_price(it) / Campaign.SELL_SHARE, "a sale is a share of the base price")
+	assert_eq(c.siege_stock(city_id), clampf((1.0 - c.siege_of(city_id)) / (1.0 - Campaign.SIEGE_THIN), 0.0, 1.0), "and it stocks less past half its gate")
 	city.gate = city.gate_max / 2
 	assert_eq(c.siege_stock(city_id), 1.0, "but not before")
 	var counts := []
@@ -1891,12 +1891,12 @@ func test_a_besieged_makers_shelf_is_dearer_then_rarer() -> void:
 			c.restock()
 			n += (c.shelf.get(city_id, []) as Array).size()
 		counts.append(n)
-	assert_true(counts[1] < counts[0], "its stock drawn the thinner for its siege (%d against %d)" % [counts[1], counts[0]])
-	assert_eq(c.siege_markup(str(c.capital().id)), 1.0, "the capital's shelf, the Arsenal's, never marked up")
+	assert_true(counts[1] < counts[0], "less is stocked at a badly damaged city (%d against %d)" % [counts[1], counts[0]])
+	assert_eq(c.siege_markup(str(c.capital().id)), 1.0, "the capital's shop is never marked up")
 	c.salvage = 100000
 	var at := 0
 	var price := c.shelf_price(c.shelf[city_id][at], city_id) if not (c.shelf.get(city_id, []) as Array).is_empty() else 0
 	if price > 0:
 		var before := c.salvage
-		assert_true(c.buy(city_id, at), "bought at its besieged price")
-		assert_eq(before - c.salvage, price, "paying the siege's markup")
+		assert_true(c.buy(city_id, at), "bought at the marked-up price")
+		assert_eq(before - c.salvage, price, "paying the markup")

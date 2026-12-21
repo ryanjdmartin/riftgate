@@ -10,39 +10,39 @@ starts from. The engine's side, the shelf and the runner's policy are built (19 
 
 ## The shape
 
-- **One currency, salvage.** It comes from the field: kills, by the pip of menace, and loot.
-  The Council pays nothing. A win's one payment is the maker's offer, one taken free of a
-  chassis, a component and a module. There is no boss's token.
-- **The damage fee.** When a won battle restores the gate, the city's maker bills CARE for what
-  the gate took, by the rift's tier and the damage. It may take more than the battle banked. It
-  never takes the purse into debt (Claude's reading), and a battle not won bills nothing
-  (Claude's reading).
-- **Nothing is built from a find.** Every component and module found is one item: looted,
-  offered or bought. A second of one is another found or bought.
-- **Basics are built**, for salvage, at tiers one and two. Tier three is found-only. A chassis
-  stocks basics alone, of its tier or under.
-- **The shelf is the core.** It sells components, modules and chassis, the Arsenal's among them
-  at the capital, and buys any of them back for one share of its price. The last chassis is
-  never sold.
-- **Elites and bosses drop loot**, earned as the fight ends with no walk to fetch it, tallied in
-  the fight's summary beside its salvage, Anathema and meter, and banked with the battle's take,
-  lost with a fall. It is the reason to take an elite on.
-- **A machine up a tier** costs the difference between the two tiers' chassis at the shelf.
-- **A wreck** sits out one point of the Convergence, its kit with it. A rush costs a share of
-  its own chassis's price. A refit costs nothing.
-- **The capital** loses a quarter of its gate to each city that falls, and the fourth loses the
-  run. Nothing drains it between falls and nothing mends it.
-- **A won final** pays nothing; the hero gone from the finale's line is its reward.
-- **A battle is won, conceded or lost.** Won, it banks its take and its offer. A squad wiped
-  or a gate at nothing fells the city and banks nothing. A withdrawal, from the battle's menu,
-  concedes the city, keeps the machines standing and banks the take so far. No city is held
-  wounded.
-- **No catch-up.** Nothing is added to soften a loss (his lean: "Slay the Spire doesn't
-  rubberband you"); a run that is behind is poorer for it.
-- **The Arsenal** reaches the shelf more often as the Convergence falls. As he pictures it, not
-  yet a rule: a gift from the Council between missions, a bundle to choose from, backhanded,
-  for "failing" to stop the Convergence, which is the player winning; and perhaps boons, their
-  trigger open. None of it reads how the run is going.
+- **One currency: salvage.** It is earned in battle, from kills (by menace) and from loot. The
+  Council pays nothing. The only payment for a win is the host maker's offer: one free pick from
+  a chassis, a component and a module. There is no boss token.
+- **The damage fee.** When a win restores a city's gate, the city's maker bills for the damage,
+  at a rate set by the rift's tier. The fee can be more than the battle earned. As built, it
+  counts only the gate points lost in that battle (open: the bible's section 12), it never puts
+  the balance below zero, and a battle that is not won bills nothing (the last two are Claude's
+  readings).
+- **Nothing is built from a find.** Every component and module is a single item: looted, offered
+  or bought. A second copy is another one found or bought.
+- **Basics are built** for salvage, at tiers one and two. Tier three has no basics; its pieces
+  are only found or bought. A chassis's stock loadout is basics only, of its tier or lower.
+- **The shop is the core.** Each standing city's maker sells components, modules and chassis; the
+  Arsenal sells at the capital. Anything can be sold back for a fixed share of its price, except
+  the last chassis. A wreck can be sold too, with everything fitted to it, for less.
+- **Elites and bosses drop loot.** It is awarded when their fight ends, with no walking to fetch
+  it, shown in the fight's summary, and kept or lost with the rest of the battle's earnings. It
+  is the reason to take on an elite.
+- **Upgrading a machine a tier** costs the price difference between the two tiers' chassis.
+- **A wreck** sits out one point of the Convergence, along with everything fitted to it. A rush
+  repair costs a share of that chassis's shop price. Refitting is free.
+- **The capital** loses a quarter of its gate each time a city falls, and the fourth fall ends
+  the run. Nothing else damages it and nothing repairs it.
+- **A won final** pays nothing extra; removing that hero from the finale is the reward.
+- **A battle is won, withdrawn from, or lost.** A win keeps its earnings and brings the offer. A
+  loss (the squad wiped out, or the gate at zero) means the city falls and the battle's earnings
+  are lost. Withdrawing, from the battle's menu, gives up the city but keeps the surviving
+  machines and everything earned so far. A city never survives a lost battle.
+- **No catch-up.** Nothing softens a loss (his lean: "Slay the Spire doesn't rubberband you").
+- **The Arsenal** appears in the shop more often as the Convergence advances. As he pictures it,
+  not yet a rule: a backhanded gift from the Council between missions, a bundle to choose from,
+  for "failing" to stop the Convergence (which is the player progressing), and perhaps boons
+  with triggers still to decide. None of it depends on how well the run is going.
 
 ## The placeholders
 
@@ -69,12 +69,12 @@ three with two caches claimed. That is the unit the rest is cut from.
 |---|---|---|
 | What a thing sells for | a quarter of its price | a chassis off the offer sells for a tier-one component's price, no more; a run's spares add some three quarters to its field salvage, which is the design (his: "Selling as income is fine") |
 | A wreck sold from the shop | half the sale price of the chassis and all it wears, sold as one lot | his "reduced, and the components sold with it": the last resort |
-| A run's starting salvage | 200 | one rush of a tier-one Frame, as the 100 Favour was |
+| A run's starting salvage | 200 | one rush of a tier-one Frame |
 | An elite's loot | a Carcass's 20 to 30 salvage, one or two components of the battle's tier and a module one time in two | his "elites drop 1-2", and modules too, in a slot of their own |
 | A boss's loot | a Relic's 30 to 40 salvage, two or three components and a module always | his "bosses 2-3", the last fight's prize |
 | A cache's module | one in the Relic's place of the blueprint chance, one time in two | the loot row's "modules too" |
 | The capital's gate | 300, 75 a fallen city | a quarter |
-| A besieged maker's shelf | dearer by half the share of its gate lost (a quarter at half a gate, a half near nothing), rounded to the five; past half its gate lost each slot stocked on a chance falling to none at nothing | his "dearer and then rarer while the siege lasts and gone at the fall", "a discrete reason to go fix it"; the capital's never |
+| A damaged city's shop | prices up by half the share of the gate that is gone (a quarter more at half a gate, half again near nothing), rounded to five; past half the gate, each slot is stocked on a chance falling to none | the bible's row on rifts that never close: neglect costs the maker's stock, "a discrete reason to go fix it"; the capital's shop is exempt |
 | The shelf's stock | each standing maker three components, two modules and a chassis the roster lacks, drawn again at every point of the Convergence | enough that a visit has something, few enough that it is not the catalogue |
 
 What these do to a run that wins all twelve (`tools/economy_model.py`, docs/measurements.md, 20
@@ -110,8 +110,8 @@ what they need ... It's very akin to an ARPG and that's cool, loot is fun".
 
 All built, 19 to 21 December: the engine (one purse, the damage fee, the capital by quarters, the
 rush by its chassis, the upgrade by the difference, no blueprints and no token, basics built,
-the drops, selling, a wipe felling the city and the withdrawal); the shelf, a besieged maker's
-dearer and then rarer; the runner's spending policy; the screens (the showroom as the shop, a
+the drops, selling, a wipe felling the city and the withdrawal); the shelf, with a damaged city's
+shop costing more and then stocking less; the runner's spending policy; the screens (the showroom as the shop, a
 slot's shelf on a Frame's bill, the drops in a fight's summary); `docs/rules.md` and the proposal
 retired. What is left is content's, each its own session (`docs/rules.md`, Known gaps): the
 tier-two basics, and each higher chassis's stock re-dealt to basics. Then his play moves the

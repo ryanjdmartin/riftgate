@@ -172,9 +172,9 @@ play line in the to-do's Ryan list.
   mission select that opens its own sheet, and no shown word says "turn" (the bible's section 3,
   the clock row). A rift deals its battle's seed, its boss and its maker's offer as it opens, so
   a front's sheet names the ground, the boss, the domain's road to its final and what a win
-  brings; every win brings the boss's token (blueprints of the rift's tier or under) and the
-  maker's offer; a blueprint builds for salvage, modules fit, and the commander's two powers
-  are chosen in the hangar from every power the engine runs. The staging ground is a seventh cut
+  brings; every win brings the maker's offer, and the economy is item 9's below (one purse of
+  salvage, the shop, basics built); modules fit, and the commander's two powers are chosen at
+  the briefing from every power the engine runs. The staging ground is a seventh cut
   and the table and the bay a second, each to be judged running (`RIFTGATE_YARD_DEBUG=1`,
   `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`; `tools/yard_clip.gd` makes a clip of the
   ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
@@ -183,7 +183,7 @@ play line in the to-do's Ryan list.
   the phone is unmeasured (the measurements' entry of 13 December, with the remedy not built);
   his take on the flow (14 December) is built and unread (`docs/campaign_flow_proposal.md`
   says what stands in for the table's zoom and the hangar floor), and the screens' words are drafts. Not built:
-  procurement, a domain's theme for its token (a content session's: the to-do) and the powers'
+  a domain's theme for its drops (a content session's: the to-do) and the powers'
   unlocks (every power open until he decides them). The bible's section 12 holds what unlocks a
   power and whether which domain to chase is a plan or the moment's call. The
   first battle is built as he decided it (the rules' The first battle). The runner's plain player,
@@ -454,8 +454,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    battle's menu, and the runner's spending policy (`docs/campaign_run.md`, which reads none of
    the prices yet: its plain player wins no battle, as before the build, and with a wipe now a
    city fallen its runs end by the fourth turn). Since built: the showroom as the shop (20
-   December), the drops as he set them (20 December), and a besieged maker's shelf dearer and then
-   rarer, a slot buying off the shelf on its page's bill and the drops in a fight's summary (21
+   December), the drops as he set them (20 December), and a damaged city's shop costing more and then
+   stocking less, a slot buying off the shelf on its page's bill and the drops in a fight's summary (21
    December). Left, content's, each its own session: tier-two basics and each higher chassis's
    stock re-dealt to basics (`docs/rules.md`, Known gaps); then Ryan's play moves the
    placeholders. The proposal it was argued in is retired (git keeps it: the

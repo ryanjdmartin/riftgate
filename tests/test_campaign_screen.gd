@@ -387,7 +387,7 @@ func test_a_frames_page_refits_in_its_panel() -> void:
 	assert_eq(str(s._pick.get("kind", "")), "hardpoint", "the hardpoint opens in the panel")
 	assert_true(s._info == null, "and nothing covers the pad")
 	var said := _words(s._list)
-	assert_true(said.contains("FITTED") and said.contains("IN THE STORES") and said.contains("ON OTHER FRAMES") and said.contains("BASICS"), "what it holds, the stores, the other Frames' pieces and the basics")
+	assert_true(said.contains("FITTED") and said.contains("IN INVENTORY") and said.contains("ON OTHER FRAMES") and said.contains("BASICS"), "what it holds, the stores, the other Frames' pieces and the basics")
 	var stored := int(s.run.components.get(held, 0))
 	s._fit(m.uid, 0, spare)
 	assert_eq(str(m.loadout[0]), spare, "the stored piece is fitted")
@@ -475,11 +475,11 @@ func test_procurement_buys_off_the_shelf() -> void:
 	var s := _past_the_first()
 	s.run.salvage = 100000
 	s._show_view("procurement")
-	assert_true(has_button(s._list, "VIEWING"), "the shelf lists its wares, one chosen as the shop opens")
+	assert_true(has_button(s._list, "VIEWING"), "the shelf lists its items, one chosen as the shop opens")
 	assert_true(has_button(s._list, "VIEW"), "and the rest to look at")
-	var first := s._ware
-	assert_false(first.is_empty(), "the first ware is chosen")
-	var at := s._ware_at(first)
+	var first := s._item
+	assert_false(first.is_empty(), "the first item is chosen")
+	var at := s._item_at(first)
 	var city_id := str(at[0])
 	var n := (s.run.shelf[city_id] as Array).size()
 	assert_eq(s._primary.text, "BUY", "BUY takes the one chosen")
@@ -487,29 +487,29 @@ func test_procurement_buys_off_the_shelf() -> void:
 	s._on_primary()
 	assert_eq((s.run.shelf[city_id] as Array).size(), n - 1, "one bought off it")
 	assert_true(s.run.salvage < 100000, "for salvage")
-	assert_true(s._ware_at(first).is_empty(), "the ware bought is gone from the shelf")
-	assert_true(s._ware != first, "and another is chosen")
-	assert_true(s._shelf_wares.any(func(w) -> bool: return str(w["key"]) == first), "the room's layout keeps its place, sold")
+	assert_true(s._item_at(first).is_empty(), "the item bought is gone from the shelf")
+	assert_true(s._item != first, "and another is chosen")
+	assert_true(s._shelf_items.any(func(w) -> bool: return str(w["key"]) == first), "the room's layout keeps its place, sold")
 	s.free()
 
 
-func test_procurement_views_a_ware_and_refuses_what_the_purse_cannot_take() -> void:
+func test_procurement_views_a_item_and_refuses_what_the_purse_cannot_take() -> void:
 	var s := _past_the_first()
 	s.run.salvage = 100000
 	s._show_view("procurement")
-	var wares := s._wares_now()
-	assert_true(wares.size() >= 2, "a shelf with something to choose between")
-	var other := str(wares[wares.size() - 1]["key"])
-	s._show_ware(other)
-	assert_eq(s._ware, other, "a ware chosen from its row")
+	var items := s._items_now()
+	assert_true(items.size() >= 2, "a shelf with something to choose between")
+	var other := str(items[items.size() - 1]["key"])
+	s._show_item(other)
+	assert_eq(s._item, other, "an item chosen from its row")
 	assert_false(s._primary.disabled, "and the purse takes it")
 	s.run.salvage = 0
 	s._refresh()
-	assert_eq(s._ware, other, "still chosen")
+	assert_eq(s._item, other, "still chosen")
 	assert_true(s._primary.disabled, "but BUY is refused with the salvage short")
-	var before := (s.run.shelf[str(s._ware_at(other)[0])] as Array).size()
+	var before := (s.run.shelf[str(s._item_at(other)[0])] as Array).size()
 	s._on_primary()
-	assert_eq((s.run.shelf[str(s._ware_at(other)[0])] as Array).size(), before, "and nothing is taken")
+	assert_eq((s.run.shelf[str(s._item_at(other)[0])] as Array).size(), before, "and nothing is taken")
 	s.free()
 
 
@@ -767,9 +767,9 @@ func test_the_places_build_and_show_the_run() -> void:
 	s._show_view("procurement")
 	assert_eq(s._placed, "room", "Procurement is the showroom")
 	assert_true(s._room != null and s._room.render_target_update_mode != SubViewport.UPDATE_DISABLED, "drawn")
-	assert_eq(s._room.featured(), s._ware, "the ware chosen over its turntable")
-	var other := str(s._wares_now()[s._wares_now().size() - 1]["key"])
-	s._show_ware(other)
+	assert_eq(s._room.featured(), s._item, "the item chosen over its turntable")
+	var other := str(s._items_now()[s._items_now().size() - 1]["key"])
+	s._show_item(other)
 	assert_eq(s._room.featured(), other, "and another as it is chosen")
 	s.free()
 
@@ -827,18 +827,18 @@ func live_test_a_finger_chooses_a_city_reads_the_band_and_turns_the_pad() -> voi
 
 
 
-## A slot buys off the shelf without leaving the hangar (Ryan's flow, 14 December): the ware goes
+## A slot buys off the shelf without leaving the hangar (Ryan's flow, 14 December): the item goes
 ## straight into the slot on the page's bill; taken off again before SAVE it goes back onto its
 ## shelf with its price returned; DISCARD puts the shelf back; SAVE keeps it bought.
 func test_a_slot_buys_off_the_shelf_on_the_bill() -> void:
 	var s := _past_the_first()
 	s.run.salvage = 100000
 	var m: Campaign.Machine = s.run.ready_machines()[0]
-	var wares: Array = s._wares_now().filter(func(w) -> bool: return str(w["kind"]) == "component")
-	assert_false(wares.is_empty(), "a shelf with a component on it")
-	var key := str(wares[0]["key"])
-	var id := str(wares[0]["id"])
-	var price := int(wares[0]["price"])
+	var items: Array = s._items_now().filter(func(w) -> bool: return str(w["kind"]) == "component")
+	assert_false(items.is_empty(), "a shelf with a component on it")
+	var key := str(items[0]["key"])
+	var id := str(items[0]["id"])
+	var price := int(items[0]["price"])
 	var held := str(m.loadout[0])
 	s._open_frame(m.uid)
 	s._open_hardpoint(m.uid, 0)
@@ -846,25 +846,25 @@ func test_a_slot_buys_off_the_shelf_on_the_bill() -> void:
 	s._buy_into(m.uid, 0, key)
 	assert_eq(str(m.loadout[0]), id, "bought straight into the hardpoint")
 	assert_eq(s.run.salvage, 100000 - price, "on the bill")
-	assert_true(s._ware_at(key).is_empty(), "off the shelf")
+	assert_true(s._item_at(key).is_empty(), "off the shelf")
 	assert_true(s._dirty(), "waiting on SAVE")
 	s._fit(m.uid, 0, held)
 	assert_eq(s.run.salvage, 100000, "taken off again, its price back")
-	assert_false(s._ware_at(key).is_empty(), "and back on its shelf")
+	assert_false(s._item_at(key).is_empty(), "and back on its shelf")
 	assert_eq(int(s.run.components.get(id, 0)), int((s._ledger["components"] as Dictionary).get(id, 0)), "never bought into the stores")
 	s._buy_into(m.uid, 0, key)
 	s._discard_frame()
 	assert_eq(s.run.salvage, 100000, "DISCARD pays nothing")
-	assert_false(s._ware_at(key).is_empty(), "and puts it back on the shelf")
+	assert_false(s._item_at(key).is_empty(), "and puts it back on the shelf")
 	assert_eq(str(m.loadout[0]), held, "the Frame as it was")
 	s._open_frame(m.uid)
 	s._open_hardpoint(m.uid, 0)
 	s._buy_into(m.uid, 0, key)
 	s._save_frame()
 	assert_eq(s.run.salvage, 100000 - price, "SAVE pays it")
-	assert_true(s._ware_at(key).is_empty(), "and it is bought")
+	assert_true(s._item_at(key).is_empty(), "and it is bought")
 	assert_eq(str(m.loadout[0]), id, "worn")
-	var mods: Array = s._wares_now().filter(func(w) -> bool: return str(w["kind"]) == "module")
+	var mods: Array = s._items_now().filter(func(w) -> bool: return str(w["kind"]) == "module")
 	if not mods.is_empty() and s.run.module_slots(m) > 0:
 		s._open_frame(m.uid)
 		s._open_module(m.uid, 0)

@@ -229,7 +229,7 @@ func _show_page(page: String) -> void:
 			_button("BACK", func() -> void: _back_from("keywords", "paused"), false, "ui_back")
 		"withdraw":
 			_title("WITHDRAW?")
-			var w := Hud.label("The city falls. The Frames standing come home, and the take so far is banked.", 18, Palette.MUTED)
+			var w := Hud.label("The city falls. Surviving Frames return, and you keep the salvage and loot earned so far.", 18, Palette.MUTED)
 			w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			w.autowrap_mode = TextServer.AUTOWRAP_WORD
 			_rows.add_child(w)

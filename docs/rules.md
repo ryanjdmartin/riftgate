@@ -2662,8 +2662,8 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   tier, its ground (the map's shape), its lead domain and guest, its boss, how far the lead
   domain stands from its final (its bosses beaten of the three that set it, the win that sets
   it, a final's win that beats it), the city's gate and
-  how many points of Convergence it holds if left alone, how much dearer its siege has made its
-  maker's shelf (and thinner, past half), and what a win there brings: what the
+  how many points of Convergence it holds if left alone, how much its gate damage has raised its
+  maker's shop prices (and cut its stock, past half the gate), and what a win there brings: what the
   city's maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
   die's entry, a module with its words). So a rift deals its battle's seed, its boss and its
   maker's offer as it opens, never as the battle starts. A front chosen, every other front
@@ -2713,12 +2713,12 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   of 0.08 a point of the engine's Convergence count, none at the start. A chassis costs 600, 800
   or 1,000 by its tier, a component 150, 225 or 300 by its tier, a module 150; a piece bought
   goes to the stores and leaves the shelf, a chassis joins the roster ready in its stock (one of
-  each chassis stays the rule). A city's siege is its maker's price: its shelf stands dearer by
-  half the share of its gate lost (a gate at half, a quarter dearer; near nothing, half again),
-  rounded to the five, from its first point lost until a win restores the gate; and past half its
-  gate lost each slot is stocked, as the shelf is drawn, on a chance falling from whole to none
-  at nothing. The capital's shelf is never marked up. A sale stays a share of the price
-  unbesieged.
+  each chassis stays the rule). Gate damage raises a maker's shop prices: by half the
+  share of its city's gate that is gone (a quarter more at half a gate, up to half again near
+  nothing), rounded to the nearest five, from the first point lost until a win restores the gate.
+  Once half the gate is gone the maker also stocks less: each slot is filled, at each restock, on
+  a chance that falls to none at a gate of nothing. The capital's shop is never marked up. A sale
+  is always a share of the base price.
 - **Selling**: any unfitted component or module in the stores, and any machine but the roster's
   last (what is fitted on it going back to the stores first), sells for a quarter of its price
   at the shelf: a component 37, 56 or 75, a module 37, a basic a quarter of its build price, a
@@ -2868,8 +2868,8 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     hardpoint lists the stores' pieces, what the other ready Frames wear to TAKE, every basic
     to BUILD straight into it and the shelf's components to BUY straight into it at their price,
     and a module slot the stores' modules and the shelf's. Nothing on the page is kept until
-    SAVE: it keeps a bill against the purse, a basic built or a ware bought there and taken off
-    again drops off it, a ware back onto its shelf where it stood, a tier bought
+    SAVE: it keeps a bill against the purse, a basic built or an item bought there and then taken
+    off again drops off the bill, the item going back on the shelf, a tier bought
     there has UNDO, and BACK asks to save, discard or stay. A wreck's page changes nothing; its
     rush, a sale and a purchase spend at once. What a hardpoint, a module slot, an upgrade or
     a power's slot may take is listed in the panel, under the Frame and never over it. The
@@ -2878,25 +2878,25 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     the pad and the one chosen showing its passive and its die under the rows.
   - **The showroom**, procurement, the shop (`Showroom`): a dark hall of glossy black under
     lamps, windowless and open down one side between columns onto more of itself, with brass,
-    benches and plants about it, a turntable at its middle behind a rope under a ring of
-    projectors, and the shelf of every standing city stood in it as the visit found it: each
-    chassis a small figure of light turning on a plinth about the turntable, a ring and a band
-    on the plinth in its maker's livery colour and its name and price on a card; each component
-    its silhouette turning in a lit case up the right wall, a column of cases a maker, its frame
-    in the maker's colour and its name and price under it; each module a token of light in the
-    glass counter at the wall's foot under its maker's column. The ware chosen is thrown large
-    over the turntable as a figure of light (a Frame its own, a component its silhouette or,
-    with none, a core of light in a ring, a module a ribbed block) and its display burns white;
-    a ware bought leaves its display empty until the shelf is drawn again. The eye stands at the
-    doors, framed between the head and the panel. Under it the shelf by maker, a besieged
-    maker's marked with how much dearer, a row a ware with its price and VIEW; the first is chosen as the room opens, a tap on a display in the room
-    or on a row's VIEW chooses another, and BUY takes it for its price, at once, the next on the
-    shelf chosen after.
+    benches and plants, and at its middle a roped-off turntable under a ring of projectors.
+    Everything on the shelf is on display, laid out as it was when the visit began. Each chassis
+    is a small hologram turning on a plinth near the turntable, the plinth ringed in its maker's
+    livery colour, with a card giving its name and price. Each component is its silhouette
+    turning in a lit case on the right wall, one column of cases per maker, framed in the maker's
+    colour, with its name and price underneath. Each module is a hologram in the glass counter
+    under its maker's column. The selected item is projected large over the turntable (a Frame as
+    itself, a component as its silhouette or, if it has none, a glowing core in a ring, a module
+    as a ribbed block) and its display lights up white. An item that has been bought leaves its
+    display empty until the next restock. The camera stands at the doors and frames the turntable
+    between the header and the panel. The panel lists the shelf by maker, a damaged city's maker
+    marked with its price increase, one row per item with its price and VIEW. The first item is
+    selected when the room opens; tapping a display in the room or a row's VIEW selects another;
+    BUY takes the selected item at its price, at once, and selects the next.
   The run saves after every change but a Frame's unsaved page, and resumes where it stood, a
   battle under way included. `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
   keeps the pad's flyer flying, `RIFTGATE_YARD_SCENE` stands a scene by its parts, any of
   them in any order (`rail,night,busy,foot`), `RIFTGATE_TABLE_DEBUG=1` shows every state
-  of the table at once, and `RIFTGATE_SHOWROOM_DEBUG=1` throws each ware over the turntable in
+  of the table at once, and `RIFTGATE_SHOWROOM_DEBUG=1` shows each item over the turntable in
   turn, to judge each running. The screens' words are
   furniture, drafts until the flow settles.
 - Not built: the commander's unlocks, Sponsorship's offer at a run's end, livery.
