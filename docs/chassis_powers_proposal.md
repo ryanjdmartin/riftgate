@@ -259,12 +259,13 @@ again.
 - Instant's form beside it, the die staying where it is: the Knuckles punch again while the heat
   holds, and the Chainsaw Claw goes twice, as its text says.
 
-With either, nothing in the action phase waits on a draw: the undo reaches every spend, and the
-preview can promise every kill.
+With either, Rapid and the act-agains draw nothing in the action phase, so the undo reaches every
+spend and the preview can promise every kill, but for two printed draws: the Negentropy Spinner's
+"Reroll to a random component" (the Cassowary's) and the Reheat Uplink's roll of an ally's die (the
+Giant Petrel's, which a set would turn into Direct Order's copy). Each is its chassis pass's.
 
 Claude's lean: B2, one rule for every act-again, priced back piece by piece in the chassis pass
-where it runs too strong. The Negentropy Spinner's printed "Reroll to a random component" is then
-the one draw left after the roll phase, the Cassowary's own, for its pass.
+where it runs too strong.
 
 Bench:
 - Rapid random after the roll phase, a gift and not a decision (Claude's lean of 20 December):
