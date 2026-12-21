@@ -1105,9 +1105,9 @@ func _open_menu() -> void:
 	if _menu == null:
 		_menu = PauseMenu.new()
 		_menu.display_changed.connect(func(key: String, _value: Variant) -> void:
-			if key == "aa_mode" or key == "map_view":
+			if key == "aa_mode" or key == "map_view" or key == "map_look":
 				MapOrient.apply_setting()
-				_map.set_field(battle.field)   # the anti-aliasing, or the map turned
+				_map.set_field(battle.field)   # the anti-aliasing, the map turned, or its look
 				_refresh()
 			_apply_display())
 		_menu.hud_changed.connect(_rebuild)
@@ -1129,9 +1129,9 @@ func _apply_display() -> void:
 	_built_map = _map_switches()
 
 
-## What the map is built with that a settings switch changes: the AA mode and the map's view.
+## What the map is built with that a settings switch changes: the AA mode, the map's view and its look.
 func _map_switches() -> String:
-	return str([Hud.aa_mode(), Settings.display.get("map_view", "wall_left")])
+	return str([Hud.aa_mode(), Settings.display.get("map_view", "wall_left"), Settings.map_look()])
 
 
 ## A colour change rebuilds the screen from the battle (the skirmish, if one is open,

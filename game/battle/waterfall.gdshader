@@ -6,12 +6,15 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+#include "res://game/battle/projection.gdshaderinc"
+
 uniform sampler2D tile : source_color, filter_nearest, repeat_enable;
 uniform float lift = 1.35;          // brightness, since the tiles were tuned unlit
 uniform float speed = 1.1;          // the fall's lengths a second
 uniform float lanes = 14.0;         // foam lanes along the lip
 uniform float fade_floor = 0.45;    // how dark at the foot, a share of the lit tone
 uniform vec3 foam = vec3(0.86, 0.94, 1.0);
+uniform float projected = 0.0;      // 1: made of the projection's light (MAP LOOK)
 
 float hash(float n) {
 	return fract(sin(n * 12.9898) * 43758.5453);
@@ -30,4 +33,9 @@ void fragment() {
 	ALBEDO = min(col * mix(1.0, fade_floor, UV.y), vec3(1.0));
 	ROUGHNESS = 0.35;
 	METALLIC = 0.0;
+	if (projected > 0.5) {
+		ALBEDO = vec3(0.0);
+		SPECULAR = 0.0;
+		EMISSION = projection_water(projection_luma(col) * 1.2) * mix(1.0, fade_floor, UV.y) * projection_scan(FRAGCOORD.xy);
+	}
 }

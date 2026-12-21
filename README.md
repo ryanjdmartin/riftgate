@@ -556,6 +556,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 # What any run looks like
 #   RIFTGATE_SKIRMISH_CONTROLS=bottom|middle      the skirmish's controls, over the saved setting
 #   RIFTGATE_MAP_VIEW=left|bottom                 the battle map's turn, over the saved MAP VIEW (the wall at the left, or at the bottom)
+#   RIFTGATE_MAP_LOOK=terrain|projection          what the battlefield is made of, over a debug build's saved MAP LOOK (the trial: docs/battlefield_view_proposal.md)
 #   RIFTGATE_HUD=green|amber|blue                 the HUD colour
 #   RIFTGATE_AA=off|fxaa|msaa2|msaa4              the AA mode (the player's SETTINGS, AA MODE; MSAA 4X by default)
 #   RIFTGATE_SAFE=<top>,<bottom>                  keeps a phone's safe bands clear

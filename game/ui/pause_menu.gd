@@ -149,6 +149,7 @@ func _show_page(page: String) -> void:
 			_slider("VOICE", "voice")
 			_credit("Voice: Jenny (Dioco)")   # her licence asks for it (CREDITS.md is the record)
 			if OS.is_debug_build():
+				_choice_row("MAP LOOK", "map_look", Settings.MAP_LOOKS)   # what the battlefield is made of, a trial (Settings.map_look)
 				_toggle("EVERY LINE", "voice_test")   # Jenny on every hook, every time: to hear them all on the phone
 				_button("TRIALS", func() -> void: _show_page("trials"))   # the trial dials, each a number still to be picked by play (the page's own note lists them), a page of their own so the settings fit every glass
 				_button("COLOURS", func() -> void: _show_page("colours"))   # the colours that carry a meaning and the HUD presets, by wheel or hex (ColourTuner)

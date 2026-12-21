@@ -1257,7 +1257,8 @@ func _lay_ground(bg: HudBackdrop) -> void:
 	var backdrop := camera.duplicate()
 	backdrop.merge({"biome": _biome(), "dim": 0.9})
 	var floor := camera.duplicate()
-	floor.merge({"seam": (foes.end.y if bottom else (ROW_Y + DIE_Y) * 0.5) - field.position.y, "seam_band": 34.0, "grid": 0.14, "grid_fade": 220.0})
+	floor.merge({"seam": (foes.end.y if bottom else (ROW_Y + DIE_Y) * 0.5) - field.position.y, "seam_band": 34.0, "grid": 0.14, "grid_fade": 220.0,
+		"lit": Settings.map_look() == "projection"})   # MAP LOOK's trial: the map the table's light, the fight the place itself
 	bg.grounds = [[field, sk.terrain, sk.rng.seed, "backdrop", backdrop], [field, sk.terrain, sk.rng.seed + 1, "floor", floor]]
 	bg.rules = [field.position.y, field.end.y]
 	bg.glass = []

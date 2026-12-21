@@ -314,6 +314,35 @@ static func height_of_step(e: int) -> float:
 	return WATER_DROP if e < 0 else float(e) * STEP
 
 
+## MAP LOOK, a debug build's trial (Ryan, 21 December, of the battlefield as the briefing table's
+## projection seen close: "Let's see where A takes us"): under the projection the ground, the
+## road, the falls and what stands on them (the props, the city, the wall, the gate, a cache) are
+## made of the table's light (projection.gdshaderinc), every edge traced in light, the grid
+## hotter and nothing blurred; the machines and their wrecks stay the solid, lit models they are,
+## inked and outlined as ever, and the painting is untouched. Settings.map_look says which.
+var _projected := Settings.map_look() == "projection"
+const PROJECTED_GRID := 2.2   # the grid's gain over its own under the projection: the ground is dark, so the lines carry the hexes
+var _light_of: Dictionary = {}   # a lit material -> its like in the projection's light
+
+## A lit material's like made of the projection's light (projected.gdshader): its tile and its
+## colour's lightness in the land's teal, a lamp or a lit window at the ramp's top. What is no
+## lit surface stays as it is: a shader's own (the ground's read `projected` themselves, the grid,
+## a trace) and an unshaded dark (a column's rim).
+func _of_light(m: Material) -> Material:
+	var lit := m as BaseMaterial3D
+	if lit == null or (lit.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and not lit.emission_enabled):
+		return m
+	if not _light_of.has(m):
+		var pm := ShaderMaterial.new()
+		pm.shader = load("res://game/battle/projected.gdshader")
+		if lit.albedo_texture != null:
+			pm.set_shader_parameter("tile", lit.albedo_texture)
+		pm.set_shader_parameter("tone", lit.albedo_color)
+		pm.set_shader_parameter("lamp", 1.0 if lit.emission_enabled else 0.0)
+		_light_of[m] = pm
+	return _light_of[m]
+
+
 ## Flat colour: unshaded so the palette stays exact, two-sided so winding never matters.
 func _flat(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -358,6 +387,7 @@ func _terrain_material(tile: String, ripple: float = 0.0, shade: float = 1.0) ->
 	m.set_shader_parameter("tile_world", TILE_WORLD)
 	m.set_shader_parameter("ripple", ripple)
 	m.set_shader_parameter("lift", 1.35)
+	m.set_shader_parameter("projected", 1.0 if _projected else 0.0)
 	_materials[tile] = m
 	return m
 
@@ -417,6 +447,7 @@ func _falls_material() -> ShaderMaterial:
 		var path := "res://art/terrain/%s.png" % TILE[BattleMap.Terrain.WATER]
 		if ResourceLoader.exists(path):
 			_falls_mat.set_shader_parameter("tile", load(path))
+		_falls_mat.set_shader_parameter("projected", 1.0 if _projected else 0.0)
 	return _falls_mat
 
 
@@ -666,6 +697,7 @@ func _road_material(shaded: bool = false) -> ShaderMaterial:
 		if ResourceLoader.exists(path):
 			_road_mat.set_shader_parameter("tile", load(path))
 		_road_mat.set_shader_parameter("tile_world", TILE_WORLD)
+		_road_mat.set_shader_parameter("projected", 1.0 if _projected else 0.0)
 	return _road_mat
 
 
@@ -922,7 +954,7 @@ func _flush_batches() -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES if b.lines else Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
-		mi.material_override = b.material
+		mi.material_override = _of_light(b.material) if _projected else b.material
 		mi.layers = b.layers
 		if not b.shadow:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1003,7 +1035,7 @@ func _bake_model(node: Node3D, band: int) -> void:
 ## The display traces a thing's edges in light (TraceLines), lit by the scan bar as it
 ## passes. RIFTGATE_INK=dark starts them as black ink.
 var _trace_nodes: Array = []
-var _trace_mode := TraceLines.mode()
+var _trace_mode := "light" if Settings.map_look() == "projection" else TraceLines.mode()   # the projection's edges are light
 var _light_mat: ShaderMaterial = null
 var _ink_line_mat: StandardMaterial3D = null
 
@@ -1018,11 +1050,11 @@ func _trace(mi: MeshInstance3D, kind: String = "prop") -> void:
 var _pulse_mat: ShaderMaterial = null
 
 func _trace_material(kind: String) -> Material:
-	if _trace_mode == "pulse":
+	if _trace_mode == "pulse" or (_projected and kind == "unit"):   # a machine keeps its ink under the projection: it is no part of the light
 		if _pulse_mat == null:
 			_pulse_mat = TraceLines.pulse_material(Palette.HUD)
 		return _pulse_mat
-	if TraceLines.inked(_trace_mode, kind):
+	if TraceLines.inked(_trace_mode, "asset" if kind == "unit" else kind):
 		if _ink_line_mat == null:
 			_ink_line_mat = TraceLines.ink_material()
 		return _ink_line_mat
@@ -1521,7 +1553,7 @@ func _grid_material() -> ShaderMaterial:
 		_grid_mat = ShaderMaterial.new()
 		_grid_mat.shader = load("res://game/battle/grid.gdshader")
 		_grid_mat.set_shader_parameter("color", Palette.HUD)
-		_grid_mat.set_shader_parameter("gain", GRID_GAIN_PHONE if OS.has_feature("mobile") else GRID_GAIN)
+		_grid_mat.set_shader_parameter("gain", (GRID_GAIN_PHONE if OS.has_feature("mobile") else GRID_GAIN) * (PROJECTED_GRID if _projected else 1.0))
 		_grid_mat.set_shader_parameter("line_px", GRID_W * _density)
 		_grid_mat.set_shader_parameter("inset_px", maxf(0.5, GRID_INSET * _density))
 	return _grid_mat
@@ -2055,7 +2087,7 @@ const OUTLINE := 2.0
 const MAX_BOXES := 32   # bleed.gdshader's `boxes`
 
 static func outline_px() -> float:
-	if not TraceLines.mode() in ["assets", "pulse"]:
+	if not TraceLines.mode() in ["assets", "pulse"] and Settings.map_look() != "projection":
 		return 0.0
 	var env := OS.get_environment("RIFTGATE_OUTLINE")
 	return float(env) if not env.is_empty() else OUTLINE
@@ -2476,6 +2508,8 @@ func _make_cache(kind: String) -> Node3D:
 				m.roughness = 0.95
 				m.metallic = 0.0
 				m.metallic_specular = 0.15
+				if _projected:
+					mi.set_surface_override_material(i, _of_light(m))   # a cache is the land's, surveyed: made of its light
 	_marker(node)
 	return node
 
@@ -2601,7 +2635,7 @@ func _machine_model(u: Unit, fit_k := 1.0, aloft := true) -> Dictionary:
 	var node := _model(model_id, maker, u.paint, MechView3D.plan_for(u, db) if model_id == u.chassis_id else [], model_id == u.chassis_id)
 	MechView3D.launches_of(node, MechRig.load_sidecar(model_id))   # what a weapon fires out of the machine stays hidden on the map (the Lammergeier's drones)
 	MechWeld.weld(node, MechWeld.kept_parts(model_id))   # a mesh a material in each moving group (the battery plan), before the traces and the fit read it
-	_marker(node)
+	_marker(node, "unit")
 	var aabb := _bounds(node)
 	var widest := maxf(aabb.size.x, aabb.size.z)
 	var fit := fit_for(str(db.chassis.get(u.chassis_id, {}).get("size", ""))) * fit_k
@@ -2635,9 +2669,9 @@ func _machine_model(u: Unit, fit_k := 1.0, aloft := true) -> Dictionary:
 
 ## On the map a mech is the same textured model as the skirmish, traced in light so it
 ## still reads at one hex.
-func _marker(node: Node) -> void:
+func _marker(node: Node, kind: String = "asset") -> void:
 	for child in node.find_children("*", "MeshInstance3D", true, false):
-		_trace(child, "asset")
+		_trace(child, kind)
 
 
 ## The union of every mesh's bounds under `node`, in the node's own space (a welded mesh's

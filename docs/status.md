@@ -45,12 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1928 tests, 450,044 checks, green on 4.8-beta4 (19 December, Retask a roll and Direct Order a
-  set, beside a Sprite a weapon is held over showing all its lines, the die's and a Sprite's readout
-  with their hits a line of their own and the Echidna's Tether without its Sap). Read the checks' count, never
-  the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
-  log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
-  past 400 seconds), ten and a half on the desk.
+- Tests: 1931 tests, 450,058 checks, green on 4.8-beta4 (21 December, MAP LOOK's trial).
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
@@ -140,6 +135,11 @@ play line in the to-do's Ryan list.
   machine on a cache claims it, a lost machine's wreck holds its hex, and the rift's shell walls
   the seven hexes beside it until the Rupture bursts it. Six map shapes by the seed. The rules' The
   battlefield (Laying a move and The button among it); the bible's section 4.
+  What the battlefield is, a display or a view of the place, is open and on trial (21 December,
+  `docs/battlefield_view_proposal.md`): a debug build's MAP LOOK draws it as the briefing table's
+  projection, for his read on the phone; the game's own look is unchanged. Found beside it and
+  not fixed: the ground's tops are wound as back faces, so the sun and every shadow miss the
+  ground (the proposal's last section).
 - **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
   battles (`game/campaign/`, the harness's Campaign), in three places built in code on Ryan's
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly

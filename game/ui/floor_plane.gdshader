@@ -23,6 +23,7 @@ uniform float grid_fade = 140.0;   // the grid is whole where a hex is a sixth o
 uniform float seam_y = -1.0e6;     // where the floor starts; above it, nothing of it
 uniform float seam_band = 30.0;
 uniform float seam_amp = 9.0;
+uniform float lit = 0.0;           // 1: the ground as a real place's in daylight (MAP LOOK's projection: the map is the table's and the fight is the place itself), its tile whole, the far ground paling into the air and the grid fainter
 
 varying vec2 local;
 
@@ -71,6 +72,13 @@ void fragment() {
 		col *= mix(1.05, 0.72, smoothstep(0.55, 1.0, p.y / band_size.y));
 		float edge = hex_inside(vec2(world.x, world.y - shift));
 		float line = step(edge, reach * 0.75) * legible;
-		COLOR = vec4(mix(col, hud.rgb, line * grid_alpha), 1.0);
+		float grid = grid_alpha;
+		if (lit > 0.5) {
+			col = texture(tile, world * tiles).rgb * (1.0 - 0.12 * side * side);
+			float air = 1.0 - smoothstep(0.0, band_size.y * 0.55, p.y - horizon);
+			col = mix(col, vec3(0.62, 0.68, 0.74), air * 0.45);
+			grid *= 0.7;
+		}
+		COLOR = vec4(mix(col, hud.rgb, line * grid), 1.0);
 	}
 }
