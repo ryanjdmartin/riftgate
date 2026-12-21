@@ -2611,6 +2611,71 @@ func test_a_lost_action_is_a_beat_of_the_replay_and_stalls_its_foe() -> void:
 	s.free()
 
 
+## A Sprite's own turn's end is a beat of the replay after its move (Ryan, 20 December: "end of turn
+## effects ... should happen in order, breaking it down"): at its place in the sim's order, naming
+## nothing, and landed on its view as a tick: the status's chip flares and counts off the stack that
+## went, and its gauge steps to what the tick left.
+func test_a_sprites_own_ticks_are_beats_after_its_move() -> void:
+	var s := _screen(5)
+	var before := s._before_enemy_turn()
+	var foes := s.sk.field_foes()
+	var a: Foe = foes[0]
+	var b: Foe = foes[1] if foes.size() > 1 else foes[0]
+	var blow := {"mech": 0, "absorbed": 0, "through": 10, "blocked": false, "broke_shield": false, "shield": 0, "hull": 50, "name": "Claw", "boss": false}
+	var first := blow.duplicate(); first["foe"] = a; first["seq"] = 0
+	var second := blow.duplicate(); second["foe"] = b; second["seq"] = 2
+	s.sk.turn_events = [first, second]
+	var tick := {"foe": a, "seq": 1, "status": "ablating", "n": 2, "hp": a.hp - 2, "left": 2}
+	s.sk.turn_ticks = [tick]
+	var steps := s._replay_steps(before)
+	assert_eq(steps.size(), 3, "two blows and a tick")
+	assert_eq(steps[1].get("tick"), tick, "the tick after its foe's move, before the next foe's, in the sim's order")
+	assert_eq([str(steps[1]["announce"]), (steps[1]["blow"] as Array).size()], ["", 0], "naming nothing and landing no blow")
+	var v := s._foe_view_for(a)
+	var glyph := SkirmishScreen._foe_glyph("ablating")
+	v.statuses = v.statuses + [[glyph, "3", SkirmishScreen._foe_chip_colour("ablating"), "status", "debuff"]]
+	s._land_tick(tick, v)
+	assert_eq([v._spend_glyph, v._spend_text], [glyph, "-1"], "its Ablating chip flares, a stack going off it")
+	var row: Array = v.statuses.filter(func(c) -> bool: return str(c[0]) == glyph)[0]
+	assert_eq(str(row[1]), "2", "and counts what is left")
+	assert_eq(int(v.bars[0][0]), a.hp - 2, "its gauge steps to what the tick left")
+	s.free()
+
+
+## The player's turn's end lands a step at a time on its machine (Ryan, 20 December: "getting ablate
+## and knell and overheat should happen in order, breaking it down"): each step's chip flares and
+## counts off the stack that went, every gauge it moved steps to what it left, and the machine is lit
+## in the colour of the status acting, the burn in the heat's.
+func test_the_turns_end_lands_a_step_at_a_time_on_its_machine() -> void:
+	var s := _screen(5)
+	var before := s._before_enemy_turn()
+	var ms: Skirmish.MechState = s.sk.mechs[0]
+	assert_eq(before["gauges"][0], [ms.unit.shield, ms.unit.hull, ms.heat], "the gauges to wind back to, the heat with them")
+	var v := s._mech_views[0]
+	var glyph := SkirmishScreen.status_glyph("ablating_mech")
+	v.statuses = v.statuses + [[glyph, "3", SkirmishScreen._chip_colour("ablating_mech"), "status", "debuff"]]
+	var was := [10, 50, 4]
+	var st := {"mech": 0, "kind": "ablate", "status": "ablating_mech", "n": 3, "shield": 7, "hull": 50, "heat": 4, "broke": false, "left": 2}
+	s._land_end_step(st, was)
+	assert_eq([int(v.bars[0][0]), int(v.bars[1][0]), int(v.bars[2][0])], [7, 50, 4], "its gauges step to what the step left")
+	assert_eq([v._spend_glyph, v._spend_text], [glyph, "-1"], "its Ablating chip flares, a stack going off it")
+	var row: Array = v.statuses.filter(func(c) -> bool: return str(c[0]) == glyph)[0]
+	assert_eq(str(row[1]), "2", "and counts what is left")
+	var burn := {"mech": 0, "kind": "burn", "status": "overheated", "n": 2, "shield": 7, "hull": 48, "heat": 4, "broke": false, "left": 0}
+	s._land_end_step(burn, [7, 50, 4])
+	assert_eq([v._spend_glyph, v._spend_text, int(v.bars[1][0])], ["heat", "", 48], "the burn flares the Overheated chip, counting nothing off it, and takes its hull")
+	var last := {"mech": 0, "kind": "ablate", "status": "ablating_mech", "n": 2, "shield": 5, "hull": 48, "heat": 4, "broke": false, "left": 0}
+	s._land_end_step(last, [7, 48, 4])
+	assert_false(v.statuses.any(func(c) -> bool: return str(c[0]) == glyph), "a last stack gone takes its chip")
+	s._spotlight(v, SkirmishScreen._end_step_colour("overheated"))
+	assert_true(v.acting and v.act_colour == Palette.HEAT, "lit for its burn in the heat's colour")
+	var foe_view := s._foe_view_for(s.sk.field_foes()[0])
+	s._spotlight(foe_view)
+	assert_true(not v.acting and v.act_colour.a == 0.0, "put out as the foes' turn lights its first")
+	assert_true(foe_view.acting and foe_view.act_colour.a == 0.0, "a foe in the enemy's own")
+	s.free()
+
+
 func test_the_plaque_shows_a_name_in_its_pixel_face() -> void:
 	var p := Plaque.new()
 	p.px = 4.0

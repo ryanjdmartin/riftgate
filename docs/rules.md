@@ -285,6 +285,13 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    machine neither burns nor overheats, its heat staying for the turn it is back, and
    everything it carries waits; a Phased machine burns and ticks as any other, what it carries
    being its own. A machine the tick or the burn wrecks is lost on its own turn, before the enemy acts.
+   On screen the turn's end plays a step a beat in that order, before the enemy acts: each machine
+   is lit while its own steps land, in the colour of the status acting (heat's for the burn); the
+   status's chip flares with the stacks the step takes off it, each gauge the step moves steps to
+   what it leaves with the number it moved rising off it, a broken shield shattering and a blow on
+   the hull flashing; a doom's stack going is a short beat on its chip, and its strike is named on
+   the plaque first, as a foe's named move is. What moves no gauge (Scorched and Sapped going,
+   Empowered halving, a dark entry lighting) has no beat: it shows as the replay ends.
 5. The enemy's turn (below). It starts with every foe's Armoured, Barrier and Ward going, its
    Brittle halving and its Exposed losing a stack; each foe's own turn then
    ends with its ticks and its Golden losing a stack, its action done or lost.
@@ -2030,7 +2037,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   just before its move lands until the next acts. Each foe makes its move, every step of it,
   and then its own turn ends (When a status ends, above): its Ablate takes its points, which
   may fell it, then Vitriol what that leaves, and each loses a stack; its Regenerating pays;
-  its Empowered halves; its Sapped goes; its Numbed loses a stack. A
+  its Empowered halves; its Sapped goes; its Numbed loses a stack. On screen its Ablate, its
+  Vitriol and its Regenerating are a beat each after its move, while it is still lit, its chip
+  flaring and its gauge stepping with the number rising off it; the rest shows as the replay ends. A
   suppressed foe does nothing and its turn ends the same way, its Suppressed spent and its stun
   resist landing as Numbed; on screen it is lit at its place all the same, lurches toward the
   machines and is caught short, shuddering, while its Suppressed chip flares and the status's name

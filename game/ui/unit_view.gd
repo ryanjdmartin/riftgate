@@ -92,8 +92,11 @@ var highlight: bool = false       # valid drop target while dragging a die
 ## The foe acting in the enemy's turn, lit from just before its move until the next acts (Ryan, 2
 ## November: "enemies need to highlight during their attacks, starting right before"): a glow in
 ## the enemy's violet behind its drawing and heavy corners breathing round it, so it reads by
-## structure and motion as well as hue.
+## structure and motion as well as hue. A machine its turn's end acts on is lit the same way, in
+## the colour of the status acting (`act_colour`; Ryan, 20 December: "end of turn effects ... should
+## happen in order, breaking it down").
 var acting: bool = false
+var act_colour := Color(0, 0, 0, 0)   # the light's colour while `acting`; clear for the enemy's
 ## A machine in its sealed form (the Polar Bear's Lockdown; Ryan, 2 November: "a better indication
 ## of what form it's in"): a heavy hexagon shell round its drawing in the shield's blue, steady,
 ## and a burst as it seals or opens (form_shift), rings closing in or thrown off with the word.
@@ -134,6 +137,7 @@ var _glitch_kind := "tear"        # "tear": slices jump sideways; "drop": the si
 var _glitch_for := 0.5            # how long this tear lasts
 var _spend: float = -1.0          # seconds since a store's stack went from a chip (the Nemesis's rage); negative when idle
 var _spend_glyph := ""           # the chip it went from
+var _spend_text := "-1"          # what rises off it: the count going, or what the status moved
 const SPEND_SECONDS := 0.55
 var _stall: float = -1.0          # seconds since a stun took its action (stall); negative when idle
 var _stall_glyph := ""           # the stun's chip, flaring
@@ -196,6 +200,14 @@ func _bars_height() -> float:
 ## The room a capped store's bar takes in the stack: a gauge's own step.
 func _store_step() -> float:
 	return BAR_STEP if store.size() >= 2 and int(store[1]) > 0 else 0.0
+
+
+## Gauge `k`'s bar in this view's space, as drawn above the drawing (bars_above); empty where it
+## draws none: where a number about the gauge rises from.
+func bar_rect(k: int) -> Rect2:
+	if not bars_above or k < 0 or k >= bars.size() or dead:
+		return Rect2()
+	return Rect2(size.x * 0.1, _bars_top() + k * BAR_STEP, size.x * 0.8, BAR_H)
 
 
 ## The top of the stack of gauges above the drawing.
@@ -466,10 +478,12 @@ func glitch(kind: String = "tear", seconds: float = 0.5) -> void:
 
 ## A stack spent from one of this unit's chips (the Nemesis's rage rolling its die again,
 ## Ryan, 13 October): the chip flashes hot, a ring and sparks burst off it and a "-1" rises.
-## Called by the skirmish screen as the stack goes, before the die rolls.
-func spend_chip(glyph: String) -> void:
+## Called by the skirmish screen as the stack goes, before the die rolls. A status acting as its
+## carrier's turn ends flares its chip the same way (`text` what rises off it, empty for none).
+func spend_chip(glyph: String, text: String = "-1") -> void:
 	_spend = 0.0
 	_spend_glyph = glyph
+	_spend_text = text
 	# A capped store's stack goes from its bar (the rage, 22 October): the burst is on the
 	# segment that just emptied, the count having already dropped.
 	if store.size() >= 4 and str(store[3]) == glyph and int(store[1]) > 0:
@@ -643,10 +657,12 @@ func _draw_spend(mono: Font) -> void:
 	var rect: Rect2 = _chip_rects[_spend_glyph][0]
 	var col: Color = _chip_rects[_spend_glyph][1]
 	_draw_chip_flare(rect, col, _chip_rects[_spend_glyph][2], t)
+	if _spend_text.is_empty():
+		return
 	# The count going: a -1 rising off the chip, on a dark edge so it holds over any ground.
 	var y := rect.position.y - 8.0 - 30.0 * t
-	draw_string_outline(mono, Vector2(rect.position.x, y), "-1", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 22, 4, Color(Palette.BG, (1.0 - t * t) * 0.9))
-	draw_string(mono, Vector2(rect.position.x, y), "-1", HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 22, Color(col, 1.0 - t * t))
+	draw_string_outline(mono, Vector2(rect.position.x - 20.0, y), _spend_text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + 40.0, 22, 4, Color(Palette.BG, (1.0 - t * t) * 0.9))
+	draw_string(mono, Vector2(rect.position.x - 20.0, y), _spend_text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + 40.0, 22, Color(col, 1.0 - t * t))
 
 
 ## A chip flaring at `rect`, `t` from 0 to 1 over a spend's beat: it floods with its colour, white at
@@ -687,10 +703,11 @@ func _draw() -> void:
 	var sil := _silhouette()
 	var vis := _visible()
 	var act := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * ACT_RATE) if acting and not dead else -1.0
+	var act_col := act_colour if act_colour.a > 0.0 else Palette.ENEMY
 	if act >= 0.0:
 		# The acting foe's glow, behind everything it draws.
-		Hud.fill_poly(self, Hud.cut(vis.grow(12.0), 12.0), Color(Palette.ENEMY, 0.18 + 0.17 * act))
-		Hud.stroke_poly(self, Hud.cut(vis.grow(12.0), 12.0), Color(Palette.ENEMY, 0.35 + 0.3 * act), 2.0)
+		Hud.fill_poly(self, Hud.cut(vis.grow(12.0), 12.0), Color(act_col, 0.18 + 0.17 * act))
+		Hud.stroke_poly(self, Hud.cut(vis.grow(12.0), 12.0), Color(act_col, 0.35 + 0.3 * act), 2.0)
 	if sprite != null and ground_shadow:
 		var foot := ground_at if ground_at.x >= 0.0 else Vector2(vis.get_center().x, vis.end.y + hover - 1.0)
 		var rx := shadow_rx if shadow_rx > 0.0 else vis.size.x * (0.4 if hover > 0.0 else 0.5)
@@ -733,7 +750,7 @@ func _draw() -> void:
 		# Heavy corners breathing round the acting foe, on a dark edge so they hold on any ground.
 		var r := vis.grow(14.0 + 4.0 * act)
 		Hud.brackets(self, r, 22.0, Color(Palette.BG, 0.8), 7.0)
-		Hud.brackets(self, r, 22.0, Palette.ENEMY, 4.0)
+		Hud.brackets(self, r, 22.0, act_col, 4.0)
 	if _shatter >= 0.0:
 		_draw_shatter(vis)
 	if (shell or _shift >= 0.0) and not dead:

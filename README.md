@@ -615,6 +615,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_FULL_GLOW_DEBUG  every store whose bar glows while full (the Cassowary's Spun Up) held full, glowing and pulsing (skirmish)
 #   RIFTGATE_ROUND_CUE_DEBUG  the round's turn on the fight's header every three seconds: the tag swelling white, its rings, the sweep along the bar's foot (skirmish)
 #   RIFTGATE_STALL_DEBUG      one foe after another losing its action to a stun every two seconds: the lurch caught short, its Suppressed chip flaring, the name rising, the refusal (skirmish)
+#   RIFTGATE_TURN_END_DEBUG   a made-up turn's end on the next machine every eight seconds, a step a beat (Ablate, Regenerating, Coolant, a Knell's stack and its strike, a seal's heat, a burn), then a foe's Ablate and Regenerating (skirmish)
 #   RIFTGATE_GAUGE_DEBUG      the top bar's gauges moved in turn every 2.2 s, each flashing as a change does, the gate's as a loss (battle)
 #   RIFTGATE_SUMMARY_DEBUG    a fight's summary over its outcome played again every four seconds, a formation's fall standing in where the fight paid nothing (battle)
 #   RIFTGATE_CACHE_DEBUG      a cache of every kind beside the team and by the rift (a new battle)

@@ -48,7 +48,9 @@ func test_a_doom_strikes_at_the_end_of_its_frames_second_turn_for_its_own_number
 	sk._doom_mechs()
 	assert_false(Effects.has(u, "knell"), "the last stack goes")
 	assert_eq(hull - u.hull, blow, "and strikes for its own number")
-	assert_true(sk.ablations.any(func(a) -> bool: return str(a.get("doom", "")) == "knell"), "landed with the turn's end, for the screen to show before the foes' turn")
+	assert_true(sk.turn_end_of("doom").any(func(a) -> bool: return str(a["status"]) == "knell" and int(a["n"]) == blow), "landed with the turn's end, for the screen to show before the foes' turn")
+	assert_eq(sk.turn_end.map(func(st: Dictionary) -> String: return str(st["kind"])), ["doom_tick", "doom"], "the stack going and the strike, each its own step, in order")
+	assert_eq(int(sk.turn_end[0]["left"]), 1, "the stack going leaves its count on record, for its chip")
 
 
 func test_a_doom_is_a_hit_a_barrier_negates_and_a_ward_turns_its_move_away() -> void:

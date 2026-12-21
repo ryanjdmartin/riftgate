@@ -106,7 +106,7 @@ class TraceSkirmish extends Skirmish:
 			bits.append(str(hp_after_ticks(f)))
 		_emit("before end", "\n".join(bits))
 		var r := super.end_round()
-		_emit("end_round", str(r) + "\n" + _new_log() + "\n" + tr.ser(turn_events) + "\n" + tr.ser(turn_specials) + "\n" + tr.ser(overheats) + "\n" + _state())
+		_emit("end_round", str(r) + "\n" + _new_log() + "\n" + tr.ser(turn_events) + "\n" + tr.ser(turn_specials) + "\n" + tr.ser(turn_end) + "\n" + _state())
 		return r
 
 

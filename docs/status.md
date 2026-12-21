@@ -45,11 +45,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1955 tests, 450,865 checks, green on 4.8-beta4 (20 December, the drops as Ryan set them and the showroom as the
-  shop, merged with the Gauntlet's code by its name, the main menu and the catch's queue: the other
-  machines ordered onto other packs while a hunter's catch waits, a caught machine held for its own
-  catch and the runner's player joining each catch with every free machine that can reach it; the
-  orders board printing a pack's whole name and the fight's badge hollow). Read the checks' count,
+- Tests: 1957 tests, 450,883 checks, green on 4.8-beta4 (21 December, the turn's end a step a beat). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.
@@ -296,7 +292,11 @@ play line in the to-do's Ryan list.
   (`RoundRift`); then a stunned foe's lost action played at its place in the foes' turn
   (`Skirmish.turn_skips`, `UnitView.stall`), a move with no blow wearing the mark of what it lays
   (the Half-Gel's Engulf, its Ablate 1 on the mark) and the Changeover's roll never landing back on
-  it (the rules' The folded die).
+  it (the rules' The folded die). The sequencing (20 December, his "Things all happen
+  simultaneously"; his go on the 21st) is in three parts: the turn's end is built, a step a beat
+  Frame by Frame before the foes act and a Sprite's own ticks a beat each after its move
+  (`Skirmish.turn_end`, `Skirmish.turn_ticks`; the rules' The round and The enemy's turn); a spend's
+  own steps and the battlefield's events one at a time are the to-do's sequencing line.
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
