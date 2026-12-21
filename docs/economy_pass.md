@@ -74,6 +74,7 @@ three with two caches claimed. That is the unit the rest is cut from.
 | A boss's loot | a Relic's 30 to 40 salvage, two or three components and a module always | his "bosses 2-3", the last fight's prize |
 | A cache's module | one in the Relic's place of the blueprint chance, one time in two | the loot row's "modules too" |
 | The capital's gate | 300, 75 a fallen city | a quarter |
+| A besieged maker's shelf | dearer by half the share of its gate lost (a quarter at half a gate, a half near nothing), rounded to the five; past half its gate lost each slot stocked on a chance falling to none at nothing | his "dearer and then rarer while the siege lasts and gone at the fall", "a discrete reason to go fix it"; the capital's never |
 | The shelf's stock | each standing maker three components, two modules and a chassis the roster lacks, drawn again at every point of the Convergence | enough that a visit has something, few enough that it is not the catalogue |
 
 What these do to a run that wins all twelve (`tools/economy_model.py`, docs/measurements.md, 20
@@ -107,19 +108,14 @@ what they need ... It's very akin to an ARPG and that's cool, loot is fun".
 
 ## The build, in order
 
-1. `sim/campaign.gd`: one purse; no fee for a win and the damage fee; the capital by quarters,
-   no drain, no repair; the rush by its chassis; an upgrade by the difference; no blueprints, no
-   token; basics built; a chassis's stock re-dealt to basics (thirteen of the higher chassis
-   stock a find today, each its own chassis's session); elites' and bosses' loot; selling; a
-   wipe felling the city, and the withdrawal (the battle's menu is the screens').
-2. The shelf: its stock, its draw at each point, a fallen city's maker gone from it, a besieged
-   maker's stock "dearer and then rarer".
-3. The runner's spending policy (`tools/campaign_run.gd`), so the placeholders are read on the
-   bands: it buys everything it sees, too cheap; it never affords a spare, too dear; it ends
-   every run hoarding, nothing worth buying.
-4. The screens, with the flow's rework (`docs/campaign_flow_proposal.md`): a slot shows the
-   stores and the shelf, a basic built from it, a sale from it, the bill at Save.
-5. `docs/rules.md` rewritten to the build and its Known gaps cleared; the proposal retired.
+All built, 19 to 21 December: the engine (one purse, the damage fee, the capital by quarters, the
+rush by its chassis, the upgrade by the difference, no blueprints and no token, basics built,
+the drops, selling, a wipe felling the city and the withdrawal); the shelf, a besieged maker's
+dearer and then rarer; the runner's spending policy; the screens (the showroom as the shop, a
+slot's shelf on a Frame's bill, the drops in a fight's summary); `docs/rules.md` and the proposal
+retired. What is left is content's, each its own session (`docs/rules.md`, Known gaps): the
+tier-two basics, and each higher chassis's stock re-dealt to basics. Then his play moves the
+placeholders.
 
 ## Open
 

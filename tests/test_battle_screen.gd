@@ -1978,7 +1978,11 @@ func test_the_fights_outcome_shows_its_summary_the_meter_growing_to_what_it_pays
 	screen._end_turn_now()
 	assert_true(screen._overlay.visible, "the outcome shows")
 	var worth := ContentDB.worth_of(sq.squad)
-	assert_eq(summary.earned(), {"menace": worth, "salvage": Campaign.salvage_for(b.menace_killed + worth) - Campaign.salvage_for(b.menace_killed), "meter": worth + Battle.pack_bonus()}, "it reads what the fight pays")
+	var dropped := 0
+	for d in b.fight_drops():
+		dropped += int(d["salvage"])
+	assert_eq(summary.earned(), {"menace": worth, "salvage": Campaign.salvage_for(b.menace_killed + worth) - Campaign.salvage_for(b.menace_killed) + dropped, "meter": worth + Battle.pack_bonus()}, "it reads what the fight pays, what its fallen dropped among it")
+	assert_eq(summary._drops.get_child_count(), b.fight_drops().size(), "a line for each drop")
 	assert_eq(summary._salvage.text, Templates.say("hud.gain", {"n": 0}), "its numbers count up from nothing")
 	bar._process(0.0)
 	summary._process(0.1)

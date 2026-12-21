@@ -45,7 +45,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
   dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
   this line again after each.
-- Tests: 1955 tests, 450,865 checks, green on 4.8-beta4 (20 December, the drops as Ryan set them and the showroom as the
+- Tests: 1958 tests, 450,898 checks, green on 4.8-beta4 (21 December, a slot buying off the shelf, the
+  siege's shelf and the drops in the summary; before them the drops as Ryan set them and the showroom as the
   shop, merged with the Gauntlet's code by its name, the main menu and the catch's queue: the other
   machines ordered onto other packs while a hunter's catch waits, a caught machine held for its own
   catch and the runner's player joining each catch with every free machine that can reach it; the
@@ -444,7 +445,7 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    hardpoint, the inventory's SELL, PROCUREMENT the showroom as the shop since 20 December, the
    shelf stood in it and bought from it), his read of it running next; the showroom plays it
    straight (17 December, the bible's makers row), and a module has no blueprint (his call of 16
-   December). BUY at a hardpoint waits on the page's bill.
+   December). A Frame's slot buys off the shelf on its page's bill (21 December).
    Engineering waits on its design session.
 9. **The economy** (`docs/economy_pass.md`, its brief; decided 16 to 19 December): the engine's
    side is built (19 December) to the brief's shape and placeholders: one purse of salvage, the
@@ -452,11 +453,12 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    bosses' drops, the capital by quarters, a lost battle a city fallen, the withdrawal from the
    battle's menu, and the runner's spending policy (`docs/campaign_run.md`, which reads none of
    the prices yet: its plain player wins no battle, as before the build, and with a wipe now a
-   city fallen its runs end by the fourth turn). The screens hold it
-   as plain lists until the flow's rework. Left: the siege's "dearer then rarer" shelf, each
-   chassis's stock re-dealt to basics (each its own session), tier-two basics in content, the
-   drops in the fight's summary and the bill at Save (`docs/rules.md`, Known gaps); then Ryan's
-   play moves the placeholders. The proposal it was argued in is retired (git keeps it: the
+   city fallen its runs end by the fourth turn). Since built: the showroom as the shop (20
+   December), the drops as he set them (20 December), and a besieged maker's shelf dearer and then
+   rarer, a slot buying off the shelf on its page's bill and the drops in a fight's summary (21
+   December). Left, content's, each its own session: tier-two basics and each higher chassis's
+   stock re-dealt to basics (`docs/rules.md`, Known gaps); then Ryan's play moves the
+   placeholders. The proposal it was argued in is retired (git keeps it: the
    brief's head says where).
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the

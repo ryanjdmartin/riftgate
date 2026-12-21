@@ -2549,7 +2549,7 @@ a stat.
   the stores.
 - **Drops**: an elite's pack and a boss's unit, as their fight ends with them fallen, drop loot
   into the battle's take with no walk to fetch it, on a stream of the battle's seed and the pack;
-  the log says what dropped. Each drop is named for a kind of cache, whose salvage it holds, and
+  the fight's summary and the log say what dropped. Each drop is named for a kind of cache, whose salvage it holds, and
   has slots of its own (`drops` in `content/loot.json`): an elite's, a Carcass, one or two
   components of the battle's tier and a module one time in two; a boss's, a Relic, two or three
   and always a module. They are banked and lost with the rest of the take.
@@ -2582,8 +2582,9 @@ a stat.
   FIELD, read from what the fight will pay before the battle is told: the meter's gauge standing
   a moment where it stood, then growing to where the fight leaves it, flashing as it starts and
   again at each Fracture it passes, and under it the salvage and the Anathema the fight earned,
-  counting up, Anathema in pips (a worn pack's share to the hundredth). The salvage is what the
-  fight adds to the battle's, banked at its end as ever. At the Fractures
+  counting up, Anathema in pips (a worn pack's share to the hundredth), and what a fallen elite
+  or boss dropped, a line each as the log says it. The salvage is what the fight adds to the
+  battle's, its kills' and its drops', banked at its end as ever. At the Fractures
   the tier names (tier one's first; tier two's first and third; tier three's first, second and
   fourth) the lead domain's next own elite composition not yet sent this battle emerges at the
   rift, or a wanderer (`wanders`: Gilgamesh, the Reaper, the Wild Hunt, the World Eater, the
@@ -2661,7 +2662,8 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   tier, its ground (the map's shape), its lead domain and guest, its boss, how far the lead
   domain stands from its final (its bosses beaten of the three that set it, the win that sets
   it, a final's win that beats it), the city's gate and
-  how many points of Convergence it holds if left alone, and what a win there brings: what the
+  how many points of Convergence it holds if left alone, how much dearer its siege has made its
+  maker's shelf (and thinner, past half), and what a win there brings: what the
   city's maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
   die's entry, a module with its words). So a rift deals its battle's seed, its boss and its
   maker's offer as it opens, never as the battle starts. A front chosen, every other front
@@ -2711,7 +2713,12 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   of 0.08 a point of the engine's Convergence count, none at the start. A chassis costs 600, 800
   or 1,000 by its tier, a component 150, 225 or 300 by its tier, a module 150; a piece bought
   goes to the stores and leaves the shelf, a chassis joins the roster ready in its stock (one of
-  each chassis stays the rule).
+  each chassis stays the rule). A city's siege is its maker's price: its shelf stands dearer by
+  half the share of its gate lost (a gate at half, a quarter dearer; near nothing, half again),
+  rounded to the five, from its first point lost until a win restores the gate; and past half its
+  gate lost each slot is stocked, as the shelf is drawn, on a chance falling from whole to none
+  at nothing. The capital's shelf is never marked up. A sale stays a share of the price
+  unbesieged.
 - **Selling**: any unfitted component or module in the stores, and any machine but the roster's
   last (what is fitted on it going back to the stores first), sells for a quarter of its price
   at the shelf: a component 37, 56 or 75, a module 37, a basic a quarter of its build price, a
@@ -2858,9 +2865,11 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     more than one stands) and the BASICS (every basic with what a copy costs). A Frame opened
     stands on the pad with its plate, its stats, its codex, its die an entry a row with FIT or
     SWAP on each hardpoint, its module slots the same, and its upgrade with its price; a
-    hardpoint lists the stores' pieces, what the other ready Frames wear to TAKE, and every
-    basic to BUILD straight into it. Nothing on the page is kept until SAVE: it keeps a bill
-    against the purse, a basic built there and taken off again drops off it, a tier bought
+    hardpoint lists the stores' pieces, what the other ready Frames wear to TAKE, every basic
+    to BUILD straight into it and the shelf's components to BUY straight into it at their price,
+    and a module slot the stores' modules and the shelf's. Nothing on the page is kept until
+    SAVE: it keeps a bill against the purse, a basic built or a ware bought there and taken off
+    again drops off it, a ware back onto its shelf where it stood, a tier bought
     there has UNDO, and BACK asks to save, discard or stay. A wreck's page changes nothing; its
     rush, a sale and a purchase spend at once. What a hardpoint, a module slot, an upgrade or
     a power's slot may take is listed in the panel, under the Frame and never over it. The
@@ -2879,8 +2888,8 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     over the turntable as a figure of light (a Frame its own, a component its silhouette or,
     with none, a core of light in a ring, a module a ribbed block) and its display burns white;
     a ware bought leaves its display empty until the shelf is drawn again. The eye stands at the
-    doors, framed between the head and the panel. Under it the shelf by maker, a row a ware with
-    its price and VIEW; the first is chosen as the room opens, a tap on a display in the room
+    doors, framed between the head and the panel. Under it the shelf by maker, a besieged
+    maker's marked with how much dearer, a row a ware with its price and VIEW; the first is chosen as the room opens, a tap on a display in the room
     or on a row's VIEW chooses another, and BUY takes it for its price, at once, the next on the
     shelf chosen after.
   The run saves after every change but a Frame's unsaved page, and resumes where it stood, a
@@ -2980,8 +2989,3 @@ and nothing scales a pack.
   "a chassis stocks basics alone, of its tier or under"): thirteen of the higher chassis stock a
   find today, so a machine bought, offered or sold brings or takes those pieces with it. Each
   chassis's re-deal is its own design session.
-- A besieged maker's shelf is to be "dearer and then rarer" (the bible's section 10, the shelf
-  row); the shelf as built is the same price and size whatever the siege.
-- The screens hold the economy as plain lists and words, waiting on the campaign's flow
-  (`docs/campaign_flow_proposal.md`): the drops are not yet tallied in the fight's summary beside
-  its salvage, Anathema and meter, and the bill is not shown at a battle's save.

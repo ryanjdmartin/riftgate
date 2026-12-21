@@ -237,7 +237,7 @@ func _buy_first(c: Campaign, out: Dictionary, want: Callable) -> bool:
 		var stock: Array = c.shelf[city_id]
 		for i in range(stock.size()):
 			var it: Dictionary = stock[i]
-			if want.call(it) and c.shelf_price(it) <= c.salvage and c.buy(str(city_id), i):
+			if want.call(it) and c.shelf_price(it, str(city_id)) <= c.salvage and c.buy(str(city_id), i):
 				var kind := str(it["kind"])
 				out["bought"][kind] = int(out["bought"].get(kind, 0)) + 1
 				return true

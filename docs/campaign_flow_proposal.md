@@ -161,8 +161,7 @@ Frame thrown large stands under them. No music plays in it yet.
 
 1. The table's zoom on a city for the briefing.
 2. The hangar floor as a place of its own.
-3. BUY at a slot (his "buy from procurement without leaving the hangar"), on the page's bill.
-4. What Intel's codex has met, once progress is kept.
+3. What Intel's codex has met, once progress is kept.
 
 Engineering waits on its own design session (his "Not designed yet, just conceptual"; the
 bible's city defences row: wall segment upgrades, how they work open).

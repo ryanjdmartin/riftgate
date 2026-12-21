@@ -984,8 +984,8 @@ func test_the_shelf_stocks_each_standing_maker_and_sells_for_salvage() -> void:
 		if index >= 0:
 			break
 	var it: Dictionary = c.shelf[city_id][index]
-	var price := c.shelf_price(it)
-	assert_eq(price, int(Campaign.COMPONENT_PRICE[c.db.component_tier(str(it["id"])) - 1]), "a component at its tier's price")
+	assert_eq(c.shelf_price(it), int(Campaign.COMPONENT_PRICE[c.db.component_tier(str(it["id"])) - 1]), "a component at its tier's price")
+	var price := c.shelf_price(it, city_id)   # and its city's siege on it
 	c.salvage = price - 1
 	assert_false(c.buy(city_id, index), "not without the salvage")
 	c.salvage = price
@@ -1000,8 +1000,8 @@ func test_the_shelf_stocks_each_standing_maker_and_sells_for_salvage() -> void:
 		for i in range(stock.size()):
 			if str(stock[i]["kind"]) == "chassis":
 				var ch := str(stock[i]["id"])
-				c.salvage = c.shelf_price(stock[i])
-				assert_eq(c.salvage, Campaign.chassis_price_at(c.db.chassis_tier(ch)), "a chassis at its tier's price")
+				assert_eq(c.shelf_price(stock[i]), Campaign.chassis_price_at(c.db.chassis_tier(ch)), "a chassis at its tier's price")
+				c.salvage = c.shelf_price(stock[i], str(id))
 				assert_true(c.buy(str(id), i), "a chassis bought")
 				assert_true(c.held_chassis().has(ch), "on the roster")
 				break
@@ -1856,3 +1856,47 @@ func test_a_drop_holds_its_range_of_components_and_a_module_on_its_chance() -> v
 	var cache_kind := str(c.db.loot_kinds()[0])
 	var plain := b.open_kind(cache_kind, 1, [b.seed_value, "cache", 1, 1])
 	assert_eq((plain["components"] as Array).size(), int(c.db.loot[cache_kind]["components"]), "a field cache keeps its kind's own count")
+
+
+## A besieged maker's shelf is dearer for its city's damage, then rarer past half of it, and gone at
+## the fall (Ryan, 24 October: "city damage costs its maker's stock on the shelf, dearer and then
+## rarer while the siege lasts and gone at the fall"); a sale stays a share of the price unbesieged.
+func test_a_besieged_makers_shelf_is_dearer_then_rarer() -> void:
+	var c := _past_the_first(_run())
+	var city_id := ""
+	for id in c.shelf.keys():
+		if not (c.cities[id] as Campaign.City).capital and not (c.shelf[id] as Array).is_empty():
+			city_id = str(id)
+			break
+	var city: Campaign.City = c.cities[city_id]
+	var it: Dictionary = c.shelf[city_id][0]
+	city.gate = city.gate_max
+	var whole := c.shelf_price(it, city_id)
+	assert_eq(whole, c.shelf_price(it), "a whole city's shelf at the price unbesieged")
+	city.gate = city.gate_max / 2
+	var hurt := c.shelf_price(it, city_id)
+	assert_true(hurt > whole, "dearer as its gate falls (%d over %d)" % [hurt, whole])
+	city.gate = 1
+	assert_true(c.shelf_price(it, city_id) > hurt, "dearer still near nothing")
+	assert_eq(c.sale_price(it), c.shelf_price(it) / Campaign.SELL_SHARE, "a sale is a share of the price unbesieged")
+	assert_eq(c.siege_stock(city_id), clampf((1.0 - c.siege_of(city_id)) / (1.0 - Campaign.SIEGE_THIN), 0.0, 1.0), "and its stock thins past half its gate")
+	city.gate = city.gate_max / 2
+	assert_eq(c.siege_stock(city_id), 1.0, "but not before")
+	var counts := []
+	for gate in [city.gate_max, maxi(1, city.gate_max / 10)]:
+		var n := 0
+		for k in range(40):
+			city.gate = gate
+			c.convergence = k % 4
+			c.restock()
+			n += (c.shelf.get(city_id, []) as Array).size()
+		counts.append(n)
+	assert_true(counts[1] < counts[0], "its stock drawn the thinner for its siege (%d against %d)" % [counts[1], counts[0]])
+	assert_eq(c.siege_markup(str(c.capital().id)), 1.0, "the capital's shelf, the Arsenal's, never marked up")
+	c.salvage = 100000
+	var at := 0
+	var price := c.shelf_price(c.shelf[city_id][at], city_id) if not (c.shelf.get(city_id, []) as Array).is_empty() else 0
+	if price > 0:
+		var before := c.salvage
+		assert_true(c.buy(city_id, at), "bought at its besieged price")
+		assert_eq(before - c.salvage, price, "paying the siege's markup")

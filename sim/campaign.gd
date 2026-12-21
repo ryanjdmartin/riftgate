@@ -82,6 +82,8 @@ const FALL_SHARE := 4                 # each city that falls takes the capital's
 const SHELF_COMPONENTS := 3           # a standing city's maker stocks this many components (economy_pass.md)
 const SHELF_MODULES := 2              # and this many modules
 const SHELF_CHASSIS := 1              # and this many chassis the roster lacks
+const SIEGE_MARKUP := 0.5             # a city's damage marks its maker's shelf up by as much as this share, its gate at nothing: "dearer" (the bible's row on rifts that never close; a placeholder, economy_pass.md)
+const SIEGE_THIN := 0.5               # and past this share of its gate lost, its stock drawn at each point thins to none at nothing: "then rarer"
 const ARSENAL_PER_POINT := 0.08       # the chance each slot of the capital's shelf holds an Arsenal piece, this much a point of the Convergence the engine has counted (a simple ramp: 0 at the start, 0.96 at 12; economy_pass.md, "the Arsenal reaches the shelf more often as the Convergence falls")
 
 const START_MACHINES := 3     # a run starts with three machines and all SQUAD slots; the fourth is the first battle's offer, a choice among the host maker's chassis (Ryan, 11 November; bought when the player chose, 7 October, until then)
@@ -1192,8 +1194,41 @@ func build(component_id: String) -> bool:
 
 ## What a piece costs at the shelf (economy_pass.md), {"kind", "id"}: a component by its tier
 ## (COMPONENT_PRICE; a basic its build price), a module MODULE_PRICE, a chassis by its tier
-## (CHASSIS_PRICE). 0 for nothing the game deals.
-func shelf_price(it: Dictionary) -> int:
+## (CHASSIS_PRICE). 0 for nothing the game deals. On `city_id`'s shelf, its siege marks it up
+## (siege_markup); with none named, the price as it stands unbesieged, which a sale is a share of.
+func shelf_price(it: Dictionary, city_id: String = "") -> int:
+	var base := _base_price(it)
+	if city_id.is_empty() or base <= 0:
+		return base
+	var k := siege_markup(city_id)
+	return base if k <= 1.0 else int(round(base * k / 5.0)) * 5
+
+
+## How much dearer a city's shelf stands for the damage its gate has taken (Ryan, 24 October: "city
+## damage costs its maker's stock on the shelf, dearer and then rarer while the siege lasts and gone
+## at the fall"): 1 whole, up to 1 + SIEGE_MARKUP as the gate nears nothing. The capital's shelf,
+## the Arsenal's, is never marked up: its odds follow the Convergence.
+func siege_markup(city_id: String) -> float:
+	return 1.0 + SIEGE_MARKUP * siege_of(city_id)
+
+
+## The share of a standing city's gate its siege has taken, 0 to 1; 0 for the capital and a city
+## fallen or unknown.
+func siege_of(city_id: String) -> float:
+	var c: City = cities.get(city_id, null)
+	if c == null or c.capital or c.fallen or c.gate_max <= 0:
+		return 0.0
+	return clampf(1.0 - float(c.gate) / float(c.gate_max), 0.0, 1.0)
+
+
+## How much of a city's stock is drawn at a point for its siege: all of it until SIEGE_THIN of its
+## gate is lost, then less, to none at nothing.
+func siege_stock(city_id: String) -> float:
+	var s := siege_of(city_id)
+	return 1.0 if s <= SIEGE_THIN else clampf((1.0 - s) / (1.0 - SIEGE_THIN), 0.0, 1.0)
+
+
+func _base_price(it: Dictionary) -> int:
 	var id := str(it.get("id", ""))
 	match str(it.get("kind", "")):
 		"component":
@@ -1292,7 +1327,7 @@ func restock() -> void:
 			continue
 		var r := RandomNumberGenerator.new()
 		r.seed = absi(hash([seed_value, "shelf", convergence, c.id]))
-		var chance := clampf(ARSENAL_PER_POINT * convergence, 0.0, 1.0) if c.capital else 1.0
+		var chance := clampf(ARSENAL_PER_POINT * convergence, 0.0, 1.0) if c.capital else siege_stock(c.id)
 		var comps: Array = []
 		var mods: Array = []
 		var bodies: Array = []
@@ -1324,7 +1359,7 @@ func buy(city_id: String, index: int) -> bool:
 	if state != PICK or index < 0 or index >= stock.size():
 		return false
 	var it: Dictionary = stock[index]
-	var price := shelf_price(it)
+	var price := shelf_price(it, city_id)
 	var id := str(it.get("id", ""))
 	var kind := str(it.get("kind", ""))
 	if price <= 0 or salvage < price or (kind == "chassis" and held_chassis().has(id)):

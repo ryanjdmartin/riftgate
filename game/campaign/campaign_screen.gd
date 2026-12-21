@@ -12,10 +12,11 @@ extends Control
 ##   HANGAR       the roster, a row a Frame, with the INVENTORY (the stores, each piece and Frame
 ##                with SELL) and the BASICS the hangar builds; a Frame opened stands in its bay
 ##                (MechBay), turned by a drag alone: its stats, its codex, its hardpoints and
-##                module slots, each opening what the stores hold, what another Frame wears and
-##                the basics built straight into it, and its upgrade. Nothing is spent until SAVE:
-##                the page keeps a bill against the purse, BACK asks to save or discard, and a
-##                basic built and then taken off again drops off the bill. A wreck is read and
+##                module slots, each opening what the stores hold, what another Frame wears, the
+##                basics built straight into it and the shelf's wares bought straight into it, and
+##                its upgrade. Nothing is spent until SAVE: the page keeps a bill against the purse,
+##                BACK asks to save or discard, and a basic built or a ware bought and then taken
+##                off again drops off the bill, a ware back onto its shelf. A wreck is read and
 ##                never changed; its rush alone spends at once
 ##   INTEL        the party and each domain's road to its final, Anathema, the run's numbers, and
 ##                the codex
@@ -91,6 +92,7 @@ var _ware_row: Control = null  # the chosen ware's row, to scroll to
 var _open_uid := -1        # the Frame whose page is open in the hangar
 var _ledger: Dictionary = {}   # the run as that page found it (`_take_ledger`), {} with no page open
 var _built: Dictionary = {}    # component id -> copies of a basic built on that page and not yet saved
+var _bought: Dictionary = {}   # ware key -> {"city", "item", "index", "price"}: a shelf's ware bought into a slot on that page and not yet saved
 var _stats_open := false   # the page's stats readout is unfolded
 var _asking := false       # the page asks to save, discard or stay
 var _front := ""           # the city chosen on the map, "" for none
@@ -868,11 +870,24 @@ func _front_sheet(f: Dictionary) -> void:
 	var falls := int(f["falls_in"])
 	_fixed.add_child(Hud.label("%s  ·  GATE %d/%d  ·  LEFT ALONE IT FALLS IN %d" % [BattleMap.shape_name(str(f["ground"])), int(f["gate"]), int(f["gate_max"]), falls], 14,
 		Palette.LOSS if falls <= 1 else Palette.HULL, Hud.mono()))
+	var siege := _siege_word(id)
+	if not siege.is_empty():
+		_fixed.add_child(Hud.label(siege, 14, Palette.LOSS, Hud.mono()))
 	var offer: Array = f["offer"]
 	if not offer.is_empty():
 		_fixed.add_child(Hud.label("A WIN BRINGS %s" % ("ONE OF" if offer.size() > 1 else ""), 15, Palette.HUD, Hud.mono()))
 	for it in offer:
 		_fixed.add_child(_offer_row(it))
+
+
+## What a city's siege does to its maker's shelf (Campaign.siege_markup, siege_stock): dearer for
+## its gate's damage, then thinner past half of it; "" for a whole city or the capital.
+func _siege_word(city_id: String) -> String:
+	var k := run.siege_markup(city_id)
+	if k <= 1.0:
+		return ""
+	var word := "ITS MAKER'S SHELF %d%% DEARER" % roundi((k - 1.0) * 100.0)
+	return word + "  ·  AND THINNER" if run.siege_stock(city_id) < 1.0 else word
 
 
 ## What a win at a front does to its lead domain's road to its final: the bosses of the domain
@@ -1094,6 +1109,7 @@ func _open_frame(uid: int) -> void:
 ## and tier (a piece taken off another Frame changes that one too).
 func _take_ledger() -> void:
 	_built = {}
+	_bought = {}
 	_ledger = _ledger_now()
 
 
@@ -1101,7 +1117,7 @@ func _ledger_now() -> Dictionary:
 	var frames := {}
 	for m in run.roster:
 		frames[m.uid] = {"loadout": m.loadout.duplicate(), "modules": m.modules.duplicate(), "tier": m.tier, "branches": m.branches.duplicate()}
-	return {"salvage": run.salvage, "purse": run.ledger.duplicate(), "components": run.components.duplicate(), "modules": run.modules.duplicate(), "frames": frames}
+	return {"salvage": run.salvage, "purse": run.ledger.duplicate(), "components": run.components.duplicate(), "modules": run.modules.duplicate(), "shelf": run.shelf.duplicate(true), "frames": frames}
 
 
 ## Whether the page open has changed anything.
@@ -1114,11 +1130,29 @@ func _bill() -> int:
 	return int(_ledger.get("salvage", run.salvage)) - run.salvage
 
 
-## A basic built on this page that no Frame wears is never bought (the proposal's hole 1): each
-## copy built and lying in the stores over what they held is unmade, its salvage back.
+## A basic built or a ware bought on this page that no Frame wears is never bought (the flow's
+## hole 1): each copy built and lying in the stores over what they held is unmade, its salvage
+## back, and each ware bought and lying there goes back onto its shelf where it stood, its price
+## back.
 func _settle() -> void:
 	if _ledger.is_empty():
 		return
+	for key in _bought.keys():
+		var b: Dictionary = _bought[key]
+		var item: Dictionary = b["item"]
+		var id := str(item["id"])
+		var store: Dictionary = run.components if str(item["kind"]) == "component" else run.modules
+		var held := int(((_ledger["components"] if str(item["kind"]) == "component" else _ledger["modules"]) as Dictionary).get(id, 0))
+		if int(store.get(id, 0)) <= held:
+			continue   # worn: it stays bought
+		run.refund(int(b["price"]), str(item["kind"]))
+		store[id] = int(store[id]) - 1
+		if int(store[id]) == 0:
+			store.erase(id)
+		var stock: Array = run.shelf.get(str(b["city"]), [])
+		stock.insert(mini(int(b["index"]), stock.size()), item.duplicate())
+		run.shelf[str(b["city"])] = stock
+		_bought.erase(key)
 	for cid in _built.keys():
 		var over := int(run.components.get(cid, 0)) - int((_ledger["components"] as Dictionary).get(cid, 0))
 		while int(_built[cid]) > 0 and over > 0:
@@ -1140,6 +1174,7 @@ func _discard() -> void:
 	run.ledger = (_ledger["purse"] as Dictionary).duplicate()
 	run.components = (_ledger["components"] as Dictionary).duplicate()
 	run.modules = (_ledger["modules"] as Dictionary).duplicate()
+	run.shelf = (_ledger["shelf"] as Dictionary).duplicate(true)
 	for m in run.roster:
 		var was: Dictionary = (_ledger["frames"] as Dictionary).get(m.uid, {})
 		if was.is_empty():
@@ -1150,12 +1185,14 @@ func _discard() -> void:
 		m.branches = (was["branches"] as Array).duplicate()
 	_ledger = {}
 	_built = {}
+	_bought = {}
 
 
 ## SAVE: the page's changes are the run's, and the bill is paid.
 func _save_frame() -> void:
 	_ledger = {}
 	_built = {}
+	_bought = {}
 	_save()
 	_show_view("hangar")
 
@@ -1398,6 +1435,7 @@ func _pick_hardpoint(m: Campaign.Machine) -> void:
 	for cid in _basics():
 		var price := run.build_price(str(cid))
 		_list.add_child(_piece_row(str(cid), "%s  ·  T%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid))], "BUILD", _build_into.bind(m.uid, slot, str(cid)), run.salvage >= price, false, "%d" % price))
+	_shelf_for_slot(m.uid, slot, "component")
 
 
 func _fit(uid: int, slot: int, component_id: String) -> void:
@@ -1446,15 +1484,55 @@ func _pick_module(m: Campaign.Machine) -> void:
 	_list.add_child(RunCards.section("IN THE STORES"))
 	var mods := _stored_modules()
 	if mods.is_empty():
-		_list.add_child(RunCards.hint("No module. A maker's offer brings one."))
+		_list.add_child(RunCards.hint("No module in the stores. The shelf's are below."))
 	for mid in mods:
 		_list.add_child(_word_row("%s  ·  ×%d: %s" % [_db.module_name(str(mid)).to_upper(), int(run.modules[mid]), _db.module_description(str(mid))], Palette.INK, "FIT", _fit_module.bind(m.uid, slot, str(mid))))
+	_shelf_for_slot(m.uid, slot, "module")
 
 
 func _fit_module(uid: int, slot: int, module_id: String) -> void:
 	if run.fit_module(uid, slot, module_id):
 		if module_id.is_empty() and str(_pick.get("kind", "")) == "module":
 			_pick["slot"] = run.machine(uid).modules.size()
+	_settle()
+	_refresh_in_place()
+
+
+## The shelf's wares of a slot's `kind` ("component" or "module"), each with BUY at its price: a
+## ware bought here goes straight into the slot, on the page's bill (Ryan's flow, 14 December: "buy
+## from procurement without leaving the hangar").
+func _shelf_for_slot(uid: int, slot: int, kind: String) -> void:
+	var wares: Array = _wares_now().filter(func(w) -> bool: return str(w["kind"]) == kind)
+	_list.add_child(RunCards.section("ON THE SHELF  ·  SALVAGE %d" % run.salvage))
+	if wares.is_empty():
+		_list.add_child(RunCards.hint("Nothing on the shelves for this slot."))
+	for w in wares:
+		var id := str(w["id"])
+		var price := int(w["price"])
+		var buy := _buy_into.bind(uid, slot, str(w["key"]))
+		if kind == "component":
+			_list.add_child(_piece_row(id, "%s  ·  T%d" % [_db.component_name(id).to_upper(), _db.component_tier(id)], "BUY", buy, run.salvage >= price, false, "%d" % price))
+		else:
+			_list.add_child(_word_row("%s: %s" % [_db.module_name(id).to_upper(), _db.module_description(id)], Palette.INK, "BUY", buy, run.salvage >= price, false, "%d" % price))
+
+
+## A ware bought off its shelf straight into a slot: on the bill while it is worn.
+func _buy_into(uid: int, slot: int, key: String) -> void:
+	var at := _ware_at(key)
+	if at.is_empty():
+		return
+	var city := str(at[0])
+	var index := int(at[1])
+	var item: Dictionary = (run.shelf[city][index] as Dictionary).duplicate()
+	var price := run.shelf_price(item, city)
+	if not run.buy(city, index):
+		return
+	_bought[key] = {"city": city, "item": item, "index": index, "price": price}
+	if str(item["kind"]) == "component":
+		run.fit(uid, slot, str(item["id"]))
+	else:
+		run.fit_module(uid, slot, str(item["id"]))
+	_settle()
 	_refresh_in_place()
 
 
@@ -1607,7 +1685,7 @@ func _wares_now() -> Array:
 		for it in (run.shelf[city_id] as Array):
 			var kind := str(it.get("kind", ""))
 			var id := str(it.get("id", ""))
-			out.append(Showroom.ware(_db, "%s|%s|%s" % [city_id, kind, id], kind, id, run.shelf_price(it)))
+			out.append(Showroom.ware(_db, "%s|%s|%s" % [city_id, kind, id], kind, id, run.shelf_price(it, str(city_id))))
 	return out
 
 
@@ -1844,6 +1922,9 @@ func _procurement() -> void:
 		if city_id != city:
 			city = city_id
 			_list.add_child(RunCards.section(MissionMap.city_name(_db, run.cities[city_id])))
+			var siege := _siege_word(city_id)
+			if not siege.is_empty():
+				_list.add_child(Hud.label("BESIEGED  ·  " + siege.trim_prefix("ITS MAKER'S SHELF "), 14, Palette.LOSS, Hud.mono()))
 		var row := _ware_line(w)
 		_list.add_child(row)
 		if str(w["key"]) == _ware:

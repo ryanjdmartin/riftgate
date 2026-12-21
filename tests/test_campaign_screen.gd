@@ -825,3 +825,51 @@ func live_test_a_finger_chooses_a_city_reads_the_band_and_turns_the_pad() -> voi
 	assert_true(absf(angle_difference(turned, s._bay._yaw)) > 0.5, "a drag over the bay turns the pad")
 	vp.queue_free()
 
+
+
+## A slot buys off the shelf without leaving the hangar (Ryan's flow, 14 December): the ware goes
+## straight into the slot on the page's bill; taken off again before SAVE it goes back onto its
+## shelf with its price returned; DISCARD puts the shelf back; SAVE keeps it bought.
+func test_a_slot_buys_off_the_shelf_on_the_bill() -> void:
+	var s := _past_the_first()
+	s.run.salvage = 100000
+	var m: Campaign.Machine = s.run.ready_machines()[0]
+	var wares: Array = s._wares_now().filter(func(w) -> bool: return str(w["kind"]) == "component")
+	assert_false(wares.is_empty(), "a shelf with a component on it")
+	var key := str(wares[0]["key"])
+	var id := str(wares[0]["id"])
+	var price := int(wares[0]["price"])
+	var held := str(m.loadout[0])
+	s._open_frame(m.uid)
+	s._open_hardpoint(m.uid, 0)
+	assert_true(has_button(s._list, "BUY"), "the hardpoint offers the shelf's components")
+	s._buy_into(m.uid, 0, key)
+	assert_eq(str(m.loadout[0]), id, "bought straight into the hardpoint")
+	assert_eq(s.run.salvage, 100000 - price, "on the bill")
+	assert_true(s._ware_at(key).is_empty(), "off the shelf")
+	assert_true(s._dirty(), "waiting on SAVE")
+	s._fit(m.uid, 0, held)
+	assert_eq(s.run.salvage, 100000, "taken off again, its price back")
+	assert_false(s._ware_at(key).is_empty(), "and back on its shelf")
+	assert_eq(int(s.run.components.get(id, 0)), int((s._ledger["components"] as Dictionary).get(id, 0)), "never bought into the stores")
+	s._buy_into(m.uid, 0, key)
+	s._discard_frame()
+	assert_eq(s.run.salvage, 100000, "DISCARD pays nothing")
+	assert_false(s._ware_at(key).is_empty(), "and puts it back on the shelf")
+	assert_eq(str(m.loadout[0]), held, "the Frame as it was")
+	s._open_frame(m.uid)
+	s._open_hardpoint(m.uid, 0)
+	s._buy_into(m.uid, 0, key)
+	s._save_frame()
+	assert_eq(s.run.salvage, 100000 - price, "SAVE pays it")
+	assert_true(s._ware_at(key).is_empty(), "and it is bought")
+	assert_eq(str(m.loadout[0]), id, "worn")
+	var mods: Array = s._wares_now().filter(func(w) -> bool: return str(w["kind"]) == "module")
+	if not mods.is_empty() and s.run.module_slots(m) > 0:
+		s._open_frame(m.uid)
+		s._open_module(m.uid, 0)
+		assert_true(has_button(s._list, "BUY"), "a module slot offers the shelf's modules")
+		s._buy_into(m.uid, 0, str(mods[0]["key"]))
+		assert_eq(str(m.modules[0]), str(mods[0]["id"]), "bought straight into the slot")
+		s._discard_frame()
+	s.free()
