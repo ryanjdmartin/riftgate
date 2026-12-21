@@ -46,7 +46,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   renderer gains decals, Android an AAR library export and an SDK manager, GDScript a warning on a
   string used as a comment, the importer an alpha-coverage option. The next check is due 4
   January; date this line again after each.
-- Tests: 1972 tests, 451,020 checks, green on 4.8-beta4 (21 December, no Frame lit as its turn's end or its spend lands). Read the checks' count,
+- Tests: 1977 tests, 451,083 checks, green on 4.8-beta4 (21 December, the performance bonus and the paid repair). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
   past 400 seconds), ten and a half on the desk.

@@ -235,7 +235,7 @@ func test_the_campaign_banks_the_loot_as_it_banks_the_kills() -> void:
 	b.outcome = Battle.Outcome.VICTORY
 	b.state = Battle.State.DONE
 	var r := c.finish_battle()
-	assert_eq(c.salvage, Campaign.START_SALVAGE + 25, "its salvage banked beside the kills' (none killed here)")
+	assert_eq(c.salvage, Campaign.START_SALVAGE + 25 + int(r["bonus"]), "its salvage banked beside the kills' (none killed here) and the win's bonus")
 	assert_eq(int(r["loot_salvage"]), 25, "the report says how much was the loot's")
 	assert_eq(int(c.components.get(cid, 0)), before + 1, "a component found is one copy in the stores")
 	assert_eq(int(c.modules.get(mid, 0)), 1, "a module found is one in the stores")
