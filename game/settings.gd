@@ -32,6 +32,7 @@ const DISPLAY_DEFAULTS := {
 	"aa_mode": "msaa4",   # AA_MODES: the 3D's anti-aliasing (Hud.aa_mode)
 	"skirmish_controls": "middle",   # SKIRMISH_CONTROLS: where the skirmish's powers' row (Reroll on it) and dice sit
 	"map_view": "wall_left",   # MAP_VIEWS: the battle map's orientation (MapOrient), a view only
+	"map_look": "terrain",   # MAP_LOOKS: a debug build's trial of what the battlefield is made of (map_look)
 	"field_depth": "12",   # FIELD_DEPTHS: a debug build's trial of the field's depth in rows (Ramp.depth_trial), read as a battle starts
 	"wall_strike": "5",   # STRIKES: a debug build's trial of what a pip of threat rating strikes the wall for (Battlefield.strike_trial), read as a battle starts
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
@@ -63,6 +64,12 @@ const AA_LABELS := {"off": "OFF", "fxaa": "FXAA", "msaa2": "MSAA 2X", "msaa4": "
 ## placeholder: his call, judged on the phone). MapOrient reads it; RIFTGATE_MAP_VIEW=left|bottom
 ## forces one for a run.
 const MAP_VIEWS := ["wall_left", "wall_bottom"]
+## A debug build's trial of what the battlefield is made of (Ryan, 21 December, of the battlefield
+## as the briefing table's projection seen close: "Let's see where A takes us"): the textured
+## ground, the game's; or the projection, its ground and what stands on it made of the table's
+## light with the machines solid over it, and the fight's own ground lit as a real place's
+## (Map3D, floor_plane.gdshader). RIFTGATE_MAP_LOOK=<one> forces one for a run.
+const MAP_LOOKS := ["terrain", "projection"]
 ## A debug build's trial of the 2D's smoothing (Ryan, 5 December, of the chip marks: "What would the
 ## smoothing look like elsewhere? I think I'd need to see it"): the screens' lines and edges drawn
 ## hard, as built, or MSAA 4x on the window's 2D (Hud.smooth_2d); RIFTGATE_SMOOTH_2D=<one> forces
@@ -117,6 +124,16 @@ const PACK_BONUSES := ["0", "50", "100"]
 const PACK_BONUS_LABELS := {"0": "NONE", "50": "+½", "100": "+1"}
 const FIELD_DEPTHS := ["12", "14", "16"]
 const TRIAL_KEYS := ["mouth_sends", "wall_strike", "pack_bonus", "field_depth", "phased_form"]
+
+
+## What the battlefield is made of (MAP_LOOKS): RIFTGATE_MAP_LOOK on any run, else a debug build's
+## saved setting, else the game's own.
+static func map_look() -> String:
+	var forced := OS.get_environment("RIFTGATE_MAP_LOOK")
+	if MAP_LOOKS.has(forced):
+		return forced
+	var saved := str(display.get("map_look", ""))
+	return saved if OS.is_debug_build() and MAP_LOOKS.has(saved) else str(DISPLAY_DEFAULTS["map_look"])
 
 
 ## Set the field's trial for the battles that start after this: RIFTGATE_SENDS, RIFTGATE_STRIKE, RIFTGATE_PACK_BONUS, RIFTGATE_FIELD_DEPTH, RIFTGATE_PHASED

@@ -91,7 +91,8 @@ static func art_pixel(ci: CanvasItem) -> float:
 ## (BattleBackdrop, painted once), "floor" our side's ground on the floor in perspective
 ## (floor_plane.gdshader), laid over the backdrop below its seam. Their opts: horizon (the
 ## vanishing line, in the band's pixels), focal, height and shift (the camera and its lattice,
-## SkirmishScreen._field_camera), biome (a domain's bleed), dim, seam (where the floor starts).
+## SkirmishScreen._field_camera), biome (a domain's bleed), dim, seam (where the floor starts), lit
+## (the floor as a real place's in daylight: MAP LOOK's projection).
 class GroundBand extends Control:
 	var rect := Rect2()
 	var terrain: int = 0
@@ -134,6 +135,7 @@ class GroundBand extends Control:
 			m.set_shader_parameter("grid_fade", float(opts.get("grid_fade", 140.0)))
 			m.set_shader_parameter("seam_y", float(opts.get("seam", -1.0e6)))
 			m.set_shader_parameter("seam_band", float(opts.get("seam_band", 30.0)))
+			m.set_shader_parameter("lit", 1.0 if bool(opts.get("lit", false)) else 0.0)
 			var path := "res://art/terrain/%s.png" % str(TerrainArt.TILE.get(terrain, "dirt"))
 			if ResourceLoader.exists(path):
 				m.set_shader_parameter("tile", load(path))

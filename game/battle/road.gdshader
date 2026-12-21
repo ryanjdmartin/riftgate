@@ -7,9 +7,12 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+#include "res://game/battle/projection.gdshaderinc"
+
 uniform sampler2D tile : source_color, filter_nearest, repeat_enable;   // the shoulder
 uniform float tile_world = 40.0;
 uniform float lift = 1.35;
+uniform float projected = 0.0;   // 1: made of the projection's light (MAP LOOK)
 // Which neighbours are road (six bits) and a seed, from the hex's vertex colour: the road
 // columns are baked into one mesh with every other column (Map3D._bake), and the
 // Compatibility renderer the phone runs has no per-instance uniforms anyway.
@@ -80,4 +83,9 @@ void fragment() {
 	EMISSION = vec3(0.0);
 	ROUGHNESS = 0.95;
 	METALLIC = 0.0;
+	if (projected > 0.5) {
+		ALBEDO = vec3(0.0);
+		SPECULAR = 0.0;
+		EMISSION = projection_land(projection_luma(min(col, vec3(1.0))) * 1.5 + 0.1) * projection_scan(FRAGCOORD.xy);
+	}
 }

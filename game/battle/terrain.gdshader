@@ -5,6 +5,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+#include "res://game/battle/projection.gdshaderinc"
+
 uniform sampler2D tile : source_color, filter_nearest, repeat_enable;
 uniform float tile_world = 40.0;   // world units one tile covers
 uniform float ripple = 0.0;        // 1 on water
@@ -12,12 +14,15 @@ uniform float lift = 1.0;          // brightness, since the tiles were tuned unl
 uniform float by_uv = 0.0;         // 1: the tile covers the hex exactly by its UVs (roads)
 uniform float fade_below = 0.0;    // below 0: the colour darkens down to this depth (a chasm's walls and floor)
 uniform float fade_floor = 1.0;    // how dark it is there, a share of the lit tone
+uniform float projected = 0.0;     // 1: made of the projection's light (MAP LOOK), by the tile's lightness, a face that stands darker than a top
 
 varying vec3 wpos;
+varying vec3 side;      // the surface's own way up, for the projection's faces
 varying float depth;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	side = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	depth = VERTEX.y;   // the map's own height, ground at 0
 }
 
@@ -32,4 +37,13 @@ void fragment() {
 	ALBEDO = min(texture(tile, uv).rgb * lift * breathe * fade, vec3(1.0));
 	ROUGHNESS = 0.95;
 	METALLIC = 0.0;
+	if (projected > 0.5) {
+		float l = projection_luma(texture(tile, uv).rgb);
+		float shade = lift / 1.35;   // the scenery's step darker (Map3D.SCENERY_SHADE), kept
+		vec3 c = ripple > 0.0 ? projection_water(l * 1.7) * breathe : projection_land(l * 1.25 * shade + clamp((wpos.y + 12.0) / 70.0, 0.0, 1.0) * 0.3) * (0.55 + 0.45 * shade);
+		float face = 1.0 - smoothstep(0.45, 0.8, abs(normalize(side).y));
+		ALBEDO = vec3(0.0);
+		SPECULAR = 0.0;
+		EMISSION = c * mix(1.0, 0.42, face) * fade * projection_scan(FRAGCOORD.xy);
+	}
 }

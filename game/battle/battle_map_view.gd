@@ -173,6 +173,11 @@ func set_field(f: Battlefield) -> void:
 		mat.set_shader_parameter("south_d", (_origin + MapOrient.to_pixel(field.map.gate, HEX_SIZE)).dot(far) - HEX_SIZE * 0.75)
 		mat.set_shader_parameter("focus_band", FOCUS_BAND_LEFT if MapOrient.wall_left else FOCUS_BAND)
 		mat.set_shader_parameter("grad_axis", Bleed.axis())
+		if Settings.map_look() == "projection":
+			# The projection is sharp to its edge (MAP LOOK's trial): light has no depth of field,
+			# and its dark ground needs no softening to end on.
+			mat.set_shader_parameter("blur_max", 0.0)
+			mat.set_shader_parameter("edge_blur", 0.0)
 		_composite.material = mat
 		_mix.add_child(_composite)
 		_build_portraits()
@@ -606,11 +611,18 @@ func _draw_map() -> void:
 	# The border runs round the range's perimeter, the machine's own hex inside it, and not round
 	# each cell (Ryan, 10 November: "its move hexes should have the border around the perimeter
 	# of the range display").
+	# The light lies on the ground, under whatever stands on the hex (Ryan, 21 December: "Can we
+	# get the overlays under the props?"): in the scene where the hex is the reconstruction's, as
+	# the other tints are (_fill), and flat over the painting, which has nothing standing.
 	if not destinations.is_empty():
 		var lit := PackedVector2Array()
 		for h in destinations.keys():
-			lit.append_array(MapOrient.corners(center(h), HEX_SIZE - _px(2.0)))
-		_hex_fill(lit, Color(hud, 0.26))
+			if _map3d != null and _solid_at(h) > 0.5:
+				_fill(h, Color(hud, REACH_SCENE))
+			else:
+				lit.append_array(MapOrient.corners(center(h), HEX_SIZE - _px(2.0)))
+		if not lit.is_empty():
+			_hex_fill(lit, Color(hud, 0.26))
 		var reach := destinations.duplicate()
 		if selected != null:
 			reach[selected.pos] = true   # the reach is drawn from its latest waypoint
@@ -2140,6 +2152,8 @@ func _machine_tag(rect: Rect2, m: Unit, edge: String) -> void:
 var _ring_t := 0.0
 
 var _ground_marks: Array = []   # {hex, fill, edges, line} this frame, handed to the scene after the draw
+
+const REACH_SCENE := 0.54   # the reach's light as a scene mark: what lands on the ground as its flat 0.26 does on the painting (Map3D._scene_alpha takes a mark's alpha down)
 
 ## A hex's tint: on the ground in the scene, under the machines, when there is a scene;
 ## drawn flat when headless.

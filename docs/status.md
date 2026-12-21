@@ -37,19 +37,16 @@ and every command `README.md`. A stale line is replaced, never appended to.
 - The desk machine is a Windows PC (`C:\Users\jam82\Desktop\Code\riftgate`; the README's Running
   section), drawing with the phone's renderer (gl_compatibility). The Mac is out of reach (the
   to-do's Art line): of the foeforge renders only the Augur's are kept, the rest `git show fb45141`.
-- Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
-  (installed as the README's Running section says). Release notes are godotengine.org's (blocked
-  from a cloud container's shell: read the godot-website repository's article sources on GitHub,
-  or the site through a session's page fetch). Checked 21 December: 4.8-rc3 (8 December) and
-  **4.8 stable (10 December)** are out, the move agreed (the to-do's Godot line, his to start: the
-  desk's install and the phone's templates). Its notes name no MSAA change; the Compatibility
-  renderer gains decals, Android an AAR library export and an SDK manager, GDScript a warning on a
-  string used as a comment, the importer an alpha-coverage option. The next check is due 4
-  January; date this line again after each.
-- Tests: 1977 tests, 451,083 checks, green on 4.8-beta4 (21 December, the performance bonus and the paid repair). Read the checks' count,
-  never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
-  log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
-  past 400 seconds), ten and a half on the desk.
+- Godot: 4.8 stable (published 10 December) since 21 December in the cloud hook, the suite green
+  on it and the battle drawn alike; the desk and the phone's templates are still 4.8-beta4 until
+  Ryan moves them (the to-do's line), and the project opens in either. Release notes are
+  godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
+  article sources on GitHub, or the site through a session's page fetch). The next check for a
+  newer build is due 4 January; date this line again after each.
+- Tests: 1975 tests, 451,040 checks, green on 4.8 stable (21 December, MAP LOOK's trial merged with main). Read the
+  checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
+  SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
+  cloud session (at times past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
@@ -138,6 +135,11 @@ play line in the to-do's Ryan list.
   machine on a cache claims it, a lost machine's wreck holds its hex, and the rift's shell walls
   the seven hexes beside it until the Rupture bursts it. Six map shapes by the seed. The rules' The
   battlefield (Laying a move and The button among it); the bible's section 4.
+  What the battlefield is, a display or a view of the place, is open and on trial (21 December,
+  `docs/battlefield_view_proposal.md`): a debug build's MAP LOOK draws it as the briefing table's
+  projection, for his read on the phone; the game's own look is unchanged. Found beside it and
+  not fixed: the ground's tops are wound as back faces, so the sun and every shadow miss the
+  ground (the proposal's last section).
 - **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
   battles (`game/campaign/`, the main menu's CAMPAIGN), in three places built in code on Ryan's
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly
