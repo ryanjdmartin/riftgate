@@ -204,6 +204,24 @@ func test_the_forecast_and_the_preview_count_the_tick_before_the_blows() -> void
 	assert_eq([u.shield, u.hull], [0, 97], "as the round then plays")
 
 
+## The round preview lands a foe's Ablating on what the turn's end leaves of it (Ryan, 21 December,
+## of a doom: "it said "3" knell stacks in the preview"): a stack fades as the turn ends, before the
+## foe lays more.
+func test_the_preview_lands_a_foes_ablating_on_what_the_turns_end_leaves() -> void:
+	var u := _mech(1, "A", 0, 100)
+	var foe := Foe.make("revenant", 900, 4)
+	var sk := _fight([u], [foe])
+	sk.start_round()
+	foe.actions = [{"id": "stoke", "name": "Stoke", "kind": "debuff", "effect": "ablate", "value": 2, "weight": 1, "text": ""}, Foe.basic_action()]
+	foe.action = foe.actions[0]   # on its list: the preview's copy finds its move there
+	foe.target = sk.mechs[0]
+	_ablating(u, 2)
+	var c: Dictionary = sk.preview_round()["mechs"][0]["coming"]["ablating_mech"]
+	assert_eq([int(c["stacks"]), int(c.get("at", -1))], [2, 3], "a stack fades as the turn ends, so the 2 land on 1: 3, never 4")
+	sk.end_round()
+	assert_eq(Effects.stacks_of(u, "ablating_mech"), 3, "as the round plays it")
+
+
 ## Its Ablating can wreck a machine on its own turn, before the enemy acts.
 func test_a_tick_can_wreck_a_machine_before_the_enemy_acts() -> void:
 	var u := _mech(1, "A", 0, 2)

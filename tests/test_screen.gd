@@ -3840,6 +3840,26 @@ func test_incoming_stacks_join_the_chip_the_unit_wears() -> void:
 	assert_eq(UnitView.corner_text("-3"), "3", "of either kind")
 
 
+## A status the play changed before its grants landed joins as it lands (Ryan, 21 December: "it said
+## "3" knell stacks in the preview"): a doom's last stack strikes as the turn ends, so one laid after
+## comes whole, and one laid on a stack still standing says its own count.
+func test_a_status_the_turns_end_changed_joins_as_it_lands() -> void:
+	var col := Color(0.8, 0.2, 0.1)
+	var glyph := func(id: String) -> String: return id
+	var colour := func(_id: String) -> Color: return col
+	var one := SkirmishScreen.status_row("knell", "knell", "", "Knell", col)
+	var two := SkirmishScreen.status_row("knell", "knell", "2", "Knell 2", col)
+	var three := SkirmishScreen.status_row("knell", "knell", "3", "Knell 3", col)
+	var fresh := SkirmishScreen.join_coming([one], [two], {"knell": {"stacks": 2, "at": 2}}, glyph, colour)
+	assert_eq([str(fresh[0][1]), str(fresh[0][4]), str(fresh[0][2])], ["2", "preview", "Knell 2 (incoming)"], "its last stack struck first: the 2 come whole")
+	var onto := SkirmishScreen.join_coming([two], [three], {"knell": {"stacks": 2, "at": 3}}, glyph, colour)
+	assert_eq([str(onto[0][1]), str(onto[0][2])], ["3", "Knell 3 (+2 incoming)"], "a stack still standing: the 2 on it")
+	var same := SkirmishScreen.join_coming([one], [one], {"knell": {"stacks": 1, "at": 1}}, glyph, colour)
+	assert_eq([str(same[0][4]), str(same[0][2])], ["preview", "Knell (incoming)"], "one struck and one laid: a fresh one, though its chip reads the same")
+	var plain := SkirmishScreen.join_coming([one], [two], {"knell": {"stacks": 1}}, glyph, colour)
+	assert_eq(str(plain[0][2]), "Knell 2 (+1 incoming)", "and a status nothing changed first adds as it did")
+
+
 ## A swallow on its way is one chip on the machine it takes (Ryan, 2 December: "Floraison shows two
 ## incoming Swallowed on the target"): the wait and the Swallowed it lands as are one status.
 func test_a_swallow_on_its_way_is_one_chip_on_its_machine() -> void:

@@ -769,7 +769,8 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   chip on it by its name and count, framed as the field frames it (a status's box, an Ability's
   hexagon, a coming chip's dashed pulse, Death's solid tile) with no word before the name, the
   colour and the frame saying what it is to its unit, a chip the round's forecast moves saying
-  what is coming on the same line ("Brittle 2 (+1 incoming)", one the unit lacks "(incoming)", a
+  what is coming on the same line ("Brittle 2 (+1 incoming)", one the unit lacks or whose last
+  stack goes first "(incoming)", a
   rally "from" its ralliers), what it does a tap on its term away, and the round's warning of a
   wreck; then a foe's intent, the plate under the foe its chip, a line a mark: its move's name,
   its blow as its plate reads it, a strike's, with the move's own number and what moved it in a
@@ -831,7 +832,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   edge, at the number it will show once landed, beside the skull when one is its cause;
   one its unit wears no chip for wears none coming either.
   A status the unit wears already is that chip, showing its new number (a Brittle with one more
-  coming shows 2, a needle its count toward the bolt); what a wait lands (Swallowing's Swallowed,
+  coming shows 2, a needle its count toward the bolt), the one it stands at as the coming lands
+  where the turn's end changes it first (a Knell's last stack strikes, so 2 laid after show 2, all
+  of it coming); what a wait lands (Swallowing's Swallowed,
   Phasing's Phased) is that landing's one chip; a renewal changes nothing the chip shows. The
   skull pulses the same way, a prediction like any other. The overheat is the
   Overheated chip itself: its count as the turn ends is the hull it burns, so where the round

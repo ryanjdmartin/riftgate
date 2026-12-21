@@ -1185,6 +1185,7 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			burnt[int(o["mech"])] += int(o["burn"])
 		for a in copy.ablations:
 			ablated[int(a["mech"])] += int(a["points"])
+	var turn_end := recorded.size()   # the grants noted from here on land after the player's turn: the foes', the round's end
 	var heat_end: Array[int] = []
 	for i in range(mechs.size()):
 		heat_end.append(copy.mechs[i].heat)   # the gauge does not settle: what stands past the maximum stays
@@ -1219,8 +1220,11 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 			skipped[s["foe"]] = true
 	if played and copy.outcome == Outcome.NONE:   # a fight decided in the enemy's turn has no round's end
 		copy._finish_round()
-	var coming := {}   # the copy's unit or foe -> {status id: {"stacks", "name", "description", "modifier": the first grant's}}
-	for r in recorded:
+	var coming := {}   # the copy's unit or foe -> {status id: {"stacks", "name", "description", "modifier": the first grant's, "at"}}
+	var lands_at := {}   # the copy's unit or foe -> {status id: its stacks as its last grant landed}
+	var in_turn := {}    # the copy's unit or foe -> {status id: true} where the player's turn granted it
+	for k in range(recorded.size()):
+		var r: Array = recorded[k]
 		var per: Dictionary = coming.get(r[0], {})
 		var m: Effects.Modifier = r[1]
 		if m.source == "cooldown":
@@ -1229,6 +1233,34 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 		c["stacks"] = int(c["stacks"]) + int(r[2])
 		per[m.id] = c
 		coming[r[0]] = per
+		var at: Dictionary = lands_at.get(r[0], {})
+		at[m.id] = int(r[3])
+		lands_at[r[0]] = at
+		if k < turn_end:
+			var mine: Dictionary = in_turn.get(r[0], {})
+			mine[m.id] = true
+			in_turn[r[0]] = mine
+	# A status that only the foes' turn or the round's end grants lands on what the play left of it
+	# (Ryan, 21 December: "it said "3" knell stacks in the preview"): a doom's last stack strikes as
+	# the turn ends and a fresh one lands after, so where the play changed it before its grants
+	# landed, it stands at the count the last of them landed at ("at"), never its stacks now with
+	# theirs added. One the player's turn grants keeps its stacks now with the round's added, the die
+	# in hand's own among them.
+	var ours_of := {}   # the copy's unit or foe -> ours
+	for i in range(mechs.size()):
+		ours_of[copy.mechs[i].unit] = mechs[i].unit
+	for cf in back.keys():
+		ours_of[cf] = back[cf]
+	for u in coming.keys():
+		var was = ours_of.get(u, null)
+		if was == null:
+			continue
+		var per: Dictionary = coming[u]
+		for id in per.keys():
+			var c: Dictionary = per[id]
+			var landed_at := int(lands_at[u][id])
+			if not in_turn.get(u, {}).has(id) and landed_at != Effects.stacks_of(was, str(id)) + int(c["stacks"]):
+				c["at"] = landed_at
 	# A wait the round's end lands is coming as what it lands as (Ryan, 2 December: "Floraison shows
 	# two incoming Swallowed on the target"): Swallowing beside the Swallowed it becomes is one status.
 	for per in coming.values():

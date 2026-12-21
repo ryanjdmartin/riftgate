@@ -2617,11 +2617,14 @@ func _joined(u, coming: Dictionary, build: Callable, glyph_of: Callable, colour_
 ## in its place, its readout its landed line and what is coming (_incoming_row); a status the unit
 ## lacks joins as a preview ahead of the abilities (the right-most chips); one no row draws stands as
 ## its own chip (_coming_rows) unless `skip` names it; a row that is no status, or a status coming at
-## no more than it shows (a renewal), stays as it stands. `notes` names who sends a status where its
-## readout says so ({status: names}: a rally's ralliers).
+## no more than it shows (a renewal), stays as it stands. A status the play changed before its grants
+## landed (coming's "at": a doom's last stack struck as the turn ended) joins as a preview however its
+## number reads, its grants on what stood of it, or the whole of it where none stood. `notes` names
+## who sends a status where its readout says so ({status: names}: a rally's ralliers).
 static func join_coming(now: Array, after: Array, coming: Dictionary, glyph_of: Callable, colour_of: Callable, skip: Array = [], notes: Dictionary = {}) -> Array:
 	var gained := {}   # the status -> its grants' stacks, every grant it stands for
 	var rest := {}     # the status -> what a chip of its own shows when no row draws it
+	var stood := {}    # the status -> what stood of it as its grants landed, where the play changed it first ("at")
 	for id in coming.keys():
 		if skip.has(id):
 			continue
@@ -2629,8 +2632,10 @@ static func join_coming(now: Array, after: Array, coming: Dictionary, glyph_of: 
 		var c: Dictionary = coming[id]
 		gained[k] = int(gained.get(k, 0)) + int(c.get("stacks", 0))
 		var own: Dictionary = rest.get(k, {"stacks": 0, "name": c.get("name", Effects.status_name(k))})
-		own["stacks"] = int(own["stacks"]) + int(c.get("stacks", 0))
+		own["stacks"] = int(own["stacks"]) + int(c.get("at", c.get("stacks", 0)))
 		rest[k] = own
+		if c.has("at"):
+			stood[k] = int(stood.get(k, 0)) + int(c["at"]) - int(c.get("stacks", 0))
 	var landed := {}
 	for r in after:
 		var k := row_key(r)
@@ -2646,10 +2651,13 @@ static func join_coming(now: Array, after: Array, coming: Dictionary, glyph_of: 
 			out.append(r)
 			continue
 		var to: Array = landed[k]
-		if str(to[0]) == str(r[0]) and str(to[1]) == str(r[1]):
+		if not stood.has(k) and str(to[0]) == str(r[0]) and str(to[1]) == str(r[1]):
 			out.append(r)   # nothing it shows changes
 			continue
-		out.append(_incoming_row(to, _chip_number(str(to[1])) - _chip_number(str(r[1])), str(notes.get(k, ""))))
+		var gain := _chip_number(str(to[1])) - _chip_number(str(r[1]))
+		if stood.has(k):
+			gain = int(gained[k]) if int(stood[k]) > 0 else 0   # its grants on what stood of it, or the whole of it where none did
+		out.append(_incoming_row(to, gain, str(notes.get(k, ""))))
 	var fresh: Array = []
 	for r in after:
 		var k := row_key(r)

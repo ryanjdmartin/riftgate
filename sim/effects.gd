@@ -1036,11 +1036,12 @@ static func grant(u, m: Modifier) -> Modifier:
 
 ## What a play lands (Ryan, 26 October: "All incoming chips should appear as pulsing opacity
 ## versions"): every grant and every stack added to a unit or foe that carries a recorder, noted
-## in it as [the unit or foe, the modifier, the stacks]. Skirmish.preview_round gives one to its
-## copy's machines and foes, so only the copy's play is noted and the recorder goes with the copy.
+## in it as [the unit or foe, the modifier, the stacks, the status's stacks on it as they land].
+## Skirmish.preview_round gives one to its copy's machines and foes, so only the copy's play is
+## noted and the recorder goes with the copy.
 static func _record(u, m: Modifier, n: int) -> void:
 	if n > 0 and u.recorder != null:
-		u.recorder.append([u, m, n])
+		u.recorder.append([u, m, n, stacks_of(u, m.id)])
 
 
 ## The status a wait lands as (its `lands_as`: Swallowing's Swallowed, Phasing's Phased, as the
@@ -1069,24 +1070,29 @@ static func copy_of(m: Modifier) -> Modifier:
 
 
 ## A unit's modifiers as they stand once the round preview's grants land (Skirmish.preview_round's
-## `coming`: {status id: {"stacks", "modifier", ...}}): its own, and a copy of each grant at the
+## `coming`: {status id: {"stacks", "modifier", "at", ...}}): its own, and a copy of each grant at the
 ## stacks it gains, a status one stack whoever grants it gaining none where it stands already; a
-## wait whose landing is coming goes, as the round's end takes it. The unit is untouched: the
-## screen reads its chips from the set with the unit's own put back (SkirmishScreen._joined).
+## wait whose landing is coming goes, as the round's end takes it. A status the play changed before
+## its grants landed (its "at": a doom's last stack struck as the turn ended) stands at the count
+## they landed at in place of its own. The unit is untouched: the screen reads its chips from the
+## set with the unit's own put back (SkirmishScreen._joined).
 static func landed(u, coming: Dictionary) -> Array:
 	var out: Array = []
 	for m in u.modifiers:
 		var lands := landing_of(m.id)
 		if lands != m.id and coming.has(lands):
 			continue
+		if coming.has(m.id) and (coming[m.id] as Dictionary).has("at"):
+			continue   # what stood of it as its grants landed is their count ("at")
 		out.append(m)
 	for id in coming:
 		var c: Dictionary = coming[id]
 		var src = c.get("modifier")
-		if src == null or int(c.get("stacks", 0)) <= 0 or (is_single(str(id)) and has(u, str(id))):
+		var n := int(c.get("at", c.get("stacks", 0)))
+		if src == null or n <= 0 or (is_single(str(id)) and has(u, str(id)) and not c.has("at")):
 			continue
 		var m := copy_of(src)
-		m.stacks = int(c["stacks"])
+		m.stacks = n
 		out.append(m)
 	return out
 
@@ -1150,8 +1156,9 @@ static func _held(u, passive: Dictionary, scope: int, n: int, expires_round: int
 			continue
 		if m.scope == ROUNDS and scope == ROUNDS:
 			m.expires_round = maxi(m.expires_round, expires_round)
-		_record(u, m, n - m.stacks)
+		var gain: int = n - m.stacks
 		m.stacks = maxi(m.stacks, n)
+		_record(u, m, gain)
 		return m
 	return null
 

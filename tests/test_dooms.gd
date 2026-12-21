@@ -184,6 +184,52 @@ func test_a_doom_picked_again_as_it_acts_takes_the_next_in_line() -> void:
 	assert_eq(sk._repick(foe).unit, b, "the next in line, though it carries the doom")
 
 
+# ---------------------------------------------------------------- the round preview
+# Ryan, 21 December: "I think the knell clarity was just the fact that it said "3" knell stacks in
+# the preview." A doom's last stack strikes as its Frame's turn ends, before the foes' turn, so a
+# doom laid on that Frame then lands on none.
+
+## A status's stacks in a set of modifiers (Effects.landed's).
+func _stacks_in(mods: Array, id: String) -> int:
+	var n := 0
+	for m in mods:
+		if m.id == id:
+			n += m.stacks
+	return n
+
+
+func test_the_round_preview_lands_a_doom_on_what_the_turns_end_leaves_of_it() -> void:
+	var a := _mech("A", 0, 500)
+	var b := _mech("B", 0, 500)
+	var foe := _doomer()
+	var sk := _fight([a, b], [foe])
+	sk.start_round()
+	foe.action = foe.actions[0]
+	foe.target = sk.mechs[0]
+	_lay(a, 1)
+	var coming: Dictionary = sk.preview_round()["mechs"][0]["coming"]
+	assert_eq([int(coming["knell"]["stacks"]), int(coming["knell"].get("at", -1))], [2, 2], "its last stack strikes as the turn ends, so the 2 land on none")
+	assert_eq(_stacks_in(Effects.landed(a, coming), "knell"), 2, "the chip a fresh 2, never 3")
+	var hull := a.hull
+	sk.end_round()
+	assert_eq([hull - a.hull, Effects.stacks_of(a, "knell")], [int(Effects.STATUS["knell"]["blow"]), 2], "as the round plays it: the strike, then a fresh 2")
+	# A stack still standing as it lands: the 2 on the 1 the turn's end left.
+	sk.start_round()
+	foe.action = foe.actions[0]
+	foe.target = sk.mechs[0]
+	coming = sk.preview_round()["mechs"][0]["coming"]
+	assert_eq(int(coming["knell"].get("at", -1)), 3, "2 less the turn's stack, then 2 more: 3")
+	assert_eq(_stacks_in(Effects.landed(a, coming), "knell"), 3, "never 4")
+	sk.end_round()
+	assert_eq(Effects.stacks_of(a, "knell"), 3, "as the round plays it")
+	# A doom laid on a Frame free of it adds to nothing: no count of its own to land on.
+	sk.start_round()
+	foe.action = foe.actions[0]
+	foe.target = sk.mechs[1]
+	coming = sk.preview_round()["mechs"][1]["coming"]
+	assert_false((coming["knell"] as Dictionary).has("at"), "nothing stood of it and nothing changed: its stacks are what it lands at")
+
+
 func test_the_pilgrims_knife_opens_after_its_approach_and_is_its_only_move_after() -> void:
 	var db := ContentDB.load_default()
 	var pilgrim := db.make_foe("pilgrim")
