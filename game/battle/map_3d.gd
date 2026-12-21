@@ -319,7 +319,8 @@ static func height_of_step(e: int) -> float:
 ## road, the falls and what stands on them (the props, the city, the wall, the gate, a cache) are
 ## made of the table's light (projection.gdshaderinc), every edge traced in light, the grid
 ## hotter and nothing blurred; the machines and their wrecks stay the solid, lit models they are,
-## inked and outlined as ever, and the painting is untouched. Settings.map_look says which.
+## inked and outlined as ever, a machine passing through a prop that stands (_stands), and the
+## painting is untouched. Settings.map_look says which.
 var _projected := Settings.map_look() == "projection"
 const PROJECTED_GRID := 2.2   # the grid's gain over its own under the projection: the ground is dark, so the lines carry the hexes
 var _light_of: Dictionary = {}   # a lit material -> its like in the projection's light
@@ -988,7 +989,7 @@ const FLAT_FAR := 0.95   # and standing whole this far
 
 func _flatten_props(grounded: Array, held: Dictionary) -> void:
 	for h in _prop_meshes.keys():
-		var k := 0.0 if held.has(h) else standing(h, grounded)
+		var k := 0.0 if held.has(h) else _stands(h, grounded)
 		if absf(float(_laid.get(h, 1.0)) - k) < 0.001:
 			continue
 		_laid[h] = k
@@ -998,6 +999,15 @@ func _flatten_props(grounded: Array, held: Dictionary) -> void:
 			var m: MeshInstance3D = mi
 			m.visible = k > 0.02 and (not m.has_meta("is_trace") or _trace_mode != "off")
 			m.transform = xf
+
+
+## How much of a hex's dressing stands with the machines where they are: pressed down by one near
+## it (standing), and whole whatever is near under the projection, where a prop is made of light
+## and a machine walks through it as through a beam (Ryan, 21 December: "if it's a projection now,
+## I think I'd like to see it back with the chassis clipping through it, but intentionally this
+## time").
+func _stands(h: Vector2i, grounded: Array) -> float:
+	return 1.0 if _projected else standing(h, grounded)
 
 
 ## How much of what stands on hex `h` stays up beside the grounded machines at `grounded` (map
@@ -2481,7 +2491,7 @@ func _sync_caches(occupied: Dictionary, grounded: Array, wall: Vector2, seam: Ve
 		# As the painting takes the hex the model sinks into it, as the ground's height does
 		# (Bleed.solid, the compositor's threshold), and is gone where the hex is flat; and a
 		# machine on it presses it down as a hex's dressing (standing), never blinking out.
-		var solid := Bleed.solid(_origin + MapOrient.to_pixel(h, hex_px), wall, seam, src) * standing(h, grounded)
+		var solid := Bleed.solid(_origin + MapOrient.to_pixel(h, hex_px), wall, seam, src) * _stands(h, grounded)
 		node.visible = solid > 0.02
 		node.position = _hex_world(h, _height_of(h))
 		node.scale = Vector3(CACHE_FIT, CACHE_FIT * maxf(solid, 0.02), CACHE_FIT)

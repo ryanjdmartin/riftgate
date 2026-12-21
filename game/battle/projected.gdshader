@@ -9,10 +9,10 @@ render_mode unshaded, cull_disabled;
 uniform sampler2D tile : source_color, filter_nearest_mipmap, hint_default_white;
 uniform vec3 tone : source_color = vec3(1.0);   // the material's own colour over its tile
 uniform float lamp = 0.0;                       // 1: a light of its own (a window, a lamp), shown at the top of the ramp
-uniform float rim = 0.55;
+uniform float rim = 0.7;
 
 void fragment() {
-	float l = max(projection_luma(texture(tile, UV).rgb * tone) * 1.6 + 0.3, lamp);
+	float l = max(projection_luma(texture(tile, UV).rgb * tone) * 1.6 + 0.5, lamp);
 	float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.0);
-	ALBEDO = projection_land(l + edge * rim) * (1.0 + lamp * 0.6) * projection_scan(FRAGCOORD.xy);
+	ALBEDO = projection_land(l + edge * rim) * (1.7 + lamp * 0.6) * projection_scan(FRAGCOORD.xy);
 }

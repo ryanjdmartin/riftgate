@@ -35,6 +35,10 @@ func test_the_projection_turns_what_is_lit_to_light() -> void:
 		assert_eq(m._of_light(rim), rim, "an unshaded dark stays as it is")
 		assert_eq(float(m._terrain_material("dirt").get_shader_parameter("projected")), 1.0, "the ground reads it in its own shader")
 		assert_eq(m._trace_material("prop").shader.resource_path, "res://game/battle/trace.gdshader", "the land's edges are light")
+		m.hex_px = 44.0
+		var on_it: Array = [MapOrient.to_pixel(Vector2i(3, 3), m.hex_px)]
+		assert_eq(m.standing(Vector2i(3, 3), on_it), 0.0, "a machine on a hex presses its props flat under the game's own look")
+		assert_eq(m._stands(Vector2i(3, 3), on_it), 1.0, "and walks through them where they are made of light")
 		assert_true(float((m._trace_material("unit") as ShaderMaterial).get_shader_parameter("base")) == 0.0, "a machine keeps its ink, lit by the scan")
 		var was := OS.get_environment("RIFTGATE_INK")
 		OS.unset_environment("RIFTGATE_INK")
@@ -49,4 +53,6 @@ func test_the_textured_ground_is_built_as_it_was() -> void:
 		var m := Map3D.new()
 		assert_true(not m._projected, "no projection")
 		assert_eq(float(m._terrain_material("dirt").get_shader_parameter("projected")), 0.0, "the ground lit as ever")
+		m.hex_px = 44.0
+		assert_eq(m._stands(Vector2i(3, 3), [MapOrient.to_pixel(Vector2i(3, 3), m.hex_px)]), 0.0, "a prop lies flat under a machine")
 		m.free())
