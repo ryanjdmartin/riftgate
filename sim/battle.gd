@@ -19,13 +19,13 @@ extends RefCounted
 ##             END TURN (take_plan())
 ##   SKIRMISH  the fight attack() opened; the screen plays it, finish_skirmish() applies it
 ##             back to the map and the machines in it are spent; back to PLAN
-##   DONE      outcome is set
+##   DONE      outcome is set (WITHDRAWN: conceded from the menu on the map, withdraw)
 ##
 ## Hull never repairs during a battle; the shield is full as every fight opens and nothing
 ## returns on the map (the long wall brief 3.6); damaged faces persist on the unit.
 
 enum State { PLAN, SKIRMISH, DONE }
-enum Outcome { NONE, VICTORY, GATE_FALLEN, WRECKED }
+enum Outcome { NONE, VICTORY, GATE_FALLEN, WRECKED, WITHDRAWN }
 
 ## The old field's size, kept for the tests that pass a size of their own; a battle's own size is
 ## the ramp's (Ramp.wall_length_at, Ramp.depth_at; the long wall brief 3.1).
@@ -68,8 +68,10 @@ var history: Array = []
 var planned: Array = []
 ## The fights hunters forced this turn, first in line (bible section 5), one a hunter, a machine
 ## caught twice in two of them (Battlefield.forced_fights): [{"prey": Unit, "hunters": [the
-## hunter]}]. While any is left, the first is the only fight that may open and the turn cannot
-## end; its prey cannot move, and fights in each of its catches whether it has fought or not.
+## hunter]}]. While any is left, the first is the only fight that may open (orders onto other
+## packs wait behind it, next_fight) and the turn cannot end; a caught machine cannot move, nor be
+## ordered onto any pack but the hunters that caught it (can_order: it is held for its own catch),
+## and fights in each of its catches whether it has fought or not.
 var forced: Array = []
 ## Attack orders (bible section 5): mech id -> the pack it fights when ENGAGE is pressed, in
 ## the order given. A drag or a tap onto a pack gives one; nothing opens until ENGAGE, so a
@@ -83,12 +85,12 @@ var columns: int = Skirmish.DEFAULT_COLUMNS   # formation width for every skirmi
 ## A guest faction (bible section 3: one lead and at most one guest a battle): set before
 ## setup, its packs join the tide's lists, in turn with the lead's. Empty for none.
 var guest: String = ""
-## The enemy side composed by hand (the harness, for play tests), set before setup: the
+## The enemy side composed by hand (the tests'), set before setup: the
 ## packs as [[foe_id, strength], ...], placed at the start and then dealt by the tide in turn
 ## to every band, each pack under its own foe's faction. Empty keeps the lead faction's packs.
 var formation: Array = []
 ## Whether the lead faction's boss takes the field. Without one the battle has no victory,
-## only the gate's fall or the team's (the harness, to watch the packs alone).
+## only the gate's fall or the team's (the tests', to watch the packs alone).
 var with_boss := true
 ## The rift's commanders composed by the campaign, set before setup (the party, bible section
 ## 9): the foes its boss unit unpacks into, in order (a final's dealt hero; the finale's line),
@@ -97,15 +99,15 @@ var with_boss := true
 var lineup: Array = []
 var escort: Array = []
 ## The commander's powers the squad brings to every fight of the battle, by id in slot order (the
-## bible's section 8; the harness's picks, the quick campaign's): each fight opens with them all
+## bible's section 8; the main menu's picks, the Gauntlet's): each fight opens with them all
 ## up. Empty for a battle no commander leads: the campaign and the runners, whose numbers stand
 ## without them.
 var powers: Array = []
-## The battle's tier, 0 to 2 (the campaign's, set before setup; 0 in the harness): its boss unit
+## The battle's tier, 0 to 2 (the campaign's and a quick battle's, set before setup): its boss unit
 ## stands at it, its commanders' numbers and its escort following (ContentDB.BOSS_TIERS), and
 ## its compositions, its Fractures and its elites are the tier's (Ramp).
 var tier: int = 0
-## The battle's ramp (the campaign's live Convergence, set before setup; 0 in the harness):
+## The battle's ramp (the campaign's live Convergence or a quick battle's, set before setup):
 ## the compositions on the field at the start, the timer, the tears a peak (Ramp, the one table
 ## of placeholders); it scales no pack.
 var ramp: int = 0
@@ -173,12 +175,11 @@ var action_hexes: Dictionary = {}   # mech id -> hexes moved in its current acti
 ## time until it plays (execute) or the move is spent.
 var move_used: Dictionary = {}
 ## The caches claimed this battle, in the order claimed (the bible's loot rows; built 7
-## November): each {"kind", "tier", "salvage", "components": [ids], "blueprint": an id or "",
-## "by": the machine's id}. The campaign banks them as the battle ends, as it banks the kills.
+## November), and the drops its elites and its boss left as their fights ended (economy_pass.md):
+## each {"kind", "tier", "salvage", "components": [ids], "module": an id or "", "by": the machine's
+## id, 0 for a drop, "from": "elite" or "boss" on a drop}. The campaign banks them with the kills on
+## a win or a withdrawal, and a fall loses them.
 var loot: Array = []
-## The run's blueprints as the battle opens (the campaign sets them before setup), so a cache's
-## blueprint is one the run holds none of.
-var blueprints_known: Array = []
 
 
 func _init(seed_arg: int = 1) -> void:
@@ -214,10 +215,10 @@ func setup(team: Array, faction_id: String = "", w: int = -1, h: int = -1) -> vo
 	# the domain's packs by rating (ContentDB.graded_packs), the guest's in turn with them, each
 	# list taken from a start of its own by the battle's seed; the hunting packs apart, so no
 	# hunter stands on the field at turn one (Ryan, 8 November: "no hunters should be on the field
-	# turn one"); and the tide's own opening (graded_opening). The harness's composed side
-	# (`formation`) is each entry a pack of one type under its own foe's faction, all placed and
-	# then dealt to every band in turn (a pack of no composition is for three, and next_graded
-	# takes the nearest rating that has any).
+	# turn one"); and the tide's own opening (graded_opening). The side composed by hand
+	# (`formation`, the tests') is each entry a pack of one type under its own foe's faction, all
+	# placed and then dealt to every band in turn (a pack of no composition is for three, and
+	# next_graded takes the nearest rating that has any).
 	var placed: Array = []   # [composition, hex, opening, band]: opening 0 places it on the hex, n that many of its own moves from the apron; band, the band of the wall it makes for, -1 with none
 	var w_cols := w
 	if not formation.is_empty():
@@ -315,8 +316,8 @@ func setup(team: Array, faction_id: String = "", w: int = -1, h: int = -1) -> vo
 	_new_turn()
 
 
-## A boss unit as a battle fields it, wherever it is fought (the battle's setup, the quick
-## campaign's boss, final and finale, the harness's fight; Ryan, 7 November: one code tree for both
+## A boss unit as a battle fields it, wherever it is fought (the battle's setup, the Gauntlet's
+## boss, final and finale, an instant skirmish's; Ryan, 7 November: one code tree for both
 ## modes): its commanders (`lineup_ids`: the boss, a final's hero, the finale's line; empty for the
 ## domain's first, `boss_id`), going by the party's name for a line, a true four (Ryan, 6 November;
 ## the long wall brief 3.7), at the tier (ContentDB.BOSS_TIERS: its numbers); its escort a named one
@@ -1212,7 +1213,7 @@ func still_to_act() -> Array[Unit]:
 			out.append(m)
 			continue
 		for p in field.packs():
-			if can_target(p) and in_range_from(m, m.pos, p):
+			if can_order(m, p) and in_range_from(m, m.pos, p):
 				out.append(m)
 				break
 	return out
@@ -1236,19 +1237,23 @@ func next_fight_is_boss() -> bool:
 	return bool(roster(f["target"]).get("all_in", false))
 
 
-## The fight the player would open at `target`, or the next fight a hunter forced, which comes
-## first whatever is tapped (bible section 5): {"targets": the pack attacked, or the hunter that
-## caught a machine, "in_range": the machines whose attack range covers a target, "eligible": those of them with an
-## action left (a caught machine always), "pinned": the caught machine or null, "forced":
-## whether this is a forced fight}. Empty when there is none.
+## The fight at `target` (bible section 5): a hunter's catch when `target` is one of its hunters,
+## the next catch when it is null, else the pack's own, a catch waiting or not (a fight ordered
+## behind a catch shows its own; attack() opens the next catch first, whatever it is asked):
+## {"targets": the pack attacked, or the hunter that caught a machine, "in_range": the machines
+## whose attack range covers a target, "eligible": those of them with an action left that no other
+## hunter caught (a caught machine is held for its own catch, can_order), and this catch's own prey
+## always, "pinned": the caught machine or null, "forced": whether this is a forced fight}. Empty
+## when there is none.
 func roster(target: Unit = null) -> Dictionary:
 	if state != State.PLAN:
 		return {}
 	var targets: Array = []
 	var pinned: Unit = null
-	if not forced.is_empty():
-		targets = (forced[0]["hunters"] as Array).duplicate()
-		pinned = forced[0]["prey"]
+	var catch := _catch_at(target)
+	if not catch.is_empty():
+		targets = (catch["hunters"] as Array).duplicate()
+		pinned = catch["prey"]
 	elif can_target(target):
 		targets = [target]   # the one gate (can_target): on the field, the enemy's, no seal on it
 	else:
@@ -1264,7 +1269,7 @@ func roster(target: Unit = null) -> Dictionary:
 	# target.
 	var all_in := boss != null and targets.has(boss)
 	for m in (mechs() if all_in else r["in_range"]):
-		if m != pinned and not m.is_static() and (all_in or actions_left(m) > 0):
+		if m != pinned and not m.is_static() and (all_in or actions_left(m) > 0) and not is_pinned(m):
 			eligible.append(m)
 	r["eligible"] = eligible
 	# The fight's threat rating, the machines it is intended for: its pack's (the long wall brief
@@ -1279,10 +1284,20 @@ func roster(target: Unit = null) -> Dictionary:
 	return r
 
 
+## The catch waiting that a fight at `target` is: the one whose hunters hold it, the next when
+## `target` is null; empty when it is none (roster).
+func _catch_at(target: Unit) -> Dictionary:
+	for f in forced:
+		if target == null or (f["hunters"] as Array).has(target):
+			return f
+	return {}
+
+
 ## Open a fight: the machines committed (those of `machines` the roster allows; a caught
 ## machine always) against the target, one pack (the one ordered onto, or a catch's hunter),
-## nothing joining (the long wall brief 3.4). The skirmish, or null when refused (not the player's turn, no fight
-## there, nobody to commit).
+## nothing joining (the long wall brief 3.4). While a catch waits it is the fight that opens,
+## whatever `target` is: the catch comes first. The skirmish, or null when refused (not the
+## player's turn, no fight there, nobody to commit).
 func attack(target: Unit, machines: Array) -> Skirmish:
 	if state != State.PLAN:
 		return null
@@ -1292,7 +1307,7 @@ func attack(target: Unit, machines: Array) -> Skirmish:
 	# action and fought the same turn, a fight the player cannot make (the battle screen audit,
 	# Bug 3; folded here 2 December).
 	take_plan()
-	var r := roster(target)
+	var r := roster(null if not forced.is_empty() else target)   # the next catch comes first
 	if r.is_empty():
 		return null
 	var group := fight_group(r, machines)
@@ -1396,23 +1411,34 @@ func attack_hex(m: Unit, target: Unit) -> Vector2i:
 	return best
 
 
-## Whether a fight may be ordered at `target` now: a pack on the field, and while a hunter's
-## catch waits, one of its hunters alone (that fight comes first).
+## Whether `target` is a pack that may be fought now: on the field, the enemy's, no seal on it.
+## A catch waiting refuses no pack: an order onto another waits behind it (next_fight), and which
+## machine may be ordered onto what is can_order's.
 func can_target(target: Unit) -> bool:
-	if target == null or not target.is_enemy() or not field.units.has(target) or target.sealed:
+	return target != null and target.is_enemy() and field.units.has(target) and not target.sealed
+
+
+## Whether `m` may be ordered onto `target` now: a pack that may be fought (can_target), any of
+## them while a catch waits (the rules' queue: a catch first, then the packs in the order their
+## orders were given), but a caught machine onto the hunter that caught it alone, held for its own
+## catch, which spends its action (Ryan, 20 December: "hold a caught Frame for its own catch.
+## Basically, the player has to resolve each catch one at a time, using the available
+## resources"): never onto another pack, nor into another machine's catch.
+func can_order(m: Unit, target: Unit) -> bool:
+	if m == null or not can_target(target):
 		return false
-	if not forced.is_empty():
-		return (forced[0]["hunters"] as Array).has(target)
+	if is_pinned(m):
+		return catchers_of(m).has(target)
 	return true
 
 
 ## Order a machine onto `target` for ENGAGE: on the player's turn, with an action left, the
-## target in range where it stands now (a machine moves first), and the target one that may
-## be fought now. False when refused.
+## target in range where it stands now (a machine moves first), and the target one it may be
+## ordered onto now (can_order). False when refused.
 func order(m: Unit, target: Unit, push: bool = true) -> bool:
 	if state != State.PLAN or m == null or not field.units.has(m) or actions_left(m) <= 0:
 		return false
-	if not can_target(target) or not in_range_from(m, m.pos, target):
+	if not can_order(m, target) or not in_range_from(m, m.pos, target):
 		return false
 	if orders.get(m.id, null) == target:
 		return true
@@ -1437,14 +1463,14 @@ func cancel_order(m: Unit) -> void:
 ## route, from the farthest hex in range its move left reaches from its latest waypoint, or where
 ## it stands. An order onto another pack replaces the one standing. What happened: "ordered",
 ## "moved" (the route ended out of range: it moved, and no order), "refused" (not
-## a pack that may be fought now, or no action left), "out_of_reach", "no_room" (a carrier's
-## block does not fit where the route ends) or "blocked" (the route cannot be walked).
+## a pack it may be ordered onto now, can_order, or no action left), "out_of_reach", "no_room" (a
+## carrier's block does not fit where the route ends) or "blocked" (the route cannot be walked).
 func order_onto(m: Unit, target: Unit, draft: Array = []) -> String:
 	if m == null or state != State.PLAN:
 		return "refused"
 	if draft.is_empty() and order_of(m) == target:
 		return "ordered"
-	if not can_target(target) or actions_left(m) <= 0 or played.has(m.id):
+	if not can_order(m, target) or actions_left(m) <= 0 or played.has(m.id):
 		return "refused"
 	var snap := _snapshot(m)
 	var out: Array = _order_onto(m, target, draft)   # [the result, whether anything changed]
@@ -1537,14 +1563,15 @@ func engage() -> Skirmish:
 
 
 ## Drop an order whose machine is gone, has no action left or stands out of range, or whose
-## pack is gone or cannot be fought now. Run where the state changes (a machine's walk, a fight's
-## end, an undo's restore), never in a query: next_fight and fights_waiting only ask (the battle
-## screen audit's Structure 5; until 2 December both pruned, and spent an action, as they answered).
+## pack is gone or may no longer be ordered onto (can_order). Run where the state changes (a
+## machine's walk, a fight's end, an undo's restore), never in a query: next_fight and
+## fights_waiting only ask (the battle screen audit's Structure 5; until 2 December both pruned,
+## and spent an action, as they answered).
 func _prune_orders() -> void:
 	for uid in orders.keys():
 		var m := field.unit_by_id(int(uid))
 		var target: Unit = orders[uid]
-		if m == null or actions_left(m) <= 0 or not can_target(target) or not in_range_from(m, m.pos, target):
+		if m == null or actions_left(m) <= 0 or not can_order(m, target) or not in_range_from(m, m.pos, target):
 			orders.erase(uid)
 			if m != null and played.has(m.id):
 				_end_action(m.id)
@@ -1563,21 +1590,21 @@ func end_turn() -> Dictionary:
 	for sq in field.packs():
 		starts[sq.id] = sq.pos
 	var gate_before := field.gate_hp
+	var tears_before := field.tears.size()
 	var walks := field.enemy_turn()
 	field.phase += 1
 	last_spawned = field.tick_pressure(1)
-	var sent: Array = []
-	for sq in field.packs():
-		if not starts.has(sq.id):
-			sent.append(sq)
-	last_turn = {"walks": walks, "starts": starts, "sent": sent, "struck": field.gate_hp < gate_before, "strikes": field.strikes_of(walks)}
+	last_turn = {"walks": walks, "starts": starts, "sends": field.last_sends, "tears": range(tears_before, field.tears.size()), "struck": field.gate_hp < gate_before, "strikes": field.strikes_of(walks)}
 	_new_turn()
 	return walks
 
 
-## What the last enemy turn did, for the round's showing (end_turn): "walks" (pack id -> Walk),
-## "starts" (pack id -> where each stood), "sent" (the packs the tide sent this turn), "struck"
-## (the gate took a hit) and "strikes" (Battlefield.strikes_of). Empty before the first.
+## What the last enemy turn did, for the round's showing (end_turn), in the order it did it:
+## "walks" (pack id -> Walk), "starts" (pack id -> where each stood), "struck" (the gate took a
+## hit) and "strikes" (Battlefield.strikes_of), then "sends" (the packs the tide sent, mouth by
+## mouth: Battlefield.last_sends) and "tears" (the indices in the field's tears of those opened).
+## The hunters that turned on a machine are the locks (take_locks) and its catches the forced
+## fights. Empty before the first.
 var last_turn: Dictionary = {}
 
 
@@ -1594,8 +1621,6 @@ func claim_caches() -> Array:
 				continue
 			var opened := open_cache(c)
 			opened["by"] = m.id
-			if not str(opened["blueprint"]).is_empty():
-				blueprints_known.append(str(opened["blueprint"]))   # a second Relic finds another
 			loot.append(opened)
 			got.append(opened)
 			field.caches.erase(c)
@@ -1605,26 +1630,55 @@ func claim_caches() -> Array:
 
 ## What a cache holds, drawn as it is opened from a stream of its own (the battle's seed, the
 ## cache and the kind it stands as), so the same cache claimed as the same kind holds the same
-## whenever it is claimed: its kind's salvage, so many components of the battle's tier, and on
-## its kind's chance a blueprint of that tier the run holds none of (none when it holds all).
+## whenever it is claimed (open_kind).
 func open_cache(c: Dictionary) -> Dictionary:
 	var t := int(c.get("tier", 1))
-	var kind := Battlefield.cache_kind(c)
+	return open_kind(Battlefield.cache_kind(c), t, [seed_value, "cache", int(c.get("id", 0)), t])
+
+
+## What a loot kind holds, drawn on the stream `key` names: its salvage, so many components of the
+## battle's tier, and on its module chance one module of that tier (the highest under it where
+## none is dealt there; ContentDB.module_pool). A drop's `rules` (ContentDB.drop_rules) stand in
+## for the kind's count, a number drawn from their [lo, hi], and for its module chance: the
+## components and the module are slots of their own, so how many modules drop is no share of the
+## benches' sizes.
+func open_kind(kind: String, t: int, key: Array, rules: Dictionary = {}) -> Dictionary:
 	var e: Dictionary = db.loot.get(kind, {})
 	var rng := RandomNumberGenerator.new()
-	rng.seed = absi(hash([seed_value, "cache", int(c.get("id", 0)), t]))
+	rng.seed = absi(hash(key))
 	var sv: Array = e.get("salvage", [0, 0])
-	var out := {"kind": kind, "tier": t, "salvage": rng.randi_range(int(sv[0]), int(sv[1])), "components": [], "blueprint": ""}
+	var out := {"kind": kind, "tier": t, "salvage": rng.randi_range(int(sv[0]), int(sv[1])), "components": [], "module": ""}
 	var pool := db.loot_pool(tier + 1)
-	for i in range(int(e.get("components", 0))):
+	var count := int(e.get("components", 0))
+	if rules.has("components"):
+		count = rng.randi_range(int(rules["components"][0]), int(rules["components"][1]))
+	for i in range(count):
 		if pool.is_empty():
 			break
 		(out["components"] as Array).append(str(pool[rng.randi_range(0, pool.size() - 1)]))
-	if rng.randf() < float(e.get("blueprint", 0.0)):
-		var open: Array = pool.filter(func(cid) -> bool: return not blueprints_known.has(cid))
-		if not open.is_empty():
-			out["blueprint"] = str(open[rng.randi_range(0, open.size() - 1)])
+	if rng.randf() < float(rules.get("module", e.get("module", 0.0))):
+		var mods := db.module_pool(tier + 1)
+		if not mods.is_empty():
+			out["module"] = str(mods[rng.randi_range(0, mods.size() - 1)])
 	return out
+
+
+## An elite's or a boss's drop as its pack falls (economy_pass.md: "Elites and bosses drop loot,
+## earned as the fight ends with no walk to fetch it"): what content's `drops` names for it
+## (ContentDB.drop_rules: a kind, how many components, a module's chance), opened on a stream of
+## the battle's seed and the pack, into the battle's take. Nothing for a pack that is neither, or
+## one content names no drop for.
+func _drop(sq: Unit) -> void:
+	var from := "boss" if sq.is_boss else ("elite" if sq.is_elite() else "")
+	var rules := db.drop_rules(from) if not from.is_empty() else {}
+	if rules.is_empty():
+		return
+	var kind := str(rules["kind"])
+	var opened := open_kind(kind, int(db.loot[kind].get("tier", 1)), [seed_value, "drop", sq.id], rules)
+	opened["by"] = 0
+	opened["from"] = from
+	loot.append(opened)
+	field.log.append(Templates.say("log.drops", {"name": sq.display_name, "kind": str(db.loot[kind].get("name", kind)), "loot": loot_text(opened)}))
 
 
 ## A claimed cache's contents in words, for the log.
@@ -1632,8 +1686,8 @@ func loot_text(opened: Dictionary) -> String:
 	var parts: Array = [Templates.say("log.salvage", {"n": int(opened.get("salvage", 0))})]
 	for cid in opened.get("components", []):
 		parts.append(db.component_name(str(cid)))
-	if not str(opened.get("blueprint", "")).is_empty():
-		parts.append(Templates.say("log.blueprint", {"component": db.component_name(str(opened["blueprint"]))}))
+	if not str(opened.get("module", "")).is_empty():
+		parts.append(db.module_name(str(opened["module"])))
 	return ", ".join(parts)
 
 
@@ -1777,6 +1831,7 @@ func finish_skirmish() -> void:
 		var pay := _pay_of(sq, stands, Battlefield.heads(sq))
 		if not stands:
 			pack_paid.erase(sq.id)
+			_drop(sq)
 			if pack_bonus() > 0 and not sq.is_boss:
 				meter_bonus += pack_bonus()   # a pack's fall, once
 		elif pay > 0:
@@ -1820,6 +1875,24 @@ func fight_pay() -> Dictionary:
 		if not stands and pack_bonus() > 0 and not sq.is_boss:
 			out["bonus"] = int(out["bonus"]) + pack_bonus()
 	return out
+
+
+## Whether the battle can be conceded now (the campaign's withdrawal, from the battle's menu): on
+## the player's turn on the map, never inside a fight and never once it has ended.
+func can_withdraw() -> bool:
+	return state == State.PLAN and current == null and outcome == Outcome.NONE
+
+
+## Concede the battle (Campaign.withdraw reads it): it ends WITHDRAWN, the machines standing as
+## they stand. False when can_withdraw refuses.
+func withdraw() -> bool:
+	if not can_withdraw():
+		return false
+	outcome = Outcome.WITHDRAWN
+	for u in field.mechs():
+		Effects.end_battle(u)
+	state = State.DONE
+	return true
 
 
 func _check_outcome() -> bool:

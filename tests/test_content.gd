@@ -172,7 +172,7 @@ func test_boss_unpacks_to_the_faction_boss() -> void:
 
 func test_spawn_table_lists_the_factions_units() -> void:
 	# Derived from the compositions since 30 October: the tier's formations' then patrols'
-	# members, each foe once, first seen first, for the harness, the runners and the escorts.
+	# members, each foe once, first seen first, for the menu, the runners and the escorts.
 	var db := _db()
 	for fac in db.factions.keys():
 		var table := db.spawn_table(str(fac), 1)
@@ -1318,10 +1318,10 @@ func test_a_compositions_ramp_gate_deals_it_and_its_tier_is_covered() -> void:
 	assert_true(db.validate().filter(func(e) -> bool: return str(e).contains("ramp")).is_empty(), "tier two's escort gated from its first Convergence: sound")
 	assert_eq(str(db.escort_composition("meadow", 2, "floraison", Campaign.TIER_EVERY).get("id", "")), "gate_court", "dealt at it")
 	assert_true(db.escort_composition("meadow", 2, "floraison", Campaign.TIER_EVERY - 1).get("boss", "") != "floraison", "and never under it")
-	var s := HarnessSetup.defaults(_fresh())
+	var s := MenuSetup.defaults(_fresh())
 	s.battle_tier = 3
 	s.ramp = 0
-	assert_eq(s.battle_ramp(), ContentDB.first_ramp_of(3), "the harness raises a battle's Convergence to its tier's first")
+	assert_eq(s.battle_ramp(), ContentDB.first_ramp_of(3), "the menu raises a quick battle's Convergence to its tier's first")
 	# A tier with none of a size has none: nothing stands in from the tier below (8 November).
 	var bare := _fresh()
 	bare.factions["meadow"]["compositions"] = (bare.factions["meadow"]["compositions"] as Array).filter(func(c) -> bool: return not (str(c.get("size", "")) == "formation" and ContentDB.composition_tiers(c).has(3)))

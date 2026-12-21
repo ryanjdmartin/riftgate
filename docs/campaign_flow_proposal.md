@@ -46,23 +46,24 @@ And the same day: "I want the procurement scene to look like a dealers showroom,
 displays of components and chassis for sale. It's the tongue in cheek moment."
 
 Nothing here is built. The holes below went to him in chat on 14 December, and he answered on the
-15th: "Your leans for holes 1-7 are all good." So each lean below stands as the answer. One
-question is open, his of the same day: "We should decide if modules have blueprints. Modules are
-a critical part of the build, but we've barely put any work into them, so there's still a lot of
-questions. Partly economy, obviously."
+15th: "Your leans for holes 1-7 are all good." So each lean below stands as the answer. His
+question of the same day, whether modules have blueprints, he settled on 16 December: "No module
+blueprints, each one a single item, sold or looted" (the bible's section 7).
 
 ## What stands today
 
 The flow is built (17 December, `game/campaign/campaign_screen.gd`), each hole on its lean. The
 menu over the staging ground has the five rooms. MISSION is the table, a front's sheet, then its
 BRIEFING: the battle's intel, the squad, a wreck's rush, the commander's powers, DEPLOY. HANGAR
-lists the roster with INVENTORY and BLUEPRINTS to read; a Frame opened stands in the bay, turned
-by a drag alone, with its stats, codex, slots (the stores to FIT, another Frame's piece to TAKE, a
-blueprint to CRAFT) and its upgrade with UNDO, a bill kept until SAVE and BACK asking to save,
-discard or stay. A wreck's page changes nothing but by its rush, which spends at once. INTEL reads
-the party, Anathema, the run's numbers and the codex. ENGINEERING says it is not built.
-PROCUREMENT shows the showroom from four views and sells nothing. The draft and a win's choices
-stay in the bay.
+lists the roster with the INVENTORY (each piece and Frame with SELL) and the BASICS to read; a
+Frame opened stands in the bay, turned by a drag alone, with its stats, codex, slots (the stores
+to FIT, another Frame's piece to TAKE, a basic to BUILD) and its upgrade with UNDO, a bill kept
+until SAVE and BACK asking to save, discard or stay. A wreck's page changes nothing but by its
+rush, which spends at once, as a sale and a purchase do. INTEL reads the party, Anathema, the
+run's numbers and the codex. ENGINEERING says it is not built. PROCUREMENT is the showroom as
+the shop (20 December): the shelf stood in it, a ware chosen from its row or by a tap on its
+display and thrown over the turntable, and BUY. The draft and a win's
+choices stay in the bay.
 
 Standing in for what is not built: the briefing is a list under the table as it stands (the
 table does not zoom on the city); the hangar's floor is the bay with a Frame on the pad (no
@@ -105,9 +106,12 @@ No questions; each is built with the flow and named in its report.
   battle's squad comes ticked.
 - **The commander's powers move to the city zoom.** The bible's powers row (section 8) and the rules say so now. Powers can then be picked for
   each front, against its boss.
+- **A hardpoint** shows the stores, the other Frames' pieces and the basics, and no craft:
+  nothing is built from a find since 17 December (the bible's section 10, the shelf row), so his
+  "craft from blueprints" is a basic built into it (on the bill), and a piece that comes off may
+  be sold back from the inventory. The shelf is in PROCUREMENT, not yet at the hardpoint.
 - **A module slot** shows the stores, and the shelf once procurement runs. No blueprint makes a
-  module today; whether one should is open (above), with the modules' own design and the economy
-  pass, so the slot's craft button waits on it.
+  module (16 December), so the slot has no craft button.
 - **The bill.** The Frame page keeps a running total against the purse; a pick the purse cannot
   cover is refused as it is made, so Save never fails; Back asks Save, Discard or Stay, and so
   does the phone's own back; undoing a pending upgrade that added a module slot sends that slot's
@@ -119,8 +123,8 @@ No questions; each is built with the flow and named in its report.
   the roster's Frames in their bays. A fourth place beside the staging ground, the table and the
   bay.
 - **Intel is the party card's home** (not built), and holds each domain's road to its final,
-  Anathema by domain, and the run's numbers. Lean: battles, wins, kills, salvage and Favour
-  earned, Frames wrecked.
+  Anathema by domain, and the run's numbers. Lean: battles, wins, kills, salvage earned,
+  Frames wrecked.
 
 ## The showroom
 
@@ -130,13 +134,18 @@ section 1, has his words): the jokes are in the presentation, never the lore. Th
 and shiny with catchy elevator music, as if this were the accepted way to buy weapons of war in
 the face of the apocalypse, and nothing in it pitches: "So no, no sales pitches. Text, dialogue,
 codex entries, flavour text, component names - everything needs to remain straight, grim,
-serious." A direction prototype stands (`game/campaign/showroom.gd`, 17 December, on his "maybe
-just a direction prototype?"): a dark hall of glossy black under lamps, windowless and open down one side between columns onto more of itself (his "Maybe no windows, actually"; "implying a much larger, more grand room"; "dark hall, polished floors, lots of glossy black. Makers livery colours for highlights where they make sense": a plinth's ring and a case's frame are its maker's), each chassis a small figure of
-light on a plinth with its name on a card, each component a lit case on the wall, the one looked
-at thrown full size over a roped turntable, and brass, benches and plants about it. No screen
-shows it yet and it has no music; `RIFTGATE_SHOWROOM_STOCK=16,36` stands it at another count and
-`RIFTGATE_SHOWROOM_VIEW=aisle`, `hall` or `wall` moves the eye. Its stock waits on the economy pass
-(`docs/economy_pass.md`), its place in the flow on the flow's build.
+serious." The room is built as the shop (17 December a direction prototype, on his "maybe just
+a direction prototype?"; 20 December the shop, on his "can you work on turning the showroom into
+a real shop?"; `game/campaign/showroom.gd`, docs/rules.md's The showroom): the dark hall, the
+run's shelf stood in it as the visit found it, a Frame on a plinth, a component in a case on the
+wall and a module in a glass counter under its maker's column, the ware chosen thrown large over
+the turntable, and under it the shelf by maker with VIEW on each ware and BUY. Claude's in
+building it, each for his read running (`RIFTGATE_SHOWROOM_DEBUG=1` throws each ware over the
+turntable in turn): the counter as the modules' place, which the prototype had none of; the
+plinths drawn in about the turntable and the wall's columns about its line, so the eye at the
+doors takes them all in; a ware chosen before it is bought, two taps, as a win's choice is
+taken; the overhead projectors a ring of lenses rather than a lit disc; the hall taller, so a
+Frame thrown large stands under them. No music plays in it yet.
 
 ## Bench: what a rule above keeps out
 
@@ -152,7 +161,7 @@ shows it yet and it has no music; `RIFTGATE_SHOWROOM_STOCK=16,36` stands it at a
 
 1. The table's zoom on a city for the briefing.
 2. The hangar floor as a place of its own.
-3. The showroom's detail, with procurement (and BUY at a slot) after the economy pass.
+3. BUY at a slot (his "buy from procurement without leaving the hangar"), on the page's bill.
 4. What Intel's codex has met, once progress is kept.
 
 Engineering waits on its own design session (his "Not designed yet, just conceptual"; the

@@ -25,7 +25,7 @@ extends Control
 ## Back button applies the result, and the turn goes on; End turn plays the enemy's turn.
 
 signal back_requested
-signal quit_requested   # the menu's QUIT, on this screen or in an open skirmish: out to the harness
+signal quit_requested   # the menu's QUIT, on this screen or in an open skirmish: out to the main menu
 
 const SKIRMISH_SCENE := preload("res://game/skirmish/skirmish_screen.tscn")
 
@@ -43,13 +43,16 @@ const DETAILS_PAD := 14.0   # the readout panel's margin, round its lines
 
 var battle: Battle
 ## Save the battle after every change (user://battle.json, `SaveGame`), so it resumes where
-## it stood. On for a battle the harness starts or resumes; off for standalone runs and
+## it stood. On for a battle the main menu starts or resumes; off for standalone runs and
 ## tests, which must never overwrite a real one.
 var autosave_enabled := false
 var save_path: String = SaveGame.PATH   # where the autosave goes; the tests point it elsewhere
 ## A host that keeps the battle inside a save of its own (the campaign's run) saves here in place
 ## of the battle's file, at every point the battle would have saved itself.
 var autosave: Callable = Callable()
+## A campaign's battle may be conceded from the menu (the campaign sets it): WITHDRAW, asked first,
+## ends the battle withdrawn (Battle.withdraw) and goes back, where the run takes it.
+var withdrawable := false
 
 var _top: TopBar
 var _map: BattleMapView
@@ -115,6 +118,7 @@ func setup(b: Battle) -> void:
 	battle = b
 	if PEAK_DEBUG:
 		b.field.rift_pressure_max = 1   # a peak every enemy turn; the step a peak takes off the interval is zero, so once is for good
+		b.field.rift_pressure = 0       # from nothing, so the rift's gauge ticks full and empties each turn (an opening's 2 over the one box stood full for good)
 	if CACHE_DEBUG and b.field.phase == 0:
 		_debug_caches(b)
 	if Map3D.WRECK_DEBUG and b.field.phase == 0:
@@ -191,7 +195,7 @@ func _resume_where_it_was() -> void:
 	if battle.current != null:
 		_enter_skirmish(battle.current, [], false)
 	elif battle.state == Battle.State.DONE:
-		_after_step()
+		_after_turn()
 
 
 ## The battle as it stands, to the save, when saving is on; a decided battle clears it.
@@ -291,6 +295,8 @@ func _build() -> void:
 	_map.peak_beat.connect(_on_peak_beat)
 	_map.wall_struck.connect(_on_wall_struck)
 	_map.cutscene_changed.connect(_on_cutscene)
+	_map.band_seconds = WARN_BAND_S   # what the map declares it holds on until the band is over
+	_map.band_clear_y = maxf(_map.size.y * 0.5, WARN_BAND_Y + WARN_BAND_H + 130.0)   # and stands clear under it, whatever the glass's height
 	_apply_display()
 
 	_resolve_btn = HudButton.new("END TURN", _on_main_button)
@@ -454,15 +460,6 @@ func _build_outcome() -> void:
 	_overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_overlay_text.custom_minimum_size = Vector2(420, 0)
 	ov.add_child(_overlay_text)
-	# A wipe's loss display carries the gate's gauge, and the horde's one unopposed strike falls
-	# off it as the display stands (Ryan, 2 December: "show a loss display, bring the walls health
-	# up on screen, and animate the health reducing by some amount that slightly scales with
-	# convergence"; Campaign.wipe_toll).
-	_overlay_gate = TopBar.new()
-	_overlay_gate.gate_only = true
-	_overlay_gate.custom_minimum_size = Vector2(420, 50)
-	_overlay_gate.visible = false
-	ov.add_child(_overlay_gate)
 	var back := HudButton.new("BACK", func() -> void: back_requested.emit())
 	back.sound = "ui_back"
 	back.custom_minimum_size = Vector2(0, 54)
@@ -491,27 +488,80 @@ func _tag(text: String, size_px: int, mono: bool) -> HudButton:
 ## mouths' sends can be judged running within a few turns (the pacing session, 30 October;
 ## placeholders all).
 static var PEAK_DEBUG := OS.get_environment("RIFTGATE_PEAK_DEBUG") == "1"
-## RIFTGATE_ROUND_DEBUG=1: the round's view plays over and over while the map is at rest, every few
-## seconds: the glide out to the whole field, the round's number, the seam growing a round's worth
-## from where it stands (and back, as each ends), the glide home; so its pace, the banner and the
-## ring on the seam's edge are judged running without ending a turn. Nothing in the battle moves.
+## RIFTGATE_ROUND_DEBUG=1: the enemy's turn's view plays over and over while the map is at rest,
+## every few seconds, staged from what stands: the glide out to the whole field under the round's
+## number, the seam growing a round's worth from where it stands (and back, as each ends), then a
+## strike on the wall, each mouth's nearest packs bursting in again, the newest tear opening again,
+## a hunt and a catch declared, each in its turn at ENEMY PACE, and the glide home; so its pace, the
+## banner, the bands and the ring on the seam's edge are judged running without ending a turn.
+## Nothing in the battle moves (the gauges fall and fill for the show and come back).
 static var ROUND_DEBUG := OS.get_environment("RIFTGATE_ROUND_DEBUG") == "1"
 const ROUND_DEBUG_EVERY := 2.5   # seconds at rest between two plays
 var _round_debug_t := 0.0
 
 
 func _process(delta: float) -> void:
-	if not ROUND_DEBUG or battle == null or _map == null or _skirmish != null:
+	if battle == null or _map == null or _skirmish != null:
 		return
-	if battle.state != Battle.State.PLAN or _map.is_blocking() or (_menu != null and _menu.visible):
+	_declare_locks_waiting()
+	if not ROUND_DEBUG:
+		return
+	if battle.state != Battle.State.PLAN or _map.is_blocking() or _band_up() or (_menu != null and _menu.visible):
 		_round_debug_t = 0.0
 		return
 	_round_debug_t += delta
 	if _round_debug_t >= ROUND_DEBUG_EVERY:
 		_round_debug_t = 0.0
-		_map.hold_peak()
-		_map.play_round([], [], _show_round, _refresh, float(battle.field.phase) + 1.0)
-		_refresh()
+		_play_debug_turn()
+
+
+## The debug switch's turn (ROUND_DEBUG), staged from the field as it stands.
+func _play_debug_turn() -> void:
+	var f := battle.field
+	var packs: Array = f.packs().filter(func(u: Unit) -> bool: return not u.is_boss)
+	var events: Array = []
+	var wall: Array = f.map.gate_hexes + f.map.wall_hexes
+	if not packs.is_empty() and not wall.is_empty():
+		var near_wall: Unit = packs[0]
+		var at: Vector2i = wall[0]
+		for sq in packs:
+			for h in wall:
+				if Hex.distance(h, (sq as Unit).pos) < Hex.distance(at, near_wall.pos):
+					near_wall = sq
+					at = h
+		events.append({"kind": "strike", "id": near_wall.id, "hit": Battlefield.strike_of(near_wall), "at": at, "from": near_wall.pos})
+	var used := {}
+	var mouths: Array = [f.map.rift]
+	for t in f.tears:
+		mouths.append(t["pos"])
+	for mouth in mouths:
+		var sent: Array = []
+		for sq in packs:
+			if sent.size() < 2 and not used.has((sq as Unit).id) and Hex.distance((sq as Unit).pos, mouth) <= 3:
+				sent.append(sq)
+				used[(sq as Unit).id] = true
+		if not sent.is_empty():
+			events.append({"kind": "spawn", "mouth": mouth, "packs": sent})
+	_map.hold_peak()
+	if not f.tears.is_empty():
+		_map.tears_shown = f.tears.size() - 1
+		events.append({"kind": "tear", "index": f.tears.size() - 1})
+	var machines := battle.mechs()
+	if not packs.is_empty() and not machines.is_empty():
+		var hunter: Unit = packs[packs.size() - 1]
+		events.append({"kind": "hunt", "hunter": hunter, "prey": machines[0]})
+		events.append({"kind": "catch", "hunter": hunter, "prey": machines[0]})
+	for ev in events:
+		if str(ev["kind"]) == "spawn":
+			for sq in ev["packs"]:
+				_map.hold_spawn(sq)
+	_top.hold()
+	_strikes_shown = 0
+	_contact_said = false
+	_map.play_turn([], events, _show_round, _declare, func() -> void:
+		_top.release()
+		_refresh(), float(f.phase) + 1.0)
+	_refresh()
 
 
 ## The screen read off the battle again. `replan` false for a tap that moved nothing (a machine
@@ -660,7 +710,7 @@ func _select(u: Unit) -> void:
 	# remain, re-draw reachable hexes from the waypoint"), and the packs it could be ordered onto.
 	_map.destinations = battle.destinations_for(u) if u != null else {}
 	_map.threat = battle.threat_for(u) if u != null else {}
-	_map.may_fight = battle.can_target   # the packs lit are the ones the engine lets it fight now
+	_map.may_fight = battle.can_order   # the packs lit are the ones the engine lets it be ordered onto now
 
 
 # ---------------------------------------------------------------- gestures
@@ -1070,9 +1120,9 @@ static func cache_lines(c: Dictionary) -> Array:
 	var n := int(e.get("components", 0))
 	if n > 0:
 		out.append(_readout(Templates.say("map.components", {"n": n})))
-	var bp := float(e.get("blueprint", 0.0))
-	if bp > 0.0:
-		out.append(_readout(Templates.say("map.blueprint", {"n": roundi(bp * 100.0)})))
+	var mod := float(e.get("module", 0.0))
+	if mod > 0.0:
+		out.append(_readout(Templates.say("map.module", {"n": roundi(mod * 100.0)})))
 	if not str(e.get("codex", "")).is_empty():
 		out.append(EntryReadout.text_line("effect", Templates.with_self(str(e["codex"]), {"self": Templates.say("self.none")})))
 	return out   # how it is claimed goes unsaid (Ryan, 1 December: "remove")
@@ -1112,9 +1162,18 @@ func _open_menu() -> void:
 			_apply_display())
 		_menu.hud_changed.connect(_rebuild)
 		_menu.quit_requested.connect(func() -> void: quit_requested.emit())
+		_menu.withdraw_requested.connect(_withdraw)
 		add_child(_menu)
+	_menu.withdrawable = withdrawable and battle.can_withdraw()
 	_menu.move_to_front()
 	_menu.open()
+
+
+## WITHDRAW, from the menu: the battle conceded, and back to the run, which takes it.
+func _withdraw() -> void:
+	if battle.withdraw():
+		_autosave()
+		back_requested.emit()
 
 
 ## The player's display knobs onto the map: the compositor's uniforms, the scene's glow,
@@ -1125,6 +1184,7 @@ func _apply_display() -> void:
 	_map.tune("flicker", 1.0 if bool(d["glitch"]) else 0.0)
 	_map.sweep_on = bool(d["scan"])   # off: the bar stays hidden and the traces rest as ink
 	BattleMapView.pace = float(d["pace"])
+	BattleMapView.enemy_pace = float(d["enemy_pace"])
 	_built_hud = Settings.hud
 	_built_map = _map_switches()
 
@@ -1207,8 +1267,8 @@ static func cache_codex(c: Dictionary) -> Dictionary:
 	var items: Array = [["salvage", "%d-%d" % [int(sv[0]), int(sv[1])]]]
 	if int(e.get("components", 0)) > 0:
 		items.append(["components", str(int(e["components"]))])
-	if float(e.get("blueprint", 0.0)) > 0.0:
-		items.append(["blueprint", "%d%%" % roundi(float(e["blueprint"]) * 100.0)])
+	if float(e.get("module", 0.0)) > 0.0:
+		items.append(["module", "%d%%" % roundi(float(e["module"]) * 100.0)])
 	return {"title": str(e.get("name", kind)), "subtitle": "CACHE // TIER %d" % t, "body": str(e.get("codex", "")), "stat_items": items, "faces": [], "current": -1}
 
 
@@ -1306,82 +1366,115 @@ func _on_end_turn() -> void:
 	if committed > 0:
 		Sound.say("resolve_all" if committed == free else "resolve_move")
 	var plan := battle.take_plan()   # the machines' planned moves play first, then the packs walk
-	_map.hold_peak()   # the seam and the tears stand as they were until the round and the peak are shown (_play_round, _after_step)
-	_top.hold()   # the gate's gauge stands until each strike is shown (_on_wall_struck), then reads the battle (_after_step)
+	# The field takes the whole turn at once; what the player sees of it waits until the map shows
+	# it: the seam and the tears (hold_peak), a cache a machine will claim (hold_caches), the gate's
+	# and the rift's gauges (TopBar.hold) and the board's rows (OrdersBoard.hold).
+	_map.hold_peak()
+	_map.hold_caches()
+	_top.hold()
+	_board.hold()
 	var pressure_from := battle.field.rift_pressure
 	var beat := battle.field.rift_pressure_max
 	var walks := battle.end_turn()
 	# The rift's tick for the round's overlay (RoundRift): where it began and where it went, the
 	# beat's boxes when it peaked (the pressure starting over past them).
 	_round_rift = {"from": pressure_from, "to": battle.field.rift_pressure + (beat if battle.last_spawned else 0), "boxes": beat}
-	# What the turn did is the engine's word (Battle.last_turn), not the screen's diff of the field.
-	var starts: Dictionary = battle.last_turn.get("starts", {})
-	var sent: Array = battle.last_turn.get("sent", [])
-	var strikes: Array = battle.last_turn.get("strikes", [])
-	_gate_struck = bool(battle.last_turn.get("struck", false))
 	_strikes_shown = 0
+	_contact_said = false
 	_spawned = battle.last_spawned
-	# The packs' walks, each from where it stood, and the packs the tide sent this turn, unseen
-	# until the round shows them.
+	# The packs' walks, each from where it stood (what the turn did is the engine's word,
+	# Battle.last_turn, not the screen's diff of the field), and what the turn did after them.
+	var starts: Dictionary = battle.last_turn.get("starts", {})
 	var pack_moves: Array = []
 	for sid in walks.keys():
 		var w: Battlefield.Walk = walks[sid]
 		if starts.has(sid) and not w.path.is_empty():
 			pack_moves.append([sid, [starts[sid]] + Array(w.path)])
+	var events := _turn_events()
 	# Everything that will walk stands where it stood, and what the tide sent is unseen, from this
-	# frame until the round's view plays them: the field has taken the turn already.
+	# frame until the map shows them.
 	_map.hold_walks(pack_moves)
-	for sq in sent:
-		_map.hold_spawn(sq)
-	_play_plan(plan, func() -> void: _play_round(pack_moves, sent, strikes))
+	for sent in battle.last_turn.get("sends", []):
+		for sq in sent["packs"]:
+			_map.hold_spawn(sq)
+	_play_plan(plan, func() -> void: _play_turn(pack_moves, events))
 
 
-## A strike shown on the map: its sound, and the gate's gauge falls by it, flashing.
+## What the enemy's turn did after its walks, in the order the map shows it (Ryan, 20 December:
+## "Tears, attacks, hunts, spawns, all highlighted in order"; BattleMapView.play_events): each
+## strike on the wall, each mouth's sends (the rift's first, then each tear's), each tear opened,
+## each hunter that turned on a machine, each catch. A turn that fells the gate shows its strikes
+## and no more: the battle is over as the last lands.
+func _turn_events() -> Array:
+	var out: Array = []
+	for st in battle.last_turn.get("strikes", []):
+		var ev: Dictionary = (st as Dictionary).duplicate()
+		ev["kind"] = "strike"
+		out.append(ev)
+	var locks := battle.take_locks()
+	if battle.state == Battle.State.DONE:
+		return out
+	for sent in battle.last_turn.get("sends", []):
+		out.append({"kind": "spawn", "mouth": sent["mouth"], "packs": sent["packs"]})
+	for i in battle.last_turn.get("tears", []):
+		out.append({"kind": "tear", "index": int(i)})
+	for pair in locks:
+		out.append({"kind": "hunt", "hunter": pair[0], "prey": pair[1]})
+	for f in battle.forced:
+		out.append({"kind": "catch", "hunter": (f["hunters"] as Array)[0], "prey": f["prey"]})
+	return out
+
+
+## A strike shown on the map: its sound, the gate's gauge falling by it, flashing, and Jenny's word
+## on the gate as the first lands.
 var _strikes_shown := 0
 
 func _on_wall_struck(n: int) -> void:
 	_strikes_shown += 1
 	Sound.play("gate_hit")
+	if _strikes_shown == 1:
+		Sound.say("gate")
 	_top.strike(n)
 
 
-var _gate_struck := false   # the enemy's turn just played hit the gate: heard when the walk has played
-var _spawned := false       # and the rift spawned
+var _spawned := false       # the enemy's turn peaked: the tide's wave is heard under the round
+var _contact_said := false  # Jenny has said "contact" for a catch this turn
 
 
-## The enemy's turn on the map (Ryan, 23 November; BattleMapView.play_round): the whole field in
-## view, the round's number over it, while the packs walk and the seam grows; then what the turn
-## did (_after_step). The round named is the one opening, the turn the player is about to take.
-func _play_round(pack_moves: Array, sent: Array, strikes: Array = []) -> void:
-	if DisplayServer.get_name() == "headless":
-		_map.play_round([], [], Callable(), _after_step)
-		return
-	if _spawned:
+## The enemy's turn on the map (BattleMapView.play_turn), once the machines' moves have played: the
+## caches they reached are claimed, the whole field in view under the round's number while the packs
+## walk and the seam grows, then each thing the turn did (_turn_events), then what follows it
+## (_after_turn).
+func _play_turn(pack_moves: Array, events: Array) -> void:
+	_map.let_caches_go()
+	if _spawned and DisplayServer.get_name() != "headless":
 		Sound.play("peak_sweep", -4.0)   # the tide's wave, under the round: the seam's sweep was its cue until 23 November
-	_map.play_round(pack_moves, sent, _show_round, _after_step, -1.0, strikes)
+	_map.play_turn(pack_moves, events, _show_round, _declare, _after_turn)
 	_refresh()   # the buttons grey while it plays
 
 
-## The round's number, mid-map, for `seconds` (Ryan: "show 'Round {N}' on the middle of the
-## screen while the enemies move"): big in the display's light on a dark plate its own width, a
-## rule above and under it, the map left undimmed so the walks and the seam read under it. Under
-## the number the rift's gauge, centred, its turn's box filling over `grow` seconds as the seam
-## grows and its ring rides out (RoundRift; Ryan, 9 December: "Rift should appear as a centered
-## meter on the map round overlay, growing as the ring grows"). It takes no touch. A first cut,
-## judged running (RIFTGATE_ROUND_DEBUG=1 plays it over and over, the meter a tick from where the
-## pressure stands).
+## The round's number, mid-map, for `seconds`, the walks' and the seam's growth (Ryan: "show 'Round
+## {N}' on the middle of the screen while the enemies move"; gone as they end, so it covers nothing
+## the turn shows after): big in the display's light on a dark plate its own width, a rule above and
+## under it, the map left undimmed so the walks and the seam read under it. Under the number the
+## rift's gauge, centred, its turn's box filling as the seam grows and its ring rides out (RoundRift;
+## Ryan, 9 December: "Rift should appear as a centered meter on the map round overlay, growing as
+## the ring grows"), the top bar's rift filling with it. It takes no touch. A first cut, judged
+## running (RIFTGATE_ROUND_DEBUG=1 plays it over and over, the meter a tick from where the pressure
+## stands).
 const ROUND_SIZE := 72
 const ROUND_RIFT_W := 360.0
 var _round_rift: Dictionary = {}   # the turn's tick, for the round's overlay: "from", "to", "boxes" (_on_end_turn)
 var _round_plate: Control = null   # the overlay last shown
 
-func _show_round(seconds: float, grow: float = -1.0) -> void:
+func _show_round(seconds: float) -> void:
 	var text := Templates.say("hud.round", {"n": battle.field.phase + 1})
 	var font := Hud.display_bold()
 	var ts := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, ROUND_SIZE)
 	var f := battle.field
 	var tick: Dictionary = _round_rift if not _round_rift.is_empty() else {"from": f.rift_pressure, "to": f.rift_pressure + 1, "boxes": f.rift_pressure_max}
 	_round_rift = {}
+	_top.tick_rift(float(tick["to"]))
 	var plate := ColorRect.new()
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.color = Color(0, 0, 0, 0.72)
@@ -1406,7 +1499,7 @@ func _show_round(seconds: float, grow: float = -1.0) -> void:
 	rift.from = float(tick["from"])
 	rift.to = float(tick["to"])
 	rift.boxes = int(tick["boxes"])
-	rift.grow = grow if grow > 0.0 else seconds
+	rift.grow = seconds
 	rift.size = Vector2(ROUND_RIFT_W, RoundRift.HEIGHT)
 	rift.position = Vector2((plate.size.x - ROUND_RIFT_W) * 0.5, head + 6.0)
 	plate.add_child(rift)
@@ -1420,29 +1513,16 @@ func _show_round(seconds: float, grow: float = -1.0) -> void:
 	tw.tween_callback(plate.queue_free)
 
 
-func _after_step() -> void:
-	if _gate_struck:
-		Sound.say("gate")
-		if _strikes_shown == 0:   # the round not shown (headless, or skipped): the gauge still says so
-			Sound.play("gate_hit")
-			_top.flash("gate")
-	_top.release()   # the gauge reads the battle again, easing to it
-	if _spawned:
-		_top.flash("rift")
-	_gate_struck = false
+## The enemy's turn shown: the gauges and the board read the battle again, and the next turn opens
+## with its catches standing (the button reads ENGAGE), or the battle's outcome.
+func _after_turn() -> void:
+	_top.release()
+	_board.release()
 	_spawned = false
-	if battle.state == Battle.State.DONE:
-		_map.play_peak(Callable())   # nothing to show over the outcome: the hold is let go
-		_refresh()
-		_show_outcome()
-		_autosave()
-		return
-	# A peak's cutscene first (the seam's creep, a tear opening: BattleMapView.play_peak), then
-	# what the turn opens with; at once when the turn held no peak.
 	_refresh()
-	_map.play_peak(_after_peak)
-	if _map.cutscene_playing():
-		_refresh()   # the buttons grey while it plays
+	if battle.state == Battle.State.DONE:
+		_show_outcome()
+	_autosave()
 
 
 ## While the map plays a cutscene nothing on the screen takes a touch (Ryan, 10 November: "I feel
@@ -1462,72 +1542,78 @@ func _on_cutscene(playing: bool) -> void:
 		_cut_block.move_to_front()
 
 
-## A beat of the enemy's turn, heard: the tide's packs bursting in under the round's view, a tear
-## opening.
+## A beat of the enemy's turn, heard: each of the tide's packs bursting in, the rift's gauge emptying
+## as the first does (the rift has sent), and a tear opening.
 func _on_peak_beat(what: String) -> void:
 	Sound.play("tear_open" if what == "tear" else Sound.family("spawn", battle.faction))
+	if what == "spawn":
+		_top.release_rift()
 	_top.flash("rift")
 
 
-## The peak shown (or none to show): every hunter that turned on a machine this turn is declared,
-## the map gliding in on each in turn (BattleMapView.play_locks), then the turn opens.
-func _after_peak() -> void:
-	if battle.state == Battle.State.DONE:
-		_refresh()
-		_show_outcome()
-		_autosave()
+## A hunter that turned on a machine while the player planned (its prey freed by a fight, it waiting
+## for one: Battlefield.pick_prey) is declared once the screen is at rest, the map arriving on it,
+## before it walks; the enemy's turn declares its own (_turn_events).
+func _declare_locks_waiting() -> void:
+	if battle.state != Battle.State.PLAN or battle.field.locks.is_empty() or _map.is_blocking():
 		return
-	_refresh()
-	# The hunter stands clear under the band, whatever the glass's height.
-	_map.play_locks(battle.take_locks(), _show_lock, _after_locks, maxf(_map.size.y * 0.5, WARN_BAND_Y + WARN_BAND_H + 130.0))
-	if _map.cutscene_playing():
-		_refresh()   # the buttons grey while it plays
+	if _band_up() or _reveal != null or _overlay.visible or _confirm_shade.visible or (_menu != null and _menu.visible) or (_log_full != null and _log_full.visible):
+		return
+	var events: Array = []
+	for pair in battle.take_locks():
+		events.append({"kind": "hunt", "hunter": pair[0], "prey": pair[1]})
+	_map.play_events(events, _declare, _refresh)
+	_refresh()   # the buttons grey while it plays
 
 
-## The locks declared (or none): the next turn opens, with any catch.
-func _after_locks() -> void:
-	_refresh()
-	if battle.state == Battle.State.PLAN and not battle.forced.is_empty():
-		_show_caught()
-	_autosave()
+## A hunter's lock or catch declared as the map arrives on it (BattleMapView.play_events): the band
+## over the map says who turns on whom (Ryan, 8 November: "Declare when a hunter selects a target.
+## Maybe zoom on it and declare the target on screen"), or who caught whom, each in the log too, at
+## ENEMY PACE. The hunter roars as its band comes up, its family's roar (Ryan, 8 November: "a good
+## place for a sound effect from the enemy, a roar or whatever"; built 16 November), over the band's
+## alarm a little down; a catch's band beats twice, the turn's first with Jenny's "contact".
+const ROAR_AFTER := 0.18   # seconds into the band's alarm the roar comes in, at ENEMY PACE 1
 
-
-## A hunter turns on a machine (Ryan, 8 November: "Declare when a hunter selects a target. Maybe
-## zoom on it and declare the target on screen"; 10 November: "We should pan and zoom to hunters
-## when they acquire as well"): the map has glided in on the hunter (play_locks) and the band
-## says who turns on whom, the catch's band in its shape; every lock of the turn in its turn,
-## each in the log too. The hunter roars as the band comes up, its family's roar (Ryan, 8
-## November: "a good place for a sound effect from the enemy, a roar or whatever"; built 16
-## November), over the band's alarm a little down.
-const ROAR_AFTER := 0.18   # seconds into the band's alarm the roar comes in
-
-func _show_lock(hunter: Unit, prey: Unit) -> void:
-	_warn_band(Templates.say("hud.hunted_title"), Templates.say("hud.hunted", {"hunter": hunter.display_name.to_upper(), "prey": prey.display_name.to_upper()}), false, "")
+func _declare(ev: Dictionary) -> void:
+	var hunter: Unit = ev["hunter"]
+	var prey: Unit = ev["prey"]
+	var names := {"hunter": hunter.display_name.to_upper(), "prey": prey.display_name.to_upper()}
+	var speed := BattleMapView.turn_speed()
+	if str(ev["kind"]) == "catch":
+		_warn_band(Templates.say("hud.caught_title"), Templates.say("hud.caught", names), true, "contact", speed)
+		if not _contact_said:
+			_contact_said = true
+			Sound.say("contact")
+		return
+	_warn_band(Templates.say("hud.hunted_title"), Templates.say("hud.hunted", names), false, "", speed)
 	Sound.play("contact", -5.0)
-	Sound.play_after(ROAR_AFTER, Sound.family("roar", hunter.faction if not hunter.faction.is_empty() else battle.faction))
-
-
-## A hunter has caught a machine (bible section 5): the warning, big and in the enemy's violet over
-## the map; the catch stays lit and the button reads ENGAGE until it is fought. On a black band with
-## violet rules across the map, and the map dimmed under it: a colour on the terrain alone never
-## reads (Ryan, 22 September, of the red then).
-func _show_caught() -> void:
-	_refresh()
-	var caught := {}
-	for f in battle.forced:
-		caught[(f["prey"] as Unit).id] = true   # a fight a hunter, a machine caught twice counted once
-	var n := caught.size()
-	var fights := battle.forced.size()
-	_warn_band(Templates.say("hud.caught_title"), Templates.say("hud.caught", {"machines": Templates.say("hud.caught_machines", {"n": n}), "fights": Templates.say("hud.caught_fights", {"n": fights})}), true)
+	Sound.play_after(ROAR_AFTER / speed, Sound.family("roar", hunter.faction if not hunter.faction.is_empty() else battle.faction))
 
 
 ## The warning band over the map: a black band with violet rules across it, the map dimmed under
 ## it, the title big in the enemy's violet and a line under it; two beats, drawn out (Ryan, 22
-## September: one flash looked accidental), the catch's second contact beat and its line with it.
+## September: one flash looked accidental), a catch's second contact beat with the second. It plays
+## at `speed` (the enemy's turn's, ENEMY PACE), WARN_BAND_S long at 1; the map holds on what it
+## declares until it is over (BattleMapView.band_seconds).
 const WARN_BAND_Y := 260.0   # the band's top in the map's rect
 const WARN_BAND_H := 150.0
+const BAND_IN := 0.3
+const BAND_HOLD := 0.6
+const BAND_DIP := 0.15       # down to a tenth, and back up
+const BAND_LOW := 0.12
+const BAND_SECOND := 0.55
+const BAND_OUT := 0.4
+const WARN_BAND_S := BAND_IN + BAND_HOLD + BAND_DIP + BAND_LOW + BAND_DIP + BAND_SECOND + BAND_OUT
+const CATCH_BEAT := 1.02     # a catch's second contact beat, seconds in, with the blink
+var _band: Control = null    # the band last shown, freed as it ends
 
-func _warn_band(title: String, sub_text: String, catch: bool, sound: String = "contact") -> void:
+
+## Whether a band is showing.
+func _band_up() -> bool:
+	return _band != null and is_instance_valid(_band) and not _band.is_queued_for_deletion()
+
+
+func _warn_band(title: String, sub_text: String, catch: bool, sound: String = "contact", speed: float = 1.0) -> void:
 	var warn := Control.new()
 	warn.position = Vector2(0, MAP_Y)
 	warn.size = Vector2(W, LOG_Y - 10.0 - INFO_H - MAP_Y)
@@ -1560,19 +1646,20 @@ func _warn_band(title: String, sub_text: String, catch: bool, sound: String = "c
 	warn.add_child(sub)
 	warn.modulate = Color(1, 1, 1, 0)
 	add_child(warn)
+	_band = warn
 	if not sound.is_empty():
 		Sound.play(sound)
 	if catch:
-		Sound.play_after(1.02, "contact", -2.0)   # the second beat, with the blink
-		Sound.say("contact")
+		Sound.play_after(CATCH_BEAT / speed, "contact", -2.0)   # the second beat, with the blink
 	var tw := create_tween()
-	tw.tween_property(warn, "modulate", Color(1, 1, 1, 1), 0.3)
-	tw.tween_interval(0.6)
-	tw.tween_property(warn, "modulate", Color(1, 1, 1, 0.1), 0.15)
-	tw.tween_interval(0.12)
-	tw.tween_property(warn, "modulate", Color(1, 1, 1, 1), 0.15)
-	tw.tween_interval(0.55)
-	tw.tween_property(warn, "modulate", Color(1, 1, 1, 0), 0.4)
+	tw.set_speed_scale(speed)
+	tw.tween_property(warn, "modulate", Color(1, 1, 1, 1), BAND_IN)
+	tw.tween_interval(BAND_HOLD)
+	tw.tween_property(warn, "modulate", Color(1, 1, 1, 0.1), BAND_DIP)
+	tw.tween_interval(BAND_LOW)
+	tw.tween_property(warn, "modulate", Color(1, 1, 1, 1), BAND_DIP)
+	tw.tween_interval(BAND_SECOND)
+	tw.tween_property(warn, "modulate", Color(1, 1, 1, 0), BAND_OUT)
 	tw.tween_callback(warn.queue_free)
 	if DisplayServer.get_name() == "headless":
 		tw.kill()
@@ -1611,7 +1698,7 @@ func _order_attack(m: Unit, target: Unit, draft: Array) -> void:
 			_select(m)
 		"refused":
 			Sound.play("ui_back")
-			_map.flash(target.pos, Templates.say("map.refuse_catch" if not battle.forced.is_empty() else "map.refuse_order"))
+			_map.flash(target.pos, Templates.say("map.refuse_catch" if battle.is_pinned(m) else "map.refuse_order"))   # a caught machine's catch comes first
 			_refresh()
 			return
 		"out_of_reach":
@@ -1635,7 +1722,7 @@ func _order_attack(m: Unit, target: Unit, draft: Array) -> void:
 ## drawing it; else the next fight ENGAGE opens; else a pack looked at. The roster (Battle.roster)
 ## and "committed", the machines in it.
 func _fight_preview() -> Dictionary:
-	if _draft_unit != null and _drag_target != null and battle.can_target(_drag_target):
+	if _draft_unit != null and _drag_target != null and battle.can_order(_draft_unit, _drag_target):
 		var r := battle.roster(_drag_target)
 		if not r.is_empty():
 			var team: Array = _ordered_onto(r["targets"])
@@ -1822,7 +1909,7 @@ func _enter_skirmish(sk: Skirmish, group: Array, handover: bool) -> void:
 		screen.music_set = Sound.boss_set(battle.faction)   # the theme already playing since contact carries on
 	screen.setup(sk)
 	screen.back_requested.connect(_on_skirmish_back)
-	screen.quit_requested.connect(func() -> void: quit_requested.emit())   # QUIT in the fight leaves the battle too, straight out to the harness
+	screen.quit_requested.connect(func() -> void: quit_requested.emit())   # QUIT in the fight leaves the battle too, straight out to the main menu
 	screen.autosave = _autosave
 	_skirmish = screen
 	_autosave()
@@ -1948,7 +2035,7 @@ func _show_fracture(elite: bool) -> void:
 		_map.hold_spawn(sq)
 		_map.play_spawn(sq, func() -> void:
 			_warn_band(Templates.say("hud.fracture_title"), line, false)
-			Sound.play_after(0.35, Sound.family("spawn", battle.faction)), _refresh, maxf(_map.size.y * 0.5, WARN_BAND_Y + WARN_BAND_H + 130.0))
+			Sound.play_after(0.35, Sound.family("spawn", battle.faction)), _refresh, _map.band_clear_y)
 		if _map.cutscene_playing():
 			_refresh()   # the buttons grey while it plays
 	else:
@@ -1968,18 +2055,6 @@ func _newest_elite() -> Unit:
 	return found
 
 
-## The loss display's strike: the gate's gauge falls by the wipe's toll, flashing, once the display
-## has stood a moment with the gate whole.
-const WIPE_STRIKE_DELAY := 0.9
-var _overlay_gate: TopBar
-var _wipe_toll := 0
-
-func _wipe_strike() -> void:
-	if _overlay_gate != null and _wipe_toll > 0:
-		Sound.play("gate_hit")
-		_overlay_gate.strike(_wipe_toll)
-
-
 func _show_outcome() -> void:
 	var f := battle.field
 	Sound.play("victory" if battle.outcome == Battle.Outcome.VICTORY else "defeat")
@@ -1995,16 +2070,8 @@ func _show_outcome() -> void:
 			_overlay_title.text = Templates.say("hud.outcome_fallen_title")
 			_overlay_text.text = Templates.say("hud.outcome_fallen", {"n": f.phase + 1})
 		_:
-			var toll := Campaign.wipe_toll(f.gate_hp_max, battle.ramp)
-			var left := maxi(0, f.gate_hp - toll)
+			# A wipe fells the city (economy_pass.md: "A squad wiped or a gate at nothing fells the
+			# city and banks nothing").
 			_overlay_title.text = Templates.say("hud.outcome_wrecked_title")
-			_overlay_text.text = Templates.say("hud.outcome_wrecked", {"toll": toll, "after": Templates.say("hud.outcome_wrecked_falls") if left <= 0 else Templates.say("hud.outcome_wrecked_holds", {"n": left})})
-			_overlay_gate.battle = battle
-			_overlay_gate.visible = true
-			_overlay_gate.hold()   # the bar comes up whole, then the strike falls off it (WIPE_STRIKE_DELAY)
-			_wipe_toll = toll
-			if DisplayServer.get_name() == "headless":
-				_wipe_strike()
-			else:
-				create_tween().tween_callback(_wipe_strike).set_delay(WIPE_STRIKE_DELAY)
+			_overlay_text.text = Templates.say("hud.outcome_wrecked")
 	_overlay.visible = true

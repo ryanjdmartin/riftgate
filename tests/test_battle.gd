@@ -431,7 +431,7 @@ func test_every_pack_carries_its_threat_rating() -> void:
 ## A composition is its grid (8 November): the pack on the map is what the grid holds, the lead
 ## first among its members; its fight, holding it alone, stands the foes as the grid has them, an
 ## empty cell empty and nothing waiting; a grid that names nothing is dropped and the members
-## stand heaviest first (the harness's hand-made packs).
+## stand heaviest first (the instant skirmish's packs by hand).
 func test_a_grid_is_dealt_as_the_pack_and_places_its_fight() -> void:
 	var b := _battle()
 	var c := Battlefield.composition([["revenant", 2], ["ghost", 2]], "marsh", "formation", "probe")
@@ -1434,6 +1434,87 @@ func test_a_second_action_fights_twice_a_turn() -> void:
 	assert_true(b.attack(sq2, [m]) != null, "and fight again")
 
 
+## A fight is a hard stop (Ryan, 19 December: "Play should resolve at a skirmish, it's a hard stop
+## for the undo, a break in the turn chain"): once it opens nothing before it can be taken back, and
+## a machine's next action is planned after its fight, never queued behind it. A caught machine with
+## a second action is ordered onto its hunter alone while its catch waits; once the catch is fought,
+## its second action is a move and a fight of its own, from where the fight left it.
+func test_a_fight_is_a_hard_stop_and_a_second_action_comes_after_it() -> void:
+	var b := _battle()
+	var m: Unit = b.mechs()[0]
+	var helper: Unit = b.mechs()[1]
+	m.grant_passive({"id": "twin", "name": "Twin", "description": "", "effects": [{"trigger": "static", "effect": "extra_action", "value": 1}]}, "twin")
+	var hunter: Unit = b.field.packs()[0]
+	var other: Unit = b.field.packs()[1]
+	_engage(b, hunter, m)
+	hunter.behaviour = "hunt"
+	hunter.hunts = "nearest"
+	hunter.prey = m.id
+	b._new_turn()
+	assert_eq(b.actions_left(m), 2, "two actions")
+	assert_true(b.is_pinned(m), "caught")
+	assert_false(b.can_order(m, other), "nothing of it is ordered onto another pack behind its catch")
+	b.move_to(helper, b.destinations_for(helper).keys()[0])
+	assert_true(b.can_undo(), "a move before the fight is on the undo")
+	var sk := b.engage()
+	assert_true(sk != null and sk.packs.has(hunter), "ENGAGE opens the catch")
+	assert_false(b.can_undo(), "and from then nothing before it can be taken back")
+	_win(sk)
+	b.finish_skirmish()
+	assert_false(b.can_undo(), "nor once it is over")
+	assert_eq(b.actions_left(m), 1, "the catch spent one action")
+	assert_false(b.destinations_for(m).is_empty(), "the second's move whole")
+	assert_true(b.can_order(m, other), "and its fight to order now, from where the catch left it")
+
+
+## Each catch is resolved in turn with the machines free to join it (Ryan, 20 December: "hold a
+## caught Frame for its own catch. Basically, the player has to resolve each catch one at a time,
+## using the available resources"): a machine a second hunter caught, standing beside the first
+## hunter too, joins no catch but its own, so it fights once on its one action.
+func test_a_caught_machine_is_held_for_its_own_catch() -> void:
+	var b := _battle()
+	var first: Unit = b.mechs()[0]
+	var held: Unit = b.mechs()[1]
+	var packs: Array = b.field.packs().filter(func(sq: Unit) -> bool: return not sq.is_boss)
+	var h1: Unit = packs[0]
+	var h2: Unit = packs[1]
+	for n in Hex.neighbors(first.pos):
+		if b.field.can_stand(held, n):
+			held.pos = n
+			break
+	for n in Hex.neighbors(first.pos):
+		if Hex.distance(n, held.pos) == 1 and b.field.can_stand(h1, n):
+			h1.pos = n
+			break
+	for n in Hex.neighbors(held.pos):
+		if Hex.distance(n, first.pos) > 1 and n != h1.pos and b.field.can_stand(h2, n):
+			h2.pos = n
+			break
+	for pair in [[h1, first], [h2, held]]:
+		var h: Unit = pair[0]
+		h.movespeed = 0
+		h.behaviour = "hunt"
+		h.hunts = "nearest"
+		h.prey = (pair[1] as Unit).id
+	b._new_turn()
+	assert_eq(b.catchers_of(first), [h1], "the first machine caught")
+	assert_eq(b.catchers_of(held), [h2], "and the second, by another hunter")
+	assert_eq(Hex.distance(held.pos, h1.pos), 1, "standing beside the first hunter too")
+	assert_false(b.can_order(held, h1), "it is not ordered into the first catch")
+	assert_false(b.order(held, h1), "the order refused")
+	assert_false((b.roster(h1)["eligible"] as Array).has(held), "nor does it join it")
+	assert_true(b.can_order(held, h2), "it is ordered onto the hunter that caught it")
+	var sk := b.engage()
+	assert_true(sk != null and sk.packs.has(h1), "the first catch opens")
+	assert_false(sk.mechs.any(func(ms) -> bool: return ms.unit == held), "without it")
+	_win(sk)
+	b.finish_skirmish()
+	assert_eq(b.actions_left(held), 1, "its action kept for its own catch")
+	var sk2 := b.engage()
+	assert_true(sk2 != null and sk2.packs.has(h2), "which opens next")
+	assert_true(sk2.mechs.any(func(ms) -> bool: return ms.unit == held), "with it")
+
+
 func test_finish_skirmish_removes_the_pack_and_keeps_shields_as_they_were() -> void:
 	var b := _battle()
 	b.thresholds = []   # no meter here, so no Fracture's elite joins the count
@@ -1567,9 +1648,9 @@ func test_boss_death_seals_the_rift() -> void:
 
 
 func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
-	# Bible section 5: a hunter within its ring of its prey has caught it; that fight comes
-	# first on the player's turn, whatever is tapped, its prey cannot move, and the turn
-	# cannot end until it is fought.
+	# Bible section 5: a hunter beside its prey has caught it; that fight comes first on the
+	# player's turn, whatever is asked to open, its prey cannot move, and the turn cannot end
+	# until it is fought.
 	var b := _battle()
 	var m: Unit = b.mechs()[0]
 	var other: Unit = b.field.packs()[1]
@@ -1584,13 +1665,15 @@ func test_a_hunter_that_caught_its_prey_forces_the_first_fight() -> void:
 	assert_eq(b.catchers_of(m), [hunter], "by the hunter: its fight, the map's order and the board's")
 	assert_true(b.catchers_of(b.mechs()[1]).is_empty(), "and nobody else is caught")
 	assert_true(b.destinations_for(m).is_empty(), "and cannot move")
-	var r := b.roster(other)
-	assert_eq(r["targets"], [hunter], "the forced fight comes first whatever is tapped")
+	var r := b.roster()
+	assert_eq(r["targets"], [hunter], "the next fight is the catch")
 	assert_eq(r["pinned"], m, "with its prey in it")
+	assert_eq(b.roster(hunter)["pinned"], m, "the hunter's fight is the catch too")
+	assert_eq(b.roster(other)["targets"], [other], "another pack's fight is its own, to be ordered behind the catch")
 	assert_true(b.end_turn().is_empty(), "the turn cannot end before it")
 	var sk := b.attack(other, [])
 	assert_true(sk != null, "it opens with nobody else committed")
-	assert_true(sk.packs.has(hunter), "against the hunter")
+	assert_true(sk.packs.has(hunter), "against the hunter, whatever was asked")
 	_win(sk)
 	b.finish_skirmish()
 	assert_true(b.forced.is_empty(), "fought")
@@ -1680,8 +1763,24 @@ func test_the_engine_says_a_machines_state_the_fights_group_and_the_turns_doings
 	assert_eq(b.last_turn["starts"], starts, "where each pack stood")
 	assert_eq(bool(b.last_turn["struck"]), b.field.gate_hp < gate, "whether the gate took a hit")
 	assert_eq((b.last_turn["strikes"] as Array).size(), b.field.strikes_of(played).size(), "and the strikes as the one query gives them")
-	for p in b.last_turn["sent"]:
-		assert_false(starts.has((p as Unit).id), "a pack sent this turn stood nowhere before")
+	assert_eq(b.last_turn["sends"], b.field.last_sends, "the tide's sends, mouth by mouth")
+	for s in b.last_turn["sends"]:
+		for p in s["packs"]:
+			assert_false(starts.has((p as Unit).id), "a pack sent this turn stood nowhere before")
+	# A turn that peaks: what each mouth sent, and the tears it opened.
+	var tears := b.field.tears.size()
+	b.field.rift_pressure = b.field.rift_pressure_max - 1
+	b.forced = []
+	assert_false(b.end_turn().is_empty(), "the next turn ends")
+	assert_true(b.last_spawned, "on a peak")
+	var sent := 0
+	for s in b.last_turn["sends"]:
+		sent += (s["packs"] as Array).size()
+		for p in s["packs"]:
+			assert_true(b.field.units.has(p), "each pack sent stands on the field")
+	assert_true(sent > 0, "the tide sent")
+	assert_eq(b.last_turn["sends"][0]["mouth"], b.field.map.rift, "the rift's first")
+	assert_eq(b.last_turn["tears"], range(tears, b.field.tears.size()), "and the tears it opened, by their places in the field's")
 
 
 ## A fight folds the plan's rule whoever opens it (the battle screen audit, Bug 3): a machine
@@ -2035,7 +2134,11 @@ func test_moving_out_of_range_drops_the_order() -> void:
 	assert_true(b.orders.is_empty(), "out of range: the order drops")
 
 
-func test_a_catch_comes_first_through_engage() -> void:
+## A catch comes first through ENGAGE, and an order onto another pack waits behind it (the rules'
+## queue: a catch first, then the packs in the order their orders were given; Ryan, 19 December,
+## from play: "Petrel is caught by reaper. Clydesdale and echidna are able to move, but not engage
+## anything other than the reaper"). The caught machine's own fight is its catch.
+func test_a_catch_comes_first_through_engage_and_orders_wait_behind_it() -> void:
 	var b := _battle()
 	var m: Unit = b.mechs()[0]
 	var helper: Unit = b.mechs()[1]
@@ -2045,18 +2148,32 @@ func test_a_catch_comes_first_through_engage() -> void:
 	hunter.behaviour = "hunt"
 	hunter.prey = m.id
 	b._new_turn()
-	assert_false(b.can_target(other), "another pack cannot be ordered on while the catch waits")
 	assert_false(b.next_fight().is_empty(), "the catch is ready to engage with nobody ordered")
 	assert_eq(b.next_fight()["target"], null, "the catch, not a pack tapped")
-	if b.in_range_from(helper, helper.pos, hunter):
-		assert_true(b.order(helper, hunter), "a helper in range may be ordered onto the hunter")
+	_engage(b, other, helper)
+	assert_true(b.can_order(helper, other), "another machine may be ordered onto another pack while the catch waits")
+	assert_false(b.can_order(m, other), "the caught machine may not: its catch comes first")
+	assert_true(b.can_order(m, hunter), "its catch's hunter it may")
+	assert_eq(b.order_onto(m, other), "refused", "and an order onto another pack is refused")
+	assert_true(b.order(helper, other), "the other machine is ordered")
+	var waiting := b.fights_waiting()
+	assert_eq(waiting.size(), 2, "two fights wait")
+	assert_eq(waiting[0]["prey"], m, "the catch first")
+	assert_eq(waiting[1]["target"], other, "then the pack ordered on")
+	assert_eq(b.next_fight()["target"], null, "the catch still opens first")
 	var sk := b.engage()
 	assert_true(sk != null, "it opens")
-	assert_true(sk.packs.has(hunter), "against the hunter")
-	var in_it := false
-	for ms in sk.mechs:
-		in_it = in_it or ms.unit == m
-	assert_true(in_it, "with its prey in it")
+	assert_true(sk.packs.has(hunter) and not sk.packs.has(other), "against the hunter alone")
+	assert_true(sk.mechs.any(func(ms) -> bool: return ms.unit == m), "with its prey in it")
+	assert_false(sk.mechs.any(func(ms) -> bool: return ms.unit == helper), "and not the machine ordered elsewhere")
+	_win(sk)
+	b.finish_skirmish()
+	assert_true(b.forced.is_empty(), "the catch fought")
+	assert_eq(b.order_of(helper), other, "the order behind it stands")
+	assert_eq(b.next_fight()["target"], other, "and opens next")
+	var sk2 := b.engage()
+	assert_true(sk2 != null and sk2.packs.has(other), "against the pack ordered on")
+	assert_true(sk2.mechs.any(func(ms) -> bool: return ms.unit == helper), "with the machine ordered onto it")
 
 
 ## The hexes a battle's machines move feed the run's Sponsorship (Kestrel's measure, the

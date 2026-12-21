@@ -2462,6 +2462,7 @@ const CACHE_FIT := 1.3          # a cache's size on its hex, over the model's ow
 const CACHE_TURN := 0.7         # radians a second the Relic's core turns
 const CACHE_BOB := 1.6          # model units its core rides up and down
 var _caches: Dictionary = {}    # cache id -> its model's Node3D
+var caches = null               # the caches the map shows (BattleMapView.caches_shown); null, the field's
 var _cache_cores: Dictionary = {}   # cache id -> [the part named `core`, its resting height]: the one the map turns
 
 
@@ -2482,7 +2483,7 @@ func cache_shown(cid: int) -> bool:
 func _sync_caches(occupied: Dictionary, grounded: Array, wall: Vector2, seam: Vector4, src: PackedVector3Array) -> void:
 	var db := ContentDB.load_default()
 	var live := {}
-	for c in field.caches:
+	for c in (caches if caches != null else field.caches):
 		var cid := int(c["id"])
 		var h: Vector2i = c["pos"]
 		var kind := Battlefield.cache_kind(c)

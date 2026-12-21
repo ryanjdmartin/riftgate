@@ -4,7 +4,7 @@ extends BaseButton
 ## A button in the overlay style: a slanted outline in the HUD colour with display-face text,
 ## or filled (primary action) with dark text. `glyph` draws a Glyphs id instead of, or before,
 ## the text; `badge` is a small mono readout in the corner (the reroll count). `ghost` is the
-## quiet variant for actions the player rarely wants (CLEAR, the quick campaign's LEAVE and
+## quiet variant for actions the player rarely wants (CLEAR, the Gauntlet's LEAVE and
 ## CANCEL). Disabled draws at a third. `state_marked` parts on from off by structure as well as
 ## light (the UNDOs; Ryan, 9 November: "map undo needs to be more obvious when it's active versus
 ## disabled"): on, a heavy solid edge over a faint fill at full strength; off, a dashed edge, faint.

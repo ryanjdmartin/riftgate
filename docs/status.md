@@ -43,14 +43,14 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1931 tests, 450,064 checks, green on 4.8 stable (21 December, MAP LOOK's trial). Read the
+- Tests: 1975 tests, 451,040 checks, green on 4.8 stable (21 December, MAP LOOK's trial merged with main). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
-- Saves: the battle's version is 54, the run's 46 and the quick run's 27 (`sim/save.gd`). A save
+- Saves: the battle's version is 54, the run's 47 and the Gauntlet's 27 (`sim/save.gd`). A save
   from an older version is set aside, so a change to what a save holds moves its version.
 
 ## How things stand
@@ -69,8 +69,7 @@ play line in the to-do's Ryan list.
   the hit share one calculation (`hit_number`, `hit_taken`; `tests/test_pipeline.gd`,
   `tests/test_lays.gd`). The commander's powers ride every fight since 3 December (Ryan: "I'd
   rather have this in play. Go with two slots"): two, chosen in the campaign's hangar and on the
-  harness's Team page for a battle or a quick campaign, each on a
-  cooldown in rounds and up again as each fight opens, the sixteen in content drafts on placeholder
+  main menu for a quick battle, an instant skirmish or a Gauntlet, each on a cooldown in rounds and up again as each fight opens, the sixteen in content drafts on placeholder
   cooldowns and values, his rulings of 4 December the bible's section 8's. The greedy and the
   planner spend them since 7 December (his "You can start it"); the balance runner reads them in a
   column beside the bare cells (`--powers`), the foes sized against the squad alone, and every
@@ -93,9 +92,9 @@ play line in the to-do's Ryan list.
   Suppression Battery and the Null Field Emitter back in design on Ryan's word); 20 modules, 3
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
   pick, are the rules' Machines (the bible's locked and tiers rows); `tier_lift`'s numbers are
-  placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the quick campaign,
+  placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the Gauntlet,
   and no screen buys one yet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
-  standalone fight, the harness's UPG line a build. A kit is its bible row's and the rules'; his
+  standalone fight, a Frame's kit in the main menu a build. A kit is its bible row's and the rules'; his
   play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
   on his direction that day after his play of 11 December: its Drone attaching as each round starts
   to the Sprite that deals the most, Enforced, the Magnetic Inversion Field, its armour a tier; its
@@ -142,7 +141,7 @@ play line in the to-do's Ryan list.
   not fixed: the ground's tops are wound as back faces, so the sun and every shadow miss the
   ground (the proposal's last section).
 - **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
-  battles (`game/campaign/`, the harness's Campaign), in three places built in code on Ryan's
+  battles (`game/campaign/`, the main menu's CAMPAIGN), in three places built in code on Ryan's
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly
   what I envisioned. The UI flow needs work but the direction is solid"; the bible's section 1,
   the places row): the staging ground behind the menu, the time between operations in one of
@@ -190,10 +189,17 @@ play line in the to-do's Ryan list.
   it in every run as tier one is sized (`docs/campaign_run.md`), so the won branch is the tests';
   with every fight on the budget it wins a quarter of second battles at best, a machine short.
   What a battle should leave a squad with is his, by his play of a second battle.
-- **The screens.** The harness (`godot --path .`) launches a battle as a run deals it, a lone
-  fight, a saved battle, the quick campaign and the campaign, and picks a machine's upgrade build and, on its
-  Team page, the commander's powers. The skirmish screen, the battle screen, the pause menu and its
-  settings are built, and the campaign's screens in their three places (The campaign, above).
+- **The screens.** The main menu (`godot --path .`, 19 December, on Ryan's "cleaning up the
+  harness into an actual main menu") is the game's title: CAMPAIGN, GAUNTLET (the quick campaign,
+  renamed, its code too: `sim/gauntlet.gd`, `game/gauntlet/`, still an experiment on his word of 20
+  December), QUICK BATTLE (a battle as a run deals it) and INSTANT SKIRMISH (one fight), each a
+  page with its controls and CONTINUE where a save stands, then CODEX (every Frame and Sprite, for
+  now) and SETTINGS; the squad, a Frame's kit and the commander's powers are picked on the pages
+  that field them. A mode, a
+  campaign's battle and the return from it, and a Gauntlet's fight open under the loading cover
+  (`LoadingScreen`), which lifts once the screen has drawn. The skirmish screen, the battle
+  screen, the pause menu and its settings are built, and the campaign's screens in their three
+  places (The campaign, above).
   In a fight a foe stands
   stacked (2 December): its chips over a gauge across its place, its drawing, its intent's dark
   plate under its feet at its own size, the padding inside two side by side narrowed where they would
@@ -260,7 +266,13 @@ play line in the to-do's Ryan list.
   {blow} ({base} + {modifiers}), their hits a line of their own under it by their mark ("2
   hits", 19 December: the die's, then a Sprite's in its plate's colour); every change a held die makes to a plate pulses, and a line whose
   number it changes shows unasked, pulsing, and a weapon or a debuff held over a Sprite shows all
-  its lines (19 December, his "I want to see all its intent lines"); the target closes the Sprite's readout; the hangar's
+  its lines (19 December, his "I want to see all its intent lines"); every card says what its move lays and how
+  much (19 December, his "Yes, fix the cards that miss their marks": a doom by its own mark, a drain by REROLL's
+  at -1, a move with no blow at every Frame by the Every Frame mark), and such a move draws a line to
+  each Frame it reaches with no number, so its intent shows on each for the Ambush and the Shroud (20 December, his "it
+  should draw to everything, just like an attack all does"); a gauge shows a gain the held die brings that the
+  round takes back as both, hatched to the spend's height with the round's loss pulsing down from it (20 December,
+  his "The Storm petrel doesn't preview the shield it gains by heating"); the target closes the Sprite's readout; the hangar's
   attack cell gone, each move's cell its factor until the moves carry numbers (the to-do); and a
   die chip wears the colour of what put it there, each rule a mark of its own, the star gone
   (`Face.keyword_from`, `Face.rule_from`, `DieFaceView.RULE_MARKS`), a rule naming a status in
@@ -283,7 +295,17 @@ play line in the to-do's Ryan list.
   (`RoundRift`); then a stunned foe's lost action played at its place in the foes' turn
   (`Skirmish.turn_skips`, `UnitView.stall`), a move with no blow wearing the mark of what it lays
   (the Half-Gel's Engulf, its Ablate 1 on the mark) and the Changeover's roll never landing back on
-  it (the rules' The folded die).
+  it (the rules' The folded die). The sequencing (20 December, his "Things all happen
+  simultaneously"; his go on the 21st) is in three parts: the turn's end is built, a step a beat
+  Frame by Frame before the foes act and a Sprite's own ticks a beat each after its move
+  (`Skirmish.turn_end`, `Skirmish.turn_ticks`; the rules' The round and The enemy's turn); a spend's
+  own steps are built, its price before it fires and its heat and what the heat stands up after its
+  hits (`Skirmish.spend_steps`; the rules' Spending), neither lighting its Frame (21 December, his
+  "You don't need those highlight boxes. It's distracting"); and the battlefield's enemy turn shows what it
+  did a thing at a time after ROUND N and the walks: each strike, each mouth's sends with the rift's
+  first, each new tear, each hunt and each catch, the map on each in turn at ENEMY PACE, the gauges
+  and the board held until then (`Battle.last_turn`'s sends and tears, `BattleMapView.play_turn`;
+  the rules' The round is shown).
 - **The text.** Gameplay text follows `docs/text_standard.md` (45 rules, all settled), every kind
   written to it, drawn or not (a pass over all 2168 slots, 4 December), but the pieces whose rework
   waits (the Swallowtail's Carry and Muster, the Musk Ox's Ammo, the commander's planned entries);
@@ -427,9 +449,24 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow is built on the proposal's leans
-   (`docs/campaign_flow_proposal.md`, What is left), his read of it running next; open is a module's blueprint; the showroom plays it straight (17 December, the bible's makers row).
-   Engineering's design session; procurement after the economy pass.
-9. **The economy pass** (`docs/economy_pass.md`): the spending policy, then every price.
+   (`docs/campaign_flow_proposal.md`, What is left), under the economy's engine (a basic built at a
+   hardpoint, the inventory's SELL, PROCUREMENT the showroom as the shop since 20 December, the
+   shelf stood in it and bought from it), his read of it running next; the showroom plays it
+   straight (17 December, the bible's makers row), and a module has no blueprint (his call of 16
+   December). BUY at a hardpoint waits on the page's bill.
+   Engineering waits on its design session.
+9. **The economy** (`docs/economy_pass.md`, its brief; decided 16 to 19 December): the engine's
+   side is built (19 December) to the brief's shape and placeholders: one purse of salvage, the
+   damage fee, no blueprints and no token, basics built, the shelf with selling, elites' and
+   bosses' drops, the capital by quarters, a lost battle a city fallen, the withdrawal from the
+   battle's menu, and the runner's spending policy (`docs/campaign_run.md`, which reads none of
+   the prices yet: its plain player wins no battle, as before the build, and with a wipe now a
+   city fallen its runs end by the fourth turn). The screens hold it
+   as plain lists until the flow's rework. Left: the siege's "dearer then rarer" shelf, each
+   chassis's stock re-dealt to basics (each its own session), tier-two basics in content, the
+   drops in the fight's summary and the bill at Save (`docs/rules.md`, Known gaps); then Ryan's
+   play moves the placeholders. The proposal it was argued in is retired (git keeps it: the
+   brief's head says where).
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the
     desk.

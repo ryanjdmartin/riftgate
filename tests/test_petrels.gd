@@ -84,6 +84,23 @@ func test_the_heat_a_spend_adds_stands_up_as_much_shield() -> void:
 	assert_eq([sk.mechs[1].heat, plain.shield], [3, 5], "heat and nothing more")
 
 
+## The round preview reads each gauge as the die in hand's spend leaves it, beside where the round
+## leaves it (Ryan, 20 December: "The Storm petrel doesn't preview the shield it gains by heating"):
+## the shield a spend's heat stands up shows though the foe's blow takes it back.
+func test_the_round_preview_reads_the_shield_a_spends_heat_stands_up_before_the_foes_take_it() -> void:
+	var u := _mech("Petrel", Die.single(_hot(4, 3)), 4, 24)
+	u.grant_passive(RIOT)
+	var sk := _fight([u], [_foe(90, 20)])
+	var none: Dictionary = sk.preview_round()["mechs"][0]
+	assert_eq([int(none["shield_spend"]), int(none["hull_spend"]), int(none["heat_spend"])], [4, 24, 0], "no die in hand: the gauges as they stand")
+	assert_eq(int(none["shield_after"]), 0, "the foe's blow takes the shield")
+	var held: Dictionary = sk.preview_round(0, sk.front[0])["mechs"][0]
+	assert_eq([int(held["shield_spend"]), int(held["heat_spend"])], [7, 3], "the gun's heat, and as much shield stood up")
+	assert_eq(int(held["shield_after"]), 0, "which the foe's blow takes back")
+	assert_eq(int(held["hull_after"]), int(none["hull_after"]) + 3, "the hull keeping what that shield took")
+	assert_eq([u.shield, sk.mechs[0].heat], [4, 0], "and the fight itself untouched")
+
+
 func test_any_heat_stands_up_shield_to_its_maximum_and_never_on_a_broken_one() -> void:
 	# Any source (Ryan, 11 November: "I did mean any source"): equipment's heat, Scorched's extra.
 	var probe := Face.attack(0, I, [K.SHOCK])
@@ -131,6 +148,73 @@ func test_a_shield_cost_is_paid_first_and_the_heat_stands_some_back() -> void:
 	var s2 := _fight([v], [_foe(30)])
 	assert_true(s2.assign(0, s2.front[0]), "a cost that takes the last point")
 	assert_eq([v.shield, s2.mechs[0].shield_broken], [0, true], "it breaks itself, and its heat stands up nothing after")
+
+
+## A spend's own steps on its machine on record (Skirmish.spend_steps; Ryan, 20 December: "Petrel uses
+## a corrupted face, gains shield from heat, those should happen in order"), for the screen to play a
+## beat each: its price in the order it is paid, its shield cost, a corrupted entry's bite and a
+## Volatile's hull, then its heat after its hits and the shield the heat stands up, named by what stood
+## it up; each step's gauges before it and as it leaves them, one running on from the last.
+func test_a_spend_records_its_own_steps_in_the_order_it_pays_them() -> void:
+	var gun := _hot(4, 4)
+	gun.shield_cost = 2
+	gun.volatile = 3
+	var u := _mech("Petrel", Die.single(gun), 9)
+	u.grant_passive(RIOT)
+	Effects.corrupt_entry(u, 0, "test")
+	var foe := _foe(30)
+	var sk := _fight([u], [foe])
+	var bite := Skirmish.corrupt_bite()
+	assert_true(sk.assign(0, sk.front[0]), "spent")
+	var steps: Array = sk.spend_steps
+	assert_eq(steps.map(func(st: Dictionary) -> String: return str(st["kind"])), ["toll", "bite", "volatile", "heat", "heat_gain"], "its price as paid, then its heat and what the heat stands up")
+	assert_eq(steps.map(func(st: Dictionary) -> int: return int(st["n"])), [2, bite, 3, 4, 4], "each with what it moved")
+	assert_eq(steps[0]["before"], [9, 100, 0], "the first from the gauges as the die was let go")
+	for k in range(1, steps.size()):
+		assert_eq(steps[k]["before"], steps[k - 1]["after"], "each from where the last left them (%s)" % str(steps[k]["kind"]))
+	assert_eq(steps.back()["after"], [u.shield, u.hull, sk.mechs[0].heat], "the last as the spend leaves them")
+	assert_eq(steps[1]["after"], [maxi(0, 7 - bite), 100 - maxi(0, bite - 7), 0], "the bite on the shield first")
+	assert_eq([steps[3]["after"][2], foe.hp], [4, 26], "the heat after its hit")
+	assert_eq([str(steps[1]["cause"]), str(steps[2]["cause"]), str(steps[4]["cause"])], ["corrupted", ContentDB.load_default().term_name("volatile"), "Riot"], "the bite Corrupted's, the hull its keyword's by name, the shield the passive's that stood it up")
+	assert_false(steps.any(func(st: Dictionary) -> bool: return bool(st["broke"])), "nothing broke")
+	assert_true(steps.all(func(st: Dictionary) -> bool: return int(st["mech"]) == 0), "all on its own machine")
+
+
+## What breaks the shield says so, a shield cost and an overheat alike; a spend that may not be made
+## leaves nothing on record, a Volatile that wrecks its machine nothing after its hull, and the next
+## machine's reboot takes the record with it; heat outside a spend is no step of one.
+func test_a_spends_steps_say_what_broke_the_shield_and_go_with_it() -> void:
+	var gun := _hot(4, 9)
+	gun.shield_cost = 2
+	var u := _mech("Petrel", Die.single(gun), 2)
+	var sk := _fight([u], [_foe(30)])
+	sk.mechs[0].heat_max = 6
+	assert_true(sk.assign(0, sk.front[0]), "spent")
+	var steps: Array = sk.spend_steps
+	assert_eq(steps.map(func(st: Dictionary) -> String: return str(st["kind"])), ["toll", "heat"], "no shield stood up without the passive")
+	assert_eq([bool(steps[0]["broke"]), bool(steps[1]["broke"])], [true, false], "the cost took its last point, and the heat found nothing to break")
+	var v := _mech("Petrel", Die.single(_hot(4, 9)), 5)
+	var s2 := _fight([v], [_foe(30)])
+	s2.mechs[0].heat_max = 6
+	assert_true(s2.assign(0, s2.front[0]), "spent")
+	assert_eq([str(s2.spend_steps[0]["kind"]), bool(s2.spend_steps[0]["broke"]), int(s2.spend_steps[0]["after"][0])], ["heat", true, 0], "heat past the maximum broke it as it climbed")
+	s2._add_heat(s2.mechs[0], 2)
+	assert_eq(s2.spend_steps.size(), 1, "heat outside a spend is no step of it")
+	var costly := _hot(4, 1)
+	costly.shield_cost = 99
+	var w := _mech("Petrel", Die.single(costly), 5)
+	var s3 := _fight([w], [_foe(30)])
+	assert_false(s3.assign(0, s3.front[0]), "a cost the shield cannot meet")
+	assert_true(s3.spend_steps.is_empty(), "leaves nothing on record")
+	var doomed := _hot(4, 1)
+	doomed.volatile = 50
+	var x := _mech("Petrel", Die.single(doomed), 0, 10)
+	var idle := _mech("Kite", Die.single(Face.blank()), 5)
+	var s4 := _fight([x, idle], [_foe(30)])
+	assert_true(s4.assign(0, s4.front[0]), "a Volatile that wrecks it")
+	assert_eq(s4.spend_steps.map(func(st: Dictionary) -> String: return str(st["kind"])), ["volatile"], "its hull and nothing after")
+	assert_true(s4.reboot_mech(1), "the next machine reboots")
+	assert_true(s4.spend_steps.is_empty(), "and takes the record with it")
 
 
 func test_hardened_light_takes_a_point_off_every_blow_while_the_shield_stands() -> void:

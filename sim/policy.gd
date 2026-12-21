@@ -150,8 +150,8 @@ func play(sk: Skirmish) -> int:
 			break
 		sk.end_round()
 		banked += sk.banked
-		for o in sk.overheats:
-			overheat_hull += int(o.get("burn", o["over"]))
+		for o in sk.turn_end_of("burn"):
+			overheat_hull += int(o["n"])
 			overheats += 1
 		_read_stalemate(sk)
 	return sk.outcome
@@ -1557,8 +1557,8 @@ func bolt_worth(sk: Skirmish, ms: Skirmish.MechState, rule: Dictionary, from: Fo
 
 ## What a lure's turned blows lay on their strikers (on_struck: the Echidna's needles, Ryan, 20
 ## November: the Tether "theoretically ... should result in 2 stacks on that foe"): every foe it
-## turns onto this machine strikes it this round, a needle a blow, after the needles the spend lays
-## on it.
+## turns onto this machine hits it this round, a needle a blow, or one for a debuff move, a hit
+## once a move (Skirmish._debuff_hit), after the needles the spend lays on it.
 func lured_needles(sk: Skirmish, ms: Skirmish.MechState, f: Face, foes: Array) -> float:
 	var rule := Effects.needle_rule(ms.unit)
 	if rule.is_empty():
@@ -1572,13 +1572,16 @@ func lured_needles(sk: Skirmish, ms: Skirmish.MechState, f: Face, foes: Array) -
 		return 0.0
 	var worth := 0.0
 	for foe in foes:
-		if not foe.alive() or not foe.aims_at_one() or foe.target == ms or not foe.attacks() or foe.stays_stunned() or Skirmish.is_out(ms, foe):
-			continue   # a foe that cannot target it is not turned, and strikes it with nothing
+		if not foe.alive() or not foe.aims_at_one() or foe.target == ms or foe.stays_stunned() or Skirmish.is_out(ms, foe):
+			continue   # a foe that cannot target it is not turned, and hits it with nothing
+		var hits: int = foe.strikes() if foe.attacks() else (1 if Foe.kind_of(foe.action) == "debuff" else 0)
+		if hits <= 0:
+			continue
 		var own := 0
 		for pair in Effects.laid_statuses(ms.unit, f, foe):
 			if str(pair[0]) == sid:
 				own += int(pair[1]) * maxi(1, f.strikes)
-		worth += needle_worth(sk, ms, foe, per * foe.strikes(), foe.hp, own)
+		worth += needle_worth(sk, ms, foe, per * hits, foe.hp, own)
 	return worth
 
 

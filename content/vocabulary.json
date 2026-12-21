@@ -1880,7 +1880,7 @@
    "codex": "Kit inside a Frame, not on its die: a few numbers up or down, and at most one rule of its own.\nA chassis has 2 module slots.\nA module needs no use: it is always working.",
    "status": "implemented",
    "design": {
-    "holes": "Fitted in the harness and the quick campaign's hangar: the campaign's roster, the loot that drops them and its hangar wait for the economy pass and the hangar screen."
+    "holes": "Fitted in a Frame's kit in the main menu and the Gauntlet's hangar: the campaign's roster, the loot that drops them and its hangar wait for the economy pass and the hangar screen."
    }
   },
   {

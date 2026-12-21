@@ -195,31 +195,28 @@ func test_a_machine_standing_on_a_cache_claims_it_as_the_turn_ends() -> void:
 	assert_eq(b.loot.size(), 1, "a cache nobody stands on stays where it lies")
 
 
-func test_a_caches_blueprint_is_one_the_run_lacks() -> void:
+## A cache may hold a module (economy_pass.md: the Relic's old blueprint chance a one-in-two module
+## chance), of the battle's tier or the highest under it with one (ContentDB.module_pool).
+func test_a_cache_may_hold_a_module() -> void:
 	var b := _battle()
 	var db := ContentDB.load_default()
-	var bp_tier := 0
+	var mod_tier := 0
 	for k in db.loot_kinds():
-		if float(db.loot[k].get("blueprint", 0.0)) > 0.0:
-			bp_tier = int(db.loot[k]["tier"])
-	assert_true(bp_tier > 0, "a kind holds a chance at a blueprint")
-	var pool := db.loot_pool(b.tier + 1)
-	assert_true(pool.size() >= 2, "the tier has components to find")
-	var lacked := str(pool[0])
-	b.blueprints_known = pool.slice(1)
+		if float(db.loot[k].get("module", 0.0)) > 0.0:
+			mod_tier = int(db.loot[k]["tier"])
+	assert_true(mod_tier > 0, "a kind holds a chance at a module")
+	var pool := db.module_pool(b.tier + 1)
+	assert_false(pool.is_empty(), "the tier has modules to find")
 	var found := 0
 	for id in range(1, 41):
-		var got := b.open_cache({"id": id, "tier": bp_tier, "pos": Vector2i.ZERO})
-		if not str(got["blueprint"]).is_empty():
+		var got := b.open_cache({"id": id, "tier": mod_tier, "pos": Vector2i.ZERO})
+		if not str(got["module"]).is_empty():
 			found += 1
-			assert_eq(str(got["blueprint"]), lacked, "the one blueprint the run lacks")
+			assert_true(pool.has(str(got["module"])), "a module of the pool")
 	assert_true(found > 0, "the chance comes up across caches")
-	b.blueprints_known = pool.duplicate()
-	for id in range(1, 41):
-		assert_eq(str(b.open_cache({"id": id, "tier": bp_tier, "pos": Vector2i.ZERO})["blueprint"]), "", "none when the run holds them all")
 	var low := b.open_cache({"id": 1, "tier": 1, "pos": Vector2i.ZERO})
-	if float(db.loot[db.loot_kind_of_tier(1)].get("blueprint", 0.0)) <= 0.0:
-		assert_eq(str(low["blueprint"]), "", "a kind with no chance holds none")
+	if float(db.loot[db.loot_kind_of_tier(1)].get("module", 0.0)) <= 0.0:
+		assert_eq(str(low["module"]), "", "a kind with no chance holds none")
 
 
 func test_the_campaign_banks_the_loot_as_it_banks_the_kills() -> void:
@@ -230,14 +227,10 @@ func test_the_campaign_banks_the_loot_as_it_banks_the_kills() -> void:
 		uids.append(m.uid)
 	var front := str(c.fronts()[0])
 	var b := c.start_battle(front, uids)
-	assert_eq(b.blueprints_known, c.blueprints, "the battle knows the run's blueprints")
 	var pool := db.loot_pool(b.tier + 1)
-	var new_bp := ""
-	for cid in pool:
-		if not c.blueprints.has(cid):
-			new_bp = str(cid)
 	var cid := str(pool[0])
-	b.loot = [{"kind": db.loot_kind_of_tier(1), "tier": 1, "salvage": 25, "components": [cid], "blueprint": new_bp, "by": int(uids[0])}]
+	var mid := str(db.module_pool(b.tier + 1)[0])
+	b.loot = [{"kind": db.loot_kind_of_tier(1), "tier": 1, "salvage": 25, "components": [cid], "module": mid, "by": int(uids[0])}]
 	var before := int(c.components.get(cid, 0))
 	b.outcome = Battle.Outcome.VICTORY
 	b.state = Battle.State.DONE
@@ -245,13 +238,12 @@ func test_the_campaign_banks_the_loot_as_it_banks_the_kills() -> void:
 	assert_eq(c.salvage, Campaign.START_SALVAGE + 25, "its salvage banked beside the kills' (none killed here)")
 	assert_eq(int(r["loot_salvage"]), 25, "the report says how much was the loot's")
 	assert_eq(int(c.components.get(cid, 0)), before + 1, "a component found is one copy in the stores")
-	if not new_bp.is_empty():
-		assert_true(c.blueprints.has(new_bp), "a blueprint found is the run's")
+	assert_eq(int(c.modules.get(mid, 0)), 1, "a module found is one in the stores")
 	assert_eq((r["loot"] as Array).size(), 1, "and the report lists what was claimed")
 	# A fall loses it, as it loses the kills'.
 	var c2 := Campaign.new(5)
 	var b2 := c2.start_battle(str(c2.fronts()[0]), uids)
-	b2.loot = [{"kind": db.loot_kind_of_tier(1), "tier": 1, "salvage": 25, "components": [cid], "blueprint": "", "by": int(uids[0])}]
+	b2.loot = [{"kind": db.loot_kind_of_tier(1), "tier": 1, "salvage": 25, "components": [cid], "module": "", "by": int(uids[0])}]
 	b2.field.gate_hp = 0
 	b2.outcome = Battle.Outcome.GATE_FALLEN
 	b2.state = Battle.State.DONE
@@ -263,12 +255,11 @@ func test_the_campaign_banks_the_loot_as_it_banks_the_kills() -> void:
 func test_a_save_keeps_the_caches_and_what_was_claimed() -> void:
 	var b := _battle()
 	assert_false(b.field.caches.is_empty(), "caches on the field")
-	b.loot = [{"kind": "x", "tier": 2, "salvage": 12, "components": ["a", "b"], "blueprint": "c", "by": 3}]
-	b.blueprints_known = ["a", "c"]
+	b.loot = [{"kind": "x", "tier": 2, "salvage": 12, "components": ["a", "b"], "module": "c", "by": 3},
+		{"kind": "y", "tier": 3, "salvage": 30, "components": [], "module": "", "by": 0, "from": "boss"}]
 	var back := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))
 	assert_eq(back.field.caches, b.field.caches, "the caches where they lie")
-	assert_eq(back.loot, b.loot, "what was claimed")
-	assert_eq(back.blueprints_known, b.blueprints_known, "and the run's blueprints it opened against")
+	assert_eq(back.loot, b.loot, "what was claimed, and the drops")
 
 
 func test_the_content_refuses_a_bad_kind() -> void:
@@ -278,12 +269,17 @@ func test_the_content_refuses_a_bad_kind() -> void:
 	var ids: Array = db.loot_kinds()
 	db.loot[ids[1]]["tier"] = int(db.loot[ids[0]]["tier"])
 	db.loot[ids[0]]["salvage"] = [9, 3]
-	db.loot[ids[0]]["blueprint"] = 1.5
+	db.loot[ids[0]]["module"] = 1.5
+	db.loot_rules["drops"] = {"elite": "nothing", "minion": str(ids[0]), "boss": {"kind": str(ids[0]), "components": [3, 1], "module": 2.0}}
 	db.loot[ids[0]]["fantasy"] = "shown by mistake"
 	var errs := db.validate().filter(func(e) -> bool: return str(e).begins_with("loot"))
 	assert_true(errs.any(func(e) -> bool: return str(e).contains("one kind a tier")), "two kinds of one tier")
 	assert_true(errs.any(func(e) -> bool: return str(e).contains("salvage is [lo, hi]")), "salvage the wrong way round")
-	assert_true(errs.any(func(e) -> bool: return str(e).contains("blueprint is a chance")), "a chance past one")
+	assert_true(errs.any(func(e) -> bool: return str(e).contains("module is a chance")), "a chance past one")
+	assert_true(errs.any(func(e) -> bool: return str(e).contains("drop nothing is no kind")), "a drop that names no kind")
+	assert_true(errs.any(func(e) -> bool: return str(e).contains("not minion")), "a drop for neither an elite nor a boss")
+	assert_true(errs.any(func(e) -> bool: return str(e).contains("drop's components is [lo, hi]")), "a drop's range the wrong way round")
+	assert_true(errs.any(func(e) -> bool: return str(e).contains("drop's module is a chance")), "a drop's module chance past one")
 	assert_true(errs.any(func(e) -> bool: return str(e).contains("belongs under design")), "internal text at the top")
 
 
@@ -297,7 +293,7 @@ func test_a_tap_on_a_cache_says_its_kind_and_likely_contents() -> void:
 	assert_true(said.contains(str(e["name"]).to_upper()), "its kind")
 	assert_true(said.contains(Templates.say("map.salvage", {"low": int(e["salvage"][0]), "high": int(e["salvage"][1])})), "its kind's salvage, a range, never the number")
 	assert_false(said.contains("seam"), "nothing of the seam: it does nothing to a cache")
-	var said_lines := 2 + (1 if int(e.get("components", 0)) > 0 else 0) + (1 if float(e.get("blueprint", 0.0)) > 0.0 else 0) + (0 if str(e.get("codex", "")).is_empty() else 1)
+	var said_lines := 2 + (1 if int(e.get("components", 0)) > 0 else 0) + (1 if float(e.get("module", 0.0)) > 0.0 else 0) + (0 if str(e.get("codex", "")).is_empty() else 1)
 	assert_eq(lines.size(), said_lines, "its name, its numbers and its codex, nothing of how it is claimed (Ryan, 1 December: \"remove\")")
 	var top := 0
 	for id in db.loot.keys():

@@ -15041,14 +15041,74 @@ table (mission select), a run's opening fronts on it: 149 draw calls, 33 k trian
 tool's first Frame, 465 and 24 k with the Giant Petrel. Against the staging ground's 870 to
 3,018, the battle's whole map at 1,578 and the 2,294 the Pixel held at 60 fps.
 
-## 17 December: the crew's shadows as dots from the far lenses, in a cloud session
+## 16 December: the economy's shape, in a model apart from content
 
-Whether a dot under each of the crew, in place of its cast shadow, helps (Ryan, 17 December: "Do
-the dot shadows if you think it will help"): the rail head by day, busy, 42 crew, a still at 540
-by 960 on the Compatibility renderer under llvmpipe, the cast shadows kept by
-`RIFTGATE_YARD_CREW_SHADOWS=real`. From the roof 1,847 draw calls cast and 1,377 dotted, the
-shadow pass's triangles 108 k and 42 k; from the air 3,105 and 2,327, and 200 k and 90 k. About a
-quarter of a far view's draw calls and over half its shadow pass. The phone's frame is unread.
+**The question** (Ryan, 16 December: a first look at the campaign's economy, to "at least form a
+shape of how it's going to look"; "our component and module benches and such aren't actually
+done, so it would be really rough"). `python3 tools/economy_model.py`, 4,000 runs a cell, seed 1:
+the campaign's own arithmetic (the Convergence, the gates, the bleed and the drain, what a won
+and a held battle pay, the engine's prices, every one a placeholder) with a battle a coin and
+the benches as parameters. No piece, chassis or fight is in it, and a purchase is counted, never
+valued. The runner has no income to read: its plain player wins no battle on today's foes
+(`docs/campaign_run.md`, 12 December).
+
+- **A won battle's salvage grows by tier before any rate is set**: the Rupture's size and the
+  boss's four are about 19, 26 and 32 pips, so about 390, 520 and 630 salvage with two caches
+  claimed, 1 to 1.3 to 1.6.
+- **At the placeholders salvage decides nothing**: a tier-one win buys about 13 builds, a
+  tier-three win 5; one win and a bit builds every hardpoint of a squad anew at tier one, three
+  at tier three; a run that wins all twelve could make about a hundred builds for sixteen
+  hardpoints, and its eight upgrades take under a tenth of its salvage. Its Favour, about eleven
+  wins' worth, has the rush alone to go to.
+- **A shape where a win buys two or three things of its tier** (a build about two fifths of a
+  win, an upgrade a quarter of a win of the tier left) gives about 25 builds a run, two a visit,
+  the upgrades a seventh of the salvage or less. Held across the tiers either by prices that
+  rise as the meter does or by a ladder of 1, 2, 4 with a pip's pay lifted to match (about 18,
+  29 and 48), where last tier's builds cost half.
+- **The benches.** Twelve tokens hold over two fifths of today's 28 blueprints past the basics
+  (16, 10, 2), a quarter of fifty, a sixth of seventy-five; tier three's two leave half its
+  tokens to tier two. Eight module slots: the offer's module taken a win in three fills four in
+  a run, eight found fills them with none to spare, twelve leaves four to choose among; as
+  blueprints in the tokens they take four or five tokens of twelve from the components'.
+- **A losing run falls behind about twice as fast as it loses** (the middle half of the runs,
+  against the run that wins all twelve, no spare machine): a full squad winning nine in ten
+  keeps two thirds to all of the salvage left for its team; three in four, a third to two
+  thirds, with one or two cities fallen and up to a quarter of its salvage into the capital's
+  gate; three in five, a sixth to a half, two or three cities, up to half into the gate. A fifth
+  and a sixth machine lift the worst quarter at three in four from about a third to two fifths
+  and cut a nine-in-ten run's rushes from three to five to none to two; with no rush and no
+  spare, nine in ten keeps a half to two thirds. Where a run behind also fights the worse for it
+  (a slope of the model's own), three in five is one to four wins and three or four cities gone.
+- **One wipe**: the gate's strike 55 of 200 early and 95 late, so a whole gate stands three or
+  four; four wrecks are four wins' Favour or a stand-down. **One city fallen** early drains 225
+  of the capital's 300 by the finale, about a third of a tier-one win's salvage a point to mend.
+
+Seed 7 reads every band the same within a point or two. The short squad's price (a squad of
+three wins at nine sixteenths of its chance), a wreck in ten on a win and the half of a win's
+salvage a held battle keeps are the model's guesses, each a parameter. Cited by
+`docs/economy_proposal.md`: a direction and a shape, no price.
+
+## 16 December: the run without found blueprints, in the economy's model
+
+**The question** (Ryan, 16 December, of the shape above: "Do we even want blueprints anymore?
+... your build is going to be composed of, I don't know, 3/4 carbon copies of the blueprints
+that you found"; and "selling or scrapping components and modules, and playing up the
+procurement store more as a core piece"). `python3 tools/economy_model.py`, tables 8 to 10, the
+same model and its guesses: a cache holds one and a half component copies, a token is a piece,
+the offer's piece is taken a win in three, a shelf piece costs three quarters of a win's Favour.
+
+- **What a run that wins all twelve finds**: about 35, 50 and 70 component copies at one, two
+  and three caches claimed a battle, for sixteen hardpoints. At two caches about 30 of the 50
+  are a second or later copy on today's bench of 28, 20 on fifty, 15 on seventy-five.
+- **Where its salvage goes** at the second shape's prices: the eight upgrades about a seventh;
+  basics built at each tier two fifths more where a quarter of the hardpoints wear them and four
+  fifths where half do; with nothing built, five sixths has only the wall.
+- **A trade-in**, every copy past the hardpoints sold back, against twelve wins of fees: at two
+  caches a battle, 36 copies pay about 3, 7 and 14 wins' Favour at an eighth, a quarter and a
+  half of the shelf's price, a quarter, a half and all of the fees again; one cache a battle
+  halves that and three is half as much more.
+
+Cited by `docs/economy_proposal.md`, section 7: a direction, no price.
 
 ## 16 December: tier one at its ratings on the twelve basics and the first stock deal, a direction
 
@@ -15117,3 +15177,114 @@ barrow mound 9.8, the Cinder Tortoise's brood 8.9, Gilgamesh 8.2, where an unpla
 to 7.8. The elites spread from 7.3% (Gilgamesh, long and harmless) to 46.5% (the Pilgrim's wake).
 Cited by the foes' line's discussion of 16 December: the armour a deal of small hits meets, and the
 order (the deal, then a read, then the foes' numbers).
+
+## 17 December: the crew's shadows as dots from the far lenses, in a cloud session
+
+Whether a dot under each of the crew, in place of its cast shadow, helps (Ryan, 17 December: "Do
+the dot shadows if you think it will help"): the rail head by day, busy, 42 crew, a still at 540
+by 960 on the Compatibility renderer under llvmpipe, the cast shadows kept by
+`RIFTGATE_YARD_CREW_SHADOWS=real`. From the roof 1,847 draw calls cast and 1,377 dotted, the
+shadow pass's triangles 108 k and 42 k; from the air 3,105 and 2,327, and 200 k and 90 k. About a
+quarter of a far view's draw calls and over half its shadow pass. The phone's frame is unread.
+
+## 18 December: one purse, the damage fee and the capital by quarters, in the economy's model
+
+**The question** (Ryan, 18 December: "I think we collapse" into salvage; "lock in the 25%
+idea"; the damage fee "Yes, a bill"; the rush moved to salvage the day before). `python3
+tools/economy_model.py`, tables 11 and 12, 4,000 runs a cell, seed 1, seed 7 within a point or
+two: the model's run with one purse, a rush bought from it, a fallen city taking a quarter of
+the capital's gate with no drain and no repair, and a fee on a won battle's salvage for the 15
+gate points the model has a win lose. The engine does not play this yet. The model's player
+rushes whenever its purse fields a full squad by it, so the rush counts are a ceiling.
+
+- **By the rush's price**, no spare machine, the middle half of the runs against the run that
+  wins all twelve. A quarter of a tier-one win (100): a squad winning nine in ten rushes 5 to
+  10 times, stands down never, and keeps 69 to 86% of the clean run's salvage after them; three
+  in four, 8 to 14 rushes and 42 to 71%; three in five, 9 to 15 and 24 to 50%. A whole win
+  (390): 2 to 6 rushes and 40 to 69% at nine in ten; 2 to 6 and 20 to 48% at three in four; 1
+  to 5 and 15 to 32% at three in five. Half a win sits between.
+- **With a fifth and a sixth machine**, a rush a quarter of a win: 0 to 3 rushes and 79 to 95%
+  at nine in ten, 3 to 7 and 53 to 80% at three in four.
+- **The capital**: 225 to 300 of 300 at the finale at nine in ten, 150 to 300 at three in four,
+  150 to 225 at three in five (75 to 150 with no rush); the run lost to a fourth city under one
+  time in twenty, one in ten at three in five with a dear rush or none.
+- **The fee**, as a share of a won battle's salvage at tier one and at tier three: at one
+  salvage a gate point, 4 and 2% for 15 points, 13 and 8% for 50, 26 and 16% for 100, 51 and
+  32% for the whole 200; at two a point the whole gate takes all of a tier-one win. A cache's
+  25 salvage is worth 25 gate points at one a point, 12 at two.
+
+Cited by `docs/economy_proposal.md`, section 7: a direction, no price.
+
+## 19 December: a wiped squad's city falls outright, in the economy's model
+
+**The question** (Ryan, 18 December: "the situation of lose battle but city stands just isn't
+necessary. Why wouldn't the city fall?"). `python3 tools/economy_model.py`, table 13, 4,000
+runs a cell, seed 1, on the one purse with a rush at 200: the graded loss (a wipe's strike a
+quarter of the gate and 5 more a point) beside a wipe that fells the city. The middle half of
+the runs; no withdrawal is modelled, and a battle is a coin.
+
+| The rule | A full squad wins | Battles fought | Wins | Cities fallen | Runs lost before the finale |
+|---|---|---|---|---|---|
+| the graded loss, no spare | 90% | 11 to 12 | 9 to 12 | 0 to 1 | 0% |
+| | 75% | 9 to 11 | 6 to 9 | 1 to 2 | 2% |
+| | 60% | 7 to 10 | 3 to 7 | 1 to 3 | 7% |
+| a wipe fells the city, no spare | 90% | 10 to 12 | 8 to 12 | 0 to 2 | 0% |
+| | 75% | 8 to 10 | 5 to 8 | 2 to 3 | 6% |
+| | 60% | 6 to 9 | 3 to 6 | 3 | 20% |
+| a wipe fells the city, a fifth and a sixth | 90% | 10 to 12 | 8 to 12 | 0 to 2 | 0% |
+| | 75% | 8 to 10 | 5 to 8 | 2 to 3 | 7% |
+| | 60% | 6 to 9 | 3 to 6 | 3 to 4 | 25% |
+
+Read: a squad that mostly wins barely feels the rule; one that wins three in five loses about
+three cities and a run in five to a quarter before the finale, and its run is a battle or two
+shorter, each fall taking a point off the Convergence. Spares do not help here: the model's
+wipe wrecks whoever was fielded and the city is gone either way. Cited by the bible's row on a
+battle's ends (section 3).
+
+## 20 December: the economy as built, in its model
+
+**The question**: what the brief's placeholders do, now that the economy is decided and built
+(Ryan, 18 December: "set some placeholders for now"). `python3 tools/economy_model.py`, rewritten
+to the decided shape (one purse; the field's take with the elites' Carcasses and the boss's
+Relic; the shelf's prices; the fee by tier; a lost battle a city fallen; the capital by
+quarters), 4,000 runs a cell, seed 1, seed 7 within a point or two; two caches claimed a won
+battle. A battle is a coin and a purchase is counted, never valued.
+
+- **A won battle** brings about 450, 600 and 730 salvage at tiers one, two and three (the
+  kills 342, 468, 576; two caches 48; the drops 60, 85, 110), and 7, 9 and 11 component copies.
+- **The prices in wins of their tier**: a chassis 1.3 to 1.4, a rush 0.4, a component 0.3 to
+  0.4, a module 0.2 to 0.3; four machines up a tier 1.8 wins of tier one, 1.3 of tier two; a
+  win buys 2.4 to 3 shelf components of its tier.
+- **A run that wins all twelve** earns about 7,100 on the field and finds about 110 copies (40
+  from caches, 60 from drops) for 16 hardpoints; selling the spares at a quarter brings about
+  5,300 more. After the eight upgrades about 11,000 is left, four tier-two pieces a visit; with
+  a fifth and a sixth Frame bought, about 8,400, three a visit.
+- **What a run finds**, by the bench's size, every find one item: on today's 28 pieces past the
+  basics about 26 different and 89 repeats; on fifty, 43 and 72; on seventy-five, 55 and 59.
+- **A losing run**, the middle half: a full squad winning nine in ten wins 8 to 12, loses 0 to
+  2 cities, a run in a hundred lost before the finale, 2 to 5 rushes; three in four, 4 to 8
+  wins, 2 to 3 cities, one in twenty lost; three in five, 2 to 6 wins, 2 to 3 cities, one in
+  five lost. Spares bought when the purse allows cut the rushes to 0 to 2 and change the rest
+  little. Conceding a lost battle one time in two keeps the machines, so the squad fights more:
+  at three in five a run in four is lost where one in five was.
+- **The fee** at its tier's rate: a scratched gate (15 points) costs 7 to 8% of the win, half a
+  gate 44 to 54%, a whole gate all of it from tier two; a cache's salvage is worth 12, 8 and 6
+  gate points.
+
+Cited by `docs/economy_pass.md` (its arithmetic and its watch list): a direction, no price.
+
+## 20 December: the drops as he set them, in the economy's model
+
+**The question** (Ryan, 20 December: "in an ideal world I'd have elites drop 1-2 and bosses 2-3";
+"they need to drop modules too"; "Selling as income is fine"). `python3 tools/economy_model.py`,
+its first three tables, with an elite's drop at the middle of one or two components and a module
+one time in two, a boss's of two or three and a module always; two caches claimed a won battle.
+
+- **A won battle** brings 7, 9 and 10 components and 1.8, 2.3 and 2.8 modules at tiers one, two
+  and three; its salvage is as before (450, 600, 730).
+- **A run that wins all twelve** finds about 105 components and 28 modules for a squad's 16
+  hardpoints and 8 module slots; its spare components sold at a quarter bring about 5,000, three
+  quarters of its 7,100 from the field; after the eight upgrades about 10,700 is left, four
+  tier-two pieces a visit.
+
+Cited by `docs/economy_pass.md` (its arithmetic and its watch list): a direction, no price.

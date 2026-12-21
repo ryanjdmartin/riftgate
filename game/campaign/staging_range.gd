@@ -173,14 +173,15 @@ func _build_ground() -> void:
 		b.box(Vector3(5.0 * LANE, 0.02, 0.6), Vector3(0.0, 0.04, z + 6.0), YardKit.flat(ground.painted(Color("d8d4c8"))))
 	b.box(Vector3(BUTTS.x, 0.02, 3.0), Vector3(0.0, 0.04, BUTTS_Z + 3.5), YardKit.hazard(3.0))
 	# The line's apron behind the firing points, the road behind it, the ways to the magazine and
-	# to the gate, and the hall's threshold.
+	# to the gate, and the hall's threshold. Each lies at a height of its own, half a centimetre
+	# from any it crosses: two tops at one height flicker.
 	var road := _paving(0.4)
-	b.box(Vector3(5.0 * LANE + 12.0, 0.05, 20.0), Vector3(0.0, 0.02, FRONT + 9.0), _paving(0.66))
+	b.box(Vector3(5.0 * LANE + 12.0, 0.05, 20.0), Vector3(0.0, 0.015, FRONT + 9.0), _paving(0.66))
 	b.box(Vector3(AMMO.x + 30.0 - HALL_AT.x, 0.04, 9.0), Vector3((AMMO.x + 30.0 + HALL_AT.x) * 0.5, 0.025, REAR_Z), road)
-	b.box(Vector3(9.0, 0.04, AMMO.z - REAR_Z), Vector3(AMMO.x - 6.0, 0.024, (AMMO.z + REAR_Z) * 0.5), road)
-	b.box(Vector3(AMMO.x - GATE.x + 40.0, 0.04, 8.0), Vector3((AMMO.x + GATE.x + 28.0) * 0.5, 0.023, 112.0), road)
-	b.box(Vector3(12.0, 0.04, GATE.z - 108.0), Vector3(GATE.x, 0.022, (GATE.z + 108.0) * 0.5), road)
-	b.box(Vector3(9.0, 0.04, HALL_DOOR.x), Vector3(HALL_AT.x + 4.0, 0.026, HALL_AT.z), YardKit.hazard(2.4))
+	b.box(Vector3(9.0, 0.04, AMMO.z - REAR_Z), Vector3(AMMO.x - 6.0, 0.02, (AMMO.z + REAR_Z) * 0.5), road)
+	b.box(Vector3(AMMO.x - GATE.x + 40.0, 0.04, 8.0), Vector3((AMMO.x + GATE.x + 28.0) * 0.5, 0.015, 112.0), road)
+	b.box(Vector3(12.0, 0.04, GATE.z - 108.0), Vector3(GATE.x, 0.01, (GATE.z + 108.0) * 0.5), road)
+	b.box(Vector3(9.0, 0.04, HALL_DOOR.x), Vector3(HALL_AT.x + 4.0, 0.03, HALL_AT.z), YardKit.hazard(2.4))
 	var white := YardKit.flat(ground.painted(Color("d8d4c8")))
 	var guide := ground.lit(Color("bfe9ff"), 1.8)   # the road's middle, and the way to the gate's: a strip of light set in the paving
 	b.box(Vector3(AMMO.x + 12.0 - HALL_AT.x, 0.02, 0.14), Vector3((AMMO.x + 40.0 + HALL_AT.x) * 0.5, 0.05, REAR_Z), guide)
@@ -195,7 +196,7 @@ func _build_ground() -> void:
 		b.box(Vector3(24.3, 0.02, 0.3), at + Vector3(0.0, 0.045, 15.0), white)
 		b.box(Vector3(24.0, 0.02, 2.0), at + Vector3(0.0, 0.04, -14.0), YardKit.hazard(2.0))
 	# The firing line: a bar of red light across every lane at the line's front.
-	b.box(Vector3(5.0 * LANE, 0.04, 0.5), Vector3(0.0, 0.05, -FRONT), YardKit.glow(Color("ff3a2a"), 1.4))
+	b.box(Vector3(5.0 * LANE, 0.04, 0.5), Vector3(0.0, 0.06, -FRONT), YardKit.glow(Color("ff3a2a"), 1.4))
 	b.build(ground, false)
 
 

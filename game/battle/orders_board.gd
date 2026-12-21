@@ -21,6 +21,7 @@ var playing: Callable = Callable()   # -> bool: the movement phase is playing
 
 const ROW_H := 24.0
 const SETTLE := 0.45   # seconds a changed line spends scrambled
+const NAME_W := 96.0  # a machine's name: room for the longest Frame's (tests/test_battle_screen.gd measures every one)
 const BAR_W := 54.0
 const BAR_H := 10.0   # one gauge, the hull, so a little heavier than the two it replaced
 const BADGE_H := 19.0 # a fight's badge on a machine's row (Hud.engage_badge), its rim clear of the rows above and below (Ryan, 24 November: "Shrink the chips slightly in the info panel so they don't clip")
@@ -28,6 +29,34 @@ const BADGE_H := 19.0 # a fight's badge on a machine's row (Hud.engage_badge), i
 var _t := 0.0
 var _last: Dictionary = {}    # line key -> text last drawn, to see a change
 var _changed: Dictionary = {} # line key -> when it changed
+var _held_rows = null         # the machines' rows and the field's lines as they read when the turn ended (hold); null, the battle's
+var _held_lines: Array = []
+
+
+## The rows and the field's lines stand as they read now until release: the battle has taken the
+## enemy's turn before the map shows it, so the board keeps the turn the player ended, its packs,
+## catches and strikes, until the new one opens with what the map has shown.
+func hold() -> void:
+	if battle == null:
+		return
+	_held_rows = _rows()
+	_held_lines = _field_lines()
+
+
+## The board reads the battle again.
+func release() -> void:
+	_held_rows = null
+	_held_lines = []
+
+
+## The machines' rows the board draws: those held (hold), or the battle's.
+func rows_shown() -> Array:
+	return _held_rows if _held_rows != null else _rows()
+
+
+## The field's lines the board draws, held with the rows.
+func lines_shown() -> Array:
+	return _held_lines if _held_rows != null else _field_lines()
 
 
 func _init() -> void:
@@ -53,37 +82,63 @@ func _draw() -> void:
 	draw_string(mono, Vector2(0.0, y), Hud.hex_bytes(4, frame, 3), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 76.0, 12, Color(hud, 0.45))
 	draw_line(Vector2(10.0, y + 6.0), Vector2(size.x - 10.0, y + 6.0), Color(hud, 0.22), 1.0)
 	y += ROW_H
-	# The machines, one row each, in the team's order: name, hull, order, contact.
-	var split := size.x * 0.64   # the field column starts here
-	var rows := _rows()
+	# The machines, one row each, in the team's order: name, hull, order, contact. A row runs the
+	# board's width, so a pack's name is printed whole (Ryan, 19 December: "just extend the area so
+	# that it can print a whole formation name"), and the field's lines stand under the rows.
+	var right := size.x - 10.0
+	var rows := rows_shown()
 	for i in range(rows.size()):
 		var r: Dictionary = rows[i]
 		var key := "m%d" % i
-		var x := 10.0
-		_text(mono, Vector2(x, y), _settled(key + "n", r["name"], frame), 13, Color(hud, 0.95), 118.0)
-		x += 124.0
+		var at := row_layout(mono, r)
+		_text(mono, Vector2(10.0, y), _settled(key + "n", r["name"], frame), 13, Color(hud, 0.95), NAME_W)
 		var u: Unit = r["unit"]
 		# The hull alone: the shield is the fight's, full as every fight opens (the long wall brief
 		# 7.5; Ryan, 9 November: "Lower panel shows shield still").
-		_bar(Rect2(x, y - 10.0, BAR_W, BAR_H), u.hull, u.hull_max, Palette.HULL)
-		x += BAR_W + 12.0
-		_text(mono, Vector2(x, y), _settled(key + "o", r["order"], frame), 13, r["colour"], 90.0)
-		x += mono.get_string_size(r["order"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 12.0
+		_bar(Rect2(float(at["bar"]), y - 10.0, BAR_W, BAR_H), u.hull, u.hull_max, Palette.HULL)
+		_text(mono, Vector2(float(at["order"]), y), _settled(key + "o", r["order"], frame), 13, r["colour"], right - float(at["order"]))
 		if int(r["fight"]) > 0:
 			# The fight it is in, as the map numbers it on the pack: the crossed swords and its place
 			# in the queue (Ryan, 24 November: "The info panel should indicate that icon with the
 			# number for machines involved in that fight").
-			x = Hud.engage_badge(self, Vector2(x - 4.0, y - 5.0), int(r["fight"]), BADGE_H, true).end.x + 10.0
+			Hud.engage_badge(self, Vector2(float(at["badge"]), y - 5.0), int(r["fight"]), BADGE_H, true)
 		if not str(r["meets"]).is_empty():
-			_text(mono, Vector2(x, y), _settled(key + "c", r["meets"], frame), 13, Color(Palette.ENEMY, 0.9), split - x - 8.0)
+			_text(mono, Vector2(float(at["meets"]), y), _settled(key + "c", r["meets"], frame), 13, Color(Palette.ENEMY, 0.9), right - float(at["meets"]))
 		y += ROW_H
-	# The field, at the right.
-	var fy := 15.0 + ROW_H + 2.0
-	var lines := _field_lines()
+	# The field, under the machines, past a rule as the header's.
+	var lines := lines_shown()
+	if not rows.is_empty():
+		var ry := y - ROW_H + 8.0
+		draw_line(Vector2(10.0, ry), Vector2(right, ry), Color(hud, 0.22), 1.0)
+		y = ry + 18.0
 	for j in range(lines.size()):
 		var line: Array = lines[j]
-		_text(mono, Vector2(split, fy), _settled("f%d" % j, line[0], frame), 12, line[1], size.x - split - 10.0)
-		fy += ROW_H
+		_text(mono, Vector2(10.0, y), _settled("f%d" % j, line[0], frame), 12, line[1], right - 10.0)
+		y += ROW_H
+
+
+## Where a machine's row lays its pieces from the left, the one measure the board draws by and the
+## tests read: "bar" (the hull gauge's left), "order" (the order's), "badge" (the fight's badge's
+## left, -1 with none), "meets" (the hunter's line's) and "end" (where the row's last piece ends).
+## `r` is a row of _rows(): its "order", "fight" and "meets".
+static func row_layout(font: Font, r: Dictionary) -> Dictionary:
+	var out := {"badge": -1.0}
+	var x := 10.0 + NAME_W + 6.0
+	out["bar"] = x
+	x += BAR_W + 12.0
+	out["order"] = x
+	x += font.get_string_size(str(r["order"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var end := x
+	x += 12.0
+	if int(r["fight"]) > 0:
+		out["badge"] = x - 4.0
+		end = Hud.engage_badge(null, Vector2(x - 4.0, 0.0), int(r["fight"]), BADGE_H, true).end.x
+		x = end + 10.0
+	out["meets"] = x
+	if not str(r["meets"]).is_empty():
+		end = x + font.get_string_size(str(r["meets"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	out["end"] = end
+	return out
 
 
 func _text(font: Font, at: Vector2, s: String, px: int, col: Color, width: float) -> void:
@@ -145,18 +200,18 @@ func _rows() -> Array:
 				order = Templates.say("hud.spent")
 				col = Color(Palette.HUD, 0.45)
 			"ordered":
-				order = Templates.say("hud.ordered", {"pack": _short(battle.order_of(m).display_name)})
+				order = Templates.say("hud.ordered", {"pack": battle.order_of(m).display_name.to_upper()})
 			"moved":
 				order = Templates.say("hud.moved")
 			"one_more":
 				order = Templates.say("hud.one_more")
 		var meets := ""
 		if caught.size() > 1:
-			meets = Templates.say("hud.caught_by_more", {"hunter": _short((caught[0] as Unit).display_name), "n": caught.size() - 1})
+			meets = Templates.say("hud.caught_by_more", {"hunter": (caught[0] as Unit).display_name.to_upper(), "n": caught.size() - 1})
 		elif not caught.is_empty():
-			meets = Templates.say("hud.caught_by", {"hunter": _short((caught[0] as Unit).display_name)})
+			meets = Templates.say("hud.caught_by", {"hunter": (caught[0] as Unit).display_name.to_upper()})
 		elif hunting.has(m.id):
-			meets = Templates.say("hud.hunted_by", {"hunter": _short((hunting[m.id][0] as Unit).display_name)})
+			meets = Templates.say("hud.hunted_by", {"hunter": (hunting[m.id][0] as Unit).display_name.to_upper()})
 		out.append({"unit": m, "name": m.display_name.to_upper(), "order": order, "meets": meets, "colour": col, "fight": int(fights.get(m.id, 0))})
 	return out
 
@@ -208,8 +263,3 @@ func _field_lines() -> Array:
 		else:
 			lines.append([Templates.say("hud.gate_clear"), Color(Palette.HUD, 0.5)])
 	return lines
-
-
-## "ghoul squad" -> "GHOUL": the pack's kind, the word that tells it apart.
-func _short(name: String) -> String:
-	return name.split(" ")[0].to_upper()

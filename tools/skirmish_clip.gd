@@ -3,7 +3,12 @@ extends SceneTree
 ## The skirmish screen played for some seconds, every frame saved, to be put together as a clip
 ## (ffmpeg) and judged running: the White Rhino's Enforcer under RIFTGATE_DRONE_DEBUG, say (CLAUDE.md:
 ## a visual effect is judged running, never from a still). Run with --fixed-fps so each frame is one
-## step of the clip's pace whatever the render costs (a cloud box draws a few a second).
+## step of the clip's pace whatever the render costs (a cloud box draws a few a second). That step is
+## the scene's clock alone: what breathes on the wall clock (Time.get_ticks_msec: the gauges' pulse, a
+## lit foe's glow) runs as many times too fast as the box is slow, three and a half to four times on a
+## cloud box (21 December). A clip that shows one is played in real time instead, without --fixed-fps
+## and with Engine.max_physics_steps_per_frame raised so no slow frame drops time from its delta, each
+## frame stamped with the wall clock and the clip put together from the stamps.
 ##   RIFTGATE_TEAM=white_rhino,badger RIFTGATE_DRONE_DEBUG=1 xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 30 --resolution 360x640 -s tools/skirmish_clip.gd -- <out prefix> <seconds> [<x>,<y>,<w>,<h>]
 ## The optional rect crops each frame (design px). Writes <out prefix>_0000.jpg onwards; then:
 ##   ffmpeg -framerate 30 -i <out prefix>_%04d.jpg -pix_fmt yuv420p clip.mp4

@@ -2611,6 +2611,178 @@ func test_a_lost_action_is_a_beat_of_the_replay_and_stalls_its_foe() -> void:
 	s.free()
 
 
+## A Sprite's own turn's end is a beat of the replay after its move (Ryan, 20 December: "end of turn
+## effects ... should happen in order, breaking it down"): at its place in the sim's order, naming
+## nothing, and landed on its view as a tick: the status's chip flares and counts off the stack that
+## went, and its gauge steps to what the tick left.
+func test_a_sprites_own_ticks_are_beats_after_its_move() -> void:
+	var s := _screen(5)
+	var before := s._before_enemy_turn()
+	var foes := s.sk.field_foes()
+	var a: Foe = foes[0]
+	var b: Foe = foes[1] if foes.size() > 1 else foes[0]
+	var blow := {"mech": 0, "absorbed": 0, "through": 10, "blocked": false, "broke_shield": false, "shield": 0, "hull": 50, "name": "Claw", "boss": false}
+	var first := blow.duplicate(); first["foe"] = a; first["seq"] = 0
+	var second := blow.duplicate(); second["foe"] = b; second["seq"] = 2
+	s.sk.turn_events = [first, second]
+	var tick := {"foe": a, "seq": 1, "status": "ablating", "n": 2, "hp": a.hp - 2, "left": 2}
+	s.sk.turn_ticks = [tick]
+	var steps := s._replay_steps(before)
+	assert_eq(steps.size(), 3, "two blows and a tick")
+	assert_eq(steps[1].get("tick"), tick, "the tick after its foe's move, before the next foe's, in the sim's order")
+	assert_eq([str(steps[1]["announce"]), (steps[1]["blow"] as Array).size()], ["", 0], "naming nothing and landing no blow")
+	var v := s._foe_view_for(a)
+	var glyph := SkirmishScreen._foe_glyph("ablating")
+	v.statuses = v.statuses + [[glyph, "3", SkirmishScreen._foe_chip_colour("ablating"), "status", "debuff"]]
+	s._land_tick(tick, v)
+	assert_eq([v._spend_glyph, v._spend_text], [glyph, "-1"], "its Ablating chip flares, a stack going off it")
+	var row: Array = v.statuses.filter(func(c) -> bool: return str(c[0]) == glyph)[0]
+	assert_eq(str(row[1]), "2", "and counts what is left")
+	assert_eq(int(v.bars[0][0]), a.hp - 2, "its gauge steps to what the tick left")
+	s.free()
+
+
+## The player's turn's end lands a step at a time on its machine (Ryan, 20 December: "getting ablate
+## and knell and overheat should happen in order, breaking it down"): each step's chip flares and
+## counts off the stack that went, and every gauge it moved steps to what it left.
+func test_the_turns_end_lands_a_step_at_a_time_on_its_machine() -> void:
+	var s := _screen(5)
+	var before := s._before_enemy_turn()
+	var ms: Skirmish.MechState = s.sk.mechs[0]
+	assert_eq(before["gauges"][0], [ms.unit.shield, ms.unit.hull, ms.heat], "the gauges to wind back to, the heat with them")
+	var v := s._mech_views[0]
+	var glyph := SkirmishScreen.status_glyph("ablating_mech")
+	v.statuses = v.statuses + [[glyph, "3", SkirmishScreen._chip_colour("ablating_mech"), "status", "debuff"]]
+	var was := [10, 50, 4]
+	var st := {"mech": 0, "kind": "ablate", "status": "ablating_mech", "n": 3, "shield": 7, "hull": 50, "heat": 4, "broke": false, "left": 2}
+	s._land_end_step(st, was)
+	assert_eq([int(v.bars[0][0]), int(v.bars[1][0]), int(v.bars[2][0])], [7, 50, 4], "its gauges step to what the step left")
+	assert_eq([v._spend_glyph, v._spend_text], [glyph, "-1"], "its Ablating chip flares, a stack going off it")
+	var row: Array = v.statuses.filter(func(c) -> bool: return str(c[0]) == glyph)[0]
+	assert_eq(str(row[1]), "2", "and counts what is left")
+	var burn := {"mech": 0, "kind": "burn", "status": "overheated", "n": 2, "shield": 7, "hull": 48, "heat": 4, "broke": false, "left": 0}
+	s._land_end_step(burn, [7, 50, 4])
+	assert_eq([v._spend_glyph, v._spend_text, int(v.bars[1][0])], ["heat", "", 48], "the burn flares the Overheated chip, counting nothing off it, and takes its hull")
+	var last := {"mech": 0, "kind": "ablate", "status": "ablating_mech", "n": 2, "shield": 5, "hull": 48, "heat": 4, "broke": false, "left": 0}
+	s._land_end_step(last, [7, 48, 4])
+	assert_false(v.statuses.any(func(c) -> bool: return str(c[0]) == glyph), "a last stack gone takes its chip")
+	s.free()
+
+
+## The replay lights no machine while its turn's end lands (Ryan, 21 December: "You don't need those
+## highlight boxes. It's distracting"): its chips and numbers say what acts. The foe acting after it
+## is lit as ever (2 November).
+func live_test_the_turns_end_lights_no_machine_and_the_foes_still_light() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(5)
+	var chassis := ""
+	for id in db.chassis.keys():
+		if db.chassis_runnable(str(id)):
+			chassis = str(id)
+			break
+	sk.add_mech(db.make_mech(chassis))
+	sk.add_foes([Foe.make("dummy", 900, 0)])
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s: SkirmishScreen = load("res://game/skirmish/skirmish_screen.tscn").instantiate()
+	s.setup(sk)
+	vp.add_child(s)
+	var before := s._before_enemy_turn()
+	var g: Array = before["gauges"][0]
+	var cooled := maxi(0, int(g[2]) - 1)
+	sk.turn_end = [
+		{"mech": 0, "kind": "ablate", "status": "ablating_mech", "n": 1, "shield": maxi(0, int(g[0]) - 1), "hull": int(g[1]), "heat": int(g[2]), "broke": false, "left": 0},
+		{"mech": 0, "kind": "cool", "status": "coolant", "n": 1, "shield": maxi(0, int(g[0]) - 1), "hull": int(g[1]), "heat": cooled, "broke": false, "left": 0},
+	]
+	var foe: Foe = sk.field_foes()[0]
+	sk.turn_events = [{"mech": 0, "absorbed": 0, "through": 1, "blocked": false, "broke_shield": false, "shield": 0, "hull": int(g[1]) - 1, "foe": foe, "seq": 1, "name": "Claw", "boss": false}]
+	s._play_enemy_turn(before, func() -> void: pass)
+	var v := s._mech_views[0]
+	var machine_lit := false
+	var landed := false
+	var foe_lit := false
+	for k in range(200):
+		for tw in (Engine.get_main_loop() as SceneTree).get_processed_tweens():
+			if tw.is_valid():
+				tw.custom_step(0.05)
+		machine_lit = machine_lit or s._mech_views.any(func(m: UnitView) -> bool: return m.acting)
+		landed = landed or (int(v.bars[2][0]) == cooled and int(v.bars[0][0]) == maxi(0, int(g[0]) - 1))
+		if s._lit != null and s._lit == s._foe_view_for(foe):
+			foe_lit = true
+			break
+	assert_true(landed, "the turn's end landed on its machine")
+	assert_false(machine_lit, "and lit no machine")
+	assert_true(foe_lit, "the foe acting after it is lit")
+	vp.free()
+
+
+## A spend's own steps on its machine a beat each (Ryan, 20 December: "Petrel uses a corrupted face,
+## gains shield from heat, those should happen in order"): the cause flaring (Corrupted's chip for its
+## bite, the Overheated chip as heat first passes the maximum, a passive's name rising where it has no
+## chip), its gauges stepping and held there, and nothing lighting the machine (Ryan, 21 December:
+## "You don't need those highlight boxes").
+func test_a_spends_own_steps_land_a_beat_each_on_its_machine() -> void:
+	var s := _screen(5)
+	var v := s._mech_views[0]
+	var top: int = s.sk.mechs[0].heat_max
+	s._land_spend_step(0, {"mech": 0, "kind": "bite", "cause": "corrupted", "n": 3, "before": [10, 50, 2], "after": [7, 50, 2], "broke": false})
+	assert_eq([int(v.bars[0][0]), int(v.bars[1][0]), int(v.bars[2][0])], [7, 50, 2], "its gauges step to what the bite left")
+	assert_eq(s._shown_gauges[0], [7, 50, 2], "and hold there")
+	assert_eq([v._spend_glyph, v._spend_text], [SkirmishScreen.status_glyph("corrupted"), ""], "Corrupted's chip flares, counting nothing off it")
+	s._land_spend_step(0, {"mech": 0, "kind": "heat", "cause": "", "n": 4, "before": [7, 50, top - 1], "after": [0, 50, top + 3], "broke": true})
+	assert_eq([v._spend_glyph, int(v.bars[0][0]), int(v.bars[2][0])], ["heat", 0, top + 3], "heat past the maximum flares the Overheated chip, the shield gone")
+	s._land_spend_step(0, {"mech": 0, "kind": "heat_gain", "cause": "Riot", "n": 3, "before": [4, 50, 6], "after": [7, 50, 6], "broke": false})
+	assert_eq([v._word_text, int(v.bars[0][0])], ["Riot", 7], "a passive with no chip names itself rising off the machine, the shield standing up")
+	assert_true(not v.acting and s._lit == null, "nothing lights the machine")
+	s.free()
+
+
+## Its steps are its own, heat on heat one climb (the Incinerator's with its first hit and the spend's
+## own), and land on the blows' clock (_spend_schedule): its price a beat a step from the die let go,
+## its turn to fire once the price is paid, its heat and what the heat brings a beat a step after its
+## last hit, after any last act.
+func test_a_spends_steps_are_its_own_and_land_price_first_and_heat_after_its_hits() -> void:
+	var s := _screen(5)
+	var toll := {"mech": 0, "kind": "toll", "cause": "", "n": 2, "before": [9, 50, 0], "after": [7, 50, 0], "broke": false}
+	var first := {"mech": 0, "kind": "heat", "cause": "", "n": 2, "before": [7, 50, 0], "after": [7, 50, 2], "broke": false}
+	var rest := {"mech": 0, "kind": "heat", "cause": "", "n": 3, "before": [7, 50, 2], "after": [0, 50, 5], "broke": true}
+	var gain := {"mech": 0, "kind": "heat_gain", "cause": "Riot", "n": 1, "before": [0, 50, 5], "after": [1, 50, 5], "broke": false}
+	s.sk.spend_steps = [toll, {"mech": 1, "kind": "heat", "cause": "", "n": 1, "before": [5, 40, 0], "after": [5, 40, 1], "broke": false}, first, rest, gain]
+	var own := s._own_steps(0)
+	assert_eq(own.map(func(st: Dictionary) -> String: return str(st["kind"])), ["toll", "heat", "heat_gain"], "its own, heat on heat one step")
+	assert_eq([int(own[1]["n"]), own[1]["before"], own[1]["after"], bool(own[1]["broke"])], [5, [7, 50, 0], [0, 50, 5], true], "the climb whole, from its first to its last")
+	assert_eq(int(first["n"]), 2, "the record itself untouched")
+	var beat := SkirmishScreen.SPEND_BEAT
+	var sch := s._spend_schedule(0, [toll], [own[1], gain], [7, 50, 0], 2.0, false)
+	var at: Array = sch.map(func(e: Array) -> float: return float(e[0]))
+	var what: Array = sch.map(func(e: Array) -> String: return (e[1] as Callable).get_method())
+	assert_eq(what, ["_land_spend_step", "_spend_fires", "_land_spend_step", "_land_spend_step"], "its price, its fire, its heat, the shield")
+	var want := [SkirmishScreen.PRICE_AT, beat, 2.0 + beat, 2.0 + 2.0 * beat]
+	for k in range(want.size()):
+		assert_true(is_equal_approx(float(at[k]), float(want[k])), "%s at %.2f s (%.2f)" % [what[k], float(want[k]), float(at[k])])
+	var acted := s._spend_schedule(0, [], [own[1]], [7, 50, 0], 2.0, true)
+	assert_eq(acted.size(), 1, "no price, no turn of its own to fire: its heat alone")
+	assert_true(is_equal_approx(float(acted[0][0]), 2.0 + SkirmishScreen.LAST_ACT_AFTER + beat), "its heat after a last act lands")
+	s.free()
+
+
+## A last act that struck the spend's own machine lets its gauges go to what the act left, its spend's
+## heat still to land (_after_acts); a machine with nothing to come to what the fight has.
+func test_a_last_act_on_the_spender_leaves_its_heat_to_land_after() -> void:
+	var s := _screen(5)
+	var foe: Foe = s.sk.field_foes()[0]
+	s._shown_gauges[0] = [5, 50, 2]
+	s._shown_gauges[1] = [4, 30]
+	s._after_acts[0] = [3, 40, 2]
+	s._land_last_act({"foe": foe, "name": "Throes", "mechs": [0, 1], "gauges": [[5, 50], [4, 30]]})
+	assert_eq(s._shown_gauges.get(0), [3, 40, 2], "its killer as the act left it, its heat to come")
+	assert_false(s._shown_gauges.has(1), "the other let go to what the fight has")
+	s._release_blows()
+	assert_true(s._after_acts.is_empty() and s._shown_gauges.is_empty(), "the spend's end lets both go")
+	s.free()
+
+
 func test_the_plaque_shows_a_name_in_its_pixel_face() -> void:
 	var p := Plaque.new()
 	p.px = 4.0
@@ -3280,6 +3452,61 @@ func test_a_debuff_moves_chip_wears_what_it_lays() -> void:
 	s.free()
 
 
+## Every card says what its move lays and how much (Ryan, 19 December: "Yes, fix the cards that miss
+## their marks"): a doom by the doom it names, a swallow's and a purge's numbers on their marks (a purge
+## that names none its one, as the fight lays it), a drain by REROLL's mark and the rerolls it takes, on
+## a blow's card too, and a move at every Frame by the Every Frame mark first, its readout's target the
+## same.
+func test_every_debuff_card_wears_what_it_lays_and_how_much() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	sk.add_mech(db.make_mech("badger"))
+	var foe := Foe.make("revenant", 30, 4)
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	var card := func(move: Dictionary) -> Array:
+		foe.actions = [move]
+		foe.action = move
+		foe.target = sk.mechs[0]
+		var chip := _plate(s, foe)
+		return [str(chip[1]), (chip[4] as Array).map(func(r) -> Array: return [str(r[0]), str(r[1])])]
+	var debuff := func(effect: String, more: Dictionary) -> Dictionary:
+		var move := {"id": "test_move", "name": "Test Move", "kind": "debuff", "effect": effect, "weight": 1, "text": ""}
+		move.merge(more, true)
+		return move
+	var doom := str(Effects.DOOMS[0])
+	assert_eq(card.call(debuff.call("doom", {"doom": doom, "value": 2})), ["", [[Terms.glyph(doom), "2"]]], "a doom wears the mark of the doom it names, its stacks on it")
+	assert_eq(card.call(debuff.call("swallow", {"value": 2})), ["", [[Terms.glyph("swallow"), "2"]]], "a swallow its rounds on its mark")
+	assert_eq(card.call(debuff.call("dispel", {})), ["", [[Terms.glyph("dispel"), "1"]]], "a purge that names no number its one, as the fight lays it")
+	var every_mark := Terms.glyph("all")
+	assert_eq(card.call(debuff.call("scorch_all", {"value": 4})), ["", [[every_mark, ""], [Terms.glyph("scorch"), "4"]]], "a move at every Frame wears the Every Frame mark first")
+	var shriek: Dictionary = debuff.call("drain_rerolls", {"value": 1, "also": [{"effect": "sap_all", "value": 1}]})
+	var reroll := Terms.glyph("team_rerolls")
+	assert_false(reroll.is_empty(), "REROLL's mark is a term's")
+	assert_eq(card.call(shriek), ["", [[every_mark, ""], [reroll, "-1"], [Terms.glyph("sap"), "1"]]], "a drain wears REROLL's mark and what it takes, and its Sap at every Frame the Every Frame mark")
+	assert_eq(card.call(debuff.call("drain_rerolls", {"value": 2})), ["", [[reroll, "-2"]]], "a drain alone lands on no Frame")
+	var mug := {"id": "test_blow", "name": "Test Blow", "kind": "attack", "weight": 1, "keywords": [], "also": [{"effect": "drain_rerolls", "value": 1}], "text": ""}
+	var blow: Array = card.call(mug)
+	assert_false(str(blow[0]).is_empty(), "a blow keeps its number")
+	assert_eq(blow[1], [[reroll, "-1"]], "and its drain step wears REROLL's mark")
+	assert_eq(card.call(debuff.call("ablate", {"value": 1, "also": [{"effect": "scorch_all", "value": 2}]}))[1], [[Terms.glyph("ablate"), "1"], [Terms.glyph("scorch"), "2"]], "a move aimed at one Frame wears no Every Frame mark")
+	# Its readout's target says the same as its card.
+	var every := str(db.vocabulary.get("all", {}).get("name", ""))
+	var target := func(move: Dictionary) -> String:
+		return str((EntryReadout.move_lines(foe, move, db).back() as Dictionary).get("text", ""))
+	assert_eq(target.call(shriek), Templates.say("move.target", {"whom": every}), "the drain's Sap at every Frame: its target Every Frame")
+	assert_eq(target.call(debuff.call("drain_rerolls", {"value": 1})), Templates.say("move.target", {"whom": Templates.say("foe_target.team_rerolls")}), "a drain alone: the team's rerolls")
+	assert_false(Foe.lands_on_every(mug), "a blow says every Frame by its own keyword")
+	# The readout's targets say every Frame for the steps the fight lands on every machine, and no other.
+	var said_every: Array = EntryReadout.MOVE_TARGETS.keys().filter(func(e): return EntryReadout.MOVE_TARGETS[e] == "every_machine")
+	said_every.sort()
+	var lands_every: Array = Foe.MACHINE_AREA_EFFECTS.duplicate()
+	lands_every.sort()
+	assert_eq(said_every, lands_every, "the readout's every-Frame targets are the fight's every-machine steps")
+	s.free()
+
+
 ## A unit's readout names its chips, never spells them out (Ryan, 2 November: "unit popups don't need
 ## the chips descriptions spelled out now that we can tap keywords"): each chip line its status's
 ## name and count, the name a term a tap opens.
@@ -3916,6 +4143,45 @@ func test_a_sap_aimed_at_a_foe_lowers_its_intent_while_aimed() -> void:
 	s.free()
 
 
+## A gain the die in hand brings that the round takes back shows on the gauge as both (Ryan, 20
+## December: "The Storm petrel doesn't preview the shield it gains by heating"): the gauge's height on
+## the spend, the shield its heat stands up, beside where the round leaves it, the foe's blow taking it.
+func test_a_gauge_shows_the_shield_a_spends_heat_stands_up_though_the_round_takes_it() -> void:
+	var sk := Skirmish.new(1)
+	var u := Unit.mech(0, "Test", Vector2i.ZERO)
+	u.shield = 4
+	u.shield_max = 12
+	u.hull = 24
+	u.hull_max = 24
+	u.heat_max = 12
+	u.die = Die.single(Face.attack(2, Face.Reach.DIRECT, [], 3))
+	u.grant_passive({"id": "hot_shield", "name": "Hot Shield", "description": "", "effects": [{"trigger": "on_heat_gain", "effect": "shield_per_heat", "value": 1}]})
+	sk.add_mech(u)
+	var foe := Foe.make("revenant", 300, 20)
+	sk.add_foes([foe])
+	sk.begin()
+	sk.start_round()
+	foe.target = sk.mechs[0]
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	s._refresh()
+	var bars: Array = s._mech_views[0].bars
+	assert_eq([int(bars[0][3]), int(bars[0][7])], [0, 4], "no die in hand: the blow takes the shield, and nothing raises it first")
+	var hull_plain := int(bars[1][3])
+	s._drag_from = 0
+	s._drag_over = foe
+	s._refresh()
+	bars = s._mech_views[0].bars
+	assert_eq([int(bars[0][3]), int(bars[0][7])], [0, 7], "the gun over the foe: its heat's 3 stood up, then taken")
+	assert_eq(int(bars[1][3]), hull_plain + 3, "the hull keeping what that shield took")
+	assert_eq([int(bars[2][3]), int(bars[2][7])], [3, 3], "and its heat on its gauge")
+	s._drag_from = -1
+	s._drag_over = null
+	s._refresh()
+	assert_eq(int(s._mech_views[0].bars[0][7]), 4, "the die off it, the gauge as it stands")
+	s.free()
+
+
 ## A plain machine and a foe, in the player's turn, for the intent's tests: the machine's die the
 ## faces given, the foe's move the one given, aimed at the machine; `frames` more plain machines
 ## beside it and `foes` more foes, with no blow, beside the first.
@@ -3997,6 +4263,32 @@ func test_a_sprites_plate_says_its_blow_and_its_line_what_lands() -> void:
 	assert_eq(dealt, {0: 3, 1: 5}, "the first's shield takes 3 and armour the 2 past it; the second has neither")
 	assert_eq(_labels_from(all, raker), ["3", "5"], "a line a Frame, each carrying its own")
 	all.free()
+
+
+## A move with no blow at every Frame draws a line to each Frame it reaches, as a blow at every Frame
+## does (Ryan, 20 December: "Yes, it should draw to everything, just like an attack all does"), each
+## with no number, since it deals no damage, and shown when asked, as every line is. Neither draws one
+## to a Swallowed Frame, out of the fight.
+func test_a_move_with_no_blow_at_every_frame_draws_a_line_to_each() -> void:
+	var s := _intent_fight([Face.attack(1)], {"id": "test_scream", "name": "Test Scream", "kind": "debuff", "effect": "sap_all", "value": 1, "weight": 1, "text": ""}, 5, 2)
+	var screamer: Foe = s.sk.front[0]
+	screamer.target = null
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 0, "no line unasked")
+	s.show_all_arrows = true
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 3, "the eye on: a line to each of the three Frames")
+	assert_eq(_labels_from(s, screamer), [], "none with a number")
+	Effects.lay_timer(s.sk.mechs[2].unit, Effects.STATUS["swallowed"], "test", 2)
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 2, "none to a Swallowed Frame")
+	var rake := {"id": "rake", "name": "Rake", "kind": "attack", "weight": 1, "keywords": ["all"]}
+	screamer.actions = [rake]
+	screamer.action = rake
+	s._refresh()
+	assert_eq(_arrows_from(s, screamer), 2, "and a blow at every Frame passes it by too")
+	assert_eq(_labels_from(s, screamer), ["5", "5"], "its two lines each carrying what lands")
+	s.free()
 
 
 ## The lines onto one Frame stand apart along the top of its gauges in the order their blows land, so
@@ -4968,3 +5260,39 @@ func test_the_round_s_turn_plays_on_the_top_bar() -> void:
 	assert_true(s._round_cue.playing(), "the number turns and the bar plays the cue")
 	assert_eq(str(s._header.text), Templates.say("hud.round", {"n": sk.round}), "the header shows the new round")
 	s.free()
+
+
+## A spend let go in a live fight (_use_die): the fight has it all at once, and its machine's gauges
+## hold where they stood as the die was let go until its own steps land, its price before it fires and
+## its heat after its hits; the next spend lands what is left of them at once (_flush_blows).
+func live_test_a_spend_holds_its_machines_gauges_until_its_steps_land() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var chassis := ""
+	for id in db.chassis.keys():
+		if db.chassis_runnable(str(id)):
+			chassis = str(id)
+			break
+	var m := db.make_mech(chassis)
+	var gun := Face.attack(4, Face.Reach.DIRECT)
+	gun.heat = 3
+	gun.volatile = 2
+	m.die = Die.single(gun)
+	sk.add_mech(m)
+	sk.add_foes([Foe.make("dummy", 900, 0)])
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s: SkirmishScreen = load("res://game/skirmish/skirmish_screen.tscn").instantiate()
+	s.setup(sk)
+	vp.add_child(s)
+	var v := s._mech_views[0]
+	var was := [m.shield, m.hull, sk.mechs[0].heat]
+	assert_true(s._use_die(0, sk.front[0]), "spent")
+	assert_eq([m.hull, sk.mechs[0].heat], [int(was[1]) - 2, int(was[2]) + 3], "the fight has its hull cost and its heat at once")
+	assert_eq(s._shown_gauges.get(0), was, "its gauges held where they stood as the die was let go")
+	assert_eq([int(v.bars[1][0]), int(v.bars[2][0])], [int(was[1]), int(was[2])], "and drawn so")
+	assert_true(s._blows_tw != null, "its steps waiting on the blows' clock")
+	s._flush_blows()
+	assert_eq([int(v.bars[1][0]), int(v.bars[2][0])], [m.hull, sk.mechs[0].heat], "the next spend lands them at once")
+	vp.free()

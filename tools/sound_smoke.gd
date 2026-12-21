@@ -112,7 +112,7 @@ func _battle() -> void:
 	screen._on_peak_beat("tear")
 	await _wait(0.4)
 	if not b.field.packs().is_empty() and not b.mechs().is_empty():
-		screen._show_lock(b.field.packs()[0], b.mechs()[0])
+		screen._declare({"kind": "hunt", "hunter": b.field.packs()[0], "prey": b.mechs()[0]})
 		await _wait(1.6)
 	for phase in range(PHASES):
 		if b.state != Battle.State.PLAN:

@@ -783,7 +783,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Grants a reroll** (implemented): The Rallied buff until 15 November (Ryan's mark: "This doesn't need to be a temporary buff or a keyword ... We can communicate by highlighting the reroll button as part of the preview, if one will be granted"; the grant passing the round's two: "allow it"). A reroll the Horn grants still counts toward the Muster when spent on the carrier. A session's draft, his to write.
 - **Component** (implemented): Multi-slot components were set aside as invisible complexity.
 - **Integrated component** (implemented): Never bought open. Locked pieces are powerful and unique, never blueprints, so no hardpoint stocks one and none carries a tier (the validator holds it; ContentDB.component_tier answers 0).
-- **Module** (implemented): Fitted in the harness and the quick campaign's hangar: the campaign's roster, the loot that drops them and its hangar wait for the economy pass and the hangar screen.
+- **Module** (implemented): Fitted in a Frame's kit in the main menu and the Gauntlet's hangar: the campaign's roster, the loot that drops them and its hangar wait for the economy pass and the hangar screen.
 - **On injury** (planned): Planned with Destroy, out of the engine since 4 December (Ryan: "cut destroy from the code and send to planned"); the Reinforced Skeleton's trigger, planned with it ("Same with skeleton, no destroy isnt a good passive anymore").
 - **Armour** (implemented): Numbers are placeholders.
 - **Self-Destruct** (implemented): A property of a foe's attack action. A self-destructing foe counts as a kill like any other.

@@ -44,7 +44,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   and equipment aimed at a foe, so a buff, a shield and a vent stay out of it. A
   component has a number (or none), heat, strikes, up to three authored keywords, and may
   carry a passive. An **Integrated** component is built into its chassis, uses no hardpoint, is
-  never a blueprint and has no tier.
+  never a loose piece (never found, built, bought or sold) and has no tier.
 - **Hits**: a rule reads one of three: damaging a foe with a weapon (its blow dealt
   something); hitting a foe with a weapon (any blow of a weapon, a blow of 0 included); hitting
   a foe with a weapon or equipment (anything spent on it, a debuff included).
@@ -66,15 +66,15 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
 - **Modules** sit inside the machine and are never spent: stat lines up or down (hull,
   shield, heat maximum, armour, move, cooling, shield regen) and at most one rule, tier 1
   to 3, run as one passive nothing on the die can remove. The same module twice stacks.
-  Fitted in the harness and the quick campaign's hangar (not in the campaign yet). Catalogue:
+  Fitted in a Frame's kit in the main menu and the Gauntlet's hangar (not in the campaign yet). Catalogue:
   `content/modules.json`.
-- **Tiers and blueprints**: every component that is not Integrated carries its tier, one to three, and
+- **Tiers and basics**: every component that is not Integrated carries its tier, one to three, and
   a chassis stocks components up to its own tier at tiers one and two, a tier three to tier two,
-  so a tier-three component is only ever found. A **basic** is a tier-one piece with a flag, what
-  comes off the assembly line: a run starts with every basic's blueprint, and a basic is never a
-  find. A tier-one chassis may stock found tier-one pieces beside its basics. Blueprints of every
-  piece but the basics are found; a bought chassis brings one copy of each component it
-  stocks, never its blueprint. An Integrated component has no tier; the Arsenal (the capital's
+  so a tier-three component is only ever found or bought. A **basic** is a piece with a flag, what
+  comes off the assembly line: the campaign's hangar builds it for salvage, and a basic is never a
+  find. A tier-one chassis may stock found tier-one pieces beside its basics. Every other piece
+  is one item, found, offered or bought; a bought chassis brings one copy of each component it
+  stocks. An Integrated component has no tier; the Arsenal (the capital's
   maker) makes no basics and fields no tier-one chassis, though its tier-one components exist
   and its tier-two chassis stock them. The basic kit is twelve pieces, three a maker's
   (the Arsenal's none). Minerva's: the Rivet Gun, Direct, 3 for 4 heat, the vanilla; the
@@ -89,8 +89,8 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   and no cooldown. A basic holds a shape (Spread, Penetrate, a split, a cooldown) and never a
   rider, which is a find's. Every tier-one stock die is dealt from the twelve.
 - **A machine's tier**: one to three. A machine arrives at its chassis's tier, as stocked, and is
-  bought up a tier at a time between battles (the campaign's hangar, for salvage; the quick
-  campaign's, at no price), a tier opening as the Convergence reaches that tier's rifts. An
+  bought up a tier at a time between battles (the campaign's hangar, for salvage; the
+  Gauntlet's, at no price), a tier opening as the Convergence reaches that tier's rifts. An
   upgrade lifts the whole machine and carries its branch's pick as the choice where its chassis
   has branches. The lift is a passive of its own on the machine, a tier at a time, never a write
   to a stat or a piece: its stat lines rise, and its plate in the codex says its tier. A locked
@@ -99,7 +99,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   takes one standard lift for now (`tier_lift` in `content/chassis.json`), and a chassis's own
   `tier_lift` adds its stat lines to it a tier at a time (the White Rhino's armour, 1 a tier). A
   machine keeps its tier and its picks, a wreck included.
-- **Branches** (an upgrade's picks; the harness fields them too): a chassis of tier one or two may carry two directions,
+- **Branches** (an upgrade's picks; a Frame's kit in the main menu fields them too): a chassis of tier one or two may carry two directions,
   each a step a pick, as deep as its machine picks, a tier one twice and a tier two once. A
   machine's first pick takes a direction's first step and its second the same direction's
   deeper step or the other's first, so a tier one ends specialized or mixed. A step tweaks the
@@ -205,7 +205,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   is the hold or the reboot (fire the cold entry, keep the hot one, or give the turn and come
   back cold and whole). The slottable shields and vents of tiers zero
   and one are retired; the three of tier two are kept in content as drafts nothing deals (no
-  blueprint, no loot, no basic) until a kit wants one; the engine still runs both kinds, for the
+  shelf, no loot, no basic) until a kit wants one; the engine still runs both kinds, for the
   Integrated components that are one (the Musk Ox's Quick Reload, the Sutler's Hoist) and the machines
   back in design. No piece grants a cooling or a shield regen today; the engine keeps both, the
   reboot's rulings on a granted one standing (The reboot, below).
@@ -255,8 +255,12 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    passes the shield, a Barrier taking one whole), stands over that Frame's gauges through the
    player's turn, where its line ends, a number a Frame it lands on (The intent lines, below); a
    climb's blow, which lands in a round to come, carries none. A move with no blow wears the mark of what it lays as a
-   rider's (the Half-Gel's Engulf, Ablate 1), its number on that mark and none beside its kind's
-   where the mark carries it.
+   rider's (the Half-Gel's Engulf, Ablate 1), a doom the mark of the doom it names (the Reaper's
+   Death's Knell, Knell 2), its number on that mark and none beside its kind's where the mark
+   carries it: the stacks it lays, one where the move names none, as the fight lays them. A drain
+   wears REROLL's mark with the rerolls it takes ("-1", as REROLL's note says it), a blow's step as
+   a move's own. A move with no blow that draws no pick and lands on every Frame wears the Every
+   Frame mark first, as a blow at every Frame does.
 3. The player's turn: spend, lock, reroll and use the commander's powers in any order. Each
    spend resolves fully before the next. UNDO takes back the last spend or reroll, in the order
    made, back to the last roll, its floor: the round's roll, a reroll that draws, a spend that
@@ -281,6 +285,13 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
    machine neither burns nor overheats, its heat staying for the turn it is back, and
    everything it carries waits; a Phased machine burns and ticks as any other, what it carries
    being its own. A machine the tick or the burn wrecks is lost on its own turn, before the enemy acts.
+   On screen the turn's end plays a step a beat in that order, before the enemy acts, a pause
+   before each machine's first and nothing lighting the machine: the status's chip flares with
+   the stacks the step takes off it, each gauge the step moves steps to what it leaves with the
+   number it moved rising off it, a broken shield shattering and a blow on the hull flashing; a
+   doom's stack going is a short beat on its chip, and its strike is named on the plaque first,
+   as a foe's named move is. What moves no gauge (Scorched and Sapped going, Empowered halving,
+   a dark entry lighting) has no beat: it shows as the replay ends.
 5. The enemy's turn (below). It starts with every foe's Armoured, Barrier and Ward going, its
    Brittle halving and its Exposed losing a stack; each foe's own turn then
    ends with its ticks and its Golden losing a stack, its action done or lost.
@@ -403,8 +414,16 @@ whole. A second one renews to the larger count, never adds.
   the Sprite alone, nothing crossing the field, and the Sprite does not flinch, its chip stepping
   as the needle goes in. The bolt its third fires leaves the whole bristle for every conductor a
   beat after it; in the enemy's turn's replay, the needle a struck Echidna answers a blow with goes
-  in a beat after the blow lands, its bolt after it, and a Sprite the bolt fells falls there. A new spend
-  or the turn's end lands whatever is still waiting at once.
+  in a beat after the blow lands, or after a debuff move's name, its bolt after it, and a Sprite the bolt fells falls there.
+  The spend's own steps on its machine land a beat each in the order the engine takes them, its
+  gauges held where they stood as the die was let go until each lands: its price before it turns
+  to fire (a shield cost, a corrupted entry's bite, a Volatile's hull), and after its hits and any
+  last act its heat, then a shield the heat stands up. On each the cause flares (Corrupted's chip
+  for its bite; the Overheated chip as the heat first passes the maximum, the shield shattering
+  there; what has no chip of its own, a passive or a printed Volatile, its name rising off the
+  machine) and each gauge the step moves steps with the number it moved rising off it; nothing
+  lights the machine. The undo opens once the last has landed. A new spend or the turn's end
+  lands whatever is still waiting at once.
 - **On a machine**: a shield adds its number up to the target's maximum; a vent removes its
   number in heat; a shield that cools spends two halves on one machine (the Sutler's Hoist:
   the cooling first, then the shield); a buff grants its status, so many stacks, through so many rounds, or with
@@ -489,10 +508,10 @@ whole. A second one renews to the larger count, never adds.
   section 6.
 
 ### The commander's powers
-- **The powers**: the squad brings two powers to every skirmish, the battle's and the quick
-  campaign's alike (`content/commander.json`'s `slots`), chosen in the campaign's hangar (its
-  COMMAND tab, every power open) and on the harness's Team page for a battle or a quick
-  campaign; content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
+- **The powers**: the squad brings two powers to every skirmish, the battle's and the
+  Gauntlet's alike (`content/commander.json`'s `slots`), chosen at the campaign's briefing
+  before DEPLOY (every power open) and on the main menu for a quick battle, an instant skirmish
+  or a Gauntlet; content's first two when nobody has chosen. A power is used in the player's turn, then goes dark
   as a component's cooldown does (Cooldown, above): the rest of the round it is used and its
   cooldown's rounds after it. Every power is up again as each skirmish opens, whatever it did in
   the last. No power deals damage, none is dealt as a reward, and none is saved: a cooldown is
@@ -732,7 +751,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   never flashes the readout open; the die is the one place a tap waits: every other tap lands as
   the finger lets go. A tap that lands as the enemy's turn replays, or under a codex, opens
   nothing. The whole die as the fight has it is the die's hold; as it stands between fights, the
-  codex's (hold the machine). **The keywords list**, in the pause menu, gives every reach, keyword, rule and status the dice and chips print, and the keywords
+  codex's (hold the machine). **The keywords list**, in the pause menu and the main menu's CODEX, gives every reach, keyword, rule and status the dice and chips print, and the keywords
   a foe's move carries (Every Frame, Countdown, Last Gasp and the rest), with its codex line. Wherever shown text names one of those terms (the holds, the readouts, the codex, the
   list itself), it reads bold in its colour with its icon before it, and a tap on it opens its
   entry beside the word, where its own terms open theirs; a tap anywhere else closes it. A term
@@ -777,7 +796,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   strikes mark at its head in the plate's colour, the move's other lines at the edge), when it
   lands, its riders and its rule, a line an effect (a plain blow has none past these), and last
   the machine it is aimed at by name with its move's word after it ("Skua, the hottest Frame"); a move on one of its own names its
-  pick, and a Last Gasp at one Frame names its killer. The colours are the
+  pick, a Last Gasp at one Frame names its killer, and a move that draws no pick and lands on every
+  Frame says Every Frame, a blow or not (the Fell Rider's Shriek, its Sap on every Frame and its
+  drain the team's). The colours are the
   unit's, so a foe hitting harder is green and up. A suppressed foe shows no intent, unless a
   cleanse picked on it comes first in the order they strike, which frees it: it shows its intent.
 - **The codex** (hold a machine or a foe, on the map or in a fight) is the unit between fights, never a combat
@@ -799,8 +820,9 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   long, the fives alone where the ones would stand closer than four design pixels (the tens past
   that); a tick inside the fill is cut in the ground's dark, past it drawn in the bar's colour.
 - **The intent lines** run from under the middle of a foe's plate to the top of the gauges of
-  each Frame its blows land on, one a Frame (every Frame a blow at every Frame reaches, the Frame
-  it strikes once its own falls first, the Frame a lure in hand would turn it to), and each
+  each Frame its move lands on, one a Frame (every Frame a move at every Frame reaches, a blow or
+  a move with no blow alike, none to a Swallowed one; the Frame it strikes once its own falls first;
+  the Frame a lure in hand would turn it to), and each
   carries at its end what the foe's blows take off that Frame's shield and hull as the round
   forecast plays them (below), each blow meeting what the blows before it left. That number
   stands on a plate of its own over the Frame's gauges and shows through the player's turn,
@@ -813,15 +835,17 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   unasked, the changed number pulsing; a weapon or a debuff held over a Sprite it may be spent on
   shows every line of that Sprite's (the one standing in the slot a light is aimed at too), its
   line to the pick of a move on one of its own with them. A line whose blows land nothing there carries no number
-  (the pick a falling Frame leaves, a climb's, whose blow lands in a round to come) and takes a
-  place in the row only while it is drawn.
+  (a move with no blow, the pick a falling Frame leaves, a climb's, whose blow lands in a round to
+  come) and takes a place in the row only while it is drawn.
 - **The gauges forecast the round**: everything the rest of the round will do as it stands,
   played on a copy of the fight with every rule as it runs: the end of the player's turn (what
   Ablate takes, the burns and the overheats), the enemy's turn with each foe's move as announced (a heal, a brace, a
   rally, the ticks as its turn ends and a death they bring, the last act it sets off,
   a self-destruct) and
   the round's end, a web's burst with it. The die in hand counts only over somewhere it may be spent, as it would be
-  spent there. A foe whose machine falls before it acts strikes the next machine in line: its
+  spent there. A gain its spend brings that the round then takes back shows as both: hatched up to the
+  height the spend raises the gauge, the loss pulsing down from there to where the round leaves it (the
+  Storm Petrel's shield from its spend's heat, the foes' blows taking it). A foe whose machine falls before it acts strikes the next machine in line: its
   arrow stays on its pick, and a second, dashed, goes to the machine its blow lands on.
   Nothing a roll decides
   is promised: a strike at a random foe among several is left out (a lone foe takes it). A foe's gauge shows the HP the round will
@@ -915,7 +939,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
   move alone.
   Disrupt resolves before Lure. The Baboon's
   Retrocausal Shroud, spent on itself or an ally, Cleanses it and gives Disrupt to every foe
-  showing intent on it, its pick or a blow at every machine: they change their move, not their
+  showing intent on it, its pick or a move at every machine: they change their move, not their
   pick.
 - **Purge N** (id `dispel`, the foes' word too; Aphelion's Null Field Emitter, Purge 2): every
   foe the entry reaches loses N stacks of every buff it carries (Armoured, Empowered, Enraged,
@@ -1383,7 +1407,8 @@ On a machine:
   and stands.
 - **Rage** (Ability, the Nemesis's): its Crucible Capacitor heats it 1 for each foe's blow that
   lands on it, whatever the blow dealt, one its shield, its armour or its own Barrier takes whole
-  included, and one from a striker already down; a tick, a bite and a burn are no blow. Its
+  included, and one from a striker already down, and 1 for each debuff move that lands on it (on
+  struck, below); a tick, a bite and a burn are no blow. Its
   branches heat it for more (Branches, above). A turn it opens at its heat maximum or past it, it
   gains Rage, before its die rolls. Gaining it cleanses it, once (what a Cleanse lifts), and while
   it rages it is immune to every Debuff, none landing on it, a foe's riders and its moves that lay
@@ -1859,8 +1884,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   The word is the move's: a foe has none of its own, and one may carry a seeking breath and a
   plain claw. The Red Dragon's Breath and the Black Mage's Fire and Flare go for the hottest
   and the Djinn's Unmake for the most buffed; no move carries the sturdiest or the flimsiest
-  yet. A move at every machine or at nobody (a brace, a regrow, a rally, a scorch all) draws no
-  pick and shows no arrow; one on one of its own draws its pick there (below). A
+  yet. A move at every machine or at nobody draws no pick: one at every machine (a blow at every
+  machine, a scorch all) shows a line to each machine it reaches (The intent lines), one at nobody
+  (a brace, a regrow, a rally) none, and one on one of its own draws its pick there (below). A
   machine that stands Exposed comes before every word (Exposed, above). The
   foes pick in the order they strike and never over-commit: a machine the blows already picked
   would wreck through its shield and armour is passed over while another stands (a blow at
@@ -2019,7 +2045,9 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   just before its move lands until the next acts. Each foe makes its move, every step of it,
   and then its own turn ends (When a status ends, above): its Ablate takes its points, which
   may fell it, then Vitriol what that leaves, and each loses a stack; its Regenerating pays;
-  its Empowered halves; its Sapped goes; its Numbed loses a stack. A
+  its Empowered halves; its Sapped goes; its Numbed loses a stack. On screen its Ablate, its
+  Vitriol and its Regenerating are a beat each after its move, while it is still lit, its chip
+  flaring and its gauge stepping with the number rising off it; the rest shows as the replay ends. A
   suppressed foe does nothing and its turn ends the same way, its Suppressed spent and its stun
   resist landing as Numbed; on screen it is lit at its place all the same, lurches toward the
   machines and is caught short, shuddering, while its Suppressed chip flares and the status's name
@@ -2054,15 +2082,18 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   or waits for one. The corpses go with their core.
 
 ### Withdrawal
-There is no withdrawal: a fight ends in the pack's fall or the machines' wreck. Kills stay
+A fight has no withdrawal: it ends in the pack's fall or the machines' wreck (a campaign's battle
+is conceded only between its fights: The campaign). Kills stay
 counted however it ends; a pack whose fight wrecks the machines in it keeps its own survivors,
 who return whole (a foe that joined it in the fight, a Gel's half, a raised Revenant or a part,
 is no survivor, and each of them counts as a kill as any foe does: A kill, above).
 
 ### Passives: triggers and conditions
-- Triggers: static, on attack, on struck (a foe's blow landing on this machine, a time a blow
-  whatever it dealt, laying a status on the striker: the Echidna's needle; a blow that wrecks it
-  lays nothing), on skirmish start,
+- Triggers: static, on attack, on struck (a foe's hit landing on this machine, a time a blow
+  whatever it dealt, and once a move for a debuff move that lands on it, a rider-only hit, its
+  debuff turned away by a Ward or a Rage or not; a step of a blow's move, a Commit's Purge or a
+  take, is no hit of its own; laying a status on the striker: the Echidna's needle; a hit that
+  wrecks it lays nothing), on skirmish start,
   on hull damage (any hull lost: a blow, a bite or an overheat), on shield gain, on shield
   granted (an ally this machine shields), on buffing an ally (equipment this machine spends on an
   ally, once for each ally it lands on, whatever it did there), Buffed (a buff this machine gains,
@@ -2113,7 +2144,7 @@ is no survivor, and each of them counts as a kill as any foe does: A kill, above
 - Conditions: the reach is direct or
   indirect; the target carries a debuff; an ally is in the fight; the component carries a tag;
   the target shows no intent on this machine (the funnel-web's: a foe shows intent as its
-  arrow is drawn, on its pick or on every machine, and none
+  arrow is drawn, on its pick or on every machine, a blow's or a move's with no blow, and none
   when aimed at another machine, Suppressed with no cleanse to free it first, or on a special
   that acts on nobody in particular; read at the spend, before the spend's own riders, each foe
   reached judged alone); the rank the spend is aimed at (the Cottonmouth's grants, judged on the aim), and on
@@ -2345,7 +2376,7 @@ a stat.
   onto it.
 - **A fight** is one pack: nothing joins it and it joins nothing; a hunter's
   catch is a fight a hunter, one hunter a machine. The machines whose engage range covers
-  it (1: beside it, the one range everyone on the map has) may join. Orders onto several packs queue, ENGAGE opening them one at a
+  it (1: beside it, the one range everyone on the map has) may join, a caught machine its own catch alone (below). Orders onto several packs queue, ENGAGE opening them one at a
   time, a catch first; the order changes nothing a fight opens on, its dice included: a fight's
   seed is the battle's seed, the turn, its packs and its machines. Afterwards each machine in it has used its action, a wrecked machine lies on the hex it fell on for the battle, held as
   any unit holds one: every walk passes it and none ends on it, no tear opens on it, and a cache
@@ -2408,7 +2439,8 @@ a stat.
   and the board says HUNTED BY. A hunter with what it comes for beside it at the start of the
   player's turn has caught it: that fight comes first and is fought to its end, the caught
   machine cannot move first, others in range may join; another hunter's catch (of another
-  machine) is a fight of its own after it. Its prey is the only machine it catches, however near
+  machine) is a fight of its own after it, and the machine it caught is held for it, joining no
+  fight before it, so each catch is fought in turn by its prey and the machines no hunter caught. Its prey is the only machine it catches, however near
   the others stand: short of it, it walks as near as it gets. A prey no hex beside can be stood
   on (every one a wall, water a ground pack cannot stand in, or another unit's) is not caught
   that turn, which is a screen the player paid for with those units' places; nothing stands in
@@ -2433,7 +2465,7 @@ a stat.
   straight to the reveal), and it ends the battle. The unit at the rift commands
   it: the lead domain's boss, a final's hero with its escort (one for each other column), or
   the finale's line; it stands while one of its commanders does and holds the rift whatever
-  its escort. It stands at the battle's tier (the tiers as the quick campaign shows them, one
+  its escort. It stands at the battle's tier (the tiers as the Gauntlet shows them, one
   to three: in the campaign tier two runs from Convergence 4 and tier three from 8, and the
   finale at 12 takes tier three's numbers): its commanders' HP ×1.1 at tier two and
   ×1.25 at tier three, their attack +1 and +2, a boss whose kit is armour its `armour_step` more
@@ -2496,22 +2528,33 @@ a stat.
   round it, wider than a pack does (a pack's painting reaches about a hex round it, a tear's
   nearly two).
 - **The round is shown** as the player's turn ends: the machines' planned moves play where the
-  player is looking; then the map glides out to the whole field, the round's number stands
-  mid-map (ROUND N, the round opening) while every pack walks and the seam grows together, a
-  ring riding the seam's edge, and the rift's gauge stands centred under the number, the turn's
-  box filling white as the seam grows (a tick that fills the beat floods it white, rings going
-  out, the rift sending); then the wall's strikes, each in turn: the map glides in on the
-  pack that struck, the hit's number bursts on the wall hex it hit with a ring and a wash in the
-  loss colour, and the gate's gauge flashes and falls by that hit as each is shown (the gauge
-  stands through the round until then); the packs the tide sent this turn burst in where they landed,
-  still in view; and the map glides back to where the player was looking at the zoom they had.
-  The three gauges ease to their numbers, the stretch gained or lost lit until it settles.
-  **A peak is shown** after it: the map glides in on each new tear, zoomed, as it bursts open,
-  its painting growing round it, and back. Nothing on the screen takes
-  a touch while the map plays one of these, and nothing skips it.
-- **A hunter's lock is shown** after it: for every hunter that turned on a machine this turn,
-  in turn, the map glides in on the hunter, zoomed, and the band says HUNTED and who turns on
-  whom; then back to the player's view. A catch's band follows.
+  player is looking, a cache a machine claims standing until its move has reached it; then the
+  map glides out to the whole field, the round's number stands mid-map (ROUND N, the round
+  opening) while every pack walks and the seam grows together, a ring riding the seam's edge,
+  and the rift's gauge stands centred under the number, the turn's box filling white as the seam
+  grows (a tick that fills the beat floods it white, rings going out), the top bar's rift filling
+  with it; the number goes as the walks end. Then each thing the turn did, in turn, the map
+  gliding to it and holding while it shows:
+  - each strike on the wall: the map between the pack that struck and the wall hex it hit, the
+    hit's number bursting on that hex with a ring and a wash in the loss colour, and the gate's
+    gauge flashing and falling by that hit;
+  - each mouth's sends, the rift's first and then each tear's in the order the tears opened: the
+    mouth and every pack it sent in view, the packs bursting in where they landed one after
+    another, the top bar's rift emptying as the first bursts in;
+  - each new tear: the map zoomed in on it as it bursts open, its painting growing round it;
+  - each hunter that turned on a machine: the map zoomed in on the hunter, the band saying HUNTED
+    and who turns on whom;
+  - each catch: the map between the hunter and its prey, the band saying CAUGHT and who caught
+    whom.
+  Then the map glides back to where the player was looking at the zoom they had, and the board,
+  which kept the turn the player ended, reads the new one. A turn that fells the gate shows its
+  strikes and no more, and the battle's outcome follows them. The glides and holds go at the
+  ENEMY PACE setting, as the bands do, and a band's hold lasts until the band is over. The three
+  gauges ease to their numbers, the stretch gained or lost lit until it settles. Nothing on the
+  screen takes a touch while the map plays this, and nothing skips it.
+- **A hunter's lock is shown** before it walks: a hunter that turns on a machine during the
+  player's turn, as a fight frees one, is declared as above once the screen is at rest, and the
+  map glides back to the player's view.
 - **Caches** (the field's loot; `content/loot.json`): the field holds its caches from the first
   turn, so many seeded with the map, one in each of as many bands along the wall, in the rows
   from the third past the rift's to the second short of the apron (never that close to the
@@ -2522,16 +2565,22 @@ a stat.
   seam does nothing to a cache. A machine standing on a cache as the player's turn ends, or as
   the battle is won, claims it (a move ending on one; claimed at the turn's end, so an undo never
   shows what it holds): it holds its kind's salvage (a range), so many components of the
-  battle's tier, and on its kind's chance (the Relic's) a blueprint of that tier the run holds
-  none of, drawn from the battle's seed and the cache. A tap on a cache shows its kind and its
+  battle's tier, and on its kind's chance (the Relic's, one in two) a module of that tier (the
+  highest tier under it with one where it has none), drawn from the battle's seed and the cache. A tap on a cache shows its kind and its
   likely contents, never the contents. On the map a cache is its kind's model while its hex is
   the reconstruction's (a wrecked machine, a skeleton of theirs, splinters of their stone round a
   lit core that turns) and a flat token where the painting has taken the hex, crossing over as
   the ground does; over it in both worlds a chest on a plate, which says how good it is by what
   it is made of (a bare chest, a strapped one with a lock, a solid treasure chest with a glint
   on a doubled plate) and carries no name. A machine standing on one hides the model and dims the chest. The campaign banks what was claimed as it banks the
-  kills: on a battle won or held, never on a fall; each component one copy in the stores, each
-  blueprint the run's.
+  kills: on a battle won or withdrawn, never on a fall; each component and each module one copy in
+  the stores.
+- **Drops**: an elite's pack and a boss's unit, as their fight ends with them fallen, drop loot
+  into the battle's take with no walk to fetch it, on a stream of the battle's seed and the pack;
+  the log says what dropped. Each drop is named for a kind of cache, whose salvage it holds, and
+  has slots of its own (`drops` in `content/loot.json`): an elite's, a Carcass, one or two
+  components of the battle's tier and a module one time in two; a boss's, a Relic, two or three
+  and always a module. They are banked and lost with the rest of the take.
 - **Menace** is a pack's worth, its threat rating: a lone patrol 1, a heavier patrol 2, a
   formation 3, an elite 4 and a boss's unit 4, whoever is in it, in every domain and at every
   tier. The Rupture meter, Anathema and salvage count by it. A pack's fall pays its rating
@@ -2588,28 +2637,33 @@ a stat.
   the rift's depth: the final sortie's bait.
 - **The battle ends** when the gate reaches zero, every machine is wrecked, or the boss unit
   falls (every commander of the unit at the rift, its fight won); a wipe after the commander's
-  fall is a wipe.
+  fall is a wipe. A campaign's battle may also be conceded, a withdrawal from its menu on the
+  player's turn on the map, never inside a fight (The campaign).
 - Not built: city defences (wall segment upgrades, when they come), the Fracture's prize, rift tiles.
 
 ## The campaign
 
-`sim/campaign.gd` runs it and `game/campaign/` shows it between its battles (the harness's
-Campaign), in the places CARE works in: Its screens, below.
+`sim/campaign.gd` runs it and `game/campaign/` shows it between its battles (the main menu's
+CAMPAIGN), in the places CARE works in: Its screens, below.
 
 - **Cities**: the capital (the Council and the Arsenal) and four around it, one for each city
   maker, and a city is named by its maker. A city's gate is 200, the capital's 300. The
-  capital's gate is the run's life: the run is lost at zero.
+  capital's gate is the run's life: each city that falls takes a quarter of its full gate at
+  once (75), so the fourth to fall loses the run; nothing else drains it and nothing mends it.
 - **Start**: a tender of one tier-one machine from each city maker (by seed, in stock
   loadout; a chassis whose passive or Integrated component is still planned is not dealt, so a maker
   whose only tier one is a draft offers nothing until it lands); the player takes three. Four
   squad slots; the first battle is fought by those three and brings the fourth machine (The
-  first battle, below). 0 salvage, 100 Favour, a blueprint for every basic, the twelve the
-  game deals, and the commander's two powers, content's first two until others are chosen
-  at a battle's briefing.
+  first battle, below). 200 salvage, and the commander's two powers, content's first two until
+  others are chosen at a battle's briefing.
+- **One currency, salvage**, the purse: earned in the field (kills and loot), spent on rushes,
+  upgrades, basics built, the shelf and the damage fee, never below 0. The Council pays nothing;
+  a win's one payment past its take is the maker's offer. Every price is a placeholder
+  (`sim/campaign.gd`'s table, `docs/economy_pass.md`).
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
   name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
-  battle's pick and every offer deal only a chassis the roster lacks, the quick campaign's draft
-  and offers the same, and the harness fields none twice. Sprites come in any number. The
+  battle's pick and every offer deal only a chassis the roster lacks, the Gauntlet's draft
+  and offers the same, and the main menu fields none twice. Sprites come in any number. The
   balance runner may field a repeated chassis as a what-if, never by default.
 - **The Convergence** is the run's clock, and the player reads it counting down to the finale:
   12 as a run starts, 1 less for every battle fought and every stand-down, 1 less again for
@@ -2635,54 +2689,67 @@ Campaign), in the places CARE works in: Its screens, below.
   tier, its ground (the map's shape), its lead domain and guest, its boss, how far the lead
   domain stands from its final (its bosses beaten of the three that set it, the win that sets
   it, a final's win that beats it), the city's gate and
-  how many points of Convergence it holds if left alone, and what a win there brings: the
-  boss's token, where the run still lacks a blueprint it could unpack into, and what the city's
-  maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
+  how many points of Convergence it holds if left alone, and what a win there brings: what the
+  city's maker puts up, each piece as the game shows one (a Frame with its codex, a component as its
   die's entry, a module with its words). So a rift deals its battle's seed, its boss and its
   maker's offer as it opens, never as the battle starts. A front chosen, every other front
   shows what the Convergence's next point leaves of its gate. The capital's sheet names its
-  gate, what the fallen cities' hordes take from it, its repair and the party's line.
+  gate, what each city's fall takes from it and the party's line.
 - **A battle or a stand-down**: the Convergence falls by one battle at a front, fought with one
   to four ready machines, or by a stand-down, which fights nothing. There is no stand-down before
   the run's first battle, none while a won battle's choice waits, and none once the
   finale is due (the Council demands the capital fought now), so the
   Convergence never runs past the finale's. The whole
-  roster goes to the one front; the open fronts left alone bleed (below). A battle is played
-  to its end and a team wipe is the graded loss; a withdrawal from a battle is not built (open:
-  the bible's section 4).
+  roster goes to the one front; the open fronts left alone bleed (below). A battle is won, lost
+  or withdrawn.
 - **Won** (the boss dies): the gate refills, the rift closes, no rift opens there at the
-  Convergence's next point;
-  18 salvage a pip of menace killed, the boss's included; 100 Favour less 1 per gate
-  point the city lost, never below 0. Then the win's choices, each taken before anything else
-  is done. First the boss's research token: one of three blueprints the run lacks, of the
-  rift's tier while that tier has them and of the tiers under it after, and no token where the
-  run holds them all (a domain's theme has no content, so the token draws from every maker's
-  pieces). Then the host maker's offer, the one its sheet showed, one taken free: a chassis the
+  Convergence's next point; the battle's take banks: 18 salvage a pip of menace killed, the
+  boss's included, and its loot (the caches claimed and the elites' and the boss's drops). Then
+  the city's maker bills the damage fee for the restored gate: 2, 3 or 4 salvage by the rift's
+  tier for every gate point the city lost in the battle, whatever the battle banked, taking the
+  purse to 0 at most (the finale bills nothing: winning it wins the run). Then the host maker's
+  offer, the one its sheet showed, one taken free before anything else is done: a chassis the
   roster lacks at the rift's tier or under, a component copy of the rift's tier (the highest
   under it where the maker makes none there) and a module at the rift's tier or under, fewer
   where the maker has fewer, less a chassis the roster has come to hold since. The first
-  battle's offer is the fourth machine instead (The first battle,
-  above), and the finale's rift brings neither.
-- **Fell** (the gate reached 0): the city falls, the battle's salvage is lost, the rift stays
-  open, as art: no front, and nothing reads its domain. **Wiped** (every machine wrecked): the battle ends on its loss display, the gate's
-  gauge up whole, and the horde strikes the gate once, unopposed, for a quarter of its full
-  integrity and 5 more a point of Convergence the engine has counted (placeholders), the strike
-  falling off the gauge;
-  the city falls at zero or holds wounded, keeping the salvage; no Favour.
+  battle's offer is the fourth machine instead (The first battle, above), and the finale's rift
+  brings none. A won final pays nothing more.
+- **Lost** (every machine wrecked, or the gate at 0): the battle ends on its loss display, the
+  city falls and nothing of the battle's take banks; the rift stays open, as art: no front, and
+  nothing reads its domain. No city is held wounded.
+- **Withdrawn**: WITHDRAW, from the battle's menu, asks first, and only on the player's turn on
+  the map, never inside a fight. The city falls; the machines still standing come home whole,
+  the wrecks stay wrecks, and the take so far (kills and loot) banks. No fee and no offer.
 - **The hangar**, between battles: hull mends free; a wreck sits out the next battle or
-  stand-down unless rushed (100 Favour). Fitting and
-  stripping are instant, a hardpoint taking a piece from the stores and what it held going back
-  to them, and a module slot the same with the modules (a chassis's slots, and what its picks
-  add). A blueprint the run holds builds one copy into the stores for salvage, without limit:
-  30, 60 or 120 by the component's tier (placeholders), a basic at tier one's. A machine is
-  bought up a tier for 60 salvage, its branch's pick with it, never past the tier the
-  Convergence stands in. The squad is the ready machines the player has not
-  benched, four at most. The capital's gate repairs at 5 salvage a point, from its sheet.
+  stand-down, its kit with it, unless rushed, for a third of its chassis's price at the tier the
+  machine stands at, to the ten (200, 270, 330). Fitting and stripping are instant, a hardpoint
+  taking a piece from the stores and what it held going back to them, and a module slot the
+  same with the modules (a chassis's slots, and what its picks add). A **basic** builds one copy
+  into the stores for salvage, without limit: 50 at tier one, 100 at tier two, and none at tier
+  three, which is found only; nothing else is built, and every other piece and module is one
+  item, the maker's offer, a cache's, a drop's or the shelf's. A machine is bought up a tier,
+  its branch's pick with it, for the difference between the two tiers' chassis at the shelf
+  (200), never past the tier the Convergence stands in. The squad is the ready machines the
+  player has not benched, four at most.
+- **The shelf**: each standing city's maker stocks three components, two modules and one chassis
+  the roster lacks, drawn from its own catalogue (the pieces the game deals, never a basic, and
+  the chassis it fields, at or under the tier the Convergence opens) on a stream of the run's
+  seed, the point and the city, and drawn again at every point of the Convergence; a fallen
+  city's maker has none. The capital's maker, the Arsenal, stocks each of its slots on a chance
+  of 0.08 a point of the engine's Convergence count, none at the start. A chassis costs 600, 800
+  or 1,000 by its tier, a component 150, 225 or 300 by its tier, a module 150; a piece bought
+  goes to the stores and leaves the shelf, a chassis joins the roster ready in its stock (one of
+  each chassis stays the rule).
+- **Selling**: any unfitted component or module in the stores, and any machine but the roster's
+  last (what is fitted on it going back to the stores first), sells for a quarter of its price
+  at the shelf: a component 37, 56 or 75, a module 37, a basic a quarter of its build price, a
+  machine a quarter of its chassis's price at the tier it stands at. A wreck in the shop sells
+  with what it wears, nothing coming off it: the chassis's, the pieces' and the modules' sale
+  prices together, halved.
 - **As the Convergence falls** (a battle's end or a stand-down): each unfought open rift bleeds
-  its city 50 (falling it at zero); each fallen
-  city drains the capital 25; the engine's count rises 1; rifts open at standing cities that are
+  its city 50 (falling it at zero, and taking the capital's quarter); the engine's count rises 1; rifts open at standing cities that are
   not quiet, up to 2 + tier (two rifts at first,
-  three from the engine's 4 and four from 8, before the finale at 12). A rift keeps the tier it
+  three from the engine's 4 and four from 8, before the finale at 12); every shelf is drawn again. A rift keeps the tier it
   opened at, whatever the Convergence does after (the finale's is the Convergence's), so an old
   rift never hardens by waiting; the ramp a battle reads is the engine's count as it stands when
   the battle starts, the same for every open front and never reset.
@@ -2712,8 +2779,7 @@ Campaign), in the places CARE works in: Its screens, below.
   point, its gate stays as it stood (only a win
   restores one) and nothing is paid. The finale is due when the Convergence the player reads
   reaches 0, the engine's 12 less 1 per fallen city; the capital, which holds no rift before
-  then (a fallen city's horde
-  drains its gate from the fallen city), opens the finale's and is then the only front. It is fought against the
+  then, opens the finale's and is then the only front, fought on what its gate has left. It is fought against the
   party promoted, a column a domain in the content's order: each hero's promoted form (its
   hero's kit, massive, armour 2, and one move more, built for the Cleric alone: Reraise on an
   ally), and for a domain whose final was won a
@@ -2723,10 +2789,10 @@ Campaign), in the places CARE works in: Its screens, below.
 - **The commander's powers** a run brings are chosen at a battle's briefing, before DEPLOY, two (The commander's
   powers, above), and ride every fight of every battle. Every power the engine runs is open to
   every run; what unlocks one between runs is not decided, so nothing is locked.
-- **Between runs**: a finished run adds its blueprints to the pool and its chassis and beaten
-  domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
+- **Between runs**: a finished run adds the components it held at its end (basics aside) to the
+  pool and its chassis and beaten domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
   far).
-- **Its screens** stand over three places, each a 3D scene built in code and drawn behind the
+- **Its screens** stand over four places, each a 3D scene built in code and drawn behind the
   HUD's own panels:
   - **The staging ground**, behind the menu between battles: one of four settings, each a permanent
     installation of CARE's built up inside its city, a reinforced compound wall of its own
@@ -2788,7 +2854,7 @@ Campaign), in the places CARE works in: Its screens, below.
     never looped (`StagingGround`,
     `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
     Over it the
-    Convergence's band, the purse (salvage and Favour), how many fronts stand open, the Frames
+    Convergence's band, the purse (salvage), how many fronts stand open, the Frames
     in the shop, and MISSION SELECT and HANGAR. A battle's report and the run's end are pages
     over the staging ground: the battle's result, what it paid, and what the Convergence's fall did to
     every other city.
@@ -2811,29 +2877,53 @@ Campaign), in the places CARE works in: Its screens, below.
     rifts open at a time, the guest, the tier a machine can be bought up to).
   - **The bay**, the hangar: a maintenance bay with one Frame on its turning pad, between two
     gantries and under the crane (`MechBay`), turned by a drag and built again as each piece is
-    fitted. A row of the roster's Frames puts one on
-    the pad. Its panel's tabs are FRAME (its place in the squad or its rush, its plate, its die
-    an entry a row with FIT or SWAP on each hardpoint, its module slots the same, its
-    upgrade), STORES (the pieces and modules owned and not fitted, and every blueprint with
-    what one more copy costs and BUILD) and COMMAND (the two powers, CHANGE on each). What a
-    hardpoint, a module slot, an upgrade or a power's slot may take is listed in the panel,
-    under the Frame and never over it. The draft is taken in the bay, each maker's Frame on
-    the pad as it is looked at, and so are a win's choices: every choice a row, all on the
-    glass at once, a Frame put up standing on the pad and the one chosen showing its passive
-    and its die under the rows.
-  The run saves after every change and resumes where it stood, a battle under way included.
-  `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
+    fitted. The menu over the staging ground has five rooms: MISSION (the table, a front's
+    sheet, then its BRIEFING: the battle's intel, the squad, a wreck's rush, the two commander's
+    powers with CHANGE on each, and DEPLOY), HANGAR, INTEL (the party, Anathema, the run's
+    numbers, the codex), ENGINEERING (not built) and PROCUREMENT (the showroom, below).
+    The hangar's floor lists the roster, a row a Frame with OPEN, beside the INVENTORY (the
+    pieces and modules owned and not fitted, each with SELL, and the machines with SELL while
+    more than one stands) and the BASICS (every basic with what a copy costs). A Frame opened
+    stands on the pad with its plate, its stats, its codex, its die an entry a row with FIT or
+    SWAP on each hardpoint, its module slots the same, and its upgrade with its price; a
+    hardpoint lists the stores' pieces, what the other ready Frames wear to TAKE, and every
+    basic to BUILD straight into it. Nothing on the page is kept until SAVE: it keeps a bill
+    against the purse, a basic built there and taken off again drops off it, a tier bought
+    there has UNDO, and BACK asks to save, discard or stay. A wreck's page changes nothing; its
+    rush, a sale and a purchase spend at once. What a hardpoint, a module slot, an upgrade or
+    a power's slot may take is listed in the panel, under the Frame and never over it. The
+    draft is taken in the bay, each maker's Frame on the pad as it is looked at, and so are a
+    win's choices: every choice a row, all on the glass at once, a Frame put up standing on
+    the pad and the one chosen showing its passive and its die under the rows.
+  - **The showroom**, procurement, the shop (`Showroom`): a dark hall of glossy black under
+    lamps, windowless and open down one side between columns onto more of itself, with brass,
+    benches and plants about it, a turntable at its middle behind a rope under a ring of
+    projectors, and the shelf of every standing city stood in it as the visit found it: each
+    chassis a small figure of light turning on a plinth about the turntable, a ring and a band
+    on the plinth in its maker's livery colour and its name and price on a card; each component
+    its silhouette turning in a lit case up the right wall, a column of cases a maker, its frame
+    in the maker's colour and its name and price under it; each module a token of light in the
+    glass counter at the wall's foot under its maker's column. The ware chosen is thrown large
+    over the turntable as a figure of light (a Frame its own, a component its silhouette or,
+    with none, a core of light in a ring, a module a ribbed block) and its display burns white;
+    a ware bought leaves its display empty until the shelf is drawn again. The eye stands at the
+    doors, framed between the head and the panel. Under it the shelf by maker, a row a ware with
+    its price and VIEW; the first is chosen as the room opens, a tap on a display in the room
+    or on a row's VIEW chooses another, and BUY takes it for its price, at once, the next on the
+    shelf chosen after.
+  The run saves after every change but a Frame's unsaved page, and resumes where it stood, a
+  battle under way included. `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and
   keeps the pad's flyer flying, `RIFTGATE_YARD_SCENE` stands a scene by its parts, any of
-  them in any order (`rail,night,busy,foot`), and `RIFTGATE_TABLE_DEBUG=1` shows every state
-  of the table at once, to judge each running. The screens' words are
+  them in any order (`rail,night,busy,foot`), `RIFTGATE_TABLE_DEBUG=1` shows every state
+  of the table at once, and `RIFTGATE_SHOWROOM_DEBUG=1` throws each ware over the turntable in
+  turn, to judge each running. The screens' words are
   furniture, drafts until the flow settles.
-- Not built: procurement (the shelf, bought with Favour), a domain's theme for its token, the
-  commander's unlocks, Sponsorship's offer at a run's end, livery.
+- Not built: the commander's unlocks, Sponsorship's offer at a run's end, livery.
 
-## The quick campaign
+## The Gauntlet
 
-A run of battles with no map and no cities, Slice and Dice's flow (`sim/quick_run.gd`; the
-harness's Quick campaign). The campaign's rules hold where this part says nothing, and it
+A run of battles with no map and no cities, Slice and Dice's flow (`sim/gauntlet.gd`; the
+main menu's GAUNTLET). The campaign's rules hold where this part says nothing, and it
 follows the main content and code: every fight is one pack dealt as a battle deals it (its
 grid and its lead), a boss's the battle's boss unit,
 and nothing scales a pack.
@@ -2896,7 +2986,7 @@ and nothing scales a pack.
   reading order, front left to right, then back); `hunts`, the caveat its pack hunts by
   (nearest, flimsiest, sturdiest or slowest; absent: it pushes), never on an escort, which
   walks with its boss; a foe carries no hunt and no ring; `ramp`, `[lo, hi]`, the
-  Convergences it is dealt at, both held (absent: every one): a battle, the quick campaign and the
+  Convergences it is dealt at, both held (absent: every one): a battle, the Gauntlet and the
   Fractures' elites deal only the compositions whose gate holds their ramp, and where a domain's
   compositions of a size at a tier (an escort's, of its boss) carry any, together they hold
   every Convergence that tier is fought at, from its first (0, 4 and 8 for tiers one to three)
@@ -2912,4 +3002,14 @@ and nothing scales a pack.
 ## Known gaps between these rules and the code
 
 - Jenny's foe-down lines are keyed by the retired families, so only the generic pool plays.
-- A cache holds no module (the bible's loot row: modules too) until the campaign holds modules.
+- Tier-two basics: the hangar builds a basic of tier two for 100, but content flags only tier-one
+  pieces `basic`, so none is built yet.
+- A chassis's stock is not yet basics alone (the bible's section 10, the shelf row, 17 December:
+  "a chassis stocks basics alone, of its tier or under"): thirteen of the higher chassis stock a
+  find today, so a machine bought, offered or sold brings or takes those pieces with it. Each
+  chassis's re-deal is its own design session.
+- A besieged maker's shelf is to be "dearer and then rarer" (the bible's section 10, the shelf
+  row); the shelf as built is the same price and size whatever the siege.
+- The screens hold the economy as plain lists and words, waiting on the campaign's flow
+  (`docs/campaign_flow_proposal.md`): the drops are not yet tallied in the fight's summary beside
+  its salvage, Anathema and meter, and the bill is not shown at a battle's save.

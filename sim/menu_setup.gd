@@ -1,18 +1,19 @@
-class_name HarnessSetup
+class_name MenuSetup
 extends RefCounted
 
-## What the harness launches (game/harness.gd is its view), a battle and a fight apart (Ryan, 7
-## November: "battle and fight are two seperate things that need two separate tabs in the
-## harness"): the team in the order it deploys, each machine's hardpoints, modules and upgrades, and
-## the commander's powers the squad brings (the bible's section 8, 3 December); a BATTLE as
-## a run deals it, its domain, a guest, the tier, the ramp and which of the domain's bosses ("The
-## Battle from the harness should be a battle, as it will be in the final game"); a FIGHT, a
-## composition picked by its domain, tier and threat rating, or packs and a boss by hand; the seed
-## and the map's shape both share. Pure, so the tests build the same battles and fights the
-## harness does. Kept in user://harness.json between launches; ids the content no longer has are
-## dropped on load, never trusted.
+## What the main menu's modes launch (game/main_menu.gd is its view): the squad in the order it
+## deploys, each Frame's hardpoints, modules and upgrades, and the commander's powers the squad
+## brings (the bible's section 8, 3 December), the quick battle's and the instant skirmish's
+## alike, the powers the Gauntlet's too; a QUICK BATTLE as a run deals it, its domain, a guest,
+## the tier, the ramp and which of the domain's bosses (Ryan, 7 November: "The Battle from the
+## harness should be a battle, as it will be in the final game"); an INSTANT SKIRMISH, one fight
+## (7 November: "battle and fight are two seperate things"), a composition picked by its domain,
+## tier and threat rating, or packs and a boss by hand; the seed every mode starts from and the
+## battle's map shape. Pure, so the tests build the same battles and fights the menu does. Kept
+## in user://menu_setup.json between launches; ids the content no longer has are dropped on load,
+## never trusted.
 
-const PATH := "user://harness.json"
+const PATH := "user://menu_setup.json"
 const MAX_STRENGTH := 18
 const MAX_SEED := 9999
 
@@ -33,16 +34,17 @@ var branches: Dictionary = {}
 var powers: Array = []
 var seed_value: int = 7         # the battle's map and every fight's dice
 var map_kind: String = ""        # a map shape (BattleMap.KINDS), or "" for the one the seed draws
-# ---- the BATTLE tab: a battle as a run deals it
+# ---- the quick battle: a battle as a run deals it
 var battle_faction: String = ""  # the domain it is fought against, "" for the content's first
 var battle_boss: String = ""     # which of its bosses, "" for its first
 var guest: String = ""           # a guest domain, its compositions taking turns in the cycle; "" for none
 var battle_tier: int = 1         # the tier, 1 to 3: who comes, the Fractures, the elites, the boss's numbers
 var ramp: int = 0                # the Convergence, 0 to Ramp.TOP: the field's size, the opening's count, the beat
-# ---- the FIGHT tab: one fight
-## A composition picked by its domain, tier and threat rating (Ryan, 6 November: the harness
-## "should load a formation from a selected tier and threat level (the machine count, 1-4 that
-## includes elites)"): fought alone, its elites at the tier, its layout dealt. "" for the packs.
+# ---- the instant skirmish: one fight
+## A composition picked by its domain, tier and threat rating (Ryan, 6 November, of the harness, the
+## menu since 19 December: it "should load a formation from a selected tier and threat level (the
+## machine count, 1-4 that includes elites)"): fought alone, its elites at the tier, its layout
+## dealt. "" for the packs.
 var composition: String = ""
 var comp_faction: String = ""    # its domain, "" for the content's first
 var fight_tier: int = 1          # the tier it is listed and dealt at, 1 to 3, and a boss's
@@ -69,8 +71,8 @@ func set_power(slot: int, id: String) -> void:
 
 ## The content's defaults: its starting team in stock loadouts; a battle against the first
 ## domain; a fight against its spawn list and boss.
-static func defaults(content: ContentDB = null) -> HarnessSetup:
-	var s := HarnessSetup.new(content)
+static func defaults(content: ContentDB = null) -> MenuSetup:
+	var s := MenuSetup.new(content)
 	s.team = s.db.default_team()
 	s.use_faction(s.db.default_faction())
 	return s
@@ -79,13 +81,13 @@ static func defaults(content: ContentDB = null) -> HarnessSetup:
 ## Fill the fight's packs from a faction: its spawn list as the packs, its boss.
 func use_faction(faction_id: String) -> void:
 	packs = []
-	for e in db.spawn_table(faction_id, 1):   # the harness fights tier one
+	for e in db.spawn_table(faction_id, 1):   # its tier-one spawn list
 		packs.append([str(e[0]), int(e[1])])
 	var all := db.bosses_of(faction_id)
 	boss = all[0] if not all.is_empty() else ""
 
 
-## Every faction's boss, in content order: the boss picker's choices.
+## Every faction's boss, in content order: the instant skirmish's boss chooser.
 func bosses() -> Array:
 	var out: Array = []
 	for fid in db.factions.keys():
@@ -121,7 +123,7 @@ func battle_domain() -> String:
 	return battle_faction if db.factions.has(battle_faction) else db.default_faction()
 
 
-## The battle domain's bosses, in content order: the BATTLE tab's boss picker.
+## The battle domain's bosses, in content order: the quick battle's boss chooser.
 func battle_bosses() -> Array:
 	return db.bosses_of(battle_domain())
 
@@ -134,9 +136,9 @@ func battle_boss_id() -> String:
 	return str(all[0]) if not all.is_empty() else ""
 
 
-## The compositions the FIGHT tab lists: the domain's patrols, formations and elites as a battle at
-## `fight_tier` deals them, those rated
-## `rating` (every one at 0), in content order; each ContentDB's dealt dictionary.
+## The compositions the instant skirmish lists: the domain's patrols, formations and elites as a
+## battle at `fight_tier` deals them, those rated `rating` (every one at 0), in content order;
+## each ContentDB's dealt dictionary.
 func compositions_listed() -> Array:
 	var out: Array = []
 	var fac := comp_faction if db.factions.has(comp_faction) else db.default_faction()
@@ -255,8 +257,8 @@ func fitted(chassis_id: String) -> Array:
 
 # ---------------------------------------------------------------- launching
 
-## The team that deploys: the ticked machines but those content will not deal (back in design
-## or a planned draft: ContentDB.chassis_runnable), the team as ticked kept for when one returns.
+## The team that deploys: the machines picked but those content will not deal (back in design
+## or a planned draft: ContentDB.chassis_runnable), the team as picked kept for when one returns.
 func fielded() -> Array:
 	return team.filter(func(id) -> bool: return db.chassis_runnable(str(id)))
 
@@ -357,8 +359,8 @@ func to_dict() -> Dictionary:
 
 ## A setup from a saved dictionary, checked against the content: unknown ids drop out, a
 ## loadout is cut or padded to its chassis's hardpoints, numbers are clamped.
-static func from_dict(d: Dictionary, content: ContentDB = null) -> HarnessSetup:
-	var s := HarnessSetup.new(content)
+static func from_dict(d: Dictionary, content: ContentDB = null) -> MenuSetup:
+	var s := MenuSetup.new(content)
 	for id in d.get("team", []):
 		if s.db.chassis.has(str(id)) and not s.team.has(str(id)):
 			s.team.append(str(id))
@@ -409,7 +411,7 @@ static func from_dict(d: Dictionary, content: ContentDB = null) -> HarnessSetup:
 	s.ramp = clampi(int(d.get("ramp", 0)), 0, Ramp.TOP)
 	var cf := str(d.get("comp_faction", ""))
 	s.comp_faction = cf if s.db.factions.has(cf) else ""
-	s.fight_tier = clampi(int(d.get("fight_tier", d.get("tier", 1))), 1, 3)   # "tier" before the tabs parted (7 November)
+	s.fight_tier = clampi(int(d.get("fight_tier", 1)), 1, 3)
 	s.rating = clampi(int(d.get("rating", 0)), 0, 4)
 	s.composition = str(d.get("composition", ""))
 	if s.picked_composition().is_empty():
@@ -424,7 +426,7 @@ func save(path: String = PATH) -> void:
 
 
 ## The setup last launched, or the content's defaults when there is none.
-static func load_or_default(content: ContentDB = null, path: String = PATH) -> HarnessSetup:
+static func load_or_default(content: ContentDB = null, path: String = PATH) -> MenuSetup:
 	if FileAccess.file_exists(path):
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if parsed is Dictionary:

@@ -62,9 +62,9 @@ func test_ablating_takes_the_shield_first_then_the_hull_past_armour() -> void:
 	assert_eq([u.shield, u.hull], [0, 99], "three points: the shield's two, then one off the hull, the armour taking nothing off it")
 	assert_eq(sk.mechs[0].heat, heat, "and no heat: Ablating is damage")
 	assert_eq(Effects.stacks_of(u, "ablating_mech"), 2, "a stack fades")
-	assert_eq(sk.ablations.size(), 1, "on record for the replay")
-	var rec: Dictionary = sk.ablations[0]
-	assert_eq([int(rec["mech"]), int(rec["points"]), int(rec["shield_lost"]), int(rec["hull_lost"]), int(rec["shield"]), int(rec["hull"])], [0, 3, 2, 1, 0, 99], "the record keeps what it took and what it left")
+	assert_eq(sk.turn_end_of("ablate").size(), 1, "on record for the replay, a step of the turn's end")
+	var rec: Dictionary = sk.turn_end_of("ablate")[0]
+	assert_eq([int(rec["mech"]), int(rec["n"]), int(rec["shield_lost"]), int(rec["hull_lost"]), int(rec["shield"]), int(rec["hull"]), int(rec["left"]), str(rec["status"])], [0, 3, 2, 1, 0, 99, 2, "ablating_mech"], "the record keeps what it took, what it left and the stacks after, by the status that took it")
 	assert_true("\n".join(sk.log).contains("A: -2 Shield, -1 Hull (Ablate)"), "the log says what each gauge lost")
 	sk.start_round()
 	sk.end_round()
@@ -75,7 +75,7 @@ func test_ablating_takes_the_shield_first_then_the_hull_past_armour() -> void:
 	sk.start_round()
 	sk.end_round()
 	assert_eq(u.hull, 96, "nothing more")
-	assert_true(sk.ablations.is_empty(), "and no record on a turn it took nothing")
+	assert_true(sk.turn_end_of("ablate").is_empty(), "and no record on a turn it took nothing")
 
 
 ## A tick is no blow: a Barrier neither stops it nor is spent on it.
@@ -158,7 +158,7 @@ func test_a_phased_machines_ablating_takes_its_points_and_a_swallowed_ones_waits
 	sk.end_round()
 	assert_eq([u.shield, u.hull], [10 - 2 * _per(), 100], "Phased, its own tick takes its points off the shield")
 	assert_eq(Effects.stacks_of(u, "ablating_mech"), 1, "and a stack fades")
-	assert_eq(sk.ablations.size(), 1, "on record for the replay, as any machine's")
+	assert_eq(sk.turn_end_of("ablate").size(), 1, "on record for the replay, as any machine's")
 	sk.start_round()
 	assert_false(Effects.has(sk.mechs[0].unit, "phased"), "Phased no longer")
 	sk.end_round()
