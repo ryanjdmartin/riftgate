@@ -40,11 +40,12 @@ and every command `README.md`. A stale line is replaced, never appended to.
 - Godot: 4.8-beta4 (published 18 November) since 21 November, in the cloud hook and on the desk
   (installed as the README's Running section says). Release notes are godotengine.org's (blocked
   from a cloud container's shell: read the godot-website repository's article sources on GitHub,
-  or the site through a session's page fetch). Checked 7 December: 4.8-beta5 (24 November),
-  4.8-rc1 (27 November) and 4.8-rc2 (4 December) are out, no stable, none naming the Compatibility
-  renderer, Android export, GDScript or MSAA, and rc2's known issue (a packed scene's metadata
-  dropped) touching no scene of ours (the move is Ryan's). The next check is due 21 December; date
-  this line again after each.
+  or the site through a session's page fetch). Checked 21 December: 4.8-rc3 (8 December) and
+  **4.8 stable (10 December)** are out, the move agreed (the to-do's Godot line, his to start: the
+  desk's install and the phone's templates). Its notes name no MSAA change; the Compatibility
+  renderer gains decals, Android an AAR library export and an SDK manager, GDScript a warning on a
+  string used as a comment, the importer an alpha-coverage option. The next check is due 4
+  January; date this line again after each.
 - Tests: 1957 tests, 450,883 checks, green on 4.8-beta4 (21 December, the turn's end a step a beat). Read the checks' count,
   never the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every
   log is the runner's own test, raised on purpose. About four minutes in a cloud session (at times
