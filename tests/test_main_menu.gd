@@ -677,6 +677,32 @@ func _menu_labels(menu: PauseMenu) -> Array:
 	return labels
 
 
+## The settings pages' words read on a phone (Ryan, 22 December: "The ink text in the settings menu
+## is impossible to read"): none wears the muted grey or stands small, no caption outgrows its
+## column, so every row's controls start level, and each page still ends on the shortest glass.
+## Live: out of the tree a label measures wider than it draws.
+func live_test_the_settings_pages_words_read_on_a_phone() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var menu := PauseMenu.new()
+	vp.add_child(menu)
+	menu.visible = true
+	for page in ["settings", "frame_rate", "trials", "colours"]:
+		menu._show_page(page)
+		_lay_out(vp)
+		menu._fit()
+		assert_true(menu._panel.get_rect().end.y <= 1280.0, "%s ends on the glass, at %.0f of 1280" % [page, menu._panel.get_rect().end.y])
+		for l: Label in menu._rows.find_children("*", "Label", true, false):
+			if not l.has_theme_font_size_override("font_size"):
+				continue   # the engine's own, in the colour picker
+			assert_ne(l.get_theme_color("font_color"), Palette.MUTED, "%s: '%s' is out of the muted grey" % [page, l.text])
+			assert_true(l.get_theme_font_size("font_size") >= 15, "%s: '%s' is no small print" % [page, l.text])
+			if l.get_parent() is HBoxContainer and l.get_index() == 0 and not l.clip_text:   # a colour's name clips to the room its swatch leaves
+				assert_eq(l.get_combined_minimum_size().x, PauseMenu.CAPTION_W, "%s: '%s' keeps to the captions' column" % [page, l.text])
+	vp.free()
+
+
 ## The machines back in design (the refit pass's four since its model landed, 10 November; a
 ## chassis whose entry says so) are left out of the squad: no card to deploy, the page naming them,
 ## none deployed, the launch greyed when nobody else is picked, and the team as it was picked kept

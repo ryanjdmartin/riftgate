@@ -42,6 +42,7 @@ const MUSIC_GAP := 18.0   # between the menu's panel and the music plate
 const TOP_LIST := 64.0     # the keywords page's panel top
 const LIST_CHROME := 230.0 # its title, button, margins and a gap under it: the rest is the list
 const TOOL_ROW := 66.0     # the colours page's row of tools above its BACK
+const CAPTION_W := 160.0   # the captions' column, wide enough for the longest (SKIRMISH CONTROLS), so every row's controls start level
 
 ## The keywords list's kinds, in the order the page shows them: the vocabulary's category and the
 ## page's heading for it.
@@ -340,11 +341,26 @@ func _button(text: String, on_pressed: Callable, filled: bool = false, sound: St
 	_rows.add_child(b)
 
 
+## A row's name, in the ink at a size a phone reads (Ryan, 22 December: "The ink text in the
+## settings menu is impossible to read"), as the COLOURS page names each colour.
 func _caption(text: String) -> Label:
-	var l := Hud.label(text, 12, Palette.MUTED, Hud.mono())
-	l.custom_minimum_size = Vector2(130, 0)
+	var l := Hud.label(text, 18, Palette.INK, Hud.display_bold())
+	l.custom_minimum_size = Vector2(CAPTION_W, 0)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
+
+
+## A settings page's plain words under a control: smaller than a caption and a step softer, never
+## the muted grey. It wraps to the page, so a long one never widens it past the glass.
+func _note(text: String) -> Label:
+	var l := Hud.label(text, 16, _soft_ink())
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	return l
+
+
+## The ink a step toward the grey: this menu's prose (a note, a keyword's lines, a colour's hex).
+static func _soft_ink() -> Color:
+	return Palette.INK.lerp(Palette.MUTED, 0.35)
 
 
 ## The display's colour: one swatch per chrome, the current one filled. Changing it
@@ -406,11 +422,10 @@ func _slider(caption: String, key: String) -> void:
 	_rows.add_child(row)
 
 
-## A small line of credit under the knob it belongs to.
+## A line under the knob it belongs to: a credit, or what a trial's dial sets.
 func _credit(text: String) -> void:
-	var l := Hud.label(text, 11, Palette.MUTED, Hud.mono())
+	var l := _note(text)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD   # a long note wraps under its row and never widens the page past the glass (the trials' notes)
 	_rows.add_child(l)
 
 
@@ -574,7 +589,7 @@ static func keyword_rows(col: VBoxContainer, width: float) -> void:
 			var term := EntryReadout.new()   # a name over its line, close together
 			var said: Array = [EntryReadout.term_line(str(e[2]))]
 			for line in KeywordTip.filled(str(e[2]), str(e[1]), {}).split("\n"):
-				said.append(EntryReadout.prose_line(line, 17, Palette.INK.lerp(Palette.MUTED, 0.35)))
+				said.append(EntryReadout.prose_line(line, 17, _soft_ink()))
 			term.set_lines(said, width)
 			col.add_child(term)
 
@@ -636,8 +651,8 @@ func _colours_list() -> ScrollContainer:
 		_picker_popup(swatch.get_popup())
 		swatch.popup_closed.connect(func() -> void: _pick(key, swatch.color))
 		line.add_child(swatch)
-		var hex := Hud.label("#" + ColourTuner.value(key).to_html(false).to_upper(), 13,
-				Palette.HUD if ColourTuner.is_set(key) else Palette.MUTED, Hud.mono())
+		var hex := Hud.label("#" + ColourTuner.value(key).to_html(false).to_upper(), 16,
+				Palette.HUD if ColourTuner.is_set(key) else _soft_ink(), Hud.mono())
 		hex.custom_minimum_size = Vector2(118, 0)
 		hex.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line.add_child(hex)
@@ -648,8 +663,7 @@ func _colours_list() -> ScrollContainer:
 		reset.mouse_filter = Control.MOUSE_FILTER_STOP if ColourTuner.is_set(key) else Control.MOUSE_FILTER_IGNORE
 		line.add_child(reset)
 		row.add_child(line)
-		var note := Hud.label(str(s[4]), 14, Palette.INK.lerp(Palette.MUTED, 0.35))
-		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var note := _note(str(s[4]))
 		note.custom_minimum_size = Vector2(width, 0)
 		row.add_child(note)
 		col.add_child(row)
@@ -678,8 +692,7 @@ func _chip_role_rows(col: VBoxContainer, width: float) -> void:
 		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
 		presets.add_child(b)
 	col.add_child(presets)
-	var note := Hud.label("SMOOTH: the screens' lines and edges hard, or smoothed by MSAA 4X. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.", 12, Palette.MUTED, Hud.mono())
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var note := _note("SMOOTH: the screens' lines and edges hard, or smoothed by MSAA 4X. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.")
 	note.custom_minimum_size = Vector2(width, 0)
 	col.add_child(note)
 
