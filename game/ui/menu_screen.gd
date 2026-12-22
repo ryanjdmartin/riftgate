@@ -22,7 +22,7 @@ const SIDE := 20.0          # the glass left either side of a page, and over and
 const EDGE := 14.0
 const PAD := 14.0           # the panel's margin
 const LIST_LEAST := 208.0   # the tiles keep a row and the top of the next, however much the callout says
-const SCRIM_UNDER := 44.0   # the head's shade fades out this far under the head
+const SCRIM_UNDER := 44.0   # the head's shade holds to the head's foot, then fades out over this much
 
 var _db: ContentDB
 var _glass := Vector2(720.0, 1280.0)
@@ -136,8 +136,8 @@ func _tall() -> float:
 ## The head's shade: the ground colour, near solid from the top and fading out at its foot.
 func _fade() -> GradientTexture2D:
 	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.72, 1.0])
-	g.colors = PackedColorArray([Color(Palette.BG, 0.97), Color(Palette.BG, 0.9), Color(Palette.BG, 0.0)])
+	g.offsets = PackedFloat32Array([0.0, 0.8, 1.0])   # the second is the head's foot (`_cover`)
+	g.colors = PackedColorArray([Color(Palette.BG, 0.97), Color(Palette.BG, 0.94), Color(Palette.BG, 0.0)])
 	var tex := GradientTexture2D.new()
 	tex.gradient = g
 	tex.fill_from = Vector2(0.0, 0.0)
@@ -341,6 +341,7 @@ func _cover() -> void:
 	var ins := Hud.safe_insets(self)
 	_covered = Vector2(EDGE + ins.x + _head.get_combined_minimum_size().y, EDGE + ins.y + _panel.get_combined_minimum_size().y)
 	_scrim.size = Vector2(_glass.x, _covered.x + SCRIM_UNDER)
+	(_scrim.texture as GradientTexture2D).gradient.set_offset(1, _covered.x / _scrim.size.y)
 	_cover_place(_covered.x, _covered.y)
 
 
