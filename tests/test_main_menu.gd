@@ -277,7 +277,7 @@ func test_the_title_offers_the_modes_the_codex_and_the_settings() -> void:
 	for tab in MainMenu.CODEX_TABS:
 		m.codex_tab = str(tab)
 		m.show_page("codex")
-		assert_true(_buttons(m._body, "CODEX").size() > 0 or tab == "keywords", "the codex's %s list its entries, each opening its codex" % tab)
+		assert_true(things(m._body).size() > 0 or tab == "keywords", "the codex's %s are tiles, each opening its codex" % tab)
 	assert_true(m._body.get_child_count() > 10, "and the keywords theirs")
 	m.show_page("title")
 	_press(m._title_box, "SETTINGS")

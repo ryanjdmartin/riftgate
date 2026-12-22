@@ -40,6 +40,7 @@ var db: ContentDB
 var setup: MenuSetup
 var page := "title"
 var codex_tab := "frames"
+var codex_domain := ""     # the domain its SPRITES stand on, "" for the first
 var _squad_from := "battle"      # the page SQUAD's BACK returns to
 var _kit := ""                   # the chassis whose KIT page is open
 var _launched_from := "title"    # the page a mode's way out comes back to
@@ -875,8 +876,12 @@ func _codex_page() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tabs.add_child(b)
 	match codex_tab:
-		"frames": RunCards.codex_frames(db, _codex, _body)
-		"sprites": RunCards.codex_sprites(db, _codex, _body)
+		"frames": _body.add_child(RunCards.codex_frames(db, _codex))
+		"sprites":
+			_body.add_child(RunCards.domain_tabs(db, codex_domain, func(key: String) -> void:
+				codex_domain = key
+				show_page("codex")))
+			_body.add_child(RunCards.codex_sprites(db, _codex, codex_domain))
 		"keywords": PauseMenu.keyword_rows(_body, 720.0 - 48.0 - 20.0)
 
 

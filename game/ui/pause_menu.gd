@@ -309,7 +309,7 @@ func _music_plate() -> HudPanel:
 	mid.add_theme_constant_override("separation", 2)
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.alignment = BoxContainer.ALIGNMENT_CENTER
-	_music_label = Hud.label("", 16, _soft_ink())
+	_music_label = Hud.label("", 16, Hud.soft_ink())
 	_music_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid.add_child(_music_label)
 	_music_title = Hud.label("", 26, Palette.HUD, Hud.display_bold())
@@ -353,14 +353,9 @@ func _caption(text: String) -> Label:
 ## A settings page's plain words under a control: smaller than a caption and a step softer, never
 ## the muted grey. It wraps to the page, so a long one never widens it past the glass.
 func _note(text: String) -> Label:
-	var l := Hud.label(text, 16, _soft_ink())
+	var l := Hud.label(text, 16, Hud.soft_ink())
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
 	return l
-
-
-## The ink a step toward the grey: this menu's prose (a note, a keyword's lines, a colour's hex).
-static func _soft_ink() -> Color:
-	return Palette.INK.lerp(Palette.MUTED, 0.35)
 
 
 ## The display's colour: one swatch per chrome, the current one filled. Changing it
@@ -589,7 +584,7 @@ static func keyword_rows(col: VBoxContainer, width: float) -> void:
 			var term := EntryReadout.new()   # a name over its line, close together
 			var said: Array = [EntryReadout.term_line(str(e[2]))]
 			for line in KeywordTip.filled(str(e[2]), str(e[1]), {}).split("\n"):
-				said.append(EntryReadout.prose_line(line, 17, _soft_ink()))
+				said.append(EntryReadout.prose_line(line, 17, Hud.soft_ink()))
 			term.set_lines(said, width)
 			col.add_child(term)
 
@@ -652,7 +647,7 @@ func _colours_list() -> ScrollContainer:
 		swatch.popup_closed.connect(func() -> void: _pick(key, swatch.color))
 		line.add_child(swatch)
 		var hex := Hud.label("#" + ColourTuner.value(key).to_html(false).to_upper(), 16,
-				Palette.HUD if ColourTuner.is_set(key) else _soft_ink(), Hud.mono())
+				Palette.HUD if ColourTuner.is_set(key) else Hud.soft_ink(), Hud.mono())
 		hex.custom_minimum_size = Vector2(118, 0)
 		hex.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line.add_child(hex)

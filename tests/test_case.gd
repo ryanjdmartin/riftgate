@@ -42,6 +42,62 @@ func has_button(screen: Node, text: String) -> bool:
 	return false
 
 
+## Everything a view says, a line each: its labels, its buttons with the line under each, its tiles
+## and cards with theirs, its read-outs and its lists of entries.
+func said_on(node: Node) -> String:
+	var out := ""
+	if node is Label:
+		out += (node as Label).text + "\n"
+	elif node is HudButton:
+		out += (node as HudButton).text + "\n" + (node as HudButton).under + "\n"
+	elif node is HudTile:
+		out += (node as HudTile).title + "\n" + (node as HudTile).foot + "\n"
+	elif node is HudCard:
+		out += (node as HudCard).title + "\n" + (node as HudCard).note + "\n"
+	elif node is EntryReadout:
+		out += (node as EntryReadout).text() + "\n"
+	elif node is FaceListView:
+		for l in (node as FaceListView).labels:
+			out += str(l) + "\n"
+	for c in node.get_children():
+		out += said_on(c)
+	return out
+
+
+## The tiles and the cards on a view, in order.
+func things(node: Node) -> Array:
+	var out: Array = []
+	for b in node.find_children("*", "BaseButton", true, false):
+		if b is HudTile or b is HudCard:
+			out.append(b)
+	return out
+
+
+## The tile or the card on a view that stands for `tag`, null with none.
+func thing(node: Node, tag: Variant) -> BaseButton:
+	for b in things(node):
+		if typeof(b.tag) == typeof(tag) and b.tag == tag:
+			return b
+	return null
+
+
+## Press what a view offers as a tap on it would: a button by its word, or a tile or a card by its
+## name. Whether it was there to press, and not disabled.
+func press(node: Node, word: String) -> bool:
+	for b in node.find_children("*", "BaseButton", true, false):
+		var says := str((b as HudButton).text) if b is HudButton else (str(b.title) if b is HudTile or b is HudCard else "")
+		if says == word:
+			return press_it(b)
+	return false
+
+
+func press_it(b: BaseButton) -> bool:
+	if b == null or b.disabled:
+		return false
+	b.pressed.emit()
+	return true
+
+
 ## The kills a pack counts for in a fight, every type summed (Skirmish.kills_by_type, the menace's
 ## and the salvage's read).
 func kills_for(sk: Skirmish, sq: Unit) -> int:
