@@ -267,10 +267,22 @@ stack and the last face.
 - A's fishing without A's costs: nothing is aimed in the roll phase, and a Rapid weapon fires
   when the player chooses, after another machine's set-up if he likes.
 - The Spinner's random reroll falls in the roll phase, so it is no draw after it.
-- Open in it: the stack's order (free, Claude's lean, or Rapid first as today); whether a team
-  reroll may give a queued entry back; and the acts a spend's result grants (the three granted
-  Rapids, the Instants, the act-agains), which fall after the roll phase and want a form of their
-  own: the die stays where it is, or a die more on the next round's stack.
+- Ryan, 22 December ("I like this direction"; every Frame gets its pass anyway):
+  - a copy goes under the die at once as the Rapid face lands, with its own beat ("Maybe a gun
+    cocking sound"), and "Rerolls only affect the top visible face";
+  - free order, shown as a stack: a tap opens the visible face's readout with the others
+    collapsed, a tap on one makes it the visible face; a quick switch cycling them, its place open;
+  - "unused faces in the stack should probably get lost at end turn. Maybe a chassis passive is
+    that it gets to keep them";
+  - a foe's move on "the component the target shows" reads the last face spent.
+- His open point: whether the face rolls on as it banks the copy. Staying, the landing is two
+  uses unless rerolled, and finding it again takes two rolls; bouncing, the roll comes free and
+  it is found again sooner. "It's possible that both of those are equally valid, and that is the
+  difference between rapid and instant. Or, we pick one and drop the double keyword."
+- Claude's lean: both, Rapid the bounce (as today it acts and rolls on) and Instant the stay (the
+  Chainsaw Claw's "used twice per turn" as written).
+- Still open: the acts a spend's result grants (the three granted Rapids, the act-agains), which
+  fall after the roll phase: each its chassis pass's.
 
 With B or C, Rapid and the act-agains draw nothing in the action phase, so the undo reaches every
 spend and the preview can promise every kill, but for two printed draws: the Negentropy Spinner's
