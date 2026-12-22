@@ -318,7 +318,7 @@ static func height_of_step(e: int) -> float:
 ## projection seen close: "Let's see where A takes us"): under the projection the ground, the
 ## road, the falls and what stands on them (the props, the city, the wall, the gate, a cache) are
 ## made of the table's light (projection.gdshaderinc), every edge traced in light, the grid
-## hotter and nothing blurred; the machines and their wrecks stay the solid, lit models they are,
+## hotter; the machines and their wrecks stay the solid, lit models they are,
 ## inked and outlined as ever, a machine passing through a prop that stands (_stands), and the
 ## painting is untouched. Settings.map_look says which.
 var _projected := Settings.map_look() == "projection"
@@ -391,6 +391,21 @@ func _terrain_material(tile: String, ripple: float = 0.0, shade: float = 1.0) ->
 	m.set_shader_parameter("projected", 1.0 if _projected else 0.0)
 	_materials[tile] = m
 	return m
+
+
+## A ground tile worn by what stands on the ground (a crag, a tower, a city block, rubble): the
+## ground's own material, and under the projection the props' light in place of the ground's, so
+## every standing thing is drawn one way (Ryan, 22 December: "why are some props done in the
+## light and others not?": these wore the ground's shader and took its dark faces).
+func _skin(tile: String) -> ShaderMaterial:
+	if not _projected:
+		return _terrain_material(tile)
+	var key := "%s/skin" % tile
+	if not _materials.has(key):
+		var m: ShaderMaterial = _terrain_material(tile).duplicate()
+		m.set_shader_parameter("projected", 2.0)
+		_materials[key] = m
+	return _materials[key]
 
 
 ## A tile's material darkening with depth down a chasm (terrain.gdshader's fade): its lit tone at
@@ -1726,10 +1741,12 @@ func _build_ground() -> void:
 			_bake(column[0], at_xf, _terrain_material(TILE[ground_t], 1.0 if ground_t == BattleMap.Terrain.WATER else 0.0, SCENERY_SHADE if shaded else 1.0), band, true)
 		var walls: Material = _chasm_material("rock") if pit else (_terrain_material("rock", 0.0, SCENERY_SHADE) if shaded else rock)
 		_bake(column[1], at_xf, walls, band, true)
-		if in_field and not pit and not (map.gate_hexes.has(h) or map.wall_hexes.has(h)):
+		if in_field and not pit and t != BattleMap.Terrain.MOUNTAIN and not (map.gate_hexes.has(h) or map.wall_hexes.has(h)):
 			# The grid is the display's own light, drawn on the ground in the scene so a
 			# raised hex hides the lines behind it; the wall and the machines hide it the
-			# same way, by standing on it. Never down a chasm.
+			# same way, by standing on it. Never down a chasm, and never under a crag: a run of
+			# crags is one mass as a gorge is one drop, no line between its hexes (Ryan, 22 December:
+			# "treat all groups of crags like the gorge, and remove grid lines between them").
 			_bake(_grid_geo(hgt + 0.35), at_xf, _grid_material(), band, false)
 		rng.seed = h.x * 131 + h.y * 7919
 		if map.city.has(h) or _city_row(h):
@@ -1801,7 +1818,7 @@ func _count(rng: RandomNumberGenerator, full: int, density: float) -> int:
 ## Ruins: broken blocks, and a standing wall stub where the rubble is thick. In the open the
 ## blocks are few, low and dark, so a street reads clear between the towers.
 func _rubble(col: Node3D, hgt: float, rng: RandomNumberGenerator, density: float) -> float:
-	var rubble := _terrain_material("rubble")
+	var rubble := _skin("rubble")
 	var tallest := 0.0
 	for k in range(_count(rng, 5, density)):
 		var size := Vector3(rng.randf_range(7, 14), rng.randf_range(4, 11), rng.randf_range(6, 12))
@@ -1942,7 +1959,7 @@ func _wall_model(col: Node3D, look: String, hgt: float, rng: RandomNumberGenerat
 		"towers", "mesas":
 			# Dead skyscrapers or a badland's stacked mesas, the pieces the painted world draws too
 			# (wall_pieces); the great tower keeps a few dim windows lit.
-			var skin := _terrain_material("rubble" if look == "towers" else "rock")
+			var skin := _skin("rubble" if look == "towers" else "rock")
 			var wm := _window_material("dim", Color(0.9, 0.7, 0.35), 1.2)
 			var top := 0.0
 			for p in wall_pieces(look, rng):
@@ -1966,7 +1983,7 @@ func _wall_model(col: Node3D, look: String, hgt: float, rng: RandomNumberGenerat
 		"chasms":
 			return 0.0   # a chasm is its column, sunk: nothing stands in it
 	# Crags: rock spikes, leaning, filling the tile.
-	var rock_dark := _terrain_material("rock")
+	var rock_dark := _skin("rock")
 	for k in range(6):
 		var foot := rng.randf_range(9.0, 14.0)
 		var spike_h := rng.randf_range(46.0, 58.0) if k == 0 else rng.randf_range(28.0, 42.0)
@@ -2015,7 +2032,7 @@ func _prism_geo(inset: float, from: float, to: float) -> Array:
 ## cliffs stand as one wall, like basalt columns, some of them stepping up again narrower, so
 ## the wall's top line breaks; traced, as the props are.
 func _cliff(col: Node3D, hgt: float, rng: RandomNumberGenerator) -> float:
-	var rock := _terrain_material("rock")
+	var rock := _skin("rock")
 	var band: int = col.get_meta("band", 0)
 	var xf := Transform3D(Basis.IDENTITY, col.position)
 	var tall := hgt + rng.randf_range(WALL_MIN + 4.0, WALL_MIN + 12.0)
@@ -2037,7 +2054,7 @@ func _cliff(col: Node3D, hgt: float, rng: RandomNumberGenerator) -> float:
 ## A hex of the city behind the wall: intact blocks in the Arsenal's grey, lit windows in
 ## rows, one or two taller. What the gate protects, seen past the wall.
 func _city_block(col: Node3D, hgt: float, rng: RandomNumberGenerator) -> void:
-	var skin := _terrain_material("rubble")
+	var skin := _skin("rubble")
 	var win := _window_material("lit", Color(1.0, 0.85, 0.5), 1.3)
 	for k in range(rng.randi_range(2, 4)):
 		var w := rng.randf_range(12.0, 20.0)

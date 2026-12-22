@@ -173,11 +173,6 @@ func set_field(f: Battlefield) -> void:
 		mat.set_shader_parameter("south_d", (_origin + MapOrient.to_pixel(field.map.gate, HEX_SIZE)).dot(far) - HEX_SIZE * 0.75)
 		mat.set_shader_parameter("focus_band", FOCUS_BAND_LEFT if MapOrient.wall_left else FOCUS_BAND)
 		mat.set_shader_parameter("grad_axis", Bleed.axis())
-		if Settings.map_look() == "projection":
-			# The projection is sharp to its edge (MAP LOOK's trial): light has no depth of field,
-			# and its dark ground needs no softening to end on.
-			mat.set_shader_parameter("blur_max", 0.0)
-			mat.set_shader_parameter("edge_blur", 0.0)
 		_composite.material = mat
 		_mix.add_child(_composite)
 		_build_portraits()

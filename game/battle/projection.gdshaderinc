@@ -21,3 +21,14 @@ float projection_scan(vec2 frag) {
 float projection_luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
+
+// What stands on the ground (a rock, a tree, a crag, a tower, the wall, a cache): a quiet body
+// in the land's teal by its own picture's lightness, and its edges turned from the eye hot, so
+// the shape is read by its rim and never by a bright fill (Ryan, 22 December, of the wall and
+// the caches: "too hot", "They might just need stronger edge lines"). `edge` is 0 facing the eye
+// and 1 edge-on; `lamp` 1 is a light of its own (a window, a lamp).
+vec3 projection_stands(float l, float edge, float lamp, vec2 frag) {
+	float body = max(l * 1.1 + 0.34, lamp * 0.72);
+	float line = smoothstep(0.35, 0.85, edge);
+	return (projection_land(body) * (1.0 + lamp * 0.25) + vec3(0.15, 0.56, 0.5) * line * 1.5) * projection_scan(frag);
+}

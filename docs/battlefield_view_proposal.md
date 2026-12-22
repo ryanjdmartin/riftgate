@@ -51,7 +51,7 @@ A debug build's MAP LOOK (MENU, SETTINGS; `RIFTGATE_MAP_LOOK=projection` for a r
   gate, a cache) are made of the table's light, by each thing's own lightness
   (`game/battle/projection.gdshaderinc`); water is the table's blue; a face stands darker than a
   top, and a chasm falls to black.
-- Every edge of the land is traced in light and the grid runs hotter; nothing is blurred.
+- Every edge of the land is traced in light and the grid runs hotter; the far ground and the city blur as they do in the game's own look (Ryan, 22 December: "I think I want to see the blur back").
 - A machine and a wreck stay the solid, lit models they are, inked and outlined as ever. The
   painting, the seam and every mark are untouched.
 - A prop stands as a machine passes through it, light through a solid (his, 21 December: "I'd
@@ -62,7 +62,7 @@ A debug build's MAP LOOK (MENU, SETTINGS; `RIFTGATE_MAP_LOOK=projection` for a r
   the seam, its grid fainter.
 
 Claude's calls in the cut, each his to move: the wall, the gate and a cache as light and a wreck
-solid; the teal and blue fixed whatever the HUD colour, as the table's are; the blur gone outright.
+solid; the teal and blue fixed whatever the HUD colour, as the table's are; what stands (a rock, a crag, a tower, the wall, a cache) a quiet body with a hot rim, one way for all of them; a gorge lit to its floor.
 
 ## What choosing A would change
 
