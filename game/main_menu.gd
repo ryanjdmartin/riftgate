@@ -1272,7 +1272,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	if _current != null:
-		_back()
+		pass   # the mode's screen takes its own: a BACK, or its menu, whose QUIT is the way out
 	elif _codex.is_open():
 		_codex.close()
 	elif _chooser != null:

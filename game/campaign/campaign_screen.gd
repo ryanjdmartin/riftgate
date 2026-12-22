@@ -2310,6 +2310,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_on_corner()   # the phone's own back is BACK, a Frame's page asking as it does
 			else:
 				_close_pick()
-		else:
-			return
+		elif _battle == null:
+			_open_menu()   # with nothing to go back from (Ryan, 22 December: "should open the menu, not quit")
 		get_viewport().set_input_as_handled()

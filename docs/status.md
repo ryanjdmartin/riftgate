@@ -199,8 +199,9 @@ play line in the to-do's Ryan list.
   that field them. A mode, a
   campaign's battle and the return from it, and a Gauntlet's fight open under the loading cover
   (`LoadingScreen`), which lifts once the screen has drawn. The phone's own back is Escape
-  (`MainMenu._phone_back`): BACK in a run's places and the pause menu's pages, a mode's way out
-  elsewhere, and the app shuts on it from the bare title alone. The skirmish screen, the battle
+  (`MainMenu._phone_back`): BACK in a run's places and the pause menu's pages, and it
+  opens the pause menu anywhere else in a mode (Ryan, 22 December: "should open the menu, not
+  quit"); the app shuts on it from the bare title alone. The skirmish screen, the battle
   screen, the pause menu and its settings are built, and the campaign's screens in their three
   places (The campaign, above).
   In a fight a foe stands
