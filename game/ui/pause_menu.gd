@@ -309,7 +309,7 @@ func _music_plate() -> HudPanel:
 	mid.add_theme_constant_override("separation", 2)
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.alignment = BoxContainer.ALIGNMENT_CENTER
-	_music_label = Hud.label("", 12, Palette.MUTED, Hud.mono())
+	_music_label = Hud.label("", 16, _soft_ink())
 	_music_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid.add_child(_music_label)
 	_music_title = Hud.label("", 26, Palette.HUD, Hud.display_bold())

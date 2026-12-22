@@ -678,9 +678,10 @@ func _menu_labels(menu: PauseMenu) -> Array:
 
 
 ## The settings pages' words read on a phone (Ryan, 22 December: "The ink text in the settings menu
-## is impossible to read"): none wears the muted grey or stands small, no caption outgrows its
-## column, so every row's controls start level, and each page still ends on the shortest glass.
-## Live: out of the tree a label measures wider than it draws.
+## is impossible to read"), and the music plate's under PAUSED (his "do the now playing line too"):
+## none wears the muted grey or stands small, no caption outgrows its column, so every row's
+## controls start level, and each page still ends on the shortest glass. Live: out of the tree a
+## label measures wider than it draws.
 func live_test_the_settings_pages_words_read_on_a_phone() -> void:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(720, 1280)
@@ -688,6 +689,8 @@ func live_test_the_settings_pages_words_read_on_a_phone() -> void:
 	var menu := PauseMenu.new()
 	vp.add_child(menu)
 	menu.visible = true
+	assert_ne(menu._music_label.get_theme_color("font_color"), Palette.MUTED, "NOW PLAYING is out of the muted grey")
+	assert_true(menu._music_label.get_theme_font_size("font_size") >= 15, "and no small print")
 	for page in ["settings", "frame_rate", "trials", "colours"]:
 		menu._show_page(page)
 		_lay_out(vp)
