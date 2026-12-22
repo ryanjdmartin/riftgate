@@ -374,8 +374,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
 
 1. **The chassis abilities** (`docs/chassis_powers_proposal.md`; Ryan's direction of 20 December,
    its shape settled on the 21st, the bible's row in section 7: an ability on every chassis, on a
-   cooldown, in the commander's powers' place): his call on the roll phase, Rapid's form under it
-   and the word (its section 4), then the chassis pass, every chassis read critically, tier one's
+   cooldown, in the commander's powers' place; the roll phase and the stack of banked faces a go as
+   a trial, 22 December): the chassis pass, every chassis read critically, tier one's
    twelve first (his Storm Petrel, Echidna and Clydesdale first), drafted in chat, then the build;
    the reroll count after, read on the new turn. Tier one's sizing in the foes' line reads again
    once the abilities are in.

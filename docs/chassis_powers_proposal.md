@@ -279,8 +279,13 @@ stack and the last face.
   uses unless rerolled, and finding it again takes two rolls; bouncing, the roll comes free and
   it is found again sooner. "It's possible that both of those are equally valid, and that is the
   difference between rapid and instant. Or, we pick one and drop the double keyword."
-- Claude's lean: both, Rapid the bounce (as today it acts and rolls on) and Instant the stay (the
-  Chainsaw Claw's "used twice per turn" as written).
+- Settled, 22 December: one form, the face staying (Claude's reading of his "second shape", from
+  the Booster wanted once): "having the two variants is unnecessary complication. Something like
+  the booster, which you don't want more than once, should be moved to the ability. The second
+  shape is more readable, and my hope is that we offer more ways to gain rerolls in this new
+  framework, either during the roll phase or as banked for next turn." And the roll phase: "I
+  would like to try it. I think it will be more enjoyable, easier to read gameplay." The bible's
+  row (section 7) holds both.
 - Still open: the acts a spend's result grants (the three granted Rapids, the act-agains), which
   fall after the roll phase: each its chassis pass's.
 
@@ -311,10 +316,10 @@ Settled by Ryan on 21 December (the bible's row, section 7):
 
 Still open:
 
-1. **The roll phase**: "still an if".
-2. **Rapid's form** under it: A or B (section 3).
-3. **The reroll count**, set after the abilities, since they change what rerolls are for.
-4. **The word**: Ability already names the hexagon chips (the Polar Bear's seal, the Ammit's
+1. **The keyword's name**: Rapid or Instant, one of them for the stack's one form.
+2. **The reroll count**, set after the abilities, since they change what rerolls are for; more
+   ways to gain rerolls are wanted in the new turn.
+3. **The word**: Ability already names the hexagon chips (the Polar Bear's seal, the Ammit's
    Essence, the Clydesdale's Changed Over, a foe's Enrage or Guarded), filed under ABILITIES, and
    the planned City ability. Either the new thing takes the word and the chips take another, or
    the new thing takes another.
@@ -348,7 +353,8 @@ These costs are for planning, not argument (sunk costs never count):
 
 ## 6. The order of work, Claude's lean
 
-1. Ryan's call on the roll phase and Rapid's form (section 4), and the word.
+1. The roll phase and the stack are a go as a trial (22 December); the keyword's name and the
+   word are his still.
 2. The chassis pass, every chassis read critically, tier one's twelve first and his three first
    (the Storm Petrel, the Echidna, the Clydesdale): the random element its ability moves on demand,
    or what it gets in its place; its die's size and hardpoints; which Integrated pieces stay.
