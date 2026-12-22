@@ -932,32 +932,12 @@ func live_test_a_finger_chooses_a_city_reads_the_band_and_turns_the_pad() -> voi
 	vp.queue_free()
 
 
-## The page as the engine lays it out: its rows measured, its panel fitted to them, and again.
-func _settle(vp: Viewport, s: CampaignScreen) -> void:
-	for i in range(2):
-		_lay_out(vp)
-		s._fit_panel()
-		if s._info != null:
-			s._info._fit()
-			s._info._t = 1.0
-			s._info._place()
-	_lay_out(vp)
-	s._keep_shown()
-	s._cover()
-
-
-func _tap(vp: Viewport, at: Vector2) -> void:
-	_finger(vp, at, true)
-	_finger(vp, at, false)
-
-
-## Every page as a phone shows it, on the shortest glass the game plays on and on a tall one (Ryan, 22
-## December: "Biggest offender is the back button being in the top-right corner"; of rows of words,
-## "size-changing tabs" and lists that scroll sideways): BACK stands in the one place at the foot's
-## left; whatever can be tapped is a thumb's size and on the glass, side to side; the tabs of a page are one width and
-## the tiles of a list one size; and no list scrolls but down.
+## Every page of a run as a phone shows it, on the shortest glass the game plays on and on a tall one
+## (`_thumbs` says what it is held to).
 func live_test_every_page_is_laid_out_for_a_thumb() -> void:
 	var seen := {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
 	for tall in [1280, 1616]:
 		var vp := SubViewport.new()
 		vp.size = Vector2i(720, tall)
@@ -974,7 +954,7 @@ func live_test_every_page_is_laid_out_for_a_thumb() -> void:
 		for cid in run.buildable().slice(0, 9):
 			run.components[cid] = 2
 		run.modules[str(s._db.modules.keys()[0])] = 1
-		run.rewards = [{"kind": "offer", "maker": str(s._db.city_makers()[0]), "choices": Campaign.offer_of(s._db, str(s._db.city_makers()[0]), 2, run.held_chassis(), RandomNumberGenerator.new())}]
+		run.rewards = [{"kind": "offer", "maker": str(s._db.city_makers()[0]), "choices": Campaign.offer_of(s._db, str(s._db.city_makers()[0]), 2, run.held_chassis(), rng)}]
 		s.run = run
 		s._refresh()
 		_thumbs(vp, s, "the offer", seen)
@@ -1007,47 +987,6 @@ func live_test_every_page_is_laid_out_for_a_thumb() -> void:
 				_thumbs(vp, s, "%s's hardpoint, %s" % [m.chassis, tab], seen)
 			s._on_back()
 		vp.free()
-
-
-## One page of the above.
-func _thumbs(vp: Viewport, s: CampaignScreen, page: String, seen: Dictionary) -> void:
-	_settle(vp, s)
-	var glass := Rect2(Vector2.ZERO, Vector2(vp.size))
-	var at := "%s at %d tall" % [page, int(glass.size.y)]
-	assert_true(s._panel.get_global_rect().end.y <= glass.end.y and s._panel.get_global_rect().position.y >= s._head.get_global_rect().end.y, "%s: the panel stands between the head and the glass's foot (%s)" % [at, s._panel.get_global_rect()])
-	if s._bar.back.visible:
-		var back := s._bar.back.get_global_rect()
-		var key := "back:%d" % int(glass.size.y)
-		if not seen.has(key):
-			seen[key] = back
-		assert_eq(back, seen[key], "%s: BACK is where it always is" % at)
-		assert_true(back.end.x < glass.size.x * 0.33 and back.position.y > glass.size.y * 0.85 and back.size.y >= FootBar.TALL, "%s: at the foot's left, a thumb's size (%s)" % [at, back])
-	for b in s.find_children("*", "BaseButton", true, false):
-		if not (b as Control).is_visible_in_tree():
-			continue
-		var r: Rect2 = (b as Control).get_global_rect()
-		var says := str(b.get("title")) if b is HudTile or b is HudCard else str(b.get("text"))
-		assert_true(r.position.x >= 0.0 and r.end.x <= glass.size.x, "%s: %s stands on the glass (%s)" % [at, says, r])
-		assert_true(r.size.x >= 56.0 and r.size.y >= 56.0, "%s: %s is a thumb's size (%s)" % [at, says, r.size])
-		if not s._scroll.is_ancestor_of(b) and not s._say.is_ancestor_of(b):
-			assert_true(r.position.y >= 0.0 and r.end.y <= glass.size.y, "%s: %s stands on the glass, top to bottom (%s)" % [at, says, r])
-	for scroll in s.find_children("*", "ScrollContainer", true, false):
-		if (scroll as Control).is_visible_in_tree():
-			assert_eq((scroll as ScrollContainer).horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED, "%s: no list scrolls sideways" % at)
-	for grid in s.find_children("*", "GridContainer", true, false):
-		var sizes := {}
-		for t in (grid as GridContainer).get_children():
-			if t is HudTile and (t as Control).is_visible_in_tree():
-				sizes[Vector2i((t as Control).size.round())] = true
-		assert_true(_one_size(sizes.keys()), "%s: a list's tiles are one size (%s)" % [at, sizes.keys()])
-	for row in s._fixed.get_children():
-		if row is HBoxContainer and row.get_child_count() > 0 and row.get_children().all(func(c) -> bool: return c is HudButton):
-			assert_true(_one_size(row.get_children().map(func(c) -> Vector2i: return Vector2i((c as Control).size.round()))), "%s: tabs are one width" % at)
-
-
-## Whether sizes are one, to the pixel a container rounds to.
-func _one_size(sizes: Array) -> bool:
-	return sizes.all(func(a: Vector2i) -> bool: return absi(a.x - (sizes[0] as Vector2i).x) <= 1 and a.y == (sizes[0] as Vector2i).y)
 
 
 ## A slot buys off the shelf without leaving the hangar (Ryan's flow, 14 December): the item goes

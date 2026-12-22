@@ -253,7 +253,7 @@ func _draw() -> void:
 	if not count.is_empty():
 		draw_string(bold, Vector2(0.0, PAD + 17.0), count, HORIZONTAL_ALIGNMENT_RIGHT, size.x - PAD - 2.0, 19, Palette.INK)
 	if not tick.is_empty():
-		var tab := Rect2(Vector2(size.x - TAB.x - 1.5, 1.5), TAB)
+		var tab := Rect2(Vector2(1.5 if _die != null and mark.is_empty() else size.x - TAB.x - 1.5, 1.5), TAB)   # a piece's own keywords have its right corner
 		draw_rect(tab, hud)
 		if tick == "check":
 			Glyphs.draw_lines(self, "check", tab.get_center(), 18.0, Palette.BG, 3.5)

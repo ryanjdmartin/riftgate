@@ -1,13 +1,13 @@
 class_name RunCards
 extends RefCounted
 
-## The cards a run's screens share, between its battles (the campaign's and the Gauntlet's: one
-## code tree, Ryan, 7 November), and the main menu with them: a machine's card with its plate, its
-## passive and its die, a list of die entries, a section's heading and a hint, the codex's lists of
-## Frames and Sprites, and the chooser a hangar opens over a hardpoint, a module slot or an
-## upgrade's pick (and the menu over each of its picks). The tiles are the thing tapped (a piece, a
-## module, a Frame, a Sprite, a die's entry); what one says when it is chosen is `called`, `plain`,
-## `said`, `entry_lines` and `frame_rows`, for a callout or a popup.
+## What a run's screens share between its battles (the campaign's and the Gauntlet's: one code tree,
+## Ryan, 7 November), and the main menu with them. The tiles are the thing tapped (a piece, a module,
+## a Frame, a Sprite, a die's entry); what one says when it is chosen is `called`, `plain`, `said`,
+## `entry_lines` and `frame_rows`, for a callout or a popup; then a page's tabs, a section's heading
+## and the codex's lists of Frames and Sprites. The Gauntlet's alone are a machine's card with its
+## plate, its passive and its die, a hint, and the chooser its hangar opens over a hardpoint, a module
+## slot or an upgrade's pick.
 
 const SIDE_BTN := Vector2(112, 46)   # a hangar's FIT and SWAP beside a row: a thumb's target
 const NO_PICK := "\u0001"            # a chooser's row that says something and takes nothing
@@ -362,10 +362,9 @@ static func hint(text: String) -> Label:
 
 ## A chooser over `host`, the whole glass shaded: `options` a row each, [its words, a Face to draw
 ## as a die's entry or null for words alone, the id `on_pick` is called with], an id of "" reading
-## STRIP and NO_PICK a row with no button; `take` the button's word for the rest. The row whose id
-## is `current` (the pick standing now, where there is one) wears its button filled. CANCEL calls
-## `on_cancel`. Returns the shade, the host's to free.
-static func chooser(host: Control, title: String, options: Array, on_pick: Callable, on_cancel: Callable, take: String = "FIT", current: String = NO_PICK) -> Control:
+## STRIP, NO_PICK a row with no button and the rest FIT. CANCEL calls `on_cancel`. Returns the shade,
+## the host's to free.
+static func chooser(host: Control, title: String, options: Array, on_pick: Callable, on_cancel: Callable) -> Control:
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.85)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -408,9 +407,8 @@ static func chooser(host: Control, title: String, options: Array, on_pick: Calla
 			row.add_child(l)
 		if str(opt[2]) == NO_PICK:
 			continue
-		var b := HudButton.new(take if not str(opt[2]).is_empty() else "STRIP", on_pick.bind(str(opt[2])))
+		var b := HudButton.new("FIT" if not str(opt[2]).is_empty() else "STRIP", on_pick.bind(str(opt[2])))
 		b.font_size = 17
-		b.filled = str(opt[2]) == current
 		b.custom_minimum_size = SIDE_BTN
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(b)

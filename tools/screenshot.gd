@@ -1033,8 +1033,10 @@ func _apply_campaign_pose() -> void:
 
 
 ## The main menu's poses: a page by its name (campaign, gauntlet, battle, skirmish, squad, codex),
-## kit (the first Frame fielded), sprites and keywords (the codex's other tabs), chooser (the quick
-## battle's domain), settings, and loading (the cover held up over the title).
+## kit (the first Frame fielded), fit (what its first hardpoint may take, one chosen), sprites and
+## keywords (the codex's other tabs), chooser (the quick battle's domains), seed (its keys),
+## compositions (the instant skirmish's, one chosen), settings, and loading (the cover held up over
+## the title). RIFTGATE_SHOT_TAP goes on from any of them.
 func _apply_menu_pose() -> void:
 	var m: MainMenu = _node
 	match _pose:
@@ -1043,18 +1045,33 @@ func _apply_menu_pose() -> void:
 			var c := LoadingScreen.cover(m, "QUICK BATTLE", func() -> void: pass)
 			if c != null:
 				c.step(LoadingScreen.FADE_IN)   # up at once, so the capture shows it whole
-		"kit":
+		"kit", "fit":
 			m.open_kit(str(m.setup.fielded()[0]))
+			if _pose == "fit":
+				m.open_hardpoint(0)
+				m._choose_pick(_first_tile(m).tag)
 		"sprites", "keywords":
 			m.codex_tab = _pose
 			m.show_page("codex")
 		"chooser":
 			m.show_page("battle")
 			m._choose_battle_domain()
+		"seed":
+			m.show_page("battle")
+			m._open_seed()
+		"compositions":
+			m.show_page("skirmish")
+			m._open_compositions()
+			m._choose_pick(_first_tile(m).tag)
 		"settings":
 			m._open_settings()
 		_:
 			m.show_page(_pose)
+
+
+## The first tile of a menu's list.
+func _first_tile(m: MenuScreen) -> HudTile:
+	return m._list.find_children("*", "HudTile", true, false)[0]
 
 
 ## The Gauntlet's screens (25 October): draft (the default, nothing picked), picked (three

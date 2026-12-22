@@ -65,13 +65,13 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
 - `game/`: scenes and presentation.
   - `main_menu.tscn` the main scene (`main_menu.gd`): the title, with the four modes, the
     codex and the settings. Each mode is a page of its own that starts it, with CONTINUE where a
-    save stands: CAMPAIGN (its draft on the page's seed, its powers chosen in its own hangar),
-    GAUNTLET (the commander's powers brought to every fight), QUICK BATTLE (a battle as a run
-    deals it: the squad, the powers, the domain, boss and guest, the tier and the Convergence,
-    the seed and the map shape) and INSTANT SKIRMISH (a composition fought alone, or one pack
-    built by hand). Their SQUAD page picks who deploys and opens each Frame's KIT (its
-    hardpoints, modules and upgrade build); CODEX lists the Frames, the Sprites and the
-    keywords; SETTINGS is the pause menu's page. A mode opens under the loading cover.
+    save stands: CAMPAIGN (its draft on the page's seed), GAUNTLET (the commander's powers
+    brought to every fight), QUICK BATTLE (a battle as a run deals it: the squad, the powers,
+    the domain, boss and guest, the tier and the Convergence, the seed and the map shape) and
+    INSTANT SKIRMISH (a composition fought alone, or a fight built by hand). Their SQUAD page
+    picks who deploys and opens each Frame's KIT (its hardpoints, modules and upgrade build);
+    CODEX lists the Frames, the Sprites and the keywords; SETTINGS is the pause menu's page. A
+    mode opens under the loading cover.
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
     dials (below)
   - `battle/` the battle screen (`battle_screen.gd`: the map with the turn around it, the
@@ -94,8 +94,13 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     Convergence's band over it (`convergence_band.gd`), and the bay, the hangar as a mechlab
     (`mech_bay.gd`), where the draft and a win's choices are taken too; `yard_kit.gd` is what
     the places are built from. A battle's report and the run's end stand over the yard, and
-    the battle screen is hosted over them all; `ui/run_cards.gd` holds the cards, the
-    chooser and the codex's lists that both runs' screens and the main menu share
+    the battle screen is hosted over them all; `ui/run_cards.gd` holds the tiles, what each
+    says and the codex's lists that both runs' screens and the main menu share
+  - `ui/menu_screen.gd` a page laid out for a phone and a thumb, which the main menu and the
+    campaign's screens are built on: a head, a panel at the foot of the glass, and in it what
+    there is to tap (`hud_tile.gd`, or `hud_card.gd` for a choice that is read), what the chosen
+    one says (`hud_callout.gd`) and the page's foot with BACK and the next thing to do
+    (`foot_bar.gd`); `hud_sheet.gd` the popup over it
   - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box, the
     pause menu and the loading cover (`loading_screen.gd`: it stands before a heavy screen is
     built and lifts once that screen has drawn); `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
@@ -122,7 +127,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - Drivers over the balance runner: `stock_loop.py`, `endgame_fours.py`, `pricing_run.py`
   - Models apart from content: `turn_loop.py`, `basics_model.py`, `shapes_model.py`, `cooldown_model.py`, `budget_model.py`, `tide_model.py`, `economy_model.py`,
     `lure_duel_model.py`, `corner_model.py` (fed by `corner_drive.gd`)
-  - Pictures: `screenshot.gd`, `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`, `yard_clip.gd`,
+  - Pictures: `screenshot.gd`, `portraits.gd` (the Frames' stills the menus' tiles show), `die_sheet.gd`, `mark_sheet.gd`, `hero_shot.gd`, `act_shot.gd`, `gait_clip.gd`, `skirmish_clip.gd`, `yard_clip.gd`,
     `fit_sheet.gd`, `tileset_shot.gd`, `backdrop_shot.gd`, `perf_probe.gd`, `sound_smoke.gd`
   - Art: `lowforge/` builds the machines, the gate, the wall and the caches by code
     (`models_low.py`, one function a chassis; a chassis without one draws the Badger's);
@@ -151,7 +156,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `spriter/.venv` is the Python the art and sound tools run with.
 - `art/`: `glyphs/` every chip mark as an SVG, built by `tools/marks.py`; `models/` every glTF the engine draws, with a `<id>.rig.json` sidecar beside each
   machine (written by lowforge, read by `mech_rig.gd` and `mech_view_3d.gd`);
-  `models/shapes/` the silhouette classes in each maker's metal with `muzzles.json`; `foes/`
+  `models/shapes/` the silhouette classes in each maker's metal with `muzzles.json`; `portraits/` every
+  Frame's still for a menu's tile, taken off its model by `tools/portraits.gd`; `foes/`
   the combat sprites, the 16-pixel map tokens and each boss's 48-pixel picture; `loot/`,
   `terrain/`, `fonts/`; `audio/` every sound by name and `audio/voice/` Jenny's lines with
   `lines.json`. A missing foe sprite falls back to a placeholder shape; a missing sound is
@@ -523,14 +529,18 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # Gauntlet poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
 # Main menu poses: the title (no pose), a page by its name (campaign, gauntlet, battle, skirmish,
-# squad, codex), kit (the first Frame fielded), sprites and keywords (the codex's other tabs),
-# chooser (the quick battle's domain), settings, loading (the cover held up over the title).
+# squad, codex), kit (the first Frame fielded), fit (what its first hardpoint may take), sprites and
+# keywords (the codex's other tabs), chooser (the quick battle's domains), seed (its keys),
+# compositions (the instant skirmish's), settings, loading (the cover held up over the title).
 # Campaign poses (res://game/campaign/campaign_screen.tscn; RIFTGATE_SEED picks the run,
 # RIFTGATE_TEAM its three Frames): draft, picked, hub (the menu over the yard), map, convergence
-# (the band's sheet), chosen, battle, report, offer, hangar, stores (the inventory), shelf
-# (procurement, the showroom; RIFTGATE_SHOT_ITEM=chassis, component or module chooses the first of
-# that kind), chooser (a hardpoint's pieces), upgrade, standdown, lateoffer (a later maker's three kinds), late (a city
-# fallen, a final set), capital, latehub, over.
+# (the band's sheet), chosen, briefing, battle, report, offer, hangar, frame (a Frame's page), stores
+# (the inventory), basics, shelf (procurement, the showroom; RIFTGATE_SHOT_ITEM=chassis, component or
+# module chooses the first of that kind), intel, engineering, chooser (a hardpoint's pieces), upgrade,
+# standdown, lateoffer (a later maker's three kinds), late (a city fallen, a final set), capital,
+# latehub, over.
+# From any main menu or campaign pose RIFTGATE_SHOT_TAP="HANGAR,INVENTORY,#2" goes on by tapping each
+# in turn: a button, a tile or a card by its word, or the page's nth tile.
 # The tool's switches: RIFTGATE_SHOT_FRAME=<n> picks the capture frame, to catch an animation
 # mid-flight; RIFTGATE_SHOT_H=<design height> renders a taller glass (a 1080x2424 phone is 1616)
 # and RIFTGATE_SHOT_SCALE=1.5 at its pixel density (the PNG comes out 1080 wide);
@@ -660,6 +670,7 @@ tools/spriter/.venv/bin/python tools/lowforge/forge.py shapes   # the silhouette
 perl -e 'alarm 600; exec @ARGV' godot --headless --path . --import
 # commit the model with the texture copies the import wrote beside it (art/models/<id>_*.png and
 # their .import), and delete a copy of a texture the model no longer has; tests/test_model_textures.gd checks both
+xvfb-run -a godot --path . --resolution 360x640 -s tools/portraits.gd -- badger   # then the still the menus' tiles show it by (every Frame's with no id; no xvfb-run where there is a window), again after its stock loadout changes, then --import
 # with no Blender installed (a cloud session): a python3.11 venv with `pip install bpy==5.0.1`, then
 BPY_PYTHON=.bpy/bin/python tools/spriter/.venv/bin/python tools/lowforge/forge.py build badger
 tools/spriter/.venv/bin/python tools/lowforge/glbcmp.py art/models/badger.glb /tmp/badger.glb   # a rebuild's geometry against the committed file

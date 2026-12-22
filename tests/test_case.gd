@@ -290,3 +290,82 @@ func _drag(vp: Viewport, from: Vector2, by: Vector2, steps: int = 10) -> void:
 		sd.relative = by / steps
 		vp.push_input(sd)
 	_finger(vp, at, false)
+
+
+func _tap(vp: Viewport, at: Vector2) -> void:
+	_finger(vp, at, true)
+	_finger(vp, at, false)
+
+
+## A page as the engine lays it out: its rows measured, its panel and any popup fitted to them, and
+## again.
+func _settle(vp: Viewport, s: MenuScreen) -> void:
+	for i in range(2):
+		_lay_out(vp)
+		s._fit_panel()
+		if s._info != null:
+			s._info._fit()
+			s._info._t = 1.0
+			s._info._place()
+	_lay_out(vp)
+	s._keep_shown()
+
+
+## One page of a menu laid out for a phone's glass and a thumb (Ryan, 22 December: "Biggest offender is
+## the back button being in the top-right corner"; of rows of words, "size-changing tabs" and lists
+## that scroll sideways): BACK stands in the one place at the foot's left; whatever can be tapped, on
+## the page or on the popup over it, is a thumb's size and on the glass, side to side; a row of tabs
+## is one width and a list's tiles one size; and no list scrolls but down. `seen` keeps where BACK
+## stood on the pages before.
+func _thumbs(vp: Viewport, s: MenuScreen, page: String, seen: Dictionary) -> void:
+	_settle(vp, s)
+	var glass := Rect2(Vector2.ZERO, Vector2(vp.size))
+	var at := "%s at %d tall" % [page, int(glass.size.y)]
+	if s._panel.is_visible_in_tree():
+		var panel := s._panel.get_global_rect()
+		var head := s._head.get_global_rect()
+		assert_true(panel.end.y <= glass.end.y and panel.position.y >= head.end.y, "%s: the panel stands between the head and the glass's foot (%s)" % [at, panel])
+		assert_true(absf(s._covered.x - head.end.y) <= 1.0 and absf(glass.size.y - s._covered.y - panel.position.y) <= 1.0, "%s: the place behind is told what is left of the glass, %.0f to %.0f (told %.0f to %.0f)" % [at, head.end.y, panel.position.y, s._covered.x, glass.size.y - s._covered.y])
+	if s._bar.back.is_visible_in_tree():
+		var back := s._bar.back.get_global_rect()
+		var key := "back:%d" % int(glass.size.y)
+		if not seen.has(key):
+			seen[key] = back
+		assert_eq(back, seen[key], "%s: BACK is where it always is" % at)
+		assert_true(back.end.x < glass.size.x * 0.33 and back.position.y > glass.size.y * 0.85 and back.size.y >= FootBar.TALL, "%s: at the foot's left, a thumb's size (%s)" % [at, back])
+	for b in s.find_children("*", "BaseButton", true, false):
+		if not (b as Control).is_visible_in_tree():
+			continue
+		var r: Rect2 = (b as Control).get_global_rect()
+		var says := str(b.get("title")) if b is HudTile or b is HudCard else str(b.get("text"))
+		assert_true(r.position.x >= 0.0 and r.end.x <= glass.size.x, "%s: %s stands on the glass (%s)" % [at, says, r])
+		assert_true(r.size.x >= 56.0 and r.size.y >= 56.0, "%s: %s is a thumb's size (%s)" % [at, says, r.size])
+		if not _scrolls(b, s):
+			assert_true(r.position.y >= 0.0 and r.end.y <= glass.size.y, "%s: %s stands on the glass, top to bottom (%s)" % [at, says, r])
+	for scroll in s.find_children("*", "ScrollContainer", true, false):
+		if (scroll as Control).is_visible_in_tree():
+			assert_eq((scroll as ScrollContainer).horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED, "%s: no list scrolls sideways" % at)
+	for grid in s.find_children("*", "GridContainer", true, false):
+		var sizes := {}
+		for t in (grid as GridContainer).get_children():
+			if (t is HudTile or t is HudButton) and (t as Control).is_visible_in_tree():
+				sizes[Vector2i((t as Control).size.round())] = true
+		assert_true(_one_size(sizes.keys()), "%s: a list's tiles are one size (%s)" % [at, sizes.keys()])
+	for row in s._fixed.get_children():
+		if row is HBoxContainer and row.get_child_count() > 0 and row.get_children().all(func(c) -> bool: return c is HudButton):
+			assert_true(_one_size(row.get_children().map(func(c) -> Vector2i: return Vector2i((c as Control).size.round()))), "%s: tabs are one width" % at)
+
+
+## Whether what stands on a page is inside one of its scrollers.
+func _scrolls(b: Node, s: Node) -> bool:
+	var n := b.get_parent()
+	while n != null and n != s:
+		if n is ScrollContainer:
+			return true
+		n = n.get_parent()
+	return false
+
+
+## Whether sizes are one, to the pixel a container rounds to.
+func _one_size(sizes: Array) -> bool:
+	return sizes.all(func(a: Vector2i) -> bool: return absi(a.x - (sizes[0] as Vector2i).x) <= 1 and a.y == (sizes[0] as Vector2i).y)

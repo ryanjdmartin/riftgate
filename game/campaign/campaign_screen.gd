@@ -1,16 +1,12 @@
 class_name CampaignScreen
-extends Control
+extends MenuScreen
 
 ## The campaign between its battles (sim/campaign.gd, the bible's section 3), in the places CARE
 ## works in (Ryan, 12 December: "immersion means matching the style of the battles and skirmish,
 ## with the same fidelity and flair"), in the flow he drew on 14 December
-## (docs/campaign_flow_proposal.md) and laid out for a phone (22 December: "Taps are cheap on
-## mobile, opening popups, highlighting selections in callouts, standard mobile first design
-## elements"). Every page is one shape: what it is at the head, with MENU; the place it stands in;
-## and a panel at the foot of the glass holding tiles to tap (HudTile), what the chosen one says
-## under them (HudCallout), and the page's foot (FootBar), BACK at its left and what to do next at
-## its right. What is read once and put away opens as a popup (HudSheet), and nothing scrolls
-## sideways. The menu over the staging ground has five rooms:
+## (docs/campaign_flow_proposal.md) and laid out for a phone as every page is (MenuScreen): what it
+## is at the head, with the salvage and MENU; the place it stands in; and the panel at the foot of the
+## glass. The menu over the staging ground has five rooms:
 ##   MISSION      mission select on the briefing room's table (MissionMap, HoloTable) under the
 ##                Convergence (ConvergenceBand): a front's sheet, then its BRIEFING, where that
 ##                battle's intel is read, the squad and the commander's powers are chosen and a
@@ -43,10 +39,6 @@ signal back_requested   # the MENU's QUIT, BACK at the draft, or the run's end: 
 signal quit_requested   # QUIT from a battle's menu: the same
 
 const BATTLE_SCENE := preload("res://game/battle/battle_screen.tscn")
-const SCRIM_UNDER := 44.0   # the head's shade fades out this far under the head
-const SIDE := 20.0          # the glass left either side of a page, and over and under it
-const EDGE := 14.0
-const PAD := 14.0           # the panel's margin
 const VIEWS := ["hub", "map", "brief", "hangar", "frame", "inventory", "basics", "intel", "engineering", "procurement"]
 const BACK_TO := {"map": "hub", "brief": "map", "hangar": "hub", "frame": "hangar", "inventory": "hangar", "basics": "hangar", "intel": "hub", "engineering": "hub", "procurement": "hub"}   # where BACK leads from each
 const IN_BAY := ["hangar", "frame", "inventory", "basics"]   # the views that stand in the bay
@@ -56,47 +48,23 @@ const IN_BAY := ["hangar", "frame", "inventory", "basics"]   # the views that st
 const SHARE := {"draft": 0.6, "reward": 0.6, "pick": 0.62, "frame": 0.66, "inventory": 0.6, "basics": 0.6, "procurement": 0.56, "intel": 0.74, "brief": 0.62, "map": 0.6}
 const SHARE_ELSE := 0.62
 const STEADY := ["draft", "reward", "pick", "inventory", "basics", "procurement", "intel"]
-const LIST_LEAST := 208.0   # the tiles keep a row and the top of the next, however much the callout says
 
 var run: Campaign = null          # null while the draft waits: the run is made by its picks
 var seed_value: int = 1           # the seed a drafted run is made on
 var autosave_enabled := false     # the main menu turns it on; tests and standalone runs never write
 var save_path: String = SaveGame.RUN_PATH
-var scenery := true               # the places in 3D; a test of the handlers alone builds none
 
-var _db: ContentDB
-var _glass := Vector2(720.0, 1280.0)
-var _scene: Control               # the place shown, under everything
-var _scrim: TextureRect           # the place darkened behind the head, so its words read over a lit wall
 var _yard: StagingGround = null
 var _yard_tex: TextureRect = null
 var _yard_of := ""                # the roster the yard was built for
 var _yard_scene := ""             # and the scene it is: its setting, hour and bustle
 var _map: MissionMap = null
-var _bay: MechBay = null
-var _bay_tex: TextureRect = null
-var _bay_drag: Control = null
-var _bay_of := ""                 # the Frame on the pad, as it was built
 var _placed := ""                 # the place shown: "yard", "table", "bay", "room"
-var _head: VBoxContainer
-var _title: Label
-var _sub: Label
 var _money: VBoxContainer         # the salvage, in the head beside MENU
 var _money_n: Label
 var _band: ConvergenceBand
-var _panel: HudPanel
-var _fixed: VBoxContainer         # what stands over the tiles: a sheet's rows, a page's tabs
-var _scroll: ScrollContainer      # the tiles, or a page's lines
-var _list: VBoxContainer
-var _callout: HudCallout          # what the chosen tile says
-var _say: ScrollContainer         # and its scroller, for one that says more than the page has room for
-var _bar: FootBar                 # the page's foot,
-var _primary: HudButton           # and its filled button, the one thing to do next
-var _codex: CodexBox
-var _info: HudSheet = null         # the popup over the glass while it is read
 var _battle: BattleScreen = null
 var _view := "hub"         # between battles, one of VIEWS: the menu ("hub") or a room of it
-var _tabs := {}            # the tab each tabbed page is on, by the page
 var _room: Showroom = null
 var _room_tex: TextureRect = null
 var _room_tap: Control = null     # a tap on the room's glass picks the item it lands on
@@ -105,7 +73,6 @@ var _item := ""            # the item chosen in procurement, by its key ("city|k
 var _shelf_items: Array = []   # the shelf as this visit found it, the room's layout: an item bought since stands sold
 var _shelf_at := -1        # the run's turn that shelf was drawn at
 var _held := ""            # the tile chosen in the inventory or the basics, by its id; "" for none
-var _shown_tile: Control = null   # the chosen tile, kept in the list's window
 var _open_uid := -1        # the Frame whose page is open in the hangar
 var _ledger: Dictionary = {}   # the run as that page found it (`_take_ledger`), {} with no page open
 var _built: Dictionary = {}    # component id -> copies of a basic built on that page and not yet saved
@@ -118,7 +85,6 @@ var _squad: Array = []     # the Frames deploying, roster uids in the order they
 var _benched: Array = []   # the ready Frames the player took off the squad, so no refresh puts them back
 var _picked: Array = []    # the draft's picks, in order
 var _shown := 0            # the Frame on the pad: its place in the draft, or in the roster
-var _pick: Dictionary = {} # what a Frame's panel is choosing for, {} for nothing: {"kind": "hardpoint" or "module", "uid", "slot"}, with "tab" its list and "take" the tile chosen in it
 var _choice := -1          # the choice selected of a reward, -1 for none
 var _report: Dictionary = {}   # the battle just ended (Campaign.finish_battle's), or {"passed": true}, while its report shows
 var _events: Array = []        # what the Convergence's fall did, a line each: [words, colour]
@@ -153,45 +119,14 @@ func _build() -> void:
 			c.queue_free()
 	_yard = null
 	_map = null
-	_bay = null
 	_room = null
-	_info = null
 	_yard_of = ""
 	_yard_scene = ""
-	_bay_of = ""
 	_placed = ""
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_db = run.db if run != null else ContentDB.load_default()
-	_glass = get_viewport_rect().size if is_inside_tree() else Vector2(720.0, 1280.0)
 	var bg := ColorRect.new()
 	bg.color = Palette.BG
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-	_scene = Control.new()
-	_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_scene)
-	_scrim = TextureRect.new()
-	_scrim.texture = _fade()
-	_scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_scrim.stretch_mode = TextureRect.STRETCH_SCALE
-	_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_scrim.size = Vector2(_glass.x, 240.0)
-	add_child(_scrim)
-	var ins := Hud.safe_insets(self)
-	var frame := MarginContainer.new()
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE   # a touch between the head and the panel is the place's
-	frame.add_theme_constant_override("margin_left", int(SIDE))
-	frame.add_theme_constant_override("margin_right", int(SIDE))
-	frame.add_theme_constant_override("margin_top", int(EDGE + ins.x))
-	frame.add_theme_constant_override("margin_bottom", int(EDGE + ins.y))
-	add_child(frame)
-	var col := VBoxContainer.new()
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 10)
-	frame.add_child(col)
+	var col := _lay_out(bg)
 	_head = VBoxContainer.new()
 	_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_head.add_theme_constant_override("separation", 8)
@@ -200,17 +135,7 @@ func _build() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 16)
 	_head.add_child(row)
-	var titles := VBoxContainer.new()
-	titles.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	titles.add_theme_constant_override("separation", -2)
-	row.add_child(titles)
-	_title = Hud.label("", 34, Palette.INK, Hud.display_bold())
-	_title.clip_text = true
-	titles.add_child(_title)
-	_sub = Hud.label("", 18, Palette.HUD, Hud.display_bold())
-	_sub.clip_text = true
-	titles.add_child(_sub)
+	row.add_child(_make_titles())
 	_money = VBoxContainer.new()
 	_money.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_money.add_theme_constant_override("separation", -4)
@@ -234,34 +159,7 @@ func _build() -> void:
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(gap)
-	_panel = HudPanel.new(PAD)
-	_panel.size_flags_vertical = Control.SIZE_SHRINK_END
-	_panel.resized.connect(_cover.call_deferred)
-	col.add_child(_panel)
-	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 12)
-	_panel.add_child(body)
-	_fixed = VBoxContainer.new()
-	_fixed.add_theme_constant_override("separation", 10)
-	_fixed.minimum_size_changed.connect(_fit_panel)
-	body.add_child(_fixed)
-	_scroll = Hud.scroller()
-	body.add_child(_scroll)
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 12)
-	_list.minimum_size_changed.connect(_fit_panel)
-	_scroll.add_child(_list)
-	_say = Hud.scroller()
-	body.add_child(_say)
-	_callout = HudCallout.new()
-	_callout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_callout.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_callout.minimum_size_changed.connect(_fit_panel)
-	_say.add_child(_callout)
-	_bar = FootBar.new(_on_back, _on_primary)
-	body.add_child(_bar)
-	_primary = _bar.primary
+	col.add_child(_make_panel())
 	_codex = CodexBox.new()
 	add_child(_codex)
 	_refresh()
@@ -287,39 +185,26 @@ func _page() -> String:
 	return "pick" if _phase() == "frame" and not _pick.is_empty() else _phase()
 
 
-## The width a row of the panel has, and a line of its callout, clear of its scroller's bar.
-func _across() -> float:
-	return _glass.x - (SIDE + PAD) * 2.0
+## A page's share of the glass (SHARE), and whether it takes all of it whatever it shows (STEADY).
+func _panel_most() -> float:
+	return roundf(_tall() * float(SHARE.get(_page(), SHARE_ELSE)))
 
 
-func _say_across() -> float:
-	return HudCallout.room(_across()) - Hud.SCROLL_BAR
+func _panel_steady() -> bool:
+	return STEADY.has(_page()) and not (_page() == "reward" and _fixed.get_child_count() == 0)   # one thing put up is a page as tall as what it says
 
 
-## The head's two lines, each stepped down until it fits what MENU and the salvage leave it.
-func _fit_head() -> void:
+## The room MENU and the salvage leave the head's two lines.
+func _head_room() -> float:
 	var room := _glass.x - SIDE * 2.0 - 112.0 - 16.0
 	if _money.visible:
 		room -= maxf(84.0, Hud.display_bold().get_string_size(_money_n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 6.0) + 16.0
-	for pair in [[_title, 34, 22], [_sub, 18, 14]]:
-		var l: Label = pair[0]
-		var px := int(pair[1])
-		while px > int(pair[2]) and Hud.display_bold().get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 8.0 > room:
-			px -= 1
-		l.add_theme_font_size_override("font_size", px)
-	_sub.visible = not _sub.text.is_empty()
+	return room
 
 
 ## Every view from the run as it stands.
 func _refresh() -> void:
-	_close_info()
-	for host in [_fixed, _list]:
-		for c in (host as Node).get_children():
-			host.remove_child(c)
-			c.queue_free()
-	_callout.clear()
-	_bar.clear()
-	_shown_tile = null
+	_clear_page()
 	var phase := _phase()
 	var bay := phase == "draft" or phase == "reward" or IN_BAY.has(phase)   # the panel under the pad
 	_band.visible = run != null and (phase == "hub" or phase == "map" or phase == "brief" or phase == "report")
@@ -360,55 +245,8 @@ func _refresh() -> void:
 			_procurement()
 		_:
 			_hub()
-	_fit_head()
-	_fixed.visible = _fixed.get_child_count() > 0
-	Hud.pass_touches(_list)   # a drag scrolls from anywhere on it, the tiles and their buttons too
-	Hud.pass_touches(_callout)
-	_scroll.scroll_vertical = 0
-	_say.scroll_vertical = 0
-	_fit_panel()
-	_fit_panel.call_deferred()   # again once laid out: a wrapped line knows its height only then
-	_cover.call_deferred()
-
-
-## The panel's height, and how the tiles and the callout share it. The callout is as tall as what it
-## says, the tiles giving way to it down to LIST_LEAST, and past that it scrolls; a page of STEADY
-## keeps its share of the glass, the tiles taking what is left.
-func _fit_panel() -> void:
-	if _bar == null:
-		return
-	var page := _page()
-	var ins := Hud.safe_insets(self)
-	var most := roundf((_glass.y - ins.x - ins.y - EDGE * 2.0) * float(SHARE.get(page, SHARE_ELSE)))
-	var list := _list.get_combined_minimum_size().y if _list.get_child_count() > 0 else 0.0
-	var say := _callout.get_combined_minimum_size().y if _callout.visible else 0.0
-	_scroll.visible = list > 0.0
-	_say.visible = say > 0.0
-	var rest := _panel.get_combined_minimum_size().y - (_scroll.custom_minimum_size.y if _scroll.visible else 0.0) - (_say.custom_minimum_size.y if _say.visible else 0.0)
-	var room := maxf(LIST_LEAST, most - rest)
-	var steady := STEADY.has(page) and not (page == "reward" and _fixed.get_child_count() == 0)   # one thing put up is a page as tall as what it says
-	if list <= 0.0:
-		say = room if steady else minf(say, room)   # the tiles stand over it, unscrolled
-	else:
-		say = minf(say, room - minf(list, LIST_LEAST))
-		list = room - say if steady else minf(list, room - say)
-	_scroll.custom_minimum_size = Vector2(0.0, maxf(0.0, list))
-	_say.custom_minimum_size = Vector2(0.0, maxf(0.0, say))
-	if _shown_tile != null and is_inside_tree():
-		_keep_shown.call_deferred()
-
-
-## The chosen tile scrolled into the list's window.
-func _keep_shown() -> void:
-	if is_instance_valid(_shown_tile) and _scroll.is_ancestor_of(_shown_tile):
-		_scroll.ensure_control_visible(_shown_tile)
-
-
-## A view drawn again where the finger left it.
-func _refresh_in_place() -> void:
-	var keep := _scroll.scroll_vertical
-	_refresh()
-	_scroll.set_deferred("scroll_vertical", keep)
+	_fit_titles(_head_room())
+	_page_drawn()
 
 
 func _show_view(view: String) -> void:
@@ -516,44 +354,11 @@ func _save() -> void:
 		SaveGame.save_campaign(run, save_path)
 
 
-## A popup over the page, the one before it shut: a tap outside it or the phone's back shuts it.
-func _open_info(title: String, note: String = "") -> HudSheet:
-	_close_info()
-	var s := HudSheet.open(self, title, note)
-	_keep_info(s)
-	return s
-
-
-func _keep_info(s: HudSheet) -> void:
-	_info = s
-	s.closed.connect(func() -> void:
-		if _info == s:
-			_info = null)
-
-
-func _close_info() -> void:
-	if _info != null:
-		_info.close()
-		_info = null
-
-
 ## A tab tapped on the page `page`.
 func _show_tab(key: String, page: String) -> void:
 	_tabs[page] = key
 	_held = ""
 	_refresh()
-
-
-## The tab the page `page` stands on, of `list` ([key, word, count] each): the one the player chose,
-## or the first with anything in it.
-func _tab_of(page: String, list: Array) -> String:
-	var shown := str(_tabs.get(page, ""))
-	if list.any(func(t) -> bool: return str(t[0]) == shown):
-		return shown
-	for t in list:
-		if int(t[2]) != 0:
-			return str(t[0])
-	return str(list[0][0])
 
 
 # ---------------------------------------------------------------- the places
@@ -575,15 +380,6 @@ func _show_place(place: String) -> void:
 				_scene.add_child(_map)
 				_map.setup(_db, _glass, Hud.density(self))
 				_map.city_tapped.connect(_choose_front)
-		"bay":
-			if _bay == null:
-				_bay = MechBay.new()
-				_scene.add_child(_bay)
-				_bay.setup(_db, _glass, Hud.density(self))
-				_bay_tex = _picture(_bay)
-				_bay_drag = Control.new()
-				_bay_drag.gui_input.connect(_on_bay_drag)
-				_scene.add_child(_bay_drag)
 		"room":
 			if _room == null:
 				_room = Showroom.new()
@@ -594,10 +390,8 @@ func _show_place(place: String) -> void:
 				_room_tap.gui_input.connect(_on_room_tap)
 				_scene.add_child(_room_tap)
 	_run_place(_yard, _yard_tex, place == "yard")
-	_run_place(_bay, _bay_tex, place == "bay")
+	_stand_bay(place == "bay")
 	_run_place(_room, _room_tex, place == "room")
-	if _bay_drag != null:
-		_bay_drag.visible = place == "bay"
 	if _room_tap != null:
 		_room_tap.visible = place == "room"
 	if _map != null:
@@ -640,61 +434,14 @@ func _fit_key(m: Campaign.Machine) -> String:
 	return "%d:%s:%s:%d:%s" % [m.uid, m.chassis, ",".join(m.loadout), m.tier, ",".join(m.branches)]
 
 
-## The head's shade: the ground colour, near solid from the top and fading out at its foot.
-func _fade() -> GradientTexture2D:
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.72, 1.0])
-	g.colors = PackedColorArray([Color(Palette.BG, 0.97), Color(Palette.BG, 0.9), Color(Palette.BG, 0.0)])
-	var tex := GradientTexture2D.new()
-	tex.gradient = g
-	tex.fill_from = Vector2(0.0, 0.0)
-	tex.fill_to = Vector2(0.0, 1.0)
-	tex.width = 4
-	tex.height = 96
-	return tex
-
-
-## A place's picture on the glass.
-func _picture(place: SubViewport) -> TextureRect:
-	var tex := TextureRect.new()
-	tex.texture = place.get_texture()
-	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex.stretch_mode = TextureRect.STRETCH_SCALE
-	tex.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # a picture drawn smaller than the glass is smoothed as it is stretched (Settings.yard_scale)
-	tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_scene.add_child(tex)
-	return tex
-
-
-func _run_place(place: SubViewport, picture: TextureRect, on: bool) -> void:
-	if place == null:
-		return
-	FramePace.pace(place, "menu", on)
-	place.set_process(on)
-	if picture != null:
-		picture.visible = on
-
-
-## Tell the place shown what of the glass the head and the panel cover, so it frames itself in the
-## rest; the bay's drag takes what is left, and the head's shade reaches just under the head.
-func _cover() -> void:
-	if not is_inside_tree():
-		return
-	var top := _head.get_global_rect().end.y
-	var foot := _glass.y - _panel.get_global_rect().position.y
-	_scrim.size = Vector2(_glass.x, top + SCRIM_UNDER)
-	if not scenery:
-		return
+## The place shown frames itself in what the head and the panel leave of the glass.
+func _cover_place(top: float, foot: float) -> void:
 	match _placed:
 		"table":
 			if _map != null:
 				_map.table.cover(top, foot)
 		"bay":
-			if _bay != null:
-				_bay.cover(top, foot)
-				_bay_drag.position = Vector2(0.0, top)
-				_bay_drag.size = Vector2(_glass.x, maxf(0.0, _glass.y - foot - top))
+			_cover_bay(top, foot)
 		"room":
 			if _room != null:
 				_room.cover(top, foot)
@@ -720,22 +467,9 @@ func _on_room_tap(event: InputEvent) -> void:
 		_show_item(key)
 
 
-func _on_bay_drag(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and ((event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-		_bay.turn((event as InputEventMouseMotion).relative.x * 0.012)
-
-
 ## A roster's Frame as the battle would field it.
 func _unit(m: Campaign.Machine) -> Unit:
 	return _db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate(), m.branches.duplicate(), m.tier)
-
-
-## Stand a Frame on the bay's pad, unless it stands there already as it is.
-func _to_pad(u: Unit, key: String) -> void:
-	if not scenery or _bay == null or key == _bay_of:
-		return
-	_bay_of = key
-	_bay.show_frame(u.chassis_id, MechView3D.plan_for(u, _db), u.paint, u.id)
 
 
 ## A roster's Frame on the pad.
@@ -770,19 +504,6 @@ func _draft() -> void:
 		b.glyph = "check" if taken else ""
 		b.state_marked = taken
 	_bar.offer("BEGIN", "%d/%d" % [_picked.size(), Campaign.START_MACHINES], _picked.size() == Campaign.START_MACHINES)
-
-
-## A Frame in the callout: everything it is chosen by, each entry of its die opening what it says.
-func _say_frame(u: Unit, note: String = "") -> void:
-	for row in RunCards.frame_rows(_db, _codex, u, _say_across(), func(i: int) -> void: _read_entry(u, i), note):
-		_callout.say(row)
-
-
-## A die's entry read in a popup.
-func _read_entry(u: Unit, place: int) -> void:
-	var f: Face = Effects.upgraded_face(u, u.die.faces[place])
-	_close_info()
-	_keep_info(RunCards.read_entry(self, _db, f, RunCards.rules_on(_db, u, f.component), "ENTRY %s" % Hud.roman(place + 1)))
 
 
 func _toggle_pick(id: String) -> void:
@@ -1046,8 +767,7 @@ func _read_offer(it: Dictionary) -> void:
 		"chassis":
 			_codex.open(_db.codex_for_unit(_db.make_mech(id)))
 		"module":
-			var s := _open_info(_db.module_name(id).to_upper(), "MODULE")
-			s.add(RunCards.said("", _db.module_description(id), s.room()))
+			_read_module(id)
 		_:
 			_close_info()
 			_keep_info(RunCards.read_entry(self, _db, RunCards.face_of(_db, id), RunCards.piece_rules(_db, id)))
@@ -1177,17 +897,6 @@ func _roster_tile(m: Campaign.Machine, on_pressed: Callable) -> HudTile:
 
 func _shop_word(m: Campaign.Machine) -> String:
 	return "WRECKED: IN THE SHOP FOR %d BATTLE%s" % [m.shop, "" if m.shop == 1 else "S"]
-
-
-## A button in a row of a page's own, a share of its width each.
-func _button(word: String, on_pressed: Callable, enabled := true, filled := false) -> HudButton:
-	var b := HudButton.new(word, on_pressed)
-	b.font_size = 21
-	b.filled = filled
-	b.custom_minimum_size = Vector2(0, 68)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.set_enabled(enabled)
-	return b
 
 
 ## The Frames deploying, in order: a Frame gone to the shop leaves the squad, and every ready
@@ -1389,25 +1098,15 @@ func _frame_page() -> void:
 			_read_entry(u, i)
 		else:
 			_open_hardpoint(m.uid, mini(i - fixed_n, m.loadout.size())), true))
-	var slots := run.module_slots(m)
-	var tiles: Array = []
-	for i in range(slots):
-		var held := i < m.modules.size()
-		var t := HudTile.new(_db.module_name(str(m.modules[i])).to_upper() if held else "EMPTY MODULE SLOT")
-		t.wide = true
-		t.glyph = "module" if held else "plus"
-		t.socket = not held
-		t.tag = "module:%d" % i
-		if in_shop:
-			if held:
-				t.pressed.connect(_read_offer.bind({"kind": "module", "id": str(m.modules[i])}))
+	var held: Array = []
+	for i in range(run.module_slots(m)):
+		held.append(str(m.modules[i]) if i < m.modules.size() else "")
+	if not held.is_empty():
+		_list.add_child(_slot_tiles(held, func(i: int) -> void:
+			if in_shop:
+				_read_module(str(held[i]))
 			else:
-				t.disabled = true
-		else:
-			t.pressed.connect(_open_module.bind(m.uid, mini(i, m.modules.size())))
-		tiles.append(t)
-	if not tiles.is_empty():
-		_list.add_child(HudTile.grid(tiles, 2, HudTile.WIDE))
+				_open_module(m.uid, mini(i, m.modules.size())), in_shop))
 	if _stats_open:
 		_callout.say(RunCards.numbers(u))
 		if not u.passive.is_empty():
@@ -1480,84 +1179,6 @@ func _pick_hardpoint(m: Campaign.Machine) -> void:
 	_offer_pick(m)
 
 
-## A picker's head: the slot and what it holds, with what that says in short, so the piece chosen
-## under it is read against it; a tap on it says the rest.
-func _slot_head(place: String, held: String, empty: String, face: Face, on_read: Callable) -> void:
-	if held.is_empty():
-		var t := HudTile.new(empty)
-		t.wide = true
-		t.foot = place
-		t.name_size = 21
-		t.glyph = "plus"
-		t.socket = true
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		t.tag = "fitted"
-		_fixed.add_child(HudTile.grid([t], 1, HudTile.WIDE))
-		return
-	var card := HudCard.new(_across(), (_db.component_name(held) if face != null else _db.module_name(held)).to_upper(), on_read)
-	card.state("%s  ·  FITTED" % place)
-	if face != null:
-		card.show_face(face)
-		card.say_lines(RunCards.entry_said(_db, face))
-	else:
-		card.marked("module")
-		card.say(_db.module_description(held))
-	card.tag = "fitted"
-	_fixed.add_child(card)
-
-
-## A piece to choose in a picker, or a module: `take` names it in its list.
-func _pick_tile(take: String, id: String, foot: String, count: String = "", afford := true) -> HudTile:
-	var on := _choose_pick.bind(take)
-	var t := RunCards.module_tile(_db, id, on) if _db.modules.has(id) else RunCards.piece_tile(_db, id, on)
-	t.foot = foot
-	t.foot_ink = Color(0, 0, 0, 0) if afford else Palette.LOSS
-	t.dim = not afford
-	t.count = count
-	t.chosen = take == str(_pick.get("take", ""))
-	if t.chosen:
-		_shown_tile = t
-		_pick["id"] = id
-	t.tag = take
-	return t
-
-
-## A tile of a picker tapped: it says what it is; tapped again, let go.
-func _choose_pick(take: String) -> void:
-	_pick["take"] = "" if str(_pick.get("take", "")) == take else take
-	_refresh_in_place()
-
-
-## Tiles in the list, or the line that says there are none.
-func _show_tiles(tiles: Array, none: String, height: float) -> void:
-	if tiles.is_empty():
-		_list.add_child(_line(none, Hud.soft_ink()))
-	else:
-		_list.add_child(HudTile.grid(tiles, 4, height))
-
-
-## The picker's tabs over its list: `tabs` is [key, word, count] in order. The tab shown is the one
-## the player chose, or the first with anything in it as the picker opens (Ryan, 21 December, of a
-## list whose shop sat a long scroll down: "Can't it be tabs?"). Returns the key shown.
-func _pick_tabs(tabs: Array) -> String:
-	var shown := str(_pick.get("tab", ""))
-	if not tabs.any(func(t) -> bool: return str(t[0]) == shown):
-		shown = str(tabs[0][0])
-		for t in tabs:
-			if int(t[2]) > 0:
-				shown = str(t[0])
-				break
-		_pick["tab"] = shown
-	_fixed.add_child(RunCards.tabs(tabs, shown, _pick_tab))
-	return shown
-
-
-func _pick_tab(key: String) -> void:
-	_pick["tab"] = key
-	_pick["take"] = ""
-	_refresh()
-
-
 ## The callout for the tile chosen in a picker, and the button that puts it on: FIT from the stores,
 ## TAKE off another Frame, BUILD or BUY at its price.
 func _offer_pick(m: Campaign.Machine) -> void:
@@ -1576,19 +1197,8 @@ func _offer_pick(m: Campaign.Machine) -> void:
 			for w in _slot_items(str({"hardpoint": "component", "module": "module"}[str(_pick["kind"])])):
 				if str(w["key"]) == str(_pick["take"]):
 					price = int(w["price"])
-	_say_piece(id, m)
+	_say_piece(id, null if _db.modules.has(id) else _db.make_mech(m.chassis, m.uid, Vector2i.ZERO, [id], m.modules.duplicate(), m.branches.duplicate(), m.tier))
 	_bar.offer(word, "%d SALVAGE" % price if price > 0 else "", run.salvage >= price)
-
-
-## What a component or a module is, in the callout; on the Frame `m`, as it would be there.
-func _say_piece(id: String, m: Campaign.Machine = null) -> void:
-	if _db.modules.has(id):
-		_callout.say(RunCards.called(_db.module_name(id).to_upper()))
-		_callout.say(RunCards.said("", _db.module_description(id), _say_across()))
-		return
-	_callout.say(RunCards.called(_db.component_name(id).to_upper()))
-	var rules := RunCards.piece_rules(_db, id) if m == null else RunCards.rules_on(_db, _db.make_mech(m.chassis, m.uid, Vector2i.ZERO, [id], m.modules.duplicate(), m.branches.duplicate(), m.tier), id)
-	_callout.say(RunCards.entry_lines(_db, RunCards.face_of(_db, id), rules, _say_across()))
 
 
 ## The picker's button: the tile chosen, put on.
@@ -1652,7 +1262,7 @@ func _open_module(uid: int, slot: int) -> void:
 func _pick_module(m: Campaign.Machine) -> void:
 	var slot := mini(int(_pick["slot"]), m.modules.size())
 	var held := str(m.modules[slot]) if slot < m.modules.size() else ""
-	_slot_head("SLOT %s" % Hud.roman(slot + 1), held, "EMPTY MODULE SLOT", null, _read_offer.bind({"kind": "module", "id": held}))
+	_slot_head("SLOT %s" % Hud.roman(slot + 1), held, "EMPTY MODULE SLOT", null, _read_module.bind(held))
 	var tiles: Array = []
 	var none := ""
 	match _pick_tabs([["inventory", "INVENTORY", _stored_modules().size()], ["shop", "SHOP", _slot_items("module").size()]]):
@@ -1971,17 +1581,7 @@ func _briefing() -> void:
 		tiles.append(t)
 	_list.add_child(HudTile.grid(tiles, 4, HudTile.TALL_FOOT))
 	_list.add_child(RunCards.section("THE COMMANDER'S POWERS"))
-	var picks: Array = Commander.legal(run.powers, _db)
-	var powers: Array = []
-	for slot in range(Commander.slots(_db)):
-		var id := str(picks[slot]) if slot < picks.size() else ""
-		var t := HudTile.new(Commander.name_of(id, _db).to_upper(), _open_power.bind(slot))
-		t.wide = true
-		t.glyph = PowerSlotView.glyph_for(str(_db.powers.get(id, {}).get("effect", "")))
-		t.foot = "POWER %s" % Hud.roman(slot + 1)
-		t.tag = "power:%d" % slot
-		powers.append(t)
-	_list.add_child(HudTile.grid(powers, 2, HudTile.WIDE))
+	_list.add_child(_power_tiles(Commander.legal(run.powers, _db), _open_power))
 	_bar.offer("DEPLOY", "SQUAD %d/%d" % [_squad.size(), Campaign.SQUAD], not _squad.is_empty())
 
 
@@ -2005,19 +1605,8 @@ func _ask_rush(uid: int) -> void:
 	b.under = "%d SALVAGE" % price
 
 
-## A power's slot opened: every power to bring, a card each, in a popup; a tap brings it.
 func _open_power(slot: int) -> void:
-	var picks: Array = Commander.legal(run.powers, _db)
-	var s := _open_info("POWER %s" % Hud.roman(slot + 1), "BRING ONE")
-	for id in Commander.ids(_db):
-		var at := picks.find(id)
-		var card := HudCard.new(s.room(), Commander.name_of(str(id), _db).to_upper(), _set_power.bind(slot, str(id)) if at != slot else _close_info)
-		card.marked(PowerSlotView.glyph_for(str(_db.powers.get(id, {}).get("effect", ""))))
-		card.state("BROUGHT" if at == slot else ("IN SLOT %s" % Hud.roman(at + 1) if at >= 0 else ""))
-		card.chosen = at == slot
-		card.say(Commander.description(str(id), _db))
-		card.tag = str(id)
-		s.add(card)
+	_choose_power(slot, Commander.legal(run.powers, _db), _set_power)
 
 
 func _set_power(slot: int, power_id: String) -> void:
@@ -2388,31 +1977,6 @@ func _over() -> void:
 			standing += 1
 	_list.add_child(_line(("The party's line is broken at the capital. " if run.won else "The capital's gate is down. ") + "%d of %d cities stand." % [standing, run.cities.size() - 1]))
 	_bar.offer("MAIN MENU")
-
-
-# ---------------------------------------------------------------- pieces
-
-## A line of a page's own words, wrapped to the panel.
-func _line(text: String, colour: Color = Palette.INK) -> Label:
-	var l := Hud.label(text, 20, colour)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return l
-
-
-func _maker_name(id: String) -> String:
-	return str(_db.makers.get(id, {}).get("name", id))
-
-
-func _chassis_name(id: String) -> String:
-	return str(_db.chassis.get(id, {}).get("name", id)).to_upper()
-
-
-func _domain_name(fid: String) -> String:
-	return str(_db.factions.get(fid, {}).get("name", fid)).to_upper()
-
-
-func _foe_name(fid: String) -> String:
-	return str(_db.foes.get(fid, {}).get("name", fid)).to_upper()
 
 
 ## The phone's own back does what BACK does: a popup first, then the page. With no BACK on the page
