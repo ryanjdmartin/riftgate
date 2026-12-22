@@ -912,3 +912,40 @@ func test_a_slot_buys_off_the_shelf_on_the_bill() -> void:
 		assert_eq(str(m.modules[0]), str(mods[0]["id"]), "bought straight into the slot")
 		s._discard_frame()
 	s.free()
+
+
+## The phone's own back (22 December: it shut the app from the hangar, Godot's default) is BACK in
+## a run's places, shuts the menu a page at a time, leaves the run from its hub, and never shuts
+## the app from inside a mode.
+func live_test_the_phones_back_is_back_and_never_shuts_the_app_in_a_run() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var quits := tree.quit_on_go_back
+	var menu: MainMenu = preload("res://game/main_menu.gd").new()
+	tree.root.add_child(menu)
+	assert_false(tree.quit_on_go_back, "the engine no longer shuts the app on it")
+	var s := _drafted()
+	menu._show(s)
+	for step in [["hangar", "hub"], ["frame", "hangar"], ["inventory", "hangar"], ["brief", "map"], ["procurement", "hub"]]:
+		if step[0] == "frame":
+			s._open_frame(s.run.roster[0].uid)
+		else:
+			s._front = str(s.run.fronts()[0])   # a briefing is a chosen city's
+			s._show_view(str(step[0]))
+		assert_false(menu._phone_back(), "taken from %s" % step[0])
+		assert_eq(s._phase(), step[1], "and it is BACK there")
+	s._show_view("hangar")
+	s._open_menu()
+	s._menu._show_page("trials")
+	for page in ["settings", "paused"]:
+		assert_false(menu._phone_back(), "the menu takes it")
+		assert_eq(s._menu._page, page, "a page up")
+	menu._phone_back()
+	assert_false(s._menu.is_open(), "then shut")
+	assert_eq(s._phase(), "hangar", "the place under it unmoved")
+	menu._phone_back()
+	assert_false(menu._phone_back(), "the hub's is taken too")
+	assert_true(menu._current == null, "and leaves the run")
+	menu.show_page("title")
+	assert_true(menu._phone_back(), "the bare title alone lets the app shut")
+	menu.free()
+	tree.quit_on_go_back = quits

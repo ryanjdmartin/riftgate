@@ -43,7 +43,8 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1980 tests, 451,106 checks, green on 4.8 stable (21 December, the performance bonus, the paid repair and the slot picker's tabs). Read the
+- Tests: 1981 tests, green on 4.8 stable (22 December, the phone's own back made BACK, run in three
+  parts; whole on 21 December, 1980 tests and 451,106 checks). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
@@ -197,7 +198,9 @@ play line in the to-do's Ryan list.
   now) and SETTINGS; the squad, a Frame's kit and the commander's powers are picked on the pages
   that field them. A mode, a
   campaign's battle and the return from it, and a Gauntlet's fight open under the loading cover
-  (`LoadingScreen`), which lifts once the screen has drawn. The skirmish screen, the battle
+  (`LoadingScreen`), which lifts once the screen has drawn. The phone's own back is Escape
+  (`MainMenu._phone_back`): BACK in a run's places and the pause menu's pages, a mode's way out
+  elsewhere, and the app shuts on it from the bare title alone. The skirmish screen, the battle
   screen, the pause menu and its settings are built, and the campaign's screens in their three
   places (The campaign, above).
   In a fight a foe stands

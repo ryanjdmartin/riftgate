@@ -61,6 +61,7 @@ var _current: Node = null        # the mode up, null on the menu
 
 
 func _ready() -> void:
+	get_tree().quit_on_go_back = false   # Godot shuts the app on the phone's own back otherwise; `_phone_back` takes it
 	PerfLog.start(get_tree())   # a debug build's frame log, when switched on (RIFTGATE_PERF=1, or user://perf_log on the phone)
 	Settings.apply()
 	refit_trial()
@@ -1250,6 +1251,21 @@ func _back() -> void:
 		_current = null
 	page = _launched_from
 	build(setup)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _phone_back():
+		get_tree().quit()
+
+
+## The phone's own back is Escape: whatever stands on top takes it as `ui_cancel`, a mode's screen
+## before this menu. True where nothing took it, the title bare, and the app shuts as any does there.
+func _phone_back() -> bool:
+	var press := InputEventAction.new()
+	press.action = "ui_cancel"
+	press.pressed = true
+	get_viewport().push_input(press)
+	return not get_viewport().is_input_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -2305,9 +2305,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_codex.close()
 		elif _info != null:
 			_close_info()
-		elif _phase() == "frame" and _battle == null:
+		elif BACK_TO.has(_phase()) and _battle == null:
 			if _pick.is_empty():
-				_leave_frame()   # the phone's own back asks as BACK does
+				_on_corner()   # the phone's own back is BACK, a Frame's page asking as it does
 			else:
 				_close_pick()
 		else:
