@@ -43,7 +43,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1981 tests, 451,360 checks, green on 4.8 stable (22 December, the settings pages' words and the music plate's in the ink). Read the
+- Tests: 1993 tests, 464,730 checks, green on 4.8 stable (22 December, the menus laid out for a thumb). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
@@ -195,7 +195,13 @@ play line in the to-do's Ryan list.
   December), QUICK BATTLE (a battle as a run deals it) and INSTANT SKIRMISH (one fight), each a
   page with its controls and CONTINUE where a save stands, then CODEX (every Frame and Sprite, for
   now) and SETTINGS; the squad, a Frame's kit and the commander's powers are picked on the pages
-  that field them. A mode, a
+  that field them. Its pages and the campaign's are laid out for a phone and a thumb since 22
+  December (his "they aren't laid out with mobile in mind"; the bible's section 6, the menus'
+  row; `game/ui/menu_screen.gd` the base both stand on): BACK and the next thing to do at the
+  foot of the glass, tiles in a grid with the chosen one said under them, popups for what is read
+  once, nothing scrolling sideways. It is a first pass for him to tweak, tested and drawn at a
+  16:9 glass and at his phone's and seen on no phone; the settings pages and the Gauntlet's own
+  screens are laid out as they were. A mode, a
   campaign's battle and the return from it, and a Gauntlet's fight open under the loading cover
   (`LoadingScreen`), which lifts once the screen has drawn. The skirmish screen, the battle
   screen, the pause menu and its settings are built, and the campaign's screens in their three
@@ -445,7 +451,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    feel.
 8. **The screens**: the campaign's stand in their places (the staging ground's four settings,
    the briefing room's table, the bay) and a run plays end to end, the art direction his since
-   13 December; next his read of the staging ground's seventh cut running (every setting made
+   13 December; next his tweaks to the menus' layout for a thumb (22 December, a first pass:
+   The screens, above), and his read of the staging ground's seventh cut running (every setting made
    again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow is built on the proposal's leans
