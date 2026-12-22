@@ -242,19 +242,10 @@ func _apply_pose() -> void:
 		"keywords":
 			s._open_menu()
 			s._menu._show_page("keywords")   # as the menu's KEYWORDS opens it
-		"menu", "settings", "quit", "colours", "trials":
+		"menu", "settings", "quit", "trials":
 			s._open_menu()
 			if _pose != "menu":
 				s._menu._show_page(_pose)
-		"colourpick":
-			# A debug build's COLOURS page with the first swatch's picker open (the wheel, the
-			# sliders and the hex), to judge its size on the phone's layout.
-			s._open_menu()
-			s._menu._show_page("colours")
-			var swatches := s._menu._list.find_children("*", "ColorPickerButton", true, false)
-			if not swatches.is_empty():
-				var pb: ColorPickerButton = swatches[3]   # ENEMY
-				pb.get_popup().popup_centered()
 		"strike":
 			# Spend the first mech's face on the first front foe: the attack animation plays, a
 			# strike at a time (RIFTGATE_SHOT_FRAME catches a burst between its blows), the entry

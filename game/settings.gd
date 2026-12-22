@@ -2,8 +2,7 @@ class_name Settings
 extends RefCounted
 
 ## Player settings, saved to user://settings.cfg: the HUD colour and the display knobs
-## (22 September: the map tuner's useful knobs, made the player's), and a debug build's colour
-## picks (ColourTuner).
+## (22 September: the map tuner's useful knobs, made the player's).
 
 const PATH := "user://settings.cfg"
 
@@ -28,7 +27,6 @@ static var _loaded := false
 const DISPLAY_DEFAULTS := {
 	"brightness": 1.0, "glitch": true, "pace": 1.0, "enemy_pace": 1.0, "scan": true,
 	"music": 1.0, "effects": 1.0, "voice": 1.0,   # Hold The Line at the full knob matches other games on the phone (Ryan, 8 October); the effects and the voice mastered up to sit over it
-	"voice_test": false,   # a debug build's test mode: every one of Jenny's hooks speaks every time
 	"aa_mode": "msaa4",   # AA_MODES: the 3D's anti-aliasing (Hud.aa_mode)
 	"skirmish_controls": "middle",   # SKIRMISH_CONTROLS: where the skirmish's powers' row (Reroll on it) and dice sit
 	"map_view": "wall_left",   # MAP_VIEWS: the battle map's orientation (MapOrient), a view only
@@ -210,7 +208,6 @@ static func apply() -> void:
 				hud = h
 			for key in DISPLAY_DEFAULTS.keys():
 				display[key] = cf.get_value("display", key, DISPLAY_DEFAULTS[key])
-		ColourTuner.load_saved(cf)   # a debug build's colour picks (the pause menu's COLOURS page)
 	# RIFTGATE_HUD=<green|amber|blue> forces the colour for a run without touching the saved
 	# choice: the screenshot tool, to judge a mark against every HUD option.
 	var forced := OS.get_environment("RIFTGATE_HUD")

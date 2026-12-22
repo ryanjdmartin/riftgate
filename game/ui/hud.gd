@@ -169,7 +169,7 @@ static func fxaa() -> bool:
 ## The 2D's smoothing, a debug build's trial (Settings.SMOOTH_2D): "off", every line, box and
 ## polygon the screens draw hard-edged as built, or "msaa4", MSAA 4x on the window's 2D, which
 ## smooths their edges (the chip marks, text and textures are smooth either way). Read from
-## RIFTGATE_SMOOTH_2D, else the COLOURS page's pick.
+## RIFTGATE_SMOOTH_2D, else the TRIALS page's pick.
 static func smooth_2d() -> String:
 	return Settings.look("RIFTGATE_SMOOTH_2D", "smooth_2d", Settings.SMOOTH_2D)
 

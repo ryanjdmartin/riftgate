@@ -15,8 +15,7 @@ extends RefCounted
 ## as green to him, and green is what is good for a unit (30 October), and past about #ff8200 an
 ## orange reads as yellow or green.
 ##
-## Each colour is a static var so a debug build's COLOURS page (ColourTuner) can set it to try
-## another (Ryan, 30 October); the values here are the defaults every other build draws with.
+## Each colour is a static var, read live wherever it is drawn.
 
 static var BG := Color("070907")
 static var PANEL := Color("0c100c")
@@ -36,7 +35,7 @@ static var ENEMY := Color("c8a4ff")
 ## change the enemy HP bars. Those should be Hull colour").
 static var HULL := Color("d8d2c4")
 static var SHIELD := Color("2f63d8")
-## Heat's orange (Ryan, 5 December, of the COLOURS page's trial: "Debuffs to ff2000 heat ff6000";
+## Heat's orange (Ryan, 5 December: "Debuffs to ff2000 heat ff6000";
 ## "let's ship the debuff 20 / 60 version so I can try it in game"), moved from the red-orange he
 ## chose 30 October ("Lighter, less red oranges sometimes look green to me ... when green can mean
 ## 'good,' that can be a problem. That's why I'd rather redden the heat colour"), the debuff taking
@@ -46,7 +45,7 @@ static var HEAT := Color("ff6000")
 ## its readout line's head (Ryan, 17 December, of the Knuckles of Fury: "show a blue heat number, to
 ## indicate it cools it instead of generating heat"): a lighter blue than the shield's, on coolant's
 ## mark, a thermometer with a falling arrow, so the mark tells it from a shield cost as well as its
-## lightness does. His to judge on the COLOURS page.
+## lightness does. His to judge.
 static var COOL := Color("48a8ff")
 static var SELECT := Color("ffffff")
 static var TARGET := Color("ffffff")
@@ -87,18 +86,18 @@ static var LIGHTS_EDGE := Color("1a1206")
 ## readouts' terms wear the same (4 December: "I think die marks and readouts should follow the same
 ## colours, yes"): a buff, a debuff, an ability, a Sprite's intent and Death, the skull (Danger
 ## being Death alone: "So that just leaves Death"). The buff and the ability are his pick of D, tuned
-## ("D works the best by far"; preset E, ColourTuner.ROLE_PRESETS): the buff a more saturated green
+## ("D works the best by far"): the buff a more saturated green
 ## ("Might want to try a bit more of a saturated green for buff"), the ability the ink's white, edged
 ## (5 December, of the chip marks' sheet: "I like that white or whatever that lightest colour is in
 ## the sample for abilities"; "Make Ability edged not solid"). The intent, the
-## debuff and heat are the COLOURS page's trial he shipped (5 December: "let's ship the debuff 20 / 60
+## debuff and heat are the trial he shipped (5 December: "let's ship the debuff 20 / 60
 ## version so I can try it in game"): the intent the map's deep violet brightened ("I'd like to see
 ## that darker one from the skirmish, actually, as our intent here"; "Try Intents violet a bit
 ## brighter"), its plate, its words and its lines one colour ("Intent chips and lines need to be the
 ## same colour, regardless of what we do"), the map's own violets never moved by it ("we should
 ## definitely not be setting the map intent colours to anything we're changing here"); the debuff a
 ## red and heat an orange ("Debuffs to ff2000 heat ff6000"). Death is the pure red (4 December: "Death
-## in the pure red"), and a darker one fills its solid tile under the COLOURS page's DEATH trial ("If
+## in the pure red"), and a darker one fills its solid tile ("If
 ## filled it also probably wants to be a little darker, even"). His to judge ("I will be the judge of
 ## colour").
 static var ROLE_BUFF := Color("30ff50")

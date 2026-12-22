@@ -5067,12 +5067,13 @@ func test_an_intents_plate_words_and_lines_wear_one_colour() -> void:
 	assert_eq(UnitView.role_colour("intent", Palette.INK), Palette.ROLE_INTENT, "a plate's role the same")
 	assert_eq(Terms.colour("countdown"), Palette.ROLE_INTENT, "and its words")
 	var hue := Color("ffffff")
-	ColourTuner.set_colour("ROLE_INTENT", hue, false)
+	var was := Palette.ROLE_INTENT
+	Palette.ROLE_INTENT = hue
 	s._refresh_arrows()
 	var lines: Array = s._arrows.arrows.duplicate()
 	var chip := _plate(s, s.sk.front[0])
 	var word := Terms.colour("lure")
-	ColourTuner.reset_all(false)
+	Palette.ROLE_INTENT = was
 	assert_eq(chip[2], hue, "a pick laid, the plate takes it")
 	assert_eq(word, hue, "the words")
 	assert_false(lines.is_empty(), "the lines still show")

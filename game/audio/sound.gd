@@ -785,7 +785,6 @@ func _apply() -> void:
 	_set_music_bus()
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Effects"), _db(float(Settings.display.get("effects", 1.0))))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Voice"), _db(float(Settings.display.get("voice", 1.0))))
-	_lines.always = OS.is_debug_build() and bool(Settings.display.get("voice_test", false))
 
 
 ## The music bus is the knob, the duck, the dip and the line together; each moves its own

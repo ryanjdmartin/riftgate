@@ -99,9 +99,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box, the
     pause menu and the loading cover (`loading_screen.gd`: it stands before a heavy screen is
     built and lifts once that screen has drawn); `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
-    joints and acts from the model's sidecar, its parts welded at load); `colour_tuner.gd` (a
-    debug build's COLOURS page: COPY puts the picks on the clipboard as `KEY #rrggbb` lines);
-    `terms.gd` (the one table of every term, its icon and colour group) and `keyword_tip.gd`
+    joints and acts from the model's sidecar, its parts welded at load); `terms.gd` (the one table of every term, its icon and colour group) and `keyword_tip.gd`
     (a term's entry, opened by a tap); the feed's effects, the predator sense and the
     skirmish's field (`hud_backdrop.gd`, `battle_backdrop.gd`, `floor_plane.gdshader`)
   - `audio/sound.gd` every sound by name; `audio/voice_lines.gd` Jenny's lines
@@ -510,7 +508,7 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger; RIFTGATE_RHINO_TAP=mech or foe opens the Rhino's
 # readout or its Sprite's), swallowed, undo, reboot,
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
-# colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
+# groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
 # feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal; the commander's powers: powers
 # (RIFTGATE_POWERS=lock_in,feint: a die locked in, the ranks traded and both slots dark), poweraim (a
 # power in hand), powerfoe (RIFTGATE_POWERS=paint_target: one aimed at a Sprite in hand), powerwait

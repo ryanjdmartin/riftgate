@@ -43,7 +43,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1975 tests, 451,040 checks, green on 4.8 stable (21 December, MAP LOOK's trial merged with main). Read the
+- Tests: 1965 tests, 450,916 checks, green on 4.8 stable (21 December, MAP LOOK's trial merged with main). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
@@ -238,7 +238,7 @@ play line in the to-do's Ryan list.
   team wipe as one strike on the gate. The battle screen audit's work (`git show
   78a42b5:docs/battle_screen_audit.md`; leftovers the to-do's Engine line) is built, and his
   notes of 4 December on the map; first cuts for his eye, the to-do's judge line. A debug build's
-  settings hold TRIALS and COLOURS (`ColourTuner`).
+  settings hold MAP LOOK and TRIALS; the COLOURS page and EVERY LINE went on 22 December (Ryan: "remove the every line setting. And the colours setting").
   Since 4 December a chip, a die's mark and a term in text wear one colour a role
   (`UnitView.chip_role`, `Terms.group_colour`, Palette's `ROLE_` colours): a buff, a debuff, an
   Ability (the ink's white, an edged pointy-top hexagon), a foe's intent (`#7f3ae6`, one colour on
@@ -249,7 +249,7 @@ play line in the to-do's Ryan list.
   (`join_coming`, `SkirmishScreen._chipless`). Since 5 December a chip's mark is our own SVG
   (`art/glyphs/`, built by `tools/marks.py`, the folder's README), rasterised smooth and tinted
   (`Glyphs.draw`); the die's grammar and the HUD buttons stay lines. The marks passed on 6
-  December after ten rounds ("Let's ship them"); SMOOTH on COLOURS (`Hud.smooth_2d`) shows the
+  December after ten rounds ("Let's ship them"); SMOOTH on TRIALS (`Hud.smooth_2d`) shows the
   window's 2D under MSAA 4x. A unit's readout on a tap (his notes of 9 December): each gauge
   with the round's change (a pulsing overlay, the change bracketed after its numbers), armour
   only above nothing and there its total with the codex's number and the fight's sources by
