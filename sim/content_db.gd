@@ -1191,7 +1191,7 @@ func chassis_of_tier(t: int) -> Array:
 ## hands, and measured it would read the body without the kit. Nor while the chassis itself is
 ## back in design ("status": "planned" on its entry, the refit pass's four since 10 November):
 ## its kit still runs and its tests still build it, but nothing deals it until its session hands
-## it back. The tender, the main menu, the campaign runner and the balance runner skip what this
+## it back. The draft, the main menu, the campaign runner and the balance runner skip what this
 ## refuses.
 func chassis_runnable(chassis_id: String) -> bool:
 	var c: Dictionary = chassis.get(chassis_id, {})

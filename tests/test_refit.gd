@@ -59,7 +59,7 @@ func test_no_chassis_regains_or_cools_of_its_own_and_the_basics_make_heat() -> v
 			assert_true(int(face.get("heat", 0)) >= 1, "%s is a basic weapon and makes heat" % cid)
 
 
-## The machines back in design are undealt, by a status of their own on the chassis: the tender
+## The machines back in design are undealt, by a status of their own on the chassis: the draft
 ## and the runners skip them, and their kits still build, so their sessions and their tests have
 ## them. A passive that reads a shield or a vent spent has nothing left to read: every chassis
 ## carrying one is among them. The Polar Bear's seal reads equipment since 11 November, so it is

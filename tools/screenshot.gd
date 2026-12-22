@@ -910,7 +910,7 @@ func _apply_battle_pose() -> void:
 ## picked), hangar (the first battle ahead, a stored piece and module: RIFTGATE_SHOT_H=3000 shows
 ## the stores at its foot), chooser (a hardpoint's pieces), fight (the first fight open), track
 ## (between fights, one won), rewards (the boss down, a card chosen), over.
-## The campaign's poses (RIFTGATE_SEED picks the run): draft (the tender's first Frame on the bay's
+## The campaign's poses (RIFTGATE_SEED picks the run): draft (its first Frame on the bay's
 ## pad), picked (three taken), hub (the menu over the staging ground, the first battle ahead), map
 ## (mission select, no city chosen), chosen (a front's sheet), convergence (the band's sheet),
 ## battle (its battle opened), report, offer (the first battle won: the fourth Frame's choice),
@@ -919,12 +919,12 @@ func _apply_battle_pose() -> void:
 ## picks), standdown (the question), lateoffer (a later win's offer), late (some of the Convergence
 ## gone: a city fallen, a final set, a front chosen), capital (its sheet then), latehub (the menu
 ## then) and over. RIFTGATE_TEAM=nemesis,skua,baboon starts the run on those Frames in place of the
-## tender's first three (a layout is checked against the tallest).
+## draft's first three (a layout is checked against the tallest).
 func _apply_campaign_pose() -> void:
 	var s: CampaignScreen = _node
 	if _pose == "draft":
 		return
-	var team: Array = Campaign.tender(s._db, s.seed_value).slice(0, Campaign.START_MACHINES)
+	var team: Array = Campaign.draft_choices(s._db, s.seed_value).slice(0, Campaign.START_MACHINES)
 	var named := OS.get_environment("RIFTGATE_TEAM")
 	if not named.is_empty():
 		team = Array(named.split(",", false)).slice(0, Campaign.START_MACHINES)
@@ -974,6 +974,14 @@ func _apply_campaign_pose() -> void:
 	match _pose:
 		"hangar":
 			s._show_view("hangar")
+		"frame":
+			s._open_frame(r.ready_machines()[mini(1, r.ready_machines().size() - 1)].uid)
+		"briefing":
+			s._show_view("map")
+			s._choose_front(str(r.fronts()[0]))
+			s._on_primary()
+		"basics", "intel", "engineering":
+			s._show_view(_pose)
 		"stores":
 			r.modules[str(r.db.modules.keys()[0])] = 1
 			s._show_view("inventory")

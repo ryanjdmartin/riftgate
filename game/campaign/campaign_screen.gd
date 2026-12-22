@@ -100,7 +100,7 @@ var _standing := false     # STAND DOWN is asked: the sheet asks it and the tabl
 var _squad: Array = []     # the Frames deploying, roster uids in the order they deploy
 var _benched: Array = []   # the ready Frames the player took off the squad, so no refresh puts them back
 var _picked: Array = []    # the draft's picks, in order
-var _shown := 0            # the Frame on the pad: its place in the tender, or in the roster
+var _shown := 0            # the Frame on the pad: its place in the draft, or in the roster
 var _pick: Dictionary = {} # what a panel is choosing for, {} for nothing: {"kind": "hardpoint", "uid", "slot"}, {"kind": "module", "uid", "slot"}, {"kind": "upgrade", "uid"} on a Frame's page, {"kind": "power", "slot"} at a briefing
 var _hug := false          # the panel's list is a page's, as tall as its lines
 var _choice := -1          # the choice selected of a reward, -1 for none
@@ -600,22 +600,22 @@ func _roster_to_pad(m: Campaign.Machine) -> void:
 
 # ---------------------------------------------------------------- the draft
 
-## The tender, taken in the bay: each city's maker's Frame on the pad in its turn, three taken.
+## The draft, taken in the bay: each city's maker's Frame on the pad in its turn, three taken.
 func _draft() -> void:
-	var tender := Campaign.tender(_db, seed_value)
-	_shown = clampi(_shown, 0, maxi(0, tender.size() - 1))
-	_title.text = "THE TENDER"
+	var offered := Campaign.draft_choices(_db, seed_value)
+	_shown = clampi(_shown, 0, maxi(0, offered.size() - 1))
+	_title.text = "THE DRAFT"
 	_sub.text = "TAKE %d  ·  %d/%d" % [Campaign.START_MACHINES, _picked.size(), Campaign.START_MACHINES]
 	var names: Array = []
 	var marks: Array = []
-	for id in tender:
+	for id in offered:
 		names.append(_chassis_name(str(id)))
 		marks.append("TAKEN" if _picked.has(id) else "")
 	_fixed.add_child(_chips(names, marks, _shown, _show_frame))
-	if not tender.is_empty():
-		var id := str(tender[_shown])
+	if not offered.is_empty():
+		var id := str(offered[_shown])
 		var u := _db.make_mech(id)
-		_to_pad(u, "tender:" + id)
+		_to_pad(u, "draft:" + id)
 		var picked := _picked.has(id)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
@@ -648,7 +648,7 @@ func _toggle_pick(id: String) -> void:
 	_refresh_in_place()
 
 
-## The Frame on the pad: the tender's in the draft, the roster's in the hangar.
+## The Frame on the pad: the draft's as it is taken, the roster's in the hangar.
 func _show_frame(index: int) -> void:
 	_shown = index
 	_pick = {}
@@ -2169,7 +2169,7 @@ func _battle_lines(r: Dictionary) -> Array:
 		if m != null:
 			out.append(["%s WRECKED: IN THE SHOP FOR THE NEXT BATTLE" % _chassis_name(m.chassis), Palette.LOSS])
 	if r.has("sent"):
-		out.append(["%s ARRIVES FROM THE TENDER" % _chassis_name(str(r["sent"])), Palette.INK])
+		out.append(["%s ARRIVES FROM THE DRAFT" % _chassis_name(str(r["sent"])), Palette.INK])
 	var lead := _domain_name(str(r.get("faction", "")))
 	if not (r.get("finals", []) as Array).is_empty() or (result == "won" and not bool(r.get("final", false)) and not bool(r.get("finale", false))
 			and int(run.bosses_beaten.get(str(r["faction"]), 0)) == Campaign.FINAL_AFTER):

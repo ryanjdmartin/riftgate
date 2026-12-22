@@ -96,7 +96,7 @@ func _many(guard: int, pick: String) -> Dictionary:
 ## One run: every battle it starts is won. Returns the domains beaten, the cities fallen and,
 ## by the Convergence's tier, the fronts fought and those the guard chose.
 func _play(seed_value: int, guard: int, pick: String, say: bool) -> Dictionary:
-	var team: Array = Campaign.tender(_db, seed_value).slice(0, Campaign.START_MACHINES)
+	var team: Array = Campaign.draft_choices(_db, seed_value).slice(0, Campaign.START_MACHINES)
 	var run := Campaign.new(seed_value, team)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = seed_value * 977 + 1

@@ -17,7 +17,7 @@ func _screen(seed_value: int = 7) -> CampaignScreen:
 
 func _drafted(seed_value: int = 7) -> CampaignScreen:
 	var s := _screen(seed_value)
-	for id in Campaign.tender(s._db, seed_value).slice(0, Campaign.START_MACHINES):
+	for id in Campaign.draft_choices(s._db, seed_value).slice(0, Campaign.START_MACHINES):
 		s._toggle_pick(str(id))
 	s._on_primary()
 	return s
@@ -73,21 +73,21 @@ func _words(node: Node) -> String:
 	return out
 
 
-func test_the_draft_takes_three_of_the_tender_and_makes_the_run() -> void:
+func test_the_draft_takes_three_and_makes_the_run() -> void:
 	var s := _screen()
 	assert_eq(s._phase(), "draft", "the draft first")
 	assert_true(s.run == null, "no run until its Frames are taken")
 	assert_true(s._primary.disabled, "nothing taken: BEGIN waits")
-	var tender := Campaign.tender(s._db, 7)
-	assert_true(_words(s).contains(str(s._db.chassis[tender[0]]["name"]).to_upper()), "the first Frame of the tender is shown")
+	var offered := Campaign.draft_choices(s._db, 7)
+	assert_true(_words(s).contains(str(s._db.chassis[offered[0]]["name"]).to_upper()), "the first Frame of the draft is shown")
 	s._show_frame(1)
-	assert_true(_words(s._list).contains(str(s._db.chassis[tender[1]]["name"]).to_upper()), "and each of the others in its turn")
-	for id in tender:
+	assert_true(_words(s._list).contains(str(s._db.chassis[offered[1]]["name"]).to_upper()), "and each of the others in its turn")
+	for id in offered:
 		s._toggle_pick(str(id))
 	assert_eq(s._picked.size(), Campaign.START_MACHINES, "never a fourth")
 	s._on_primary()
 	assert_true(s.run != null, "the run is made")
-	assert_eq(s.run.held_chassis(), tender.slice(0, Campaign.START_MACHINES), "of the Frames taken")
+	assert_eq(s.run.held_chassis(), offered.slice(0, Campaign.START_MACHINES), "of the Frames taken")
 	assert_eq(s.run.powers, Commander.defaults(s._db), "bringing content's first powers until the hangar changes them")
 	assert_eq(s._phase(), "hub", "onto the menu")
 	s.free()
@@ -335,7 +335,7 @@ func test_a_wipe_reports_the_city_fallen_and_sends_the_wrecks_to_the_shop() -> v
 	assert_eq(s._title.text, "THE CITY FALLS", "a wipe fells the city")
 	assert_true(said.contains("EVERY FRAME WRECKED"), "the wipe")
 	assert_true(said.contains("THE CAPITAL'S GATE -%d" % s.run.fall_toll()), "and its toll on the capital")
-	assert_true(said.contains("ARRIVES FROM THE TENDER"), "the Frame left on the tender comes unasked")
+	assert_true(said.contains("ARRIVES FROM THE DRAFT"), "the Frame left in the draft comes unasked")
 	s._on_primary()
 	assert_eq(s._phase(), "hub", "no choice is owed for a battle not won")
 	assert_true(_words(s._panel).contains("IN THE SHOP"), "the menu counts the wrecks")
@@ -767,7 +767,7 @@ func test_the_places_build_and_show_the_run() -> void:
 	s.setup(null, 7)
 	assert_true(s._bay != null, "the draft is taken in the bay")
 	assert_eq(s._placed, "bay", "shown")
-	for id in Campaign.tender(s._db, 7).slice(0, Campaign.START_MACHINES):
+	for id in Campaign.draft_choices(s._db, 7).slice(0, Campaign.START_MACHINES):
 		s._toggle_pick(str(id))
 	s._on_primary()
 	assert_true(s._yard != null, "the yard stands behind the menu")

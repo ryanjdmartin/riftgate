@@ -2651,7 +2651,7 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   maker, and a city is named by its maker. A city's gate is 200, the capital's 300. The
   capital's gate is the run's life: each city that falls takes a quarter of its full gate at
   once (75), so the fourth to fall loses the run; nothing else drains it and nothing mends it.
-- **Start**: a tender of one tier-one machine from each city maker (by seed, in stock
+- **Start**: a draft of one tier-one machine from each city maker (by seed, in stock
   loadout; a chassis whose passive or Integrated component is still planned is not dealt, so a maker
   whose only tier one is a draft offers nothing until it lands); the player takes three. Four
   squad slots; the first battle is fought by those three and brings the fourth machine (The
@@ -2662,7 +2662,7 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   below 0. The Council pays nothing; a win is paid by the city's maker, in the bonus and the offer. Every price is a placeholder
   (`sim/campaign.gd`'s table, `docs/economy_pass.md`).
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
-  name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
+  name it (`{self}`, the text standard's rule 3). The draft deals one of each, the first
   battle's pick and every offer deal only a chassis the roster lacks, the Gauntlet's draft
   and offers the same, and the main menu fields none twice. Sprites come in any number. The
   balance runner may field a repeated chassis as a what-if, never by default.
@@ -2683,7 +2683,7 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   lacks, drawn by the seed as the rift opens, fewer when it has fewer; no battle starts and
   nothing stands down until one is taken. Not won, or a maker with none to put up, the draft's
   missing pick comes
-  unasked, the machine left on the tender (and with nothing left there, content's first
+  unasked, the machine left in it (and with nothing left there, content's first
   tier-one machine the roster lacks). Either way it arrives ready, in its stock. Every battle
   after is fought with four.
 - **A front's sheet** names what the battle brings before it is chosen: its city, the rift's

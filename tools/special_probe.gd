@@ -81,7 +81,7 @@ func _init() -> void:
 	quit(0)
 
 
-## The trios a tender can deal: three of the city makers in file order, a runnable tier-one
+## The trios a draft can deal: three of the city makers in file order, a runnable tier-one
 ## machine of each.
 func _starters() -> Array:
 	var makers: Array = db.city_makers()
