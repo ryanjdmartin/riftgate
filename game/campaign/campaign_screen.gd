@@ -61,6 +61,7 @@ var _yard: StagingGround = null
 var _yard_tex: TextureRect = null
 var _yard_of := ""                # the roster the yard was built for
 var _yard_scene := ""             # and the scene it is: its setting, hour and bustle
+var _time: Label = null            # the menu's readout of the yard's clock
 var _map: MissionMap = null
 var _bay: MechBay = null
 var _bay_tex: TextureRect = null
@@ -686,7 +687,15 @@ func _hub() -> void:
 	var fronts := run.fronts()
 	var word := "THE COUNCIL DEMANDS THE CAPITAL FOUGHT" if run.finale_due() else ("THE FIRST BATTLE: A CITY TO DEFEND" if run.first_battle_pending() else
 		("NO RIFT STANDS OPEN" if fronts.is_empty() else "%d FRONT%s OPEN" % [fronts.size(), "" if fronts.size() == 1 else "S"]))
-	_fixed.add_child(Hud.label(word, 18, Palette.ENEMY if run.finale_due() else Palette.INK, Hud.display_bold()))
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	_fixed.add_child(top)
+	var front := Hud.label(word, 18, Palette.ENEMY if run.finale_due() else Palette.INK, Hud.display_bold())
+	front.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(front)
+	if _yard != null:   # the staging ground's own time of day
+		_time = Hud.label(_yard.clock_text(), 15, Palette.HUD, Hud.mono())
+		top.add_child(_time)
 	var wrecks := run.roster.size() - run.ready_machines().size()
 	if wrecks > 0:
 		_fixed.add_child(Hud.label("%d FRAME%s IN THE SHOP" % [wrecks, "" if wrecks == 1 else "S"], 14, Palette.LOSS, Hud.mono()))
@@ -700,6 +709,11 @@ func _hub() -> void:
 		b.custom_minimum_size = Vector2(0, 60)
 		_fixed.add_child(b)
 	_primary.visible = false
+
+
+func _process(_delta: float) -> void:
+	if _yard != null and is_instance_valid(_time):
+		_time.text = _yard.clock_text()
 
 
 func _purse() -> String:

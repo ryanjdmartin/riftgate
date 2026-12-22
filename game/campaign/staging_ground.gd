@@ -94,7 +94,7 @@ const LENS := {
 ## that no lamp is on still shows; and the colour of cloud along an open sky.
 const LIGHT := {
 	"dawn": {"top": "22345e", "horizon": "f4b690", "ground": "5c4e52", "sun": Vector2(-12.0, 40.0), "sun_colour": "ffc9a4", "sun_energy": 2.6,
-		"ambient": "8a96c6", "ambient_energy": 1.05, "haze": "caa9ae", "haze_density": 0.0017,
+		"ambient": "8a96c6", "ambient_energy": 1.05, "haze": "caa9ae", "haze_density": 0.0012,
 		"lamps": 0.75, "windows": 0.16, "window_energy": 1.3, "indoors": 0.85, "scars": 0.8, "stars": 0.18, "paint": 0.8, "cloud": "f2b8a8"},
 	"day": {"top": "2a5ba6", "horizon": "c2d8ec", "ground": "6a6c70", "sun": Vector2(-58.0, -24.0), "sun_colour": "fff3de", "sun_energy": 3.3,
 		"ambient": "a6bade", "ambient_energy": 1.3, "haze": "c6d4e2", "haze_density": 0.0005,
@@ -106,6 +106,11 @@ const LIGHT := {
 		"ambient": "3c4c80", "ambient_energy": 0.8, "haze": "0b1020", "haze_density": 0.001,
 		"lamps": 1.3, "windows": 0.46, "window_energy": 2.2, "indoors": 1.25, "scars": 1.2, "stars": 1.0, "paint": 0.3, "cloud": "18223a"},
 }
+
+## The minute of the day an hour's clock opens at, at the earliest, and the minutes past it a
+## scene may open (`clock_text`).
+const CLOCK := {"dawn": 5 * 60 + 30, "day": 12 * 60 + 40, "dusk": 19 * 60 + 5, "night": 1 * 60 + 15}
+const CLOCK_SPREAD := 40
 
 ## What a bustle changes: how much of the crew and how many wheels a setting puts out (2 or 3:
 ## `hands` and `wheels`, read by the setting), and the share of the Frames out of the shop that
@@ -135,6 +140,7 @@ var _aim := Vector3.ZERO
 var _fixed := false          # the lens put where a caller asked (look): it keeps still
 var _look_room := 0.0        # metres the lens may carry its aim to either side with the first site's Frame still whole in the picture (StagingSet.look_room)
 var _clock := 0.0
+var _minute := 0             # the minute of the day the scene opened at (`clock_text`)
 var _sites: Array = []       # each {"at", "yaw", "way": its way off the scene into the great bay, "kit": the flank its crew's kit stands on, "holder": its Frame's place in _frames or -1}
 var _pad: Dictionary = {}    # the first pad: {"at", "yaw", "out": the bearing its flyer flies off on, "kit", "holder"}; empty where the setting has none
 var _pads: Array = []        # every pad, in the order the setting gave them; a flyer to each, one of them in the air at a time
@@ -207,6 +213,7 @@ func setup(content: ContentDB, frames: Array, view_size: Vector2, density: float
 	hour = str(parts["hour"]) if HOURS.has(str(parts["hour"])) else "dusk"
 	bustle = str(parts["bustle"]) if BUSTLES.has(str(parts["bustle"])) else BUSTLES[0]
 	view = str(parts["view"]) if VIEWS.has(str(parts["view"])) else "mast"
+	_minute = int(CLOCK[hour]) + posmod(hash("%d|%s|%s|clock" % [seed_value, setting, view]), CLOCK_SPREAD)
 	YardKit.stage(self, view_size, density, Settings.yard_scale())
 	place = _set_of(setting)
 	_build_air()
@@ -238,6 +245,13 @@ func _set_of(name: String) -> StagingSet:
 			s = StagingYard.new()
 	s.ground = self
 	return s
+
+
+## The place's clock as a readout shows it, hours and minutes of the day: the hour's own time,
+## running on as the scene does, its colon out every other half second.
+func clock_text() -> String:
+	var minutes := _minute + int(_clock / 60.0)
+	return "%02d%s%02d" % [posmod(int(minutes / 60.0), 24), ":" if fmod(_clock, 1.0) < 0.5 else " ", posmod(minutes, 60)]
 
 
 ## The hour's measure of `what` (LIGHT's keys).
