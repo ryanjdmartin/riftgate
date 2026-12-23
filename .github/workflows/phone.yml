@@ -1,0 +1,111 @@
+# The game for the phone, built from main at every push that changes it and kept on the release `phone`,
+# with the feed the game on the phone reads to find it (game/updater.gd). A debug build, as the desk's
+# own over USB is (tools/android.sh), and signed with the desk's key, so that each installs over the
+# other and the saves stay. The README's The phone says how the key came here and how to have another
+# branch built.
+name: Phone build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "tests/**", "tools/**", ".claude/**", "*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: phone-build   # one at a time, and of those that wait the newest alone
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT: 4.8-stable
+    defaults:
+      run:
+        shell: bash   # named, so that a failure inside a pipe is one
+
+    steps:
+      - name: Take the signing key
+        env:
+          KEY: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::The repository has no secret ANDROID_DEBUG_KEYSTORE, the desk's debug key: a build signed with any other would not install over the game on the phone. The README's The phone says how to put it here."
+            exit 1
+          fi
+          base64 -di <<< "$KEY" > "$RUNNER_TEMP/debug.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 200   # the commits the feed lists (tools/build_stamp.py's LOG)
+          filter: blob:none
+
+      - uses: actions/cache@v6
+        id: godot
+        with:
+          path: ~/godot
+          key: godot-android-${{ env.GODOT }}
+
+      - name: Fetch Godot and its Android template
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          from=https://github.com/godotengine/godot-builds/releases/download/$GODOT/Godot_v$GODOT
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "${from}_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/templates.zip" "${from}_export_templates.tpz"
+          mkdir -p ~/godot
+          unzip -p "$RUNNER_TEMP/godot.zip" "Godot_v${GODOT}_linux.x86_64" > ~/godot/godot
+          chmod +x ~/godot/godot
+          unzip -j "$RUNNER_TEMP/templates.zip" templates/android_debug.apk templates/version.txt -d ~/godot
+
+      - name: Set Godot up
+        run: |
+          echo ~/godot >> "$GITHUB_PATH"
+          templates=~/.local/share/godot/export_templates/${GODOT/-/.}
+          mkdir -p "$templates" ~/.config/godot
+          cp ~/godot/android_debug.apk ~/godot/version.txt "$templates"
+          cat > ~/.config/godot/editor_settings-${GODOT%-*}.tres <<END
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          END
+
+      - name: Import the project
+        run: timeout 600 godot --headless --path . --import
+
+      # A build whose main menu does not open could not fetch the next one either.
+      - name: Open the main menu
+        run: |
+          timeout 120 godot --headless --path . --quit-after 60 2>&1 | tee "$RUNNER_TEMP/menu.log"
+          if grep -qE "SCRIPT ERROR|Parse Error|Failed to load" "$RUNNER_TEMP/menu.log"; then exit 1; fi
+
+      - name: Export the APK
+        run: |
+          apk=build/riftgate-$(python3 tools/build_stamp.py stamp).apk
+          mkdir -p build
+          timeout 600 godot --headless --path . --export-debug Android "$apk"
+          python3 tools/build_stamp.py feed "$apk"
+          echo "APK=$apk" >> "$GITHUB_ENV"
+
+      # The APK goes up before the feed that names it, and the last three stay, so a phone partway
+      # through a download is never cut off by the next build.
+      - name: Put it on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: phone
+        run: |
+          name=${APK##*/}
+          gh release view "$RELEASE" > /dev/null 2>&1 ||
+            gh release create "$RELEASE" --prerelease --target "$GITHUB_SHA" --title "Riftgate for the phone" --notes ""
+          gh release upload "$RELEASE" "$APK"
+          gh release upload "$RELEASE" build/build.json --clobber
+          gh release edit "$RELEASE" --notes "**[$name]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$RELEASE/$name)**, $GITHUB_REF_NAME ${GITHUB_SHA::7}. The game on the phone finds each new build from here: UPDATE, on its title."
+          gh release view "$RELEASE" --json assets --jq '.assets[].name | select(endswith(".apk"))' | sort | head -n -3 |
+            while read -r old; do gh release delete-asset "$RELEASE" "$old" --yes; done

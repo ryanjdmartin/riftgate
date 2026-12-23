@@ -3,6 +3,7 @@
 *.tmp
 android/
 build/
+build_stamp.json
 *.apk
 *.aab
 

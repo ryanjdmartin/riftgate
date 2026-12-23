@@ -34,6 +34,10 @@ case "$1" in
 		mkdir -p build
 		# Gone first, so a failed export cannot fall through to installing the last APK.
 		rm -f build/riftgate.apk
+		# The stamp packed in it, so the game on the phone knows which build it is and takes a newer
+		# one from GitHub (game/updater.gd). Gone after: a run from the project is no build.
+		trap 'rm -f build_stamp.json' EXIT
+		python3 tools/build_stamp.py stamp > /dev/null
 		perl -e 'alarm 600; exec @ARGV' godot --headless --path . --export-debug Android build/riftgate.apk > build/export.log 2>&1 || true
 		if [ ! -f build/riftgate.apk ]; then
 			# Godot gives the reasons on the lines after its ERROR line. Whole words only, so a
@@ -47,7 +51,9 @@ case "$1" in
 esac
 # tr: adb on Windows ends its lines with a carriage return.
 "$ADB" devices | tr -d '\r' | grep -q 'device$' || { echo "no phone: plug it in with USB debugging on" >&2; "$ADB" devices; exit 1; }
-"$ADB" install -r build/riftgate.apk || {
+# Never adb's incremental way, which it takes for an APK with an .idsig beside it, as Godot leaves one:
+# where Android refuses the new build, that way takes the old one off the phone, its saves with it.
+"$ADB" install --no-incremental -r build/riftgate.apk || {
 	echo "install failed. INSTALL_FAILED_UPDATE_INCOMPATIBLE means the copy on the phone was signed with another" >&2
 	echo "machine's debug key: uninstall it once (\"$ADB\" uninstall $PKG; its saves go with it), then rerun." >&2
 	exit 1
