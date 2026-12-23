@@ -609,6 +609,75 @@ func live_test_the_bay_is_framed_for_a_picker_as_it_opens() -> void:
 	vp.free()
 
 
+## A phone build's title has UPDATE beside SETTINGS (Updater), filled and saying so while GitHub has a
+## newer build; its sheet offers the one thing to do next, and opens Android's installer by itself on
+## a download that ends under it. A run from the project is no build, and its title has none.
+func live_test_a_phone_build_updates_from_its_title() -> void:
+	var was := OS.get_environment("RIFTGATE_STAMP")
+	var stamp := "user://test_stamp.json"
+	FileAccess.open(stamp, FileAccess.WRITE).store_string(JSON.stringify({"code": 100, "commit": "c", "branch": "main", "feed": "http://127.0.0.1:9/build.json"}))
+	var seen := {}
+	for tall in [1280, 1616]:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(720, tall)
+		(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+		OS.unset_environment("RIFTGATE_STAMP")
+		var plain: MainMenu = MENU.new()
+		plain.scenery = false
+		vp.add_child(plain)
+		assert_false(has_button(plain._title_box, "UPDATE"), "a run from the project has nothing to update")
+		plain.free()
+		OS.set_environment("RIFTGATE_STAMP", stamp)
+		var m: MainMenu = MENU.new()
+		m.scenery = false
+		vp.add_child(m)
+		var up := m._updater
+		up.folder = "user://test_update"
+		up._clear()
+		var opened: Array = []
+		up.opener = func(path: String) -> int:   # Android's installer, which on the tall glass will not open
+			opened.append(path.get_file())
+			return OK if tall == 1280 else ERR_CANT_OPEN
+		var github := func(result: int, says: String) -> void:   # its answer, in the place of the line's own
+			up._feed.cancel_request()
+			up._answered(result, 200, [], says.to_utf8_buffer())
+		var stands := func(title: String, foot: Array, says: String, at: String) -> void:
+			assert_eq([m._update.under, m._update.filled], [title, not title.is_empty()], "%s: the title's UPDATE" % at)
+			assert_eq(m._info.acts.get_children().map(func(b) -> String: return b.text), foot, "%s: the sheet's foot" % at)
+			assert_true(said_on(m._info).contains(says), "%s: the sheet says it (%s)" % [at, said_on(m._info)])
+			_thumbs(vp, m, "UPDATE, %s" % at, seen)
+		assert_true(press(m._title_box, "UPDATE"), "a build's title has it")
+		stands.call("", [], "Asking GitHub", "asking")
+		github.call(HTTPRequest.RESULT_CANT_CONNECT, "")
+		stands.call("", ["TRY AGAIN"], "could not be reached", "no line")
+		assert_true(press(m._info, "TRY AGAIN"), "TRY AGAIN asks again")
+		github.call(HTTPRequest.RESULT_SUCCESS, '{"code": 101, "commit": "d", "branch": "main", "apk": "http://127.0.0.1:9/riftgate-101.apk", "size": 5, "log": [["d", ["c"], "What is new"], ["c", [], "What is not"]]}')
+		stands.call("A NEWER BUILD", ["DOWNLOAD"], "What is new", "a newer build")
+		assert_false(said_on(m._info).contains("What is not"), "a commit this build stands on is no change")
+		assert_true(press(m._info, "DOWNLOAD"), "DOWNLOAD is pressed")
+		stands.call("ON ITS WAY", ["STOP"], "A NEWER BUILD", "on its way")
+		assert_true(press(m._info, "STOP"), "and stopped")
+		stands.call("A NEWER BUILD", ["DOWNLOAD"], "What is new", "stopped")
+		press(m._info, "DOWNLOAD")
+		up._apk.cancel_request()
+		FileAccess.open(up._path("part"), FileAccess.WRITE).store_string("12345")
+		up._fetched(HTTPRequest.RESULT_SUCCESS, 200, [], [])
+		stands.call("READY TO INSTALL", ["INSTALL"], "It is on the phone" if tall == 1280 else "did not open", "fetched")
+		assert_eq(opened, ["riftgate-101.apk"], "the installer opens by itself on the download it was tapped for")
+		press(m._info, "INSTALL")
+		assert_eq(opened.size(), 2, "and again at a tap")
+		m._info.close()
+		m.show_page("battle")
+		m.show_page("title")
+		assert_eq(m._update.under, "READY TO INSTALL", "the title says so whenever it is come back to")
+		up._clear()
+		vp.free()
+	if was.is_empty():
+		OS.unset_environment("RIFTGATE_STAMP")
+	else:
+		OS.set_environment("RIFTGATE_STAMP", was)
+
+
 ## The phone's own back undoes one thing at a time: a popup, then a picker, then a page, then the
 ## page that opened it, and on the title it is the phone's again.
 func live_test_the_phones_back_undoes_one_thing_at_a_time() -> void:

@@ -8,7 +8,8 @@ extends MenuScreen
 ## accessible, just laid out more like an actual game"). The title's buttons stand at the foot of the
 ## glass, and past it every page is laid out for a phone as the campaign's are (MenuScreen): what a
 ## mode is set to stands as tiles, all of it on one glass, and a tap on one opens what it may be.
-##   TITLE             the four modes, a mode's saved run named under it, then CODEX and SETTINGS
+##   TITLE             the four modes, a mode's saved run named under it, then CODEX, SETTINGS and, on
+##                     a phone build, UPDATE (UpdatePage), lit when GitHub has a newer one
 ##   CAMPAIGN          CONTINUE the saved run, NEW CAMPAIGN, and the seed a new run drafts on
 ##   GAUNTLET          the same, and the commander's powers a new run brings
 ##   QUICK BATTLE      a battle as a run deals it (Ryan, 7 November: "as it will be in the final
@@ -62,6 +63,8 @@ var _seed_said: Label = null     # the seed on its popup's keys, and
 var _seed_typed := ""            # what is typed there so far,
 var _seed_fresh := true          # the first key to start it again
 var _settings: PauseMenu = null
+var _updater: Updater = null     # a phone build's way to the next one, null for a run from the project
+var _update: HudButton = null    # and the title's UPDATE
 var _current: Node = null        # the mode up, null on the menu
 
 
@@ -72,6 +75,9 @@ func _ready() -> void:
 	Settings.field_trial(true)
 	Hud.oversample(get_window())   # text rasterised at the glass's density, not the design's
 	add_child(FramePace.new("menu"))   # the bay at the pace the player set
+	_updater = Updater.start(self)
+	if _updater != null:
+		_updater.changed.connect(_light_update)
 	build(MenuSetup.load_or_default())
 
 
@@ -101,7 +107,7 @@ func build(s: MenuSetup) -> void:
 	setup = s
 	_db = s.db
 	for c in get_children():
-		if c != _settings and c != _current and not c is LoadingScreen and not c is FramePace:   # the settings and a mode outlive a rebuild the settings asked for, the menu's pace every one
+		if c != _settings and c != _current and c != _updater and not c is LoadingScreen and not c is FramePace:   # the settings and a mode outlive a rebuild the settings asked for, the updater and the menu's pace every one
 			c.queue_free()
 	_by_hand = setup.picked_composition().is_empty()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # text, see Hud.oversample; pixel art pins nearest on itself
@@ -142,6 +148,7 @@ func _refresh() -> void:
 		c.queue_free()
 	_go = Callable()
 	_start = null
+	_update = null
 	_seed_tile = null
 	_shape_tile = null
 	if page == "kit" and not _db.chassis.has(_kit):
@@ -226,11 +233,26 @@ func _title_page() -> void:
 	var more := HBoxContainer.new()
 	more.add_theme_constant_override("separation", 12)
 	_title_box.add_child(more)
-	for pair in [["CODEX", func() -> void: show_page("codex")], ["SETTINGS", _open_settings]]:
+	var words := [["CODEX", func() -> void: show_page("codex")], ["SETTINGS", _open_settings]]
+	if _updater != null:
+		words.append(["UPDATE", func() -> void: _keep_info(UpdatePage.open(self, _updater))])
+	for pair in words:
 		var b := _button(str(pair[0]), pair[1])
 		b.font_size = 24
 		b.custom_minimum_size = Vector2(0, FootBar.TALL)
 		more.add_child(b)
+	if _updater != null:
+		_update = more.get_child(-1)
+		_light_update()
+
+
+## UPDATE as the updater stands: filled while there is a newer build to have, and saying where it is.
+func _light_update() -> void:
+	if _update == null:
+		return
+	_update.under = {Updater.NEWER: "A NEWER BUILD", Updater.FETCHING: "ON ITS WAY", Updater.READY: "READY TO INSTALL"}.get(_updater.state(), "")
+	_update.filled = not _update.under.is_empty()
+	_update.queue_redraw()
 
 
 ## A mode on the title page: its button, and in it what it keeps saved, if anything.
