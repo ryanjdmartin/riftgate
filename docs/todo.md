@@ -29,7 +29,8 @@ Calls and marks:
 - [ ] The content name pass: the stock pass's working names (the Decoherence Veil, the Airburst Shell, the Flak Cannon, the Stoker, the Susceptibility Tensor, and three planned drafts, the Canopy, the Bleed Valve and the Oblation Mantle), the Ore Hopper and the Magpie
 - [ ] Judge the hangar's tabs in use (Chassis, the Bench renamed, and Components, Modules and Foes on its pattern since 20 November; the briefs read only with your notes, a machine's on its sheet and the rest on a tab's Briefs; each sheet's codex and flavour, written as the Text tab writes them; the Text tab a chunk at a time): whether the roster's states are the right ones, whether the sheet holds what you reach for, what is missing and what is in the way
 - [ ] Slottable pieces that grant Charged and Supercooled: none does (Primed has the Aurora Lattice). Ideas in chat first, then your notes, then content
-- [ ] Godot 4.8 stable on the desk and for the phone (out 10 December; the cloud's hook and every document moved 21 December): the desk's editor and export templates, the `~/bin/godot` link (the README's watchdog paragraph) and `~/bin/godot.cmd`
+- [ ] Put the desk's debug key on GitHub (23 December, for your "download updates to my phone from in-game"): the one command and the page to paste into are the README's The phone. Before the branch lands on main, since a build with no key fails and GitHub mails you each one; then put the first build on the phone, and UPDATE on its title does the rest
+- [ ] Godot 4.8 stable on the desk (out 10 December; the cloud's hook and every document moved 21 December, and GitHub builds the phone's game with it): the desk's editor and export templates, the `~/bin/godot` link (the README's watchdog paragraph) and `~/bin/godot.cmd`
 
 Judge (a deliberate test, with its switch):
 

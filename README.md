@@ -64,7 +64,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   or id on it fails the validator unless the entry records the clash under `design.name_clash`.
 - `game/`: scenes and presentation.
   - `main_menu.tscn` the main scene (`main_menu.gd`): the title, with the four modes, the
-    codex and the settings. Each mode is a page of its own that starts it, with CONTINUE where a
+    codex, the settings and, on a phone build, UPDATE. Each mode is a page of its own that starts it, with CONTINUE where a
     save stands: CAMPAIGN (its draft on the page's seed), GAUNTLET (the commander's powers
     brought to every fight), QUICK BATTLE (a battle as a run deals it: the squad, the powers,
     the domain, boss and guest, the tier and the Convergence, the seed and the map shape) and
@@ -74,6 +74,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     mode opens under the loading cover.
   - `settings.gd` the player's settings in `user://settings.cfg`, and a debug build's trial
     dials (below)
+  - `updater.gd` a phone build's way to the next one: it asks GitHub for the newest, downloads
+    it and hands it to Android's installer, from the sheet the title's UPDATE opens
+    (`ui/update_page.gd`)
   - `battle/` the battle screen (`battle_screen.gd`: the map with the turn around it, the
     panel that sets up a fight, the skirmish screen hosted over it), `battle_map_view.gd`
     (draws the field and reads the gestures), `map_3d.gd` and `painted_map.gd` (the 3D field
@@ -135,7 +138,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `marks.py` the chip marks, every SVG in `art/glyphs/` (its README the standard)
   - Sound: `soundforge/` builds every sound and the six music tracks from written recipes
   - The phone: `phone.sh` and `android.sh`, with `.cmd` launchers on Windows; `phone_watch.py`,
-    a run's memory, heat and frame rate read over adb
+    a run's memory, heat and frame rate read over adb; `build_stamp.py`, the stamp a phone build
+    knows itself by and the feed it finds the next one in
   - The hangar page: `hangar.html`, one artifact with six tabs: Chassis, Components, Modules
     and Foes, each a tight codex-ish list whose entry opens its sheet (the raw every-field
     editor behind its toggle), with the kind's briefs and its own waiting edits beside it (a
@@ -582,6 +586,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_HUD=green|amber|blue                 the HUD colour
 #   RIFTGATE_AA=off|fxaa|msaa2|msaa4              the AA mode (the player's SETTINGS, AA MODE; MSAA 4X by default)
 #   RIFTGATE_SAFE=<top>,<bottom>                  keeps a phone's safe bands clear
+#   RIFTGATE_STAMP=<a stamp's path>               the title's UPDATE on the desk, as the phone build that stamp says would show it (tools/build_stamp.py writes one; a lower code in it is an older build)
 # Numbers on trial (a what-if over content, never a decision)
 #   RIFTGATE_SENDS=3                              the packs every mouth sends at a peak, the rift and each open tear, 1 to 4, 2 the game's
 #   RIFTGATE_STRIKE=10                            what a pip of threat rating strikes the wall for, 5 the game's
@@ -848,6 +853,30 @@ tools/spriter/.venv/bin/python tools/soundforge/desk_parts.py [track]       # ev
 ```
 
 ### The phone
+
+GitHub builds the phone's game. Every push to main that changes it is exported as the debug APK
+(`.github/workflows/phone.yml`, about two minutes) and put on the release `phone`. A phone build
+asks for the newest as it starts, and UPDATE on its title says what is new (the commits'
+subjects), downloads it and hands it to Android's installer, the saves kept; the first time,
+Android asks whether Riftgate may install apps. The first build that can do this goes on over USB
+(below) or from the phone's browser, at
+https://github.com/ryanjdmartin/riftgate/releases/tag/phone, where the last three stay: any of
+them goes over the one on the phone, the saves kept, so an earlier one is the way back from a
+build gone wrong. To have another branch built, on the repository's Actions page: Phone build,
+Run workflow, the branch; it is the newest until main's next.
+
+GitHub signs with the desk's debug key, since Android lays a build only over one signed with
+the same key. It is the repository's secret `ANDROID_DEBUG_KEYSTORE`, put there once: this, in
+PowerShell on the desk, copies it, to paste at
+https://github.com/ryanjdmartin/riftgate/settings/secrets/actions/new
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:LOCALAPPDATA\Programs\Godot\editor_data\keystores\debug.keystore")) | Set-Clipboard
+```
+
+The builds are as public as the repository, and are fetched with no login: were it made
+private, the phone could not reach them. A build for a store leaves the updater out: no stamp
+(`tools/build_stamp.py`), and no right to install in the Android preset's permissions.
 
 ```sh
 # a Web build served over the LAN (https, with a certificate the script makes: accept the

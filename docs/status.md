@@ -38,12 +38,13 @@ and every command `README.md`. A stale line is replaced, never appended to.
   section), drawing with the phone's renderer (gl_compatibility). The Mac is out of reach (the
   to-do's Art line): of the foeforge renders only the Augur's are kept, the rest `git show fb45141`.
 - Godot: 4.8 stable (published 10 December) since 21 December in the cloud hook, the suite green
-  on it and the battle drawn alike; the desk and the phone's templates are still 4.8-beta4 until
-  Ryan moves them (the to-do's line), and the project opens in either. Release notes are
+  on it and the battle drawn alike, and in GitHub's builds for the phone; the desk's editor and
+  templates are still 4.8-beta4 until Ryan moves them (the to-do's line), and the project opens in
+  either. Release notes are
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1993 tests, 464,730 checks, green on 4.8 stable (22 December, the menus laid out for a thumb). Read the
+- Tests: 2004 tests, 465,119 checks, green on 4.8 stable (23 December, the game fetching its own next build). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
@@ -194,7 +195,7 @@ play line in the to-do's Ryan list.
   renamed, its code too: `sim/gauntlet.gd`, `game/gauntlet/`, still an experiment on his word of 20
   December), QUICK BATTLE (a battle as a run deals it) and INSTANT SKIRMISH (one fight), each a
   page with its controls and CONTINUE where a save stands, then CODEX (every Frame and Sprite, for
-  now) and SETTINGS; the squad, a Frame's kit and the commander's powers are picked on the pages
+  now), SETTINGS and, on a phone build, UPDATE; the squad, a Frame's kit and the commander's powers are picked on the pages
   that field them. Its pages and the campaign's are laid out for a phone and a thumb since 22
   December (his "they aren't laid out with mobile in mind"; the bible's section 6, the menus'
   row; `game/ui/menu_screen.gd` the base both stand on): BACK and the next thing to do at the
@@ -383,7 +384,13 @@ play line in the to-do's Ryan list.
   small models apart from content are `tools/budget_model.py`, `basics_model.py`,
   `shapes_model.py`, `cooldown_model.py` and `tide_model.py`; `tools/behaviour_trace.gd` with
   `tools/trace_compare.py` proves a refactor changes no fight.
-- **The phone.** A Pixel 9 on a debug build at MSAA 4X (the README's phone commands; `CLAUDE.md`
+- **The phone.** GitHub builds its game and the game fetches the next one itself (23 December, on
+  Ryan's "Can we get GitHub builds going so that I can download updates to my phone from
+  in-game?"): a push to main that changes the game is a debug APK on the release `phone`, its
+  commits' subjects what UPDATE on the title says is new (`.github/workflows/phone.yml`,
+  `game/updater.gd`; the README's The phone). It is tried whole on emulated phones of Android 16 and
+  17 and on his not yet, and builds nothing until his signing key is on GitHub (the to-do).
+  He plays on a Pixel 9, a debug build at MSAA 4X (the README's phone commands; `CLAUDE.md`
   says how to work his screenshots). The frame is the CPU's, about 17.2 ms against 60 Hz's 16.7,
   the map's draw pass 5 of it: the map holds 56 to 60 fps cool and 49 to 54 warm, and the phone
   reaches moderate heat in under half an hour; MSAA costs no frame rate and no memory. The map
