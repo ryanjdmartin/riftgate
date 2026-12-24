@@ -11,7 +11,7 @@ known). Built by Claude for the read, each a concept; the fits are Ryan's to mov
 checks every fit against the content (tier two at most, no more pieces than hardpoints or
 modules than slots) and runs `tools/stock_loop.py run <name>` on the five rows, random and
 greedy at 30 seeds without the campaign unless the options say otherwise, the loadouts through
-the runner's --set and the modules through its --fit. The starter half is every trio the tender
+the runner's --set and the modules through its --fit. The starter half is every trio the draft
 deals, stock (docs/measurements.md, 23 October)."""
 import json, os, subprocess, sys
 

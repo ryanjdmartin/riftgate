@@ -7,7 +7,7 @@ extends SceneTree
 ## the heat at zero as each fight opens, as a battle's fights open (the long wall brief 3.6: the
 ## shield is the fight's; the probe's two variants of 25 October, no shield back and one field
 ## recharge between fights, went with the field recharge); greedy play, every fight fought out.
-## Squads: every trio the tender can deal or every four (one tier-one machine from each city
+## Squads: every trio the draft can deal or every four (one tier-one machine from each city
 ## maker, stock), or a JSON file of squads, each a list of [chassis, loadout, modules] (null
 ## loadout for the stock; `python3 tools/endgame_fours.py --json` prints the endgame fours so).
 ## The report is read by `tools/chain_probe_read.py`.
@@ -69,7 +69,7 @@ func _squads() -> Array:
 	if squads_arg != "trios" and squads_arg != "fours":
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(squads_arg))
 		return parsed if parsed is Array else []
-	# The tender's pools: each city maker's runnable tier ones (Campaign.tender's).
+	# The draft's pools: each city maker's runnable tier ones (Campaign.draft_choices).
 	var pools: Array = []
 	for mk in db.city_makers():
 		var pool: Array = []

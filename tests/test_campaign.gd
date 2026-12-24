@@ -90,10 +90,10 @@ func test_a_new_run_has_a_city_per_maker_around_the_capital() -> void:
 	assert_eq(c.fronts().size(), Campaign.RIFTS_BASE, "rifts open at tier 0")
 	assert_true(c.capital().rift.is_empty(), "the capital is not attacked before the finale")
 	assert_eq(c.roster.size(), Campaign.START_MACHINES, "three machines to start, all four squad slots open")
-	var offered := Campaign.tender(db, 5)
+	var offered := Campaign.draft_choices(db, 5)
 	for m in c.roster:
 		assert_eq(db.chassis_tier(m.chassis), 1, "%s is a tier-one chassis" % m.chassis)
-		assert_true(offered.has(m.chassis), "%s was in the tender" % m.chassis)
+		assert_true(offered.has(m.chassis), "%s was in the draft" % m.chassis)
 	assert_eq(c.salvage, Campaign.START_SALVAGE, "starting salvage: the one purse")
 	assert_false("favour" in c, "no second currency")
 	assert_false("blueprints" in c, "and no blueprints")
@@ -102,11 +102,11 @@ func test_a_new_run_has_a_city_per_maker_around_the_capital() -> void:
 		assert_true(db.is_basic(cid), "%s is a basic" % cid)
 
 
-func test_the_tender_offers_one_tier_one_machine_from_each_city_maker() -> void:
+func test_the_draft_offers_one_tier_one_machine_from_each_city_maker() -> void:
 	var db := ContentDB.load_default()
 	var seen := {}
 	for seed_value in range(1, 41):
-		var offered := Campaign.tender(db, seed_value)
+		var offered := Campaign.draft_choices(db, seed_value)
 		var makers := {}
 		for id in offered:
 			var mk := str(db.chassis[id].get("maker", ""))
@@ -116,7 +116,7 @@ func test_the_tender_offers_one_tier_one_machine_from_each_city_maker() -> void:
 			makers[mk] = true
 			seen[id] = true
 		assert_true(offered.size() >= Campaign.START_MACHINES, "enough to take a full start")
-		assert_eq(Campaign.tender(db, seed_value), offered, "a seed always offers the same")
+		assert_eq(Campaign.draft_choices(db, seed_value), offered, "a seed always offers the same")
 	var city_tier_one := 0
 	for id in db.chassis_of_tier(1):
 		if str(db.chassis[id].get("maker", "")) != db.capital_maker() and db.chassis_runnable(id):
@@ -124,7 +124,7 @@ func test_the_tender_offers_one_tier_one_machine_from_each_city_maker() -> void:
 	assert_eq(seen.size(), city_tier_one, "across seeds every city maker's tier-one machine the engine can field is offered")
 
 
-## The mechanics audit (25 October): the tender drew on the run's own stream, so the runner's
+## The mechanics audit (25 October): the draft drew on the run's own stream, so the runner's
 ## random pick of three reread Minerva's offer and the Polar Bear started every run it was
 ## offered. On a stream of its own, an offered machine sits a run out as often as any other. Read
 ## over 200 seeds: three picked of four makers' offers, a maker's slot sits out a quarter of the
@@ -134,7 +134,7 @@ func test_the_runners_pick_never_rereads_the_offer() -> void:
 	var db := ContentDB.load_default()
 	var sat_out := {}
 	for seed_value in range(1, 201):
-		var offered := Campaign.tender(db, seed_value)
+		var offered := Campaign.draft_choices(db, seed_value)
 		var c := Campaign.new(seed_value)
 		var started := {}
 		for m in c.roster:
@@ -147,7 +147,7 @@ func test_the_runners_pick_never_rereads_the_offer() -> void:
 			assert_true(sat_out.has(id), "%s, offered, sits a run out now and then" % id)
 
 
-func test_the_tender_never_deals_a_planned_chassis() -> void:
+func test_the_draft_never_deals_a_planned_chassis() -> void:
 	var db := ContentDB.new()
 	db.load_dir(ContentDB.DIR)
 	var mk := str(db.city_makers()[0])
@@ -162,7 +162,7 @@ func test_the_tender_never_deals_a_planned_chassis() -> void:
 	draft["passive"] = {"id": "draft", "name": "Draft", "description": "Not built yet.", "status": "planned", "effects": []}
 	db.chassis["draft"] = draft
 	for seed_value in range(1, 41):
-		var offered := Campaign.tender(db, seed_value)
+		var offered := Campaign.draft_choices(db, seed_value)
 		assert_false(offered.has("draft"), "a chassis whose passive is planned is never dealt")
 		var from_maker := 0
 		for id in offered:
@@ -173,7 +173,7 @@ func test_the_tender_never_deals_a_planned_chassis() -> void:
 	for id in db.chassis_of_tier(1):
 		if id != "draft" and str(db.chassis[id].get("maker", "")) == mk:
 			db.chassis[id]["tier"] = 2
-	var offered := Campaign.tender(db, 5)
+	var offered := Campaign.draft_choices(db, 5)
 	for id in offered:
 		assert_true(str(db.chassis[id].get("maker", "")) != mk, "a maker whose only tier one is a draft offers nothing")
 
@@ -377,12 +377,12 @@ func test_the_first_battle_won_offers_three_of_the_host_makers_machines() -> voi
 		assert_eq(_offer(again).get("choices", []).map(func(it) -> String: return str(it["id"])), choices, "a seed's offer is its own")
 
 
-func test_the_first_battle_lost_sends_the_machine_left_on_the_tender() -> void:
+func test_the_first_battle_lost_sends_the_machine_left_in_the_draft() -> void:
 	for seed_value in range(1, 9):
 		for outcome in [Battle.Outcome.WRECKED, Battle.Outcome.GATE_FALLEN]:
 			var c := Campaign.new(seed_value)
-			var left := c.tender_left()
-			assert_eq(left.size(), 1, "the draft took three of the tender's four")
+			var left := c.draft_left()
+			assert_eq(left.size(), 1, "three taken of the draft's four")
 			assert_false(c.held_chassis().has(left[0]), "the one not picked")
 			var b := _battle(c)
 			if outcome == Battle.Outcome.WRECKED:
@@ -398,14 +398,14 @@ func test_the_first_battle_lost_sends_the_machine_left_on_the_tender() -> void:
 			assert_true(c.rewards.is_empty(), "no choice waits")
 			assert_eq(c.roster.size(), Campaign.SQUAD, "the fourth machine")
 			var fourth: Campaign.Machine = c.roster[c.roster.size() - 1]
-			assert_eq(fourth.chassis, str(left[0]), "the machine left on the tender")
+			assert_eq(fourth.chassis, str(left[0]), "the machine left in the draft")
 			assert_eq(fourth.shop, 0, "ready, where the three that fought may sit in the shop")
-			assert_true(c.tender_left().is_empty(), "the tender is spent")
+			assert_true(c.draft_left().is_empty(), "the draft is spent")
 
 
-## A maker with no machine the roster lacks sends the tender's leftover on a win too, and the
+## A maker with no machine the roster lacks sends the draft's leftover on a win too, and the
 ## offer deals what a maker has when it has fewer than three.
-func test_a_maker_with_nothing_to_put_up_sends_the_tenders_leftover() -> void:
+func test_a_maker_with_nothing_to_put_up_sends_the_drafts_leftover() -> void:
 	var db := ContentDB.load_default()
 	var maker := ""
 	var theirs: Array = []
@@ -443,8 +443,8 @@ func test_a_maker_with_nothing_to_put_up_sends_the_tenders_leftover() -> void:
 	assert_eq(drawn.size(), many.size(), "across seeds every machine the maker could put up is")
 	# A run whose roster holds every tier one of the maker it defends.
 	var c := Campaign.new(6, theirs)
-	var left := c.tender_left()
-	assert_true(not left.is_empty(), "the tender still holds machines the roster lacks")
+	var left := c.draft_left()
+	assert_true(not left.is_empty(), "the draft still holds machines the roster lacks")
 	for city in c.cities.values():
 		city.rift = {}
 	c.cities[maker].rift = c._roll_rift(maker)
@@ -453,7 +453,7 @@ func test_a_maker_with_nothing_to_put_up_sends_the_tenders_leftover() -> void:
 	var rep := c.finish_battle()
 	assert_eq(rep["result"], "won", "won")
 	assert_true(_offer(c).is_empty(), "the maker has nothing to put up")
-	assert_eq(str(rep["sent"]), str(left[0]), "so the machine left on the tender comes")
+	assert_eq(str(rep["sent"]), str(left[0]), "so the machine left in the draft comes")
 	assert_eq(c.roster.size(), theirs.size() + 1, "one machine more")
 
 
@@ -508,7 +508,7 @@ func test_a_wipe_fells_the_city_and_banks_nothing() -> void:
 	assert_eq(c.salvage, Campaign.START_SALVAGE, "nothing banked")
 	assert_true(c.rewards.is_empty(), "no offer")
 	assert_eq(c.roster.filter(func(m) -> bool: return m.shop > 0).size(), Campaign.START_MACHINES, "every machine that fought is in the shop")
-	assert_eq(c.ready_machines().size(), 1, "the machine the tender sends after a first battle lost is the one ready")
+	assert_eq(c.ready_machines().size(), 1, "the machine the draft sends after a first battle lost is the one ready")
 
 
 ## The withdrawal (the battle's menu; economy_pass.md: it "concedes the city, keeps the machines

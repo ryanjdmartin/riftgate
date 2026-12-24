@@ -197,53 +197,6 @@ func test_the_setup_is_kept_and_checked_against_the_content() -> void:
 	assert_eq(MenuSetup.load_or_default(db, TMP).to_dict(), MenuSetup.defaults(db).to_dict(), "nothing kept: the defaults")
 
 
-## Every HudButton under `n` reading `text`, in the tree's order.
-func _buttons(n: Node, text: String) -> Array:
-	var out: Array = []
-	if n == null:
-		return out
-	for b in n.find_children("*", "", true, false):
-		if b is HudButton and str((b as HudButton).text) == text:
-			out.append(b)
-	return out
-
-
-## Press the first HudButton under `n` reading `text`, as a tap's lift does.
-func _press(n: Node, text: String) -> void:
-	var found := _buttons(n, text)
-	assert_false(found.is_empty(), "a button reads %s" % text)
-	if not found.is_empty():
-		(found[0] as HudButton).pressed.emit()
-
-
-## The words of every label under `n`.
-func _words(n: Node) -> Array:
-	var out: Array = []
-	for l in n.find_children("*", "Label", true, false):
-		out.append(str((l as Label).text))
-	return out
-
-
-## The first row under `n` (a box of a line) holding a label that starts with `prefix`.
-func _row(n: Node, prefix: String) -> Control:
-	if n == null:
-		return null
-	for box in n.find_children("*", "HBoxContainer", true, false):
-		for c in box.get_children():
-			if c is Label and str((c as Label).text).begins_with(prefix):
-				return box
-	return null
-
-
-## The squad page's card for chassis `id`, by its name.
-func _card(m: MainMenu, id: String) -> HudPanel:
-	var want := str(m.db.chassis[id]["name"]).to_upper()
-	for c in m._body.get_children():
-		if c is HudPanel and _words(c).has(want):
-			return c
-	return null
-
-
 ## A Frame the squad page offers, with two hardpoints and a module slot, and a dealt component its
 ## stock does not carry.
 func _kit_pair(db: ContentDB) -> Array:
@@ -257,30 +210,39 @@ func _kit_pair(db: ContentDB) -> Array:
 	return []
 
 
+## A menu over a setup, out of the tree.
+func _menu_over(s: MenuSetup, page: String = "title") -> MainMenu:
+	var m: MainMenu = MENU.new()
+	m.build(s)
+	m.show_page(page)
+	return m
+
+
 ## The title (Ryan, 19 December: "Campaign, Gauntlet (renamed quick campaign), Quick Battle, and
 ## Instant Skirmish as the game modes, with Codex and Settings as other menu options"): each mode
 ## and the codex opens its page under its name, BACK goes back up, and SETTINGS opens the pause
 ## menu's settings, which BACK shuts.
 func test_the_title_offers_the_modes_the_codex_and_the_settings() -> void:
-	var m: MainMenu = MENU.new()
-	m.build(MenuSetup.defaults(_db()))
+	var m := _menu_over(MenuSetup.defaults(_db()))
 	assert_eq(m.page, "title", "the title first")
-	assert_false(m._head.visible, "with no head and no BACK")
+	assert_true(m._title_box.visible and not m._head.visible and not m._panel.visible, "with no head, no panel and no BACK")
 	var pages := {"CAMPAIGN": "campaign", "GAUNTLET": "gauntlet", "QUICK BATTLE": "battle", "INSTANT SKIRMISH": "skirmish", "CODEX": "codex"}
 	for text in pages:
 		m.show_page("title")
-		_press(m._title_box, text)
+		assert_true(press(m._title_box, text), "%s is on the title" % text)
 		assert_eq([m.page, m._title.text], [pages[text], text], "%s opens its page under its name" % text)
-		assert_true(m._head.visible, "with BACK")
-		m._go_back()
-		assert_eq(m.page, "title", "and BACK goes back to the title")
+		assert_true(m._panel.visible and m._bar.back.visible and not m._title_box.visible, "with BACK at its foot")
+		assert_true(press(m._bar, "BACK"), "which a tap presses")
+		assert_eq(m.page, "title", "and goes back to the title")
 	for tab in MainMenu.CODEX_TABS:
 		m.codex_tab = str(tab)
 		m.show_page("codex")
-		assert_true(_buttons(m._body, "CODEX").size() > 0 or tab == "keywords", "the codex's %s list its entries, each opening its codex" % tab)
-	assert_true(m._body.get_child_count() > 10, "and the keywords theirs")
+		assert_true(things(m._list).size() > 10 or tab == "keywords", "the codex's %s are tiles, each opening its codex" % tab)
+	assert_true(m._list.get_child_count() > 10, "and the keywords theirs")
+	assert_true(press(m._fixed, "SPRITES") and press(m._fixed, str(_db().factions.values().back()["name"]).to_upper()), "its tabs are pressed")
+	assert_eq([m.codex_tab, m.codex_domain], ["sprites", str(_db().factions.keys().back())], "and stand where they were put")
 	m.show_page("title")
-	_press(m._title_box, "SETTINGS")
+	press(m._title_box, "SETTINGS")
 	assert_true(m._settings != null and m._settings.is_open(), "SETTINGS opens the settings")
 	assert_eq(m._settings._page, "settings", "on their own page")
 	m._settings._back_from("settings", "paused")
@@ -288,121 +250,399 @@ func test_the_title_offers_the_modes_the_codex_and_the_settings() -> void:
 	m.free()
 
 
-## The quick battle's page and the squad's: SQUAD deploys a Frame in the order picked and opens its
-## kit, whose hardpoints, module slots and upgrades are the setup's; the page says what launches,
-## and greys START while nobody deploys; the instant skirmish's packs are added and removed by hand.
-func test_the_menu_drives_the_setup() -> void:
+## A mode's launch at the page's foot: one filled button to start it, or with one saved CONTINUE
+## filled and a new one beside it, so the saved one is never the smaller thing to press.
+func test_a_saved_mode_is_continued_first() -> void:
+	var m := _menu_over(MenuSetup.defaults(_db()), "campaign")
+	var did: Array = []
+	var start := func() -> void: did.append("start")
+	var again := func() -> void: did.append("again")
+	m._bar.clear()
+	m._offer_launch("NEW", start, Callable())
+	assert_eq([m._primary.text, m._bar.others().size()], ["NEW", 0], "with none saved the page's filled button starts one")
+	assert_true(m._start == m._primary and press(m._bar, "NEW"), "a tap on it")
+	m._bar.clear()
+	m._offer_launch("NEW", start, again, "3 FRAMES", false)
+	assert_eq([m._primary.text, m._start.text, m._start.under, m._start.disabled], ["CONTINUE", "NEW", "3 FRAMES", true], "with one saved it continues that, and a new one beside it says why it cannot start")
+	assert_true(press(m._bar, "CONTINUE"), "a tap on it")
+	assert_eq(did, ["start", "again"], "each does what it says")
+	m.free()
+
+
+## The squad and its kits: the quick battle's page shows the squad, each Frame opening its kit, and
+## CHANGE every Frame there is, the one tapped said under them; DEPLOY sends it, in the order picked.
+## A kit's hardpoints, module slots and upgrades are the setup's, each opened by its own tile; START
+## is greyed while nobody deploys.
+func test_the_squad_and_its_kits_are_the_setups() -> void:
 	var db := _db()
 	var pair := _kit_pair(db)
 	assert_false(pair.is_empty(), "the content has a Frame to kit")
 	var id: String = pair[0]
-	var m: MainMenu = MENU.new()
+	var name_of := str(db.chassis[id]["name"]).to_upper()
 	var s := MenuSetup.defaults(db)
 	s.team = []
-	m.build(s)
-	m.show_page("battle")
-	assert_true(m._start.disabled, "nobody deploys: the battle cannot launch")
-	_press(m._body, "SQUAD")
-	assert_eq(m.page, "squad", "SQUAD opens the squad")
-	_press(_card(m, id), "DEPLOY")
-	assert_eq(s.team, [id], "DEPLOY sends the Frame")
-	assert_eq(_buttons(_card(m, id), "SQUAD I").size(), 1, "and its card names its place in the squad")
-	_press(_card(m, id), "KIT")
-	assert_eq([m.page, m._title.text], ["kit", str(db.chassis[id]["name"]).to_upper()], "KIT opens its kit under its name")
-	var slots := _buttons(m._body, "SWAP").size() + _buttons(m._body, "FIT").size()
-	assert_eq(slots, int(db.chassis[id]["hardpoints"]) + int(db.chassis[id]["module_slots"]), "a button a hardpoint and a module slot")
-	_press(_row(m._body, "MODULE I  ·"), "FIT")
+	var m := _menu_over(s, "battle")
+	assert_true(m._start.disabled and m._start.under == "NOBODY DEPLOYS", "nobody deploys: the battle cannot launch, and says so")
+	assert_true(press(m._list, "PICK A SQUAD"), "the squad is a tile to fill")
+	assert_eq(m.page, "squad", "which opens the squad")
+	var runs: Array = db.chassis.keys().filter(func(c) -> bool: return db.chassis_runnable(str(c)))
+	assert_eq(things(m._list).size(), runs.size(), "every Frame there is, a tile each")
+	assert_true(press_it(thing(m._list, id)), "a tile taps")
+	assert_true(thing(m._list, id).chosen and said_on(m._callout).contains(name_of), "the one tapped is lit and said under them")
+	assert_true(press(m._bar, "DEPLOY"), "DEPLOY is at the foot")
+	assert_eq([s.team, str(thing(m._list, id).tick), m._primary.text], [[id], "I", "BENCH"], "it sends the Frame, whose tile wears its place, and may bench it again")
+	assert_true(press(m._bar, "KIT"), "KIT beside it")
+	assert_eq([m.page, m._title.text], ["kit", name_of], "opens its kit under its name")
+	var hardpoints := int(db.chassis[id]["hardpoints"])
+	var fixed_n: int = db.chassis[id].get("fixed", []).size()
+	assert_eq(things(m._list).size(), fixed_n + hardpoints + int(db.chassis[id]["module_slots"]), "a tile an entry of its die and a tile a module slot")
+	if fixed_n > 0:
+		press_it(things(m._list)[0])
+		assert_true(m._info != null and m._pick.is_empty(), "an Integrated entry is read, never swapped")
+	# A module.
+	assert_true(press_it(thing(m._list, "module:0")), "a module slot taps")
 	var dealt: Array = db.modules.keys().filter(func(mid) -> bool: return db.module_dealt(str(mid)))
-	assert_eq(_buttons(m._chooser, "FIT").size(), dealt.size(), "a module slot's chooser lists every module content deals")
+	assert_eq(things(m._list).size(), dealt.size(), "every module content deals, a tile each")
+	assert_true(m._primary.disabled, "none chosen, nothing to fit")
 	var mid := str(dealt[0])
-	_press(_row(m._chooser, db.module_name(mid).to_upper() + "  ·  T"), "FIT")
-	assert_true(m._chooser == null, "a pick shuts the chooser")
-	assert_eq(s.fitted_modules(id), [mid], "and is the setup's")
-	assert_true(m._kit_words(id).contains("modules: "), "the kit names it")
-	_press(_row(m._body, "MODULE I  ·"), "SWAP")
-	_press(m._chooser, "STRIP")
-	assert_true(s.fitted_modules(id).is_empty(), "LEAVE EMPTY empties the slot again")
-	m._choose_component(id, 0)
-	var held := str(s.picks(id)[0])
-	var listed: Array = db.components.keys().filter(func(cid) -> bool: return db.component_dealt(str(cid)) or str(cid) == held)
-	assert_eq(_buttons(m._chooser, "FIT").size(), listed.size(), "a hardpoint's chooser lists every component content deals")
-	assert_eq(_buttons(m._chooser, "STRIP").size(), 0 if held.is_empty() else 1, "and LEAVE EMPTY while it holds one")
-	m.fit_component(id, 0, pair[1])
-	assert_eq(s.picks(id)[0], pair[1], "a pick is the setup's")
-	assert_true(m._chooser == null, "and shuts the chooser")
-	assert_true(m._kit_words(id).begins_with("REFIT"), "the kit says it is refitted")
-	_press(m._body, "STOCK")
-	assert_false(s.is_refit(id), "STOCK puts the stock loadout back")
-	assert_true(m._kit_words(id).begins_with("STOCK"), "and the kit says so")
-	_press(m._body, "EMPTY ALL")
-	assert_true(s.fitted(id).is_empty(), "EMPTY ALL bares every hardpoint")
-	m._go_back()
-	assert_eq(m.page, "squad", "BACK from a kit is the squad")
-	assert_true(m._summary.text.contains("SQUAD  %s (REFIT)" % str(db.chassis[id]["name"]).to_upper()), "which names a refitted Frame as one")
-	m._go_back()
+	press_it(thing(m._list, mid))
+	assert_true(said_on(m._callout).contains(db.module_name(mid).to_upper()), "the one tapped is said under them")
+	assert_true(press(m._bar, "FIT"), "FIT puts it on")
+	assert_eq(s.fitted_modules(id), [mid], "and it is the setup's")
+	assert_true(str(m._pick.get("kind", "")) == "module" and m._kit_words(id).contains(db.module_name(mid).to_upper()), "the picker stays for the next, and the kit names it")
+	assert_true(press(m._bar, "STRIP") and s.fitted_modules(id).is_empty(), "STRIP empties the slot again")
+	press(m._bar, "BACK")
+	assert_true(m.page == "kit" and m._pick.is_empty(), "BACK from a picker is its kit")
+	# A component.
+	m.open_hardpoint(0)
+	var listed: Array = []
+	for tab in ["TIER I", "TIER II", "TIER III", "INTEGRATED"]:
+		assert_true(press(m._fixed, tab), "a tab for %s" % tab)
+		listed.append_array(things(m._list).map(func(t) -> String: return str(t.tag)))
+	listed.sort()
+	var deals: Array = db.components.keys().filter(func(cid) -> bool: return db.component_dealt(str(cid)))
+	deals.sort()
+	assert_eq(listed, deals, "between them every component content deals, once each")
+	press(m._bar, "BACK")
+	m.open_hardpoint(0)
+	assert_eq(str(m._pick["tab"]), m._shelf_of(str(s.picks(id)[0])) if not str(s.picks(id)[0]).is_empty() else str(m._tabs["piece"]), "a slot opens on the tab of what it holds")
+	m._pick_tab(m._shelf_of(pair[1]))
+	press_it(thing(m._list, pair[1]))
+	assert_true(press(m._bar, "FIT"), "one chosen is fitted")
+	assert_eq(s.picks(id)[0], pair[1], "and is the setup's")
+	assert_eq(str(thing(m._list, pair[1]).tick), "check", "its tile ticked as the one held")
+	press(m._bar, "BACK")
+	assert_true(m._sub.text.contains("REFIT"), "the kit says it is refitted")
+	assert_true(press(m._bar, "STOCK"), "STOCK is at the foot")
+	assert_true(not s.is_refit(id) and m._sub.text.contains("STOCK"), "and puts the stock loadout back")
+	assert_true(press(m._bar, "EMPTY ALL") and s.fitted(id).is_empty(), "EMPTY ALL bares every hardpoint")
+	for slot in range(hardpoints):
+		var t: BaseButton = things(m._list)[fixed_n + slot]
+		press_it(t)
+		assert_eq([str(m._pick.get("kind", "")), int(m._pick.get("slot", -1))], ["hardpoint", slot], "a bare hardpoint's tile opens it still (%d)" % slot)
+		press(m._bar, "BACK")
+	# BACK, all the way out.
+	press(m._bar, "BACK")
+	assert_eq(m.page, "squad", "BACK from a kit is the squad it was opened from")
+	press(m._bar, "BACK")
 	assert_eq(m.page, "battle", "and BACK from the squad the page that opened it")
-	assert_false(m._start.disabled, "a Frame deploys: the battle can launch")
-	var other := str(db.factions.keys()[db.factions.size() - 1])
-	_press(_row(m._body, "DOMAIN"), "CHANGE")
-	assert_eq(_buttons(m._chooser, "PICK").size(), db.factions.size(), "the domain's chooser lists every domain")
-	_press(_row(m._chooser, str(db.factions[other].get("name", other)).to_upper()), "PICK")
-	assert_eq(s.battle_domain(), other, "a domain picked is the battle's")
-	assert_eq(s.battle_boss_id(), str(db.bosses_of(other)[0]), "its first boss with it")
-	_press(_row(m._body, "BOSS"), "CHANGE")
-	assert_eq(_buttons(m._chooser, "PICK").size(), db.bosses_of(other).size(), "its bosses listed")
-	m._close_chooser()
-	assert_true(m._summary.text.contains("BATTLE  " + str(db.factions[other].get("name", other))), "the summary names the domain")
+	assert_true(str(thing(m._list, id).foot) == "REFIT" and not m._start.disabled and m._start.under == "1 FRAME", "which shows the Frame refitted, and can launch")
+	press_it(thing(m._list, id))
+	assert_eq(m.page, "kit", "a Frame's own tile there opens its kit")
+	press(m._bar, "BACK")
+	assert_eq(m.page, "battle", "and BACK returns to the battle")
+	m.free()
+
+
+## What the quick battle is set to, a tile each, a tap opening what it may be and a second picking
+## it: the domain and its boss with it, a guest never the battle's own domain, the tier and a
+## Convergence never under the tier's first, the map's shape.
+func test_the_quick_battle_is_set_by_its_tiles() -> void:
+	var db := _db()
+	var s := MenuSetup.defaults(db)
+	var m := _menu_over(s, "battle")
+	var other := str(db.factions.keys().back())
+	press_it(thing(m._list, "DOMAIN"))
+	assert_eq(things(m._info).size(), db.factions.size(), "every domain, a tile each")
+	assert_true(thing(m._info, s.battle_domain()).chosen, "the one standing lit")
+	press_it(thing(m._info, other))
+	assert_eq([s.battle_domain(), s.battle_boss_id()], [other, str(db.bosses_of(other)[0])], "a domain picked is the battle's, its first boss with it")
+	assert_true(m._info == null and str(thing(m._list, "DOMAIN").title) == str(db.factions[other]["name"]).to_upper(), "the popup is put away, and the tile says it")
+	press_it(thing(m._list, "BOSS"))
+	assert_eq(things(m._info).size(), db.bosses_of(other).size(), "its bosses listed")
+	press_it(things(m._info).back())
+	assert_eq(s.battle_boss_id(), str(db.bosses_of(other).back()), "one picked")
+	press_it(thing(m._list, "GUEST DOMAIN"))
+	assert_true(thing(m._info, other) == null and things(m._info).size() == db.factions.size(), "a guest: none, or any domain but the battle's own")
+	press_it(thing(m._info, str(db.factions.keys()[0])))
+	assert_eq(s.guest, str(db.factions.keys()[0]), "one picked")
+	m.pick_battle_domain(s.guest)
+	assert_eq(str(thing(m._list, "GUEST DOMAIN").title), "NONE", "and none once it is the battle's own")
+	press_it(thing(m._list, "TIER"))
+	assert_true(press(m._info, "TIER III"), "a tier picked")
+	assert_eq([s.battle_tier, s.ramp], [3, ContentDB.first_ramp_of(3)], "never under its first Convergence")
+	press_it(thing(m._list, "CONVERGENCE"))
+	var first := ContentDB.first_ramp_of(3) + MainMenu.SHOWN_FROM
+	assert_false(press(m._info, str(first - 1)), "the Convergences under it are greyed")
+	assert_true(press(m._info, str(first + 1)), "the rest are picked by their number")
+	assert_eq(s.ramp, ContentDB.first_ramp_of(3) + 1, "as it is shown, counted from a run's first battle")
+	press_it(thing(m._list, "MAP, BY THE SEED"))
+	var kind := str(BattleMap.KINDS.keys()[1])
+	assert_true(press(m._info, BattleMap.shape_name(kind).to_upper()), "a shape picked")
+	assert_eq(s.map_kind, kind, "is the battle's")
+	press_it(thing(m._list, "MAP SHAPE"))
+	assert_true(press(m._info, "BY THE SEED") and s.map_kind.is_empty(), "or left to the seed again")
+	assert_true(press(m._list, "DEFAULTS"), "DEFAULTS is with the seed")
+	assert_eq(s.battle_tier, 3, "and asks first")
+	assert_true(press(m._info, "DEFAULTS"), "and a second tap lays them")
+	assert_eq(m.setup.to_dict(), MenuSetup.defaults(db).to_dict(), "the whole setup back")
+	m.free()
+
+
+## The seed on the menu's own keys (22 December: the phone's keyboard would stand over the popup):
+## the first digit starts it again, ERASE takes the last off, what would pass the most a seed may be
+## is not taken, and one erased whole leaves the seed as it stood.
+func test_the_seed_is_typed_on_its_own_keys() -> void:
+	var s := MenuSetup.defaults(_db())
+	var m := _menu_over(s, "battle")
+	press_it(thing(m._list, "SEED"))
+	for key in ["4", "2"]:
+		assert_true(press(m._info, key), "a key %s" % key)
+	assert_eq([s.seed_value, str(thing(m._list, "SEED").title), m._seed_said.text], [42, "42", "42"], "typed, it is the setup's, on its tile and over the keys")
+	for key in ["9", "9", "9"]:
+		press(m._info, key)
+	assert_eq(s.seed_value, 4299, "a digit past the most a seed may be is not taken")
+	for i in range(5):
+		press(m._info, "ERASE")
+	assert_eq([s.seed_value, m._seed_said.text], [4, "—"], "erased whole, the last seed stands until another is typed")
+	press(m._info, "0")
+	assert_eq(s.seed_value, 4, "and nothing is no seed")
+	press(m._info, "7")
+	assert_eq(s.seed_value, 7, "then the next is taken")
 	m.set_seed(MenuSetup.MAX_SEED + 5)
-	assert_eq(s.seed_value, MenuSetup.MAX_SEED, "a seed is held to its range")
-	m._seed_edit.text_changed.emit("42")
-	assert_eq(s.seed_value, 42, "and one typed is the setup's")
-	assert_true(m._summary.text.contains("SEED 42"), "the summary names it")
-	m.show_page("skirmish")
+	assert_eq(s.seed_value, MenuSetup.MAX_SEED, "one set is held to its range")
+	m._close_info()
+	assert_true(m._seed_said == null, "and the popup put away takes its keys with it")
+	assert_eq(str(thing(m._list, "MAP, BY THE SEED").title), BattleMap.shape_name(BattleMap.kind_for_seed(s.seed_value)).to_upper(), "the map's tile says the shape it draws")
+	m.free()
+
+
+## The instant skirmish by hand: its boss, its packs and one more, a tile each; a pack's Sprite and
+## how many in it changed in a popup, and the pack removed; START greyed with nothing to fight.
+func test_the_instant_skirmish_is_built_by_hand() -> void:
+	var db := _db()
+	var s := MenuSetup.defaults(db)
+	var m := _menu_over(s, "skirmish")
 	var before := s.packs.size()
-	_press(m._body, "+ ADD PACK")
-	assert_eq(s.packs.size(), before + 1, "a pack added")
-	assert_eq(_buttons(m._body, "✕").size(), before + 1, "with its row")
-	_press(m._body, "✕")
-	assert_eq(s.packs.size(), before, "and taken away")
+	assert_true(m._by_hand, "with no composition picked, by hand")
+	assert_true(press(m._list, "ADD A PACK"), "a pack is added")
+	assert_eq(s.packs.size(), before, "once its Sprite is picked")
+	assert_true(m._primary.disabled, "which PICK waits for")
+	var tab := str(m._pick["tab"])
+	var foes: Array = s.pack_foes().filter(func(f) -> bool: return db.faction_of_foe(str(f)) == tab)
+	assert_eq(things(m._list).map(func(t) -> String: return str(t.tag)), foes, "a domain's Sprites, a tile each")
+	var fid := str(foes.back())
+	press_it(thing(m._list, fid))
+	assert_true(press(m._bar, "PICK"), "one picked")
+	assert_eq(s.packs.back(), [fid, MainMenu.PACK_OF], "is a pack more")
+	assert_eq(str(thing(m._list, "pack:%d" % before).count), "×%d" % MainMenu.PACK_OF, "its tile says how many")
+	press_it(thing(m._list, "pack:%d" % before))
+	assert_true(press(m._info, "7"), "how many is a key")
+	assert_eq(s.packs.back(), [fid, 7], "and is the setup's")
+	press_it(thing(m._list, "pack:%d" % before))
+	press_it(thing(m._info, "sprite"))
+	assert_eq([str(m._pick["take"]), m._primary.disabled], [fid, false], "its Sprite opens the rest, its own chosen")
+	press_it(thing(m._list, str(foes[0])))
+	press(m._bar, "PICK")
+	assert_eq(s.packs.back(), [str(foes[0]), 7], "one picked takes its place, as many")
+	press_it(thing(m._list, "pack:%d" % before))
+	assert_true(press(m._info, "REMOVE"), "REMOVE is in the popup")
+	assert_eq(s.packs.size(), before, "and takes it away")
 	s.packs.clear()
-	s.composition = ""
 	m.show_page("skirmish")
 	assert_false(m._start.disabled, "the boss alone is still a fight")
+	press_it(thing(m._list, "boss"))
+	press_it(thing(m._info, "-"))
+	assert_true(s.boss.is_empty() and m._start.disabled and m._start.under == "NOTHING TO FIGHT", "with no boss either there is nothing to fight, and START says so")
+	assert_true(press(m._list, "FROM A DOMAIN"), "a domain's own to start from")
+	press_it(thing(m._info, str(db.factions.keys().back())))
+	assert_true(not s.packs.is_empty() and str(s.boss) == str(db.bosses_of(str(db.factions.keys().back()))[0]), "a domain's own list and boss are laid in one tap")
 	m.show_page("battle")
 	assert_false(m._start.disabled, "and a battle needs no packs: a run deals it")
 	m.free()
 
 
-## The menu's pages scroll from anywhere on them, as the run screens' lists (2 November): a button
+## The menu's pages scroll from anywhere on them, as the run screens' lists (2 November): a tile
 ## presses on a tap's lift, never on the touch, so a drag that starts on one scrolls the page and
 ## presses nothing. Live: the menu in the tree over the saved setup or the defaults, a finger's
 ## events pushed through its viewport as the phone's arrive.
-func live_test_a_drag_over_a_button_scrolls_the_page_and_a_tap_presses_it() -> void:
+func live_test_a_drag_over_a_tile_scrolls_the_page_and_a_tap_presses_it() -> void:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(720, 1280)
 	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
 	var m: MainMenu = MENU.new()
 	vp.add_child(m)
+	m.scenery = false
 	m.show_page("squad")
-	_lay_out(vp)
-	var kits := _buttons(m._body, "KIT")
-	assert_true(kits.size() > 4, "the squad page holds a card a Frame")
-	var kit: HudButton = kits[3]
-	assert_true(kit.is_visible_in_tree(), "a KIT on the glass")
+	m.show_in_squad(str(things(m._list)[0].tag))
+	_settle(vp, m)
+	var tile: HudTile = things(m._list)[5]
+	assert_true(tile.is_visible_in_tree(), "a Frame's tile on the glass")
 	var presses := [0]
-	kit.pressed.connect(func() -> void: presses[0] += 1)
+	tile.pressed.connect(func() -> void: presses[0] += 1)
 	var before := m._scroll.scroll_vertical
-	_drag(vp, kit.get_global_rect().get_center(), Vector2(0, -200))
-	assert_true(m._scroll.scroll_vertical >= before + 150, "a drag that starts on a button scrolls the page (%d to %d)" % [before, m._scroll.scroll_vertical])
+	_drag(vp, tile.get_global_rect().get_center(), Vector2(0, -200))
+	assert_true(m._scroll.scroll_vertical >= before + 150, "a drag that starts on a tile scrolls the page (%d to %d)" % [before, m._scroll.scroll_vertical])
 	assert_eq(presses[0], 0, "and presses nothing")
 	_lay_out(vp)
-	var at := kit.get_global_rect().get_center()
+	var at := (things(m._list)[13] as Control).get_global_rect().get_center()
+	var id := str(things(m._list)[13].tag)
 	_finger(vp, at, true)
-	assert_eq(presses[0], 0, "a touch alone presses nothing yet")
+	assert_ne(m._squad_shown, id, "a touch alone presses nothing yet")
 	_finger(vp, at, false)
-	assert_eq(presses[0], 1, "a tap presses it on the lift")
-	assert_eq(m.page, "kit", "and its kit opens")
+	assert_eq(m._squad_shown, id, "a tap presses it on the lift")
+	_settle(vp, m)
+	_lay_out(vp)
+	var tile_at: Rect2 = (thing(m._list, id) as Control).get_global_rect()
+	assert_true(m._scroll.get_global_rect().grow(1.0).encloses(tile_at), "and the one chosen stays in the list's window as what it says opens under it (%s in %s)" % [tile_at, m._scroll.get_global_rect()])
 	vp.free()
+
+
+## Every page of the menu, and every popup and picker on them, as a phone shows it, on the shortest
+## glass the game plays on and on a tall one (`_thumbs` says what it is held to).
+func live_test_every_page_is_laid_out_for_a_thumb() -> void:
+	var seen := {}
+	for tall in [1280, 1616]:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(720, tall)
+		(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+		var m: MainMenu = MENU.new()
+		m.scenery = false
+		vp.add_child(m)
+		var db := m._db
+		var s := MenuSetup.defaults(db)
+		m.build(s)
+		for page in MainMenu.PAGES:
+			if page != "kit":
+				m.show_page(page)
+				_thumbs(vp, m, page, seen)
+		for tab in MainMenu.CODEX_TABS:
+			m.codex_tab = str(tab)
+			m.show_page("codex")
+			_thumbs(vp, m, "the codex's %s" % tab, seen)
+		for id in db.chassis.keys():
+			if db.chassis_runnable(str(id)):
+				m.open_kit(str(id))
+				_thumbs(vp, m, "%s's kit" % id, seen)
+		m._stats_open = true
+		m._refresh()
+		_thumbs(vp, m, "a kit's stats", seen)
+		m.open_kit(str(s.team[0]))
+		m._choose_build()
+		_thumbs(vp, m, "the upgrades", seen)
+		m.open_hardpoint(0)
+		for tab in ["1", "2", "3", "0"]:
+			m._pick_tab(tab)
+			_thumbs(vp, m, "a hardpoint's tab %s" % tab, seen)
+			press_it(things(m._list).back())
+			_thumbs(vp, m, "a hardpoint's tab %s, one chosen" % tab, seen)
+		m.open_module(0)
+		press_it(things(m._list)[0])
+		_thumbs(vp, m, "a module slot, one chosen", seen)
+		m.show_page("battle")
+		for open in [m._choose_battle_domain, m._choose_battle_boss, m._choose_guest, m._choose_battle_tier, m._choose_ramp, m._choose_map_shape, m._open_seed, m._ask_defaults, m._open_power.bind(0)]:
+			(open as Callable).call()
+			_thumbs(vp, m, "the battle's %s" % (open as Callable).get_method(), seen)
+		m.show_page("skirmish")
+		for open in [m._choose_fight_boss, m._choose_fight_tier, m._choose_hand_domain, m._open_pack.bind(0)]:
+			(open as Callable).call()
+			_thumbs(vp, m, "the skirmish's %s" % (open as Callable).get_method(), seen)
+		m._open_pack_foe(0)
+		_thumbs(vp, m, "a pack's Sprites", seen)
+		m._on_back()
+		m._show_fight("composition")
+		_thumbs(vp, m, "a composition to pick", seen)
+		m._open_compositions()
+		press_it(things(m._list)[0])
+		_thumbs(vp, m, "the compositions, one chosen", seen)
+		m._on_primary()
+		_thumbs(vp, m, "a composition picked", seen)
+		vp.free()
+
+
+## What the quick battle and a composition are set to stands on one glass, unscrolled, however short
+## the phone (Ryan, 22 December, of the menus: "trying to cram lots of information into scrollable
+## rows").
+func live_test_a_mode_is_set_on_one_glass() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var m: MainMenu = MENU.new()
+	m.scenery = false
+	vp.add_child(m)
+	m.build(MenuSetup.defaults(m._db))
+	for page in ["campaign", "gauntlet", "battle", "skirmish"]:
+		m.show_page(page)
+		_settle(vp, m)
+		assert_true(m._list.get_combined_minimum_size().y <= m._scroll.size.y + 0.5, "%s stands on the shortest glass whole (%.0f in %.0f)" % [page, m._list.get_combined_minimum_size().y, m._scroll.size.y])
+	vp.free()
+
+
+## A picker is taller than the kit it opens from: the bay behind them is told where it will stand as
+## it opens, before anything is laid out, so the Frame is framed over it and not cut off by it.
+func live_test_the_bay_is_framed_for_a_picker_as_it_opens() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1616)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var m: MainMenu = MENU.new()
+	m.scenery = false
+	vp.add_child(m)
+	m.build(MenuSetup.defaults(m._db))
+	m.open_kit(str(m.setup.fielded()[0]))
+	_settle(vp, m)
+	var kit := m._covered
+	m.open_hardpoint(0)
+	var told := m._covered
+	assert_true(told.y > kit.y + 100.0, "the picker covers more of the glass than the kit (%.0f, %.0f)" % [told.y, kit.y])
+	_settle(vp, m)
+	assert_true(absf(told.y - (vp.size.y - m._panel.get_global_rect().position.y)) <= 1.0, "and the place knows it at once (told %.0f, stands at %.0f)" % [told.y, vp.size.y - m._panel.get_global_rect().position.y])
+	vp.free()
+
+
+## The phone's own back undoes one thing at a time: a popup, then a picker, then a page, then the
+## page that opened it, and on the title it is the phone's again.
+func live_test_the_phones_back_undoes_one_thing_at_a_time() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var m: MainMenu = MENU.new()
+	m.scenery = false
+	vp.add_child(m)
+	m.build(MenuSetup.defaults(m._db))
+	var id := str(m.setup.fielded()[0])
+	m.show_page("battle")
+	m.open_kit(id, "battle")
+	m.open_hardpoint(0)
+	m._open_info("A POPUP")
+	var back := InputEventAction.new()
+	back.action = "ui_cancel"
+	back.pressed = true
+	var stood := func() -> Array: return [m._info != null, not m._pick.is_empty(), m.page]
+	var stages: Array = [stood.call()]
+	for i in range(4):
+		m._unhandled_input(back)
+		stages.append(stood.call())
+	assert_eq(stages, [[true, true, "kit"], [false, true, "kit"], [false, false, "kit"], [false, false, "battle"], [false, false, "title"]], "a popup, a picker, a page, and the page before it, one a press")
+	vp.free()
+
+
+## Every Frame the menus show has its portrait (tools/portraits.gd), no older than the game's list of
+## them: a tile with none is a name alone.
+func test_every_frame_fielded_has_its_portrait() -> void:
+	var db := _db()
+	for id in db.chassis.keys():
+		if db.chassis_runnable(str(id)):
+			assert_true(Sprites.portrait(str(id)) != null, "%s has a portrait: run tools/portraits.gd -- %s, then --import" % [id, id])
 
 
 func test_modules_reach_the_machine_and_survive_a_save() -> void:
@@ -439,22 +679,21 @@ func test_the_commanders_powers_are_picked_on_the_menu_and_reach_every_fight() -
 	assert_true(all.size() > Commander.slots(db), "more powers than slots, so a pick is a choice")
 	var s := MenuSetup.defaults(db)
 	assert_eq(s.powers, Commander.defaults(db), "content's first until picked")
-	var m: MainMenu = MENU.new()
-	m.build(s)
-	m.show_page("battle")
-	assert_eq(_words(m._body).filter(func(w: String) -> bool: return w.begins_with("POWER ")).size(), Commander.slots(db), "a row a slot")
-	_press(_row(m._body, "POWER I  ·"), "CHANGE")
-	assert_eq(_buttons(m._chooser, "PICK").size(), all.size(), "each choosing among every power the engine runs")
+	var m := _menu_over(s, "battle")
+	assert_eq(things(m._list).filter(func(t) -> bool: return str(t.tag).begins_with("power:")).size(), Commander.slots(db), "a tile a slot")
+	press_it(thing(m._list, "power:0"))
+	assert_eq(things(m._info).size(), all.size(), "each choosing among every power the engine runs, a card each")
 	var last := str(all[all.size() - 1])
-	_press(_row(m._chooser, Commander.name_of(last, db).to_upper() + "  ·"), "PICK")
+	press_it(thing(m._info, last))
 	assert_eq(s.powers[0], last, "a pick is the setup's")
-	assert_true(m._summary.text.contains("POWERS  " + Commander.name_of(last, db)), "and the summary names it")
+	assert_eq(str(thing(m._list, "power:0").title), Commander.name_of(last, db).to_upper(), "and its tile says it")
 	var second := str(s.powers[1])
-	m.pick_power(1, last)
+	press_it(thing(m._list, "power:1"))
+	press_it(thing(m._info, last))
 	assert_eq(s.powers, [second, last], "a power another slot holds trades places with the one it leaves")
-	assert_true(_row(m._body, "POWER I  ·  " + Commander.name_of(second, db).to_upper()) != null, "and the first row shows the trade")
+	assert_eq(str(thing(m._list, "power:0").title), Commander.name_of(second, db).to_upper(), "and the first tile shows the trade")
 	m.show_page("gauntlet")
-	assert_true(_row(m._body, "POWER II  ·  " + Commander.name_of(last, db).to_upper()) != null, "the Gauntlet's page picks the same")
+	assert_eq(str(thing(m._list, "power:1").title), Commander.name_of(last, db).to_upper(), "the Gauntlet's page picks the same")
 	m.free()
 	var back := MenuSetup.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), db)
 	assert_eq(back.powers, s.powers, "the picks survive a save")
@@ -521,21 +760,30 @@ func test_a_composition_is_picked_by_tier_and_rating() -> void:
 	back.rating = 1
 	assert_true(back.picked_composition().is_empty(), "a pick no longer listed is no pick")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
-	var menu: MainMenu = MENU.new()
 	var ms := MenuSetup.defaults(db)
 	ms.comp_faction = fac
-	ms.rating = 3
-	menu.build(ms)
-	menu.show_page("skirmish")
-	_press(_row(menu._body, "PICKED"), "CHANGE")
-	var row := _row(menu._chooser, str(c["id"]) + "  ·")
-	assert_true(row != null, "the page lists it")
-	_press(row, "PICK")
+	var menu := _menu_over(ms, "skirmish")
+	assert_true(press(menu._list, "A COMPOSITION"), "the fight's other way is a tab")
+	assert_true(menu._start.disabled and menu._start.under == "NO COMPOSITION", "with none picked there is nothing to start, and START says so")
+	press_it(thing(menu._list, "composition"))
+	assert_true(press(menu._fixed, "FOR 3"), "the compositions are listed by rating,")
+	assert_eq(things(menu._list).map(func(t) -> String: return str(t.tag)), forms.map(func(f) -> String: return str(f["id"])), "a tile each,")
+	assert_true(press(menu._fixed, "TIER II") and ms.fight_tier == 2, "by tier")
+	assert_true(press(menu._fixed, str(db.factions.values().back()["name"]).to_upper()) and ms.comp_faction == str(db.factions.keys().back()), "and by domain")
+	press(menu._bar, "BACK")
+	assert_eq([ms.comp_faction, ms.fight_tier, ms.rating], [fac, 1, 0], "BACK with none picked leaves the setup as it was")
+	press_it(thing(menu._list, "composition"))
+	press_it(thing(menu._list, str(c["id"])))
+	assert_true(press(menu._bar, "PICK"), "the one chosen is picked")
 	assert_eq(ms.composition, str(c["id"]), "a pick on the page is the setup's")
-	assert_true(menu._summary.text.contains("FIGHT  " + str(c["id"])), "and the summary names it")
-	assert_false(menu._start.disabled, "the skirmish launches")
+	assert_true(str(thing(menu._list, "composition").title) == str(c["id"]).replace("_", " ").to_upper() and not menu._start.disabled, "its card says it, and the skirmish launches")
+	press(menu._list, "BY HAND")
+	assert_true(ms.composition.is_empty() and ms.make_skirmish().packs[0].is_boss, "by hand the packs and the boss are what START fights")
+	press(menu._list, "BY HAND")
+	press(menu._list, "A COMPOSITION")
+	assert_eq(ms.composition, str(c["id"]), "and the composition is there to come back to")
 	menu.show_page("battle")
-	assert_false(menu._start.disabled, "and so does the battle")
+	assert_false(menu._start.disabled, "and a battle launches whichever")
 	menu.free()
 
 
@@ -677,11 +925,40 @@ func _menu_labels(menu: PauseMenu) -> Array:
 	return labels
 
 
+## The settings pages' words read on a phone (Ryan, 22 December: "The ink text in the settings menu
+## is impossible to read"), and the music plate's under PAUSED (his "do the now playing line too"):
+## none wears the muted grey or stands small, no caption outgrows its column, so every row's
+## controls start level, and each page still ends on the shortest glass. Live: out of the tree a
+## label measures wider than it draws.
+func live_test_the_settings_pages_words_read_on_a_phone() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var menu := PauseMenu.new()
+	vp.add_child(menu)
+	menu.visible = true
+	assert_ne(menu._music_label.get_theme_color("font_color"), Palette.MUTED, "NOW PLAYING is out of the muted grey")
+	assert_true(menu._music_label.get_theme_font_size("font_size") >= 15, "and no small print")
+	for page in ["settings", "frame_rate", "trials", "colours"]:
+		menu._show_page(page)
+		_lay_out(vp)
+		menu._fit()
+		assert_true(menu._panel.get_rect().end.y <= 1280.0, "%s ends on the glass, at %.0f of 1280" % [page, menu._panel.get_rect().end.y])
+		for l: Label in menu._rows.find_children("*", "Label", true, false):
+			if not l.has_theme_font_size_override("font_size"):
+				continue   # the engine's own, in the colour picker
+			assert_ne(l.get_theme_color("font_color"), Palette.MUTED, "%s: '%s' is out of the muted grey" % [page, l.text])
+			assert_true(l.get_theme_font_size("font_size") >= 15, "%s: '%s' is no small print" % [page, l.text])
+			if l.get_parent() is HBoxContainer and l.get_index() == 0 and not l.clip_text:   # a colour's name clips to the room its swatch leaves
+				assert_eq(l.get_combined_minimum_size().x, PauseMenu.CAPTION_W, "%s: '%s' keeps to the captions' column" % [page, l.text])
+	vp.free()
+
+
 ## The machines back in design (the refit pass's four since its model landed, 10 November; a
-## chassis whose entry says so) are left out of the squad: no card to deploy, the page naming them,
+## chassis whose entry says so) are left out of the squad: no tile to deploy, the page naming them,
 ## none deployed, the launch greyed when nobody else is picked, and the team as it was picked kept
 ## for when one is handed back (never saved over).
-func test_a_machine_back_in_design_has_no_card_and_the_team_as_picked_is_kept() -> void:
+func test_a_machine_back_in_design_has_no_tile_and_the_team_as_picked_is_kept() -> void:
 	var db := ContentDB.new()   # its own copy: the test sends one back and hands it back
 	db.load_dir(ContentDB.DIR)
 	var ids: Array = []
@@ -691,43 +968,39 @@ func test_a_machine_back_in_design_has_no_card_and_the_team_as_picked_is_kept() 
 	var out: String = str(ids[0])
 	var kept: String = str(ids[1])
 	db.chassis[out]["status"] = "planned"
-	var m: MainMenu = MENU.new()
 	var s := MenuSetup.defaults(db)
 	s.team = [out, kept]
-	m.build(s)
-	m.show_page("squad")
-	assert_true(_card(m, out) == null, "the machine back in design has no card to deploy")
-	assert_true(_card(m, kept) != null, "the others keep theirs")
-	assert_true(_words(m._body).any(func(w: String) -> bool: return w.begins_with("Back in design") and w.contains(str(db.chassis[out]["name"]))), "the page names it as back in design")
+	var m := _menu_over(s, "squad")
+	assert_true(thing(m._list, out) == null, "the machine back in design has no tile to deploy")
+	assert_true(thing(m._list, kept) != null, "the others keep theirs")
+	assert_true(Array(said_on(m._list).split("\n")).any(func(w: String) -> bool: return w.begins_with("Back in design") and w.contains(str(db.chassis[out]["name"]))), "the page names it as back in design")
+	assert_eq(m._squad_shown, kept, "and it opens on one that deploys")
 	assert_eq(s.fielded(), [kept], "the team that deploys leaves it out")
 	var mechs := s.make_team()
 	assert_eq(mechs.size(), 1, "one machine is made")
 	assert_eq(str(mechs[0].chassis_id), kept, "the one still fielded")
 	assert_eq(s.team, [out, kept], "and the team as picked is kept")
-	assert_false(m._summary.text.contains(str(db.chassis[out]["name"]).to_upper()), "the summary names only who deploys: %s" % m._summary.text)
 	assert_eq(Array(s.to_dict()["team"]), [out, kept], "a save keeps the picks")
+	m.show_page("battle")
+	assert_true(thing(m._list, out) == null and thing(m._list, kept) != null and m._start.under == "1 FRAME", "the battle's page shows and counts only who deploys")
 	s.team = [out]
 	for p in ["battle", "skirmish"]:
 		m.show_page(p)
 		assert_true(m._start.disabled, "only a machine back in design picked: the %s cannot launch" % p)
 	m.free()
 	db.chassis[out].erase("status")
-	var plain: MainMenu = MENU.new()
 	var s2 := MenuSetup.defaults(db)
 	s2.team = [out, kept]
-	plain.build(s2)
-	plain.show_page("squad")
-	assert_true(_card(plain, out) != null and s2.fielded() == [out, kept], "handed back, it has its card and deploys")
+	var plain := _menu_over(s2, "squad")
+	assert_true(thing(plain._list, out) != null and s2.fielded() == [out, kept], "handed back, it has its tile and deploys")
 	plain.free()
 	var real := _db()
 	var benched := 0
-	var live: MainMenu = MENU.new()
-	live.build(MenuSetup.defaults(real))
-	live.show_page("squad")
+	var live := _menu_over(MenuSetup.defaults(real), "squad")
 	for id in real.chassis.keys():
 		if not real.chassis_runnable(str(id)):
 			benched += 1
-			assert_true(_card(live, str(id)) == null, "%s is back in design in content: no card" % id)
+			assert_true(thing(live._list, str(id)) == null, "%s is back in design in content: no tile" % id)
 	assert_true(benched > 0, "content has machines back in design")
 	live.free()
 

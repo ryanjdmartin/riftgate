@@ -2651,7 +2651,7 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   maker, and a city is named by its maker. A city's gate is 200, the capital's 300. The
   capital's gate is the run's life: each city that falls takes a quarter of its full gate at
   once (75), so the fourth to fall loses the run; nothing else drains it and nothing mends it.
-- **Start**: a tender of one tier-one machine from each city maker (by seed, in stock
+- **Start**: a draft of one tier-one machine from each city maker (by seed, in stock
   loadout; a chassis whose passive or Integrated component is still planned is not dealt, so a maker
   whose only tier one is a draft offers nothing until it lands); the player takes three. Four
   squad slots; the first battle is fought by those three and brings the fourth machine (The
@@ -2662,7 +2662,7 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   below 0. The Council pays nothing; a win is paid by the city's maker, in the bonus and the offer. Every price is a placeholder
   (`sim/campaign.gd`'s table, `docs/economy_pass.md`).
 - **One of each chassis**: a roster never holds two of one chassis, so a Frame's own words can
-  name it (`{self}`, the text standard's rule 3). The tender deals one of each, the first
+  name it (`{self}`, the text standard's rule 3). The draft deals one of each, the first
   battle's pick and every offer deal only a chassis the roster lacks, the Gauntlet's draft
   and offers the same, and the main menu fields none twice. Sprites come in any number. The
   balance runner may field a repeated chassis as a what-if, never by default.
@@ -2683,7 +2683,7 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   lacks, drawn by the seed as the rift opens, fewer when it has fewer; no battle starts and
   nothing stands down until one is taken. Not won, or a maker with none to put up, the draft's
   missing pick comes
-  unasked, the machine left on the tender (and with nothing left there, content's first
+  unasked, the machine left in it (and with nothing left there, content's first
   tier-one machine the roster lacks). Either way it arrives ready, in its stock. Every battle
   after is fought with four.
 - **A front's sheet** names what the battle brings before it is chosen: its city, the rift's
@@ -2810,7 +2810,15 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   pool and its chassis and beaten domains to the codex; a win clears a difficulty tier (`sim/profile.gd`, run by tests only so
   far).
 - **Its screens** stand over four places, each a 3D scene built in code and drawn behind the
-  HUD's own panels:
+  HUD's own panels. Every page is laid out alike, for a thumb: what it is at the head, with the
+  purse (salvage) and MENU at the head's right; the place; and a panel at the foot of the glass.
+  The panel holds the page's tiles, a callout under them saying what the chosen one is, and a
+  last row of buttons in the one place on every page: BACK at its left and the one thing to do
+  next filled at its right, each where the page has one. A tap on a tile chooses it. What is read
+  once (a sheet, an entry, a question) opens in a popup over the page, put away by a tap outside
+  it or by the phone's own back, which otherwise does what BACK does. Tiles past the panel's
+  height scroll up and down over that last row, and nothing scrolls sideways (`MenuScreen`; the
+  main menu's pages are laid out on it too):
   - **The staging ground**, behind the menu between battles: one of four settings, each a permanent
     installation of CARE's built up inside its city, a reinforced compound wall of its own
     about it and the city's towers on past that (a yard inside the capital, a taxi line up
@@ -2870,11 +2878,13 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     from beside its path stops for it to pass. It is played for as long as it is looked at,
     never looped (`StagingGround`,
     `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
-    Over it the
-    Convergence's band, the purse (salvage), how many fronts stand open, the Frames
-    in the shop, and MISSION SELECT and HANGAR. A battle's report and the run's end are pages
-    over the staging ground: the battle's result, what it paid, and what the Convergence's fall did to
-    every other city.
+    Over it stands the menu between battles: the Convergence's band, how many fronts stand open,
+    and its five rooms. HANGAR (its tile says how many Frames, or how many are in the shop),
+    PROCUREMENT (how much is for sale; the showroom, below), INTEL (the party, the run's numbers
+    with Anathema by domain, and the codex, a tab each) and ENGINEERING (not built) are a tile
+    each, and MISSION, the table, is the button filled at the foot. A battle's report and the
+    run's end are pages over the staging ground: the battle's result, what it paid, and what the
+    Convergence's fall did to every other city.
   - **The briefing room**, mission select: the country in light on a projection table seen
     close, its officers moving about it half out of the frame (`HoloTable`, `MissionMap`),
     the capital walled at its middle, a city at each corner and a
@@ -2884,8 +2894,16 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     under that ground and its horde marches its road on the capital; the Convergence is the
     dial about the capital, a cell a point left. Each city wears a plate:
     its maker's name, its gate, and under a rift the domain, the tier and how long it holds. A
-    tap on a city chooses it and opens its sheet under the table, DEPLOY under a front's.
-    STAND DOWN asks first: its sheet says what it costs and every plate shows what it leaves.
+    tap on a city chooses it and opens its sheet under the table. A front's says its ground, its
+    gate, how long that holds, what a win's bonus stands at and where its domain's road to its
+    final has come, with a tile for its boss and one for each thing a win brings, a tap on one
+    reading it; BRIEFING is at its foot. A damaged city with no rift open has REPAIR at its price,
+    and the capital's sheet shows its gate, what each city's fall takes from it, and the party.
+    Wherever no front is chosen the foot has STAND DOWN, which asks first: its sheet says what it
+    costs and every plate shows what it leaves.
+    The BRIEFING is the next page, the table still over it: the battle's intel in a popup, the
+    squad, a tile a Frame that a tap puts in or out (a wreck's asks for its rush), the two
+    commander's powers, a tile a slot that opens every power to choose from, and DEPLOY.
   - **The Convergence's band** (`ConvergenceBand`) stands under the head on the menu, mission
     select and a report: the count, a track of a cell for each point left closing on the
     finale's mark, each tier's cells bracketed, a cell struck off the finale's end for each
@@ -2893,27 +2911,32 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     opens its sheet: what it counts and how it falls, the finale, and what a tier brings (the
     rifts open at a time, the guest, the tier a machine can be bought up to).
   - **The bay**, the hangar: a maintenance bay with one Frame on its turning pad, between two
-    gantries and under the crane (`MechBay`), turned by a drag and built again as each piece is
-    fitted. The menu over the staging ground has five rooms: MISSION (the table, a front's
-    sheet, then its BRIEFING: the battle's intel, the squad, a wreck's rush, the two commander's
-    powers with CHANGE on each, and DEPLOY), HANGAR, INTEL (the party, Anathema, the run's
-    numbers, the codex), ENGINEERING (not built) and PROCUREMENT (the showroom, below).
-    The hangar's floor lists the roster, a row a Frame with OPEN, beside the INVENTORY (the
-    pieces and modules owned and not fitted, each with SELL, and the machines with SELL while
-    more than one stands) and the BASICS (every basic with what a copy costs). A Frame opened
-    stands on the pad with its plate, its stats, its codex, its die an entry a row with FIT or
-    SWAP on each hardpoint, its module slots the same, and its upgrade with its price; a
-    hardpoint lists the stores' pieces, what the other ready Frames wear to TAKE, every basic
-    to BUILD straight into it and the shelf's components to BUY straight into it at their price,
-    and a module slot the stores' modules and the shelf's. Nothing on the page is kept until
-    SAVE: it keeps a bill against the purse, a basic built or an item bought there and then taken
-    off again drops off the bill, the item going back on the shelf, a tier bought
-    there has UNDO, and BACK asks to save, discard or stay. A wreck's page changes nothing; its
-    rush, a sale and a purchase spend at once. What a hardpoint, a module slot, an upgrade or
-    a power's slot may take is listed in the panel, under the Frame and never over it. The
-    draft is taken in the bay, each maker's Frame on the pad as it is looked at, and so are a
-    win's choices: every choice a row, all on the glass at once, a Frame put up standing on
-    the pad and the one chosen showing its passive and its die under the rows.
+    gantries and under the crane (`MechBay`), turned by a drag, built again as each piece is
+    fitted and framed whole in the glass the head and the panel leave. The hangar opens on the
+    roster, a tile a Frame: the one chosen stands on the pad and is said under the tiles, and
+    OPEN, or a second tap on its tile, opens its page. Two more pages open from it: the INVENTORY
+    (the pieces and modules owned and not fitted, and the Frames, a tab each; SELL sells the one
+    chosen, a Frame's asks first, and the last Frame is never sold) and the BASICS (every basic
+    with what a copy costs, to read).
+    A Frame's page has its STATS, its CODEX and its UPGRADE along the top, its die an entry a
+    tile, its module slots a tile each, and SAVE with the bill at its foot. UPGRADE is a popup
+    with the next tier's price, a card for each direction where there is one to choose, and UNDO
+    for a tier bought on this page. A tap on an Integrated entry reads it, and a tap on a
+    hardpoint or a module slot opens its picker in the panel, under the Frame: what the slot
+    holds, a tab for each place a piece may come from with how many are there, the pieces a tile
+    each, the chosen one said under them, and STRIP and the button that puts it on. A hardpoint's
+    tabs are the INVENTORY (FIT), OTHER FRAMES (TAKE, what the other ready Frames wear), BUILD
+    (every basic, at its price) and SHOP (BUY, the shelf's components at theirs); a module slot's
+    are the INVENTORY and the SHOP. The picker stays open for the next until BACK.
+    Nothing on a Frame's page is kept until SAVE: it keeps a bill against the purse, a basic
+    built or an item bought there and then taken off again drops off the bill, the item going
+    back on the shelf, and BACK with anything changed asks to save or discard, a tap outside the
+    question staying on the page. A wreck's page changes nothing; its rush, a sale and a purchase
+    in the showroom spend at once.
+    The draft is taken in the bay, a tile a maker's Frame, the one chosen on the pad with its
+    passive and its die under the tiles, TAKE to take it or put it back and BEGIN once three are
+    taken. So are a win's choices: a tile each, a Frame put up standing on the pad, the one chosen
+    said under them, and TAKE.
   - **The showroom**, procurement, the shop (`Showroom`): a dark hall of glossy black under
     lamps, windowless and open down one side between columns onto more of itself, with brass,
     benches and plants, and at its middle a roped-off turntable under a ring of projectors.
@@ -2926,9 +2949,10 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     itself, a component as its silhouette or, if it has none, a glowing core in a ring, a module
     as a ribbed block) and its display lights up white. An item that has been bought leaves its
     display empty until the next restock. The camera stands at the doors and frames the turntable
-    between the header and the panel. The panel lists the shelf by maker, a damaged city's maker
-    marked with its price increase, one row per item with its price and VIEW. The first item is
-    selected when the room opens; tapping a display in the room or a row's VIEW selects another;
+    between the header and the panel. The panel has a tab each for Frames, components and modules
+    with how many are for sale, a tile per item with its price, and under them the selected item
+    in full, with its maker and, where that maker's city is damaged, the price increase. The first
+    item is selected when the room opens; tapping a display in the room or a tile selects another;
     BUY takes the selected item at its price, at once, and selects the next.
   The run saves after every change but a Frame's unsaved page, and resumes where it stood, a
   battle under way included. `RIFTGATE_YARD_DEBUG=1` calls a Frame out or back the moment the last has stood down and

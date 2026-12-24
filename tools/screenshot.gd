@@ -18,6 +18,7 @@ var _out := "screenshot.png"
 var _pose := ""
 var _node: Node
 var _window := false
+var _taps: PackedStringArray = []   # RIFTGATE_SHOT_TAP's, still to come
 
 
 func _init() -> void:
@@ -29,6 +30,9 @@ func _init() -> void:
 		_out = args[1]
 	if args.size() >= 3:
 		_pose = args[2]
+	# RIFTGATE_SHOT_TAP="HANGAR,INVENTORY,#2" taps each in turn once the pose stands: the button, the
+	# tile or the card that wears the word, the topmost where two do, or by "#n" the page's nth tile.
+	_taps = OS.get_environment("RIFTGATE_SHOT_TAP").split(",", false)
 	_vp = SubViewport.new()
 	# RIFTGATE_SHOT_H=1616 renders at a taller phone's height (with RIFTGATE_SAFE=top,bottom
 	# for its safe bands): the phone's layout on the Mac.
@@ -906,25 +910,22 @@ func _apply_battle_pose() -> void:
 		s._map.zoom_at(s._map.size * 0.5, z / s._map.zoom)
 		s._map.scroll_to_unit(b.mechs()[0])
 
-## The Gauntlet's screens (25 October): draft (the default, nothing picked), picked (three
-## picked), hangar (the first battle ahead, a stored piece and module: RIFTGATE_SHOT_H=3000 shows
-## the stores at its foot), chooser (a hardpoint's pieces), fight (the first fight open), track
-## (between fights, one won), rewards (the boss down, a card chosen), over.
-## The campaign's poses (RIFTGATE_SEED picks the run): draft (the tender's first Frame on the bay's
+## The campaign's poses (RIFTGATE_SEED picks the run): draft (its first Frame on the bay's
 ## pad), picked (three taken), hub (the menu over the staging ground, the first battle ahead), map
 ## (mission select, no city chosen), chosen (a front's sheet), convergence (the band's sheet),
 ## battle (its battle opened), report, offer (the first battle won: the fourth Frame's choice),
-## hangar (the roster's floor after it), stores (the inventory, a module in it), shelf (procurement:
-## the showroom and the shelves), chooser (a Frame's hardpoint's pieces), upgrade (a branch's
-## picks), standdown (the question), lateoffer (a later win's offer), late (some of the Convergence
-## gone: a city fallen, a final set, a front chosen), capital (its sheet then), latehub (the menu
-## then) and over. RIFTGATE_TEAM=nemesis,skua,baboon starts the run on those Frames in place of the
-## tender's first three (a layout is checked against the tallest).
+## hangar (the roster's floor after it), stores (the inventory, a module in it), basics, frame (a
+## Frame's page), chooser (its hardpoint's pieces), upgrade (a branch's picks), shelf (procurement:
+## the showroom and the shelves), intel, engineering, briefing (a front's), standdown (the question),
+## lateoffer (a later win's offer), late (some of the Convergence gone: a city fallen, a final set, a
+## front chosen), capital (its sheet then), latehub (the menu then) and over. RIFTGATE_SHOT_TAP goes on
+## from any of them. RIFTGATE_TEAM=nemesis,skua,baboon starts the run on those Frames in place of the
+## draft's first three (a layout is checked against the tallest).
 func _apply_campaign_pose() -> void:
 	var s: CampaignScreen = _node
 	if _pose == "draft":
 		return
-	var team: Array = Campaign.tender(s._db, s.seed_value).slice(0, Campaign.START_MACHINES)
+	var team: Array = Campaign.draft_choices(s._db, s.seed_value).slice(0, Campaign.START_MACHINES)
 	var named := OS.get_environment("RIFTGATE_TEAM")
 	if not named.is_empty():
 		team = Array(named.split(",", false)).slice(0, Campaign.START_MACHINES)
@@ -974,6 +975,14 @@ func _apply_campaign_pose() -> void:
 	match _pose:
 		"hangar":
 			s._show_view("hangar")
+		"frame":
+			s._open_frame(r.ready_machines()[mini(1, r.ready_machines().size() - 1)].uid)
+		"briefing":
+			s._show_view("map")
+			s._choose_front(str(r.fronts()[0]))
+			s._on_primary()
+		"basics", "intel", "engineering":
+			s._show_view(_pose)
 		"stores":
 			r.modules[str(r.db.modules.keys()[0])] = 1
 			s._show_view("inventory")
@@ -1024,8 +1033,10 @@ func _apply_campaign_pose() -> void:
 
 
 ## The main menu's poses: a page by its name (campaign, gauntlet, battle, skirmish, squad, codex),
-## kit (the first Frame fielded), sprites and keywords (the codex's other tabs), chooser (the quick
-## battle's domain), settings, and loading (the cover held up over the title).
+## kit (the first Frame fielded), fit (what its first hardpoint may take, one chosen), sprites and
+## keywords (the codex's other tabs), chooser (the quick battle's domains), seed (its keys),
+## compositions (the instant skirmish's, one chosen), settings, and loading (the cover held up over
+## the title). RIFTGATE_SHOT_TAP goes on from any of them.
 func _apply_menu_pose() -> void:
 	var m: MainMenu = _node
 	match _pose:
@@ -1034,20 +1045,39 @@ func _apply_menu_pose() -> void:
 			var c := LoadingScreen.cover(m, "QUICK BATTLE", func() -> void: pass)
 			if c != null:
 				c.step(LoadingScreen.FADE_IN)   # up at once, so the capture shows it whole
-		"kit":
+		"kit", "fit":
 			m.open_kit(str(m.setup.fielded()[0]))
+			if _pose == "fit":
+				m.open_hardpoint(0)
+				m._choose_pick(_first_tile(m).tag)
 		"sprites", "keywords":
 			m.codex_tab = _pose
 			m.show_page("codex")
 		"chooser":
 			m.show_page("battle")
 			m._choose_battle_domain()
+		"seed":
+			m.show_page("battle")
+			m._open_seed()
+		"compositions":
+			m.show_page("skirmish")
+			m._open_compositions()
+			m._choose_pick(_first_tile(m).tag)
 		"settings":
 			m._open_settings()
 		_:
 			m.show_page(_pose)
 
 
+## The first tile of a menu's list.
+func _first_tile(m: MenuScreen) -> HudTile:
+	return m._list.find_children("*", "HudTile", true, false)[0]
+
+
+## The Gauntlet's screens (25 October): draft (the default, nothing picked), picked (three
+## picked), hangar (the first battle ahead, a stored piece and module: RIFTGATE_SHOT_H=3000 shows
+## the stores at its foot), chooser (a hardpoint's pieces), fight (the first fight open), track
+## (between fights, one won), rewards (the boss down, a card chosen), over.
 func _apply_gauntlet_pose() -> void:
 	var s: GauntletScreen = _node
 	var r := s.run
@@ -1096,10 +1126,37 @@ func _later(frames: int, f: Callable) -> void:
 	f.call()
 
 
+## Tap what wears `word`: a button, a tile or a card on the glass, the topmost where two do; "#n" is
+## the page's nth tile.
+func _tap(word: String) -> void:
+	var tiles: Array = []
+	var hit: BaseButton = null
+	for n in _node.find_children("*", "BaseButton", true, false):
+		var b := n as BaseButton
+		if not b.is_visible_in_tree() or b.disabled:
+			continue
+		if b is HudTile:
+			tiles.append(b)
+		if str(b.get("text") if b is HudButton else b.get("title")) == word:
+			hit = b
+	if word.begins_with("#"):
+		var at := int(word.substr(1)) - 1
+		hit = tiles[at] if at >= 0 and at < tiles.size() else null
+	if hit == null:
+		push_error("nothing on the glass to tap wears \"%s\"" % word)
+		return
+	hit.pressed.emit()
+
+
 func _tick() -> void:
 	_frames += 1
 	if _frames == 2:
 		_apply_pose()
+	elif _frames % 2 == 0 and not _taps.is_empty():
+		_tap(_taps[0])
+		_taps.remove_at(0)
+		_frames = 2   # the capture is counted from the last tap
+		return
 	# RIFTGATE_SHOT_FRAME picks the capture frame (default 6), to catch an animation mid-flight.
 	var want := 6
 	var env := OS.get_environment("RIFTGATE_SHOT_FRAME")
