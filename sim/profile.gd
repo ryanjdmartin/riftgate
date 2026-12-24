@@ -8,7 +8,7 @@ extends RefCounted
 ## that fill them are not built yet (the Sponsorship measures, livery, the offers' catalogues).
 
 var pool: Array = []          # component ids found in any run (held at its end, basics aside): what a later run's offers may show
-var codex: Array = []         # chassis and foe ids the player has met
+var codex: Array = []         # what the player has met: the ids of the chassis a run fielded and of the domains it beat a boss of
 var tier: int = 0             # difficulty tiers cleared
 var sponsorship_piece: String = "" # the rare component a sponsoring maker placed in the next run's kit ("" for none; the makers' favour was renamed Sponsorship 7 October, Favour being the currency now)
 var livery: Array = []        # colours unlocked by a maker's Sponsorship (section 10; after the hangar)

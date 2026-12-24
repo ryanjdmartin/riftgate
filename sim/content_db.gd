@@ -137,8 +137,8 @@ func _read(path: String) -> Dictionary:
 	return parsed
 
 
-## A promoted form's entry holds what its class change adds (the bible's section 9: massive,
-## armour 5, one move more) and takes the rest from its hero as the content loads, so every
+## A promoted form's entry holds what its class change adds (the bible's section 9: its size,
+## its armour, one move more) and takes the rest from its hero as the content loads, so every
 ## reader sees a whole entry: each field it does not set, and the hero's moves before its own
 ## (a move of its own with a hero's move's id takes that move's place). `hero` and `design`
 ## stay its own. An entry naming no hero is left as written, for the validator to refuse.

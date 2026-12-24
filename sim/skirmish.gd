@@ -8345,8 +8345,8 @@ func _spill(ms: MechState, f: Face, foe: Foe, amount: int, hit: Array[Foe], stri
 
 
 ## Stacks this machine is applying, deepened by its on_stack passives (the Stingray's
-## Exothermic Suite: a stack per 20 heat carried, on every stack it applies, to a foe, an
-## ally or itself). Numbed is never deepened: it is exempt from every interaction (Ryan,
+## Exothermic Suite: a stack for each `per_heat` of heat carried, the content's number, on
+## every stack it applies, to a foe, an ally or itself). Numbed is never deepened: it is exempt from every interaction (Ryan,
 ## 2 October), and Effects.extra_stacks says so.
 func _stacks_from(ms: MechState, status_id: String, n: int) -> int:
 	if n <= 0:

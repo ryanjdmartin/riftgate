@@ -39,7 +39,8 @@ extends RefCounted
 ##   a city falls   it takes a quarter of the capital's full gate at once (FALL_SHARE); the
 ##                  fourth to fall takes the last and loses the run; nothing else drains or
 ##                  mends the capital
-##   every machine  hull repairs free; a wreck sits out SHOP_BATTLES battles, unless rushed
+##   every machine  hull repairs free; a wreck sits out SHOP_BATTLES turns (a battle or a
+##                  stand-down), unless rushed
 ##   end of a turn  (after a battle, or a turn passed) open rifts bleed their cities, a gate
 ##                  at zero falls unfought, the Convergence rises, rifts open up to the tier's
 ##                  count, and every standing city's maker restocks its shelf (restock)
@@ -95,7 +96,7 @@ const FINALE_AT := 12         # the Convergence that makes the finale due (twelv
 const RIFTS_BASE := 2         # rifts open at tier 0; one more a tier
 const GUEST_TIER := 1         # from this tier a rift carries a guest faction
 const QUIET_TURNS := 1        # a city whose rift was closed opens no new one for this many turns
-const SHOP_BATTLES := 1       # a wreck sits out this many battles
+const SHOP_BATTLES := 1       # a wreck sits out this many turns: the next battle or stand-down
 const FINAL_AFTER := 3        # bosses of one faction beaten before its next rift is its final, fought against the domain's dealt hero
 
 
@@ -473,18 +474,21 @@ func finish_battle() -> Dictionary:
 			report["bonus_full"] = bonus_for(b.tier, c.gate_max, c.gate_max)
 			report["bonus"] = bonus_for(b.tier, gate_end, c.gate_max)
 			_earn(int(report["bonus"]), "bonus")
-		bosses_beaten[faction] = int(bosses_beaten.get(faction, 0)) + 1
-		if not final and not c.capital and b.lineup.size() == 1:
-			var ended: Array = bosses_ended.get(faction, [])
-			ended.append(str(b.lineup[0]))
-			bosses_ended[faction] = ended
-		# A final counts when its hero falls (the bible's section 9): its hero commands the rift,
-		# so the battle is won when it does (the Thief's Flee, when it lands, is the exception).
-		if final and not c.capital and not finals_won.has(faction):
-			finals_won.append(faction)
-			report["closed"] = _close_beaten(faction)
-		elif int(bosses_beaten[faction]) >= FINAL_AFTER and not finals_won.has(faction):
-			report["finals"] = _set_finals(faction)
+		# The finale beats no domain's boss: the capital's rift takes a domain for its ground and
+		# its packs, and the party commands it, so nothing below is the capital's.
+		if not c.capital:
+			bosses_beaten[faction] = int(bosses_beaten.get(faction, 0)) + 1
+			if not final and b.lineup.size() == 1:
+				var ended: Array = bosses_ended.get(faction, [])
+				ended.append(str(b.lineup[0]))
+				bosses_ended[faction] = ended
+			# A final counts when its hero falls (the bible's section 9): its hero commands the rift,
+			# so the battle is won when it does (the Thief's Flee, when it lands, is the exception).
+			if final and not finals_won.has(faction):
+				finals_won.append(faction)
+				report["closed"] = _close_beaten(faction)
+			elif int(bosses_beaten[faction]) >= FINAL_AFTER and not finals_won.has(faction):
+				report["finals"] = _set_finals(faction)
 	elif b.outcome == Battle.Outcome.WITHDRAWN:
 		# Conceded (the battle's menu): the city falls, and the take so far comes home with the
 		# machines still standing.

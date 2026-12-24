@@ -847,6 +847,31 @@ func test_the_finale_is_due_at_the_threshold_and_fought_at_the_capital() -> void
 	assert_true(c.won, "won")
 
 
+## The finale beats no domain's boss (the first mechanics audit's finding 36, fixed 24 December):
+## the capital's rift takes a domain for its ground and its packs, and the party commands it, so
+## its win counts nothing toward that domain's final and turns no rift of it final as the run ends.
+func test_the_finale_counts_no_boss_beaten_for_the_capitals_domain() -> void:
+	var c := _past_the_first(_run())
+	c.convergence = Campaign.FINALE_AT - 1
+	c.pass_turn()
+	assert_true(c.finale_due(), "due")
+	var lead := str(c.capital().rift["faction"])
+	c.bosses_beaten[lead] = Campaign.FINAL_AFTER - 1
+	var other: Campaign.City = null
+	for city in c.cities.values():
+		if not city.capital and not city.fallen:
+			other = city
+			break
+	other.rift = c._rift(lead, "", false)
+	var b := _battle(c)
+	_end(b, Battle.Outcome.VICTORY)
+	var r := c.finish_battle()
+	assert_true(c.won, "won")
+	assert_eq(int(c.bosses_beaten[lead]), Campaign.FINAL_AFTER - 1, "the count stands where it stood")
+	assert_eq(r["finals"], [], "the report names no rift turned final")
+	assert_false(bool(other.rift.get("final", false)), "and the domain's open rift stays its boss's")
+
+
 func test_a_fallen_city_brings_the_finale_sooner() -> void:
 	var c := _run()
 	c.convergence = Campaign.FINALE_AT - 1
