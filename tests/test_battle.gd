@@ -972,6 +972,33 @@ func test_waypoints_are_cut_back_cancelled_and_executed() -> void:
 	assert_eq(b.actions_left(m), 1, "its action whole")
 
 
+## A plan of several waypoints lying under another machine's step (a battle taken up again holds
+## nothing in hand, so the next machine moves over a plan still waiting) comes off whole: the
+## machine stands where its first leg started, and an undo of the rest ends where the turn began.
+func test_a_plan_under_anothers_step_cancels_back_to_where_it_began() -> void:
+	var b := _battle()
+	var a: Unit = b.mechs()[0]
+	var c: Unit = b.mechs()[1]
+	var start := [a.pos, a.facing]
+	var others := [c.pos, c.facing]
+	while b.can_move(a) and b.waypoints(a).size() < 2:
+		b.move_to(a, b.destinations_for(a).keys()[0])
+	assert_eq(b.waypoints(a).size(), 2, "two waypoints laid")
+	for h in b.destinations_for(c).keys():
+		if h != start[0]:
+			b.move_to(c, h)
+			break
+	var there := c.pos
+	assert_true(there != others[0], "the other machine moves after them")
+	assert_true(b.cancel(a), "the plan under its step cancelled")
+	assert_eq([a.pos, a.facing], start, "back where its first leg started")
+	assert_eq(c.pos, there, "the other's move stands")
+	assert_true(b.waypoints(a).is_empty() and b.can_move(a), "its whole move its own again")
+	while b.can_undo():
+		b.undo()
+	assert_eq([a.pos, a.facing, c.pos, c.facing], start + others, "and the rest undone ends where the turn began")
+
+
 ## An order onto a pack, then its execute: the order stands as given, the machine played.
 func test_an_executed_order_stands() -> void:
 	var b := _battle()

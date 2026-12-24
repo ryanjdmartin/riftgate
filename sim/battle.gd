@@ -849,9 +849,13 @@ func _retaken(u: Unit) -> Dictionary:
 				blocked = true
 		if int(p["unit"]) != u.id:
 			continue
-		back[u.id] = [Vector2i(int(p["from"][0]), int(p["from"][1])), int(p["facing"])]
+		# Its first leg says where the plan began, whatever waypoints were laid after it, and a
+		# rider's first lift where it stood.
+		if not back.has(u.id):
+			back[u.id] = [Vector2i(int(p["from"][0]), int(p["from"][1])), int(p["facing"])]
 		for r in p.get("riders", []):
-			back[int(r[0])] = [Vector2i(int(r[1]), int(r[2])), int(r[3])]
+			if not back.has(int(r[0])):
+				back[int(r[0])] = [Vector2i(int(r[1]), int(r[2])), int(r[3])]
 	for id in back.keys():
 		if int(id) != u.id:
 			var rider := field.unit_by_id(int(id))
