@@ -1990,7 +1990,7 @@ func _over() -> void:
 
 
 ## The phone's own back does what BACK does: a popup first, then the page. With no BACK on the page
-## (the menu, a report, a choice owed) it is the host's, the way out of the run, saved.
+## (the hub, a report, a choice owed) it opens the menu, whose QUIT is the way out of the run, saved.
 func _unhandled_input(event: InputEvent) -> void:
 	if _battle != null or not event.is_action_pressed("ui_cancel"):
 		return
@@ -2001,6 +2001,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _bar.back.visible:
 		_on_back()
 	else:
-		return
+		_open_menu()   # with nothing to go back from (Ryan, 22 December: "should open the menu, not quit")
 	if is_inside_tree():
 		get_viewport().set_input_as_handled()

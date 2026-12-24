@@ -667,6 +667,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_codex.close()
 		elif _chooser != null:
 			_close_chooser()
-		else:
-			return
+		elif _skirmish == null:
+			_open_menu()   # with nothing to go back from (Ryan, 22 December: "should open the menu, not quit")
 		get_viewport().set_input_as_handled()

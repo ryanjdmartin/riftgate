@@ -1169,6 +1169,22 @@ func _open_menu() -> void:
 	_menu.open()
 
 
+## Escape and the phone's own back: what is open to read shuts, else the menu opens (Ryan, 22
+## December: "should open the menu, not quit"). A fight takes its own, and the handover into one none.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if _skirmish != null:
+		return
+	if _codex.is_open():
+		_codex._go_back()
+	elif _log_full != null and _log_full.visible:
+		_toggle_log_full()
+	else:
+		_open_menu()
+
+
 ## WITHDRAW, from the menu: the battle conceded, and back to the run, which takes it.
 func _withdraw() -> void:
 	if battle.withdraw():

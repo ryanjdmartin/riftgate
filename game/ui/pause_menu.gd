@@ -130,6 +130,17 @@ func _back_from(page: String, up: String) -> void:
 		_show_page(up)
 
 
+## Escape and the phone's own back, while the menu is up: out of a peek, else the page's own BACK.
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if _peeking:
+		_peek(false)
+	elif not _busy:
+		_back_from(_page, "settings" if ["frame_rate", "trials", "colours"].has(_page) else "paused")
+
+
 func close() -> void:
 	visible = false
 	Sound.play("menu_close")
