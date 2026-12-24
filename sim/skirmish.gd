@@ -8942,6 +8942,12 @@ func _burn_stacks(ms: MechState, over: int) -> void:
 	var log_from := overheat_log.size()   # an overheat here (one back from a pause) breaks its shield on the burn's step
 	_overheat(ms, ms.hot_entry)   # one back from a pause has the overheat it waited for; any other had it as its heat passed the maximum
 	var burn := burn_for(ms, over)
+	if burn <= 0:
+		# A share rounded down to nothing: no Hull is lost, so nothing says or hears that it was. An
+		# overheat this step brought keeps the step, for the shield it broke.
+		if overheat_log.size() > log_from:
+			_end_step(ms, "burn", "overheated", 0, -1, log_from, {"over": over})
+		return
 	ms.unit.hull -= burn
 	_log_change(ms.unit.display_name, Templates.say("log.hull_loss", {"n": burn}), Templates.say("log.status_count", {"status": ContentDB.load_default().term_name("overheated"), "n": over}))
 	if ms.alive():

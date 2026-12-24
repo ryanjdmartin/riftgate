@@ -273,6 +273,28 @@ func test_a_burn_share_halves_the_overheats_burn_rounded_down_and_the_shield_sti
 	assert_eq(Skirmish.burn_for(ms, 1), 0, "1 past burns nothing")
 
 
+## A burn that rounds down to nothing takes no Hull, so nothing says it did and nothing that waits
+## on lost Hull hears it.
+func test_a_burn_of_nothing_is_no_hull_lost() -> void:
+	var u := _mech("Puffin", Die.single(_coil()), 12)
+	u.grant_passive({"id": "half", "name": "Half", "description": "", "effects": [
+		{"trigger": "static", "effect": "burn_share", "value": 50},
+		{"trigger": "on_hull_damage", "effect": "stack_status", "value": "overcharged", "stacks": 2}]})
+	var sk := _fight([u], [Foe.make("revenant", 50, 0)])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	ms.heat = 13
+	var hull := u.hull
+	var from := sk.log.size()
+	sk._burn_overheated()
+	assert_eq([u.hull, u.shield], [hull, 0], "its overheat broke the shield and burnt no Hull")
+	assert_eq(Effects.stacks_of(u, "overcharged"), 0, "so Hull Damaged grants nothing")
+	assert_false("\n".join(sk.log.slice(from)).contains("-0"), "and the log names no loss")
+	assert_true(sk.turn_end_of("burn").all(func(st: Dictionary) -> bool: return bool(st["broke"])), "the turn's end shows the break, and no burn without one")
+	ms.heat = 14
+	sk._burn_overheated()
+	assert_eq([u.hull, Effects.stacks_of(u, "overcharged")], [hull - 1, 2], "a burn of 1 is Hull lost and heard")
+
+
 func test_the_heat_pump_splits_the_heat_evenly_over_every_other_frame() -> void:
 	var u := _mech("Puffin", Die.single(_pump()), 18)
 	var allies: Array = []
