@@ -1568,6 +1568,8 @@ func machine_targets_for(ms: MechState, f: Face) -> Array[MechState]:
 	for who in live_mechs():
 		if who != ms and is_out(who, ms):
 			continue   # an ally beyond its reach is no target: Swallowed (Ryan, 20 October), or Phased where the spender is not
+		if (f.act_again or f.action_price > 0) and who != ms and who.rebooting:
+			continue   # a reboot is its whole turn: it leaves the die spent as a use does, and no grant gives that turn back
 		if f.act_again and (who == ms or not who.assigned):
 			continue   # an ally acting again: one whose die is spent (the Reveille Horn's charged form)
 		if f.action_price > 0 and who != ms and (not who.assigned or rerolls_left < f.action_price):
