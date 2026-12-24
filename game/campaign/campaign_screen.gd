@@ -58,6 +58,7 @@ var _yard: StagingGround = null
 var _yard_tex: TextureRect = null
 var _yard_of := ""                # the roster the yard was built for
 var _yard_scene := ""             # and the scene it is: its setting, hour and bustle
+var _time: Label = null            # the menu's readout of the yard's clock
 var _map: MissionMap = null
 var _placed := ""                 # the place shown: "yard", "table", "bay", "room"
 var _money: VBoxContainer         # the salvage, in the head beside MENU
@@ -543,6 +544,10 @@ func _hub() -> void:
 		["procurement", "PROCUREMENT", "tag", "%d FOR SALE" % stock if stock > 0 else "SOLD OUT", Color(0, 0, 0, 0)],
 		["intel", "INTEL", "eye", "THE PARTY, THE CODEX", Color(0, 0, 0, 0)],
 		["engineering", "ENGINEERING", "works", "NOT BUILT", Color(0, 0, 0, 0)]]
+	if _yard != null:   # the staging ground's own time of day, over the tiles
+		_time = Hud.label(_yard.clock_text(), 16, Palette.HUD, Hud.mono())
+		_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fixed.add_child(_time)
 	var tiles: Array = []
 	for r in rooms:
 		var t := HudTile.new(str(r[1]), _show_view.bind(str(r[0])))
@@ -555,6 +560,11 @@ func _hub() -> void:
 		tiles.append(t)
 	_fixed.add_child(HudTile.grid(tiles, 2, 100.0))
 	_bar.offer("MISSION", "%d FRONT%s" % [fronts.size(), "" if fronts.size() == 1 else "S"])
+
+
+func _process(_delta: float) -> void:
+	if _yard != null and is_instance_valid(_time):
+		_time.text = _yard.clock_text()
 
 
 ## What the Convergence is, from the band: the count, how it falls, and what its tiers bring.
@@ -1980,7 +1990,7 @@ func _over() -> void:
 
 
 ## The phone's own back does what BACK does: a popup first, then the page. With no BACK on the page
-## (the menu, a report, a choice owed) it is the host's, the way out of the run, saved.
+## (the hub, a report, a choice owed) it opens the menu, whose QUIT is the way out of the run, saved.
 func _unhandled_input(event: InputEvent) -> void:
 	if _battle != null or not event.is_action_pressed("ui_cancel"):
 		return
@@ -1991,6 +2001,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _bar.back.visible:
 		_on_back()
 	else:
-		return
+		_open_menu()   # with nothing to go back from (Ryan, 22 December: "should open the menu, not quit")
 	if is_inside_tree():
 		get_viewport().set_input_as_handled()

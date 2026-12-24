@@ -148,6 +148,22 @@ func test_a_scene_is_named_by_its_parts_in_any_order() -> void:
 	assert_eq(StagingGround.named("moon,dusk", base), {"setting": "yard", "hour": "dusk", "bustle": "rush", "view": "mast"}, "a word that is no part is passed over")
 
 
+## The place's clock reads its hour's own time, running on as the scene does.
+func test_the_clock_reads_the_hours_time_and_runs_on() -> void:
+	var db := ContentDB.load_default()
+	for hour in StagingGround.HOURS:
+		var g := _ground(db, _frames(db, 1), {"setting": "yard", "hour": hour, "bustle": "busy", "view": "mast"})
+		var text := g.clock_text()
+		var opened := int(text.substr(0, 2)) * 60 + int(text.substr(3, 2))
+		var from := int(StagingGround.CLOCK[hour])
+		assert_true(text.length() == 5 and opened >= from and opened < from + StagingGround.CLOCK_SPREAD + 1, "%s: the clock opens in the hour's own time (%s)" % [hour, text])
+		for i in range(61):
+			g.tick(1.0)
+		var later := g.clock_text()
+		assert_eq(int(later.substr(0, 2)) * 60 + int(later.substr(3, 2)), opened + 1, "%s: and a minute on, it reads a minute later" % hour)
+		g.free()
+
+
 ## A site's room and a great bay's door are sized on the largest chassis there is, found, never
 ## assumed: every one with a model has a walk round it on a site, and every one that taxis goes
 ## through each setting's door.

@@ -3865,6 +3865,20 @@ func _open_menu() -> void:
 	_menu.open()
 
 
+## Escape and the phone's own back: the codex or a power's question shuts, else the menu opens
+## (Ryan, 22 December: "should open the menu, not quit").
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if _codex.is_open():
+		_close_codex()
+	elif _chooser != null and _chooser.visible:
+		close_chooser()
+	else:
+		_open_menu()
+
+
 func _toggle_all_arrows(on: bool) -> void:
 	show_all_arrows = on
 	_refresh_arrows()

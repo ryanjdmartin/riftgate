@@ -43,7 +43,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1988 tests, 465,007 checks, green on 4.8 stable (24 December, the shell's trial looks and the wall whole beside a gorge). Read the
+- Tests: 1990 tests, 465,055 checks, green on 4.8 stable (24 December, the shell's trial looks and the wall whole beside a gorge, with main merged). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
@@ -208,7 +208,10 @@ play line in the to-do's Ryan list.
   16:9 glass and at his phone's and seen on no phone; the settings pages and the Gauntlet's own
   screens are laid out as they were. A mode, a
   campaign's battle and the return from it, and a Gauntlet's fight open under the loading cover
-  (`LoadingScreen`), which lifts once the screen has drawn. The skirmish screen, the battle
+  (`LoadingScreen`), which lifts once the screen has drawn. The phone's own back is Escape
+  (`MainMenu._phone_back`): BACK in a run's places and the pause menu's pages, and it
+  opens the pause menu anywhere else in a mode (Ryan, 22 December: "should open the menu, not
+  quit"); the app shuts on it from the bare title alone. The skirmish screen, the battle
   screen, the pause menu and its settings are built, and the campaign's screens in their three
   places (The campaign, above).
   In a fight a foe stands

@@ -426,13 +426,17 @@ func crew() -> void:
 	ground.walker("loader", Vector3(12.0, 0.0, CROSS.y - 6.5), [Vector3(-3.0, 0.0, CROSS.y - 6.5), Vector3(ROAD - 12.0, 0.0, CROSS.y - 6.5)])   # along the south crossing's edge, short of where the bowser turns at either end
 	ground.walker("mechanic", Vector3(HALL_AT.x + 5.0, 0.0, -92.0), [Vector3(HALL_AT.x + 5.0, 0.0, -56.0), Vector3(HALL_AT.x + 5.0, 0.0, -94.0)])   # across the great hall's mouth
 	ground.walker("loader", Vector3(-9.5, 0.0, 22.0), [Vector3(9.5, 0.0, 12.0), Vector3(EAST - 3.0, 0.0, 12.0), Vector3(9.5, 0.0, 12.0), Vector3(-9.5, 0.0, 22.0), Vector3(-ROAD + 7.0, 0.0, 26.0), Vector3(-9.5, 0.0, 22.0)])   # and one more across the line and back, to the west road's edge
+	ground.walker("officer", Vector3(WEST + 0.9, 0.0, -40.0), [Vector3(WEST + 0.9, 0.0, 26.0), Vector3(WEST + 0.9, 0.0, -42.0)])   # a second along the west road
 	# The loop the tugs run: up the east road, across before the operations block, down the line's
 	# east edge and back across at the south, on the crossing's south side.
 	var loop := [Vector3(ROAD + 2.0, 0.0, CROSS.y + 2.5), Vector3(ROAD + 2.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.y + 2.5)]
 	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums")])
 	ground.drive(ground.motor("tug"), loop, 2.6, Vector2(4.0, 10.0), [YardWheels.make("sled_drums")], 2)
+	ground.drive(ground.motor("tug"), loop, 2.8, Vector2(3.0, 9.0), [YardWheels.make("sled_cases")], 3)
 	var x := -ROAD + 3.5   # up the west road and back down it, clear of the porters' way from the depot
-	ground.drive(ground.motor("loader"), [Vector3(x, 0.0, 26.0), Vector3(x, 0.0, -42.0), Vector3(x - 3.0, 0.0, -42.0), Vector3(x - 3.0, 0.0, 26.0)], 2.4, Vector2(4.0, 9.0))
+	var west := [Vector3(x, 0.0, 26.0), Vector3(x, 0.0, -42.0), Vector3(x - 3.0, 0.0, -42.0), Vector3(x - 3.0, 0.0, 26.0)]
+	ground.drive(ground.motor("loader"), west, 2.4, Vector2(4.0, 9.0))
+	ground.drive(ground.motor("loader"), west, 2.2, Vector2(5.0, 11.0), [], 2)   # and a second, from the loop's far corner
 	# A lifter between the stores and the old hangar's door behind them, across the east road.
 	var fx := STORES.x + 7.6
 	ground.drive(ground.motor("loader"), [Vector3(fx, 0.0, STORES.z + 7.0), Vector3(fx, 0.0, -26.0), Vector3(EAST + 1.6, 0.0, -30.0), Vector3(fx + 2.0, 0.0, -27.5)], 2.2, Vector2(5.0, 12.0))

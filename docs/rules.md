@@ -2816,7 +2816,8 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
   last row of buttons in the one place on every page: BACK at its left and the one thing to do
   next filled at its right, each where the page has one. A tap on a tile chooses it. What is read
   once (a sheet, an entry, a question) opens in a popup over the page, put away by a tap outside
-  it or by the phone's own back, which otherwise does what BACK does. Tiles past the panel's
+  it or by the phone's own back, which otherwise does what BACK does, and opens the menu where a
+  run's page has none, in a battle and in a fight. Tiles past the panel's
   height scroll up and down over that last row, and nothing scrolls sideways (`MenuScreen`; the
   main menu's pages are laid out on it too):
   - **The staging ground**, behind the menu between battles: one of four settings, each a permanent

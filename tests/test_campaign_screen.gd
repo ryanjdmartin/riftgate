@@ -1035,3 +1035,85 @@ func test_a_slot_buys_off_the_shelf_on_the_bill() -> void:
 		assert_eq(str(m.modules[0]), str(mods[0]["id"]), "bought straight into the slot")
 		s._discard_frame()
 	s.free()
+
+
+## The phone's own back (22 December: it shut the app from the hangar, Godot's default) is BACK in
+## a run's places, shuts the menu a page at a time, opens it where there is no BACK (Ryan: "should
+## open the menu, not quit"), in a battle, a fight and the Gauntlet too, and never leaves a mode.
+func live_test_the_phones_back_is_back_and_never_shuts_the_app_in_a_run() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var quits := tree.quit_on_go_back
+	var menu: MainMenu = preload("res://game/main_menu.gd").new()
+	tree.root.add_child(menu)
+	assert_false(tree.quit_on_go_back, "the engine no longer shuts the app on it")
+	var s := _drafted()
+	menu._show(s)
+	for step in [["hangar", "hub"], ["frame", "hangar"], ["inventory", "hangar"], ["brief", "map"], ["procurement", "hub"]]:
+		if step[0] == "frame":
+			s._open_frame(s.run.roster[0].uid)
+		else:
+			s._front = str(s.run.fronts()[0])   # a briefing is a chosen city's
+			s._show_view(str(step[0]))
+		assert_false(menu._phone_back(), "taken from %s" % step[0])
+		assert_eq(s._phase(), step[1], "and it is BACK there")
+	s._show_view("hangar")
+	s._open_menu()
+	s._menu._show_page("trials")
+	for page in ["settings", "paused"]:
+		assert_false(menu._phone_back(), "the menu takes it")
+		assert_eq(s._menu._page, page, "a page up")
+	menu._phone_back()
+	assert_false(s._menu.is_open(), "then shut")
+	assert_eq(s._phase(), "hangar", "the place under it unmoved")
+	menu._phone_back()
+	assert_eq(s._phase(), "hub", "then BACK again")
+	_back_opens_the_menu(menu, s, "the hub")
+	s._front = str(s.run.fronts()[0])
+	s._deploy()
+	_back_opens_the_menu(menu, s._battle, "a campaign's battle")
+	assert_false(s._menu.is_open(), "the run's own menu under it left shut")
+	s._battle._toggle_log_full()
+	menu._phone_back()
+	assert_false(s._battle._log_full.visible or s._battle._menu.is_open(), "the battle's log open shuts first")
+	_leave_mode(menu)
+	menu._show(_fight_screen())
+	var fight: SkirmishScreen = menu._current
+	_back_opens_the_menu(menu, fight, "a fight")
+	fight._open_codex(ContentDB.load_default().codex_for_unit(fight.sk.mechs[0].unit))
+	menu._phone_back()
+	assert_false(fight._codex.is_open() or fight._menu.is_open(), "the fight's codex shuts first")
+	_leave_mode(menu)
+	var g := GauntletScreen.new()
+	g.run = Gauntlet.new(5)
+	menu._show(g)
+	_back_opens_the_menu(menu, g, "the Gauntlet")
+	_leave_mode(menu)
+	menu.show_page("title")
+	assert_true(menu._phone_back(), "the bare title alone lets the app shut")
+	menu.free()
+	tree.quit_on_go_back = quits
+
+
+## The phone's back over `screen` opens its menu and stays in the mode; again, and the menu shuts.
+func _back_opens_the_menu(menu: MainMenu, screen: Control, where: String) -> void:
+	var mode := menu._current
+	assert_false(menu._phone_back(), "taken in %s" % where)
+	assert_true(screen._menu != null and screen._menu.is_open(), "%s opens its menu" % where)
+	menu._phone_back()
+	assert_false(screen._menu.is_open(), "and it shuts again")
+	assert_true(menu._current == mode and not mode.is_queued_for_deletion(), "the mode still up")
+
+
+func _fight_screen() -> SkirmishScreen:
+	var screen := SkirmishScreen.new()
+	screen.sk = MenuSetup.defaults(ContentDB.load_default()).make_skirmish()
+	screen.setup(screen.sk)
+	return screen
+
+
+## The mode's way out, its screen gone at once: the test runs in one frame, and a screen only queued
+## to be freed would still take the next back.
+func _leave_mode(menu: MainMenu) -> void:
+	var mode := menu._current
+	menu._back()
+	mode.free()
