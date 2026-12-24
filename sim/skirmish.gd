@@ -7649,6 +7649,11 @@ func _land_swallows() -> void:
 		Effects.remove(ms.unit, "swallowing")
 		if not ms.alive() or is_swallowed(ms):
 			continue
+		# The last machine in the fight is never taken, asked again as the swallow lands: a machine
+		# wrecked since the swallower's move leaves the one it took the last, and the swallow lapses.
+		if swallow_room() < 2:
+			log.append(Templates.say("log.swallow_last", {"name": ms.unit.display_name, "status": str(Effects.status_name("swallowed"))}))
+			continue
 		# A quarter of its swallower's HP lost from here lets it go ("since the start of the effect":
 		# Ryan, 23 November); a second machine taken while it holds one joins the first's count, so
 		# the release its chip promised never moves back (the review of 2 November).

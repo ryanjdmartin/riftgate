@@ -277,6 +277,36 @@ func test_a_swallowed_machine_stays_hittable_until_the_round_ends() -> void:
 	assert_true(sk.mechs[0].assigned, "out the next round")
 
 
+## A swallow never takes the last machine in the fight, and it is asked as it lands too: a
+## machine wrecked between the swallower's move and the round's end leaves the taken one the last,
+## and the swallow lapses, the log saying so (the second mechanics audit, 24 December: asked only
+## as the move was drawn and taken, it left a round with nobody in the fight).
+func test_a_swallow_lapses_where_its_machine_is_the_last_in_the_fight_as_it_lands() -> void:
+	var sk := Skirmish.new(1, 3)
+	var a := _mech("A", Die.single(Face.blank()))
+	var b := _mech("B", Die.single(Face.blank()), 0, 5)
+	sk.add_mech(a)
+	sk.add_mech(b)
+	var flo := Foe.make("floraison", 900, 20)
+	flo.actions = [{"id": "swallow", "name": "Swallow", "kind": "debuff", "effect": "swallow", "value": 2, "weight": 1, "text": ""},
+		{"id": "lash", "name": "Lash", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "text": ""}]
+	var rev := Foe.make("revenant", 900, 7)
+	sk.add_foes([flo, rev])
+	sk.begin()
+	sk.start_round()
+	flo.action = flo.actions[0]
+	flo.target = sk.mechs[0]
+	rev.target = sk.mechs[1]
+	sk.end_round()
+	assert_false(b.alive(), "the foe after the swallower wrecks the other machine")
+	assert_eq(sk.outcome, Skirmish.Outcome.NONE, "and the fight goes on, a machine still in it")
+	assert_eq(Effects.stacks_of(a, "swallowing"), 0, "the wait is over")
+	assert_false(Skirmish.is_swallowed(sk.mechs[0]), "and it takes nobody: A is the last in the fight")
+	assert_true(sk.log.has(Templates.say("log.swallow_last", {"name": "A", "status": str(Effects.status_name("swallowed"))})), "the log says why")
+	sk.start_round()
+	assert_false(sk.mechs[0].assigned, "so A acts the next round")
+
+
 ## Only the swallow's own rounds run: every other timed thing moves a round later for each
 ## round's end it sits out, and none for the round's end it is let go at.
 func test_the_swallows_own_rounds_run_while_every_other_clock_stands() -> void:

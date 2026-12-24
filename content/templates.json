@@ -434,6 +434,7 @@
   {"id": "log.merges_lift", "text": "{taken} taken in, +{hp} HP, +{lift} {status}", "fills": ["taken", "hp", "lift", "status"]},
   {"id": "log.nothing_to_take", "text": "nothing it may take", "fills": []},
   {"id": "log.swallows", "text": "{target} gains {n} {status}, held until Round End or until {name} is defeated", "fills": ["target", "n", "status", "name"]},
+  {"id": "log.swallow_last", "text": "{name} cannot be {status}: it is the last Frame able to act", "fills": ["name", "status"]},
   {"id": "log.status_now", "text": "{name}: {status} {n}", "fills": ["name", "status", "n"]},
   {"id": "log.golden", "text": "{name} gains {n} {status}: it gains {suppressed} upon losing {left} more HP", "fills": ["name", "n", "status", "suppressed", "left"]},
   {"id": "log.reels", "text": "{name} reels: a quarter of its HP lost since it gained {status}", "fills": ["name", "status"]},
