@@ -145,7 +145,7 @@ The bible's rows hold them (the stun row, section 5; the identity row, section 7
   start, a body or a hitter and never a support; tier three bends a rule the player has
   already learned; the rest is tier two, where the supports and the machines that are only
   good together belong.
-- As dealt: a run starts from a tender of one tier-one machine of each city maker by seed,
+- As dealt: a run starts from a draft of one tier-one machine of each city maker by seed,
   and the player takes three; the fourth is the first battle's offer, one of three of the host
   maker's machines (built 19 November; the rules' The first battle). So each maker's tier-one line should vary, and more than
   one maker's should hold a front; Wainwright & Sutler's holds none, accepted. The economy's
@@ -207,7 +207,7 @@ His calls that shape it, and what each leaves open:
 - Amplify for others: the echidna's Sonic Needle; the Onryō's curse in another shape, since
   Brittle took the flat on-hit.
 - A read nobody uses yet: the die's own state, on the battlecruiser.
-- The tender: Aphelion's deal with the Macaque, and its defensive tier one.
+- The draft: Aphelion's deal with the Macaque, and its defensive tier one.
 
 ## Orbits
 

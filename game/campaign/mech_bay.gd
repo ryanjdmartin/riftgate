@@ -20,11 +20,13 @@ const PAD_H := 0.3
 const HOVER := 0.3            # a flyer has no gear to stand on: up over the pad, its lowest point hovers this far off the plate
 const WALL_Z := -10.5         # the bay's back wall
 const WALL_X := 12.5          # and its sides
+const HALL := 92.0            # from the back wall to the open end: past the furthest the eye backs (FURTHEST), so no page sees the floor give out
 const TALL := 17.0
 const FOV := 38.0             # degrees across the glass's width
 const NEAR := 0.3
 const PITCH := 9.0            # degrees the eye looks down
-const NEAREST := 15.0         # the eye never stands nearer the pad than this, so the bay stays about a small Frame
+const NEAREST := 15.0         # the eye never stands nearer the pad than this, so the bay stays about a small Frame,
+const FURTHEST := 70.0        # nor further, however little of the glass is left it
 const SIDE := 26.0            # design pixels kept either side of the Frame, and over and under it
 const ROOM := 18.0
 const EYE_EASE := 4.0         # per second, the eye to a new framing
@@ -142,13 +144,14 @@ func _build_shell() -> void:
 	var dark := YardKit.skin("gate_dark")
 	var lamp := YardKit.glow(Color("ffe6b0"), 2.6)
 	var yellow := YardKit.flat(Color("e8b820"))
-	b.box(Vector3(60.0, 0.4, 60.0), Vector3(0.0, -0.2, 0.0), floor_m)
+	var mid := WALL_Z + HALL * 0.5
+	b.box(Vector3(60.0, 0.4, HALL), Vector3(0.0, -0.2, mid), floor_m)
 	b.box(Vector3(2.0 * WALL_X + 1.0, TALL, 0.8), Vector3(0.0, TALL * 0.5, WALL_Z), panel)
 	b.box(Vector3(2.0 * WALL_X, 1.6, 0.9), Vector3(0.0, 0.8, WALL_Z + 0.1), foot)
 	for side in [-1.0, 1.0]:
 		var x: float = side * WALL_X
-		b.box(Vector3(0.8, TALL, 44.0), Vector3(x, TALL * 0.5, WALL_Z + 22.0), panel)
-		b.box(Vector3(0.9, 1.6, 44.0), Vector3(x - side * 0.1, 0.8, WALL_Z + 22.0), foot)
+		b.box(Vector3(0.8, TALL, HALL), Vector3(x, TALL * 0.5, mid), panel)
+		b.box(Vector3(0.9, 1.6, HALL), Vector3(x - side * 0.1, 0.8, mid), foot)
 		for k in range(4):   # each side's ribs
 			b.box(Vector3(0.6, TALL, 0.7), Vector3(x - side * 0.5, TALL * 0.5, WALL_Z + 4.0 + k * 7.0), dark)
 	# The service door behind the pad, shut, its jambs in hazard paint and its number over it.
@@ -167,7 +170,7 @@ func _build_shell() -> void:
 		var z := WALL_Z + 2.5 + k * 6.0
 		b.box(Vector3(2.0 * WALL_X, 0.9, 0.6), Vector3(0.0, TALL - 0.6, z), dark)
 		b.box(Vector3(2.0 * WALL_X - 6.0, 0.18, 0.5), Vector3(0.0, TALL - 1.15, z), lamp)
-	b.box(Vector3(2.0 * WALL_X + 1.0, 0.5, 46.0), Vector3(0.0, TALL + 0.2, WALL_Z + 22.0), dark)
+	b.box(Vector3(2.0 * WALL_X + 1.0, 0.5, HALL + 2.0), Vector3(0.0, TALL + 0.2, mid), dark)
 	# The crane: its beam across the bay, the trolley and the block hanging over the pad.
 	b.box(Vector3(2.0 * WALL_X - 1.0, 1.1, 1.0), Vector3(0.0, TALL - 2.4, -1.5), YardKit.hazard())
 	b.box(Vector3(2.2, 1.0, 1.8), Vector3(2.6, TALL - 3.3, -1.5), dark)
@@ -318,7 +321,7 @@ func _frame() -> void:
 	var aim := Vector3(0.0, PAD_H + h * 0.5, 0.0)
 	var shift := (top + foot) * 0.5 - _view.y * 0.5
 	var d := NEAREST
-	while d < 70.0:
+	while d < FURTHEST:
 		var eye := aim + back * d
 		var head := _project(eye, aim, shift, Vector3(0.0, PAD_H + h, 0.0))
 		var feet := _project(eye, aim, shift, Vector3(r, PAD_H, r))

@@ -279,8 +279,9 @@ func test_a_step_may_name_the_piece_it_upgrades() -> void:
 	assert_true(bad.any(func(e: String) -> bool: return e.contains("the name its piece takes")), "a name with no piece to name is refused")
 
 
-## The UPGRADES row on a Frame's kit in the main menu: every build its chassis allows, one pick,
-## the setup's and the kit's at once; STOCK takes it off with the rest.
+## A Frame's UPGRADES on its kit in the main menu: a card for every build its chassis allows, each by
+## its steps' names, the one standing lit; a tap picks one, the setup's and the kit's at once, and
+## STOCK takes it off with the rest.
 func test_the_menu_offers_every_build_and_the_kit_names_the_one_picked() -> void:
 	var db := _db(1)
 	var s := MenuSetup.new(db)
@@ -288,39 +289,15 @@ func test_the_menu_offers_every_build_and_the_kit_names_the_one_picked() -> void
 	var m: MainMenu = preload("res://game/main_menu.gd").new()
 	m.build(s)
 	m.open_kit("test_frame")
-	var row := _line(m._body, "AT ITS TIER, NO UPGRADE")
-	assert_true(row != null, "a chassis with branches has its UPGRADES row")
-	_tap(row, "CHANGE")
-	assert_eq(_taps(m._chooser, "PICK").size(), 6, "the six builds, none first")
-	var build := _line(m._chooser, "GUARD I, GUARD II")
-	assert_true(build != null, "each build by its steps' names")
-	_tap(build, "PICK")
+	assert_true(press(m._fixed, "UPGRADES"), "a chassis with branches has its UPGRADES")
+	var cards := things(m._info)
+	assert_eq(cards.size(), 6, "the six builds, none first")
+	assert_true(cards[0].chosen and str(cards[0].title) == "NO UPGRADE", "with none taken, none stands lit")
+	assert_true(press(m._info, "GUARD I, GUARD II"), "each build by its steps' names")
 	assert_eq(s.branch_picks("test_frame"), ["guard", "guard"], "the pick is the setup's")
-	assert_true(_line(m._body, "Guard I, Guard II") != null, "the row names it")
-	assert_true(m._kit_words("test_frame").contains("upgrades: Guard I, Guard II"), "and so does the kit: %s" % m._kit_words("test_frame"))
-	_tap(m._body, "STOCK")
-	assert_true(s.branch_picks("test_frame").is_empty(), "STOCK takes it off")
+	assert_true(m._info == null and m._sub.text.contains("GUARD I  ·  GUARD II"), "the popup is put away and the kit names it: %s" % m._sub.text)
+	assert_true(m._kit_words("test_frame").contains("GUARD I  ·  GUARD II"), "and so does the squad's line: %s" % m._kit_words("test_frame"))
+	assert_true(press(m._fixed, "UPGRADES") and thing(m._info, "guard,guard") != null and thing(m._info, "guard,guard").chosen, "opened again, the one taken stands lit")
+	m._close_info()
+	assert_true(press(m._bar, "STOCK") and s.branch_picks("test_frame").is_empty(), "STOCK takes it off")
 	m.free()
-
-
-## The row under `n` holding a label that reads `text`.
-func _line(n: Node, text: String) -> Control:
-	for box in n.find_children("*", "HBoxContainer", true, false):
-		for c in box.get_children():
-			if c is Label and (c as Label).text == text:
-				return box
-	return null
-
-
-## Every HudButton under `n` reading `text`.
-func _taps(n: Node, text: String) -> Array:
-	return n.find_children("*", "", true, false).filter(func(b) -> bool: return b is HudButton and (b as HudButton).text == text)
-
-
-## Press the first HudButton under `n` reading `text`.
-func _tap(n: Node, text: String) -> void:
-	var found := _taps(n, text)
-	assert_false(found.is_empty(), "a button reads %s" % text)
-	if not found.is_empty():
-		(found[0] as HudButton).pressed.emit()
-

@@ -52,20 +52,21 @@ blueprints, each one a single item, sold or looted" (the bible's section 7).
 
 ## What stands today
 
-The flow is built (17 December, `game/campaign/campaign_screen.gd`), each hole on its lean. The
-menu over the staging ground has the five rooms. MISSION is the table, a front's sheet, then its
-BRIEFING: the battle's intel, the squad, a wreck's rush, the commander's powers, DEPLOY. HANGAR
-lists the roster with the INVENTORY (each piece and Frame with SELL) and the BASICS to read; a
-Frame opened stands in the bay, turned by a drag alone, with its stats, codex, slots (the stores
-to FIT, another Frame's piece to TAKE, a basic to BUILD) and its upgrade with UNDO, a bill kept
-until SAVE and BACK asking to save, discard or stay. A wreck's page changes nothing but by its
-rush, which spends at once, as a sale and a purchase do. INTEL reads the party, Anathema, the
-run's numbers and the codex. ENGINEERING says it is not built. PROCUREMENT is the showroom as
-the shop (20 December): everything on the shelf on display, an item selected from its row or by
-tapping its display and projected over the turntable, and BUY. The draft and a win's
-choices stay in the bay.
+The flow is built (17 December, `game/campaign/campaign_screen.gd`), each hole on its lean, and
+laid out for a phone and a thumb (22 December: the bible's section 6, the menus' row; what each
+page holds is `docs/rules.md`'s, The campaign, Its screens). The menu over the staging ground has
+the five rooms. MISSION is the table, a front's sheet, then its BRIEFING: the battle's intel, the
+squad, a wreck's rush, the commander's powers, DEPLOY. HANGAR is the roster with the INVENTORY
+(SELL on the piece or the Frame chosen) and the BASICS to read; a Frame opened stands in the bay,
+turned by a drag alone, with its stats, codex, slots (the stores to FIT, another Frame's piece to
+TAKE, a basic to BUILD, the shelf to BUY) and its upgrade with UNDO, a bill kept until SAVE and
+BACK asking to save or discard. A wreck's page changes nothing but by its rush, which spends at
+once, as a sale and a purchase do. INTEL reads the party, Anathema, the run's numbers and the
+codex. ENGINEERING says it is not built. PROCUREMENT is the showroom as the shop (20 December):
+everything on the shelf on display, an item selected from its tile or by tapping its display and
+projected over the turntable, and BUY. The draft and a win's choices stay in the bay.
 
-Standing in for what is not built: the briefing is a list under the table as it stands (the
+Standing in for what is not built: the briefing is a page under the table as it stands (the
 table does not zoom on the city); the hangar's floor is the bay with a Frame on the pad (no
 hangar scene of engineers at work); the codex in Intel shows everything (nothing records what a
 player has met); a wreck is read-only on the screen alone (the engine's verbs still accept one).
@@ -139,7 +140,7 @@ a direction prototype?"; 20 December the shop, on his "can you work on turning t
 a real shop?"; `game/campaign/showroom.gd`; docs/rules.md's The showroom says how it works): the
 dark hall with everything on the shelf on display, a Frame on a plinth, a component in a wall
 case and a module in a glass counter, the selected item projected large over the turntable, and
-the shelf listed underneath with VIEW on each item and BUY. Claude's choices in building it, each
+the shelf in tiles underneath, a tab a kind, and BUY. Claude's choices in building it, each
 for his read running (`RIFTGATE_SHOWROOM_DEBUG=1` shows each item over the turntable in turn):
 the counter as the modules' place, which the prototype lacked; plinths around the turntable and
 the wall's columns in line with it, so everything is in view from the doors; select first, then

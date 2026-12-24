@@ -48,7 +48,7 @@ extends RefCounted
 ##                  until one is fought; it is fought by the draft's machines and brings the
 ##                  fourth: won, a choice of one of OFFER_MACHINES of the host maker's
 ##                  machines, its rift's offer, taken before the next battle or pass (take);
-##                  not won, the machine left on the tender
+##                  not won, the machine left in the draft
 ##   the party      dealt as the run starts, one hero to each domain from its bench, the front
 ##                  jobs and the back as even as the benches allow; a domain's final is fought
 ##                  against its hero with its wildlife and counts when the hero falls; the
@@ -167,7 +167,7 @@ var _next_uid: int = 1
 
 
 ## A new run. `team` is the starting roster's chassis ids, the player's pick from
-## `tender`; without one the run takes START_MACHINES of its tender at random.
+## `draft_choices`; without one the run takes START_MACHINES of its draft at random.
 func _init(seed_arg: int = 1, team: Array = []) -> void:
 	seed_value = seed_arg
 	rng.seed = seed_arg
@@ -175,11 +175,11 @@ func _init(seed_arg: int = 1, team: Array = []) -> void:
 	for id in db.city_makers():
 		_add_city(str(id), false)
 	_add_city(db.capital_maker(), true)
-	# The starting team is the player's pick from the tender; a run made without one (the
-	# runner, a test) takes START_MACHINES of the tender's machines at random.
+	# The starting team is the player's pick from the draft; a run made without one (the
+	# runner, a test) takes START_MACHINES of the draft's machines at random.
 	var start: Array = team
 	if start.is_empty():
-		start = tender(db, seed_arg)
+		start = draft_choices(db, seed_arg)
 		var pick := RandomNumberGenerator.new()
 		pick.seed = seed_arg * 4813 + 5   # the pick's own stream, so it never reads the offer's draws nor moves the run's
 		_shuffle(start, pick)
@@ -192,7 +192,7 @@ func _init(seed_arg: int = 1, team: Array = []) -> void:
 	restock()
 
 
-## The starting draft (Ryan, 7 October): a tender. Each city maker offers one of its
+## The starting draft (Ryan, 7 October). Each city maker offers one of its
 ## tier-one chassis, drawn by the run's seed, in its stock loadout, and the player takes
 ## START_MACHINES of them. The Arsenal never offers; a maker with no tier-one chassis
 ## offers nothing, and a chassis the engine cannot field yet (its passive or a locked piece
@@ -201,7 +201,7 @@ func _init(seed_arg: int = 1, team: Array = []) -> void:
 ## a stream of its own, as the party's (the mechanics audit, 25 October: on the run's own
 ## stream the runner's pick of three reread Minerva's offer, so the Polar Bear started every run
 ## it was offered, and the offer told where the first rifts would open).
-static func tender(content: ContentDB, seed_arg: int) -> Array:
+static func draft_choices(content: ContentDB, seed_arg: int) -> Array:
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_arg * 6151 + 29
 	var tier_one := content.chassis_of_tier(1)
@@ -620,15 +620,15 @@ func _owe(c: City) -> void:
 ## battle, meadow, 3 machines from the draft, reward is a choice of 1 of 3 machines from the
 ## maker, or the missing 4th draft pick on loss"). Won, the host maker's machines are its rift's
 ## offer and the choice waits (_owe, take). Not won, or a maker with none the roster lacks, the
-## draft's missing pick comes unasked: the machine left on the tender, and with nothing left there
-## (a tender shorter than a squad) content's first tier-one machine the engine fields and the
+## draft's missing pick comes unasked: the machine left in it, and with nothing left there
+## (a draft shorter than a squad) content's first tier-one machine the engine fields and the
 ## roster lacks, so no run is left a machine short of the fights sized for four.
 func _bring_the_fourth(report: Dictionary) -> void:
 	for rw in rewards:
 		if str(rw.get("kind", "")) == "offer":
 			report["offer"] = (rw["choices"] as Array).map(func(it) -> String: return str(it["id"]))
 			return
-	var left := tender_left()
+	var left := draft_left()
 	if left.is_empty():
 		var held := held_chassis()
 		for id in db.chassis_of_tier(1):
@@ -724,11 +724,11 @@ func held_chassis() -> Array:
 	return out
 
 
-## The machines left on the tender (the draft's missing pick): what the run's tender offered
-## that the roster does not hold, in the tender's order.
-func tender_left() -> Array:
+## The machines left in the draft (its missing pick): what the run's draft offered that the
+## roster does not hold, in the draft's order.
+func draft_left() -> Array:
 	var held := held_chassis()
-	return tender(db, seed_value).filter(func(id) -> bool: return not held.has(str(id)))
+	return draft_choices(db, seed_value).filter(func(id) -> bool: return not held.has(str(id)))
 
 
 ## Take one of the choices of the reward owed first (rewards): a chassis joins the roster in its

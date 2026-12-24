@@ -231,6 +231,34 @@ static func label(text: String, size_px: int, color: Color, font: Font = null) -
 	return l
 
 
+## The ink a step toward the grey: a menu's second words (a note, a maker's line, a keyword's
+## lines), which still read on a phone where the muted grey does not (Ryan, 22 December: "The ink
+## text in the settings menu is impossible to read").
+static func soft_ink() -> Color:
+	return Palette.INK.lerp(Palette.MUTED, 0.35)
+
+
+## A scrolled region: up and down, never sideways, a finger's tap on a thing in it no scroll, and
+## its bar thin in the HUD's colour, so what is under the fold is known to be there.
+static func scroller() -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.scroll_deadzone = 16
+	var bar := s.get_v_scroll_bar()
+	for part in [["grabber", 0.55], ["grabber_highlight", 0.55], ["grabber_pressed", 0.8], ["scroll", 0.1]]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(Palette.HUD, float(part[1]))
+		sb.border_color = Color(0, 0, 0, 0)
+		sb.border_width_left = int(SCROLL_GAP)
+		sb.content_margin_left = SCROLL_GAP
+		sb.content_margin_right = SCROLL_BAR - SCROLL_GAP
+		bar.add_theme_stylebox_override(str(part[0]), sb)
+	return s
+
+
+const SCROLL_GAP := 6.0      # between what is scrolled and its bar,
+const SCROLL_BAR := 13.0     # the two together, which a line measured before it is laid out keeps clear of
+
 ## A scrolled list a finger drags from anywhere (Ryan, 2 November: the Gauntlet's draft was hard
 ## to scroll on the phone). On a touch screen a ScrollContainer scrolls on the touch itself, and
 ## a touch goes no further than the first control under the finger that stops it (a HudPanel's

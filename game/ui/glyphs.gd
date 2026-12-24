@@ -233,6 +233,45 @@ static func draw_lines(ci: CanvasItem, id: String, c: Vector2, size: float, colo
 				c + Vector2(s, 0), c + Vector2(s * 0.55, s * 0.7), c + Vector2(-s * 0.55, s * 0.7), c + Vector2(-s, 0),
 			]), color, width)
 			ci.draw_arc(c, s * 0.3, 0.0, TAU, 16, color, width)
+		"back":
+			# The menus' BACK: a chevron pointing the way it goes.
+			ci.draw_polyline(PackedVector2Array([c + Vector2(s * 0.4, -s * 0.8), c + Vector2(-s * 0.45, 0), c + Vector2(s * 0.4, s * 0.8)]), color, width)
+		"check":
+			# A thing taken or in the squad: a tick.
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.8, s * 0.05), c + Vector2(-s * 0.2, s * 0.6), c + Vector2(s * 0.85, -s * 0.6)]), color, width)
+		"plus":
+			# An empty slot, a piece to come.
+			ci.draw_line(c + Vector2(-s * 0.8, 0), c + Vector2(s * 0.8, 0), color, width)
+			ci.draw_line(c + Vector2(0, -s * 0.8), c + Vector2(0, s * 0.8), color, width)
+		"module":
+			# A module: a card, its socket at its middle and its contacts along its foot.
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.72, -s * 0.8), c + Vector2(s * 0.4, -s * 0.8), c + Vector2(s * 0.72, -s * 0.48),
+				c + Vector2(s * 0.72, s * 0.5), c + Vector2(-s * 0.72, s * 0.5), c + Vector2(-s * 0.72, -s * 0.8)]), color, width)
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.3, -s * 0.42), Vector2(s * 0.6, s * 0.54)), color, false, width)
+			for k in range(4):
+				var x := lerpf(-s * 0.5, s * 0.5, k / 3.0)
+				ci.draw_line(c + Vector2(x, s * 0.5), c + Vector2(x, s * 0.9), color, width)
+		"hangar":
+			# The hangar: a bay's arch over the Frame's pad.
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.9, s * 0.8), c + Vector2(-s * 0.9, -s * 0.15), c + Vector2(-s * 0.5, -s * 0.75),
+				c + Vector2(s * 0.5, -s * 0.75), c + Vector2(s * 0.9, -s * 0.15), c + Vector2(s * 0.9, s * 0.8)]), color, width)
+			ci.draw_line(c + Vector2(-s * 0.45, s * 0.8), c + Vector2(s * 0.45, s * 0.8), color, width * 1.6)
+			ci.draw_line(c + Vector2(-s * 0.55, -s * 0.2), c + Vector2(s * 0.55, -s * 0.2), color, width)
+			ci.draw_line(c + Vector2(0, -s * 0.2), c + Vector2(0, s * 0.3), color, width)
+		"tag":
+			# Procurement: a price tag, its eye at its cut end.
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.9, 0), c + Vector2(-s * 0.4, -s * 0.6), c + Vector2(s * 0.9, -s * 0.6),
+				c + Vector2(s * 0.9, s * 0.6), c + Vector2(-s * 0.4, s * 0.6), c + Vector2(-s * 0.9, 0)]), color, width)
+			ci.draw_arc(c + Vector2(-s * 0.38, 0), s * 0.15, 0.0, TAU, 12, color, width)
+			ci.draw_line(c + Vector2(s * 0.05, -s * 0.2), c + Vector2(s * 0.6, -s * 0.2), color, width)
+			ci.draw_line(c + Vector2(s * 0.05, s * 0.2), c + Vector2(s * 0.6, s * 0.2), color, width)
+		"works":
+			# Engineering: a wall's battlements, its gate at the middle.
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.9, s * 0.8), c + Vector2(-s * 0.9, -s * 0.7), c + Vector2(-s * 0.54, -s * 0.7),
+				c + Vector2(-s * 0.54, -s * 0.35), c + Vector2(-s * 0.18, -s * 0.35), c + Vector2(-s * 0.18, -s * 0.7), c + Vector2(s * 0.18, -s * 0.7),
+				c + Vector2(s * 0.18, -s * 0.35), c + Vector2(s * 0.54, -s * 0.35), c + Vector2(s * 0.54, -s * 0.7), c + Vector2(s * 0.9, -s * 0.7),
+				c + Vector2(s * 0.9, s * 0.8), c + Vector2(-s * 0.9, s * 0.8)]), color, width)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.28, s * 0.8), c + Vector2(-s * 0.28, s * 0.2), c + Vector2(s * 0.28, s * 0.2), c + Vector2(s * 0.28, s * 0.8)]), color, width)
 		"prev", "next":
 			# Skip back or on: a filled triangle against a bar, the transport's own mark.
 			var d := 1.0 if id == "next" else -1.0
