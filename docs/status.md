@@ -150,8 +150,8 @@ play line in the to-do's Ryan list.
   of 15 and 16 December, the same row: the capital's yard, a rail head, a range at the city's
   edge under the city's towering wall, where the Frames fire down their lanes at holograms, and the air station, the flyers' place, where the roster's
   flyers take their turns in the air and CARE's other squadrons fly beside them), a faint scar
-  on its sky now and then and never a rift, its hour, bustle and view
-  changing with each step of the Convergence, busy at the least (his 14 December: the rail head's roof busy at night "is the
+  on its sky now and then and never a rift, its hour (on a small clock over the menu's tiles),
+  bustle and view changing with each step of the Convergence, busy at the least (his 14 December: the rail head's roof busy at night "is the
   minimum level of activity I want in all scenes") and the person's lens on a work stand's deck
   to see the work spread out: the run's own Frames stood down on sites of
   their own at sizes scaled up by class, the crew's work built about each, one Frame at a time
@@ -178,7 +178,8 @@ play line in the to-do's Ryan list.
   ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
   acts, at the bay's own smaller sizes (the to-do's call); a busy scene seen from the air draws
   about what the battle's whole map does, three fifths of it the crew, and its frame rate on
-  the phone is unmeasured (the measurements' entry of 13 December, with the remedy not built);
+  the phone has one reading, 60 on the counter in his screenshot of 22 December (the
+  measurements' entries of 13 and 24 December, the first with the remedy not built);
   his take on the flow (14 December) is built and unread (`docs/campaign_flow_proposal.md`
   says what stands in for the table's zoom and the hangar floor), and the screens' words are drafts. Not built:
   a domain's theme for its drops (a content session's: the to-do) and the powers'

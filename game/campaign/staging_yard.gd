@@ -465,5 +465,5 @@ func crew() -> void:
 		ground.pair(Vector3(SOUTH_STORE.end.x - 3.0, 0.0, SOUTH_STORE.position.y - 3.0), ["loader", "officer"])   # at the south store's door
 		ground.pair(Vector3(WEST - 8.0, 0.0, 30.0), ["mechanic", "loader"])      # at the depot's south end
 		ground.walker("officer", Vector3(ROAD - 4.6, 0.0, -60.0), [Vector3(ROAD - 4.6, 0.0, -108.0), Vector3(ROAD - 4.6, 0.0, 30.0)])   # a second up the east road, beside the first's way
-	if ground.pace("wheels") > 2.0:   # and a third tug's train on the loop
+	if ground.pace("wheels") > 2.0:   # and a fourth tug's train on the loop
 		ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 12.0), [YardWheels.make("sled_cases")], 1)

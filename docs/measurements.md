@@ -15327,3 +15327,37 @@ gate points let through a win, its tables 1, 3, 5 and 6).
 
 Cited by `docs/economy_pass.md` (the bonus's placeholder and its watch list): a direction, no
 price.
+
+## 24 December: the yard from the air on the phone's glass, against the staging ground's least, in a cloud session
+
+**The question** (Ryan, 22 December, of his phone's screenshot of the yard at dawn from the air:
+"It's washed out, and there's very little action"; then "tone down the haze a bit, and make it a
+touch busier"): how much of that picture moves, against his least (14 December, the rail head's
+roof, busy at night). The yard had been read from a person's height alone, never from the air.
+
+The scratch probe of 14 December, written again from its description, so these figures are read
+against each other and never against that day's: the same five Frames, two minutes after one of
+preroll, seeds 1 to 4, on the phone's shape of glass (720 by 1616) and only the part of it
+between the head and the panel. The mean, with the lowest and the highest seed.
+
+| Scene, busy | Picture moving | Things moving |
+|---|---|---|
+| The rail head's roof, night (the least) | 2.97% (2.39 to 3.89) | 14.8 |
+| The yard's air as it stood on 22 December | 0.97% (0.88 to 1.06) | 27.5 |
+| The same with a third tug's train, a second loader and a second officer | 1.04% (0.99 to 1.14) | 30.0 |
+| A lens tried: drawn in on the first site from the same side | 1.48% (1.28 to 1.56) | 17.6 |
+| A lens tried: over the west, looking at the viaduct | 1.90% (1.75 to 1.99) | 18.9 |
+
+More small traffic hardly shows from that height. What fills the least is two large machines, a
+passing train and the great crane (1.74 of seed 1's 2.94%); the yard has a train as well, on its
+viaduct, but from today's lens a tall glass leaves it out of the picture. Each lens tried holds
+every chassis whole on the first site through its slow turn on that glass; neither is built (eye,
+aim and degrees: 94.2, 72.7, 32.2 at 18, 0, -44, 50; and -75.2, 63.4, 17.6 at 28, 0, -42, 54).
+
+**Draw calls**, as on 13 December but on the phone's shape of glass (540 by 1212): the yard's air
+1,455 before the traffic and 1,553 after, 1,297 from the west. At that day's 540 by 960, at
+night, 1,645 before and 1,712 after. The phone's own counter read 60 in his screenshot, three
+Frames in the scene: one moment, and the whole app's rate, which would not show the 3D paced
+lower.
+
+Read: the haze and the traffic are in; the lens is Ryan's call.
