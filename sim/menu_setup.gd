@@ -380,17 +380,17 @@ static func from_dict(d: Dictionary, content: ContentDB = null) -> MenuSetup:
 				p.append("")
 			if p != s.stock_picks(str(id)):
 				s.loadouts[str(id)] = p
+	var br = d.get("branches", {})   # before the modules: a pick may add the slot one stands in
+	if br is Dictionary:
+		for id in br.keys():
+			if br[id] is Array:
+				s.set_branches(str(id), br[id])
 	var mo = d.get("modules", {})
 	if mo is Dictionary:
 		for id in mo.keys():
 			if s.db.chassis.has(str(id)) and mo[id] is Array:
 				for k in range((mo[id] as Array).size()):
 					s.set_module(str(id), k, str(mo[id][k]))
-	var br = d.get("branches", {})
-	if br is Dictionary:
-		for id in br.keys():
-			if br[id] is Array:
-				s.set_branches(str(id), br[id])
 	s.powers = Commander.legal(d.get("powers", []) if d.get("powers", []) is Array else [], s.db)
 	var foes := s.pack_foes()
 	for p in d.get("packs", []):

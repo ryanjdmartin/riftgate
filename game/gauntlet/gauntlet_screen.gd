@@ -167,7 +167,6 @@ func _on_primary() -> void:
 		Gauntlet.BATTLE:
 			var sk := run.open_fight()
 			if sk != null:
-				_save()
 				_enter_fight(sk)
 		Gauntlet.REWARDS:
 			if _choice >= 0 and run.take(_choice):
@@ -637,6 +636,7 @@ func _enter_fight(sk: Skirmish) -> void:
 		screen.quit_requested.connect(func() -> void: quit_requested.emit())
 		screen.autosave = _save
 		_skirmish = screen
+		_save()   # once it has begun: until its Sprites are dealt to their slots a save holds none
 		add_child(screen))
 
 

@@ -670,6 +670,30 @@ func test_modules_reach_the_machine_and_survive_a_save() -> void:
 	assert_false(s.modules.has(id), "a machine with every slot empty forgets the edit")
 
 
+## A module in a slot an upgrade added is kept too: the picks are read back before the modules are,
+## so every slot stands to be filled.
+func test_a_module_in_a_slot_an_upgrade_added_survives_a_save() -> void:
+	var db := _db()
+	var id := ""
+	var picks: Array = []
+	for cid in db.chassis.keys():
+		for build in db.branch_builds(str(cid)):
+			if id.is_empty() and db.chassis_runnable(str(cid)) and db.module_slots(str(cid), build) > db.module_slots(str(cid)):
+				id = str(cid)
+				picks = build
+	assert_false(id.is_empty(), "the content has an upgrade that adds a module slot")
+	var s := MenuSetup.defaults(db)
+	s.team = [id]
+	s.set_branches(id, picks)
+	var slots := s.module_picks(id).size()
+	var fits: Array = db.modules.keys().filter(func(m) -> bool: return db.module_dealt(str(m)))
+	for k in range(slots):
+		s.set_module(id, k, str(fits[k % fits.size()]))
+	assert_eq(s.fitted_modules(id).size(), slots, "a module in every slot")
+	var back := MenuSetup.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), db)
+	assert_eq(back.fitted_modules(id), s.fitted_modules(id), "every one of them back")
+
+
 ## The commander's powers (the bible's section 8): a mode's page picks one a slot, a pick another
 ## slot holds swaps the two, the pick is kept and checked as the rest of the setup is, and a lone
 ## fight, a battle's fights and a Gauntlet's all bring it.

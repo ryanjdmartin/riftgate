@@ -114,6 +114,25 @@ func test_a_fight_opens_and_comes_back_to_the_track() -> void:
 	s.free()
 
 
+## A fight is kept once it has begun: put down before its first spend and taken up again, it stands
+## with its Sprites on the field and its round open.
+func test_a_fight_put_down_as_it_opens_comes_back_whole() -> void:
+	var s := _drafted()
+	s.save_path = "user://test_gauntlet_open.json"
+	s.autosave_enabled = true
+	s._on_primary()
+	s._on_primary()
+	assert_true(s._skirmish != null, "the fight's screen")
+	var stood := s.run.current.field_foes().size()
+	assert_true(stood > 0, "its Sprites on the field")
+	var back := SaveGame.load_gauntlet(s.save_path)
+	assert_true(back != null and back.current != null, "the fight is in the save")
+	assert_eq(back.current.field_foes().size(), stood, "every Sprite with it")
+	assert_eq([back.current.state, back.current.round], [s.run.current.state, s.run.current.round], "its round open")
+	SaveGame.clear(s.save_path)
+	s.free()
+
+
 func test_the_rewards_take_the_chosen_card() -> void:
 	var s := _drafted()
 	var r := s.run
