@@ -780,6 +780,12 @@ func _apron_goal(sq: Unit, dist: Dictionary, blocked: Dictionary) -> Vector2i:
 	return goal
 
 
+## Whether a pusher's next walk from where it stands would end before the wall: any stretch of the
+## row before it that one walk reaches, since a pusher takes the one it can strike this turn (_walk).
+func strikes_next(sq: Unit) -> bool:
+	return sq.behaviour == "push" and _apron_goal(sq, _walk_search(sq, {}, sq.movespeed)[0], {}) != NO_HEX
+
+
 ## The hex a shortest way reaches `c` from, the one nearest the rift of those that serve: read
 ## back from the wall, so a pack bound for a far stretch crosses the field high and comes down
 ## onto its own stretch, never along the wall past stretches it could strike (Ryan, 23 November,
@@ -1575,7 +1581,7 @@ func rift_landing(sq: Unit, toward: Vector2i) -> Vector2i:
 
 
 ## Where the next tear opens: a free land hex on the tears' row (the row above or below it
-## when the row has none), no machine beside it and a way to the wall from it (wall_ground), the
+## when the row has none), no tear open there, no machine beside it and a way to the wall from it (wall_ground), the
 ## farthest from the rift and every open tear, so the mouths spread across the width; among
 ## equals, one by the turn. NO_HEX when none.
 func tear_hex() -> Vector2i:
@@ -1600,11 +1606,14 @@ func tear_hex() -> Vector2i:
 	return NO_HEX
 
 
-## Whether a tear may open on a hex: land on the field, no unit and no wreck on it, no machine
-## beside it.
+## Whether a tear may open on a hex: land on the field, no unit, no wreck and no other tear on it,
+## no machine beside it. A hex two tears held would be two mouths.
 func _tear_fits(h: Vector2i) -> bool:
 	if not map.has(h) or map.is_structure(h) or not _land(h):
 		return false
+	for t in tears:
+		if t["pos"] == h:
+			return false
 	return unit_at(h) == null and wreck_at(h) == null and not machine_adjacent(h)
 
 

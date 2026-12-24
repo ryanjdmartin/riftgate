@@ -836,9 +836,14 @@ func test_the_thresholds_read_the_first_waves_and_the_rupture_halves_the_beat() 
 	assert_eq(sent, int(size[2]) - opened, "and the mouths send through those peaks the packs it counted")
 	assert_eq([b.field.rift_spawns, b.field.tear_spawns], [Battlefield.sends_a_peak() * Ramp.beats_at(b.tier) + (Ramp.beats_at(b.tier) / 2 if not b.field.hunters.is_empty() else 0), sent - b.field.rift_spawns], "the rift's at every peak, a tear's from the peak after it opens")
 	b.field.rift_pressure_max = 3
+	b.field.rift_pressure = 2
 	b.rupture()
 	assert_false(b.is_sealed(), "the Rupture")
 	assert_eq(b.field.rift_pressure_max, 1, "the beat halves, three to one")
+	assert_eq(b.field.rift_pressure, 0, "and what had filled the old beat stands a turn short of the new one's peak")
+	for i in range(3):
+		assert_true(b.field.tick_pressure(1), "a peak a turn from here (%d)" % i)
+		assert_eq(b.field.rift_pressure, 0, "the clock emptied by each, so the gauge counts the next one down")
 	assert_true("\n".join(b.field.log).contains("The rift convulses: the beat is now 1"), "the log says so")
 	b.rupture()
 	assert_eq(b.field.rift_pressure_max, 1, "once: nothing re-seals and nothing halves it again")
@@ -2780,6 +2785,26 @@ func test_the_opening_and_the_tears_take_ground_with_a_way_to_the_wall() -> void
 	assert_ne(at, Battlefield.NO_HEX, "a tear finds a hex")
 	assert_ne(at, pocket, "never the pocket")
 	assert_true(ground.has(at), "one with a way to the wall")
+
+
+## Nothing strikes on the first turn, whatever the shape took: a gorge may cut a pack's opening hex
+## off from the wall, and the nearest ground with a way to it can lie a walk away. These maps did
+## that (the first two of their own seeds, the third asked for), and the gate was struck before the
+## player's second turn.
+func test_no_pack_opens_a_walk_from_the_wall_where_the_shape_took_its_hex() -> void:
+	for e in [[7431, ""], [9294, ""], [16, "gorge"]]:
+		var b := Battle.new(int(e[0]))
+		b.map_kind = str(e[1])
+		b.setup(_team(), "meadow")
+		assert_eq(b.map.kind, "gorge", "seed %d's shape" % int(e[0]))
+		var walks := b.field.plan_walks()
+		for sq in b.field.packs():
+			if not sq.is_boss:
+				assert_false((walks[sq.id] as Battlefield.Walk).strikes, "seed %d: %s strikes nothing with its first walk" % [int(e[0]), sq.display_name])
+				assert_false(b.field.soonest_columns(sq).is_empty(), "seed %d: and stands on ground with a way to the wall" % int(e[0]))
+		var gate := b.field.gate_hp
+		b.end_turn()
+		assert_eq(b.field.gate_hp, gate, "seed %d: the gate whole after the first enemy turn" % int(e[0]))
 
 
 ## The pack bonus (Ryan, 23 November: "Maybe add a flat fracture bonus to a pack on top of the

@@ -415,6 +415,10 @@ func _open_row(sq: Unit, col: int, moves: int) -> void:
 	# the shape closed off, where it would hold its hex for the battle.
 	var ground := field.wall_ground(sq) if sq.behaviour == "push" else {}
 	sq.pos = field.landing(sq, Hex.offset_to_axial(col, row), OPENING_FLOOR_ROW, {}, ground)
+	# Where the shape took its hex (a gorge's walls), the nearest such ground may lie a walk from the
+	# wall: that hex is passed over for the next nearest, so nothing strikes on the first turn.
+	while field.strikes_next(sq) and ground.erase(sq.pos):
+		sq.pos = field.landing(sq, Hex.offset_to_axial(col, row), OPENING_FLOOR_ROW, {}, ground)
 	while sq.behaviour == "hunt" and row > OPENING_FLOOR_ROW and field.catch_of(sq) != null:
 		row -= 1
 		sq.pos = field.landing(sq, Hex.offset_to_axial(col, row), OPENING_FLOOR_ROW)
@@ -451,6 +455,9 @@ func rupture() -> void:
 	# a feel-bad, or a non-choice?"): nothing re-seals, and the beat halves once, so each turn of
 	# delay costs more at the wall and the sally is the release; a peak's own step still applies.
 	field.rift_pressure_max = maxi(1, field.rift_pressure_max / 2)   # placeholder (the long wall brief)
+	# What had filled the old beat stands a turn short of the new one's peak at the most: over it,
+	# the clock never emptied again and the gauge read a peak due at once for the rest of the battle.
+	field.rift_pressure = mini(field.rift_pressure, field.rift_pressure_max - 1)
 	field.log.append(Templates.say("log.rift_convulses", {"n": field.rift_pressure_max}))
 
 
