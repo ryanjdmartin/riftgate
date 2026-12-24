@@ -411,7 +411,7 @@ func _stand_yard() -> void:
 	for m in run.roster:
 		if frames.size() >= StagingGround.MAX_FRAMES:
 			break
-		var u := _unit(m)
+		var u := run.make_unit(m)
 		frames.append({"chassis": m.chassis, "plan": MechView3D.plan_for(u, _db), "paint": u.paint, "uid": m.uid, "shop": m.shop > 0})
 		key += "%s:%s|" % [_fit_key(m), m.shop > 0]
 	var scene := StagingGround.scene_of(run.seed_value, run.turn)
@@ -469,14 +469,9 @@ func _on_room_tap(event: InputEvent) -> void:
 		_show_item(key)
 
 
-## A roster's Frame as the battle would field it.
-func _unit(m: Campaign.Machine) -> Unit:
-	return _db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate(), m.branches.duplicate(), m.tier)
-
-
 ## A roster's Frame on the pad.
 func _roster_to_pad(m: Campaign.Machine) -> void:
-	_to_pad(_unit(m), _fit_key(m))
+	_to_pad(run.make_unit(m), _fit_key(m))
 
 
 # ---------------------------------------------------------------- the draft
@@ -894,7 +889,7 @@ func _hangar() -> void:
 	if run.roster.is_empty():
 		return
 	var m: Campaign.Machine = run.roster[_shown]
-	var u := _unit(m)
+	var u := run.make_unit(m)
 	_roster_to_pad(m)
 	_callout.say(RunCards.called(_chassis_name(m.chassis), "TIER %s" % Hud.roman(run.machine_tier(m)), func() -> void: _read_codex(_db.codex_for_unit(u))))
 	_callout.say(RunCards.plain(RunCards.make_of(_db, m.chassis) if m.shop <= 0 else _shop_word(m), Palette.LOSS if m.shop > 0 else Color(0, 0, 0, 0)))
@@ -1098,7 +1093,7 @@ func _frame_page() -> void:
 			"module":
 				_pick_module(m)
 				return
-	var u := _unit(m)
+	var u := run.make_unit(m)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_fixed.add_child(row)
@@ -1163,7 +1158,7 @@ func _pick_hardpoint(m: Campaign.Machine) -> void:
 	var fixed_n: int = _db.chassis[m.chassis].get("fixed", []).size()
 	var held := str(m.loadout[slot]) if slot < m.loadout.size() else ""
 	_slot_head("ENTRY %s" % Hud.roman(fixed_n + slot + 1), held, "EMPTY HARDPOINT",
-		RunCards.face_of(_db, held) if not held.is_empty() else null, func() -> void: _read_entry(_unit(m), fixed_n + slot))
+		RunCards.face_of(_db, held) if not held.is_empty() else null, func() -> void: _read_entry(run.make_unit(m), fixed_n + slot))
 	var worn: Array = []   # [other, index] of every piece a standing Frame wears
 	for other in run.roster:
 		if other.uid == m.uid or other.shop > 0:
@@ -1451,7 +1446,7 @@ func _inventory() -> void:
 	if tab == "frame":
 		var m := run.machine(int(_held))
 		var alone := run.roster.size() <= 1
-		_callout.say(RunCards.called(_chassis_name(m.chassis), "TIER %s" % Hud.roman(run.machine_tier(m)), func() -> void: _read_codex(_db.codex_for_unit(_unit(m)))))
+		_callout.say(RunCards.called(_chassis_name(m.chassis), "TIER %s" % Hud.roman(run.machine_tier(m)), func() -> void: _read_codex(_db.codex_for_unit(run.make_unit(m)))))
 		_callout.say(RunCards.plain("THE LAST FRAME IS NEVER SOLD" if alone else ("WRECKED: SOLD WITH EVERYTHING FITTED" if m.shop > 0 else RunCards.make_of(_db, m.chassis)), Palette.LOSS if m.shop > 0 and not alone else Color(0, 0, 0, 0)))
 		_roster_to_pad(m)
 		_bar.offer("SELL", "+%d SALVAGE" % run.sale_price_machine(m.uid) if not alone else "", not alone)

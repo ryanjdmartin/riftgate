@@ -429,7 +429,7 @@ func test_a_frames_page_refits_in_its_panel() -> void:
 	assert_eq(s._open_uid, m.uid, "its own")
 	assert_true(press(s._panel, "STATS") and said_on(s._callout).contains("HULL"), "its stats unfold")
 	var fixed: int = s._db.chassis[m.chassis].get("fixed", []).size()
-	assert_eq(_die_on(s._list), range(s._unit(m).die.faces.size()), "its die, a tile an entry")
+	assert_eq(_die_on(s._list), range(s.run.make_unit(m).die.faces.size()), "its die, a tile an entry")
 	if fixed > 0:
 		assert_true(press_it(thing(s._list, 0)) and s._pick.is_empty() and s._info != null, "an Integrated entry is read")
 	assert_true(press_it(thing(s._list, fixed)), "a hardpoint's opens")
@@ -1221,7 +1221,7 @@ func live_test_a_tap_that_shuts_a_popup_presses_nothing_under_it() -> void:
 	_tap(vp, at)
 	assert_true(s._info == null, "a tap outside a popup shuts it")
 	assert_true(s._menu == null or not s._menu.is_open(), "and never presses MENU under it")
-	s._read_codex(s._db.codex_for_unit(s._unit(s.run.roster[0])))
+	s._read_codex(s._db.codex_for_unit(s.run.make_unit(s.run.roster[0])))
 	_settle(vp, s)
 	_tap(vp, at)
 	assert_false(s._codex.is_open(), "a codex the same")

@@ -249,7 +249,7 @@ func _battle_line() -> String:
 
 
 func _hangar_card(m: Gauntlet.Machine) -> HudPanel:
-	var u := _db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate())
+	var u := run.make_unit(m)
 	var in_squad := run.squad.has(m.uid)
 	var panel := HudPanel.new(16.0)
 	if not in_squad:

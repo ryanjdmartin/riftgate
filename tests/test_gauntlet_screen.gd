@@ -97,6 +97,19 @@ func test_the_hangar_fits_from_the_stores_and_sets_the_squad() -> void:
 	s.free()
 
 
+## A Frame's card in the hangar is the Frame the battle fields, its upgrades included.
+func test_a_hangar_card_reads_a_frames_upgrades() -> void:
+	var s := _drafted()
+	var m: Gauntlet.Machine = s.run.roster[0]
+	m.branches = (s.run.db.branch_builds(m.chassis).back() as Array).duplicate()
+	m.tier = 3
+	var card := s._hangar_card(m)
+	assert_true(press(card, "CODEX"), "its codex is on the card")
+	assert_true(s._codex._sub.text.contains("TIER 3"), "and reads it at its tier: %s" % s._codex._sub.text)
+	card.free()
+	s.free()
+
+
 func test_a_fight_opens_and_comes_back_to_the_track() -> void:
 	var s := _drafted()
 	s._on_primary()

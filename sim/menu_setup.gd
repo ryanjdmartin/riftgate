@@ -263,6 +263,12 @@ func fielded() -> Array:
 	return team.filter(func(id) -> bool: return db.chassis_runnable(str(id)))
 
 
+## Whether a Frame may join the squad: one the game can field, not in it, and a place left (a run's
+## own count, Campaign.SQUAD: a spot under each of the Sprites' columns).
+func can_deploy(id: String) -> bool:
+	return db.chassis_runnable(id) and not team.has(id) and fielded().size() < Campaign.SQUAD
+
+
 func make_team() -> Array:
 	var out: Array = []
 	var uid := 1
@@ -362,8 +368,8 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary, content: ContentDB = null) -> MenuSetup:
 	var s := MenuSetup.new(content)
 	for id in d.get("team", []):
-		if s.db.chassis.has(str(id)) and not s.team.has(str(id)):
-			s.team.append(str(id))
+		if s.db.chassis.has(str(id)) and not s.team.has(str(id)) and (s.can_deploy(str(id)) or not s.db.chassis_runnable(str(id))):
+			s.team.append(str(id))   # one back in design keeps its place, and is not fielded
 	if s.team.is_empty():
 		s.team = s.db.default_team()
 	var lo = d.get("loadouts", {})

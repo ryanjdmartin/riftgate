@@ -302,14 +302,18 @@ func _store_component(component_id: String) -> void:
 	components[component_id] = int(components.get(component_id, 0)) + 1
 
 
+## A machine as a battle fields it (Campaign.make_unit).
+func make_unit(m: Machine) -> Unit:
+	return db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate(), m.branches.duplicate(), m.tier)
+
+
 ## Into the battle the hangar shows: the squad's machines made whole from their fits.
 func start_battle() -> bool:
 	if state != HANGAR or squad.is_empty():
 		return false
 	units = []
 	for uid in squad:
-		var m := machine(int(uid))
-		units.append(db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate(), m.branches.duplicate(), m.tier))
+		units.append(make_unit(machine(int(uid))))
 	fight = 0
 	current = null
 	state = BATTLE

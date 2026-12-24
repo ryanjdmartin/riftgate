@@ -557,7 +557,9 @@ func pick_map_shape(kind: String) -> void:
 func _ask_defaults() -> void:
 	var s := _open_info("DEFAULTS?")
 	s.add(_line("The starting squad in its stock kits, against the first domain. The quick battle and the instant skirmish share it."))
-	s.act("DEFAULTS", func() -> void: build(MenuSetup.defaults(_db)), true)
+	s.act("DEFAULTS", func() -> void:
+		_composition_kept = ""
+		build(MenuSetup.defaults(_db)), true)
 
 
 # ---------------------------------------------------------------- the instant skirmish
@@ -890,7 +892,10 @@ func _squad_page() -> void:
 	_say_frame(_unit_of(shown), "SQUAD %s" % Hud.roman(place + 1) if place >= 0 else "")
 	_callout.say(RunCards.plain(_kit_words(shown)))
 	_bar.also("KIT", open_kit.bind(shown, "squad"))
-	_bar.offer("DEPLOY" if place < 0 else "BENCH")
+	if place < 0:
+		_bar.offer("DEPLOY", "SQUAD %d/%d" % [fielded.size(), Campaign.SQUAD], setup.can_deploy(shown))
+	else:
+		_bar.offer("BENCH")
 	_go = toggle_deploy.bind(shown)
 
 
@@ -914,7 +919,7 @@ func _kit_words(id: String) -> String:
 func toggle_deploy(id: String) -> void:
 	if setup.team.has(id):
 		setup.team.erase(id)
-	elif _db.chassis_runnable(id):
+	elif setup.can_deploy(id):
 		setup.team.append(id)
 	_refresh_in_place()
 

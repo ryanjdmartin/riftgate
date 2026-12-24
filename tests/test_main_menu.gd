@@ -269,6 +269,30 @@ func test_a_saved_mode_is_continued_first() -> void:
 	m.free()
 
 
+## A squad is four at most, as a run's is: DEPLOY is greyed once it is full and says so, and a kept
+## setup of more keeps its first four.
+func test_a_squad_is_four_at_most() -> void:
+	var db := _db()
+	var all: Array = db.chassis.keys().filter(func(c) -> bool: return db.chassis_runnable(str(c)))
+	var four := all.slice(0, Campaign.SQUAD)
+	var s := MenuSetup.defaults(db)
+	s.team = four.duplicate()
+	var m := _menu_over(s, "squad")
+	press_it(thing(m._list, str(all[Campaign.SQUAD])))
+	assert_true(m._primary.text == "DEPLOY" and m._primary.disabled and m._primary.under == "SQUAD 4/4", "a fifth has no place: %s %s" % [m._primary.text, m._primary.under])
+	m.toggle_deploy(str(all[Campaign.SQUAD]))
+	assert_eq(s.team, four, "whoever asks")
+	press_it(thing(m._list, str(four[0])))
+	assert_true(press(m._bar, "BENCH"), "one benched")
+	press_it(thing(m._list, str(all[Campaign.SQUAD])))
+	assert_true(press(m._bar, "DEPLOY"), "makes room")
+	assert_eq(s.team, four.slice(1) + [all[Campaign.SQUAD]], "at the squad's end")
+	m.free()
+	var d := s.to_dict()
+	d["team"] = all
+	assert_eq(MenuSetup.from_dict(d, db).team, four, "and a kept setup is held to it")
+
+
 ## The squad and its kits: the quick battle's page shows the squad, each Frame opening its kit, and
 ## CHANGE every Frame there is, the one tapped said under them; DEPLOY sends it, in the order picked.
 ## A kit's hardpoints, module slots and upgrades are the setup's, each opened by its own tile; START
@@ -806,6 +830,11 @@ func test_a_composition_is_picked_by_tier_and_rating() -> void:
 	press(menu._list, "BY HAND")
 	press(menu._list, "A COMPOSITION")
 	assert_eq(ms.composition, str(c["id"]), "and the composition is there to come back to")
+	press(menu._list, "BY HAND")
+	press(menu._list, "DEFAULTS")
+	press(menu._info, "DEFAULTS")
+	press(menu._list, "A COMPOSITION")
+	assert_true(menu.setup.composition.is_empty() and menu._start.under == "NO COMPOSITION", "until DEFAULTS lays the whole setup back")
 	menu.show_page("battle")
 	assert_false(menu._start.disabled, "and a battle launches whichever")
 	menu.free()

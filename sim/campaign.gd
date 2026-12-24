@@ -379,6 +379,11 @@ static func salvage_for(menace_killed: int) -> int:
 	return (menace_killed * SALVAGE_PER_PIP) / ContentDB.MENACE_PER_PIP
 
 
+## A machine as a battle fields it: its chassis in what it wears, at the tier its upgrades bought.
+func make_unit(m: Machine) -> Unit:
+	return db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate(), m.branches.duplicate(), m.tier)
+
+
 ## Open a battle at `city_id` with the ready machines `uids` (one to SQUAD). Null when the
 ## run is not between battles, a won battle's choice is still to be taken (rewards), the city is
 ## no front, or the squad is not ready.
@@ -388,9 +393,9 @@ func start_battle(city_id: String, uids: Array) -> Battle:
 	var team: Array = []
 	for uid in uids:
 		var m := machine(int(uid))
-		if m == null or m.shop > 0:
+		if m == null or m.shop > 0 or uids.count(uid) > 1:
 			return null
-		team.append(db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout, m.modules, m.branches.duplicate(), m.tier))
+		team.append(make_unit(m))
 	var c: City = cities[city_id]
 	var b := Battle.new(int(c.rift["seed"]))   # the rift's own, dealt as it opened, so its card names the ground
 	# The tier is the rift's, locked as it opened and shown on its card (Ryan's form, the curve

@@ -207,6 +207,7 @@ func test_a_battle_is_fought_on_the_citys_gate_with_the_rosters_loadouts() -> vo
 	var m: Campaign.Machine = c.roster[0]
 	var before := m.loadout.size()
 	assert_true(c.fit(m.uid, 0, ""), "a component comes off")
+	assert_eq(c.start_battle(front, [m.uid, m.uid]), null, "no Frame deploys twice")
 	var b := _battle(c)
 	assert_true(b != null, "the battle opens")
 	assert_eq(b.field.gate_hp, 120, "the city's gate is the battle's")
