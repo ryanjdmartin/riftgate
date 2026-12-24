@@ -2149,6 +2149,35 @@ func test_a_gorge_beside_the_shell_never_breaks_its_wall() -> void:
 	screen.free()
 
 
+## A trial look's ring stands on the seal's own ground: what is raised in front of a corner, down the
+## glass, lifts a foot onto its top, and what is raised behind it, or sunk, never moves it.
+func test_a_trial_look_climbs_only_what_is_raised_in_front_of_it() -> void:
+	var made := _screen_on("river")
+	var screen: BattleScreen = made[0]
+	var heights: Map3D = made[1]
+	var m: BattleMapView = screen._map
+	var map: BattleMap = screen.battle.field.map
+	m._map3d = heights
+	var level: Array = ShellLooks.new(m)._geometry(map)["ring"]
+	var climbed := 0
+	for n in _outside_the_shell(map):
+		for lift in [12.0, -60.0]:
+			heights._lift[n] = lift
+			var ring: Array = ShellLooks.new(m)._geometry(map)["ring"]
+			assert_eq(ring.size(), level.size(), "the same chain whatever stands or falls beside it")
+			for i in range(ring.size()):
+				var p: Vector2 = ring[i]["p"]
+				var in_front := m.base(n).distance_to(p) < BattleMapView.HEX_SIZE * 1.05 and m.base(n).y > p.y
+				var want: float = lift if in_front and lift > 0.0 else 0.0
+				climbed += 1 if want > 0.0 else 0
+				assert_eq((level[i]["at"] as Vector2).y - (ring[i]["at"] as Vector2).y, want, "corner %d beside %s at %.0f" % [i, str(n), lift])
+			heights._lift.erase(n)
+	assert_true(climbed > 0, "and some of it was in front")
+	m._map3d = null
+	heights.free()
+	screen.free()
+
+
 func test_the_rift_shell_cracks_a_plate_a_fracture_and_bursts_at_the_rupture() -> void:
 	# The rift's shell over the seven hexes beside it (the bible's pacing row; built 16 November): a
 	# plate cracked for each Fracture earned, the shell burst at the Rupture. What the map finds
@@ -2171,6 +2200,177 @@ func test_the_rift_shell_cracks_a_plate_a_fracture_and_bursts_at_the_rupture() -
 	assert_false(map._shell_up, "the Rupture breaks the shell")
 	assert_true(map._shell_burst_at >= 0.0, "and its burst plays")
 	assert_true(b.field.shell.is_empty(), "and the seven are open to the machines")
+	screen.free()
+
+
+## The shell's trial looks (Ryan, 22 December: "I wonder if we can try a few different ideas for
+## what it should look like - not just as hex borders, even"; "Yes mock them all up"): the wall is
+## the game's and stands unless a debug build's setting, or RIFTGATE_SHELL_LOOK, names another; a
+## look spends its share of the seven a Fracture, ends first, six by the last Fracture before the
+## Rupture and the boss's own hex left for it.
+func test_a_trial_look_spends_its_share_of_the_seven_a_fracture() -> void:
+	if not OS.get_environment("RIFTGATE_SHELL_LOOK").is_empty():
+		return
+	assert_eq(str(Settings.DISPLAY_DEFAULTS["shell_look"]), "wall", "the wall is the game's")
+	assert_eq(Settings.SHELL_LOOKS[0], "wall", "and the first of the looks")
+	assert_eq(Settings.shell_look(), "wall", "it stands while nothing asks for another")
+	var was = Settings.display.get("shell_look", "wall")
+	Settings.display["shell_look"] = "a castle"
+	assert_eq(Settings.shell_look(), "wall", "a look that is none of them asks for nothing")
+	Settings.display["shell_look"] = "pylons"
+	assert_eq(Settings.shell_look(), "pylons" if OS.is_debug_build() else "wall", "a debug build's setting stands one of the five")
+	Settings.display["shell_look"] = was
+	for need in [3, 4, 5]:
+		assert_eq(ShellLooks.spent_hexes(0, need), 0, "whole as the battle opens (%d)" % need)
+		assert_eq(ShellLooks.spent_hexes(need - 1, need), 6, "six spent by the last Fracture before the Rupture (%d)" % need)
+		for k in range(1, need):
+			assert_true(ShellLooks.spent_hexes(k, need) > ShellLooks.spent_hexes(k - 1, need), "every Fracture spends something (%d of %d)" % [k, need])
+		var taken: Dictionary = ShellLooks.spent(need - 1, need, BattleMapView.SHELL_CRACK_ORDER)
+		assert_eq(taken.size(), 6, "each spent hex is named once (%d)" % need)
+		assert_false(taken.has(3), "the boss's hex, the middle of the seven, is the Rupture's own (%d)" % need)
+		var first: Dictionary = ShellLooks.spent(1, need, BattleMapView.SHELL_CRACK_ORDER)
+		assert_true(first.has(0), "the first Fracture takes an end (%d)" % need)
+		for place in first:
+			assert_eq(int(first[place]), 0, "and what it took is its own")
+	assert_eq(ShellLooks.ends_first(3), [0, 2, 1], "three in turn: the ends, then the middle")
+	assert_eq(ShellLooks.ends_first(5), [0, 4, 1, 3, 2], "and five")
+
+
+## What a trial look stands on the field: found from the seven's own outer edge, the same stretches
+## the wall is built on, as one chain from one end of the rift's row to the other; each piece has its
+## place down the glass, what it covers and how it is drawn. The pylons are one a Fracture the
+## Rupture takes, the lightning chained through those still standing; the bramble keeps the middle
+## of a hex something stands on clear; the dome is one piece over all of it.
+func test_a_trial_look_stands_its_pieces_round_the_seven() -> void:
+	if not OS.is_debug_build() or not OS.get_environment("RIFTGATE_SHELL_LOOK").is_empty():
+		return
+	var b := Battle.new(3)
+	var db := ContentDB.load_default()
+	b.setup([db.make_mech("badger"), db.make_mech("kite")], "meadow")
+	var screen: BattleScreen = load("res://game/battle/battle_screen.tscn").instantiate()
+	screen.setup(b)
+	var map: BattleMapView = screen._map
+	var was = Settings.display.get("shell_look", "wall")
+	var need := b.thresholds.size()
+	assert_eq(map._shell_need, need, "the map is told the Fractures the Rupture takes")
+	var looks := map._shell_painter()
+	var g := looks._geometry(b.field.map)
+	var ring: Array = g["ring"]
+	assert_eq(ring.size(), map._shell_walls(b.field.map).size() + 1, "one chain, end to end, over every stretch the wall has")
+	for v in ring:
+		var on_a_hex := false
+		for h in b.field.map.shell_hexes():
+			for c in MapOrient.corners(map.base(h), BattleMapView.HEX_SIZE):
+				on_a_hex = on_a_hex or (c as Vector2).distance_to(v["p"]) < 1.0
+		assert_true(on_a_hex, "every corner of the ring is a corner of one of the seven")
+	for look in ShellLooks.LOOKS:
+		assert_true(Settings.SHELL_LOOKS.has(look), "%s is a look the setting offers" % look)
+	assert_eq(Settings.SHELL_LOOKS.size(), ShellLooks.LOOKS.size() + 1, "the wall and the five")
+	# The pylons: one a Fracture, two anchors, the lightning from post to post.
+	Settings.display["shell_look"] = "pylons"
+	map._ring_t = 100.0
+	var now := map._shell_now()
+	assert_eq([int(now["count"]), int(now["need"])], [0, need], "the look counts the battle's own Fractures")
+	var whole: Array = looks.items(b.field.map, now, "pylons")
+	assert_eq(whole.size(), need + 2 + need + 1, "a pylon a Fracture, an anchor at each end, and a stroke between each pair")
+	for it in whole:
+		assert_true(it.has("y") and it.has("rect") and it["draw"] is Callable, "each piece has its place, what it covers and how it is drawn")
+	b.fractures = 1
+	screen._refresh()
+	map._shell_crack_at[0] = map._ring_t - 10.0   # fallen long since
+	var after: Array = looks.items(b.field.map, map._shell_now(), "pylons")
+	assert_eq(after.size(), whole.size() - 1, "a Fracture fells a pylon: its stump stands, and the lightning skips it")
+	# Where they stand, in either view: a corner each, in order along the ring so the lightning
+	# never doubles back, none at an end of it, and none straight in front of the boss's own hex.
+	var was_left := MapOrient.wall_left
+	for left in [true, false]:
+		MapOrient.wall_left = left
+		map.set_field(b.field)
+		var gv := looks._geometry(b.field.map)
+		var boss := map.base(b.field.map.shell_hexes()[3])
+		for many in [3, 4, 5]:
+			var view_name := "%d, %s" % [many, "wall left" if left else "wall bottom"]
+			var last := 0
+			for i in range(many):
+				var corner := looks._corner_at(gv, (float(i) + 0.5) / float(many))
+				assert_true(corner > last, "each pylon further along the ring than the last, clear of its first end (%s)" % view_name)
+				last = corner
+				var foot: Vector2 = gv["ring"][corner]["p"]
+				assert_false(absf(foot.x - boss.x) < BattleMapView.HEX_SIZE * 0.25 and foot.y > boss.y, "no pylon stands over the boss (%s)" % view_name)
+			assert_true(last < (gv["ring"] as Array).size() - 1, "and clear of its other end (%s)" % view_name)
+	MapOrient.wall_left = was_left
+	map.set_field(b.field)
+	# The bramble: its clumps on every hex, less the middle of a hex something stands on (and a cache's front).
+	Settings.display["shell_look"] = "bramble"
+	var held := {}
+	for u in b.field.units:
+		if b.field.map.shell_hexes().has(u.pos):
+			held[u.pos] = true
+	for c in map.caches_shown():
+		if b.field.map.shell_hexes().has(c["pos"]):
+			held[c["pos"]] = true
+	map._shell_crack_at[0] = map._ring_t - 10.0
+	var canes: Array = looks.items(b.field.map, map._shell_now(), "bramble").filter(func(it: Dictionary) -> bool: return (it["draw"] as Callable).get_method() == "_draw_cane")
+	var thicket := 7 * ShellLooks.CLUMPS
+	assert_true(canes.size() <= thicket - held.size() and canes.size() >= thicket - held.size() * 2, "every hex wears its clumps, the middle of a held hex clear (%d of %d, %d held)" % [canes.size(), thicket, held.size()])
+	# The dome: one piece, in front of everything it covers.
+	Settings.display["shell_look"] = "dome"
+	var dome: Array = looks.items(b.field.map, map._shell_now(), "dome")
+	assert_eq(dome.size(), 1, "the dome is one piece")
+	for h in b.field.map.shell_hexes():
+		assert_true((dome[0]["rect"] as Rect2).has_point(map.center(h)), "over every one of the seven")
+		assert_true(float(dome[0]["y"]) >= map.center(h).y, "and drawn after what stands on them")
+	# The ground's pools: one a hex, painted once.
+	var pool: Dictionary = looks._pool(g, 0)
+	assert_true(pool["body"] is Texture2D and pool["veins"] is Texture2D and pool["stain"] is Texture2D, "a pool has its body, its veins and its stain")
+	assert_true(looks._pool(g, 0) == pool, "and is painted once")
+	# The Rupture: every look is gone with the seal.
+	b.fractures = need
+	b.rupture()
+	screen._refresh()
+	map._ring_t += BattleMapView.SHELL_BURST_S + 0.1
+	assert_true(map._shell_now().is_empty(), "the Rupture takes a look as it takes the wall")
+	Settings.display["shell_look"] = was
+	screen.free()
+
+
+## A debug build's BARRIER DEMO runs the shell through its Fractures and its Rupture over and over,
+## as RIFTGATE_SHELL_DEBUG does, so a look is judged running: a trial look a Fracture at a time
+## through all but the last, which is the Rupture's own, then its burst, then nothing for a beat.
+func test_the_barrier_demo_runs_a_look_through_its_fractures_and_its_rupture() -> void:
+	if not OS.is_debug_build() or not OS.get_environment("RIFTGATE_SHELL_LOOK").is_empty() or BattleMapView.SHELL_DEBUG:
+		return
+	var b := Battle.new(3)
+	var db := ContentDB.load_default()
+	b.setup([db.make_mech("badger"), db.make_mech("kite")], "meadow")
+	var screen: BattleScreen = load("res://game/battle/battle_screen.tscn").instantiate()
+	screen.setup(b)
+	var map: BattleMapView = screen._map
+	var was_look = Settings.display.get("shell_look", "wall")
+	var was_demo = Settings.display.get("shell_demo", false)
+	assert_false(bool(Settings.DISPLAY_DEFAULTS["shell_demo"]), "the demo is off as the game ships")
+	Settings.display["shell_look"] = "ground"
+	Settings.display["shell_demo"] = true
+	var need := b.thresholds.size()
+	var every := ShellLooks.DEBUG_EVERY
+	map._ring_t = every * 0.5
+	assert_eq(int(map._shell_now()["count"]), 0, "whole first")
+	for k in range(1, need):
+		map._ring_t = every * (float(k) + 0.5)
+		var now := map._shell_now()
+		assert_eq(int(now["count"]), k, "then a Fracture at a time (%d)" % k)
+		assert_true(float(now["burst"]) < 0.0, "standing still")
+		assert_eq((now["cracked"] as Dictionary).size(), ShellLooks.spent_hexes(k, need), "its share of the seven spent")
+	map._ring_t = every * float(need) + 0.2
+	assert_true(float(map._shell_now()["burst"]) >= 0.0, "then the Rupture, its burst playing")
+	map._ring_t = every * (float(need) + 1.9)
+	assert_true(map._shell_now().is_empty(), "then nothing for a beat")
+	map._ring_t = every * (float(need) + 2.5)
+	assert_eq(int(map._shell_now()["count"]), 0, "and round again")
+	Settings.display["shell_demo"] = false
+	assert_true(map._shell_up and int(map._shell_now()["count"]) == 0, "off, the battle's own shell shows")
+	Settings.display["shell_look"] = was_look
+	Settings.display["shell_demo"] = was_demo
 	screen.free()
 
 

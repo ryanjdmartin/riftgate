@@ -17,6 +17,17 @@ static var HUD_OPTIONS := {
 }
 const DEFAULT_HUD := "green"
 
+## What the rift's shell is (SHELL_LOOKS): RIFTGATE_SHELL_LOOK on any run, else a debug build's saved
+## setting, else the game's own.
+static func shell_look() -> String:
+	if not _env.has("RIFTGATE_SHELL_LOOK"):
+		_env["RIFTGATE_SHELL_LOOK"] = OS.get_environment("RIFTGATE_SHELL_LOOK")
+	if SHELL_LOOKS.has(_env["RIFTGATE_SHELL_LOOK"]):
+		return str(_env["RIFTGATE_SHELL_LOOK"])
+	var saved := str(display.get("shell_look", ""))
+	return saved if OS.is_debug_build() and SHELL_LOOKS.has(saved) else str(DISPLAY_DEFAULTS["shell_look"])
+
+
 static var hud: String = DEFAULT_HUD
 static var _loaded := false
 
@@ -31,6 +42,8 @@ const DISPLAY_DEFAULTS := {
 	"skirmish_controls": "middle",   # SKIRMISH_CONTROLS: where the skirmish's powers' row (Reroll on it) and dice sit
 	"map_view": "wall_left",   # MAP_VIEWS: the battle map's orientation (MapOrient), a view only
 	"map_look": "terrain",   # MAP_LOOKS: a debug build's trial of what the battlefield is made of (map_look)
+	"shell_look": "wall",   # SHELL_LOOKS: a debug build's trial of what the rift's shell is (shell_look)
+	"shell_demo": false,   # a debug build's run of the shell through its Fractures and its Rupture, over and over (BattleMapView._shell_now)
 	"field_depth": "12",   # FIELD_DEPTHS: a debug build's trial of the field's depth in rows (Ramp.depth_trial), read as a battle starts
 	"wall_strike": "5",   # STRIKES: a debug build's trial of what a pip of threat rating strikes the wall for (Battlefield.strike_trial), read as a battle starts
 	"mouth_sends": "2",   # SENDS: a debug build's trial of the packs every mouth sends at a peak (Battlefield.sends_trial), read as a battle starts
@@ -68,6 +81,11 @@ const MAP_VIEWS := ["wall_left", "wall_bottom"]
 ## light with the machines solid over it, and the fight's own ground lit as a real place's
 ## (Map3D, floor_plane.gdshader). RIFTGATE_MAP_LOOK=<one> forces one for a run.
 const MAP_LOOKS := ["terrain", "projection"]
+## A debug build's trial of what the rift's shell is (Ryan, 22 December: "I wonder if we can try a
+## few different ideas for what it should look like - not just as hex borders, even"): the wall on
+## the seven's outer edges, the game's, or one of ShellLooks' five. RIFTGATE_SHELL_LOOK=<one>
+## forces one for a run.
+const SHELL_LOOKS := ["wall", "pylons", "bramble", "dome", "ground", "storm"]
 ## A debug build's trial of the 2D's smoothing (Ryan, 5 December, of the chip marks: "What would the
 ## smoothing look like elsewhere? I think I'd need to see it"): the screens' lines and edges drawn
 ## hard, as built, or MSAA 4x on the window's 2D (Hud.smooth_2d); RIFTGATE_SMOOTH_2D=<one> forces

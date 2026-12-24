@@ -197,6 +197,15 @@ func _show_page(page: String) -> void:
 			_credit("A machine's Phased as the round ends, through the next; or at once, until the round ends. Next battle.")
 			_choice_row("SMOOTH", "smooth_2d", Settings.SMOOTH_2D, Settings.SMOOTH_2D_LABELS)   # the window's 2D hard as built or under MSAA 4x (Hud.smooth_2d; Ryan, 5 December: "I think I'd need to see it")
 			_credit("The 2D's edges hard, or smoothed by MSAA 4X.")
+			# The rift's shell as built or one of the five trial looks (ShellLooks; Ryan, 22 December:
+			# "I wonder if we can try a few different ideas for what it should look like"), on two
+			# rows so six fit a phone, and a demo that runs whichever stands through its Fractures and
+			# its Rupture over and over, so a look is judged running.
+			_choice_row("BARRIER", "shell_look", Settings.SHELL_LOOKS.slice(0, 3))
+			_choice_row("", "shell_look", Settings.SHELL_LOOKS.slice(3))
+			_credit("The rift's shell: the wall as built, or a trial look. At once.")
+			_toggle("BARRIER DEMO", "shell_demo")
+			_credit("Runs the shell through its Fractures and its Rupture, over and over.")
 			_rows = page_rows
 			_list.set_deferred("scroll_vertical", kept)
 			_button("BACK", func() -> void: _show_page("settings"), false, "ui_back")
@@ -405,6 +414,8 @@ func _toggle(caption: String, key: String) -> void:
 	row.add_child(_caption(caption))
 	var c := CheckButton.new()
 	c.button_pressed = bool(Settings.display[key])
+	if _list != null and _list.is_ancestor_of(_rows):
+		c.mouse_filter = Control.MOUSE_FILTER_PASS   # as a dial's is: a drag that starts on it scrolls the page
 	c.toggled.connect(func(on: bool) -> void:
 		Settings.set_display(key, on)
 		display_changed.emit(key, on))
