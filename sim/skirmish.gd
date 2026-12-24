@@ -2167,6 +2167,8 @@ func legal_actions(f: Foe, announced = null) -> Array:
 			continue   # one at a time (Ryan, 15 November): none while another's Expose is out, nor while a machine stands Exposed, so the whole field's fire comes every other round at most
 		if str(a.get("effect", "")) == "merge" and mergeable(f, a).is_empty():
 			continue   # nothing of its kinds stands to take in
+		if str(a.get("effect", "")) == "revive_once" and Effects.has(f, "risen"):
+			continue   # readied already: Undying would only renew and the move be wasted (the first mechanics audit's finding 21); the ally's form passes a readied foe the same way (_unready_ally)
 		if str(a.get("effect", "")) == "summon" and not _summon_has_room(f, a):
 			continue   # a summoner never summons with no room (Ryan, 7 November: "a summoner should not summon if there's no space")
 		if bool(a.get("refill", false)) and refill_short(f, a) < 1:

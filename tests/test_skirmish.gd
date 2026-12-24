@@ -4104,6 +4104,26 @@ func test_a_readied_foe_gets_back_up_once() -> void:
 	assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "and the second death holds")
 
 
+## A foe readied already does not ready itself again (the first mechanics audit's finding 21,
+## fixed 24 December): Undying renews, so the move was wasted. Its Reraise is shut while it
+## carries Undying, as the ally's form passes a foe readied already (_unready_ally), and open
+## again once the charge is spent.
+func test_a_readied_foe_does_not_ready_itself_again() -> void:
+	var sk := Skirmish.new(3, 1)
+	sk.add_mech(_mech("A", Die.single(Face.attack(10, L)), 40, 100))
+	var g := _ghoul(30, 10)
+	var reraise := _special("buff", "revive_once")
+	g.actions = [Foe.basic_action(), reraise]
+	sk.add_foes([g])
+	sk.begin()
+	assert_true(sk.legal_actions(g).has(reraise), "unreadied, its Reraise is open")
+	Effects.stack(g, Effects.STATUS["risen"], Effects.SKIRMISH, "test", 1)
+	assert_false(sk.legal_actions(g).has(reraise), "readied, it is shut: a second would renew nothing")
+	assert_eq(sk.legal_actions(g).size(), 1, "and its blow is what is left")
+	Effects.remove(g, "risen")
+	assert_true(sk.legal_actions(g).has(reraise), "open again once the charge is spent")
+
+
 ## Shown text (the audit's thirteenth bug, 8 November): Purge says its number, as every numbered
 ## keyword does, and the readout names whom each foe move that is no blow acts on.
 func test_purge_says_its_number_and_every_foe_move_says_whom_it_acts_on() -> void:
