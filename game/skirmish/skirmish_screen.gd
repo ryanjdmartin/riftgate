@@ -6752,9 +6752,13 @@ static func reboot_swap(ms: Skirmish.MechState) -> Face:
 	return ms.die.faces[at] if at >= 0 else null
 
 
-## REBOOT's word for the die in hand (`ms`, null for none): REBOOT, or for a machine whose reboot
-## fires a piece first its passive's word for the piece, CANCEL while the piece is up.
+## REBOOT's word for the die in hand (`ms`, null for none): REBOOT; BURROW for a burrower, whose
+## die burrows there (the Mole's; Ryan, 16 November: "Instead of Reboot, it Burrows"); or for a
+## machine whose reboot fires a piece first its passive's word for the piece, CANCEL while the
+## piece is up.
 static func reboot_word(ms: Skirmish.MechState) -> String:
+	if ms != null and Effects.burrows(ms.unit):
+		return "BURROW"
 	if ms == null or Effects.reboot_piece(ms.unit).is_empty():
 		return "REBOOT"
 	if ms.ray_from >= 0:
@@ -6792,20 +6796,16 @@ func _over_reboot(global_pos: Vector2) -> bool:
 
 ## The control as it stands: dashed at rest; its edge solid and pulsing while a die it would take
 ## is in hand, the drop's target; filled once that die is over it. Its word is working text in
-## code, his to write; with the die of a machine whose reboot fires a piece first in hand, the
-## piece's word from its passive (the Whip Scorpion's, Ryan, 23 November: "Reboot is replaced with
-## "Death Ray" when holding its die"), and CANCEL while that piece is up ("Holding the death ray
-## changes reboot to "Cancel"").
+## code, his to write, and reboot_word's to choose: a burrower's die in hand burrows there, and
+## with the die of a machine whose reboot fires a piece first in hand it is the piece's word from
+## its passive (the Whip Scorpion's, Ryan, 23 November: "Reboot is replaced with "Death Ray" when
+## holding its die"), CANCEL while that piece is up ("Holding the death ray changes reboot to
+## "Cancel"").
 func _dress_reboot() -> void:
 	if _reboot_btn == null:
 		return
 	_reboot_btn.text = reboot_word(sk.mechs[_drag_from] if _drag_from >= 0 and _drag_from < sk.mechs.size() else null)
 	_reboot_btn.filled = _reboot_hover
-	# A burrower's die in hand burrows there (the Mole's; Ryan, 16 November: "Instead of Reboot, it
-	# Burrows"): the control says so while it is held.
-	var word := "BURROW" if _drag_from >= 0 and _drag_from < sk.mechs.size() and Effects.burrows(sk.mechs[_drag_from].unit) else "REBOOT"
-	if _reboot_btn.text != word:
-		_reboot_btn.text = word
 	_reboot_btn.set_pulse(_drag_from >= 0 and sk.can_reboot(_drag_from))
 	_reboot_btn.queue_redraw()
 

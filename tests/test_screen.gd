@@ -4630,11 +4630,26 @@ func test_reboot_wears_the_pieces_word_and_cancel_while_it_is_up() -> void:
 	assert_eq(SkirmishScreen.reboot_word(null), "REBOOT", "no die in hand")
 	assert_eq(SkirmishScreen.reboot_word(s.sk.mechs[1]), "REBOOT", "another machine's die")
 	assert_eq(SkirmishScreen.reboot_word(ms), "DEATH RAY", "its die in hand: the piece's word")
+	# The control itself wears the word, not the function alone (the second mechanics audit,
+	# 24 December: a second write put REBOOT back over it for every machine but a burrower).
+	s._drag_from = 0
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "DEATH RAY", "and the control reads it with that die in hand")
+	s._drag_from = 1
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "REBOOT", "REBOOT with another machine's")
+	s._drag_from = -1
 	var heat := ms.heat
 	assert_true(s._do_reboot(0), "its die dropped on the control")
 	assert_eq(ms.face().component, "test_ray", "the piece is up")
 	assert_false(ms.rebooting, "and nothing vented")
 	assert_eq(SkirmishScreen.reboot_word(ms), "CANCEL", "the control offers to stand it down")
+	s._drag_from = 0
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "CANCEL", "and reads CANCEL with the die in hand again")
+	s._drag_from = -1
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "REBOOT", "REBOOT at rest")
 	assert_true(s._do_reboot(0), "dropped again")
 	assert_eq([ms.face_index, ms.ray_from, ms.heat], [0, -1, heat], "the die shows what it did")
 	# Held over REBOOT, the die shows what the drop brings up, at its number; over CANCEL, what it
@@ -4652,6 +4667,24 @@ func test_reboot_wears_the_pieces_word_and_cancel_while_it_is_up() -> void:
 	s._drag_from = -1
 	s._reboot_hover = false
 	s.free()
+
+
+## A burrower's die in hand burrows on the control (Ryan, 16 November: "Instead of Reboot, it
+## Burrows"): the one word, asked in the one place the control's word is. Synthetic passive.
+func test_reboot_reads_burrow_with_a_burrowers_die_in_hand() -> void:
+	var s := _screen(5)
+	var ms: Skirmish.MechState = s.sk.mechs[0]
+	ms.unit.grant_passive({"id": "digs", "name": "Digs", "description": "", "effects": [{"trigger": "static", "effect": "burrow", "piece": "test_drill"}]})
+	assert_eq(SkirmishScreen.reboot_word(ms), "BURROW", "its die in hand: it burrows there")
+	assert_eq(SkirmishScreen.reboot_word(s.sk.mechs[1]), "REBOOT", "another machine's reboots")
+	s._drag_from = 0
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "BURROW", "and the control says so")
+	s._drag_from = -1
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "REBOOT", "REBOOT at rest")
+	s.free()
+
 
 ## Sapped wears a chip of its own on the foe (11 November): the blade and the arrow down, its
 ## stacks as the blow it takes off.
