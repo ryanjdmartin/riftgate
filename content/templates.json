@@ -247,7 +247,7 @@
   {"id": "hud.outcome_fallen_title", "text": "GATE FALLEN", "fills": []},
   {"id": "hud.outcome_fallen", "text": "The horde is in the city. Turn {n}.", "fills": ["n"]},
   {"id": "hud.outcome_wrecked_title", "text": "ALL WRECKED", "fills": []},
-  {"id": "hud.outcome_wrecked", "text": "Every machine is scrap. The city falls.", "fills": []},
+  {"id": "hud.outcome_wrecked", "text": "Every Frame is wrecked. The city falls.", "fills": []},
   {"id": "hud.board_moving", "text": "MOVING // TURN {turn}", "fills": ["turn"]},
   {"id": "hud.board_orders", "text": "ORDERS // TURN {turn}", "fills": ["turn"]},
   {"id": "hud.board_fight", "text": "FIGHT // TURN {turn}", "fills": ["turn"]},

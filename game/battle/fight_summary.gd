@@ -6,10 +6,13 @@ extends VBoxContainer
 ## popup after a skirmish (along with salvage and anathema) as a post skirmish summary"): the
 ## Rupture meter's gauge as the top bar draws it, standing a moment where it stood, then growing to
 ## where the fight leaves it, flashing as it starts and again at each Fracture it passes; under it
-## the salvage and the Anathema the fight earned, counting up as it grows. Read from
-## Battle.fight_pay as the outcome shows, before the battle is told (finish_skirmish pays the same
-## at BACK). A battle with no meter shows the two numbers alone. RIFTGATE_SUMMARY_DEBUG=1 plays it
-## again every SUMMARY_DEBUG_EVERY seconds, to judge it running.
+## the salvage and the Anathema the fight earned, counting up as it grows, and under them what a
+## fallen elite or boss dropped, a line each as the log says it, its salvage in the count (Ryan,
+## 18 December: loot "tallied after the fight" with the salvage, the Anathema and the meter). Read
+## from Battle.fight_pay and fight_drops as the outcome shows, before the battle is told
+## (finish_skirmish pays and drops the same at BACK). A battle with no meter shows the numbers
+## alone. RIFTGATE_SUMMARY_DEBUG=1 plays it again every SUMMARY_DEBUG_EVERY seconds, a boss's drop
+## standing in where the fight dropped nothing, to judge it running.
 
 const WAIT_S := 0.5       # the meter stands as it was a moment before it grows
 const COUNT_S := 1.2      # the numbers count up, seconds
@@ -22,6 +25,8 @@ var battle: Battle
 var _meter: TopBar = null
 var _salvage: Label
 var _anathema: Label
+var _drops: VBoxContainer   # a line a drop
+var _dropped: Array = []   # Battle.fight_drops: what the fight's fallen elites and boss drop
 var _pay := {}
 var _t := -1.0            # seconds since it began playing; -1 until it does
 var _passed := 0          # the Fractures the fill has passed, so each new one flashes
@@ -41,6 +46,10 @@ func setup(b: Battle) -> void:
 		add_child(_meter)
 	_salvage = _row(Templates.say("hud.salvage"))
 	_anathema = _row(Templates.say("hud.anathema"))
+	_drops = VBoxContainer.new()
+	_drops.add_theme_constant_override("separation", 4)
+	_drops.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_drops)
 	_show_counts(0.0)
 
 
@@ -64,8 +73,23 @@ func play() -> void:
 	if battle == null:
 		return
 	_pay = battle.fight_pay()
+	_dropped = battle.fight_drops()
 	if SUMMARY_DEBUG and int(_pay.get("menace", 0)) == 0:
 		_pay = {"menace": 300, "bonus": Battle.pack_bonus()}   # the debug's stand-in: a formation's fall, so there is a growth to judge
+	if SUMMARY_DEBUG and _dropped.is_empty() and battle.boss != null:
+		var d := battle.drop_of(battle.boss)   # the debug's stand-in: the battle's boss's drop
+		if not d.is_empty():
+			d["name"] = battle.boss.display_name
+			_dropped = [d]
+	for c in _drops.get_children():
+		_drops.remove_child(c)
+		c.queue_free()
+	for d in _dropped:
+		var kind := str(battle.db.loot.get(str(d["kind"]), {}).get("name", d["kind"]))
+		var line := Hud.label(Templates.say("log.drops", {"name": str(d["name"]), "kind": kind, "loot": battle.loot_text(d)}), 16, Palette.INK)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size = Vector2(WIDTH, 0)
+		_drops.add_child(line)
 	_t = 0.0
 	_debug_t = 0.0
 	if _meter != null:
@@ -75,11 +99,15 @@ func play() -> void:
 	_show_counts(0.0)
 
 
-## What the fight earned: "menace" the tally gains, "salvage" it banks, "meter" the meter's gain.
+## What the fight earned: "menace" the tally gains, "salvage" it banks (its kills' and what its
+## fallen dropped), "meter" the meter's gain.
 func earned() -> Dictionary:
 	var menace := int(_pay.get("menace", 0))
 	var before := battle.menace_killed if battle != null else 0
-	return {"menace": menace, "salvage": Campaign.salvage_for(before + menace) - Campaign.salvage_for(before), "meter": menace + int(_pay.get("bonus", 0))}
+	var dropped := 0
+	for d in _dropped:
+		dropped += int(d.get("salvage", 0))
+	return {"menace": menace, "salvage": Campaign.salvage_for(before + menace) - Campaign.salvage_for(before) + dropped, "meter": menace + int(_pay.get("bonus", 0))}
 
 
 ## Anathema in pips, the threat rating's unit the map shows: whole, or to the hundredth a worn

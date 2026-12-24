@@ -15288,3 +15288,42 @@ one time in two, a boss's of two or three and a module always; two caches claime
   tier-two pieces a visit.
 
 Cited by `docs/economy_pass.md` (its arithmetic and its watch list): a direction, no price.
+
+## 21 December: the damage fee billing all the damage a win restores, in the economy's model
+
+**The question** (Ryan, 21 December, of whether the fee bills a battle's gate damage or
+everything the win restores: "All damage restored"). `python3 tools/economy_model.py`, its run
+with the fee on the gate's whole loss (the bleed before the battle and 30 points let through in
+it), 3,000 runs, seed 1.
+
+| The fee a gate point, by tier | A run that wins all twelve: the fee's share of its field salvage | Nine in ten |
+|---|---|---|
+| 2, 3, 4 (as it stood) | 54% | 47 to 54% |
+| 1, 2, 2 | 30% | 28 to 30% |
+| 1, 1, 2 | 24% | 19 to 24% |
+
+Read: with two to four rifts open every front but the one fought bleeds 50 a point, so a win
+restores bled damage as a matter of course and the fee is a steady cost, never a mark of a late
+defence. At the rates set while it billed the battle alone it takes over half of a clean run's
+field salvage, and a squad winning nine in ten ends with a few hundred in hand and loses a city
+more. The placeholder moves to 1, 2, 2 (Claude's, on his word that the placeholders are Claude's
+to set). Cited by `docs/economy_pass.md`.
+
+## 21 December: the performance bonus in the damage fee's place, in the economy's model
+
+**The question** (Ryan, 21 December: "bring back the victory fee as a 'performance bonus' from
+which damage gets subtracted for the health of the gate at the end"): what a bonus of 100, 150,
+200 by the rift's tier, paid in the share of the gate standing, is against the rest of a run's
+salvage. `python3 tools/economy_model.py` (4,000 runs a cell, seed 1, two caches a battle, 30
+gate points let through a win, its tables 1, 3, 5 and 6).
+
+- **At a whole gate** the bonus is about a quarter of the battle's field salvage again (100 on
+  450, 150 on 600, 200 on 730); a run winning all twelve at whole gates is paid 1,800 on 7,100.
+- **As runs go**, a front waits while another is fought and bleeds 50 a point, so a squad
+  winning nine in ten is paid 600 to 830 of it over the run (the middle half), about a tenth of
+  what it earns; three in four, 270 to 650.
+- **Against the fee**: a 90% squad with no spare ends with 2,250 to 4,900 in hand, where the fee
+  at 2, 3, 4 a point left it a few hundred.
+
+Cited by `docs/economy_pass.md` (the bonus's placeholder and its watch list): a direction, no
+price.

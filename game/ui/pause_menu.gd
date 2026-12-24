@@ -35,6 +35,7 @@ const WIDTH := 560.0
 const MUSIC_GAP := 18.0   # between the menu's panel and the music plate
 const TOP_LIST := 64.0     # the keywords page's panel top
 const LIST_CHROME := 230.0 # its title, button, margins and a gap under it: the rest is the list
+const CAPTION_W := 160.0   # the captions' column, wide enough for the longest (SKIRMISH CONTROLS), so every row's controls start level
 
 ## The keywords list's kinds, in the order the page shows them: the vocabulary's category and the
 ## page's heading for it.
@@ -56,7 +57,7 @@ var _home := "paused"     # the page the menu was opened on: BACK from it, and a
 ## (Battle.can_withdraw), set by its host as the menu opens.
 var withdrawable := false
 var _busy := false
-var _list: ScrollContainer = null   # the keywords, colours or trials page's scroller, sized to the glass in _fit
+var _list: ScrollContainer = null   # the keywords or trials page's scroller, sized to the glass in _fit
 
 
 func _init() -> void:
@@ -206,7 +207,7 @@ func _show_page(page: String) -> void:
 			_button("BACK", func() -> void: _back_from("keywords", "paused"), false, "ui_back")
 		"withdraw":
 			_title("WITHDRAW?")
-			var w := Hud.label("The city falls. The Frames standing come home, and the take so far is banked.", 18, Palette.MUTED)
+			var w := Hud.label("The city falls. Surviving Frames return, and you keep the salvage and loot earned so far.", 18, Palette.MUTED)
 			w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			w.autowrap_mode = TextServer.AUTOWRAP_WORD
 			_rows.add_child(w)
@@ -283,7 +284,7 @@ func _music_plate() -> HudPanel:
 	mid.add_theme_constant_override("separation", 2)
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.alignment = BoxContainer.ALIGNMENT_CENTER
-	_music_label = Hud.label("", 12, Palette.MUTED, Hud.mono())
+	_music_label = Hud.label("", 16, Hud.soft_ink())
 	_music_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid.add_child(_music_label)
 	_music_title = Hud.label("", 26, Palette.HUD, Hud.display_bold())
@@ -315,10 +316,20 @@ func _button(text: String, on_pressed: Callable, filled: bool = false, sound: St
 	_rows.add_child(b)
 
 
+## A row's name, in the ink at a size a phone reads (Ryan, 22 December: "The ink text in the
+## settings menu is impossible to read").
 func _caption(text: String) -> Label:
-	var l := Hud.label(text, 12, Palette.MUTED, Hud.mono())
-	l.custom_minimum_size = Vector2(130, 0)
+	var l := Hud.label(text, 18, Palette.INK, Hud.display_bold())
+	l.custom_minimum_size = Vector2(CAPTION_W, 0)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+
+## A settings page's plain words under a control: smaller than a caption and a step softer, never
+## the muted grey. It wraps to the page, so a long one never widens it past the glass.
+func _note(text: String) -> Label:
+	var l := Hud.label(text, 16, Hud.soft_ink())
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
 	return l
 
 
@@ -381,11 +392,10 @@ func _slider(caption: String, key: String) -> void:
 	_rows.add_child(row)
 
 
-## A small line of credit under the knob it belongs to.
+## A line under the knob it belongs to: a credit, or what a trial's dial sets.
 func _credit(text: String) -> void:
-	var l := Hud.label(text, 11, Palette.MUTED, Hud.mono())
+	var l := _note(text)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD   # a long note wraps under its row and never widens the page past the glass (the trials' notes)
 	_rows.add_child(l)
 
 
@@ -547,7 +557,7 @@ static func keyword_rows(col: VBoxContainer, width: float) -> void:
 			var term := EntryReadout.new()   # a name over its line, close together
 			var said: Array = [EntryReadout.term_line(str(e[2]))]
 			for line in KeywordTip.filled(str(e[2]), str(e[1]), {}).split("\n"):
-				said.append(EntryReadout.prose_line(line, 17, Palette.INK.lerp(Palette.MUTED, 0.35)))
+				said.append(EntryReadout.prose_line(line, 17, Hud.soft_ink()))
 			term.set_lines(said, width)
 			col.add_child(term)
 

@@ -11,17 +11,17 @@ extends SubViewport
 ## colours for highlights where they make sense"), open down one side between columns onto more of
 ## itself ("implying a much larger, more grand room").
 ##
-## Its stock is the run's shelf (Campaign.shelf), given to `stock` as wares: every chassis for sale
-## a small figure of light turning on a plinth down the aisle, its name and price on a card before
-## it; every component a lit case on the right wall, its silhouette turning in it, in a column for
-## its maker; every module a token of light in the glass counter under its maker's column. The ware
-## looked at (`feature`) is thrown large over the turntable in the middle, behind a rope, and its
-## display burns; a ware bought leaves its display empty (`mark_sold`) until the shelf is drawn
-## again. A tap on a display names its ware (`pick`). The room is the joke: nothing in it speaks
-## for a maker.
+## Its stock is the run's shelf (Campaign.shelf), given to `stock` as items. Every chassis for sale
+## is a small hologram turning on a plinth near the turntable, with its name and price on a card;
+## every component is its silhouette turning in a lit case on the right wall, one column per maker;
+## every module is a hologram in the glass counter under its maker's column. The selected item
+## (`feature`) is projected large over the turntable in the middle, behind a rope, and its display
+## lights up; an item that has been bought leaves its display empty (`mark_sold`) until the next
+## restock. A tap on a display returns its item (`pick`). The room is the joke: nothing in it
+## speaks for a maker.
 ##
-## RIFTGATE_SHOWROOM_DEBUG=1 throws each ware over the turntable in turn, FEATURE_S apart, to
-## judge it running; RIFTGATE_SHOWROOM_VIEW=aisle, hall or wall pins the eye at another look.
+## RIFTGATE_SHOWROOM_DEBUG=1 shows each item over the turntable in turn, FEATURE_S apart, to judge
+## it running; RIFTGATE_SHOWROOM_VIEW=aisle, hall or wall pins the camera at another view.
 
 const HALF := 10.0           # the hall's half width,
 const FRONT := 21.0          # its doors' end, where the eye stands,
@@ -65,15 +65,15 @@ var _mirror_eye: Camera3D = null
 static var _light: ShaderMaterial = null   # the one material every figure of light wears
 var _stage: Node3D
 var _feature: Node3D = null
-var _featured := ""          # the ware thrown over the turntable, by its key
+var _featured := ""          # the item thrown over the turntable, by its key
 var _techs: Array = []
-var _cycle := false          # RIFTGATE_SHOWROOM_DEBUG: the featured ware changes by itself
+var _cycle := false          # RIFTGATE_SHOWROOM_DEBUG: the featured item changes by itself
 
 # The stock, laid as `stock` was last given it.
 var _stock_key := ""
 var _stock_root: Node3D = null
-var _wares: Array = []        # each {"key", "kind", "id", "maker", "name", "price"}, in the order given
-var _displays: Dictionary = {}   # ware key -> {"ware", "anchor": Vector3, "figure": Node3D, "burn": Node3D, "price": Label3D, "for_sale": bool}
+var _items: Array = []        # each {"key", "kind", "id", "maker", "name", "price"}, in the order given
+var _displays: Dictionary = {}   # item key -> {"item", "anchor": Vector3, "figure": Node3D, "burn": Node3D, "price": Label3D, "for_sale": bool}
 var _figures: Array = []     # what turns: the plinths' figures and the cases' pieces
 
 # The eye.
@@ -113,7 +113,7 @@ func tick(delta: float) -> void:
 		if is_instance_valid(f):
 			(f as Node3D).rotation.y += TURN * delta
 	_stage.rotation.y += TURN * 0.4 * delta
-	if _cycle and not _wares.is_empty():
+	if _cycle and not _items.is_empty():
 		var now := int(_clock / FEATURE_S)
 		var keys := _for_sale()
 		if not keys.is_empty():
@@ -128,9 +128,9 @@ func tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- the stock
 
-## A ware for the room: what `stock` lays. The shop builds them from the shelf; `sample` builds them
+## An item for the room: what `stock` lays. The shop builds them from the shelf; `sample` builds them
 ## from content for a room with no run.
-static func ware(db: ContentDB, key: String, kind: String, id: String, price: int) -> Dictionary:
+static func item(db: ContentDB, key: String, kind: String, id: String, price: int) -> Dictionary:
 	var maker := ""
 	var name := id
 	match kind:
@@ -147,7 +147,7 @@ static func ware(db: ContentDB, key: String, kind: String, id: String, price: in
 
 
 ## Content's first `chassis_n` chassis, `component_n` components and `module_n` modules the game
-## deals, as wares at the shelf's prices: the room with no run, to be seen at any count.
+## deals, as items at the shelf's prices: the room with no run, to be seen at any count.
 static func sample(db: ContentDB, chassis_n: int, component_n: int, module_n: int) -> Array:
 	var out: Array = []
 	var n := 0
@@ -155,7 +155,7 @@ static func sample(db: ContentDB, chassis_n: int, component_n: int, module_n: in
 		if n >= chassis_n:
 			break
 		if db.chassis_runnable(str(id)) and MechView3D.has_model(MechView3D.model_for(str(id))):
-			out.append(ware(db, "sample|chassis|%s" % id, "chassis", str(id), int(Campaign.CHASSIS_PRICE[clampi(db.chassis_tier(str(id)), 1, 3) - 1])))
+			out.append(item(db, "sample|chassis|%s" % id, "chassis", str(id), int(Campaign.CHASSIS_PRICE[clampi(db.chassis_tier(str(id)), 1, 3) - 1])))
 			n += 1
 	n = 0
 	for id in db.components.keys():
@@ -163,27 +163,27 @@ static func sample(db: ContentDB, chassis_n: int, component_n: int, module_n: in
 			break
 		var t := db.component_tier(str(id))
 		if db.component_dealt(str(id)) and t >= 1 and t <= 3:
-			out.append(ware(db, "sample|component|%s" % id, "component", str(id), int(Campaign.COMPONENT_PRICE[t - 1])))
+			out.append(item(db, "sample|component|%s" % id, "component", str(id), int(Campaign.COMPONENT_PRICE[t - 1])))
 			n += 1
 	n = 0
 	for id in db.modules.keys():
 		if n >= module_n:
 			break
 		if db.module_dealt(str(id)):
-			out.append(ware(db, "sample|module|%s" % id, "module", str(id), Campaign.MODULE_PRICE))
+			out.append(item(db, "sample|module|%s" % id, "module", str(id), Campaign.MODULE_PRICE))
 			n += 1
 	return out
 
 
-## Lay `wares` out in the room: a plinth for each chassis, a case for each component and a token
-## for each module, every one for sale. The same wares as last time lay nothing again, so the
+## Lay `items` out in the room: a plinth for each chassis, a case for each component and a token
+## for each module, every one for sale. The same items as last time lay nothing again, so the
 ## displays keep their places while a visit goes on.
-func stock(wares: Array) -> void:
-	var key := ",".join(wares.map(func(w) -> String: return str(w["key"])))
+func stock(items: Array) -> void:
+	var key := ",".join(items.map(func(w) -> String: return str(w["key"])))
 	if key == _stock_key and _stock_root != null:
 		return
 	_stock_key = key
-	_wares = wares.duplicate(true)
+	_items = items.duplicate(true)
 	if _stock_root != null:
 		remove_child(_stock_root)
 		_stock_root.queue_free()
@@ -196,15 +196,15 @@ func stock(wares: Array) -> void:
 		_stage.remove_child(_feature)
 		_feature.queue_free()
 		_feature = null
-	_lay_aisle(wares.filter(func(w) -> bool: return str(w["kind"]) == "chassis"))
-	_lay_wall(wares.filter(func(w) -> bool: return str(w["kind"]) != "chassis"))
+	_lay_aisle(items.filter(func(w) -> bool: return str(w["kind"]) == "chassis"))
+	_lay_wall(items.filter(func(w) -> bool: return str(w["kind"]) != "chassis"))
 	var keys := _for_sale()
 	if not keys.is_empty():
 		feature(str(keys[0]))
 
 
-## Every ware whose key is not in `left` is sold: its display stands empty, its price gone from
-## its card. A ware sold is never featured; one featured as it sells leaves the turntable bare.
+## Every item whose key is not in `left` is sold: its display stands empty, its price gone from
+## its card. An item sold is never featured; one featured as it sells leaves the turntable bare.
 func mark_sold(left: Array) -> void:
 	for key in _displays.keys():
 		var d: Dictionary = _displays[key]
@@ -218,17 +218,17 @@ func mark_sold(left: Array) -> void:
 		feature("")
 
 
-## The wares still for sale, in the order given.
+## The items still for sale, in the order given.
 func _for_sale() -> Array:
 	var out: Array = []
-	for w in _wares:
+	for w in _items:
 		var d: Dictionary = _displays.get(str(w["key"]), {})
 		if not d.is_empty() and bool(d["for_sale"]):
 			out.append(str(w["key"]))
 	return out
 
 
-## Throw the ware `key` over the turntable, large, and burn its display; "" leaves it bare.
+## Throw the item `key` over the turntable, large, and burn its display; "" leaves it bare.
 func feature(key: String) -> void:
 	if key == _featured and (_feature != null or key.is_empty()):
 		return
@@ -244,7 +244,7 @@ func feature(key: String) -> void:
 	var d: Dictionary = _displays.get(key, {})
 	if d.is_empty() or not bool(d["for_sale"]):
 		return
-	var w: Dictionary = d["ware"]
+	var w: Dictionary = d["item"]
 	match str(w["kind"]):
 		"chassis":
 			_feature = _figure(str(w["id"]), FEATURE_M, 900)
@@ -260,12 +260,12 @@ func feature(key: String) -> void:
 		_stage.add_child(_feature)
 
 
-## The ware the room features, by its key; "" for none.
+## The item the room features, by its key; "" for none.
 func featured() -> String:
 	return _featured
 
 
-## The ware whose display a tap at `at` (design pixels on the glass) lands on, the nearest within
+## The item whose display a tap at `at` (design pixels on the glass) lands on, the nearest within
 ## PICK_PX of one still for sale; "" for none.
 func pick(at: Vector2) -> String:
 	var best := ""
@@ -284,7 +284,7 @@ func pick(at: Vector2) -> String:
 	return best
 
 
-## Where a ware's display stands on the glass, in design pixels, as the eye stands now; (-1, -1)
+## Where an item's display stands on the glass, in design pixels, as the eye stands now; (-1, -1)
 ## behind the eye or with no such display. The lens's own arithmetic (`_project`), so it holds out
 ## of the tree as in it.
 func anchor_px(key: String) -> Vector2:
@@ -390,7 +390,7 @@ func _livery(maker: String) -> StandardMaterial3D:
 	return YardKit.glow(Color(str(tones[tones.size() - 1])).lightened(0.15), 2.6)
 
 
-## Words on the stock: a ware's name or price, laid in the stock so it goes with it.
+## Words on the stock: an item's name or price, laid in the stock so it goes with it.
 func _words(text: String, at: Vector3, size_m: float, colour: Color, rot: Vector3 = Vector3.ZERO, font: Font = null) -> Label3D:
 	return YardKit.words(_stock_root, text, at, size_m, colour, rot, font)
 
@@ -438,7 +438,7 @@ func _lay_aisle(chassis: Array) -> void:
 			fig.rotation.y = i * 0.9
 			_stock_root.add_child(fig)
 			_figures.append(fig)
-		_displays[str(w["key"])] = {"ware": w, "anchor": at + Vector3(0.0, PLINTH_H + 0.6, 0.0), "figure": fig, "burn": burn, "price": price, "for_sale": true}
+		_displays[str(w["key"])] = {"item": w, "anchor": at + Vector3(0.0, PLINTH_H + 0.6, 0.0), "figure": fig, "burn": burn, "price": price, "for_sale": true}
 	b.build(_stock_root)
 
 
@@ -504,7 +504,7 @@ func _lay_wall(pieces: Array) -> void:
 			var face := Vector3(0.0, -PI * 0.5, 0.0)
 			_words(str(w["name"]).to_upper(), at + Vector3(-0.2, -CASE.y * 0.5 - 0.2, 0.0), 0.12, Color("f4f5f7"), face, Hud.mono())
 			var price := _words(str(w["price"]), at + Vector3(-0.2, -CASE.y * 0.5 - 0.42, 0.0), 0.14, Color("c9a24a"), face, Hud.mono())
-			_displays[str(w["key"])] = {"ware": w, "anchor": at + Vector3(-0.3, 0.0, 0.0), "figure": fig, "burn": burn, "price": price, "for_sale": true}
+			_displays[str(w["key"])] = {"item": w, "anchor": at + Vector3(-0.3, 0.0, 0.0), "figure": fig, "burn": burn, "price": price, "for_sale": true}
 		var mods: Array = columns[col][2]
 		if mods.is_empty():
 			continue
@@ -529,7 +529,7 @@ func _lay_wall(pieces: Array) -> void:
 			var face := Vector3(0.0, -PI * 0.5, 0.0)
 			_words(str(w["name"]).to_upper(), Vector3(front - 0.04, COUNTER_H - 0.28, slot), 0.075, Color("f4f5f7"), face, Hud.mono())
 			var price := _words(str(w["price"]), Vector3(front - 0.04, COUNTER_H - 0.46, slot), 0.11, Color("c9a24a"), face, Hud.mono())
-			_displays[str(w["key"])] = {"ware": w, "anchor": at, "figure": tok, "burn": burn, "price": price, "for_sale": true}
+			_displays[str(w["key"])] = {"item": w, "anchor": at, "figure": tok, "burn": burn, "price": price, "for_sale": true}
 	b.build(_stock_root, false)
 
 
@@ -667,7 +667,7 @@ func _build_stage() -> void:
 	b.cyl(STAGE_R + 0.5, STAGE_R + 0.7, 0.3, 48, Vector3(0.0, 0.15, STAGE_Z), dark)
 	b.cyl(STAGE_R + 0.52, STAGE_R + 0.52, 0.06, 48, Vector3(0.0, 0.33, STAGE_Z), ring)
 	b.cyl(STAGE_R + 1.2, STAGE_R + 1.2, 0.5, 40, Vector3(0.0, TALL - 0.6, STAGE_Z), dark)   # the projectors' ring overhead
-	var lenses := 32   # its projectors, a ring of lenses under it and not a lit disc, so the ware below holds the eye
+	var lenses := 32   # its projectors, a ring of lenses under it and not a lit disc, so the item below holds the eye
 	for k in range(lenses):
 		var a := TAU * k / lenses
 		b.cyl(0.16, 0.16, 0.06, 8, Vector3(sin(a) * (STAGE_R + 0.8), TALL - 0.88, STAGE_Z + cos(a) * (STAGE_R + 0.8)), ring)

@@ -1055,7 +1055,7 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 ## float, so the counts are cast back.
 static func _report_from(rd: Dictionary) -> Dictionary:
 	var r := rd.duplicate(true)
-	for k in ["turn", "gate_left", "phases", "salvage", "kill_salvage", "loot_salvage", "fee", "fee_paid",
+	for k in ["turn", "gate_left", "phases", "salvage", "kill_salvage", "loot_salvage", "bonus", "bonus_full",
 			"menace", "kills", "fractures", "fractures_of", "rupture_turn", "elites", "peaks", "rift_spawns", "tear_spawns", "tears"]:
 		if r.has(k):
 			r[k] = int(r[k])

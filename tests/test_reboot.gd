@@ -823,11 +823,6 @@ func _rebooting(sk: Skirmish) -> Array:
 	return out
 
 
-func _tap(vp: Viewport, at: Vector2) -> void:
-	_finger(vp, at, true)
-	_finger(vp, at, false)
-
-
 ## A tap on a die lands once its double-tap window has passed: the wait, then the frame that
 ## would land it.
 func _tap_die(vp: Viewport, s: SkirmishScreen, i: int) -> void:

@@ -3,19 +3,25 @@ extends RefCounted
 
 ## Finds sprite art for foe ids under res://art. Everything is optional: a missing file
 ## returns null and the views fall back to their placeholder shapes, so content can be
-## added before its art exists. Mechs are models (art/models, `MechView3D`), never sprites;
-## the mech sprite loaders went on 22 September.
+## added before its art exists. Mechs are models (art/models, `MechView3D`), never sprites:
+## a menu's tile alone shows one by a still of its model (`portrait`).
 ##
 ## Layout on disk (all transparent PNGs, imported with nearest filtering):
 ##   art/foes/<foe>_combat.png                     enemy combat sprite (optional)
 ##   art/foes/<foe>_map.png                        enemy map sprite, one frame (optional)
 ##   art/loot/<kind>_map.png                       a cache's map token, for flattened ground (optional)
+##   art/portraits/<chassis>.png                   a Frame's still, rendered from its model
 
 static var _cache: Dictionary = {}
 
 
 static func combat_foe(foe_id: String) -> Texture2D:
 	return _foe("res://art/foes/%s_combat.png", foe_id)
+
+
+## A Frame's portrait, the still a menu's tile shows it by (tools/portraits.gd), or null.
+static func portrait(chassis_id: String) -> Texture2D:
+	return _load("res://art/portraits/%s.png" % chassis_id)
 
 
 static func map_foe(foe_id: String) -> Texture2D:

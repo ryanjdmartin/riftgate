@@ -43,7 +43,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1965 tests, 450,916 checks, green on 4.8 stable (21 December, MAP LOOK's trial merged with main). Read the
+- Tests: 1983 tests, 464,451 checks, green on 4.8 stable (24 December, main's menus merged under the settings' cut). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
@@ -170,9 +170,9 @@ play line in the to-do's Ryan list.
   mission select that opens its own sheet, and no shown word says "turn" (the bible's section 3,
   the clock row). A rift deals its battle's seed, its boss and its maker's offer as it opens, so
   a front's sheet names the ground, the boss, the domain's road to its final and what a win
-  brings; every win brings the boss's token (blueprints of the rift's tier or under) and the
-  maker's offer; a blueprint builds for salvage, modules fit, and the commander's two powers
-  are chosen in the hangar from every power the engine runs. The staging ground is a seventh cut
+  brings; every win brings the maker's offer, and the economy is item 9's below (one purse of
+  salvage, the shop, basics built); modules fit, and the commander's two powers are chosen at
+  the briefing from every power the engine runs. The staging ground is a seventh cut
   and the table and the bay a second, each to be judged running (`RIFTGATE_YARD_DEBUG=1`,
   `RIFTGATE_YARD_SCENE`, `RIFTGATE_TABLE_DEBUG=1`; `tools/yard_clip.gd` makes a clip of the
   ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
@@ -181,7 +181,7 @@ play line in the to-do's Ryan list.
   the phone is unmeasured (the measurements' entry of 13 December, with the remedy not built);
   his take on the flow (14 December) is built and unread (`docs/campaign_flow_proposal.md`
   says what stands in for the table's zoom and the hangar floor), and the screens' words are drafts. Not built:
-  procurement, a domain's theme for its token (a content session's: the to-do) and the powers'
+  a domain's theme for its drops (a content session's: the to-do) and the powers'
   unlocks (every power open until he decides them). The bible's section 12 holds what unlocks a
   power and whether which domain to chase is a plan or the moment's call. The
   first battle is built as he decided it (the rules' The first battle). The runner's plain player,
@@ -195,7 +195,13 @@ play line in the to-do's Ryan list.
   December), QUICK BATTLE (a battle as a run deals it) and INSTANT SKIRMISH (one fight), each a
   page with its controls and CONTINUE where a save stands, then CODEX (every Frame and Sprite, for
   now) and SETTINGS; the squad, a Frame's kit and the commander's powers are picked on the pages
-  that field them. A mode, a
+  that field them. Its pages and the campaign's are laid out for a phone and a thumb since 22
+  December (his "they aren't laid out with mobile in mind"; the bible's section 6, the menus'
+  row; `game/ui/menu_screen.gd` the base both stand on): BACK and the next thing to do at the
+  foot of the glass, tiles in a grid with the chosen one said under them, popups for what is read
+  once, nothing scrolling sideways. It is a first pass for him to tweak, tested and drawn at a
+  16:9 glass and at his phone's and seen on no phone; the settings pages and the Gauntlet's own
+  screens are laid out as they were. A mode, a
   campaign's battle and the return from it, and a Gauntlet's fight open under the loading cover
   (`LoadingScreen`), which lifts once the screen has drawn. The skirmish screen, the battle
   screen, the pause menu and its settings are built, and the campaign's screens in their three
@@ -445,7 +451,8 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    feel.
 8. **The screens**: the campaign's stand in their places (the staging ground's four settings,
    the briefing room's table, the bay) and a run plays end to end, the art direction his since
-   13 December; next his read of the staging ground's seventh cut running (every setting made
+   13 December; next his tweaks to the menus' layout for a thumb (22 December, a first pass:
+   The screens, above), and his read of the staging ground's seventh cut running (every setting made
    again on his reads of 15 and 16 December: inside its city behind its own compound wall, of the Frames' future,
    the air station for the flyers, no rift, no transport until one is designed) and
    the rounds of tweaks that follow. The flow is built on the proposal's leans
@@ -453,19 +460,21 @@ Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
    hardpoint, the inventory's SELL, PROCUREMENT the showroom as the shop since 20 December, the
    shelf stood in it and bought from it), his read of it running next; the showroom plays it
    straight (17 December, the bible's makers row), and a module has no blueprint (his call of 16
-   December). BUY at a hardpoint waits on the page's bill.
+   December). A Frame's slot buys off the shelf on its page's bill (21 December).
    Engineering waits on its design session.
 9. **The economy** (`docs/economy_pass.md`, its brief; decided 16 to 19 December): the engine's
    side is built (19 December) to the brief's shape and placeholders: one purse of salvage, the
-   damage fee, no blueprints and no token, basics built, the shelf with selling, elites' and
+   maker's performance bonus for a win (by the gate standing) and the paid repair of a city
+   with no rift (both 21 December, in the damage fee's place), no blueprints and no token, basics built, the shelf with selling, elites' and
    bosses' drops, the capital by quarters, a lost battle a city fallen, the withdrawal from the
    battle's menu, and the runner's spending policy (`docs/campaign_run.md`, which reads none of
    the prices yet: its plain player wins no battle, as before the build, and with a wipe now a
-   city fallen its runs end by the fourth turn). The screens hold it
-   as plain lists until the flow's rework. Left: the siege's "dearer then rarer" shelf, each
-   chassis's stock re-dealt to basics (each its own session), tier-two basics in content, the
-   drops in the fight's summary and the bill at Save (`docs/rules.md`, Known gaps); then Ryan's
-   play moves the placeholders. The proposal it was argued in is retired (git keeps it: the
+   city fallen its runs end by the fourth turn). Since built: the showroom as the shop (20
+   December), the drops as he set them (20 December), and a damaged city's shop costing more and then
+   stocking less, a slot buying off the shelf on its page's bill and the drops in a fight's summary (21
+   December). Left, content's, each its own session: tier-two basics and each higher chassis's
+   stock re-dealt to basics (`docs/rules.md`, Known gaps); then Ryan's play moves the
+   placeholders. The proposal it was argued in is retired (git keeps it: the
    brief's head says where).
 10. The rest in the standing order: Ryan's text; the domains' last engine (the planned moves, the
     bosses' open calls); the battery plan's rest; audio; art; onboarding before a phone leaves the

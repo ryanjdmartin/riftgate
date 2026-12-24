@@ -1669,16 +1669,42 @@ func open_kind(kind: String, t: int, key: Array, rules: Dictionary = {}) -> Dict
 ## the battle's seed and the pack, into the battle's take. Nothing for a pack that is neither, or
 ## one content names no drop for.
 func _drop(sq: Unit) -> void:
+	var opened := drop_of(sq)
+	if opened.is_empty():
+		return
+	var kind := str(opened["kind"])
+	loot.append(opened)
+	field.log.append(Templates.say("log.drops", {"name": sq.display_name, "kind": str(db.loot[kind].get("name", kind)), "loot": loot_text(opened)}))
+
+
+## What a pack drops as it falls, opened as _drop opens it, on its own stream: an elite's or a
+## boss's loot (ContentDB.drop_rules), {} for any other pack.
+func drop_of(sq: Unit) -> Dictionary:
 	var from := "boss" if sq.is_boss else ("elite" if sq.is_elite() else "")
 	var rules := db.drop_rules(from) if not from.is_empty() else {}
 	if rules.is_empty():
-		return
+		return {}
 	var kind := str(rules["kind"])
 	var opened := open_kind(kind, int(db.loot[kind].get("tier", 1)), [seed_value, "drop", sq.id], rules)
 	opened["by"] = 0
 	opened["from"] = from
-	loot.append(opened)
-	field.log.append(Templates.say("log.drops", {"name": sq.display_name, "kind": str(db.loot[kind].get("name", kind)), "loot": loot_text(opened)}))
+	return opened
+
+
+## What the fight now ending drops, as finish_skirmish will bank it (the same streams): each
+## fallen elite's and boss's loot with "name", the pack's own, for the fight's summary.
+func fight_drops() -> Array:
+	var out: Array = []
+	if current == null:
+		return out
+	for sq in current.packs:
+		if bool(Battlefield.left_of(current, sq)["stands"]):
+			continue
+		var d := drop_of(sq)
+		if not d.is_empty():
+			d["name"] = sq.display_name
+			out.append(d)
+	return out
 
 
 ## A claimed cache's contents in words, for the log.

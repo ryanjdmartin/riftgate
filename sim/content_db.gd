@@ -1122,9 +1122,9 @@ func city_makers() -> Array:
 ## Tiers (bible section 10, the ledger, 7 October; stored since the stock pass, 22 October). A
 ## chassis carries its tier, 1 to 3; every component that is not locked carries its own, 1 to 3,
 ## found or brought by a bought chassis, and a chassis stocks components up to its own tier, a
-## tier three to tier two (stock_tier). A basic is a tier-one piece flagged `basic`, its blueprint
-## owned from a run's start (is_basic; Ryan, 20 November: "Basic is just a flag that says it's in
-## the starting blueprints"; tier zero is no longer a tier, one ladder of three). A locked
+## tier three to tier two (stock_tier). A basic is a piece flagged `basic`, which the campaign's
+## hangar builds for salvage (is_basic; the flag is Ryan's of 20 November, from when a run started
+## with the basics' blueprints; tier zero is no longer a tier, one ladder of three). A locked
 ## component has none (NO_TIER).
 const NO_TIER := -1
 
@@ -1191,7 +1191,7 @@ func chassis_of_tier(t: int) -> Array:
 ## hands, and measured it would read the body without the kit. Nor while the chassis itself is
 ## back in design ("status": "planned" on its entry, the refit pass's four since 10 November):
 ## its kit still runs and its tests still build it, but nothing deals it until its session hands
-## it back. The tender, the main menu, the campaign runner and the balance runner skip what this
+## it back. The draft, the main menu, the campaign runner and the balance runner skip what this
 ## refuses.
 func chassis_runnable(chassis_id: String) -> bool:
 	var c: Dictionary = chassis.get(chassis_id, {})
@@ -1206,8 +1206,8 @@ func chassis_runnable(chassis_id: String) -> bool:
 	return true
 
 
-## The blueprints a run starts with: every basic (Ryan, 7 October: each maker's basic
-## defaults; a flag on a tier-one piece since 20 November, is_basic).
+## Every basic (is_basic): what the Gauntlet's hangar fits freely. The name is from when a run
+## started with the basics' blueprints; the campaign builds basics for salvage (Campaign.build).
 func starting_blueprints() -> Array:
 	var out: Array = []
 	for cid in components.keys():
@@ -1216,8 +1216,8 @@ func starting_blueprints() -> Array:
 	return out
 
 
-## Is this component a basic the game deals: a tier-one piece whose blueprint a run starts with
-## (its `basic` flag), never a planned draft and never locked. A basic is never a find.
+## Is this component a basic the game deals (its `basic` flag): one the hangar can always build,
+## never a planned draft and never locked. A basic is never a find.
 func is_basic(component_id: String) -> bool:
 	return component_dealt(component_id) and not is_fixed(component_id) and bool(components[component_id].get("basic", false))
 

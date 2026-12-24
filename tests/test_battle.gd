@@ -2969,3 +2969,26 @@ func test_a_fights_pay_is_read_before_it_is_finished_and_the_tally_takes_the_sam
 		assert_true(bool(kleft["stands"]) and b.field.units.has(kept), "a composition worn by a head stands, as read")
 		assert_eq(int(kleft["heads"]), Battlefield.heads(kept), "with the heads read")
 		assert_eq(b.menace_killed - at, int(kpay["menace"]), "and the tally takes what was read")
+
+
+## What a fight's fallen drop, the summary reads before the fight is told (fight_drops), is what
+## the fight's end banks: an elite's or a boss's loot, on the same stream (Ryan, 18 December:
+## loot "tallied after the fight" with the salvage, the Anathema and the meter).
+func test_a_fights_drops_read_before_its_end_are_what_it_banks() -> void:
+	var b := _battle()
+	b.rupture()
+	var m: Unit = b.mechs()[0]
+	_engage(b, b.boss, m)
+	var sk := b.attack(b.boss, [m])
+	_win(sk)
+	var read := b.fight_drops()
+	assert_eq(read.size(), 1, "the boss's fall drops its loot")
+	var n := b.loot.size()
+	b.finish_skirmish()
+	assert_eq(b.loot.size(), n + 1, "banked at the fight's end")
+	var banked: Dictionary = b.loot.back()
+	var said: Dictionary = (read[0] as Dictionary).duplicate()
+	assert_eq(str(said["name"]), b.boss.display_name, "named for the pack that dropped it")
+	said.erase("name")
+	assert_eq(banked, said, "the same loot the summary read")
+	assert_false((banked["components"] as Array).is_empty(), "with its components")
