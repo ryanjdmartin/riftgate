@@ -203,18 +203,23 @@ func stock(items: Array) -> void:
 		feature(str(keys[0]))
 
 
-## Every item whose key is not in `left` is sold: its display stands empty, its price gone from
-## its card. An item sold is never featured; one featured as it sells leaves the turntable bare.
+## Every item not in `left` is sold: its display stands empty, its price gone from its card; one that
+## stands costs what it does there. An item sold is never featured; one featured as it sells leaves
+## the turntable bare.
 func mark_sold(left: Array) -> void:
+	var prices := {}
+	for w in left:
+		prices[str(w["key"])] = int(w["price"])
 	for key in _displays.keys():
 		var d: Dictionary = _displays[key]
-		var on := left.has(key)
+		var on := prices.has(key)
 		d["for_sale"] = on
 		if d["figure"] != null:
 			(d["figure"] as Node3D).visible = on
 		if d["price"] != null:
 			(d["price"] as Label3D).visible = on
-	if not _featured.is_empty() and not left.has(_featured):
+			(d["price"] as Label3D).text = str(prices.get(key, ""))
+	if not _featured.is_empty() and not prices.has(_featured):
 		feature("")
 
 

@@ -510,6 +510,12 @@ func _say_piece(id: String, wearing: Unit = null) -> void:
 	_callout.say(RunCards.entry_lines(_db, RunCards.face_of(_db, id), RunCards.piece_rules(_db, id) if wearing == null else RunCards.rules_on(_db, wearing, id), _say_across()))
 
 
+## A codex opened over the page and any popup on it.
+func _read_codex(entry: Dictionary) -> void:
+	_codex.move_to_front()
+	_codex.open(entry)
+
+
 # ---------------------------------------------------------------- a Frame
 
 ## A Frame in the callout: everything it is chosen by, each entry of its die opening what it says.

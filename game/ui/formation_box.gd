@@ -86,10 +86,7 @@ func _init() -> void:
 	_shade = ColorRect.new()
 	_shade.color = Color(0, 0, 0, 0.6)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	_shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			close())
+	Hud.shuts(_shade, close)
 	add_child(_shade)
 	_panel = HudPanel.new(MARGIN)
 	_panel.custom_minimum_size = Vector2(WIDTH, 0)

@@ -125,6 +125,8 @@ func build(s: MenuSetup) -> void:
 	col.add_child(_make_panel())
 	_codex = CodexBox.new()
 	add_child(_codex)
+	if _settings != null:
+		_settings.move_to_front()   # over the menu it drew again
 	show_page(page)
 
 
@@ -800,7 +802,7 @@ func _pick_foe() -> void:
 	_show_tiles(tiles, "None.", HudTile.TALL_FOOT)
 	if _shown_tile != null:
 		var id := str(_pick["id"])
-		_callout.say(RunCards.called(_foe_name(id), "", func() -> void: _codex.open(_db.codex_for_foe(_db.make_foe(id)))))
+		_callout.say(RunCards.called(_foe_name(id), "", func() -> void: _read_codex(_db.codex_for_foe(_db.make_foe(id)))))
 		_callout.say(RunCards.plain("%s  ·  %s" % [_domain_name(tab), "BACK RANK" if str(_db.foes[id].get("rank", "front")) == "back" else "FRONT RANK"]))
 	_bar.offer("PICK", "", _shown_tile != null)
 	_go = func() -> void: pick_pack_foe(i, str(_pick.get("take", "")))
@@ -951,7 +953,7 @@ func _kit_page() -> void:
 	row.add_child(_button("STATS", func() -> void:
 		_stats_open = not _stats_open
 		_refresh_in_place(), true, _stats_open))
-	row.add_child(_button("CODEX", func() -> void: _codex.open(_db.codex_for_unit(u))))
+	row.add_child(_button("CODEX", func() -> void: _read_codex(_db.codex_for_unit(u))))
 	if _db.branch_builds(id).size() > 1:
 		row.add_child(_button("UPGRADES", _choose_build))
 	_fixed.add_child(row)

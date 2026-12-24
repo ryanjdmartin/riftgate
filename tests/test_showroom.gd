@@ -41,7 +41,7 @@ func test_the_item_chosen_is_featured_and_a_item_sold_stands_empty() -> void:
 		var lit: Array = room._displays.values().filter(func(d) -> bool: return (d["burn"] as Node3D).visible)
 		assert_eq(lit.size(), 1, "its display alone burns")
 	var sold := str(items[items.size() - 1]["key"])
-	var left: Array = items.map(func(w) -> String: return str(w["key"])).filter(func(k) -> bool: return k != sold)
+	var left: Array = items.filter(func(w) -> bool: return str(w["key"]) != sold)
 	room.mark_sold(left)
 	var d: Dictionary = room._displays[sold]
 	assert_false(bool(d["for_sale"]), "the item bought is sold")

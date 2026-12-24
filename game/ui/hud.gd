@@ -273,6 +273,18 @@ static func pass_touches(list: Node) -> void:
 		pass_touches(c)
 
 
+## `shade`, behind a popup, shuts it: the mouse's press on it, or a finger's, calls `shut`. A finger's
+## press comes twice, as the mouse Godot emulates from it and then as the touch, and a button answers
+## the touch, so the shade waits for that too: gone at the first, it would let the second through to
+## the button under it.
+static func shuts(shade: Control, shut: Callable) -> void:
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	shade.gui_input.connect(func(e: InputEvent) -> void:
+		var clicked := e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION
+		if e.is_pressed() and (clicked or e is InputEventScreenTouch):
+			shut.call())
+
+
 # ---------------------------------------------------------------- shapes
 
 ## A parallelogram: the top-left and bottom-right corners cut by `k` along x.

@@ -930,6 +930,14 @@ func test_the_places_build_and_show_the_run() -> void:
 	var other := str(s._items_now()[s._items_now().size() - 1]["key"])
 	s._show_item(other)
 	assert_eq(s._room.featured(), other, "and another as it is chosen")
+	# A siege is on its city's prices: they come down on the cards as its gate is mended, the room
+	# standing as it was.
+	var city: Campaign.City = s.run.cities[other.get_slice("|", 0)]
+	for gate in [city.gate_max / 2, city.gate_max]:
+		city.gate = gate
+		s._refresh()
+		var card: Label3D = s._room._displays[other]["price"]
+		assert_eq(card.text, str(int(s._items_now().filter(func(w) -> bool: return str(w["key"]) == other)[0]["price"])), "its card says what it costs now, the gate at %d" % gate)
 	s.free()
 
 
@@ -1080,6 +1088,147 @@ func test_a_slot_buys_off_the_shelf_on_the_bill() -> void:
 		assert_eq(str(m.modules[0]), str(mods[0]["id"]), "bought straight into the slot")
 		s._discard_frame()
 	s.free()
+
+
+## A page whose every change is taken back is a page unchanged: nothing to save and nothing asked,
+## whatever order the pieces came back to the stores and the shelf in.
+func test_a_frames_page_put_back_as_it_was_has_nothing_to_save() -> void:
+	var s := _past_the_first()
+	s.run.salvage = 100000
+	var m: Campaign.Machine = s.run.ready_machines()[0]
+	var worn := str(m.loadout[0])
+	var stored: Array = s.run.buildable().filter(func(id) -> bool: return str(id) != worn).slice(0, 2)
+	for id in stored:
+		s.run.components[id] = 1
+	s._open_frame(m.uid)
+	s._fit(m.uid, 0, str(stored[0]))
+	assert_true(s._dirty(), "a piece swapped is a change")
+	s._fit(m.uid, 0, worn)
+	assert_false(s._dirty(), "and swapped back, none")
+	# Two of one shop's, the first dropping off the bill as the second goes on over it.
+	var city := ""
+	var keys: Array = []
+	for id in s.run.shelf.keys():
+		keys = s._items_now().filter(func(w) -> bool: return str(w["kind"]) == "component" and str(w["key"]).begins_with(str(id) + "|")).map(func(w) -> String: return str(w["key"]))
+		if keys.size() >= 2:
+			city = str(id)
+			break
+	assert_false(city.is_empty(), "a shop with two components")
+	var shelf: Array = s.run.shelf[city].duplicate(true)
+	s._buy_into(m.uid, 0, str(keys[0]))
+	s._buy_into(m.uid, 0, str(keys[1]))
+	s._fit(m.uid, 0, worn)
+	assert_eq(s.run.shelf[city], shelf, "bought and put back, the shelf stands in its order")
+	assert_eq([s._bill(), s._dirty()], [0, false], "and nothing is owed or changed")
+	s._on_back()
+	assert_true(s._phase() == "hangar" and s._info == null, "BACK leaves unasked")
+	s.free()
+
+
+## An upgrade undone takes its slot away, and a module bought into that slot on the page goes back to
+## its shelf with its price, as any item taken off again does.
+func test_an_upgrade_undone_gives_back_the_module_bought_into_its_slot() -> void:
+	var db := ContentDB.load_default()
+	var chassis := ""
+	var pick := ""
+	for id in db.chassis.keys():
+		if not db.chassis_runnable(str(id)):
+			continue
+		for p in db.upgrade_picks(str(id), []):
+			if db.module_slots(str(id), [str(p)], 2) > db.module_slots(str(id), [], 1):
+				chassis = str(id)
+				pick = str(p)
+	assert_false(chassis.is_empty(), "a Frame whose first upgrade adds a slot")
+	var s := CampaignScreen.new()
+	s.scenery = false
+	s.setup(Campaign.new(7, [chassis, "kite" if chassis != "kite" else "puffin"]), 7)
+	s.run.history.append({"result": "won"})   # past the first battle, so the shelf stands
+	s.run.convergence = Campaign.TIER_EVERY
+	s.run.restock()
+	s.run.salvage = 100000
+	var m: Campaign.Machine = s.run.roster[0]
+	s._open_frame(m.uid)
+	s._upgrade(m.uid, pick)
+	var slot := s.run.module_slots(m) - 1
+	while m.modules.size() < slot:   # the slots it had are full
+		var filler := str(s._db.modules.keys()[m.modules.size()])
+		s.run.modules[filler] = 1
+		s._ledger["modules"][filler] = 1
+		s.run.fit_module(m.uid, m.modules.size(), filler)
+	var items: Array = s._items_now().filter(func(w) -> bool: return str(w["kind"]) == "module")
+	assert_false(items.is_empty(), "a shop with a module")
+	s._buy_into(m.uid, slot, str(items[0]["key"]))
+	assert_eq(str(m.modules[slot]), str(items[0]["id"]), "bought into the slot the upgrade added")
+	s._undo_upgrade(m.uid)
+	assert_eq([m.modules.size(), s._bill()], [slot, 0], "undone, the slot is gone and nothing is owed")
+	assert_false(s._item_at(str(items[0]["key"])).is_empty(), "the module back on its shelf")
+	assert_eq(int(s.run.modules.get(str(items[0]["id"]), 0)), int((s._ledger["modules"] as Dictionary).get(str(items[0]["id"]), 0)), "and not in the stores")
+	s.free()
+
+
+## The settings draw the page again behind them, and stay in front of what they drew, the phone's
+## back still theirs.
+func test_the_menu_stays_over_a_page_it_draws_again() -> void:
+	var s := _drafted()
+	s._open_menu()
+	s._menu.hud_changed.emit()
+	assert_eq(s.get_child(s.get_child_count() - 1), s._menu, "over the campaign's page")
+	s.free()
+	var g := GauntletScreen.new()
+	g.run = Gauntlet.new(5)
+	g._build()
+	g._open_menu()
+	g._menu.hud_changed.emit()
+	assert_eq(g.get_child(g.get_child_count() - 1), g._menu, "over the Gauntlet's")
+	g.free()
+	var m: MainMenu = load("res://game/main_menu.gd").new()
+	m.scenery = false
+	m.build(MenuSetup.defaults(ContentDB.load_default()))
+	m._open_settings()
+	m._settings.hud_changed.emit()
+	assert_eq(m.get_child(m.get_child_count() - 1), m._settings, "and over the main menu's")
+	m.free()
+
+
+## A codex opened from a popup stands over it: the briefing's intel, its boss's tile tapped.
+func test_a_codex_opened_from_a_popup_stands_over_it() -> void:
+	var s := _drafted()
+	s._show_view("map")
+	s._choose_front(str(s.run.fronts()[0]))
+	s._on_primary()
+	assert_true(press(s._list, "INTEL ON THE RIFT") or press(s._fixed, "INTEL ON THE RIFT"), "the briefing's intel")
+	assert_true(press_it(thing(s._info, str(s.run.front(s._front)["boss"]))), "its boss's tile")
+	assert_true(s._codex.is_open(), "opens its codex")
+	assert_true(s._codex.get_index() > s._info.get_index(), "over the popup it was opened from")
+	s.free()
+
+
+## A finger's tap that shuts a popup is the popup's alone: Godot gives it twice, as the mouse and
+## then as a touch, and a button under a popup gone at the first would take the second.
+func live_test_a_tap_that_shuts_a_popup_presses_nothing_under_it() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s := CampaignScreen.new()
+	s.scenery = false
+	s.run = Campaign.new(7)
+	vp.add_child(s)
+	_settle(vp, s)
+	var menu: Control = s._head.find_children("*", "BaseButton", true, false).filter(func(b) -> bool: return b is HudButton and (b as HudButton).text == "MENU")[0]
+	var at := menu.get_global_rect().get_center()
+	s._explain_convergence()
+	_settle(vp, s)
+	_tap(vp, at)
+	assert_true(s._info == null, "a tap outside a popup shuts it")
+	assert_true(s._menu == null or not s._menu.is_open(), "and never presses MENU under it")
+	s._read_codex(s._db.codex_for_unit(s._unit(s.run.roster[0])))
+	_settle(vp, s)
+	_tap(vp, at)
+	assert_false(s._codex.is_open(), "a codex the same")
+	assert_true(s._menu == null or not s._menu.is_open(), "nor MENU under that")
+	_tap(vp, at)
+	assert_true(s._menu != null and s._menu.is_open(), "which a tap of its own opens")
+	vp.queue_free()
 
 
 ## The phone's own back (22 December: it shut the app from the hangar, Godot's default) is BACK in

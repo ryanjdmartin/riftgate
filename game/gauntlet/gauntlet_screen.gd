@@ -61,9 +61,7 @@ var _menu: PauseMenu = null
 func _open_menu() -> void:
 	if _menu == null:
 		_menu = PauseMenu.new()
-		_menu.hud_changed.connect(func() -> void:
-			_build()
-			_refresh())
+		_menu.hud_changed.connect(_build)
 		_menu.quit_requested.connect(func() -> void: back_requested.emit())
 		add_child(_menu)
 	_menu.move_to_front()
@@ -126,6 +124,8 @@ func _build() -> void:
 	col.add_child(_primary)
 	_codex = CodexBox.new()
 	add_child(_codex)
+	if _menu != null:
+		_menu.move_to_front()   # over the page its settings drew again
 	_refresh()
 
 

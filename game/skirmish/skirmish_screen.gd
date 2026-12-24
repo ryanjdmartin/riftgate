@@ -1343,11 +1343,8 @@ func _build_log_full() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.82)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	shade.visible = false
-	shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			_toggle_log_full())
+	Hud.shuts(shade, _toggle_log_full)
 	add_child(shade)
 	_log_full = shade
 	var panel := HudPanel.new(18.0)
@@ -1392,11 +1389,8 @@ func _build_confirm() -> void:
 	shade.color = Color(0, 0, 0, 0.6)
 	_confirm_shade = shade
 	_confirm_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_confirm_shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_confirm_shade.visible = false
-	_confirm_shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			_hide_confirm())
+	Hud.shuts(_confirm_shade, _hide_confirm)
 	add_child(_confirm_shade)
 	_confirm = HudPanel.new(22.0)
 	_confirm.custom_minimum_size = Vector2(520, 0)
@@ -4310,11 +4304,8 @@ func _build_chooser() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.6)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	shade.visible = false
-	shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			close_chooser())
+	Hud.shuts(shade, close_chooser)
 	add_child(shade)
 	_chooser = shade
 	_chooser_panel = HudPanel.new(20.0)
