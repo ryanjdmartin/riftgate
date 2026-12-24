@@ -2427,6 +2427,20 @@ func test_every_chassis_states_its_module_slots() -> void:
 	assert_true(_has_error(db, "module_slots must be"), "and so is one past the range")
 
 
+## Every chassis states its three gauges and its hardpoints (the first mechanics audit's finding
+## 42, its heat maximum's part, 24 December): the heat maximum was the one the validator never
+## asked for, and a chassis without it was built with one from an older scale. A machine is built from what
+## content says, with no number of the code's behind it.
+func test_every_chassis_states_its_gauges() -> void:
+	for key in ["hull", "shield", "heat_max", "hardpoints"]:
+		var db := _fresh()
+		var bare: Dictionary = db.chassis.values()[0].duplicate(true)
+		bare.erase(key)
+		bare["id"] = "test_bare"
+		db.chassis["test_bare"] = bare
+		assert_true(_has_error(db, "chassis test_bare: missing %s" % key), "a chassis without its %s is refused" % key)
+
+
 ## A synthetic module, so no test leans on a real entry's numbers or text.
 func _module(maker: String, tier: int, stats: Dictionary, text) -> Dictionary:
 	return {"id": "test_module", "name": "Test Module", "maker": maker, "tier": tier, "codex": "", "flavour": "",

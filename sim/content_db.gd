@@ -216,16 +216,17 @@ func build_die(fixed_ids: Array, loadout_ids: Array, hardpoints: int) -> Die:
 func make_mech(chassis_id: String, uid: int = 0, at: Vector2i = Vector2i.ZERO, loadout = null, fitted_modules: Array = [], branch_picks: Array = [], tier: int = 0) -> Unit:
 	var c: Dictionary = chassis[chassis_id]
 	var fitted: Array = c.get("loadout", []) if loadout == null else loadout
-	var u := Unit.mech(uid, str(c["name"]), at, int(c.get("movespeed", Unit.MECH_MOVE)))
-	u.hull = int(c.get("hull", 100))
+	var u := Unit.mech(uid, str(c["name"]), at, int(c["movespeed"]))
+	# Its gauges and its slots are content's, each a key the validator asks of every chassis.
+	u.hull = int(c["hull"])
 	u.hull_max = u.hull
-	u.shield = int(c.get("shield", 40))
+	u.shield = int(c["shield"])
 	u.shield_max = u.shield
-	u.heat_max = int(c.get("heat_max", 60))
+	u.heat_max = int(c["heat_max"])
 	for t in c.get("traits", []):
 		u.traits.append(str(t))
-	u.hardpoints = int(c.get("hardpoints", 6))
-	u.armour = int(c.get("armour", 0))
+	u.hardpoints = int(c["hardpoints"])
+	u.armour = int(c["armour"])
 	u.die = build_die(c.get("fixed", []), fitted, u.hardpoints)
 	u.chassis_id = chassis_id
 	var p = c.get("passive", null)
@@ -3113,7 +3114,7 @@ func _validate_chassis(errs: Array[String]) -> void:
 		var where := "chassis %s" % id
 		# designation: the maker's long name on the spec plate (Ryan, 26 September: every
 		# chassis carries one; the bible's section 7 row says the shape per maker).
-		for key in ["name", "designation", "codex", "flavour", "hull", "shield", "armour", "movespeed", "hardpoints", "loadout", "size", "module_slots"]:
+		for key in ["name", "designation", "codex", "flavour", "hull", "shield", "heat_max", "armour", "movespeed", "hardpoints", "loadout", "size", "module_slots"]:
 			if not c.has(key):
 				errs.append("%s: missing %s" % [where, key])
 		# Module slots are a number of the chassis, never bought (Ryan: two as a rule, three on
