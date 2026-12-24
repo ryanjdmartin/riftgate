@@ -92,6 +92,7 @@ const START_MACHINES := 3     # a run starts with three machines and all SQUAD s
 const OFFER_MACHINES := 3     # the first battle's offer: a choice of one of this many of the host maker's machines (Ryan, 19 November: "a choice of 1 of 3 machines from the maker")
 const CONVERGENCE_PER_TURN := 1   # a turn passed raises it too, so waiting never stops the clock
 const TIER_EVERY := 4         # Convergence per tier
+const TOP_TIER := 2           # the tiers count 0 to 2, shown 1 to 3
 const FINALE_AT := 12         # the Convergence that makes the finale due (twelve battles, section 3); each fallen city brings it one sooner
 const RIFTS_BASE := 2         # rifts open at tier 0; one more a tier
 const GUEST_TIER := 1         # from this tier a rift carries a guest faction
@@ -313,8 +314,10 @@ func ready_machines() -> Array:
 	return out
 
 
+## The tier the Convergence stands in, from 0: three at most, so a run that reaches the count's end
+## with no city fallen fights its finale at the third.
 func tier() -> int:
-	return convergence / TIER_EVERY
+	return mini(convergence / TIER_EVERY, TOP_TIER)
 
 
 func fallen_count() -> int:
@@ -424,7 +427,7 @@ func start_battle(city_id: String, uids: Array) -> Battle:
 
 ## Apply a finished battle to the run, end the turn, and report what happened:
 ## {"turn", "city", "faction", "guest", "result" ("won", "withdrew" or "fell"), "wiped",
-##  "gate_left", "salvage" (the take banked), "kill_salvage", "loot_salvage", "loot", "bonus" (the
+##  "gate_left" (as the battle left it, a win's before it refills), "salvage" (the take banked), "kill_salvage", "loot_salvage", "loot", "bonus" (the
 ##  maker's performance bonus paid), "bonus_full" (what a whole gate would have paid), "wrecked" (uids), "phases"},
 ## and after the run's first battle "offer" (the machines its maker puts up, one to be taken) or
 ## "sent" (the machine that came unasked). A won battle's choice waits in `rewards`. Empty when no
@@ -442,7 +445,8 @@ func finish_battle() -> Dictionary:
 		"menace": b.menace_killed, "kills": b.foes_killed, "fractures": b.fractures, "fractures_of": b.thresholds.size(),
 		"rupture_turn": b.rupture_turn, "elites": b.elites_spawned.size(),
 		"peaks": b.field.peaks, "rift_spawns": b.field.rift_spawns, "tear_spawns": b.field.tear_spawns, "tears": b.field.tears.size()}
-	anathema[b.faction] = int(anathema.get(b.faction, 0)) + b.menace_killed
+	for fid in b.menace_by.keys():
+		anathema[fid] = int(anathema.get(fid, 0)) + int(b.menace_by[fid])
 	# The machines: a wreck is one the battle left at nothing or off the field. A withdrawal brings
 	# the ones standing home whole and leaves the wrecks wrecked.
 	var wrecked: Array = []
@@ -459,6 +463,7 @@ func finish_battle() -> Dictionary:
 	var faction := b.faction
 	var gate_end := maxi(0, b.field.gate_hp)   # the gate as the battle leaves it: what it took in the battle and what it had lost before it
 	c.gate = gate_end
+	report["gate_left"] = gate_end
 	if b.outcome == Battle.Outcome.VICTORY:
 		report["result"] = "won"
 		c.gate = c.gate_max
@@ -499,7 +504,6 @@ func finish_battle() -> Dictionary:
 		# Lost: every machine wrecked or the gate at nothing. The city falls and the take is lost.
 		report["result"] = "fell"
 		_fall(c)
-	report["gate_left"] = c.gate
 	if first:
 		_bring_the_fourth(report)
 	for k in b.sponsorship.keys():
@@ -748,6 +752,8 @@ func take(index: int) -> bool:
 	match str(choices[index].get("kind", "")):
 		"chassis":
 			add_machine(id)
+			for city_id in shelf.keys():   # a shelf stocks only a chassis the roster lacks
+				shelf[city_id] = (shelf[city_id] as Array).filter(func(it) -> bool: return str(it["kind"]) != "chassis" or str(it["id"]) != id)
 		"component":
 			_store(id)
 		"module":
@@ -1074,7 +1080,7 @@ func machine_tier(m: Machine) -> int:
 
 ## The highest machine tier the Convergence opens: a tier's rifts open its machines' upgrades.
 func open_tier() -> int:
-	return clampi(tier() + 1, 1, 3)
+	return tier() + 1
 
 
 ## Why this machine may not be bought up a tier now with `pick`, "" when it may: between battles,
@@ -1162,10 +1168,11 @@ func can_rush_any() -> bool:
 ## Refit a hardpoint (instant, section 3; Gauntlet.fit's verb): `slot` counts the chassis's
 ## hardpoints from 0. A component id fits one copy from the stores there, what the slot held going
 ## back to them; "" strips it. A slot past the fitted ones takes the next free hardpoint. False when
-## refused: no battle under way, a slot the chassis lacks, nothing to strip, or none in the stores.
+## refused: a battle under way, a wreck in the shop (its kit is there with it), a slot the chassis
+## lacks, nothing to strip, or none in the stores.
 func fit(uid: int, slot: int, component_id: String) -> bool:
 	var m := machine(uid)
-	if state != PICK or m == null or slot < 0 or slot >= int(db.chassis[m.chassis].get("hardpoints", 0)):
+	if state != PICK or m == null or m.shop > 0 or slot < 0 or slot >= int(db.chassis[m.chassis].get("hardpoints", 0)):
 		return false
 	if component_id.is_empty():
 		if slot >= m.loadout.size():
@@ -1382,11 +1389,12 @@ func restock() -> void:
 
 ## Buy the `index`-th piece of a city's shelf for its shelf_price: a component or a module into the
 ## stores, a chassis onto the roster in its stock, ready (one of each chassis stays the rule). The
-## piece leaves the shelf. False and nothing spent when refused: not between battles, no such
-## piece, a chassis the roster holds, or the salvage short.
+## piece leaves the shelf. False and nothing spent when refused: not between battles, a won battle's
+## offer still to be taken (it may hold the same chassis), no such piece, a chassis the roster holds,
+## or the salvage short.
 func buy(city_id: String, index: int) -> bool:
 	var stock: Array = shelf.get(city_id, [])
-	if state != PICK or index < 0 or index >= stock.size():
+	if state != PICK or not rewards.is_empty() or index < 0 or index >= stock.size():
 		return false
 	var it: Dictionary = stock[index]
 	var price := shelf_price(it, city_id)
@@ -1414,11 +1422,11 @@ func module_slots(m: Machine) -> int:
 
 ## Put a module from the stores in a slot of a machine, the one it replaces going back to them; ""
 ## empties the slot (Gauntlet.fit_module's verb). A slot past the filled ones takes the next free.
-## False when refused: a battle under way, a slot the machine lacks, nothing to take out, or none
-## in the stores.
+## False when refused: a battle under way, a wreck in the shop, a slot the machine lacks, nothing to
+## take out, or none in the stores.
 func fit_module(uid: int, slot: int, module_id: String) -> bool:
 	var m := machine(uid)
-	if state != PICK or m == null or slot < 0 or slot >= module_slots(m):
+	if state != PICK or m == null or m.shop > 0 or slot < 0 or slot >= module_slots(m):
 		return false
 	if module_id.is_empty():
 		if slot >= m.modules.size():

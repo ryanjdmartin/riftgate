@@ -324,10 +324,11 @@ func _on_primary() -> void:
 		"map":
 			if _standing:
 				_pass_turn()
-			elif run.ready_machines().is_empty() and run.finale_due() and not run.can_rush_any():
-				_deploy()   # the forfeit: nobody to brief
 			elif run.fronts().has(_front):
-				_show_view("brief")
+				if _forfeits():
+					_deploy()   # nobody to brief
+				else:
+					_show_view("brief")
 			elif run.repair_price(_front) > 0:
 				_repair(_front)
 		"brief":
@@ -612,8 +613,8 @@ func _mission_select() -> void:
 		var f := run.front(_front)
 		_fixed.add_child(RunCards.called(MissionMap.city_name(_db, c), "TIER %s" % Hud.roman(int(f["tier"]) + 1), Callable(), Palette.ENEMY))
 		_front_rows(f, _fixed, _across())
-		if run.ready_machines().is_empty() and run.finale_due() and not run.can_rush_any():
-			_bar.offer("FORFEIT", "THE CAPITAL STANDS UNDEFENDED")   # nobody to field and no salvage to rush a wreck
+		if _forfeits():
+			_bar.offer("FORFEIT", "THE CAPITAL STANDS UNDEFENDED")
 		else:
 			_bar.offer("BRIEFING")   # the squad and the powers are chosen there, before DEPLOY
 	elif c.capital:
@@ -628,6 +629,12 @@ func _mission_select() -> void:
 		var fix := run.repair_price(_front)
 		if fix > 0:
 			_bar.offer("REPAIR", "%d SALVAGE" % fix, run.salvage >= fix)
+
+
+## Whether the finale can only be given up: due, with nobody to field and no salvage to rush a wreck.
+## Its front, the only one there is, then offers FORFEIT where a briefing would stand.
+func _forfeits() -> bool:
+	return run.finale_due() and run.ready_machines().is_empty() and not run.can_rush_any()
 
 
 ## REPAIR on a damaged city with no rift open: its gate whole again for salvage, at once.
@@ -1658,14 +1665,14 @@ func _intel() -> void:
 			for r in run.history:
 				won += 1 if str(r.get("result", "")) == "won" else 0
 				kills += int(r.get("kills", 0))
-				salvage += int(r.get("salvage", 0))
+				salvage += int(r.get("salvage", 0)) + int(r.get("bonus", 0))
 				wrecked += (r.get("wrecked", []) as Array).size()
 			_list.add_child(_facts([["BATTLES", str(run.history.size())], ["WON", str(won)], ["KILLS", str(kills)]]))
 			_list.add_child(_facts([["SALVAGE EARNED", str(salvage)], ["FRAMES WRECKED", str(wrecked)]]))
 			_list.add_child(RunCards.section("ANATHEMA"))
 			var cells: Array = []
 			for fid in _db.factions.keys():
-				cells.append([_domain_name(str(fid)), str(int(run.anathema.get(fid, 0))), Hud.soft_ink() if run.finals_won.has(fid) else Palette.INK])
+				cells.append([_domain_name(str(fid)), FightSummary.pips(int(run.anathema.get(fid, 0))), Hud.soft_ink() if run.finals_won.has(fid) else Palette.INK])
 			_list.add_child(_facts(cells))
 		"frames":
 			_sub.text = "THE CODEX"
@@ -1769,7 +1776,7 @@ func _buy_item() -> void:
 ## DEPLOY: into the battle at the front chosen, the squad as it stands; or, the finale due with
 ## nobody to field and no rush to buy, its forfeit.
 func _deploy() -> void:
-	if run.ready_machines().is_empty() and run.finale_due() and not run.can_rush_any():
+	if _forfeits():
 		var before := _snapshot()
 		if run.forfeit_finale():
 			_report = {"passed": true, "forfeit": true}

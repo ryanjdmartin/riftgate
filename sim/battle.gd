@@ -121,6 +121,7 @@ var foes_killed: int = 0
 ## share of its rating its strike at the wall has lost, the heads gone of the heads it took the
 ## field with; its fall makes it whole; and nothing pays past it or twice (pack_paid).
 var menace_killed: int = 0
+var menace_by: Dictionary = {}    # the same by the domain of the pack that paid it, a guest's to the guest's (the run's Anathema)
 var pack_paid: Dictionary = {}    # a standing pack's id -> what the tally holds of its rating so far, made whole as it falls
 ## The Rupture meter (the pacing session, 30 October; sized in beats since 11 November, the
 ## bible's pacing row): the tally above against the Fractures' thresholds, set at setup. The
@@ -1874,6 +1875,8 @@ func finish_skirmish() -> void:
 		elif pay > 0:
 			pack_paid[sq.id] = int(pack_paid.get(sq.id, 0)) + pay
 		menace_killed += pay
+		if pay > 0:
+			menace_by[sq.faction] = int(menace_by.get(sq.faction, 0)) + pay
 	current = null
 	boss_fight = false
 	state = State.PLAN

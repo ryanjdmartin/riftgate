@@ -817,7 +817,7 @@ func _road(marks: Holo, s: Dictionary) -> void:
 func _rift(s: Dictionary) -> void:
 	var id := str(s["id"])
 	var rift: Dictionary = s["rift"]
-	var tier := clampi(int(rift.get("tier", 0)), 0, 2)
+	var tier := int(rift.get("tier", 0))
 	var at := _rift_at(id)
 	var node := Node3D.new()
 	node.position = Vector3(at.x, 0.03 + (0.34 if id == _capital else 0.0), at.y)

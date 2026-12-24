@@ -160,6 +160,21 @@ func test_intel_reads_the_party_the_run_and_the_codex() -> void:
 	s.free()
 
 
+## THE RUN counts what the battles paid whole, the performance bonus with the take, and Anathema in
+## pips, as a fight's summary does.
+func test_intel_counts_the_bonus_and_anathema_in_pips() -> void:
+	var s := _past_the_first()
+	s.run.history[0]["salvage"] = 90
+	s.run.history[0]["bonus"] = 100
+	s.run.anathema = {str(s._db.factions.keys()[0]): 350}
+	s._show_view("intel")
+	assert_true(press(s._fixed, "THE RUN"), "the run's tab")
+	var said := said_on(s._list)
+	assert_true(said.contains("SALVAGE EARNED\n190\n"), "both of a battle's payments")
+	assert_true(said.contains("\n3.5\n"), "three and a half pips")
+	s.free()
+
+
 func test_the_first_battle_is_a_choice_of_front_with_no_stand_down() -> void:
 	var s := _drafted()
 	s._show_view("map")
@@ -744,6 +759,36 @@ func test_a_city_with_no_rift_offers_its_repair() -> void:
 	assert_eq(s.run.cities[quiet].gate, Campaign.CITY_GATE, "the tap mends it")
 	assert_eq(s.run.salvage, 500 - 80 * Campaign.REPAIR_PER_POINT, "for its price")
 	assert_false(has_button(s._bar, "REPAIR"), "and the offer is gone")
+	s.free()
+
+
+## The forfeit is the capital's alone: with the finale due, every Frame in the shop and no rush to
+## be paid, REPAIR on a quiet city still mends that city, and only the capital's sheet gives the run up.
+func test_a_repair_never_gives_the_capital_up() -> void:
+	var s := _past_the_first()
+	s.run.convergence = Campaign.FINALE_AT
+	s.run._open_rifts()
+	var quiet := ""
+	for id in s.run.cities:
+		var c: Campaign.City = s.run.cities[id]
+		if not c.capital and not c.fallen:
+			quiet = str(id)
+			c.rift = {}
+			c.gate = c.gate_max - 50
+			break
+	for m in s.run.roster:
+		m.shop = 1
+	s.run.salvage = 100
+	assert_true(s.run.finale_due() and not s.run.can_rush_any(), "nobody to field the finale with")
+	s._show_view("map")
+	s._choose_front(quiet)
+	assert_eq(s._primary.text, "REPAIR", "a quiet city's sheet offers its repair")
+	s._on_primary()
+	assert_eq([s.run.state, s.run.cities[quiet].gate], [Campaign.PICK, Campaign.CITY_GATE], "the city is mended, and the run stands")
+	s._choose_front(s.run.capital().id)
+	assert_eq(s._primary.text, "FORFEIT", "the capital's offers the forfeit")
+	s._on_primary()
+	assert_true(s.run.state == Campaign.OVER and s.run.capital().fallen, "and gives it up")
 	s.free()
 
 

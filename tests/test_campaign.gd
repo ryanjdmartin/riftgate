@@ -229,9 +229,11 @@ func test_a_won_battle_lifts_the_siege_and_banks_its_salvage() -> void:
 	var faction := b.faction
 	b.foes_killed = 10
 	b.menace_killed = 350   # three and a half pips, in hundredths
+	b.menace_by = {faction: 350}
 	_end(b, Battle.Outcome.VICTORY)
 	var r := c.finish_battle()
 	assert_eq(r["result"], "won", "won")
+	assert_eq(int(r["gate_left"]), 60, "the report keeps the gate as the battle left it")
 	assert_eq(c.cities[front].gate, Campaign.CITY_GATE, "the gate is restored to full")
 	assert_true(c.cities[front].rift.is_empty(), "its rift is closed")
 	var kills := (350 * Campaign.SALVAGE_PER_PIP) / ContentDB.MENACE_PER_PIP
@@ -264,6 +266,41 @@ func test_a_won_battle_lifts_the_siege_and_banks_its_salvage() -> void:
 	assert_eq(_offer(c).get("choices", []), shown, "the host maker owes what the card showed")
 	assert_eq(str(_offer(c).get("maker", "")), front2, "the maker whose city was defended")
 	assert_false(r2.has("offer") or r2.has("sent"), "and no machine comes unasked with it")
+
+
+## Anathema is by the domain whose Sprites fell: a guest's packs pay to the guest's, whichever
+## domain leads the rift, in the battle and once the run has banked it, and through a save.
+func test_anathema_is_the_fallen_packs_own_domains() -> void:
+	var c := _past_the_first(_run())
+	c.convergence = Campaign.TIER_EVERY * Campaign.GUEST_TIER
+	var id := str(c.fronts()[0])
+	c.cities[id].rift = c._rift("marsh", "peak", false)
+	var b := _battle(c, id)
+	assert_eq([b.faction, b.guest], ["marsh", "peak"], "a rift with a guest")
+	var paid := {}
+	for domain in ["peak", "marsh"]:
+		var sq: Unit = b.field.packs().filter(func(u: Unit) -> bool: return u.faction == domain and not u.is_boss)[0]
+		var m: Unit = b.mechs()[paid.size()]
+		m.pos = b.field.nearest_standable(m, sq.pos)
+		var sk := b.attack(sq, [m])
+		assert_true(sk != null, "a fight with a pack of the %s's" % domain)
+		sk.begin()
+		while not sk.field_foes().is_empty():   # what a fall leaves behind falls too
+			for f in sk.field_foes():
+				f.hp = 0
+			sk._clear_dead()
+		sk.outcome = Skirmish.Outcome.VICTORY
+		sk.state = Skirmish.State.DONE
+		b.finish_skirmish()
+		paid[domain] = ContentDB.worth_of(sq.squad)
+	assert_eq(b.menace_by, paid, "each to its own domain")
+	assert_eq(b.menace_killed, int(paid["peak"]) + int(paid["marsh"]), "and the battle's tally the whole")
+	b = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))
+	assert_eq(b.menace_by, paid, "kept with the battle")
+	c.battle = b
+	_end(b, Battle.Outcome.WITHDRAWN)
+	c.finish_battle()
+	assert_eq([int(c.anathema.get("peak", 0)), int(c.anathema.get("marsh", 0))], [int(paid["peak"]), int(paid["marsh"])], "and added to the run's")
 
 
 ## The first battle (the bible's squad row; Ryan, 19 November: "First battle, meadow, 3 machines
@@ -666,8 +703,16 @@ func test_a_wreck_keeps_its_kit_and_sits_out_a_battle() -> void:
 	assert_eq(m.shop, Campaign.SHOP_BATTLES, "in the shop")
 	assert_true(not c.ready_machines().has(m), "not ready")
 	_take_all(c)   # the first battle's choices: no turn passes before they are taken
+	c.components["_test"] = 1
+	c.modules["_test"] = 1
+	assert_false(c.fit(m.uid, 0, "") or c.fit(m.uid, 0, "_test"), "nothing comes off it and nothing goes on while it is there")
+	assert_false(c.fit_module(m.uid, 0, "_test"), "a module neither")
+	assert_eq([m.loadout, m.modules], [stock, []], "so its kit is as the battle left it")
+	c.components.erase("_test")
+	c.modules.erase("_test")
 	assert_true(c.pass_turn(), "a turn passed")
 	assert_eq(m.shop, 0, "back after a battle's time")
+	assert_true(c.fit(m.uid, 0, ""), "and refitted once it is out")
 
 
 ## The finale is fought the turn it is due (Ryan, 8 November: "you can't pass a turn when the
@@ -703,6 +748,34 @@ func test_a_wreck_can_be_rushed_for_salvage() -> void:
 	assert_eq(c.rush_price(m.uid), 270, "at the tier the machine stands at")
 	m.tier = 3
 	assert_eq(c.rush_price(m.uid), 330, "and at tier three")
+
+
+## One of each chassis, a shelf and an offer alike: what an offer brings leaves its maker's shelf,
+## which stocks only a chassis the roster lacks, and nothing is bought while the offer still waits.
+func test_a_chassis_an_offer_brings_leaves_the_shelf() -> void:
+	var met := 0
+	for seed_value in range(1, 13):
+		var c := _run(seed_value)
+		var front := str(c.fronts()[0])
+		_end(_battle(c, front), Battle.Outcome.VICTORY)
+		c.finish_battle()
+		c.salvage = 5000
+		var at := -1
+		for i in range((c.shelf[front] as Array).size()):
+			if str(c.shelf[front][i]["kind"]) == "chassis":
+				at = i
+		if at < 0:
+			continue
+		var id := str(c.shelf[front][at]["id"])
+		var choice := (c.reward()["choices"] as Array).map(func(it) -> String: return str(it["id"])).find(id)
+		if choice < 0:
+			continue
+		met += 1
+		assert_false(c.buy(front, at), "seed %d: the offer is taken before anything is bought" % seed_value)
+		assert_true(c.take(choice), "taken")
+		assert_true((c.shelf[front] as Array).all(func(it) -> bool: return str(it["id"]) != id), "seed %d: and off the shelf" % seed_value)
+		assert_eq(c.held_chassis().count(id), 1, "one of each")
+	assert_true(met > 0, "a maker offers what its shelf holds in some of these runs")
 
 
 ## A machine up a tier costs the difference between the two tiers' chassis (economy_pass.md).
@@ -839,7 +912,12 @@ func test_the_finale_is_due_at_the_threshold_and_fought_at_the_capital() -> void
 	c.pass_turn()
 	assert_true(c.finale_due(), "due")
 	assert_eq(c.fronts(), [c.capital().id], "the capital is the only front")
+	assert_eq([c.convergence, c.tier()], [Campaign.FINALE_AT, 2], "at the last tier, the third: the count's end opens no fourth")
+	assert_eq(int(c.front(c.capital().id)["tier"]), 2, "on its sheet as in the fight")
+	assert_true(c.fronts().size() + c.cities.values().filter(func(x) -> bool: return not x.capital and not x.rift.is_empty()).size() <= Campaign.RIFTS_BASE + 2 + 1, "and no more rifts stand open with it")
 	var b := _battle(c)
+	assert_eq(b.tier, 2, "fought at it")
+	assert_false(c.db.loot_pool(b.tier + 1).is_empty(), "where its caches and drops hold something")
 	assert_eq(b.field.gate_hp, c.capital().gate, "fought on what the capital has left")
 	_end(b, Battle.Outcome.VICTORY)
 	c.finish_battle()

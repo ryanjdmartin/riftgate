@@ -88,7 +88,7 @@ static func to_dict(b: Battle) -> Dictionary:
 		"faction": b.faction,
 		"guest": b.guest,
 		"foes_killed": b.foes_killed,
-		"menace_killed": b.menace_killed,
+		"menace_killed": b.menace_killed, "menace_by": b.menace_by,
 		"meter_bonus": b.meter_bonus,   # what the pack bonus's trial has added to the meter, 0 with none
 		"pack_paid": _string_keys(b.pack_paid),   # what each standing pack's kills have paid of its rating (11 November)
 		"tier": b.tier, "ramp": b.ramp,
@@ -150,6 +150,8 @@ static func from_dict(d: Dictionary) -> Battle:
 	b.guest = str(d.get("guest", ""))
 	b.foes_killed = int(d.get("foes_killed", 0))
 	b.menace_killed = int(d.get("menace_killed", 0))
+	for fid in d.get("menace_by", {}).keys():
+		b.menace_by[str(fid)] = int(d["menace_by"][fid])
 	b.meter_bonus = int(d.get("meter_bonus", 0))
 	for uid in d.get("pack_paid", {}).keys():
 		b.pack_paid[int(str(uid))] = int(d["pack_paid"][uid])
