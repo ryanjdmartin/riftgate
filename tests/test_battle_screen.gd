@@ -2092,6 +2092,63 @@ func test_a_shell_wall_stands_on_the_ledge_beside_it() -> void:
 	s.free()
 
 
+## A battle's screen on a map of one shape, the heights its ground would stand at read from a table
+## the test lays: the headless map has no 3D ground, and the shell asks it how high each hex stands.
+## The table is freed by the test, off the map first.
+func _screen_on(kind: String) -> Array:
+	var b := Battle.new(3)
+	b.map_kind = kind
+	var db := ContentDB.load_default()
+	b.setup([db.make_mech("badger"), db.make_mech("kite")], "meadow")
+	var screen: BattleScreen = load("res://game/battle/battle_screen.tscn").instantiate()
+	screen.setup(b)
+	return [screen, Map3D.new()]
+
+
+## Every hex outside the shell's seven and beside one of them, once each.
+func _outside_the_shell(map: BattleMap) -> Array:
+	var seven := map.shell_hexes()
+	var out: Array = []
+	for h in seven:
+		for n in Hex.neighbors(h):
+			if map.has(n) and not seven.has(n) and not map.rift_hexes.has(n) and not out.has(n):
+				out.append(n)
+	return out
+
+
+## A stretch of the wall stands on the edge its hex shares with the neighbour outside, however far
+## down the glass that neighbour's ground is drawn (Ryan, 22 December: "I see this kind of broken
+## shield too often"): beside a gorge the edge was found by where the chasm's floor shows, so a
+## stretch stood on an inner edge and left its own open.
+func test_a_gorge_beside_the_shell_never_breaks_its_wall() -> void:
+	var made := _screen_on("river")
+	var screen: BattleScreen = made[0]
+	var heights: Map3D = made[1]
+	var m: BattleMapView = screen._map
+	var map: BattleMap = screen.battle.field.map
+	var was_left := MapOrient.wall_left
+	var deep := Map3D.height_of_step(-2) * cos(deg_to_rad(Map3D.PITCH)) * BattleMapView.HEX_SIZE / Map3D.HEX_WORLD
+	for left in [true, false]:
+		MapOrient.wall_left = left
+		m.set_field(screen.battle.field)
+		m._map3d = heights
+		var ends := func() -> Array: return m._shell_walls(map).map(func(w: Dictionary) -> Array: return [w["plate"], w["a"], w["b"]])
+		var level: Array = ends.call()
+		var edges := 0
+		for h in map.shell_hexes():
+			for n in Hex.neighbors(h):
+				edges += 1 if _outside_the_shell(map).has(n) else 0
+		assert_eq(level.size(), edges, "a stretch for each edge the seven share with the field outside")
+		for n in _outside_the_shell(map):
+			heights._lift[n] = deep
+			assert_eq(ends.call(), level, "a chasm at %s moves no stretch (%s)" % [str(n), "wall left" if left else "wall bottom"])
+			heights._lift.erase(n)
+		m._map3d = null
+	MapOrient.wall_left = was_left
+	heights.free()
+	screen.free()
+
+
 func test_the_rift_shell_cracks_a_plate_a_fracture_and_bursts_at_the_rupture() -> void:
 	# The rift's shell over the seven hexes beside it (the bible's pacing row; built 16 November): a
 	# plate cracked for each Fracture earned, the shell burst at the Rupture. What the map finds

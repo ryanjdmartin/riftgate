@@ -1846,12 +1846,16 @@ func _shell_walls(map: BattleMap) -> Array:
 	var along := 0.0
 	for i in range(hexes.size()):
 		var c := center(hexes[i])
+		var hb := base(hexes[i])
 		var corners := MapOrient.corners(c, HEX_SIZE)
 		var mine: Array = []
 		for n in Hex.neighbors(hexes[i]):
 			if not map.has(n) or inside.has(n):
 				continue
-			var nc := center(n)
+			# Where the neighbour lies on the grid, never where its top is drawn: a chasm's is far down
+			# the glass, and beside a gorge a stretch stood on another edge than its own and left its
+			# own open (Ryan, 22 December: "I see this kind of broken shield too often").
+			var nc := base(n) + c - hb
 			var pair: Array = []   # the two corners nearest the neighbour: the edge between them
 			var order := range(6)
 			order.sort_custom(func(x: int, y: int) -> bool: return corners[x].distance_to(nc) < corners[y].distance_to(nc))
@@ -1859,7 +1863,6 @@ func _shell_walls(map: BattleMap) -> Array:
 			mine.append(pair)
 		# Round the rift the way the hexes run: each hex's edges by their bearing from the mouth.
 		mine.sort_custom(func(x: Array, y: Array) -> bool: return ((x[0] + x[1]) * 0.5 - c).angle() < ((y[0] + y[1]) * 0.5 - c).angle())
-		var hb := base(hexes[i])
 		for pair in mine:
 			# Each end stands on the highest ground outside at its corner (Ryan, 25 November: "Raised
 			# terrain looks weird next to the shell"): a raised hex outside is in front of the wall and
