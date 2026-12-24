@@ -18,6 +18,7 @@ var marks: Array = []          # [PackedVector2Array, empty]: the squad's hexes 
 var scan: bool = true          # the sweeping band
 var _t := 0.0
 var _overlay: Control = null
+var _band: Control = null      # the scan band, drawn once and moved down the glass
 
 
 func _init() -> void:
@@ -40,13 +41,17 @@ func _ready() -> void:
 	_overlay.owner_bg = self
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_overlay)
-	set_process(true)
+	get_viewport().size_changed.connect(_overlay.queue_redraw)   # its scanlines lie on the glass's own rows (Hud.scanlines)
+	_band = ScanBand.new()
+	_band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	add_child(_band)
+	_process(0.0)
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _overlay != null:
-		_overlay.queue_redraw()
+	_band.visible = scan_visible()
+	_band.position.y = scan_y()
 
 
 func _draw() -> void:
@@ -150,7 +155,7 @@ class GroundBand extends Control:
 			draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
 
 
-## Scanlines, rules and the scan band, over everything.
+## Scanlines and rules, over everything: still, so drawn once.
 class Overlay extends Control:
 	var owner_bg: HudBackdrop
 
@@ -179,7 +184,13 @@ class Overlay extends Control:
 		Hud.scanlines(self, Rect2(Vector2.ZERO, size))
 		for ry in owner_bg.rules:
 			draw_line(Vector2(12.0, ry), Vector2(size.x - 12.0, ry), Color(Palette.HUD, 0.22), 1.0)
-		var y := owner_bg.scan_y()
-		if owner_bg.scan_visible():
-			for i in range(-2, 3):
-				draw_rect(Rect2(0.0, y + i * 3.0, size.x, 1.0), Color(1, 1, 1, 0.07 - 0.015 * absi(i)))
+
+
+## The scan band, about its own middle.
+class ScanBand extends Control:
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		for i in range(-2, 3):
+			draw_rect(Rect2(0.0, i * 3.0, size.x, 1.0), Color(1, 1, 1, 0.07 - 0.015 * absi(i)))

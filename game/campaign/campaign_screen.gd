@@ -107,7 +107,7 @@ func _ready() -> void:
 		seed_value = int(OS.get_environment("RIFTGATE_SEED"))
 	_build()
 	if run != null and run.state == Campaign.BATTLE and run.battle != null:
-		_enter_battle(run.battle)   # a battle resumed from the save
+		_enter_battle()   # resumed from the save
 	else:
 		Sound.music("map", true)
 
@@ -1782,24 +1782,26 @@ func _deploy() -> void:
 	if _front.is_empty() or _squad.is_empty():
 		return
 	Settings.field_trial(true)   # the field's trial as the settings stand now (a debug build's)
-	var b := run.start_battle(_front, _squad)
-	if b == null:
-		return
-	_save()
-	_enter_battle(b)
+	_enter_battle()
 
 
-## The battle, built and first drawn under the loading cover (LoadingScreen).
-func _enter_battle(b: Battle) -> void:
+## The battle under way, or with none the one the squad opens at the front chosen, made and first
+## drawn under the loading cover (LoadingScreen).
+func _enter_battle() -> void:
 	LoadingScreen.cover(self, "BATTLE", func() -> void:
+		if run.battle == null:
+			if run.start_battle(_front, _squad) == null:
+				return
+			_save()
 		var screen: BattleScreen = BATTLE_SCENE.instantiate()
-		screen.battle = b   # built in its _ready, once, at the screen's real height
+		screen.battle = run.battle   # built in its _ready, once, at the screen's real height
 		screen.autosave = _save   # the battle is kept inside the run's save, never in a file of its own
 		screen.withdrawable = true   # the battle's menu offers WITHDRAW (Campaign.withdraw)
 		screen.back_requested.connect(_on_battle_back)
 		screen.quit_requested.connect(func() -> void: quit_requested.emit())
 		_battle = screen
 		_show_place("")   # nothing behind the battle renders
+		_stand_page(false)
 		add_child(screen))
 
 
@@ -1829,6 +1831,7 @@ func _drop_battle() -> void:
 	if _battle != null:
 		_battle.queue_free()
 		_battle = null
+		_stand_page(true)
 
 
 # ---------------------------------------------------------------- the report

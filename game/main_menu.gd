@@ -111,7 +111,7 @@ func build(s: MenuSetup) -> void:
 	var bg := HudBackdrop.new()
 	bg.scan = bool(Settings.display.get("scan", true))
 	var col := _lay_out(bg)
-	_frame.visible = _current == null
+	_stand_page(_current == null)
 	_head = _make_titles()
 	col.add_child(_head)
 	_title_box = VBoxContainer.new()
@@ -1177,11 +1177,11 @@ func _open_settings() -> void:
 ## reads them (when Phased lands is a fight's).
 func _on_fight() -> void:
 	Settings.field_trial(true)
-	var sk := setup.make_skirmish()
-	if sk == null:
-		return
 	setup.save()
 	_launch("INSTANT SKIRMISH", func() -> Node:
+		var sk := setup.make_skirmish()
+		if sk == null:
+			return null
 		var screen: SkirmishScreen = SKIRMISH_SCENE.instantiate()
 		screen.sk = sk
 		screen.setup(sk)
@@ -1194,22 +1194,18 @@ func _on_fight() -> void:
 ## it, on a map from the seed; the field's trials read as it starts, so a change needs no relaunch.
 func _on_battle() -> void:
 	Settings.field_trial(true)
-	var b := setup.make_battle()
-	if b == null:
-		return
 	setup.save()
-	_launch("QUICK BATTLE", func() -> Node: return _battle_screen(b))
+	_launch("QUICK BATTLE", func() -> Node: return _battle_screen(setup.make_battle()))
 
 
 ## QUICK BATTLE's CONTINUE: the saved battle, where it stood (the button shows while one exists).
 func _on_resume() -> void:
-	var b := SaveGame.load()
-	if b == null:
-		return
-	_launch("QUICK BATTLE", func() -> Node: return _battle_screen(b))
+	_launch("QUICK BATTLE", func() -> Node: return _battle_screen(SaveGame.load()))
 
 
 func _battle_screen(b: Battle) -> BattleScreen:
+	if b == null:
+		return null
 	var screen: BattleScreen = BATTLE_SCENE.instantiate()
 	screen.battle = b   # built in its _ready, once, at the screen's real height
 	screen.autosave_enabled = true   # a battle from the menu is kept where it stands; standalone runs and tests never write it
@@ -1228,12 +1224,12 @@ func _on_gauntlet() -> void:
 
 
 func _on_gauntlet_resume() -> void:
-	var r := SaveGame.load_gauntlet()
-	if r != null:
-		_launch("GAUNTLET", func() -> Node: return _gauntlet_screen(r))
+	_launch("GAUNTLET", func() -> Node: return _gauntlet_screen(SaveGame.load_gauntlet()))
 
 
 func _gauntlet_screen(r: Gauntlet) -> GauntletScreen:
+	if r == null:
+		return null
 	var screen := GauntletScreen.new()
 	screen.run = r
 	screen.autosave_enabled = true
@@ -1254,12 +1250,13 @@ func _on_campaign() -> void:
 
 
 func _on_campaign_resume() -> void:
-	var c := SaveGame.load_campaign()
-	if c != null:
-		_launch("CAMPAIGN", func() -> Node:
-			var screen := CampaignScreen.new()
-			screen.run = c
-			return _campaign_screen(screen))
+	_launch("CAMPAIGN", func() -> Node:
+		var c := SaveGame.load_campaign()
+		if c == null:
+			return null
+		var screen := CampaignScreen.new()
+		screen.run = c
+		return _campaign_screen(screen))
 
 
 func _campaign_screen(screen: CampaignScreen) -> CampaignScreen:
@@ -1269,8 +1266,9 @@ func _campaign_screen(screen: CampaignScreen) -> CampaignScreen:
 	return screen
 
 
-## A mode up under the loading cover: the cover is drawn first, the mode built under it, and the
-## menu hidden behind it.
+## A mode up under the loading cover: the cover is drawn first, the mode built under it, its battle
+## or its save's reading included, and the menu hidden behind it. `make` gives null where there is
+## nothing to open, and the menu stays.
 func _launch(words: String, make: Callable) -> void:
 	_close_info()
 	_launched_from = page
@@ -1284,7 +1282,7 @@ func _show(node: Node) -> void:
 		# On a phone's browser (tools/phone.sh) the button press is the gesture that lets the page
 		# go full screen, so the address bar leaves and the height is real.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	_frame.visible = false
+	_stand_page(false)
 	_drop_bay()
 	_codex.close()
 	_current = node

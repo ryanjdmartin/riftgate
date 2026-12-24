@@ -1038,12 +1038,14 @@ func test_a_mode_opens_over_the_menu_and_comes_back_to_its_page() -> void:
 	var screen := Control.new()
 	m._launch("GAUNTLET", func() -> Node: return screen)   # out of the tree the build runs at once
 	assert_true(m._current == screen and screen.get_parent() == m, "the mode is up, over the menu")
-	assert_false(m._frame.visible, "the menu hidden behind it")
+	assert_false(m._frame.visible or m._under.visible or m._scene.visible, "the menu hidden behind it, its ground too")
 	m.show_page("battle")
 	m._back()
 	assert_true(screen.is_queued_for_deletion() and m._current == null, "its way out frees it")
-	assert_true(m._frame.visible, "the menu again")
+	assert_true(m._frame.visible and m._under.visible, "the menu again")
 	assert_eq(m.page, "gauntlet", "on the page it was opened from")
+	m._launch("GAUNTLET", func() -> Node: return null)
+	assert_true(m._current == null and m._frame.visible, "and where there is nothing to open it stays")
 	m.free()
 
 

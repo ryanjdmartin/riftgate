@@ -27,6 +27,7 @@ const SCRIM_UNDER := 44.0   # the head's shade holds to the head's foot, then fa
 var _db: ContentDB
 var _glass := Vector2(720.0, 1280.0)
 var scenery := true               # the places in 3D; a test of the handlers alone builds none
+var _under: Control               # the ground, behind everything
 var _scene: Control               # the place shown, under everything
 var _scrim: TextureRect           # the place darkened behind the head, so its words read over a lit wall
 var _frame: MarginContainer       # the page, over both
@@ -97,6 +98,7 @@ func _lay_out(ground: Control) -> VBoxContainer:
 	_bay_of = ""
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_glass = get_viewport_rect().size if is_inside_tree() else Vector2(720.0, 1280.0)
+	_under = ground
 	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ground)
@@ -125,6 +127,13 @@ func _lay_out(ground: Control) -> VBoxContainer:
 	col.add_theme_constant_override("separation", 10)
 	_frame.add_child(col)
 	return col
+
+
+## The page on the glass, or off it while a mode or a battle covers all of it: nothing under one is
+## drawn.
+func _stand_page(on: bool) -> void:
+	for part in [_under, _scene, _scrim, _frame]:
+		(part as Control).visible = on
 
 
 ## The glass a page has, clear of the phone's safe bands and its own edges.
