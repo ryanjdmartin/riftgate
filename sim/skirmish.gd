@@ -2051,9 +2051,11 @@ func start_round() -> void:
 			var opened := _apply(ms, Effects.fire(ms.unit, "on_turn_start"))
 			if not opened.is_empty():
 				_log_change(ms.unit.display_name, ", ".join(opened), Templates.say("log.turn_start"))
-		_rage_cooled(ms)   # a raging machine its granted cooling took to nothing reboots now
-		_rage_opens(ms)    # one that opens its turn at its heat maximum or past it rages, before its die rolls
-		ms.face_index = _round_face(ms)
+		# A Swallowed machine's die stands down (Ryan, 16 November: "Swallowed it's out of play so
+		# everything should pause"): no Rage is read off its gauge, no roll is made and nothing a
+		# roll fires lands. Let go in the player's turn, its turn opens then (_let_go).
+		if not paused(ms):
+			_turn_opens(ms)
 		ms.free_rerolls = Effects.free_rerolls(ms.unit)
 		# The forge's trickle (the Musk Ox's), from the second round: the first holds its start, 3
 		# in all (Ryan, 22 October: "make it a total of 3").
@@ -2768,6 +2770,15 @@ func _roll(ms: MechState) -> int:
 	if ms.face_index >= 0 and Effects.steps_die(ms.unit):
 		return _step(ms)
 	return ms.die.roll_among(rng, Effects.live_entries(ms.unit, ms.die))
+
+
+## A machine's turn opening on its die: a Rage its gauge calls for first, then the round's roll.
+## As the round opens for a machine in play; as it is let go for one Swallowed until the
+## player's turn, whose die stood down.
+func _turn_opens(ms: MechState) -> void:
+	_rage_cooled(ms)   # a raging machine its granted cooling took to nothing reboots now
+	_rage_opens(ms)    # one that opens its turn at its heat maximum or past it rages, before its die rolls
+	ms.face_index = _round_face(ms)
 
 
 ## The entry a die opens the round on: a commander's lock kept, no roll made (Lock In); else the
@@ -7758,6 +7769,7 @@ func _release_swallowed(f: Foe, why: String = "falls") -> void:
 			ms.unit.modifiers = keep
 			if state == State.ASSIGN:
 				ms.assigned = false   # let go in the player's turn, it acts this round
+				_turn_opens(ms)       # on the roll it was owed: its die stood down as the round opened
 			log.append(Templates.say("log.lets_go_reels" if why == "reels" else "log.lets_go_defeated", {"name": f.display_name, "target": ms.unit.display_name}))
 
 

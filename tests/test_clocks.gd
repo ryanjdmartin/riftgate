@@ -328,6 +328,63 @@ func test_a_machine_let_go_in_the_players_turn_ticks_that_turn() -> void:
 	assert_eq(Effects.stacks_of(a, "overcharged"), 2, "and its Empowered halves")
 
 
+## A passive on its machine's own roll: a stack of Empowered each time its die rolls.
+const ROLLER := {"id": "roller", "name": "Roller", "description": "", "effects": [
+	{"trigger": "on_rolled", "effect": "stack_status", "value": "overcharged", "stacks": 1}]}
+
+
+## A Swallowed machine's die stands down as each round opens (the rules, the swallow: "its die
+## standing down as each round opens"; Ryan, 16 November: "Swallowed it's out of play so
+## everything should pause"): no roll is made for it, so its entry stays and nothing a roll fires
+## lands on it (the second mechanics audit, 24 December: its roll was made and its passives fired).
+func test_a_swallowed_machines_die_stands_down_as_a_round_opens() -> void:
+	var sk := Skirmish.new(1, 3)
+	var a := _mech("A", Die.of([Face.attack(1, I), Face.attack(2, I), Face.attack(3, I), Face.attack(4, I), Face.attack(5, I), Face.attack(6, I)]))
+	a.grant_passive(ROLLER)
+	sk.add_mech(a)
+	sk.add_mech(_mech("B", Die.single(Face.attack(1, I))))
+	sk.add_foes([Foe.make("dummy", 900, 0)])
+	sk.begin()
+	sk.start_round()
+	var ms: Skirmish.MechState = sk.mechs[0]
+	assert_eq(Effects.stacks_of(a, "overcharged"), 1, "in play, its roll fires its passive")
+	Effects.lay_timer(a, Effects.STATUS["swallowed"], "test", 3)
+	for r in 2:
+		sk.end_round()
+		var entry := ms.face_index
+		var carried := Effects.stacks_of(a, "overcharged")
+		sk.start_round()
+		assert_true(Skirmish.is_swallowed(ms) and ms.assigned, "out as round %d opens, its die spent" % (r + 2))
+		assert_eq(ms.face_index, entry, "its die stood down: the entry it showed stays")
+		assert_eq(Effects.stacks_of(a, "overcharged"), carried, "and no roll fired its passive")
+
+
+## Let go in the player's turn it acts that round, on the roll it was owed: its die rolls as it
+## is let go, and what a roll fires lands then.
+func test_a_machine_let_go_in_the_players_turn_rolls_as_it_is_let_go() -> void:
+	var sk := Skirmish.new(1, 3)
+	var a := _mech("A", Die.of([Face.attack(1, I), Face.attack(2, I), Face.attack(3, I)]), 10, 100)
+	a.grant_passive(ROLLER)
+	var b := _mech("B", Die.single(Face.attack(50, I)))
+	sk.add_mech(a)
+	sk.add_mech(b)
+	var flo := Foe.make("floraison", 40, 10)
+	flo.actions = [{"id": "swallow", "name": "Swallow", "kind": "debuff", "effect": "swallow", "value": 3, "weight": 1, "text": ""},
+		{"id": "lash", "name": "Lash", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": [], "text": ""}]
+	sk.add_foes([flo, Foe.make("revenant", 900, 1)])
+	sk.begin()
+	sk.start_round()
+	flo.action = flo.actions[0]
+	flo.target = sk.mechs[0]
+	sk.end_round()
+	sk.start_round()
+	assert_true(Skirmish.is_swallowed(sk.mechs[0]), "A is out as the round opens")
+	var carried := Effects.stacks_of(a, "overcharged")
+	assert_true(sk.assign(1, flo), "B fells the swallower")
+	assert_false(sk.mechs[0].assigned, "A is let go and acts this round")
+	assert_eq(Effects.stacks_of(a, "overcharged"), carried + 1, "its die rolled as it was let go: the roll's passive fired then")
+
+
 ## A buff that holds the field's statuses from halving (the engine's Essence Flare) waits with
 ## a Swallowed carrier: out of play it holds nothing, and it ends with the round its machine is
 ## back for, every turn's end of that round behind it by then.
