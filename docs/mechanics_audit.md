@@ -163,6 +163,29 @@ Claude's lines in `docs/rules.md`, each with what it stands on, Ryan's to turn:
 - A hunter weighs a Frame by its hull and its whole shield, as every fight opens it. Claude's reading.
 - The bot drills on a Mole's first turn under. Measured (`docs/measurements.md`, 25 December).
 
+Lines put right to what the game already did, on words already in the record:
+
+- Enraged is fed by equipment alone, a buff or a debuff: "either Buffs or Debuffs or Non-Weapon"
+  (1 December).
+- A weapon over every Sprite aims at none of them, so none is hit through Shocked: "should probably be
+  coded as none are targeted" (24 November).
+- A part is never a kill: "I thought I said only the core counts" (8 November).
+- With the finale due and nobody to field or rush, the capital is forfeit: "Forfeit in your scenario,
+  yes" (8 November).
+- The Beam Buckler, an offhand and no component, grants its Barrier by its turn in the cycle, and the
+  bible's Barrier row says every component that grants one has the cooldown, where it said every
+  piece. His cooldown is of 12 November, his Buckler of 19 and 29 November.
+- Peacekeeper's second step runs out on its stacks while its Rhino is Swallowed: the bible's
+  Peacekeeper row.
+
+And on what the code and the content do, with no word of his: a run has three tiers at most; a repair
+brings a shop's prices back and its stock at the next restock; a shelf holds up to three, two and
+one; a guest comes from tier two; two rifts may show one boss until it is beaten at either; a pack
+whose opening hex the shape took stands on the nearest it can; the Gauntlet's hangar raises a Frame a
+tier free, never past the battle's; a passive's grant of a cooldown is not built; the codex takes the
+domains whose battles a run won (the campaign audit's third question); and the figures of The scales
+and of the map's shapes.
+
 ## Latent
 
 - A fall that heals, cleanses or readies one of its own lands on nobody, and the validator passes it.
