@@ -89,12 +89,13 @@ const LENS := {
 
 ## An hour's light: the sky from its top to its horizon and the ground under it, the sun (or the
 ## moon: its pitch down and its turn, a turn of 0 shining north), the light in the shade, the
-## haze, and how far what is lit is lit: the lamps, the share of a block's windows and their
+## haze (a pale one over ground in the shade shows far past its share of the light, from the air
+## most of all: it is judged drawn, never by its number), and how far what is lit is lit: the lamps, the share of a block's windows and their
 ## light, a shed's or a hall's inside, the sky's scars, the stars; how much of its own colour paint
 ## that no lamp is on still shows; and the colour of cloud along an open sky.
 const LIGHT := {
 	"dawn": {"top": "22345e", "horizon": "f4b690", "ground": "5c4e52", "sun": Vector2(-12.0, 40.0), "sun_colour": "ffc9a4", "sun_energy": 2.6,
-		"ambient": "8a96c6", "ambient_energy": 1.05, "haze": "caa9ae", "haze_density": 0.0012,
+		"ambient": "8a96c6", "ambient_energy": 1.05, "haze": "caa9ae", "haze_density": 0.0007,
 		"lamps": 0.75, "windows": 0.16, "window_energy": 1.3, "indoors": 0.85, "scars": 0.8, "stars": 0.18, "paint": 0.8, "cloud": "f2b8a8"},
 	"day": {"top": "2a5ba6", "horizon": "c2d8ec", "ground": "6a6c70", "sun": Vector2(-58.0, -24.0), "sun_colour": "fff3de", "sun_energy": 3.3,
 		"ambient": "a6bade", "ambient_energy": 1.3, "haze": "c6d4e2", "haze_density": 0.0005,

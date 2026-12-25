@@ -43,7 +43,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1995 tests, 464,778 checks, green on 4.8 stable (24 December, the yard's clock on the campaign's menu). Read the
+- Tests: 1990 tests, 465,055 checks, green on 4.8 stable (24 December, the shell's trial looks and the wall whole beside a gorge, with main merged). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
@@ -140,6 +140,11 @@ play line in the to-do's Ryan list.
   projection, for his read on the phone; the game's own look is unchanged. Found beside it and
   not fixed: the ground's tops are wound as back faces, so the sun and every shadow miss the
   ground (the proposal's last section).
+  The shell's look is on trial beside it (22 December, `docs/shell_looks_proposal.md`): a debug
+  build's TRIALS, BARRIER stands one of five looks in the wall's place (pylons, bramble, dome,
+  ground, storm; `game/battle/shell_looks.gd`) and BARRIER DEMO runs it through its Fractures and
+  its Rupture; the wall is the game's until his pick, and stands whole beside a gorge (it stood
+  on the wrong edges there, the broken shield he kept seeing).
 - **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
   battles (`game/campaign/`, the main menu's CAMPAIGN), in three places built in code on Ryan's
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly
@@ -150,8 +155,8 @@ play line in the to-do's Ryan list.
   of 15 and 16 December, the same row: the capital's yard, a rail head, a range at the city's
   edge under the city's towering wall, where the Frames fire down their lanes at holograms, and the air station, the flyers' place, where the roster's
   flyers take their turns in the air and CARE's other squadrons fly beside them), a faint scar
-  on its sky now and then and never a rift, its hour, bustle and view
-  changing with each step of the Convergence, busy at the least (his 14 December: the rail head's roof busy at night "is the
+  on its sky now and then and never a rift, its hour (on a small clock over the menu's tiles),
+  bustle and view changing with each step of the Convergence, busy at the least (his 14 December: the rail head's roof busy at night "is the
   minimum level of activity I want in all scenes") and the person's lens on a work stand's deck
   to see the work spread out: the run's own Frames stood down on sites of
   their own at sizes scaled up by class, the crew's work built about each, one Frame at a time
@@ -178,7 +183,8 @@ play line in the to-do's Ryan list.
   ground alone at the scene's own pace); the bay still stands its Frame up, playing its own
   acts, at the bay's own smaller sizes (the to-do's call); a busy scene seen from the air draws
   about what the battle's whole map does, three fifths of it the crew, and its frame rate on
-  the phone is unmeasured (the measurements' entry of 13 December, with the remedy not built);
+  the phone has one reading, 60 on the counter in his screenshot of 22 December (the
+  measurements' entries of 13 and 24 December, the first with the remedy not built);
   his take on the flow (14 December) is built and unread (`docs/campaign_flow_proposal.md`
   says what stands in for the table's zoom and the hangar floor), and the screens' words are drafts. Not built:
   a domain's theme for its drops (a content session's: the to-do) and the powers'
@@ -247,7 +253,7 @@ play line in the to-do's Ryan list.
   team wipe as one strike on the gate. The battle screen audit's work (`git show
   78a42b5:docs/battle_screen_audit.md`; leftovers the to-do's Engine line) is built, and his
   notes of 4 December on the map; first cuts for his eye, the to-do's judge line. A debug build's
-  settings hold TRIALS and COLOURS (`ColourTuner`).
+  settings hold MAP LOOK and TRIALS; the COLOURS page and EVERY LINE went on 22 December (Ryan: "remove the every line setting. And the colours setting").
   Since 4 December a chip, a die's mark and a term in text wear one colour a role
   (`UnitView.chip_role`, `Terms.group_colour`, Palette's `ROLE_` colours): a buff, a debuff, an
   Ability (the ink's white, an edged pointy-top hexagon), a foe's intent (`#7f3ae6`, one colour on
@@ -258,7 +264,7 @@ play line in the to-do's Ryan list.
   (`join_coming`, `SkirmishScreen._chipless`). Since 5 December a chip's mark is our own SVG
   (`art/glyphs/`, built by `tools/marks.py`, the folder's README), rasterised smooth and tinted
   (`Glyphs.draw`); the die's grammar and the HUD buttons stay lines. The marks passed on 6
-  December after ten rounds ("Let's ship them"); SMOOTH on COLOURS (`Hud.smooth_2d`) shows the
+  December after ten rounds ("Let's ship them"); SMOOTH on TRIALS (`Hud.smooth_2d`) shows the
   window's 2D under MSAA 4x. A unit's readout on a tap (his notes of 9 December): each gauge
   with the round's change (a pulsing overlay, the change bracketed after its numbers), armour
   only above nothing and there its total with the codex's number and the fight's sources by

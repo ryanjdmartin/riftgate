@@ -923,7 +923,7 @@ func test_the_trials_page_holds_what_is_tried_in_person() -> void:
 		var captions: Array = []
 		for l in menu._rows.find_children("*", "Label", true, false):
 			captions.append(str((l as Label).text))
-		assert_eq(captions.filter(func(c: String) -> bool: return c == c.to_upper() and c.length() <= 12), ["TRIALS", "SET", "SENDS", "STRIKE", "PACK BONUS", "FIELD DEPTH", "PHASED"], "its title and its rows, and no other")
+		assert_eq(captions.filter(func(c: String) -> bool: return c == c.to_upper() and c.length() <= 12), ["TRIALS", "SET", "SENDS", "STRIKE", "PACK BONUS", "FIELD DEPTH", "PHASED", "SMOOTH", "BARRIER", "", "BARRIER DEMO"], "its title and its rows (the barrier's six looks on two), and no other")
 		assert_eq(_set_buttons(menu, "GAME'S OWN"), [false], "one set, unfilled while a dial stands off the game's own")
 		Settings.display["mouth_sends"] = Settings.DISPLAY_DEFAULTS["mouth_sends"]
 		menu._show_page("trials")
@@ -992,17 +992,15 @@ func live_test_the_settings_pages_words_read_on_a_phone() -> void:
 	menu.visible = true
 	assert_ne(menu._music_label.get_theme_color("font_color"), Palette.MUTED, "NOW PLAYING is out of the muted grey")
 	assert_true(menu._music_label.get_theme_font_size("font_size") >= 15, "and no small print")
-	for page in ["settings", "frame_rate", "trials", "colours"]:
+	for page in ["settings", "frame_rate", "trials"]:
 		menu._show_page(page)
 		_lay_out(vp)
 		menu._fit()
 		assert_true(menu._panel.get_rect().end.y <= 1280.0, "%s ends on the glass, at %.0f of 1280" % [page, menu._panel.get_rect().end.y])
 		for l: Label in menu._rows.find_children("*", "Label", true, false):
-			if not l.has_theme_font_size_override("font_size"):
-				continue   # the engine's own, in the colour picker
 			assert_ne(l.get_theme_color("font_color"), Palette.MUTED, "%s: '%s' is out of the muted grey" % [page, l.text])
 			assert_true(l.get_theme_font_size("font_size") >= 15, "%s: '%s' is no small print" % [page, l.text])
-			if l.get_parent() is HBoxContainer and l.get_index() == 0 and not l.clip_text:   # a colour's name clips to the room its swatch leaves
+			if l.get_parent() is HBoxContainer and l.get_index() == 0:
 				assert_eq(l.get_combined_minimum_size().x, PauseMenu.CAPTION_W, "%s: '%s' keeps to the captions' column" % [page, l.text])
 	vp.free()
 

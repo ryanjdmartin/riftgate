@@ -24,12 +24,6 @@ extends Control
 ## shown text takes a tap for its own line (KeywordTip), so the list lives here alone (Ryan, 30
 ## October: "if we have contextual help that can get repurposed or removed and just live in the
 ## menu"; "And yes remove keywords button").
-##
-## COLOURS, a debug build's page under SETTINGS (Ryan, 30 October: "put in a whole colour wheel
-## or hex entry"; then "simplified to only what we need"): the colours that carry a meaning and
-## the HUD presets (ColourTuner), each with its swatch, which opens a picker (wheel, sliders and
-## hex), its hex and RESET; PEEK hides the menu until a tap, COPY puts the changed colours on the
-## clipboard as text, RESET ALL asks twice.
 
 signal resumed
 signal display_changed(key: String, value: Variant)
@@ -41,7 +35,6 @@ const WIDTH := 560.0
 const MUSIC_GAP := 18.0   # between the menu's panel and the music plate
 const TOP_LIST := 64.0     # the keywords page's panel top
 const LIST_CHROME := 230.0 # its title, button, margins and a gap under it: the rest is the list
-const TOOL_ROW := 66.0     # the colours page's row of tools above its BACK
 const CAPTION_W := 160.0   # the captions' column, wide enough for the longest (SKIRMISH CONTROLS), so every row's controls start level
 
 ## The keywords list's kinds, in the order the page shows them: the vocabulary's category and the
@@ -64,10 +57,7 @@ var _home := "paused"     # the page the menu was opened on: BACK from it, and a
 ## (Battle.can_withdraw), set by its host as the menu opens.
 var withdrawable := false
 var _busy := false
-var _list: ScrollContainer = null   # the keywords, colours or trials page's scroller, sized to the glass in _fit
-var _peeking := false     # the colours page's PEEK: the menu hidden until a tap
-var _peek_tag: HudPanel
-var _reset_armed := false # RESET ALL asks twice
+var _list: ScrollContainer = null   # the keywords or trials page's scroller, sized to the glass in _fit
 
 
 func _init() -> void:
@@ -79,9 +69,7 @@ func _init() -> void:
 	_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_scrim.gui_input.connect(func(e: InputEvent) -> void:
-		if _peeking and e is InputEventMouseButton and e.pressed:
-			_peek(false)
-		elif e is InputEventMouseButton and e.pressed and _page == _home and not _busy:
+		if e is InputEventMouseButton and e.pressed and _page == _home and not _busy:
 			close())
 	add_child(_scrim)
 	_panel = HudPanel.new(24.0)
@@ -95,12 +83,6 @@ func _init() -> void:
 	_panel.add_child(_rows)
 	_music = _music_plate()
 	add_child(_music)
-	_peek_tag = HudPanel.new(10.0)
-	_peek_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_peek_tag.add_child(Hud.label("PEEK // TAP TO RETURN", 14, Palette.HUD, Hud.mono()))
-	_peek_tag.position = Vector2(220, 8)
-	_peek_tag.visible = false
-	add_child(_peek_tag)
 	_mask = BusyMask.new()
 	_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_mask.visible = false
@@ -130,15 +112,13 @@ func _back_from(page: String, up: String) -> void:
 		_show_page(up)
 
 
-## Escape and the phone's own back, while the menu is up: out of a peek, else the page's own BACK.
+## Escape and the phone's own back, while the menu is up: the page's own BACK.
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not event.is_action_pressed("ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
-	if _peeking:
-		_peek(false)
-	elif not _busy:
-		_back_from(_page, "settings" if ["frame_rate", "trials", "colours"].has(_page) else "paused")
+	if not _busy:
+		_back_from(_page, "settings" if ["frame_rate", "trials"].has(_page) else "paused")
 
 
 func close() -> void:
@@ -186,9 +166,7 @@ func _show_page(page: String) -> void:
 			_credit("Voice: Jenny (Dioco)")   # her licence asks for it (CREDITS.md is the record)
 			if OS.is_debug_build():
 				_choice_row("MAP LOOK", "map_look", Settings.MAP_LOOKS)   # what the battlefield is made of, a trial (Settings.map_look)
-				_toggle("EVERY LINE", "voice_test")   # Jenny on every hook, every time: to hear them all on the phone
 				_button("TRIALS", func() -> void: _show_page("trials"))   # the trial dials, each a number still to be picked by play (the page's own note lists them), a page of their own so the settings fit every glass
-				_button("COLOURS", func() -> void: _show_page("colours"))   # the colours that carry a meaning and the HUD presets, by wheel or hex (ColourTuner)
 			_button("BACK", func() -> void: _back_from("settings", "paused"), false, "ui_back")
 		"frame_rate":
 			# The 3D's frames a second on each kind of screen (FramePace): a lower one draws less
@@ -226,14 +204,19 @@ func _show_page(page: String) -> void:
 			_credit("Rows from the rift to the wall. Next battle.")
 			_choice_row("PHASED", "phased_form", Settings.PHASED_FORMS, Settings.PHASED_FORM_LABELS)   # when a machine's Phased lands (Skirmish.phase_at_once; Ryan, 20 November: "Set the debug toggle for phased")
 			_credit("A machine's Phased as the round ends, through the next; or at once, until the round ends. Next battle.")
+			_choice_row("SMOOTH", "smooth_2d", Settings.SMOOTH_2D, Settings.SMOOTH_2D_LABELS)   # the window's 2D hard as built or under MSAA 4x (Hud.smooth_2d; Ryan, 5 December: "I think I'd need to see it")
+			_credit("The 2D's edges hard, or smoothed by MSAA 4X.")
+			# The rift's shell as built or one of the five trial looks (ShellLooks; Ryan, 22 December:
+			# "I wonder if we can try a few different ideas for what it should look like"), on two
+			# rows so six fit a phone, and a demo that runs whichever stands through its Fractures and
+			# its Rupture over and over, so a look is judged running.
+			_choice_row("BARRIER", "shell_look", Settings.SHELL_LOOKS.slice(0, 3))
+			_choice_row("", "shell_look", Settings.SHELL_LOOKS.slice(3))
+			_credit("The rift's shell: the wall as built, or a trial look. At once.")
+			_toggle("BARRIER DEMO", "shell_demo")
+			_credit("Runs the shell through its Fractures and its Rupture, over and over.")
 			_rows = page_rows
 			_list.set_deferred("scroll_vertical", kept)
-			_button("BACK", func() -> void: _show_page("settings"), false, "ui_back")
-		"colours":
-			_title("COLOURS")
-			_list = _colours_list()
-			_rows.add_child(_list)
-			_colour_tools()
 			_button("BACK", func() -> void: _show_page("settings"), false, "ui_back")
 		"keywords":
 			_title("KEYWORDS")
@@ -267,14 +250,13 @@ func _show_page(page: String) -> void:
 
 
 func _fit() -> void:
-	# The keywords and colours pages stand tall from near the top, each scroller taking what the
+	# The keywords and trials pages stand tall from near the top, each scroller taking what the
 	# glass has.
-	var listed := _page == "keywords" or _page == "colours" or _page == "trials"
+	var listed := _page == "keywords" or _page == "trials"
 	_panel.position.y = TOP_LIST if listed else 240.0
 	if listed and _list != null:
 		var tall := size.y if size.y > 0.0 else 1280.0
-		var chrome := LIST_CHROME + (TOOL_ROW if _page == "colours" else 0.0)
-		_list.custom_minimum_size = Vector2(WIDTH - 48.0, maxf(320.0, tall - TOP_LIST - chrome))
+		_list.custom_minimum_size = Vector2(WIDTH - 48.0, maxf(320.0, tall - TOP_LIST - LIST_CHROME))
 	_panel.reset_size()
 	_panel.size = Vector2(WIDTH, _panel.get_combined_minimum_size().y)
 	_music.visible = _page == "paused"
@@ -353,7 +335,7 @@ func _button(text: String, on_pressed: Callable, filled: bool = false, sound: St
 
 
 ## A row's name, in the ink at a size a phone reads (Ryan, 22 December: "The ink text in the
-## settings menu is impossible to read"), as the COLOURS page names each colour.
+## settings menu is impossible to read").
 func _caption(text: String) -> Label:
 	var l := Hud.label(text, 18, Palette.INK, Hud.display_bold())
 	l.custom_minimum_size = Vector2(CAPTION_W, 0)
@@ -441,10 +423,10 @@ func _toggle(caption: String, key: String) -> void:
 	row.add_child(_caption(caption))
 	var c := CheckButton.new()
 	c.button_pressed = bool(Settings.display[key])
+	if _list != null and _list.is_ancestor_of(_rows):
+		c.mouse_filter = Control.MOUSE_FILTER_PASS   # as a dial's is: a drag that starts on it scrolls the page
 	c.toggled.connect(func(on: bool) -> void:
 		Settings.set_display(key, on)
-		if key == "voice_test":
-			Sound.apply_settings()
 		display_changed.emit(key, on))
 	row.add_child(c)
 	_rows.add_child(row)
@@ -621,195 +603,3 @@ func _scroller() -> ScrollContainer:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(col)
 	return sc
-
-
-## The colours page's scroller: a heading a group, then a row a colour: its name, its swatch
-## (a tap opens the picker), its hex, RESET once it is set, and what it paints.
-func _colours_list() -> ScrollContainer:
-	var sc := _scroller()
-	var col: VBoxContainer = sc.get_child(0)
-	var width := WIDTH - 48.0 - 20.0
-	var heading := ""
-	for s in ColourTuner.SLOTS:
-		var key: String = s[0]
-		if s[1] != heading:
-			heading = s[1]
-			col.add_child(Hud.label(heading, 15, Palette.HUD, Hud.mono()))
-			if heading == "CHIP ROLES":
-				_chip_role_rows(col, width)
-		var row := VBoxContainer.new()
-		row.add_theme_constant_override("separation", 2)
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 10)
-		var name_l := Hud.label(key.replace("_", " ").to_upper(), 18, Palette.INK, Hud.display_bold())
-		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_l.clip_text = true
-		line.add_child(name_l)
-		var swatch := ColorPickerButton.new()
-		swatch.color = ColourTuner.value(key)
-		swatch.edit_alpha = false
-		swatch.custom_minimum_size = Vector2(96, 40)
-		var picker := swatch.get_picker()
-		picker.picker_shape = ColorPicker.SHAPE_HSV_WHEEL
-		picker.sampler_visible = false
-		if "edit_intensity" in picker:
-			picker.set("edit_intensity", false)   # no HDR here
-		_picker_popup(swatch.get_popup())
-		swatch.popup_closed.connect(func() -> void: _pick(key, swatch.color))
-		line.add_child(swatch)
-		var hex := Hud.label("#" + ColourTuner.value(key).to_html(false).to_upper(), 16,
-				Palette.HUD if ColourTuner.is_set(key) else Hud.soft_ink(), Hud.mono())
-		hex.custom_minimum_size = Vector2(118, 0)
-		hex.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		line.add_child(hex)
-		var reset := HudButton.new("RESET", func() -> void: _recolour(func() -> void: ColourTuner.reset(key)))
-		reset.font_size = 12
-		reset.custom_minimum_size = Vector2(76, 40)
-		reset.modulate.a = 1.0 if ColourTuner.is_set(key) else 0.0
-		reset.mouse_filter = Control.MOUSE_FILTER_STOP if ColourTuner.is_set(key) else Control.MOUSE_FILTER_IGNORE
-		line.add_child(reset)
-		row.add_child(line)
-		var note := _note(str(s[4]))
-		note.custom_minimum_size = Vector2(width, 0)
-		row.add_child(note)
-		col.add_child(row)
-	return sc
-
-
-## The chip roles' trials and sets, over their colours (Ryan, 2 December: a standard colour for
-## Buff, Debuff, Ability, Intent and Danger in place of the wedges; "Let's mock up a few options. I
-## will be the judge of colour"; the colours the game's since 4 December): the 2D's smoothing
-## (Settings.SMOOTH_2D; 5 December, "I think I'd need to see it") and the presets that lay
-## the buff's, the debuff's and the Ability's colours at once (ColourTuner.ROLE_PRESETS), each
-## rebuilding the screen behind the mask as a pick does.
-func _chip_role_rows(col: VBoxContainer, width: float) -> void:
-	var smooth := _chip_line("SMOOTH")
-	for id in Settings.SMOOTH_2D:
-		var b := _chip_button(str(Settings.SMOOTH_2D_LABELS[id]), Hud.smooth_2d() == str(id))
-		b.pressed.connect(func() -> void:
-			if Hud.smooth_2d() != str(id):
-				_recolour(func() -> void: Settings.set_display("smooth_2d", str(id))))
-		smooth.add_child(b)
-	col.add_child(smooth)
-	var presets := _chip_line("PRESET")
-	for id in ColourTuner.ROLE_PRESETS.keys():
-		var picks: Dictionary = ColourTuner.ROLE_PRESETS[id]
-		var b := _chip_button(str(id).to_upper(), ColourTuner.laid(picks))
-		b.pressed.connect(func() -> void: _recolour(func() -> void: ColourTuner.lay(picks)))
-		presets.add_child(b)
-	col.add_child(presets)
-	var note := _note("SMOOTH: the screens' lines and edges hard, or smoothed by MSAA 4X. A preset lays the buff's, the debuff's and the Ability's colours below: E the game's, D as picked on 4 December.")
-	note.custom_minimum_size = Vector2(width, 0)
-	col.add_child(note)
-
-
-## A row of the chip looks' buttons under its caption.
-func _chip_line(caption: String) -> HBoxContainer:
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 10)
-	line.add_child(_caption(caption))
-	return line
-
-
-## One of the chip looks' buttons, filled while it is the one drawn.
-func _chip_button(label: String, on: bool) -> HudButton:
-	var b := HudButton.new(label)
-	b.font_size = 14
-	b.filled = on
-	b.custom_minimum_size = Vector2(0, 40)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.mouse_filter = Control.MOUSE_FILTER_PASS   # a drag that starts on it scrolls the page
-	return b
-
-
-## The picker's window: opaque on the HUD's panel, and half again as big, for a thumb.
-func _picker_popup(pop: PopupPanel) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.PANEL_RAISED
-	box.border_color = Palette.HUD
-	box.set_border_width_all(2)
-	box.set_content_margin_all(12)
-	pop.add_theme_stylebox_override("panel", box)
-	pop.content_scale_factor = 1.5
-
-
-## PEEK, COPY and RESET ALL in a row over BACK.
-func _colour_tools() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	var peek := HudButton.new("PEEK", func() -> void: _peek(true))
-	# Each button is made before its press is connected, so the press sees the button: a lambda
-	# keeps the value a local had when it was made.
-	var copy := HudButton.new("COPY")
-	copy.pressed.connect(func() -> void:
-		var text := ColourTuner.export_text()
-		DisplayServer.clipboard_set(text)
-		print("COLOURS\n", text)
-		copy.text = "COPIED"
-		copy.queue_redraw()
-		get_tree().create_timer(1.5).timeout.connect(func() -> void:
-			if is_instance_valid(copy):
-				copy.text = "COPY"
-				copy.queue_redraw()))
-	var reset_all := HudButton.new("RESET ALL")
-	reset_all.pressed.connect(func() -> void:
-		if not _reset_armed:
-			_reset_armed = true
-			reset_all.text = "SURE? AGAIN"
-			reset_all.queue_redraw()
-			get_tree().create_timer(3.0).timeout.connect(func() -> void:
-				_reset_armed = false
-				if is_instance_valid(reset_all):
-					reset_all.text = "RESET ALL"
-					reset_all.queue_redraw())
-			return
-		_reset_armed = false
-		_recolour(func() -> void: ColourTuner.reset_all()))
-	for b in [peek, copy, reset_all]:
-		b.font_size = 14
-		b.custom_minimum_size = Vector2(0, 54)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(b)
-	_rows.add_child(row)
-
-
-## A colour picked: set it if it changed, and rebuild behind the mask.
-func _pick(key: String, c: Color) -> void:
-	if Color(c, 1.0).to_html(false) == ColourTuner.value(key).to_html(false):
-		return
-	_recolour(func() -> void: ColourTuner.set_colour(key, c))
-
-
-## A change to the colours, then the host rebuilt behind the mask as a display colour change
-## is, and the page drawn again where it was scrolled.
-func _recolour(change: Callable) -> void:
-	if _busy:
-		return
-	_busy = true
-	var at := _list.scroll_vertical if _list != null else 0
-	_mask.visible = true
-	_mask.move_to_front()
-	if is_inside_tree():
-		await get_tree().process_frame
-		await get_tree().process_frame
-	change.call()
-	hud_changed.emit()
-	if not is_instance_valid(self):
-		return
-	_show_page(_page)
-	if is_inside_tree():
-		await get_tree().process_frame
-	if _list != null:
-		_list.scroll_vertical = at
-	_mask.visible = false
-	_busy = false
-
-
-## PEEK: the menu out of the way until a tap on the scrim, which goes clear meanwhile.
-func _peek(on: bool) -> void:
-	_peeking = on
-	_panel.visible = not on
-	_scrim.color = Color(0, 0, 0, 0.0 if on else 0.7)
-	_peek_tag.visible = on
-	if on:
-		_peek_tag.move_to_front()

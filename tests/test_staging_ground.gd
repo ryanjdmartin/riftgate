@@ -376,8 +376,8 @@ func test_nothing_that_walks_or_drives_goes_through_another() -> void:
 		frames.append(_frame(db, id, frames.size() + 1))
 	frames.append(_frame(db, str(_by_bulk(db, true)[0]), frames.size() + 1))
 	for setting in StagingGround.SETTINGS:
-		var g := _ground(db, frames, {"setting": setting, "hour": "day", "bustle": "busy", "view": "foot"})
-		assert_true(g._wheels.size() >= 3, "%s: busy, it has wheels about" % setting)
+		var g := _ground(db, frames, {"setting": setting, "hour": "day", "bustle": StagingGround.BUSTLES.back(), "view": "foot"})
+		assert_true(g._wheels.size() >= 3, "%s: at its busiest, it has wheels about" % setting)
 		g.debug = true
 		g._errand_wait = 0.0
 		var crew := INF

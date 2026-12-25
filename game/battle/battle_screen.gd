@@ -590,7 +590,7 @@ func _refresh(replan: bool = true) -> void:
 	_map.route_drawing = planning and not playing
 	# The rift's shell over the seven beside it: a plate cracked for each Fracture earned, burst at
 	# the Rupture (BattleMapView.set_shell).
-	_map.set_shell(battle.fractures, battle.is_sealed())
+	_map.set_shell(battle.fractures, battle.is_sealed(), battle.thresholds.size())
 	_map.queue_redraw()
 	_refresh_log()
 	# The one button (Ryan, 22 November): EXECUTE while a machine is in hand, lit while it has

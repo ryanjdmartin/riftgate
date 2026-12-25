@@ -246,19 +246,10 @@ func _apply_pose() -> void:
 		"keywords":
 			s._open_menu()
 			s._menu._show_page("keywords")   # as the menu's KEYWORDS opens it
-		"menu", "settings", "quit", "colours", "trials":
+		"menu", "settings", "quit", "trials":
 			s._open_menu()
 			if _pose != "menu":
 				s._menu._show_page(_pose)
-		"colourpick":
-			# A debug build's COLOURS page with the first swatch's picker open (the wheel, the
-			# sliders and the hex), to judge its size on the phone's layout.
-			s._open_menu()
-			s._menu._show_page("colours")
-			var swatches := s._menu._list.find_children("*", "ColorPickerButton", true, false)
-			if not swatches.is_empty():
-				var pb: ColorPickerButton = swatches[3]   # ENEMY
-				pb.get_popup().popup_centered()
 		"strike":
 			# Spend the first mech's face on the first front foe: the attack animation plays, a
 			# strike at a time (RIFTGATE_SHOT_FRAME catches a burst between its blows), the entry
@@ -474,7 +465,7 @@ func _apply_pose() -> void:
 ## (two machines ordered onto two packs: the numbered fights and ENGAGE 1 OF 2), draft (a
 ## route drawn by hand, about halfway through the move), carry (a
 ## carrier's route drawn to a stop where its rider cannot land: NO ROOM), hold (a
-## pack's readout; boss and ground the others'), bossformation (the boss's formation, its hold), fracture (a Fracture announced), summary (a fight won: the outcome's popup with the fight's summary), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
+## pack's readout; boss and ground the others'), bossformation (the boss's formation, its hold), fracture (a Fracture announced), summary (a fight won: the outcome's popup with the fight's summary), rift (the rift's end: the vortex and the boss), shell (the rift's shell, two stretches cracked, or as RIFTGATE_SHOT_CRACKS and RIFTGATE_SHELL_LOOK say), wrecks (a wreck, with RIFTGATE_WRECK_DEBUG=1), codex / foecodex (a machine's or a pack's entry), resolve (one turn
 ## ended), attack (a fight set up beside a pack), caught (a hunter's forced fight), engage
 ## (the handover into a fight), bosscontact (the boss's reveal).
 func _apply_battle_pose() -> void:
@@ -704,10 +695,33 @@ func _apply_battle_pose() -> void:
 		"shell":
 			# The rift's shell, the wall on the seven's outer edges with two stretches cracked (16
 			# November; RIFTGATE_SHELL_DEBUG=1 runs it through all seven cracks and its burst instead),
-			# the rift's end in view.
-			s._map.set_shell(0, true)
-			s._map.set_shell(2, true)
-			s._map._shell_crack_at = {0: -100.0, 1: -100.0}   # landed long since: the cracks whole, no flash
+			# the rift's end in view. RIFTGATE_SHELL_LOOK stands a trial look in the wall's place
+			# (ShellLooks), and for any of them RIFTGATE_SHOT_CRACKS says how it stands: a count of
+			# Fractures landed long since (two when unset), a count and "f" for the last one caught
+			# landing ("1f"), or "burst" for the Rupture caught mid-burst, each held RIFTGATE_SHOT_AGE
+			# seconds in (0.3 when unset) however long the frames take; RIFTGATE_SHOT_NEED the
+			# Fractures the Rupture takes (three when unset).
+			var cracks := OS.get_environment("RIFTGATE_SHOT_CRACKS")
+			var need := maxi(1, int(OS.get_environment("RIFTGATE_SHOT_NEED"))) if OS.get_environment("RIFTGATE_SHOT_NEED").is_valid_int() else 3
+			var landed := int(cracks) if cracks.is_valid_int() or cracks.ends_with("f") else (need - 1 if cracks == "burst" else 2)
+			var age := float(OS.get_environment("RIFTGATE_SHOT_AGE")) if OS.get_environment("RIFTGATE_SHOT_AGE").is_valid_float() else 0.3
+			s._map.set_shell(0, true, need)
+			s._map.set_shell(landed, true, need)
+			var at := {}
+			for k in range(landed):
+				at[k] = -100.0   # landed long since: the cracks whole, no flash
+			s._map._shell_crack_at = at
+			if cracks == "burst":
+				s._map.set_shell(need, false, need)
+			if cracks == "burst" or cracks.ends_with("f"):
+				# Held at its age as each frame is drawn (the signal comes before the map's own
+				# drawing), so the still is the same moment however long a frame took.
+				s._map.draw.connect(func() -> void:
+					if cracks == "burst":
+						s._map._shell_burst_at = s._map._ring_t - age
+						s._map._shell_crack_at[need - 1] = s._map._ring_t - age
+					else:
+						s._map._shell_crack_at[landed - 1] = s._map._ring_t - age)
 			s._map.scroll_to_top()
 			s._map.queue_redraw()
 		"wrecks":

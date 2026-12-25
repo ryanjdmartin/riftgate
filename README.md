@@ -78,6 +78,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     panel that sets up a fight, the skirmish screen hosted over it), `battle_map_view.gd`
     (draws the field and reads the gestures), `map_3d.gd` and `painted_map.gd` (the 3D field
     and the painted other world, composited by `bleed.gd`), `map_orient.gd` (MAP VIEW),
+    `shell_looks.gd` (the rift's shell's five trial looks, a debug build's BARRIER:
+    `docs/shell_looks_proposal.md`),
     `orders_board.gd`, `top_bar.gd`, `boss_reveal.gd`, `map_tuner.gd`
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
   - `gauntlet/gauntlet_screen.gd` the Gauntlet's screens: the draft, the hangar, the track
@@ -104,9 +106,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box, the
     pause menu and the loading cover (`loading_screen.gd`: it stands before a heavy screen is
     built and lifts once that screen has drawn); `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
-    joints and acts from the model's sidecar, its parts welded at load); `colour_tuner.gd` (a
-    debug build's COLOURS page: COPY puts the picks on the clipboard as `KEY #rrggbb` lines);
-    `terms.gd` (the one table of every term, its icon and colour group) and `keyword_tip.gd`
+    joints and acts from the model's sidecar, its parts welded at load); `terms.gd` (the one table of every term, its icon and colour group) and `keyword_tip.gd`
     (a term's entry, opened by a tap); the feed's effects, the predator sense and the
     skirmish's field (`hud_backdrop.gd`, `battle_backdrop.gd`, `floor_plane.gdshader`)
   - `audio/sound.gd` every sound by name; `audio/voice_lines.gd` Jenny's lines
@@ -185,6 +185,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     head says where);
     `locked_pieces_proposal.md`;
     `tier_one_bench_proposal.md` (the tier-one components and modules on his frame of the tiers);
+    `battlefield_view_proposal.md` (what the battlefield is, a display or a view of the place, on
+    trial) and `shell_looks_proposal.md` (the rift's shell's five trial looks), both for his read
+    running;
     `rules_sweep_proposal.md` (the
     rules sweep's limits on design space, for his marks); `bosses_proposal.md` (the
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
@@ -516,7 +519,7 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # (RIFTGATE_TEAM=badger,nemesis,cassowary,swallowtail), heat, foeheat, rhino (RIFTGATE_TEAM=white_rhino,badger; RIFTGATE_RHINO_TAP=mech or foe opens the Rhino's
 # readout or its Sprite's), swallowed, undo, reboot,
 # rebootdrag, rounds, logfull, killed, keywords, menu, settings, trials, quit, colours,
-# colourpick, groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
+# groundtear, and the feed's feed_scanbox, feed_databox, feed_readout,
 # feed_levels, feed_recalc, feed_wobble, feed_tear, feed_signal; the commander's powers: powers
 # (RIFTGATE_POWERS=lock_in,feint: a die locked in, the ranks traded and both slots dark), poweraim (a
 # power in hand), powerfoe (RIFTGATE_POWERS=paint_target: one aimed at a Sprite in hand), powerwait
@@ -524,7 +527,7 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # chooser), powerread.
 # Battle poses: select, route, hold, boss, ground, plan_play, execute, endask, inspect, hunter,
 # hunted, draft, carry, north, queue, attack, predict, caught, flyer, caches, cachesflat, zoom,
-# zoomlast, codex, formation, foecodex, resolve, rift, tear, peak, fracture, elite, foe, wallpack, bosstap, cachetap,
+# zoomlast, codex, formation, foecodex, resolve, rift, shell, tear, peak, fracture, elite, foe, wallpack, bosstap, cachetap,
 # onprops, logfull, engage, contact, bosscontact, menu, settings, trials, tune.
 # Gauntlet poses: draft, picked, hangar (RIFTGATE_SHOT_H=3000 shows the stores at its
 # foot), chooser, fight, track, rewards, over.
@@ -548,7 +551,11 @@ RIFTGATE_SHOT_H=1616 RIFTGATE_SAFE=80,48 RIFTGATE_SHOT_SCALE=1.5 godot --path . 
 # (with --resolution 1080x1920 for a 1080 phone's density);
 # RIFTGATE_SHOT_ZOOM=<z> zooms a battle pose on its first machine; RIFTGATE_HOLD_ENTRY=<place>
 # picks the entry the hold pose shows; RIFTGATE_PEAKS=<n> gives the tear pose more peaks;
-# RIFTGATE_REVEAL_T=<seconds> pins the boss reveal's frame (bosscontact).
+# RIFTGATE_REVEAL_T=<seconds> pins the boss reveal's frame (bosscontact). The shell pose stands
+# the rift's shell as RIFTGATE_SHOT_CRACKS says: a count of Fractures landed long since (two when
+# unset), a count and "f" for the last one caught landing ("1f"), or "burst" for the Rupture, each
+# caught RIFTGATE_SHOT_AGE seconds in (0.3); RIFTGATE_SHOT_NEED is the Fractures the Rupture takes
+# (three), and RIFTGATE_SHELL_LOOK the look (below).
 
 godot --path . --rendering-method gl_compatibility -s tools/die_sheet.gd -- build/die_sheet.png   # the die's iconography on one sheet, at the phone's density (a second argument sets another)
 xvfb-run -a godot --rendering-method gl_compatibility --path . -s tools/mark_sheet.gd -- build/mark_sheet.png   # every chip mark on its chip at the phone's density, large beside it, with its terms
@@ -579,6 +586,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_SKIRMISH_CONTROLS=bottom|middle      the skirmish's controls, over the saved setting
 #   RIFTGATE_MAP_VIEW=left|bottom                 the battle map's turn, over the saved MAP VIEW (the wall at the left, or at the bottom)
 #   RIFTGATE_MAP_LOOK=terrain|projection          what the battlefield is made of, over a debug build's saved MAP LOOK (the trial: docs/battlefield_view_proposal.md)
+#   RIFTGATE_SHELL_LOOK=wall|pylons|bramble|dome|ground|storm   the rift's shell, over a debug build's saved BARRIER (the trial: docs/shell_looks_proposal.md)
 #   RIFTGATE_HUD=green|amber|blue                 the HUD colour
 #   RIFTGATE_AA=off|fxaa|msaa2|msaa4              the AA mode (the player's SETTINGS, AA MODE; MSAA 4X by default)
 #   RIFTGATE_SAFE=<top>,<bottom>                  keeps a phone's safe bands clear
@@ -593,7 +601,11 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   SENDS (1, 2, 3), STRIKE (10, 5, 3), PACK BONUS (NONE, +½, +1),
 #   FIELD DEPTH (12, 14, 16), PHASED (ROUND END, AT ONCE), with the Phase Inducer, a tier-two
 #   component, to set it for testing
-# and over them SET: GAME'S OWN sets every dial of the page back to the game's own
+# and over them SET: GAME'S OWN sets each of those five back to the game's own. Under them, three
+# looks read at once and set on their own rows alone: SMOOTH (the 2D's edges hard, or under MSAA 4X),
+# BARRIER (the rift's shell: WALL, the game's, or PYLONS, BRAMBLE, DOME, GROUND, STORM) and
+# BARRIER DEMO (the shell run through its Fractures and its Rupture over and over, whatever the
+# battle's own stands at, to judge a look running)
 # The runners' what-ifs, with no dial on the phone
 #   RIFTGATE_REFIT=hotter=-1                      any spec the runners' --refit takes, read as the game starts
 #   RIFTGATE_OVERHEAT=2                           the hull an overheat burns a point of heat past the maximum, 1 the game's
@@ -632,7 +644,7 @@ Each is an environment variable read as a run starts. "Standalone" is a scene ru
 #   RIFTGATE_SUMMARY_DEBUG    a fight's summary over its outcome played again every four seconds, a formation's fall standing in where the fight paid nothing and the boss's drop where it dropped nothing (battle)
 #   RIFTGATE_CACHE_DEBUG      a cache of every kind beside the team and by the rift (a new battle)
 #   RIFTGATE_WRECK_DEBUG      a wreck of each of the team's chassis beside it, let go every four seconds (a new battle)
-#   RIFTGATE_SHELL_DEBUG      the rift's shell cracking a stretch every 1.2 s through all seven, then bursting (battle)
+#   RIFTGATE_SHELL_DEBUG      the rift's shell cracking a stretch every 1.2 s through all seven, then bursting; a trial look (RIFTGATE_SHELL_LOOK) a Fracture every 2.4 s, then its Rupture (battle; a debug build's BARRIER DEMO does the same)
 #   RIFTGATE_BLEED_DEBUG      the whole field given to the painted world (any run)
 #   RIFTGATE_ACTS_DEBUG       every act of a model back to back (=<act name> loops one)
 #   RIFTGATE_MOVE_DEBUG       every machine driven constantly: walks, wheels, treads, held poses

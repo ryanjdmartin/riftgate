@@ -173,11 +173,6 @@ func set_field(f: Battlefield) -> void:
 		mat.set_shader_parameter("south_d", (_origin + MapOrient.to_pixel(field.map.gate, HEX_SIZE)).dot(far) - HEX_SIZE * 0.75)
 		mat.set_shader_parameter("focus_band", FOCUS_BAND_LEFT if MapOrient.wall_left else FOCUS_BAND)
 		mat.set_shader_parameter("grad_axis", Bleed.axis())
-		if Settings.map_look() == "projection":
-			# The projection is sharp to its edge (MAP LOOK's trial): light has no depth of field,
-			# and its dark ground needs no softening to end on.
-			mat.set_shader_parameter("blur_max", 0.0)
-			mat.set_shader_parameter("edge_blur", 0.0)
 		_composite.material = mat
 		_mix.add_child(_composite)
 		_build_portraits()
@@ -604,6 +599,7 @@ func _draw_map() -> void:
 			var pts := MapOrient.corners(center(g), HEX_SIZE - 3.0)
 			draw_colored_polygon(pts, Color(hud, 0.10))
 			Hud.stroke_poly(self, pts, Color(hud, 0.85), _px(2.0))
+	_draw_shell_ground(map)
 	_draw_rift(map)
 
 	# Where the selected mech may end its move: every hex alike, lit under one solid edge (Ryan,
@@ -1790,15 +1786,18 @@ var _shell_up := false          # the seal stands
 var _shell_crack_at: Dictionary = {}   # crack number -> when it began (_ring_t)
 var _shell_burst_at := -1.0
 var _shell_seen := false        # whether the shell has been set once: what was cracked or broken before shows as it is, unplayed
+var _shell_need := 0            # the Fractures the Rupture takes (set_shell): what a trial look counts its pieces by
+var _shell_looks: ShellLooks = null   # the trial looks' painter (Settings.shell_look), made when one is first drawn
 
 
-## The shell as the battle stands: `cracked` the Fractures earned, `up` the seal standing. A crack
-## or the burst the map had not shown yet plays.
-func set_shell(cracked: int, up: bool) -> void:
+## The shell as the battle stands: `cracked` the Fractures earned, `up` the seal standing, `need`
+## the Fractures the Rupture takes. A crack or the burst the map had not shown yet plays.
+func set_shell(cracked: int, up: bool, need := 0) -> void:
 	var was_cracked := _shell_cracked
 	var was_up := _shell_up
 	_shell_cracked = clampi(cracked, 0, SHELL_CRACK_ORDER.size())
 	_shell_up = up
+	_shell_need = need
 	if not _shell_seen:
 		_shell_seen = true
 		return
@@ -1808,32 +1807,63 @@ func set_shell(cracked: int, up: bool) -> void:
 		_shell_burst_at = _ring_t
 
 
-## The shell's state this frame: {"cracked", "crack_at", "burst" (0 to 1, or -1 standing)}; {} when
-## there is no wall to draw. RIFTGATE_SHELL_DEBUG runs it through its cracks and its burst.
+## The shell's state this frame: {"cracked" (a hex's place round the rift -> the crack that took
+## it), "crack_at", "burst" (0 to 1, or -1 standing), "count" (the Fractures earned), "need" (those
+## the Rupture takes)}; {} when there is nothing to draw. The wall cracks a stretch a Fracture; a
+## trial look (Settings.shell_look, ShellLooks) spends its share of the seven a Fracture, the last
+## Fracture being the Rupture. RIFTGATE_SHELL_DEBUG, or a debug build's BARRIER DEMO, runs it
+## through its cracks and its burst.
 func _shell_now() -> Dictionary:
-	var cracked := _shell_cracked
+	var walled := Settings.shell_look() == "wall"
+	var need := SHELL_CRACK_ORDER.size() if walled else (_shell_need if _shell_need > 0 else 3)
+	var cracked := mini(_shell_cracked, need)
 	var up := _shell_up
 	var crack_at := _shell_crack_at
 	var burst_at := _shell_burst_at
-	if SHELL_DEBUG:
-		var n := SHELL_CRACK_ORDER.size()
-		var step := int(floorf(_ring_t / SHELL_DEBUG_EVERY)) % (n + 3)
-		var since := fmod(_ring_t, SHELL_DEBUG_EVERY)
+	if SHELL_DEBUG or (OS.is_debug_build() and bool(Settings.display.get("shell_demo", false))):
+		var n := need if walled else need - 1   # a look stands through every Fracture but the last, the Rupture's own
+		var every := SHELL_DEBUG_EVERY if walled else ShellLooks.DEBUG_EVERY
+		var step := int(floorf(_ring_t / every)) % (n + 3)
+		var since := fmod(_ring_t, every)
 		cracked = mini(step, n)
 		up = step <= n
 		crack_at = {}
 		for k in range(cracked):
-			crack_at[k] = _ring_t - since - float(cracked - 1 - k) * SHELL_DEBUG_EVERY
-		burst_at = _ring_t - since - float(step - n - 1) * SHELL_DEBUG_EVERY if not up else -1.0
+			crack_at[k] = _ring_t - since - float(cracked - 1 - k) * every
+		burst_at = _ring_t - since - float(step - n - 1) * every if not up else -1.0
 	var burst := -1.0
 	if not up:
 		if burst_at < 0.0 or _ring_t - burst_at >= SHELL_BURST_S:
 			return {}   # gone with the seal
 		burst = (_ring_t - burst_at) / SHELL_BURST_S
 	var plate_crack := {}   # hex's place round the rift -> its crack's number
-	for k in range(cracked):
-		plate_crack[int(SHELL_CRACK_ORDER[k])] = k
-	return {"cracked": plate_crack, "crack_at": crack_at, "burst": burst}
+	if walled:
+		for k in range(cracked):
+			plate_crack[int(SHELL_CRACK_ORDER[k])] = k
+	else:
+		plate_crack = ShellLooks.spent(cracked, need, SHELL_CRACK_ORDER)
+	return {"cracked": plate_crack, "crack_at": crack_at, "burst": burst, "count": cracked, "need": need}
+
+
+## The trial looks' painter, made when one is first drawn.
+func _shell_painter() -> ShellLooks:
+	if _shell_looks == null:
+		_shell_looks = ShellLooks.new(self)
+	return _shell_looks
+
+
+var _shell_ground: Array = []   # what a trial look laid on the ground this frame, in map space (_draw_shell_ground)
+
+
+## What a trial look lays on the ground, under the rift, the overlays and everything standing.
+func _draw_shell_ground(map: BattleMap) -> void:
+	_shell_ground = []
+	var look := Settings.shell_look()
+	if look == "wall":
+		return
+	var now := _shell_now()
+	if not now.is_empty():
+		_shell_ground = _shell_painter().draw_ground(map, now, look)
 
 
 ## The wall's stretches: every edge of the seven that faces a hex on the field neither theirs nor
@@ -1851,12 +1881,16 @@ func _shell_walls(map: BattleMap) -> Array:
 	var along := 0.0
 	for i in range(hexes.size()):
 		var c := center(hexes[i])
+		var hb := base(hexes[i])
 		var corners := MapOrient.corners(c, HEX_SIZE)
 		var mine: Array = []
 		for n in Hex.neighbors(hexes[i]):
 			if not map.has(n) or inside.has(n):
 				continue
-			var nc := center(n)
+			# Where the neighbour lies on the grid, never where its top is drawn: a chasm's is far down
+			# the glass, and beside a gorge a stretch stood on another edge than its own and left its
+			# own open (Ryan, 22 December: "I see this kind of broken shield too often").
+			var nc := base(n) + c - hb
 			var pair: Array = []   # the two corners nearest the neighbour: the edge between them
 			var order := range(6)
 			order.sort_custom(func(x: int, y: int) -> bool: return corners[x].distance_to(nc) < corners[y].distance_to(nc))
@@ -1864,7 +1898,6 @@ func _shell_walls(map: BattleMap) -> Array:
 			mine.append(pair)
 		# Round the rift the way the hexes run: each hex's edges by their bearing from the mouth.
 		mine.sort_custom(func(x: Array, y: Array) -> bool: return ((x[0] + x[1]) * 0.5 - c).angle() < ((y[0] + y[1]) * 0.5 - c).angle())
-		var hb := base(hexes[i])
 		for pair in mine:
 			# Each end stands on the highest ground outside at its corner (Ryan, 25 November: "Raised
 			# terrain looks weird next to the shell"): a raised hex outside is in front of the wall and
@@ -1916,15 +1949,23 @@ func _draw_field_units(map: BattleMap) -> void:
 	for u in field.units:
 		items.append([_unit_center(u).y, u])
 	var now := _shell_now()
+	var look := Settings.shell_look()
 	var mouth := Vector2.ZERO
-	if not now.is_empty():
+	var behind: Array = []   # what is drawn so far that a machine further down the glass stands in front of, as rects on the screen
+	if not now.is_empty() and look == "wall":
 		for r in map.rift_hexes:
 			mouth += center(r)
 		mouth /= float(maxi(1, map.rift_hexes.size()))
 		for w in _shell_walls(map):
 			items.append([float(w["y"]), w])
+	elif not now.is_empty():
+		# A trial look: what it stands on the field takes its place in the order as the wall's
+		# stretches do, and what it laid on the ground (_draw_map) is behind every machine.
+		for it in _shell_painter().items(map, now, look):
+			items.append([float(it["y"]), it])
+		for r in _shell_ground:
+			behind.append(Rect2(to_screen((r as Rect2).position), (r as Rect2).size * zoom))
 	items.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
-	var behind: Array = []   # what is drawn so far that a machine further down the glass stands in front of, as rects on the screen
 	for it in items:
 		if it[1] is Unit:
 			var u: Unit = it[1]
@@ -1943,6 +1984,10 @@ func _draw_field_units(map: BattleMap) -> void:
 			var rise := Vector2(0.0, -HEX_SIZE * SHELL_HEIGHT * 1.12)
 			var r := Rect2(a, Vector2.ZERO).expand(b).expand(a + rise).expand(b + rise).grow(_px(4.0))
 			behind.append(Rect2(to_screen(r.position), r.size * zoom))
+		elif (it[1] as Dictionary).has("draw"):
+			(it[1]["draw"] as Callable).call()
+			var covered: Rect2 = it[1]["rect"]
+			behind.append(Rect2(to_screen(covered.position), covered.size * zoom))
 		else:
 			_draw_cache(it[1])
 			var cc := center((it[1] as Dictionary)["pos"])

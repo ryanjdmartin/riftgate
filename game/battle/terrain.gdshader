@@ -14,7 +14,7 @@ uniform float lift = 1.0;          // brightness, since the tiles were tuned unl
 uniform float by_uv = 0.0;         // 1: the tile covers the hex exactly by its UVs (roads)
 uniform float fade_below = 0.0;    // below 0: the colour darkens down to this depth (a chasm's walls and floor)
 uniform float fade_floor = 1.0;    // how dark it is there, a share of the lit tone
-uniform float projected = 0.0;     // 1: made of the projection's light (MAP LOOK), by the tile's lightness, a face that stands darker than a top
+uniform float projected = 0.0;     // 1: made of the projection's light (MAP LOOK), by the tile's lightness, a face that stands darker than a top; 2: what stands on it wearing this tile (a crag, a tower, rubble), drawn as every prop is (projection_stands)
 
 varying vec3 wpos;
 varying vec3 side;      // the surface's own way up, for the projection's faces
@@ -40,10 +40,17 @@ void fragment() {
 	if (projected > 0.5) {
 		float l = projection_luma(texture(tile, uv).rgb);
 		float shade = lift / 1.35;   // the scenery's step darker (Map3D.SCENERY_SHADE), kept
-		vec3 c = ripple > 0.0 ? projection_water(l * 1.7) * breathe : projection_land(l * 1.25 * shade + clamp((wpos.y + 12.0) / 70.0, 0.0, 1.0) * 0.3) * (0.55 + 0.45 * shade);
+		vec3 c = ripple > 0.0 ? projection_water(l * 1.7) * breathe : projection_land(l * 1.25 * shade + (fade_below < 0.0 ? 0.22 : clamp((wpos.y + 12.0) / 70.0, 0.0, 1.0) * 0.3)) * (0.55 + 0.45 * shade);
 		float face = 1.0 - smoothstep(0.45, 0.8, abs(normalize(side).y));
 		ALBEDO = vec3(0.0);
 		SPECULAR = 0.0;
-		EMISSION = c * mix(1.0, 0.42, face) * fade * projection_scan(FRAGCOORD.xy);
+		// A chasm is a gorge under the projection, its walls and floor seen to the bottom (Ryan, 22
+		// December: "they should look like gorges still - it's the sprite world that has the black
+		// chasm"), so its depth takes half the dark the lit ground's does.
+		float deep = fade_below < 0.0 ? mix(1.0, 0.78, clamp(depth / fade_below, 0.0, 1.0)) : 1.0;
+		EMISSION = c * mix(1.0, fade_below < 0.0 ? 0.6 : 0.42, face) * deep * projection_scan(FRAGCOORD.xy);
+		if (projected > 1.5) {
+			EMISSION = projection_stands(l, 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, FRAGCOORD.xy);
+		}
 	}
 }

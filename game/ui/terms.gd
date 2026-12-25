@@ -141,7 +141,7 @@ static func group(id: String) -> String:
 	return str(TABLE.get(id, ["", "plain"])[1])
 
 
-## A group's colour, read live, so a debug build's COLOURS page moves it (ColourTuner).
+## A group's colour, read live from the palette.
 static func group_colour(g: String) -> Color:
 	match g:
 		"buff":
