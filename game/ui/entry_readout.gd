@@ -289,16 +289,16 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 			lays.append(marked(parts_line("effect", parts, "kw"), chip))
 		elif Face.ACT_AGAIN_KEYWORDS.has(k):
 			after.append(marked(parts_line("effect", [_bare(word(label))], "kw"), chip))
-		elif k in [Face.Keyword.LURE, Face.Keyword.DISRUPT, Face.Keyword.DISPEL]:
+		elif k in [Face.Keyword.LURE, Face.Keyword.DISRUPT]:
 			lays.append(marked(parts_line("effect", [_bare(word(label))], "kw"), chip))
-		elif (Face.AREA_KEYWORDS.has(k) or k == Face.Keyword.CHAIN) and not f.is_debuff():
+		elif k in [Face.Keyword.DISPEL, Face.Keyword.CHAIN] or (Face.AREA_KEYWORDS.has(k) and not f.is_debuff()):
 			# Area by shape, numbered (Ryan, 28 October): what each foe past the target takes, its
 			# change from the component's own marked as every number's is (the drum's Spread 1);
 			# Chain's the same, what each Shocked conductor takes, plain (29 October: no strike is
-			# aimed at it, so its charge stands).
+			# aimed at it, so its charge stands), a debuff's too; and a Purge's stacks off each buff.
 			var counted := Templates.parts("term.count", {"term": label, "n": num(str(n), n, own)})
 			_bare(counted[0])
-			land.append(marked(parts_line("effect", counted, "kw"), chip))
+			(lays if k == Face.Keyword.DISPEL else land).append(marked(parts_line("effect", counted, "kw"), chip))
 		else:
 			land.append(marked(parts_line("effect", [_bare(word(label))], "kw"), chip))
 	out.append_array(land)

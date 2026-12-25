@@ -3310,6 +3310,20 @@ func test_a_bar_ticks_its_ones_and_its_fives_alone_where_the_ones_crowd() -> voi
 	assert_eq(Hud.tick_step(0.0, 10), 0, "nor a bar with no width")
 
 
+## A keyword with a number says it: a Purge's stacks, and the arc of a debuff that carries Chain (the
+## Storm Petrel's Striker), beside a weapon's; a debuff's area has no blow to number.
+func test_a_debuffs_purge_and_chain_say_their_numbers() -> void:
+	var db := ContentDB.load_default()
+	var f := db.build_face({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["dispel", "chain", "cleave"], "dispel": 2, "chain": 3, "heat": 1})
+	assert_true(f.is_debuff(), "a debuff")
+	var said: Array = []
+	for l in EntryReadout.lines_for(f, 1, -1, f, [], [], db):
+		said.append(EntryReadout.line_text(l))
+	for words in ["Purge 2", "Chain 3", "Spread"]:
+		assert_true(said.has(words), "%s on a line of its own: %s" % [words, said])
+	assert_true(f.describe().contains("Purge 2") and f.describe().contains("Chain 3"), "and in the compact line: %s" % f.describe())
+
+
 ## Every icon on a die face is in its readout (Ryan, 2 November: "any icon on a die face NEEDS to
 ## be represented in the popup, star icon before the unique effect for instance"): for every
 ## component in content, the die's big glyph, each keyword chip, each rule's own mark (9 December:
