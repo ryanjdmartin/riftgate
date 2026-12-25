@@ -199,7 +199,6 @@ func sync(sites: Array, dial: Dictionary, chosen: String) -> void:
 	_hang(blocks.mesh(), _holo)
 	_hang(marks.mesh(), _marks)
 	_brackets()
-	_frame()
 
 
 ## The city in brackets: `chosen` alone changed.
@@ -208,7 +207,6 @@ func choose(chosen: String) -> void:
 		return
 	_chosen = chosen
 	_brackets()
-	_frame()
 
 
 ## Where a city stands on the glass, in design pixels; Vector2.INF for one the table lacks.
