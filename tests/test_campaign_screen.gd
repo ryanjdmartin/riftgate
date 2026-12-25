@@ -952,6 +952,15 @@ func test_the_places_build_and_show_the_run() -> void:
 		lines += str(l[0]) + "\n"
 	assert_true(lines.contains(MissionMap.city_name(s._db, s.run.cities[front])), "its plate names it")
 	assert_true(lines.contains("FALLS IN"), "and says how long it holds")
+	# Where the table's eye stands is the glass's and the pages' to say, never the city's: a city
+	# chosen, or the run shown anew, searches no framing again (the campaign code audit, 25 December).
+	var table := s._map.table
+	var eye: Vector3 = table._eye_goal
+	table._eye_goal = eye + Vector3.ONE
+	table.choose(str(s.run.fronts()[1]))
+	table.sync(HoloTable.sites_of(s.run), HoloTable.dial_of(s.run), front)
+	assert_eq(table._eye_goal, eye + Vector3.ONE, "the table framed no second time")
+	table._eye_goal = eye
 	s._choose_front(front)
 	_fight(s, Battle.Outcome.VICTORY)
 	s._on_primary()
