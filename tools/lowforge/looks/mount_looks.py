@@ -16,7 +16,9 @@ foe (a lens, a mouth, a light, a pole, an aerial) and a buff stands to itself or
 A look's light is one mark on it, never violet, which is the enemy's. A fight looks down on a
 machine from behind, so what makes a look is on its top or shows from its back. Equipment stands a
 third larger than the dish whose fit it borrows (STAND): at the dish's own size it is a dozen
-pixels in a fight on the phone.
+pixels in a fight on the phone. A broad one is cut at its top corners: the Polar Bear runs its
+mounts in to seal itself, and what stands there keeps inside its shoulders (z + y + 1.4 |x| under
+23 or so).
 
 Built as the classes are (models_low.SHAPES): x right, y down the mount's line, z up, the socket at
 the origin."""
@@ -128,10 +130,15 @@ class Place:
         u, v = pts[1] - pts[0], pts[3] - pts[0]
         return _quad(self.b, [tuple(p) for p in pts], material, label, (pts[0], v.normalized(), u.normalized(), self.way((0, 1, 0)), (u.length, v.length)))
 
-    def hazard(self, x0, x1, y0, y1, z0, z1, label):
-        """A bar across the mount in hazard stripes from edge to edge."""
+    def slab(self, w0, w1, y0, y1, z0, z1, material, label):
+        """A bar across the mount, `w0` either side of the line at `z0` and `w1` at `z1`."""
+        s = [(-w0, z0), (w0, z0), (w1, z1), (-w1, z1)]
+        return self.loft([(y0, s), (y1, s)], material, label)
+
+    def hazard(self, x0, x1, y0, y1, z0, z1, label, cut=(0.0, 0.0)):
+        """A bar across the mount in hazard stripes from edge to edge, its ends drawn in by `cut` at `z0` and at `z1`."""
         tile = (z1 - z0) / 0.3125   # the stripes take 5/16 of their tile, from 11/32 up it
-        s = rect((x0 + x1) / 2.0, x1 - x0, z0, z1)
+        s = [(x0 + cut[0], z0), (x1 - cut[0], z0), (x1 - cut[1], z1), (x0 + cut[1], z1)]
         f = (self.at((x0, y0 - 0.34375 * tile, z0 - 0.34375 * tile)), self.way((0, 0, 1)), self.way((1, 0, 0)), self.way((0, 1, 0)), (tile * self.k, tile * self.k))
         return self.b.loft([(y0, s), (y1, s)], "steel.stripe", label, self.m, True, f)
 
@@ -174,26 +181,26 @@ def hive(h):
 
 def door(h):
     """A blast door on a ram: two leaves meeting in a stepped seam between hazard bars."""
-    h.prism("y", (0.0, 2.4, 0.0), 3.0, 4.8, "steel.dark", "door_ram")
-    h.prism("y", (0.0, 5.4, 0.0), 2.0, 3.0, "steel.plate", "door_rod")
-    h.box(-6.0, 6.0, 5.6, 7.4, -1.7, 1.7, "steel.dark", "door_beam")
-    h.box(-7.4, 7.4, 7.2, 9.4, -4.8, 4.8, "bore.void", "door_gap")
-    for x0, x1, z0, z1 in ((0.5, 7.8, 0.4, 4.9), (2.6, 7.8, -4.9, 0.4), (-7.8, 1.7, -4.9, -0.4), (-7.8, -0.4, -0.4, 4.9)):
-        h.box(x0, x1, 7.2, 10.4, z0, z1, "steel.plate", "door_leaf")
-    for z0, z1 in ((4.9, 7.4), (-7.4, -4.9)):
-        h.hazard(-7.8, 7.8, 6.8, 10.9, z0, z1, "door_bar")
+    h.prism("y", (0.0, 1.5, 0.0), 3.0, 3.0, "steel.dark", "door_ram")
+    h.prism("y", (0.0, 3.5, 0.0), 2.0, 2.2, "steel.plate", "door_rod")
+    h.box(-6.0, 6.0, 3.6, 5.4, -1.7, 1.7, "steel.dark", "door_beam")
+    h.box(-6.6, 6.6, 5.2, 7.2, -4.8, 4.8, "bore.void", "door_gap")
+    for x0, x1, z0, z1 in ((0.5, 7.0, 0.4, 4.8), (2.6, 7.0, -4.8, 0.4), (-7.0, 1.7, -4.8, -0.4), (-7.0, -0.4, -0.4, 4.8)):
+        h.box(x0, x1, 5.2, 8.2, z0, z1, "steel.plate", "door_leaf")
+    for z0, z1, cut in ((4.8, 7.2, (0.0, 2.0)), (-7.2, -4.8, (2.0, 0.0))):
+        h.hazard(-7.0, 7.0, 4.8, 8.4, z0, z1, "door_bar", cut)
 
 
 def jack(h):
     """A hydraulic pit prop stood between two pads."""
     h.box(-2.4, 2.4, 0.0, 3.0, -4.6, -0.6, "steel.dark", "jack_arm")
     for z0, z1, label in ((-7.2, -5.4, "jack_foot"), (5.4, 7.2, "jack_head")):
-        h.box(-5.4, 5.4, 1.2, 9.4, z0, z1, "steel.plate", label, centre=(0.0, 5.3, (z0 + z1) / 2.0))
-    h.prism("z", (0.0, 5.3, -2.5), 3.4, 6.0, "steel.panel", "jack_ram")
-    h.prism("z", (0.0, 5.3, 0.9), 4.0, 2.0, "steel.stripe", "jack_collar")
-    h.prism("z", (0.0, 5.3, 3.6), 2.1, 4.2, "steel.dark", "jack_rod")
+        h.box(-5.2, 5.2, 0.6, 8.6, z0, z1, "steel.plate", label, centre=(0.0, 4.6, (z0 + z1) / 2.0))
+    h.prism("z", (0.0, 4.6, -2.5), 3.4, 6.0, "steel.panel", "jack_ram")
+    h.prism("z", (0.0, 4.6, 0.9), 4.0, 2.0, "steel.stripe", "jack_collar")
+    h.prism("z", (0.0, 4.6, 3.6), 2.1, 4.2, "steel.dark", "jack_rod")
     for s in (-1.0, 1.0):
-        h.beam((s * 4.6, 5.3, -5.6), (s * 3.0, 5.3, -0.4), 1.4, 2.4, "steel.dark", "jack_stay")
+        h.beam((s * 4.6, 4.6, -5.6), (s * 3.0, 4.6, -0.4), 1.4, 2.4, "steel.dark", "jack_stay")
 
 
 def halo(h):
@@ -210,12 +217,12 @@ def halo(h):
 
 def fins(h):
     """A radiator: four upright plates, the heat showing between them."""
-    h.box(-3.0, 3.0, 0.0, 2.6, -3.0, 3.0, "steel.dark", "fin_arm")
-    h.box(-6.4, 6.4, 2.4, 8.6, -5.7, 5.7, "amber.glow", "fin_core")
-    for x in (-6.6, -2.2, 2.2, 6.6):
-        h.box(x - 0.8, x + 0.8, 1.8, 9.8, -6.4, 6.4, "steel.plate", "fin", centre=(x, 5.8, 0.0))
-    for z0, z1 in ((-7.2, -5.6), (5.6, 7.2)):
-        h.box(-7.0, 7.0, 2.2, 8.8, z0, z1, "steel.dark", "fin_header")
+    h.box(-3.0, 3.0, 0.0, 2.0, -3.0, 3.0, "steel.dark", "fin_arm")
+    h.box(-5.6, 5.6, 1.6, 7.2, -5.2, 5.2, "amber.glow", "fin_core")
+    for x in (-5.85, -1.95, 1.95, 5.85):
+        h.box(x - 0.75, x + 0.75, 1.0, 8.4, -5.4, 5.4, "steel.plate", "fin", centre=(x, 4.7, 0.0))
+    for z0, z1, w0, w1 in ((-7.2, -5.0, 5.2, 6.4), (5.0, 7.2, 6.4, 5.2)):
+        h.slab(w0, w1, 1.4, 7.6, z0, z1, "steel.dark", "fin_header")
 
 
 def shells(h):
@@ -273,12 +280,12 @@ def panels(h):
 def fork(h):
     """A tuning fork stood on its stem, a field lit between the tines."""
     h.box(-2.2, 2.2, 0.0, 5.0, -4.6, 0.6, "steel.dark", "fork_arm")
-    h.case(-5.8, 5.8, 4.4, 9.4, -5.6, -1.8, 1.4, "steel.plate", "fork_yoke")
+    h.case(-5.8, 5.8, 3.8, 8.8, -5.6, -1.8, 1.4, "steel.plate", "fork_yoke")
     for x in (-4.45, 4.45):
-        tine = [[(x - w, y0, z), (x + w, y0, z), (x + w, y1, z), (x - w, y1, z)] for z, w, y0, y1 in ((-2.0, 1.35, 4.8, 9.0), (6.2, 1.35, 4.8, 9.0), (8.2, 0.8, 5.6, 8.2))]
-        h.rings(tine, "steel.plate", "fork_tine", centre=(x, 6.9, 3.0))
+        tine = [[(x - w, y0, z), (x + w, y0, z), (x + w, y1, z), (x - w, y1, z)] for z, w, y0, y1 in ((-2.0, 1.35, 4.2, 8.4), (6.2, 1.35, 4.2, 8.4), (8.1, 0.8, 5.0, 7.6))]
+        h.rings(tine, "steel.plate", "fork_tine", centre=(x, 6.3, 3.0))
     for z in (0.8, 4.6):
-        h.box(-3.2, 3.2, 6.3, 7.5, z - 0.75, z + 0.75, "amber.corona", "fork_field")
+        h.box(-3.2, 3.2, 5.7, 6.9, z - 0.75, z + 0.75, "amber.corona", "fork_field")
 
 
 # ---------------------------------------------------------------- debuffs: something turned at the foe
@@ -301,10 +308,10 @@ def horn(h):
     h.prism("y", (0.0, 1.6, 0.0), 3.4, 3.2, "steel.dark", "horn_driver")
     def mouth(w, t, c):
         return [(-w + c, -t), (w - c, -t), (w, -t + c), (w, t - c), (w - c, t), (-w + c, t), (-w, t - c), (-w, -t + c)]
-    h.loft([(2.8, mouth(1.9, 1.6, 0.5)), (6.0, mouth(3.0, 2.2, 0.6)), (8.6, mouth(5.0, 3.4, 0.8)), (10.4, mouth(7.4, 4.9, 1.0))], "steel.plate", "horn_bell", cap=False)
-    h.loft([(4.6, mouth(1.5, 1.2, 0.4)), (6.6, mouth(2.6, 1.9, 0.5)), (9.0, mouth(4.6, 3.0, 0.7)), (10.9, mouth(6.4, 3.9, 0.8))], "livery.livery", "horn_throat", cap=False)
-    h.disc((0.0, 5.0, 0.0), 1.6, "bore.void", "horn_dark", 8)
-    h.rim(mouth(7.7, 5.2, 1.0), mouth(6.3, 3.8, 0.8), 10.0, 11.2, "steel.plate", "horn_rim")
+    h.loft([(2.4, mouth(1.9, 1.6, 0.5)), (5.2, mouth(3.0, 2.2, 0.8)), (7.6, mouth(5.0, 3.4, 1.4)), (9.2, mouth(7.1, 4.7, 1.9))], "steel.plate", "horn_bell", cap=False)
+    h.loft([(4.0, mouth(1.5, 1.2, 0.4)), (5.8, mouth(2.6, 1.9, 0.7)), (8.0, mouth(4.6, 3.0, 1.1)), (9.7, mouth(6.1, 3.7, 1.5))], "livery.livery", "horn_throat", cap=False)
+    h.disc((0.0, 4.4, 0.0), 1.6, "bore.void", "horn_dark", 8)
+    h.rim(mouth(7.4, 5.0, 2.0), mouth(6.0, 3.6, 1.5), 8.8, 10.0, "steel.plate", "horn_rim")
     h.prism("z", (0.0, 1.8, 3.7), 2.5, 1.4, "steel.plate", "horn_seat")
     h.spun("z", (0.0, 1.8, 4.3), [(0.0, 2.1), (2.0, 2.1), (3.0, 1.1)], "amber.lit", "horn_beacon")
 
@@ -621,8 +628,8 @@ def drum_port(h):
 # ---------------------------------------------------------------- the round
 
 # Each piece of equipment and how far down the line its front stands in its own form.
-BUFFS = {coil: 11.4, bottles: 9.3, hive: 13.0, door: 10.9, jack: 9.4, halo: 10.0, fins: 9.8, shells: 9.2, drone: 11.8, censer: 11.0, panels: 12.6, fork: 9.4}
-DEBUFFS = {eye: 11.1, horn: 11.2, aerial: 8.8, flares: 9.0, saucer: 12.0, fan: 8.9, lamp: 10.8, magnet: 11.4}
+BUFFS = {coil: 11.4, bottles: 9.3, hive: 13.0, door: 8.4, jack: 8.6, halo: 10.0, fins: 8.4, shells: 9.2, drone: 11.8, censer: 11.0, panels: 12.6, fork: 8.8}
+DEBUFFS = {eye: 11.1, horn: 10.0, aerial: 8.8, flares: 9.0, saucer: 12.0, fan: 8.9, lamp: 10.8, magnet: 11.4}
 # Each weapon, the class whose fit it borrows and its form through a port.
 WEAPONS = {rotary: ("barrel", rotary_port), rails: ("twin_barrel", rails_port), mortar: ("rack", mortar_port), laser: ("barrel", laser_port), flamer: ("twin_barrel", flamer_port),
            claw: ("barrel", claw_port), rockets: ("rack", rockets_port), coilgun: ("barrel", coilgun_port), harpoon: ("barrel", harpoon_port), drum: ("rack", drum_port)}
