@@ -40,11 +40,12 @@ but the three questions below. No balance number moved. What was wrong:
   save cut short by the app closing was lost with the one before it.
 - **The main menu.** The quick battle and the instant skirmish took more than four Frames. A kept
   setup lost the module in the slot an upgrade adds, and fielded a piece sent back to design.
-- **The pages.** A finger's tap beside a popup shut it and pressed what lay under it. The settings
-  went under the page they had drawn again; a codex under the popup it came from. A Frame's page put
-  back as it was still offered SAVE. The showroom's cards kept a damaged city's mark-up after its
-  repair. Back opened the menu over an open log, END TURN's question or a pack's formation, and a
-  finger on a formation's Sprite could shut the codex it had just opened.
+- **The pages.** A finger's tap beside a popup shut it and pressed what lay under it. A finger on a
+  keyword of a card opened its tip and chose the card as well: on the main menu, reading an upgrade
+  took it. The settings went under the page they had drawn again; a codex under the popup it came
+  from. A Frame's page put back as it was still offered SAVE. The showroom's cards kept a damaged
+  city's mark-up after its repair. Back opened the menu over an open log, END TURN's question or a
+  pack's formation, and a finger on a formation's Sprite could shut the codex it had just opened.
 - **The frame.** The menus' scanlines, some 640 rects on the phone, were drawn again every frame,
   behind a battle too; a tap on the mission map framed the whole table again; a battle was made
   before its loading cover came up.

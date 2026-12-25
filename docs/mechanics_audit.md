@@ -28,8 +28,8 @@ answered and the rest is struck, built or a task.
 
 ## Where it stands
 
-Every mismatch the records settle is fixed on `claude/eager-thompson-mv9stk`, each with a test that
-failed first. No balance number moved. What played wrong:
+Every mismatch the records settle is fixed on `claude/eager-thompson-mv9stk`, each bug with a test
+that failed first. No balance number moved. What played wrong:
 
 - **Swallowed.** The die of a Frame out of play still rolled, so the Giant Sloth, the Cassowary and
   the Nemesis gained while they were gone; a Frame came back a round short on every cooldown and
