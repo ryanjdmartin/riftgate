@@ -7781,7 +7781,7 @@ func _release_swallowed(f: Foe, why: String = "falls") -> void:
 			keep.append(m)
 		if freed:
 			ms.unit.modifiers = keep
-			if state == State.ASSIGN:
+			if state == State.ASSIGN and not _foes_turn:
 				ms.assigned = false   # let go in the player's turn, it acts this round
 				_turn_opens(ms)       # on the roll it was owed: its die stood down as the round opened
 			log.append(Templates.say("log.lets_go_reels" if why == "reels" else "log.lets_go_defeated", {"name": f.display_name, "target": ms.unit.display_name}))
