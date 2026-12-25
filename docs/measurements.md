@@ -15394,3 +15394,21 @@ The same forty runs from seed 1 again (`tools/campaign_run.gd -- --runs 40`, `do
 46 a battle, 0 to 200, where the report of 20 December said 162, 100 to 200. The plain player still
 loses every battle, 86% of them to a wipe, so a city falls with most of its gate standing. The rest of
 the report stands where it stood: 884 fights to 888, and no rate moved past a few points.
+
+## 25 December: the Mole's drill in a squad, a direction
+
+**The question** (the review of the audit's branch): the entry above on the drill measured the Mole
+alone. The line that went did one thing more than fail to hold: until its machine was ready it left
+the mark out of the drill's score, so in a squad the bot spent the drill later in the round and
+now and then on another Sprite. Does a squad lose by its going?
+`tools/balance.gd -- --seeds 10 --policies greedy --rows team:mole+polar_bear+kite,team:mole@magma+badger+echidna --team mole,polar_bear,kite --team mole@magma,badger,echidna`,
+parts 0 and 5 of 8 (51 cells of 202, 510 fights), the branch at `3c4ff492` with the old line put
+back and without it, the same fights on the same seeds.
+
+| The squad | Won, the old line | Won, without it | HP lost, the old line | HP lost, without it |
+|---|---|---|---|---|
+| The Mole, the Polar Bear, the Kite | 92.8% | 94.4% | 17.6% | 16.6% |
+| The Magma Mole, the Badger, the Echidna | 92.3% | 92.3% | 14.1% | 14.0% |
+
+Read: no squad loses by it; two cells of the 51 moved, both for the better. A direction, on two
+squads and a quarter of the packs.
