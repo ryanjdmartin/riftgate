@@ -3795,6 +3795,19 @@ static func raging(u) -> bool:
 	return has(u, "rage")
 
 
+## What makes this machine immune to every debuff just now, by its name (immune, static, naming
+## "debuffs"): its Rage, or its Juggernaut under Unstoppable I; "" for nothing.
+static func debuff_proof(u) -> String:
+	if u == null or u is Foe:
+		return ""
+	for pair in _taking_part(u, "static", null):
+		var eff: Dictionary = pair[0]
+		if str(eff.get("effect", "")) == "immune" and str(eff.get("value", "")) == "debuffs":
+			var held := str(eff.get("when", ""))
+			return str(status_name(held)) if STATUS.has(held) else pair[1].name
+	return ""
+
+
 ## Does this status land on nothing here: one a machine's immunity names (immune, static: the Glacial
 ## Mole's Brittle, the Magma Mole's Ablate; Ryan, 24 November: "Passive gains: Immune to Brittle"),
 ## the status or its machine's form of it; or, where it names "debuffs", every cleansable one, what a

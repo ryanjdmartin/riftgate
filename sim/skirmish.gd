@@ -4772,12 +4772,12 @@ func _strike(f: Foe, t: MechState) -> void:
 
 ## A foe's move's Resolve on one machine (29 November): the riders its `landed` hits earned, felled
 ## or not, a stack a hit of every status a rider lays, the entry the die shows jammed or corrupted,
-## Exposed once. A Ward turns them all away; a raging machine takes no debuff (the Nemesis's Rage,
-## Ryan, 23 November: "Immune to all debuffs"); a machine the hits wrecked takes none.
+## Exposed once. A Ward turns them all away, and so does an immunity to every debuff (turned_by); a
+## machine the hits wrecked takes none.
 func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
 	if landed <= 0 or not t.alive():
 		return
-	# A Ward or a Rage turns away every rider a foe's blows lay (each a debuff); the damage has landed.
+	# A Ward, or an immunity to debuffs, turns away every rider a foe's blows lay; the damage has landed.
 	var by := turned_by(t)
 	if not by.is_empty():
 		if _rides(f):
@@ -7074,15 +7074,14 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 ## riders at its Resolve, every move's own, a purge, a take, a swallow, and the forecast's
 ## reads of them): its Ward, whatever the act (the rules, Ward: "no rider a foe lays lands on this
 ## machine ..., from a blow or from a move of its own"; "On either side a Ward turns the whole thing
-## and stands"), or its Rage, a debuff (the Nemesis's, Ryan, 23 November: "Immune to all debuffs",
-## a swallow's Swallowing among them); a `debuff` false is an act that lays none (a purge, a take).
-## "" for nothing.
+## and stands"), or, a debuff, what makes it immune to them all (Effects.debuff_proof: the Nemesis's
+## Rage, Ryan, 23 November: "Immune to all debuffs", and the Wild Boar's Juggernaut under Unstoppable
+## I, 3 December), a swallow's Swallowing among them; a `debuff` false is an act that lays none (a
+## purge, a take). "" for nothing.
 static func turned_by(ms: MechState, debuff := true) -> String:
 	if Effects.has(ms.unit, "ward"):
 		return "Ward"
-	if debuff and Effects.raging(ms.unit):
-		return "Rage"
-	return ""
+	return Effects.debuff_proof(ms.unit) if debuff else ""
 
 
 ## Whether a Sprite's move is turned away from this machine (turned_by), told in the move's words
@@ -7634,7 +7633,7 @@ static func swallow_source(f: Foe) -> String:
 func _swallow(f: Foe, t: MechState, rounds: int) -> void:
 	var what := str(f.action.get("name", "swallows"))
 	if _move_turned(f, t, f.action, "swallows"):
-		return   # Swallowing is a debuff (the rules, Swallowed): a Ward or a Rage turns it away
+		return   # Swallowing is a debuff (the rules, Swallowed): what turns one away turns it
 	if is_out(t, f) or Effects.has(t.unit, "swallowing") or swallow_room() < 2:
 		log.append(Templates.say("log.move", {"name": f.display_name, "move": what, "result": Templates.say("log.nothing_to_take")}))
 		return

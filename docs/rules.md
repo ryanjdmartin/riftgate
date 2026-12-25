@@ -175,7 +175,7 @@ fights against one pack at a time (a hunter's catch included). The depth lives i
   turn back is no reboot, which still wants a turn that spent nothing); Versatile, a module slot
   more, then another and a reroll for the team as each of its turns starts.
   The Wild Boar's, a tier one's: Unstoppable, Juggernaut cleansing it as it is gained and making it
-  immune to every Debuff while it holds, then its weapons' Penetrate Suppressing each Sprite it
+  immune to every Debuff while it holds, a swallow among them, then its weapons' Penetrate Suppressing each Sprite it
   reaches, the target never; Unbreakable, its Armoured kept to a third, rounded down, as its turn
   starts in place of going, then its weapons dealing its whole Armour more on every hit while it
   holds Juggernaut.
