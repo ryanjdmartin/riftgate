@@ -43,7 +43,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1990 tests, 465,055 checks, green on 4.8 stable (24 December, the shell's trial looks and the wall whole beside a gorge, with main merged). Read the
+- Tests: 1991 tests, 465,264 checks, green on 4.8 stable (25 December, the shell's dome redrawn). Read the
   checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
   SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
   cloud session (at times past 400 seconds), ten and a half on the desk.
@@ -144,7 +144,9 @@ play line in the to-do's Ryan list.
   build's TRIALS, BARRIER stands one of five looks in the wall's place (pylons, bramble, dome,
   ground, storm; `game/battle/shell_looks.gd`) and BARRIER DEMO runs it through its Fractures and
   its Rupture; the wall is the game's until his pick, and stands whole beside a gorge (it stood
-  on the wrong edges there, the broken shield he kept seeing).
+  on the wrong edges there, the broken shield he kept seeing). The dome was redrawn on 25 December
+  as a field of pixels that tears apart as it curves over and ends short of the rift, on his words
+  (the proposal has them, and what the session chose where they left it open).
 - **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
   battles (`game/campaign/`, the main menu's CAMPAIGN), in three places built in code on Ryan's
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly

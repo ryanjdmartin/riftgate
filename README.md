@@ -78,8 +78,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     panel that sets up a fight, the skirmish screen hosted over it), `battle_map_view.gd`
     (draws the field and reads the gestures), `map_3d.gd` and `painted_map.gd` (the 3D field
     and the painted other world, composited by `bleed.gd`), `map_orient.gd` (MAP VIEW),
-    `shell_looks.gd` (the rift's shell's five trial looks, a debug build's BARRIER:
-    `docs/shell_looks_proposal.md`),
+    `shell_looks.gd` and `dome_field.gdshader` (the rift's shell's five trial looks, a debug
+    build's BARRIER: `docs/shell_looks_proposal.md`),
     `orders_board.gd`, `top_bar.gd`, `boss_reveal.gd`, `map_tuner.gd`
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
   - `gauntlet/gauntlet_screen.gd` the Gauntlet's screens: the draft, the hangar, the track

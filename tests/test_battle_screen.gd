@@ -2313,13 +2313,6 @@ func test_a_trial_look_stands_its_pieces_round_the_seven() -> void:
 	var canes: Array = looks.items(b.field.map, map._shell_now(), "bramble").filter(func(it: Dictionary) -> bool: return (it["draw"] as Callable).get_method() == "_draw_cane")
 	var thicket := 7 * ShellLooks.CLUMPS
 	assert_true(canes.size() <= thicket - held.size() and canes.size() >= thicket - held.size() * 2, "every hex wears its clumps, the middle of a held hex clear (%d of %d, %d held)" % [canes.size(), thicket, held.size()])
-	# The dome: one piece, in front of everything it covers.
-	Settings.display["shell_look"] = "dome"
-	var dome: Array = looks.items(b.field.map, map._shell_now(), "dome")
-	assert_eq(dome.size(), 1, "the dome is one piece")
-	for h in b.field.map.shell_hexes():
-		assert_true((dome[0]["rect"] as Rect2).has_point(map.center(h)), "over every one of the seven")
-		assert_true(float(dome[0]["y"]) >= map.center(h).y, "and drawn after what stands on them")
 	# The ground's pools: one a hex, painted once.
 	var pool: Dictionary = looks._pool(g, 0)
 	assert_true(pool["body"] is Texture2D and pool["veins"] is Texture2D and pool["stain"] is Texture2D, "a pool has its body, its veins and its stain")
@@ -2331,6 +2324,68 @@ func test_a_trial_look_stands_its_pieces_round_the_seven() -> void:
 	map._ring_t += BattleMapView.SHELL_BURST_S + 0.1
 	assert_true(map._shell_now().is_empty(), "the Rupture takes a look as it takes the wall")
 	Settings.display["shell_look"] = was
+	screen.free()
+
+
+## The dome is a field round the seven and the rift that comes apart as it curves over, "so it doesn't
+## actually cover the rift visually" (Ryan, 24 December), in either view: no part of it reaches the
+## vortex, it covers nothing standing outside it, and what it seals is behind its near side.
+func test_the_dome_covers_neither_the_rift_nor_what_stands_outside_it() -> void:
+	var b := Battle.new(3)
+	var db := ContentDB.load_default()
+	b.setup([db.make_mech("badger"), db.make_mech("kite")], "meadow")
+	var screen: BattleScreen = load("res://game/battle/battle_screen.tscn").instantiate()
+	screen.setup(b)
+	var map: BattleMapView = screen._map
+	var ground := b.field.map
+	var seven := ground.shell_hexes()
+	var looks := map._shell_painter()
+	var was_left := MapOrient.wall_left
+	for left in [true, false]:
+		MapOrient.wall_left = left
+		map.set_field(b.field)
+		var view_name := "wall left" if left else "wall bottom"
+		var g := looks._geometry(ground)
+		var foot := looks._dome_foot(g)
+		var line: PackedVector2Array = foot["grid"]
+		assert_true(line[0].distance_to(line[line.size() - 1]) < 0.01, "its foot is closed (%s)" % view_name)
+		for h in seven + ground.rift_hexes:
+			assert_true(Geometry2D.is_point_in_polygon(map.base(h), line), "round every one of the seven and the rift's five (%s)" % view_name)
+		var ends: PackedFloat32Array = foot["ends"]
+		assert_eq(ends.size(), seven.size() + 1, "a stretch of it to each of the seven, for the Fractures to take (%s)" % view_name)
+		for i in range(1, ends.size()):
+			assert_true(ends[i] > ends[i - 1] and ends[i] < float(foot["length"]), "in order round the rift (%s)" % view_name)
+		var shape := looks._dome_shape(g)
+		assert_true(is_same(looks._dome_shape(g), shape), "its shape is found once (%s)" % view_name)
+		assert_true((shape["held"] as PackedVector2Array).has(map.base(seven[3])), "it comes apart lower in front of the boss (%s)" % view_name)
+		var pieces: Array = shape["pieces"]
+		var nearest := INF
+		for v in shape["mesh"][Mesh.ARRAY_VERTEX]:
+			for piece in pieces:
+				if (piece["src"] as Rect2).has_point(v):
+					nearest = minf(nearest, ((piece["at"] as Rect2).position + (v - (piece["src"] as Rect2).position) * ShellLooks.PX).distance_to(g["eye"]))
+		assert_true(nearest > ShellLooks.HEX * 2.0, "no part of it reaches the vortex: %.0f map pixels from its eye at the nearest (%s)" % [nearest, view_name])
+		var still := {"need": 3, "count": 0, "cracked": {}, "crack_at": {}, "burst": -1.0}
+		var standing: Array = looks.items(ground, still, "dome")
+		assert_eq(standing.size(), pieces.filter(func(p: Dictionary) -> bool: return p["near"]).size(), "its near side takes its place among what stands (%s)" % view_name)
+		assert_eq(looks.draw_ground(ground, still, "dome").size(), pieces.size() - standing.size(), "and the rest is laid down before the overlays (%s)" % view_name)
+		for h in seven:
+			for n in Hex.neighbors(h):
+				if ground.has(n) and not (g["inside"] as Dictionary).has(n):
+					for it in standing:
+						assert_false((it["rect"] as Rect2).has_point(map.center(n)) and float(it["y"]) >= map.center(n).y, "what stands outside it is drawn over it (%s, %s)" % [n, view_name])
+		if not left:
+			var boss := map.center(seven[3])
+			assert_true(standing.any(func(it: Dictionary) -> bool: return (it["rect"] as Rect2).has_point(boss + Vector2(0.0, ShellLooks.HEX)) and float(it["y"]) > boss.y), "the boss stands behind its near side")
+		var flying := still.duplicate()
+		flying["burst"] = 0.3
+		var thrown: Array = looks.items(ground, flying, "dome")
+		for i in range(thrown.size()):
+			assert_true((thrown[i]["rect"] as Rect2).get_center().distance_to(g["mouth"]) > (standing[i]["rect"] as Rect2).get_center().distance_to(g["mouth"]), "the Rupture throws each piece out from the mouth (%s)" % view_name)
+	var before := looks._dome_shape(looks._geometry(ground))
+	b.mechs()[0].pos = seven[0]
+	assert_false(is_same(looks._dome_shape(looks._geometry(ground)), before), "and in front of whatever else comes to stand inside, its shape found again for it")
+	MapOrient.wall_left = was_left
 	screen.free()
 
 
