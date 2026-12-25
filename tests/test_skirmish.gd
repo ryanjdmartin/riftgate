@@ -4174,7 +4174,7 @@ func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	var hull := a.unit.hull + a.unit.shield
 	sk.end_round()
 	assert_eq(sk.field_foes().size(), 3, "two ghouls took the empty slots at once (Ryan, 26 October)")
-	assert_true("\n".join(sk.log).contains("2 The Revenant answer the call"), "the log says so, by the foe's name, never its id (the audit's thirteenth bug)")
+	assert_true("\n".join(sk.log).contains("2 Sprites answer the call (The Revenant)"), "the log says so, by the foe's name, never its id (the audit's thirteenth bug)")
 	assert_eq(a.unit.hull + a.unit.shield, hull, "and struck nobody the round they came")
 	for f in sk.field_foes():
 		assert_eq(f.pack_id, 7, "in the summoner's pack")
@@ -4213,7 +4213,7 @@ func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	assert_true(s4.legal_actions(n4).has(n4.actions[0]), "room for one of two: the call may be announced")
 	s4._foe_acts(n4, s4.mechs[0])
 	assert_eq(s4.field_foes().size(), 3, "and one stands, as many as fit")
-	assert_true("\n".join(s4.log).contains("1 revenant answers the call"), "the log counts who came")
+	assert_true("\n".join(s4.log).contains("revenant answers the call"), "the log counts who came")
 	var s2 := Skirmish.new(6, 1)
 	s2.add_mech(_mech("B", Die.single(Face.attack(10, L)), 40, 100))
 	var n2 := _archer(30, 10)

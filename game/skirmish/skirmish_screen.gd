@@ -1763,7 +1763,7 @@ func _log_text() -> String:
 	var n := sk.log.size()
 	var out := ""
 	if n == 0:
-		out = "[color=#%s]> round %d // awaiting orders[/color]\n" % [Color(Palette.HUD, 0.45).to_html(true), sk.round]
+		out = "[color=#%s]%s[/color]\n" % [Color(Palette.HUD, 0.45).to_html(true), Templates.say("hud.log_awaiting", {"round": sk.round})]
 	for j in range(n + 1):
 		if sk.roll_marks.has(j):
 			out += "[color=#%s]%s[/color]\n" % [Color(Palette.HUD, 0.6).to_html(true), ROLL_BAR]   # a bar sits under the lines
@@ -2278,29 +2278,29 @@ func _foe_status_rows(foe: Foe) -> Array:
 	elif foe.alive() and not fate.is_empty() and not bool(fate.get("alive", true)):
 		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview", "death"])
 	if foe.ablate_stacks() > 0:
-		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.status_name("ablating")), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
+		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), status_label("ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
 	var vitriol := Effects.stacks_of(foe, "vitriol")
 	if vitriol > 0:
 		# The funnel-web's acid (18 October): its stacks, and the share they eat as its turn ends.
-		rows.append(status_row("vitriol", "vitriol", stack_count("vitriol", vitriol), stack_named("Vitriol", "vitriol", vitriol), _foe_chip_colour("vitriol")))
+		rows.append(status_row("vitriol", "vitriol", stack_count("vitriol", vitriol), status_label("vitriol", vitriol), _foe_chip_colour("vitriol")))
 	var brittle := Effects.stacks_of(foe, "brittled")
 	if brittle > 0:
 		# Wainwright & Sutler's on-hit (21 October): the count is the extra every blow of a
 		# weapon it takes deals.
-		rows.append(status_row("brittled", "brittle", stack_count("brittled", brittle), stack_named("Brittle", "brittled", brittle), _foe_chip_colour("brittled")))
+		rows.append(status_row("brittled", "brittle", stack_count("brittled", brittle), status_label("brittled", brittle), _foe_chip_colour("brittled")))
 	var cryo := Effects.stacks_of(foe, "cryoed")
 	if cryo > 0:
 		# The Polar Bear's mark (20 October; its chip from 21 October): what a weapon's hit on it
 		# cools the hitter, the stacks it spends.
-		rows.append(status_row("cryoed", "cryo", stack_count("cryoed", cryo), stack_named("Cryo", "cryoed", cryo), _foe_chip_colour("cryoed")))
+		rows.append(status_row("cryoed", "cryo", stack_count("cryoed", cryo), status_label("cryoed", cryo), _foe_chip_colour("cryoed")))
 	if Effects.has(foe, "webbed"):
 		# The funnel-web's web (18 October): the chip points at the neighbour the burst catches
 		# as the round ends (> the right-hand one; < the left-hand one, with none to its right).
 		var caught := sk.web_catch(foe)
 		var mark := "" if caught == null else (">" if caught.column > foe.column else "<")
-		rows.append(status_row("webbed", "web", mark, "Web Bomb" + ("" if caught == null else ": bursts on %s too" % caught.display_name), _foe_chip_colour("webbed")))
+		rows.append(status_row("webbed", "web", mark, str(Effects.status_name("webbed")) if caught == null else Templates.say("chip.web_catches", {"status": str(Effects.status_name("webbed")), "name": caught.display_name}), _foe_chip_colour("webbed")))
 	if foe.is_suppressed():
-		rows.append(status_row("suppressed", "suppress", "", "Suppressed", _foe_chip_colour("suppressed")))
+		rows.append(status_row("suppressed", "suppress", "", str(Effects.status_name("suppressed")), _foe_chip_colour("suppressed")))
 	var holding := sk.swallowed_by(foe) if foe.swallow_mark >= 0 else null
 	if holding != null:
 		# A swallow (30 October) and its release (31 October): the damage still to deal before it
@@ -2346,37 +2346,37 @@ func _foe_status_rows(foe: Foe) -> Array:
 	if raged > 0:
 		# What the Nob's rage has gathered (3 November), a buff a Purge lowers; the rage itself is
 		# its ability (_foe_abilities).
-		rows.append(status_row("enraged", "overcharge", "+%d" % raged, "Enraged +%d" % raged, _foe_chip_colour("enraged")))
+		rows.append(status_row("enraged", "overcharge", "+%d" % raged, status_label("enraged", raged), _foe_chip_colour("enraged")))
 	if Effects.has(foe, "risen"):
 		rows.append(status_row("risen", _foe_glyph("risen"), "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
 	# flame, the shield with its wall or its struck ring, the heart regrowing.
 	var primed := Effects.stacks_of(foe, "primed")
 	if primed > 0:
-		rows.append(status_row("primed", _foe_glyph("primed"), stack_count("primed", primed), stack_named("Primed", "primed", primed), _foe_chip_colour("primed")))
+		rows.append(status_row("primed", _foe_glyph("primed"), stack_count("primed", primed), status_label("primed", primed), _foe_chip_colour("primed")))
 	if Effects.has(foe, "barrier"):
-		rows.append(status_row("barrier", _foe_glyph("barrier"), "", "Barrier", _foe_chip_colour("barrier")))
+		rows.append(status_row("barrier", _foe_glyph("barrier"), "", str(Effects.status_name("barrier")), _foe_chip_colour("barrier")))
 	if Effects.has(foe, "ward"):
-		rows.append(status_row("ward", _foe_glyph("ward"), "", "Ward", _foe_chip_colour("ward")))
+		rows.append(status_row("ward", _foe_glyph("ward"), "", str(Effects.status_name("ward")), _foe_chip_colour("ward")))
 	var regrow := Effects.regrowth(foe)
 	if regrow > 0:
 		# A point a stack as its turn ends, then a stack goes (15 and 16 November): the chip is the count,
 		# its tip what it does.
 		var mending := Effects.stacks_of(foe, "regenerating")
-		rows.append(status_row("regenerating", _foe_glyph("regenerating"), stack_count("regenerating", mending), stack_named("Regenerating", "regenerating", mending), _foe_chip_colour("regenerating")))
+		rows.append(status_row("regenerating", _foe_glyph("regenerating"), stack_count("regenerating", mending), status_label("regenerating", mending), _foe_chip_colour("regenerating")))
 	var paradox := Effects.stacks_of(foe, "paradox")
 	if paradox > 0:
 		var at := sk.paradox_count()
-		rows.append(status_row("paradox", "paradox", "%d/%d" % [paradox, at] if at > 0 else str(paradox), "Paradox %d%s" % [paradox, " of %d" % at if at > 0 else ""], _foe_chip_colour("paradox")))
+		rows.append(status_row("paradox", "paradox", "%d/%d" % [paradox, at] if at > 0 else str(paradox), Templates.say("chip.paradox_of", {"status": str(Effects.status_name("paradox")), "n": paradox, "at": at}) if at > 0 else status_label("paradox", paradox), _foe_chip_colour("paradox")))
 	if Effects.has(foe, "shocked"):
-		rows.append(status_row("shocked", "shocked", "×2", "Shocked", _foe_chip_colour("shocked")))
+		rows.append(status_row("shocked", "shocked", "×2", str(Effects.status_name("shocked")), _foe_chip_colour("shocked")))
 	# The Echidna's needles, held at what a spend's needles still have to land (_shown_needles).
 	var needle := _needle_row("sonic_needle", int(_shown_needles.get(foe, Effects.stacks_of(foe, "sonic_needle"))))
 	if not needle.is_empty():
 		rows.append(needle)
 	var numbed := Effects.stacks_of(foe, "numbed")
 	if numbed > 0:
-		rows.append(status_row("numbed", "numbed", stack_count("numbed", numbed), stack_named("Numbed", "numbed", numbed), _foe_chip_colour("numbed")))
+		rows.append(status_row("numbed", "numbed", stack_count("numbed", numbed), status_label("numbed", numbed), _foe_chip_colour("numbed")))
 	var mine := Skirmish.mine_of(foe)
 	if not mine.is_empty():
 		# A Mine (the Lammergeier's Reverberant Payload, Ryan, 9 November: "the chip shows the damage
@@ -2385,17 +2385,17 @@ func _foe_status_rows(foe: Foe) -> Array:
 		rows.append(status_row("mine", "mine", str(int(mine["damage"])), Skirmish.mine_text(mine), _foe_chip_colour("mine")))
 	var sap := Effects.stacks_of(foe, "sapped")
 	if sap > 0:
-		rows.append(status_row("sapped", "sap", "-%d" % sap, stack_named("Sapped", "sapped", sap), _foe_chip_colour("sapped")))
+		rows.append(status_row("sapped", "sap", "-%d" % sap, status_label("sapped", sap), _foe_chip_colour("sapped")))
 	var shocks := Effects.stacks_of(foe, "aftershocked")
 	if shocks > 0:
 		# Aftershock (the Giant Sloth's lights' rider, 30 November): the trace with its stacks, each a
 		# weapon's hit bringing another of its number.
-		rows.append(status_row("aftershocked", _foe_glyph("aftershocked"), stack_count("aftershocked", shocks), stack_named(str(Effects.status_name("aftershocked")), "aftershocked", shocks), _foe_chip_colour("aftershocked")))
+		rows.append(status_row("aftershocked", _foe_glyph("aftershocked"), stack_count("aftershocked", shocks), status_label("aftershocked", shocks), _foe_chip_colour("aftershocked")))
 	var gas := Effects.stacks_of(foe, "gassed")
 	if gas > 0:
 		# Volatile Gas (the Cottonmouth's Canister, 27 November): the cloud with its stacks, each a
 		# random debuff as the round ends.
-		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), stack_named(str(Effects.status_name("gassed")), "gassed", gas), _foe_chip_colour("gassed")))
+		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), status_label("gassed", gas), _foe_chip_colour("gassed")))
 	for sid in Effects.DRILL_STATUSES + ["frozen"]:
 		if Effects.has(foe, sid):
 			# The Mole's drill in it, in its branch's form, and the Glacial Mole's Frozen (24 November):
@@ -2410,7 +2410,7 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# chip is the debuff's alone: a back-rank foe with nothing in front wears none (Ryan, 26
 		# October: a chip for it "steps on the debuff and is very confusing"); a dragged Direct
 		# weapon lighting it says it is in reach.
-		rows.append(status_row("exposure", "exposed", "0", "Exposed", _foe_chip_colour("exposure")))
+		rows.append(status_row("exposure", "exposed", "0", str(Effects.status_name("exposure")), _foe_chip_colour("exposure")))
 	rows.append_array(_foe_abilities(foe))   # the abilities the right-most chips (Ryan, 2 December)
 	return rows
 
@@ -2428,6 +2428,11 @@ static func stack_count(id: String, n: int) -> String:
 static func stack_named(name: String, id: String, n: int) -> String:
 	var c := stack_count(id, n)
 	return name if c.is_empty() else Templates.say("term.count", {"term": name, "n": c})
+
+
+## A status's stacks as a label writes them, by its own name (the vocabulary's).
+static func status_label(id: String, n: int) -> String:
+	return stack_named(str(Effects.status_name(id)), id, n)
 
 
 ## A status's row, as the chips and the hold read it: [glyph, chip text, readout text, colour, kind,
@@ -3259,7 +3264,7 @@ func _show_die(i: int) -> bool:
 		# chip the die shows for it, Sealed a term a tap opens.
 		var shift := form_mark(ms, sf) if not ms.assigned else ""
 		if not shift.is_empty():
-			var said := "Seals it, spent on itself: Sealed" if shift == "seal" else "Opens it, spent: Sealed goes"
+			var said := Templates.say("hold.seals" if shift == "seal" else "hold.opens", {"status": str(Effects.status_name("sealed"))})
 			extra.append(EntryReadout.marked(EntryReadout.text_line("effect", said, "rule"), [EntryReadout.mark(shift, Glyphs.colour_for(shift))]))
 		var states: Array = _entry_states(ms, at)
 		states.append_array(_entry_marks(ms, at, i))
@@ -3399,7 +3404,7 @@ func _mech_hold_lines(i: int) -> Array:
 	var u := ms.unit
 	var out: Array = [_hold_title(u.display_name)]
 	if not ms.alive():
-		out.append({"style": "state", "text": "Wrecked: out for the rest of the battle", "parts": [], "place": ""})
+		out.append({"style": "state", "text": Templates.say("chip.wrecked"), "parts": [], "place": ""})
 		return out
 	# Each gauge with what the round leaves it at, as the field's gauge pulses it (Ryan, 9 December: "On
 	# unit tap, incoming health/shield/heat changes should appear in the popup"); held where the field
@@ -3441,7 +3446,7 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	var own: Dictionary = db.foes.get(foe.content_id, {})
 	var out: Array = [_hold_title(foe.display_name)]
 	if not foe.alive():
-		out.append({"style": "state", "text": "Destroyed: cleared at the end of the round", "parts": [], "place": ""})
+		out.append({"style": "state", "text": Templates.say("chip.defeated"), "parts": [], "place": ""})
 		return out
 	# Its HP with what the round leaves it at, as its gauge pulses it; held where a spend's blows are
 	# still landing (_shown_hp).
@@ -3452,7 +3457,7 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	# removed from displays everywhere"): its moves' numbers say what it hits for.
 	var stats: Array = [_armour_parts(foe.armour, foe.armour_total(), Effects.stat_sources(foe, "armour"))]
 	if foe.is_massive():
-		stats.append([EntryReadout.word("Massive: fills the column")])
+		stats.append([EntryReadout.word(Templates.say("chip.massive"))])
 	var line := _stats_line(stats)
 	if not line.is_empty():
 		out.append(line)
@@ -6650,7 +6655,7 @@ func _on_end_turn() -> void:
 	_cancel_power_wait()
 	var n := _unspent_count()
 	if n > 0:
-		_question.ask("%d %s still unspent. End the turn anyway?" % [n, "die is" if n == 1 else "dice are"], _end_turn_now)
+		_question.ask(Templates.say("hud.unspent_ask", {"n": n}), _end_turn_now)
 	else:
 		_end_turn_now()
 
@@ -6725,10 +6730,10 @@ func _show_outcome(outcome: int) -> void:
 		Skirmish.Outcome.VICTORY:
 			Sound.voice_clear()
 			Sound.play("victory")
-			_outcome.show_end("VICTORY", "The pack is gone.")
+			_outcome.show_end(Templates.say("hud.skirmish_won_title"), Templates.say("hud.skirmish_won"))
 		Skirmish.Outcome.DEFEAT:
 			Sound.play("defeat")
-			_outcome.show_end("WRECKED", "Every machine is down. Survivors of the pack march on.")
+			_outcome.show_end(Templates.say("hud.skirmish_lost_title"), Templates.say("hud.skirmish_lost"))
 	if _outcome_extra != null and _outcome_extra.has_method("play"):
 		_outcome_extra.call("play")
 	finished.emit(outcome)

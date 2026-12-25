@@ -80,6 +80,7 @@ func test_a_strike_lays_a_needle_on_every_foe_it_reaches_a_stack_a_strike() -> v
 	ms.face_index = 1
 	assert_true(sk.assign(0, b), "a spread at the middle foe")
 	assert_eq([Effects.stacks_of(a, NEEDLE), Effects.stacks_of(b, NEEDLE), Effects.stacks_of(c, NEEDLE)], [0, 1, 1], "a needle on every foe the strike reaches, the third on the first firing its bolt")
+	assert_false("\n".join(sk.log).contains("needles's"), "the bolt is told as its Frame's Chain")
 	ms.assigned = false
 	ms.face_index = 2
 	assert_true(sk.assign(0, c), "equipment at the last")

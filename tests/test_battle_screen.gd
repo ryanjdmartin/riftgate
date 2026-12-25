@@ -315,7 +315,7 @@ func test_end_turn_asks_while_a_machine_can_still_act() -> void:
 	assert_eq(s._resolve_btn.text, "END TURN", "nothing entered")
 	s._on_main_button()
 	assert_true(s._question.visible, "END TURN asks first")
-	assert_eq(s._question.text.text, "%d machines can still move or fight. End the turn anyway?" % b.mechs().size(), "in plain words")
+	assert_eq(s._question.text.text, "%d Frames can still move or fight. End the turn anyway?" % b.mechs().size(), "in plain words")
 	assert_eq(b.field.phase, 0, "and nothing has ended")
 	s._question.shut()
 	assert_false(s._question.visible, "NO puts it away")

@@ -2434,7 +2434,7 @@ func _when_word_holds(f: Foe, a: Dictionary, w: String, announced = null) -> boo
 ## nothing but damage lands on a Warded foe).
 func _purge_foe(by: String, foe: Foe, n: int, lays: Lays) -> void:
 	if Effects.has(foe, "ward") and not lays.through_ward:
-		_note_turned(lays.turned, foe, "Purge")   # no status of its own: the tell names it as it is
+		_note_turned(lays.turned, foe, "dispel")   # no status of its own: the tell names it by its term
 		return
 	var touched := Effects.purge(foe, n)
 	if not touched.is_empty():
@@ -6911,7 +6911,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					continue
 				if _fire_on(ms, "brittled_mech", maxi(1, value), f):
 					cracked.append(ms.unit.display_name)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.these_gain", {"names": ", ".join(cracked), "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))}) if not cracked.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("brittled_mech"))})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.these_gain", {"names": ", ".join(cracked), "count": cracked.size(), "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))}) if not cracked.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("brittled_mech"))})}))
 			_debuff_hit_all(f)
 		"sap_all":
 			# Sapped on every machine in the fight (the Fell Rider's Shriek, 20 November): its
@@ -6922,7 +6922,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					continue
 				if _fire_on(ms, "sapped", maxi(1, value), f):
 					sapped.append(ms.unit.display_name)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "saps"), "result": Templates.say("log.these_gain", {"names": ", ".join(sapped), "n": maxi(1, value), "status": ContentDB.load_default().term_name("sapped")}) if not sapped.is_empty() else Templates.say("log.none_gains", {"status": ContentDB.load_default().term_name("sapped")})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "saps"), "result": Templates.say("log.these_gain", {"names": ", ".join(sapped), "count": sapped.size(), "n": maxi(1, value), "status": ContentDB.load_default().term_name("sapped")}) if not sapped.is_empty() else Templates.say("log.none_gains", {"status": ContentDB.load_default().term_name("sapped")})}))
 			_debuff_hit_all(f)
 		"swallow":
 			_swallow(f, t, maxi(1, value))
@@ -7054,7 +7054,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 					continue
 				if _fire_on(ms, "scorched", maxi(1, value), f):
 					names.append(ms.unit.display_name)
-			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "erupts"), "result": Templates.say("log.these_gain", {"names": ", ".join(names), "n": maxi(1, value), "status": str(Effects.status_name("scorched"))}) if not names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("scorched"))})}))
+			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "erupts"), "result": Templates.say("log.these_gain", {"names": ", ".join(names), "count": names.size(), "n": maxi(1, value), "status": str(Effects.status_name("scorched"))}) if not names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("scorched"))})}))
 			_debuff_hit_all(f)
 		"corrupt_all":
 			var hit_names: Array[String] = []
@@ -7080,7 +7080,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 ## purge, a take). "" for nothing.
 static func turned_by(ms: MechState, debuff := true) -> String:
 	if Effects.has(ms.unit, "ward"):
-		return "Ward"
+		return str(Effects.status_name("ward"))
 	return Effects.debuff_proof(ms.unit) if debuff else ""
 
 
@@ -8290,7 +8290,7 @@ func _needle_bolt(ms: MechState, foe: Foe, rule: Dictionary) -> Array:
 	var chain := int(rule.get("chain", 0))
 	log.append(Templates.say("log.needles", {"name": ms.unit.display_name, "target": foe.display_name, "chain": ContentDB.load_default().term_name("chain"), "n": chain}))
 	var noted := spend_blows.size()
-	var pinged := _chain_ping("%s's needles" % ms.unit.display_name, chain, _next_beat() if not _enemy_acting else 0, ms, "bolt")   # the foes' turn records no blow on a foe
+	var pinged := _chain_ping(ms.unit.display_name, chain, _next_beat() if not _enemy_acting else 0, ms, "bolt")   # the foes' turn records no blow on a foe
 	var keeps := int(rule.get("keeps", 0))
 	if keeps <= 0:
 		Effects.remove(foe, sid)
@@ -9197,7 +9197,7 @@ func _burrow(ms: MechState) -> void:
 	Effects.clear_corruption(ms.unit)   # the reboot's drop heals corruption as it lights a jam
 	var back := _recall_drill(ms)
 	Effects.stack(ms.unit, Effects.STATUS["burrowed"], Effects.SKIRMISH, "burrow", 1)
-	var bits: Array[String] = ["Momentum %d" % Effects.stacks_of(ms.unit, "momentum")]
+	var bits: Array[String] = [Templates.say("term.count", {"term": str(Effects.status_name("momentum")), "n": Effects.stacks_of(ms.unit, "momentum")})]
 	if back:
 		bits.append(Templates.say("log.burrow_drill_home"))
 	if vented > 0:
