@@ -1543,7 +1543,7 @@ func needle_worth(sk: Skirmish, ms: Skirmish.MechState, foe: Foe, n: int, left: 
 func bolt_worth(sk: Skirmish, ms: Skirmish.MechState, rule: Dictionary, from: Foe, left: int) -> float:
 	var chain := int(rule.get("chain", 0))
 	var foes := sk.conducting_foes(from, ms)
-	if left > 0 and not Skirmish.out_of_reach(from, ms):
+	if left > 0 and not Skirmish.out_of_reach(from, ms) and Effects.ticks_taken(from) > 0.0:   # nothing comes off a guarded one
 		foes.append(from)
 	var worth := 0.0
 	for c in foes:

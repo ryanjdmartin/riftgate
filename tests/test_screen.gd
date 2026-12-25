@@ -1980,6 +1980,25 @@ func test_a_braced_foe_wears_one_braced_chip() -> void:
 	s.free()
 
 
+## A Sprite's Empowered chip is its count, a point a stack: what else moves its blow (its Sapped, its
+## rage) is that status's own chip, and the blow's number holds it all.
+func test_a_sprites_empowered_chip_is_its_own_count() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech("badger")
+	m.die = Die.single(Face.attack(10))
+	sk.add_mech(m)
+	var foe := Foe.make("revenant", 300, 10)
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	for st in [["overcharged", 3], ["sapped", 3], ["enraged", 2]]:
+		Effects.stack(foe, Effects.STATUS[st[0]], Effects.SKIRMISH, "test", st[1])
+	var chips: Array = s._foe_rows(foe).filter(func(r) -> bool: return str(r[2]).begins_with(str(Effects.status_name("overcharged"))))
+	assert_eq(chips.map(func(r) -> Array: return [r[1], r[2]]), [["+3", "Empowered +3"]], "three stacks, whatever its Sapped and its rage make of the blow")
+	s.free()
+
+
 ## A rally on its way (Ryan, 26 October: "The intents should take into account incoming buffs.
 ## They should have a pulsing version of the incoming buff as a preview chip"): the foe after the
 ## rallier shows its lifted blow and wears the preview chip, the rallier none, and both go the

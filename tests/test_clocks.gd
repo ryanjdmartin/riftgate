@@ -535,6 +535,31 @@ func test_a_later_foes_statuses_wait_for_its_own_turns_end() -> void:
 	assert_eq([Effects.stacks_of(after, "overcharged"), Effects.stacks_of(after, "ablating"), after.hp], [4, 3, 400], "and the foe after it never had its turn")
 
 
+## A foe that stood this round has had its round (a split's half, a foe back up from Undying): a stun
+## that lands on it takes its next turn, so its stun resist lands as Numbed once, as that turn ends.
+func test_a_stun_on_a_foe_that_stood_this_round_takes_its_next_turn_alone() -> void:
+	var sk := Skirmish.new(1)
+	sk.add_mech(_mech("A", Die.single(Face.attack(60, L))))
+	sk.add_mech(_mech("B", Die.single(Face.attack(1, L, [Face.Keyword.SUPPRESS]))))
+	var g := Foe.make("revenant", 40, 5)
+	g.resist = 3
+	Effects.stack(g, Effects.STATUS["risen"], Effects.SKIRMISH, "foe:revenant", 1)
+	sk.add_foes([g])
+	sk.begin()
+	sk.start_round()
+	assert_true(sk.assign(0, g), "felled in the player's turn")
+	assert_true(g.alive() and g.fresh, "it gets back up, its round over")
+	assert_true(sk.assign(1, g), "and is stunned in the same turn")
+	sk.end_round()
+	assert_true(sk.turn_skips.is_empty(), "it lost no turn this round: it had none")
+	assert_eq(Effects.stacks_of(g, "numbed"), 0, "so no Numbed lands yet")
+	assert_true(g.is_suppressed(), "the stun stands for its next")
+	sk.start_round()
+	sk.end_round()
+	assert_eq(sk.turn_skips.size(), 1, "which it takes")
+	assert_eq(Effects.stacks_of(g, "numbed"), 3, "and its stun resist lands as that turn ends, once")
+
+
 ## A machine's Regenerating pays at END TURN, after its Ablating (Ryan, 16 November, his four
 ## places: "Its turn End: ... Regeneration"; at the round's opening until then): shield before
 ## the foes strike, a point a stack, the first as the turn it was gained in ends. A shield the

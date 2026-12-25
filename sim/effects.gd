@@ -2604,8 +2604,8 @@ static func effective_face(u, face: Face, target = null, carried: Face = null) -
 	var unarmours := base.is_weapon() and not base.ignores_armour and grants_ignore_armour(u, base, target)
 	var unbarriers := base.is_weapon() and not base.ignores_barrier and grants_ignore_barrier(u, base, target)   # past a Barrier by a state its machine carries (the Cassowary's Deadeye I)
 	# Damage past a kill spilling behind by a rule its machine wears (the Overrun Gearing's, a
-	# module's; a written rule since 15 November, no keyword): every entry aimed at a foe.
-	var spills := base.is_attack() and not base.spills and grants_spill(u, base, target)
+	# module's; a written rule since 15 November, no keyword): a weapon alone, equipment dealing none.
+	var spills := base.is_weapon() and not base.spills and grants_spill(u, base, target)
 	# What its spend lays on its own machine, by an upgrade's branch (self_status: the Storm
 	# Petrel's lure, 17 November), the copy's to carry, never the die's.
 	var grants := self_grants(u, base, target)
@@ -4349,7 +4349,7 @@ static func explain(u, face: Face) -> Array[String]:
 			elif trig == "static" and name == "spillover":
 				# A rule written out (the Gearing's spill) reads the passive's own line, the
 				# star's text: the player learns no keyword for it.
-				if face.is_attack() and grants_spill(u, face):
+				if face.is_weapon() and grants_spill(u, face):
 					out.append("%s (%s)" % [written_out(m, eff), m.name])
 			elif trig == "on_attack":
 				# A condition on the target is shown as a rule (its lead says when), since
@@ -4367,7 +4367,7 @@ static func explain(u, face: Face) -> Array[String]:
 ## each, the text of the star the die draws for it, as the hold prints it.
 static func written_rules(u, face: Face) -> Array[String]:
 	var out: Array[String] = []
-	if face == null or not face.is_attack() or not grants_spill(u, face):
+	if face == null or not face.is_weapon() or not grants_spill(u, face):
 		return out
 	for m in live(u):
 		for eff in m.effects:

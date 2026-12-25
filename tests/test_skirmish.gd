@@ -3778,6 +3778,10 @@ func test_a_rule_a_passive_writes_is_the_star_and_the_hold_reads_the_passive() -
 	assert_eq(Effects.written_rules(m, gun), ["Damage past a kill spills into the rank behind, from any weapon."] as Array[String], "which is the star's text")
 	assert_false(Effects.effective_face(m, Face.shield(10)).spills, "and a shield is no entry it is written on")
 	assert_true(Effects.written_rules(m, Face.shield(10)).is_empty(), "nor does the hold read it there")
+	var probe := Face.attack(0, L, [K.LURE])
+	assert_true(probe.is_attack() and not probe.is_weapon(), "nor is equipment, aimed at a foe though it is")
+	assert_false(Effects.effective_face(m, probe).spills, "a weapon alone deals what spills")
+	assert_true(Effects.written_rules(m, probe).is_empty() and Effects.explain(m, probe).is_empty(), "nor is it read there")
 	sk.assign(0, sk.front[0])
 	assert_eq(sk.back[0].hp, 470, "and the spill lands as before")
 	var plain := {"id": "plain", "name": "Plain", "description": "", "effects": [
@@ -6882,6 +6886,28 @@ func test_a_guarded_core_takes_nothing_from_its_ticks() -> void:
 	assert_eq(core.hp, 200, "its ticks took nothing")
 	assert_eq([Effects.stacks_of(core, "ablating"), Effects.stacks_of(core, "vitriol")], [2, 1], "and each still faded a stack")
 	assert_false("\n".join(sk.log).contains("hilt burns"), "nothing burns in the log")
+
+
+## Nor from Chain's ping, HP lost with no hit though it is: nothing reaches a guarded core, and the
+## bot counts nothing on it.
+func test_a_guarded_core_takes_nothing_from_chains_ping() -> void:
+	var sk := Skirmish.new(1, 3)
+	var arc := Face.attack(5, L, [K.CHAIN])
+	arc.chain = 3
+	sk.add_mech(_mech("A", Die.single(arc)))
+	var core := _core("all")
+	var left := _eye()
+	sk.add_foes([core, left, _eye()])
+	sk.begin()
+	sk.start_round()
+	Effects.stack(core, Effects.STATUS["shocked"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
+	assert_true(Effects.conducts(core) and Effects.has(core, "guarded"), "a guarded core that conducts")
+	assert_false(sk.reached_by(arc, left, sk.mechs[0]).has(core), "the Chain is not said to reach it")
+	assert_eq(Policy.make(Policy.GREEDY).bolt_worth(sk, sk.mechs[0], {"chain": 3}, core, core.hp), 0.0, "a bolt in it is worth nothing")
+	assert_true(sk.assign(0, left), "fired at a part")
+	assert_eq(core.hp, 200, "takes nothing off the core")
+	Effects.remove(core, "guarded")
+	assert_true(sk.conducting_foes(null).has(core), "open, it conducts as any does")
 
 
 ## The die over a guarded core shows what lands, nothing (the audit's third bug, 8 November): it
@@ -11174,6 +11200,21 @@ func test_a_mines_disrupt_turns_its_foes_in_the_players_turn_and_never_in_the_en
 	s2.end_round()
 	assert_false(burnt.alive(), "felled by its tick in the enemy's turn")
 	assert_false("\n".join(s2.log).contains("is Disrupted"), "and its Disrupt did nothing")
+	# Nor as the round ends (the lights', the gas's), every move of the round made.
+	var s3 := Skirmish.new(1, 3)
+	s3.add_mech(_mech("A", Die.single(Face.attack(1, L)), 40, 500))
+	var y := _ghoul(100, 1)
+	y.actions = a.actions.duplicate(true)
+	var late := _ghoul(1, 0)
+	s3.add_foes([late, y])
+	s3.begin()
+	s3.start_round()
+	s3._add_mine(late, 1, {"keywords": ["disrupt"]})
+	s3._round_over = true
+	late.hp = 0
+	s3._clear_dead()
+	assert_true("\n".join(s3.log).contains("detonates"), "felled as the round ends, its Mine goes off")
+	assert_false("\n".join(s3.log).contains("is Disrupted"), "and turns nothing: every Sprite has acted")
 
 
 ## A Mine survives a save's round trip with its riders, and the round preview's copy shares

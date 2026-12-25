@@ -2521,9 +2521,9 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# glyph, with the armour every grant adds (its own brace, a Protect).
 		var arm := Effects.foe_armour_bonus(foe)
 		rows.append(status_row("braced", status_glyph("braced"), "+%d" % arm, "%s +%d" % [Effects.status_name("braced"), arm], _foe_chip_colour("braced")))
-	if Effects.has(foe, "overcharged") and Effects.foe_attack_bonus(foe) > 0:
-		var empowered := Effects.foe_attack_bonus(foe)
-		rows.append(status_row("overcharged", "overcharge", "+%d" % empowered, "Empowered +%d" % empowered, _foe_chip_colour("overcharged")))
+	var empowered := Effects.stacks_of(foe, "overcharged")
+	if empowered > 0:
+		rows.append(status_row("overcharged", "overcharge", "+%d" % empowered, "%s +%d" % [Effects.status_name("overcharged"), empowered], _foe_chip_colour("overcharged")))
 	var raged := Effects.stacks_of(foe, "enraged")
 	if raged > 0:
 		# What the Nob's rage has gathered (3 November), a buff a Purge lowers; the rage itself is

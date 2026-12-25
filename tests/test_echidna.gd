@@ -255,6 +255,18 @@ func test_a_striker_its_own_blows_bolt_fells_strikes_no_more() -> void:
 	sk.end_round()
 	assert_false(foe.alive(), "its first blow's needle fired the bolt on it, and it fell")
 	assert_eq(u.shield, 7, "its second blow never landed")
+	# A blow at every machine stops at the machine whose needle felled it.
+	var first := _mech(Die.single(Face.blank()))
+	var next := Unit.mech(1, "B", Vector2i.ZERO)
+	next.die = Die.single(Face.blank())
+	var whole := next.shield + next.hull
+	var storm := _foe(2, 3)
+	storm.action["keywords"] = ["all"]
+	var s2 := _fight([first, next], [storm])
+	_needle(storm, 2)
+	s2.end_round()
+	assert_false(storm.alive(), "its blow on the first brought the bolt")
+	assert_eq([first.shield, next.shield + next.hull], [7, whole], "and it never reached the second")
 
 
 func test_a_wreck_lays_no_needle() -> void:

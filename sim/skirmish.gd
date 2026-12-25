@@ -4475,7 +4475,7 @@ func _enemy_turn() -> void:
 			break
 		if not f.alive():
 			continue   # fallen earlier this turn (with its core, taken in by a merge), and does nothing
-		var skip := f.is_suppressed()
+		var skip := f.is_suppressed() and not f.fresh   # one that stood this round had no turn in it to lose: the stun takes its next
 		# A foe that stepped up this round has had its round, so it keeps its priming for its next,
 		# and a climb strikes nothing, so it keeps its priming for its dive.
 		var moves := not f.fresh and f.attacks()
@@ -4624,6 +4624,8 @@ func _foe_turn(f: Foe) -> void:
 		# reach is out of it, a Phased one for a foe that is not Phased, and a Phased foe's
 		# lands on every one.
 		for m in targetable_mechs(f):
+			if not f.alive():
+				break   # its blow on the last one brought its bolt (_needle_bolt): one its own blow fells strikes no more
 			_strike(f, m)
 		swung = true
 	elif t == null:
@@ -6599,11 +6601,12 @@ func _chain_ping(by: String, n: int, beat: int, source = null, kind := "chain") 
 ## Every foe on the field alive and conducting Chain but `but` (Effects.conducts: Shocked, a Sonic
 ## Needle), in the field's order: a Chain's conductors, a Mine's blast's and a needle bolt's
 ## included. `by` is the unit whose Chain it is, a machine or a foe (_chain_ping): one out of its
-## reach conducts none of it (out_of_reach); unsaid, as a unit that is not Phased reads them.
+## reach conducts none of it (out_of_reach); unsaid, as a unit that is not Phased reads them. Nor
+## does one its guard keeps all damage from, HP lost with no hit included, as its ticks are.
 func conducting_foes(but: Foe, by = null) -> Array[Foe]:
 	var out: Array[Foe] = []
 	for foe in field_foes():
-		if foe != but and foe.alive() and Effects.conducts(foe) and not out.has(foe) and not out_of_reach(foe, by):
+		if foe != but and foe.alive() and Effects.conducts(foe) and not out.has(foe) and not out_of_reach(foe, by) and Effects.ticks_taken(foe) > 0.0:
 			out.append(foe)
 	return out
 
@@ -8006,7 +8009,7 @@ func _blow_mine(mine: Dictionary, rank: int, col: int, massive: bool, where: Str
 	var lays := Lays.new()
 	for foe in all:
 		_land_banked(foe, r, lays)
-	if kws.has("disrupt") and not _enemy_acting:
+	if kws.has("disrupt") and not _enemy_acting and not _round_over:   # in the player's turn alone: past it every Sprite has its move under way or made
 		_disrupt(all)
 	_close_lays(lays)
 
