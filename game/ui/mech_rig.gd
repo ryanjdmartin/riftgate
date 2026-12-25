@@ -2129,7 +2129,8 @@ func _centroid_of(mesh: Mesh) -> Array:
 	return out
 
 
-## A node's transform in the model's own frame, by its parent chain (outside the tree too).
+## A node's transform in the model's own frame, by its parent chain (MechWeld.frame_in, written out
+## here since the rig asks it many times a frame).
 func _in_model(node: Node) -> Transform3D:
 	var xf := Transform3D.IDENTITY
 	var n := node

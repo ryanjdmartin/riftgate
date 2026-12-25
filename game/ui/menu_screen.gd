@@ -393,13 +393,17 @@ func _close_info() -> void:
 ## The tab the page `page` stands on, of `list` ([key, word, count] each): the one the player chose,
 ## or the first with anything in it.
 func _tab_of(page: String, list: Array) -> String:
-	var shown := str(_tabs.get(page, ""))
-	if list.any(func(t) -> bool: return str(t[0]) == shown):
-		return shown
-	for t in list:
+	return _tab_shown(list, str(_tabs.get(page, "")))
+
+
+## The one of `tabs` asked for, or the first with anything in it, or the first.
+static func _tab_shown(tabs: Array, asked: String) -> String:
+	if tabs.any(func(t) -> bool: return str(t[0]) == asked):
+		return asked
+	for t in tabs:
 		if int(t[2]) != 0:
 			return str(t[0])
-	return str(list[0][0])
+	return str(tabs[0][0])
 
 
 # ---------------------------------------------------------------- rows
@@ -462,14 +466,8 @@ func _slot_head(place: String, held: String, empty: String, face: Face, on_read:
 ## the player chose, or the first with anything in it as the picker opens (Ryan, 21 December, of a
 ## list whose shop sat a long scroll down: "Can't it be tabs?"). Returns the key shown.
 func _pick_tabs(tabs: Array) -> String:
-	var shown := str(_pick.get("tab", ""))
-	if not tabs.any(func(t) -> bool: return str(t[0]) == shown):
-		shown = str(tabs[0][0])
-		for t in tabs:
-			if int(t[2]) != 0:
-				shown = str(t[0])
-				break
-		_pick["tab"] = shown
+	var shown := _tab_shown(tabs, str(_pick.get("tab", "")))
+	_pick["tab"] = shown
 	_fixed.add_child(RunCards.tabs(tabs, shown, _pick_tab))
 	return shown
 

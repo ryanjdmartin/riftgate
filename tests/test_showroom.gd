@@ -76,8 +76,8 @@ func test_a_tap_names_the_item_it_lands_on() -> void:
 func test_the_eye_frames_the_turntable_between_the_head_and_the_panel() -> void:
 	var db := ContentDB.load_default()
 	var room := _room(db, Showroom.sample(db, 1, 0, 0))
-	var mid := room._project(room._eye, room._aim, room._shift, room._aim)
+	var mid := room._project(room._eye, room._aim, room._aim, room._shift)
 	assert_true(mid.y > 120.0 and mid.y < 1280.0 - 560.0, "the turntable stands in the band (%.0f)" % mid.y)
-	var top := room._project(room._eye, room._aim, room._shift, Vector3(0.0, 0.75 + Showroom.FEATURE_M, Showroom.STAGE_Z))
+	var top := room._project(room._eye, room._aim, Vector3(0.0, 0.75 + Showroom.FEATURE_M, Showroom.STAGE_Z), room._shift)
 	assert_true(top.y >= 120.0, "a Frame thrown over it clears the head (%.0f)" % top.y)
 	room.free()

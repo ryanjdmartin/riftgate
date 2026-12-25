@@ -1,5 +1,5 @@
 class_name HoloTable
-extends SubViewport
+extends RunPlace
 
 ## The briefing room's table, where a mission is chosen (Ryan, 12 December: "mission select should
 ## be a map with cities on it, not an abstract...list...thing"; "Mission select can appear as 3D
@@ -55,15 +55,7 @@ const PAD := 3
 
 var debug := false                    # RIFTGATE_TABLE_DEBUG
 
-var _db: ContentDB
-var _clock := 0.0
-var _view := Vector2(720.0, 1280.0)   # the glass, in design pixels
-var _window := Vector2.ZERO           # what covers it: the band's depth from the top, the sheet's from the foot
-var _camera: Camera3D
-var _eye := Vector3.ZERO              # the eye and what it looks at, eased to their goals
-var _aim := Vector3.ZERO
-var _eye_goal := Vector3.ZERO
-var _aim_goal := Vector3.ZERO
+var _aim_goal := Vector3.ZERO         # what the eye looks at is eased here too
 var _places: Dictionary = {}          # city id -> where it stands on the bed, (x, z) from its middle
 var _capital := ""
 var _sites: Array = []
@@ -85,7 +77,6 @@ var _spins: Array = []                # [node, turns a second, its axis]
 var _pulses: Array = []               # [node, its period, its phase]: a ring swelling out and fading
 var _hordes: Array = []               # [pips (Array of Node3D), from, to]
 var _bracket: Node3D = null
-var _techs: Array = []
 var _spots: Array = []                # a place at the table: [where, the yaw that faces the bed, whose it is (a Tech) or null]
 var _crew: Array = []                 # who moves about it: [tech, its place, seconds until it does something else]
 var _rng := RandomNumberGenerator.new()
@@ -97,6 +88,7 @@ var _live_glows: Array = []           # and the projection's, built each sync
 func setup(db: ContentDB, view_size: Vector2, density: float = 1.0) -> void:
 	_db = db
 	_view = view_size
+	_fov = FOV
 	debug = OS.get_environment("RIFTGATE_TABLE_DEBUG") == "1"
 	YardKit.stage(self, view_size, density)
 	_holo = ShaderMaterial.new()
@@ -116,10 +108,6 @@ func setup(db: ContentDB, view_size: Vector2, density: float = 1.0) -> void:
 	if debug:
 		var shown := demo(db)
 		sync(shown[0], shown[1], "")
-
-
-func _process(delta: float) -> void:
-	tick(delta)
 
 
 ## Where the cities stand: the capital at the bed's middle and the others at its corners, in
@@ -220,15 +208,6 @@ func choose(chosen: String) -> void:
 		return
 	_chosen = chosen
 	_brackets()
-	_frame()
-
-
-## What covers the glass, in design pixels: `top` the band's depth and `bottom` the sheet's. The
-## eye moves to stand the bed in what is left.
-func cover(top: float, bottom: float) -> void:
-	if _window.is_equal_approx(Vector2(top, bottom)):
-		return
-	_window = Vector2(top, bottom)
 	_frame()
 
 
@@ -359,24 +338,15 @@ func _build_crew() -> void:
 	var first := [[0, "lean"], [2, "point"], [3, "slate"], [4, "lean"], [6, "talk"]]
 	for k in range(first.size()):
 		var spot := int(first[k][0])
-		var t := Tech.make("officer", 11 + k * 5)
-		t.position = _spots[spot][0]
-		add_child(t)
+		var t := _tech("officer", _spots[spot][0], 11 + k * 5)
 		t.stand(str(first[k][1]), float(_spots[spot][1]))
 		t.rotation.y = float(_spots[spot][1])
 		_spots[spot][2] = t
-		_techs.append(t)
 		_crew.append([t, spot, 4.0 + k * 2.7])
-	var desk := Tech.make("officer", 41)
-	desk.position = Vector3(2.5, 0.0, -3.7)
-	add_child(desk)
+	var desk := _tech("officer", Vector3(2.5, 0.0, -3.7), 41)
 	desk.stand("work", 0.0)
-	_techs.append(desk)
-	var runner := Tech.make("officer", 23)
-	runner.position = Vector3(-3.4, 0.0, -3.6)
-	add_child(runner)
+	var runner := _tech("officer", Vector3(-3.4, 0.0, -3.6), 23)
 	runner.walk([Vector3(3.4, 0.0, -3.6), Vector3(-3.4, 0.0, -3.6)], "stand", Tech.WALK_SPEED, true)
-	_techs.append(runner)
 	for t in _techs:
 		(t as Tech).tick(0.5)
 
@@ -1034,14 +1004,6 @@ func _fit(pitch: float, foot: float, top: float) -> Array:
 			break
 		d += 0.05
 	return [aim + back * d, aim]
-
-
-## Where a point of the room lands on the glass, in design pixels, seen from `eye` looking at `to`.
-func _project(eye: Vector3, to: Vector3, point: Vector3) -> Vector2:
-	var basis := Basis.looking_at(to - eye, Vector3.UP)
-	var local := basis.inverse() * (point - eye)
-	var k := maxf(1e-4, -local.z) * tan(deg_to_rad(FOV * 0.5))
-	return Vector2((local.x / k * 0.5 + 0.5) * _view.x, _view.y * 0.5 - local.y / k * _view.x * 0.5)
 
 
 ## A frame of the room.

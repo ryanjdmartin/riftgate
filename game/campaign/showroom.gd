@@ -1,5 +1,5 @@
 class_name Showroom
-extends SubViewport
+extends RunPlace
 
 ## Procurement's place, the shop (Ryan, 14 December: "I want the procurement scene to look like a
 ## dealers showroom, with holographic displays of components and chassis for sale. It's the tongue
@@ -46,27 +46,22 @@ const TOKEN_M := 0.42        # a module's token, its longest side in the counter
 const FLOOR_LAYER := 2       # the floor's own render layer: the eye under it looks through it
 const MIRROR_SCALE := 0.5    # the mirror's picture against the room's, a side
 const FOV := 64.0            # degrees across the glass's width
+const FAR := 260.0           # as far as it draws
 const PITCH := 6.0           # degrees the eye looks down at the turntable
 const YAW := -12.0           # degrees the eye stands to the left of the hall's middle, so the right wall's cases face it
 const AIM_H := 4.0           # the height the eye looks at over the turntable
-const NEAR := 0.3
 const NEAREST := 17.0        # the eye stands no nearer the turntable than this, so the plinths and the wall stand in the picture
 const FARTHEST := 34.0       # nor farther, which would take it out past the doors
 const ROOM := 16.0           # design pixels kept between the featured figure and the head or the panel
 const EYE_EASE := 3.5
 const PICK_PX := 64.0        # design pixels a tap may land from a display and still name it
 
-var _db: ContentDB
-var _clock := 0.0
-var _view := Vector2(720.0, 1280.0)   # the glass, in design pixels
-var _camera: Camera3D
 var _mirror: SubViewport = null   # the hall drawn from under its floor, for the floor's shine
 var _mirror_eye: Camera3D = null
 static var _light: ShaderMaterial = null   # the one material every figure of light wears
 var _stage: Node3D
 var _feature: Node3D = null
 var _featured := ""          # the item thrown over the turntable, by its key
-var _techs: Array = []
 var _cycle := false          # RIFTGATE_SHOWROOM_DEBUG: the featured item changes by itself
 
 # The stock, laid as `stock` was last given it.
@@ -76,13 +71,6 @@ var _items: Array = []        # each {"key", "kind", "id", "maker", "name", "pri
 var _displays: Dictionary = {}   # item key -> {"item", "anchor": Vector3, "figure": Node3D, "burn": Node3D, "price": Label3D, "for_sale": bool}
 var _figures: Array = []     # what turns: the plinths' figures and the cases' pieces
 
-# The eye.
-var _window := Vector2(-1.0, -1.0)   # what the head and the panel cover, in design pixels from the top and the foot
-var _aim := Vector3.ZERO
-var _eye := Vector3.ZERO
-var _eye_goal := Vector3.ZERO
-var _shift := 0.0
-var _shift_goal := 0.0
 var _pinned := ""            # a look RIFTGATE_SHOWROOM_VIEW pins
 
 
@@ -90,6 +78,7 @@ var _pinned := ""            # a look RIFTGATE_SHOWROOM_VIEW pins
 func setup(db: ContentDB, view_size: Vector2, density: float = 1.0) -> void:
 	_db = db
 	_view = view_size
+	_fov = FOV
 	_cycle = OS.get_environment("RIFTGATE_SHOWROOM_DEBUG") == "1"
 	YardKit.stage(self, view_size, density)
 	if _light == null:
@@ -101,10 +90,6 @@ func setup(db: ContentDB, view_size: Vector2, density: float = 1.0) -> void:
 	_build_furniture()
 	_build_people()
 	_build_camera()
-
-
-func _process(delta: float) -> void:
-	tick(delta)
 
 
 func tick(delta: float) -> void:
@@ -120,10 +105,7 @@ func tick(delta: float) -> void:
 			feature(str(keys[now % keys.size()]))
 	for t in _techs:
 		(t as Tech).tick(delta)
-	var ease := 1.0 - exp(-delta * EYE_EASE)
-	_eye = _eye.lerp(_eye_goal, ease)
-	_shift = lerpf(_shift, _shift_goal, ease)
-	_place_eye()
+	_ease_eye(delta, EYE_EASE)
 
 
 # ---------------------------------------------------------------- the stock
@@ -299,7 +281,7 @@ func anchor_px(key: String) -> Vector2:
 	var local := Basis.looking_at(_aim - _eye, Vector3.UP).inverse() * ((d["anchor"] as Vector3) - _eye)
 	if local.z > -NEAR:
 		return Vector2(-1.0, -1.0)
-	return _project(_eye, _aim, _shift, d["anchor"])
+	return _project(_eye, _aim, d["anchor"], _shift)
 
 
 ## A chassis as a figure of light, `longest` metres on its longest side, or null with no model.
@@ -736,24 +718,14 @@ func _build_furniture() -> void:
 
 ## Who is in it: an officer at the desk, two reading a plinth's card, one walking the aisle.
 func _build_people() -> void:
-	var at_desk := _tech("officer", Vector3(HALF - 4.2, 0.0, FRONT - 6.3))
+	var at_desk := _tech("officer", Vector3(HALF - 4.2, 0.0, FRONT - 6.3), 2)
 	at_desk.stand("stand", 0.0)
-	var reader := _tech("officer", Vector3(-4.2, 0.0, FRONT - 5.3))
+	var reader := _tech("officer", Vector3(-4.2, 0.0, FRONT - 5.3), 9)
 	reader.stand("slate", PI * 0.75)
-	var second := _tech("mechanic", Vector3(-3.4, 0.0, FRONT - 5.9))
+	var second := _tech("mechanic", Vector3(-3.4, 0.0, FRONT - 5.9), 16)
 	second.stand("stand", PI * 0.9)
-	var walker := _tech("officer", Vector3(2.2, 0.0, FRONT - 3.0))
+	var walker := _tech("officer", Vector3(2.2, 0.0, FRONT - 3.0), 23)
 	walker.walk([Vector3(2.2, 0.0, FRONT - 3.0), Vector3(2.4, 0.0, STAGE_Z + 8.0), Vector3(8.6, 0.0, STAGE_Z + 2.0), Vector3(9.4, 0.0, BACK + 5.0), Vector3(9.6, 0.0, FRONT - 8.0)], "stand", Tech.WALK_SPEED, true)
-
-
-func _tech(role: String, at: Vector3) -> Tech:
-	var t := Tech.make(role, _techs.size() * 7 + 2)
-	t.position = at
-	add_child(t)
-	_techs.append(t)
-	return t
-
-
 
 
 const VIEWS := ["doors", "aisle", "hall", "wall"]
@@ -766,32 +738,16 @@ const VIEWS := ["doors", "aisle", "hall", "wall"]
 ## another look.
 func _build_camera() -> void:
 	_camera = Camera3D.new()
-	_dress_lens(_camera)
+	_shift_lens(_camera, FAR)
 	add_child(_camera)
 	_camera.current = true
 	if _mirror_eye != null:
-		_dress_lens(_mirror_eye)
+		_shift_lens(_mirror_eye, FAR)
 	_pinned = OS.get_environment("RIFTGATE_SHOWROOM_VIEW")
 	_frame()
 	_eye = _eye_goal
 	_shift = _shift_goal
 	_place_eye()
-
-
-func _dress_lens(c: Camera3D) -> void:
-	c.projection = Camera3D.PROJECTION_FRUSTUM
-	c.keep_aspect = Camera3D.KEEP_WIDTH
-	c.near = NEAR
-	c.far = 260.0
-	c.size = 2.0 * NEAR * tan(deg_to_rad(FOV * 0.5))   # the near plane's width
-
-
-## What covers the glass, in design pixels from its top and from its foot.
-func cover(top: float, bottom: float) -> void:
-	if _window.is_equal_approx(Vector2(top, bottom)):
-		return
-	_window = Vector2(top, bottom)
-	_frame()
 
 
 ## Stand the eye at one of VIEWS (the doors, among the plinths, looking across to the open side,
@@ -804,8 +760,8 @@ func look(view: String) -> void:
 ## Where the eye stands: back from the turntable along its line until a Frame thrown over it, and
 ## the rope before it, fit between the head and the panel.
 func _frame() -> void:
-	var top := maxf(0.0, _window.x) + ROOM
-	var foot := _view.y - maxf(0.0, _window.y) - ROOM
+	var top := _window.x + ROOM
+	var foot := _view.y - _window.y - ROOM
 	_shift_goal = (top + foot) * 0.5 - _view.y * 0.5
 	match _pinned:
 		"aisle":
@@ -827,8 +783,8 @@ func _frame() -> void:
 	var d := NEAREST
 	while d < FARTHEST:
 		var eye := _aim + back * d
-		var head := _project(eye, _aim, _shift_goal, Vector3(0.0, 0.75 + FEATURE_M, STAGE_Z))
-		var rope := _project(eye, _aim, _shift_goal, Vector3(0.0, 0.0, STAGE_Z + STAGE_R + 1.7))
+		var head := _project(eye, _aim, Vector3(0.0, 0.75 + FEATURE_M, STAGE_Z), _shift_goal)
+		var rope := _project(eye, _aim, Vector3(0.0, 0.0, STAGE_Z + STAGE_R + 1.7), _shift_goal)
 		if head.y >= top and rope.y <= foot:
 			break
 		d += 0.5
@@ -836,20 +792,8 @@ func _frame() -> void:
 
 
 func _place_eye() -> void:
-	if _camera == null:
-		return
-	_camera.transform = Transform3D(Basis.looking_at(_aim - _eye, Vector3.UP), _eye)
-	_camera.frustum_offset = Vector2(0.0, _shift / _view.x * _camera.size)
+	super()
 	if _mirror_eye != null:   # the same look from as far under the floor: its picture is the reflection, upside down
 		var under := Vector3(1.0, -1.0, 1.0)
 		_mirror_eye.transform = Transform3D(Basis.looking_at((_aim - _eye) * under, Vector3.UP), _eye * under)
 		_mirror_eye.frustum_offset = Vector2(0.0, -_camera.frustum_offset.y)
-
-
-## Where a point of the room lands on the glass, in design pixels, seen from `eye` looking at `to`
-## through a lens shifted `shift` pixels down the glass.
-func _project(eye: Vector3, to: Vector3, shift: float, point: Vector3) -> Vector2:
-	var basis := Basis.looking_at(to - eye, Vector3.UP)
-	var local := basis.inverse() * (point - eye)
-	var k := maxf(1e-4, -local.z) * tan(deg_to_rad(FOV * 0.5))
-	return Vector2((local.x / k * 0.5 + 0.5) * _view.x, _view.y * 0.5 - local.y / k * _view.x * 0.5 + shift)

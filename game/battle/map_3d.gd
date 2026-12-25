@@ -1056,7 +1056,7 @@ func _bake_model(node: Node3D, band: int) -> void:
 		var mi: MeshInstance3D = child
 		if mi.mesh == null or mi.has_meta("is_trace") or not mi.visible:
 			continue
-		var xf := node.transform * _relative(mi, node)
+		var xf := node.transform * MechWeld.frame_in(mi, node)
 		for sfc in range(mi.mesh.get_surface_count()):
 			var mat := mi.get_active_material(sfc)
 			if mat == null:
@@ -2719,20 +2719,9 @@ func _bounds(node: Node3D) -> AABB:
 	var out := AABB()
 	var first := true
 	for mi in node.find_children("*", "MeshInstance3D", true, false):
-		var xf: Transform3D = node.global_transform.affine_inverse() * (mi as Node3D).global_transform if node.is_inside_tree() else _relative(mi, node)
+		var xf: Transform3D = node.global_transform.affine_inverse() * (mi as Node3D).global_transform if node.is_inside_tree() else MechWeld.frame_in(mi, node)
 		for c in MechWeld.corners(mi):
 			var p := xf * c
 			out = AABB(p, Vector3.ZERO) if first else out.expand(p)
 			first = false
 	return out
-
-
-## Transform of `child` relative to `root` before either is in the tree.
-func _relative(child: Node, root: Node) -> Transform3D:
-	var xf := Transform3D.IDENTITY
-	var n := child
-	while n != null and n != root:
-		if n is Node3D:
-			xf = (n as Node3D).transform * xf
-		n = n.get_parent()
-	return xf

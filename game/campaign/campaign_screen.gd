@@ -1072,11 +1072,6 @@ func _leave_frame() -> void:
 ## changes nothing but by its rush.
 func _frame_page() -> void:
 	var m := run.machine(_open_uid)
-	if m == null:
-		_ledger = {}
-		_view = "hangar"
-		_hangar()
-		return
 	var in_shop := m.shop > 0
 	var tier := run.machine_tier(m)
 	_title.text = _chassis_name(m.chassis)
@@ -1412,7 +1407,7 @@ func _rush(uid: int) -> void:
 func _inventory() -> void:
 	_title.text = "INVENTORY"
 	_sub.text = "OWNED AND NOT FITTED"
-	var tabs := [["component", "COMPONENTS", _stored().size()], ["module", "MODULES", _stored_modules().size()], ["frame", "FRAMES", run.roster.size()]]
+	var tabs := _inventory_tabs()
 	var tab := _tab_of("inventory", tabs)
 	_fixed.add_child(RunCards.tabs(tabs, tab, _show_tab.bind("inventory")))
 	var tiles: Array = []
@@ -1455,6 +1450,10 @@ func _inventory() -> void:
 	_bar.offer("SELL", "+%d SALVAGE" % run.sale_price({"kind": tab, "id": _held}))
 
 
+func _inventory_tabs() -> Array:
+	return [["component", "COMPONENTS", _stored().size()], ["module", "MODULES", _stored_modules().size()], ["frame", "FRAMES", run.roster.size()]]
+
+
 ## A tile of a list tapped: it says what it is; tapped again, let go.
 func _hold(id: String) -> void:
 	_held = "" if _held == id else id
@@ -1465,7 +1464,7 @@ func _hold(id: String) -> void:
 func _sell_held() -> void:
 	if _held.is_empty():
 		return
-	match _tab_of("inventory", [["component", "", _stored().size()], ["module", "", _stored_modules().size()], ["frame", "", run.roster.size()]]):
+	match _tab_of("inventory", _inventory_tabs()):
 		"frame":
 			var uid := int(_held)
 			var m := run.machine(uid)

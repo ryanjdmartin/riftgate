@@ -50,7 +50,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `campaign.gd` the run: five cities and their gates, rifts rolled as fronts, the shop,
     salvage, the between-battle rules, the finale
   - `gauntlet.gd` the Gauntlet: battles without the map, each its fights back to back
-    and then its boss, with the loot and the hangar's verbs between
+    and then its boss, with the loot between
   - `profile.gd` what outlives a run: the pool, the codex, the tier, the favour piece
   - `save.gd` the battle to `user://battle.json` and back, the run to `user://campaign.json`,
     the Gauntlet to `user://gauntlet.json`, the profile to `user://profile.json`
@@ -85,7 +85,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
   - `gauntlet/gauntlet_screen.gd` the Gauntlet's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
-  - `campaign/campaign_screen.gd` the campaign between its battles, over three places built in
+  - `campaign/campaign_screen.gd` the campaign between its battles, over four places built in
     code: the staging ground behind the menu (`staging_ground.gd` conducts a scene of a
     setting, an hour, a bustle and a view: the setting is a `staging_set.gd`, the capital's
     yard in `staging_yard.gd`, the rail head in `staging_rail.gd`, the firing range in
@@ -95,7 +95,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     mission select on the briefing room's projection table (`holo_table.gd` and its light,
     `holo.gdshader`; `mission_map.gd` lays the cities' plates and reads the taps) with the
     Convergence's band over it (`convergence_band.gd`), and the bay, the hangar as a mechlab
-    (`mech_bay.gd`), where the draft and a win's choices are taken too; `yard_kit.gd` is what
+    (`mech_bay.gd`), where the draft and a win's choices are taken too, and Procurement's
+    showroom (`showroom.gd`); `run_place.gd` is the eye those three share, and `yard_kit.gd` what
     the places are built from. A battle's report and the run's end stand over the yard, and
     the battle screen is hosted over them all; `ui/run_cards.gd` holds the tiles, what each
     says and the codex's lists that both runs' screens and the main menu share
