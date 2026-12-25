@@ -36,7 +36,7 @@ static func tile(name: String) -> Texture2D:
 ## A tile as a lit material laid by where a thing stands, so every box wears it at one scale with
 ## no seams to author; `local` lays it by the thing's own space, for what moves.
 static func skin(name: String, tint: Color = Color.WHITE, metres: float = TILE_M, rough: float = 0.92, metal: float = 0.0, local: bool = false) -> StandardMaterial3D:
-	var key := "%s|%s|%.2f|%.2f|%.2f|%s" % [name, tint.to_html(), metres, rough, metal, local]
+	var key := "%s|%s|%.2f|%.2f|%.2f|%s" % [name, tint, metres, rough, metal, local]   # the tint as it is: its html is cut at white
 	if not _skins.has(key):
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = tile(name)
@@ -54,7 +54,7 @@ static func skin(name: String, tint: Color = Color.WHITE, metres: float = TILE_M
 
 ## A flat colour, lit and matte.
 static func flat(colour: Color, rough: float = 1.0, metal: float = 0.0) -> StandardMaterial3D:
-	var key := "%s|%.2f|%.2f" % [colour.to_html(), rough, metal]
+	var key := "%s|%.2f|%.2f" % [colour, rough, metal]
 	if not _flats.has(key):
 		var m := StandardMaterial3D.new()
 		m.albedo_color = colour
@@ -67,7 +67,7 @@ static func flat(colour: Color, rough: float = 1.0, metal: float = 0.0) -> Stand
 ## A lamp's glass, a lit window, a wand: unshaded and bright past white, so the place's glow
 ## bleeds it. `additive` for light with nothing behind it (a beam, a projection).
 static func glow(colour: Color, energy: float = 2.0, additive: bool = false) -> StandardMaterial3D:
-	var key := "%s|%.2f|%s" % [colour.to_html(), energy, additive]
+	var key := "%s|%.2f|%s" % [colour, energy, additive]
 	if not _glows.has(key):
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -189,7 +189,7 @@ static func sandbags() -> StandardMaterial3D:
 ## A city block's face at dusk: storeys of windows, some lit, the lit ones glowing. `lit` is the
 ## share of them lit and `warm` their light; one tile covers `metres` each way.
 static func facade(seed_value: int, wall: Color, lit: float = 0.3, warm: Color = Color(1.0, 0.82, 0.5), metres: float = 24.0, energy: float = 1.6) -> StandardMaterial3D:
-	var key := "facade|%d|%s|%.2f|%s|%.1f|%.1f" % [seed_value, wall.to_html(), lit, warm.to_html(), metres, energy]
+	var key := "facade|%d|%s|%.2f|%s|%.1f|%.1f" % [seed_value, wall, lit, warm, metres, energy]
 	if not _skins.has(key):
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_value

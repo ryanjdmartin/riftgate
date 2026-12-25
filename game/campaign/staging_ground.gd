@@ -176,7 +176,7 @@ var _yielding := {}                     # those of the crew stopped short of it:
 ## until it has been seen at every one and from every one; the bustle is the step's own draw.
 static func scene_of(seed_value: int, step: int) -> Dictionary:
 	var start := hash("%d|staging" % seed_value)
-	var draw := hash("%d|%d|bustle" % [seed_value, step])
+	var draw := rand_from_seed(hash("%d|%d|bustle" % [seed_value, step]))[0]   # drawn, since the hash's low bits hardly turn from a step to the next
 	var turn := (1 - SETTINGS.size() % 2) * int(step / float(SETTINGS.size()))
 	return {"setting": SETTINGS[posmod(start + step, SETTINGS.size())], "hour": HOURS[posmod((start >> 4) + step + turn, HOURS.size())],
 		"bustle": BUSTLES[posmod(draw, BUSTLES.size())], "view": VIEWS[posmod((start >> 8) - step - turn, VIEWS.size())]}
