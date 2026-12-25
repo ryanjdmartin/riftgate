@@ -348,8 +348,8 @@ var _seq: int = 0   # the order of the turn's blows, specials, skips and ticks, 
 ## The team's kills this fight (is_kill), counted at the death check: a spend's kills are the
 ## difference across it (the kill triggers), and a grudge reads the whole.
 var team_kills: int = 0
-## The same by pack and type, pack id -> {content id: kills}: salvage and the menace a kill is
-## worth (kills_by_type).
+## The same by pack and type, pack id -> {content id: kills}: the battle's count of kills
+## (kills_by_type).
 var kills: Dictionary = {}
 ## A dealt composition's layout (the long wall brief, section 6; Battle._build_skirmish passes it
 ## when the fight holds that one pack): eight cells, the front rank's four then the back's, each
@@ -725,10 +725,10 @@ func members_left(sq: Unit) -> Array:
 	return out
 
 
-## The foes of a pack this fight killed, by type (content id -> count), for the menace each is
-## worth (the Rupture meter, Anathema and salvage, 30 October): every kill (is_kill) of its own
-## and of the foes that joined it, counted at the death check. Read before the map takes the
-## result.
+## The foes of a pack this fight killed, by type (content id -> count), for the battle's count of
+## kills (Battle.foes_killed): every kill (is_kill) of its own and of the foes that joined it,
+## counted at the death check. Read before the map takes the result. Salvage and menace are the
+## pack's worth, never a kill's.
 func kills_by_type(sq: Unit) -> Dictionary:
 	return (kills.get(sq.id, {}) as Dictionary).duplicate()
 
@@ -739,7 +739,7 @@ func kills_by_type(sq: Unit) -> Dictionary:
 ## taken with its core, since a core and its parts are one unit whose kill is the core's
 ## ("technically one giant unit, thematically, the parts are extensions"; "I thought I said only
 ## the core counts"); a Bomb's burst was never the team's; and a merge's foes never reach the
-## death check. The kill triggers, the grudge, salvage and menace all read it.
+## death check. The kill triggers, the grudge and the battle's count of kills all read it.
 func is_kill(f: Foe) -> bool:
 	return not f.stays_down and not Effects.has(f, "risen") and not f.on_death.has("summon") and not is_part(f)
 
@@ -1811,9 +1811,9 @@ static func charges_held(ms: MechState, f: Face) -> int:
 
 
 ## Is this foe out of `by`'s reach right now, `by` the unit that lands the thing asked about: a
-## machine for its spend, a foe for a Mine or a web it carries? Two ways. A foe Aloft (no move
-## grants it since the wind-ups went, 29 November; the Roc's Stoop was its first, Ryan, 16
-## November: "the stoop can make it untargetable ... it
+## machine for its spend, a foe for a Mine or a web it carries? Two ways. A foe Aloft (a move that
+## climbs, `aloft`: the Rocs' Stoop, the Lancer's Jump; Ryan, 16 November: "the stoop can make it
+## untargetable ... it
 ## should still take damage from its riders, unlike phased"; 17 November: "the roc doesn't get
 ## splashed while aloft"), whoever asks: it is no target of a spend, a Swap's second included,
 ## and nothing a spend lands with no aim reaches it either, a neighbour's Spread, a blow or a
@@ -2008,10 +2008,10 @@ func start_round() -> void:
 	reroll_debt = 0
 	last_roll.clear()
 	# The player's side's turn opens: what lasts until then goes, every stack at once (a
-	# machine's Armoured, from a buff, a brace or the hopper; Ryan, 16 November: "Armoured we
+	# machine's Armoured, from a buff or a brace; Ryan, 16 November: "Armoured we
 	# should change so its end is symmetrical on both sides. Probably means until "start of its
-	# next turn.""), as a foe's goes when the foes' turn opens. Before the hopper plates again
-	# and before the foes announce, so their blows are drawn against the armour that will stand.
+	# next turn.""), as a foe's goes when the foes' turn opens. Before the foes announce, so their
+	# blows are drawn against the armour that will stand.
 	for ms in mechs:
 		if not paused(ms):
 			Effects.turn_opens(ms.unit, round)   # its turn starts: Armoured, a Barrier and a Ward go, its Brittle halves, and an Exposed whose round is past falls
@@ -2052,7 +2052,7 @@ func start_round() -> void:
 				_log_change(ms.unit.display_name, ", ".join(opened), Templates.say("log.turn_start"))
 		# A Swallowed machine's die stands down (Ryan, 16 November: "Swallowed it's out of play so
 		# everything should pause"): no Rage is read off its gauge, no roll is made and nothing a
-		# roll fires lands. Let go in the player's turn, its turn opens then (_let_go).
+		# roll fires lands. Let go in the player's turn, its turn opens then (_release_swallowed).
 		if not paused(ms):
 			_turn_opens(ms)
 		ms.free_rerolls = Effects.free_rerolls(ms.unit)
@@ -4233,7 +4233,7 @@ func field_holds(whom = null) -> Array:
 	var out: Array = []
 	for ms in live_mechs():
 		if paused(ms):
-			continue   # out of play: its buff waits with it, and holds the round it is back in
+			continue   # out of play: its buff waits with it, holding nothing meanwhile
 		if whom != null and not reaches(ms, whom):
 			continue   # it holds nothing on a Phased unit it cannot reach
 		for id in Effects.holds_all(ms.unit):
@@ -5608,9 +5608,9 @@ func _drill_ticks() -> void:
 ## of it. A reach over every foe targets the field (Ryan, 12 November: "Target all shouldn't need a
 ## target in the same way that sweep didn't"; 24 November: "should probably be coded as none are
 ## targeted, since its targeting the field. Important semantics"): no hit of it is aimed at a foe,
-## the one the die was dropped on included, so it doubles and spends no Shock, sets off no Chain,
-## feeds no Mine and lands no next strike's add, and with no target neither the hit again nor a
-## Ricochet follows.
+## the one the die was dropped on included, so it doubles and spends no Shock and lands no next
+## strike's add, and with no target neither the hit again nor a Ricochet follows. Its Chain pings as
+## any use's does, and its Mine goes on the foe the die was dropped on.
 func hit_order(ms: MechState, f: Face, target: Foe) -> Array[int]:
 	var everyone := f.reach == Face.Reach.EVERY_FOE
 	var again := 0 if everyone else Effects.strike_again(ms.unit, f, target)
@@ -5919,9 +5919,9 @@ func _hit(ms: MechState, f: Face, target: Foe, lit: Array = []) -> Hits:
 		_log_change(ms.unit.display_name, Templates.say("log.heat_gain", {"n": h.hit_heated}), Templates.say("log.its_hits"))
 	# The hopper (11 October; the Ore Hopper, 31 October): a shot that fires it spends the loads
 	# it took; then each foe the spend's blows damaged puts loads in, after the blow, so a claw
-	# never feeds the shot it is part of: a weapon's own number where it prints one (the
-	# Chainsaw Claw's two), the passive's for any other weapon, never past the hopper's cap. The
-	# hopper's Armoured follows the loads' worth both ways (Effects._plate).
+	# never feeds the shot it is part of: a weapon's own number where it prints one, the passive's
+	# for any other weapon, never past the hopper's cap. The Ore's armour follows the loads' worth
+	# both ways (Effects._plate).
 	if loads > 0:
 		Effects.spend_loads(ms.unit, loads)
 		log.append(Templates.say("log.hopper_empty", {"name": ms.unit.display_name, "n": loads, "status": str(Effects.status_name("hopper"))}))
@@ -6166,7 +6166,7 @@ func _queue_riders(ms: MechState, f: Face, rf: Face, foe: Foe, into_mine: bool, 
 					if _lay(foe, sid, 1, rs) > 0:
 						log.append(Templates.say("log.holds_next", {"name": foe.display_name, "status": str(Effects.status_name(sid)), "held": str(Effects.status_name(held_id))})))
 			"dispel":
-				# Purge (28 October): every buff the Sprite carries but Numbed and Guarded; one the hit
+				# Purge (28 October): every buff the Sprite carries, Numbed among them, never an Ability; one the hit
 				# killed loses its Getting Back Up, so it stays down. A Ward turns it away.
 				var purged := int(m["n"])
 				rs.queued.append(func() -> void: _purge_foe(ms.unit.display_name, foe, purged, rs))
@@ -7017,8 +7017,8 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "shelters"), "result": Templates.say("log.gains_one", {"target": f.display_name, "status": str(Effects.status_name("barrier"))})}))
 		"ward_all":
 			# A sanctuary (28 October, the Marsh's by lean): a Ward on every foe on the field,
-			# itself included, until its next turn starts; no mark the team lays
-			# lands, Suppressed excepted, and the damage does.
+			# itself included, until its next turn starts: no mark the team lays lands, a stun
+			# among them, and the damage does.
 			var warded := 0
 			for other in own_side(f):
 				if not _buff_lands(f, other, "ward"):
@@ -8160,8 +8160,8 @@ func _blows_blocked(ms: MechState, n: int) -> void:
 ## The primers (Ryan, 2 November; keywords since 3 November; Primed the third since 15 November):
 ## Charged, Supercooled and Primed ride the weapons a machine fires as Shock, as Cryo and as
 ## Ablate, one more a strike (Effects.effective_face), and a weapon fired or laid spends a stack
-## of each: a Rapid's second fire is a second fire, a salvo one, a burst of lights one as it bursts
-## (its use laid them and fired nothing), and equipment spends nothing.
+## of each: a Rapid's second fire is a second fire, a salvo one, the Giant Sloth's lights one as they
+## fire and none as they burst, and equipment spends nothing.
 func _spend_primers(ms: MechState) -> void:
 	for id in ["charged", "supercooled", "primed"]:
 		if Effects.stacks_of(ms.unit, id) <= 0:
@@ -8390,8 +8390,8 @@ func _stacks_from(ms: MechState, status_id: String, n: int) -> int:
 ## alone, which has asked the Ward (a Ward turns the stun away as it turns any mark, Ryan,
 ## 2 November). A Numbed foe (Ryan, 2 November, in place of the roll of 26 September): the stun
 ## strips a stack and lands nothing, so a foe with Numbed N takes N+1 stuns in a round to stun
-## again; the foe gains its stun resist in stacks as it recovers, after the round's decay, and
-## a stack goes at each round's end (_enemy_turn), so the chip counts the rounds until one stun
+## again; the foe gains its stun resist in stacks as it recovers, after its turn's decay, and
+## a stack goes as each turn of its own ends (_enemy_turn), so the chip counts the rounds until one stun
 ## lands. A foe already suppressed gains nothing more: Suppressed never stacks and never
 ## carries (Ryan, 17 October: "Suppressed is suppressed - they lose their next action. It does
 ## not stack, it does not carry"), so a Paradox tripping on a suppressed foe is wasted, its

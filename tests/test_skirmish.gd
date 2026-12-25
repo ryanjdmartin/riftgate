@@ -10059,10 +10059,6 @@ func test_a_foes_regeneration_regrows_a_point_a_stack_and_fades_a_stack_a_turn()
 	assert_false(dying.alive(), "a foe its Ablating kills regrows nothing")
 
 
-## The player's Purge (the ladder's brief, C; 28 October): every foe the entry reaches loses every
-## buff it carries but Numbed and Guarded, the four a foe's specials grant among them, after the
-## blow and with the riders, equipment's included; a Barrier the weapon's blow pops is gone first,
-## and a foe the blow kills stays down.
 ## A player's Purge N (28 October; Ryan, 2 November: "lower everything by N"): every buff a foe
 ## carries loses N stacks, Numbed among them since it is a buff, Guarded never; a Ward turns the
 ## Purge away and stands; a weapon's blow lands first, so a Barrier it pops is gone already.
@@ -12783,7 +12779,7 @@ func test_a_swap_that_shocks_marks_both_and_a_massive_foe_named_stays_put() -> v
 ## in"; 16 November: "the next time it would decay, it doesn't"): a foe under it burns for every
 ## stack as its turn ends and loses none, the pin spent by the fade it stopped, and its Ablating
 ## fades again the turn after; on a foe with no Ablating it goes as that turn ends all the same.
-## No piece lays it yet: granted here.
+## Granted here, whichever piece lays it.
 func test_pinned_burning_burns_and_loses_no_stack_the_next_time() -> void:
 	var sk := Skirmish.new(1)
 	sk.add_mech(_mech("A", Die.single(Face.blank()), 40, 1000))

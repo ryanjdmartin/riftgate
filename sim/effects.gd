@@ -155,8 +155,8 @@ const STATUS := {
 		"tags": ["mark"], "effects": [{"trigger": "status", "effect": "skip_action", "value": 1}]},
 	# Numbed (Ryan, 2 November, in place of the ten per cent a stack of 10 October): a foe buff, the
 	# rounds until one stun lands. A stun on a Numbed foe strips a stack and lands nothing; the foe
-	# gains its stun resist in stacks as it recovers from a stun, after the round's decay, and a
-	# stack goes at the end of each round (Skirmish._enemy_turn). A Purge strips it like any buff.
+	# gains its stun resist in stacks as it recovers from a stun, and a stack goes as its own turn
+	# ends (Skirmish._enemy_turn). A Purge strips it like any buff.
 	"numbed": {"id": "numbed", "decay": "none",
 		"tags": ["buff"], "effects": []},
 	# The Baboon's Pocket Paradox as a meter (Ryan, 10 October): a status like any other, and
@@ -211,8 +211,8 @@ const STATUS := {
 	# a point a stack since 18 October (Ryan: both sides say Armoured, and the count is the
 	# armour). It lasts one turn from any source (Ryan, 12 October: a defensive buff that
 	# lingered, a stack fading a round, would stack into a wall; armour is the dearest stat
-	# there is), every stack going at once at its owner's turn: a machine's at the round's
-	# end, a foe's at its next action. A foe's brace grants it too (Ryan, 16 October: a
+	# there is), every stack going at once as its side's next turn starts (turn_opens; Ryan, 16
+	# November: "its end is symmetrical on both sides"). A foe's brace grants it too (Ryan, 16 October: a
 	# keyword or an effect and the buff it creates share a name), its value its stacks.
 	"braced": {"id": "braced", "decay": "round",
 		"tags": ["buff", "grantable"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
@@ -266,7 +266,8 @@ const STATUS := {
 	# Ablating's pin, Seared (Ryan, 11 November: "Might as well code it in since the Mastema will
 	# want it as a fitted piece, if nothing else"; its name his, 15 November: "Rename 'Seared.'"):
 	# its Ablating takes its points and loses no stack as its turn ends, and the pin goes there
-	# either way, by the same rule as Pinned's. No piece lays it yet.
+	# either way, by the same rule as Pinned's. The Magma Mole's drill lays it, and Volatile Gas on a
+	# foe carrying Ablate.
 	"seared": {"id": "seared", "stacking": "renew", "decay": "after_turn",
 		"tags": ["pin", "mark"], "effects": [{"trigger": "static", "effect": "hold_status", "value": "ablating"}]},
 	"exposure": {"id": "exposure", "stacking": "renew", "decay": "turn_start", "timer": true, "stacks": 2,
@@ -395,7 +396,7 @@ const STATUS := {
 	# "Golden rage should be an ability chip too"), so no Purge strips it. Its add is the move's
 	# numbers its own, whatever move laid it (Ryan, 23 November); one rage at a time (renew), the next once it is calm. A timer (22
 	# November): its stacks are the turns it has left, a stack going as its turn ends (a foe's
-	# tick), laid as the turn it went gold ends, after that turn's tick (Skirmish._foe_turn_ends).
+	# tick), laid as the turn it went gold ends, after that turn's tick (Skirmish._gold_lands).
 	"golden": {"id": "golden", "stacking": "renew", "timer": true, "decay": "tick",
 		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "add_attack", "value": 2}, {"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
 	"risen": {"id": "risen", "stacking": "renew", "decay": "none",
@@ -412,8 +413,8 @@ const STATUS := {
 	# Aloft (the Roc's climb; Ryan, 16 November: "the stoop can make it untargetable, yes. I don't
 	# think I'd call it phased though, it should still take damage from its riders, unlike phased.
 	# So it's different, should be a different buff, could be unique to the Roc for now if nothing
-	# else has that shape"): worn while the Rocs' Stoop gathered, and granted by nothing since the
-	# wind-ups went (29 November; its term planned). No die may be dropped on it and nothing a
+	# else has that shape"): a move that climbs grants it (`aloft`: the Rocs' Stoop, the Lancer's
+	# Jump), and it lands its blow the next turn. No die may be dropped on it and nothing a
 	# spend lands with no aim reaches it (17 November: "the roc doesn't get splashed while
 	# aloft"); what it carries still wears at it (Skirmish.out_of_reach). The name is a working
 	# one, his to change.
@@ -433,7 +434,7 @@ const STATUS := {
 	"ore_plate": {"id": "ore_plate", "decay": "none", "counted": true,
 		"tags": ["ability"], "effects": [{"trigger": "static", "effect": "add_stat", "stat": "armour", "value": 1}]},
 	# The Polar Bear's seal (Ryan's go, 20 October; the form-changing tank of his 15 October
-	# framework): a shield it spends on itself seals it, a vent or a weapon opens it.
+	# framework): equipment it uses on itself seals it, a weapon it fires opens it.
 	# One chip while sealed, renewing, never stacking (Ryan: the granted armour is tied to the
 	# mode), its numbers its own, whatever passive lets a machine seal (Ryan, 23 November:
 	# "Polar bear should go on the status not the passive"): its armour, and `seal_heat`, what it
@@ -562,26 +563,22 @@ const STATUS := {
 	# Brittle, one state on either body (Ryan, 15 November: "Crushed and flak - agreed, brittle";
 	# his mark on the crush: "We could consider making this one symmetrical and folding it into
 	# Flak as well, changing the name so it works on both sides"): a point more on every blow its
-	# carrier takes a stack, halving at the end of each round, rounded down. Flak on a foe until
-	# then (Ryan's go, 19 October; built 21 October: Wainwright & Sutler's on-hit) and Crushed on
-	# a machine (4 November, the World Eater's pin: Monster Hunter's Defense Down by archetype,
-	# Ryan: "something we don't have"), which stood whole through the next round.
+	# carrier takes a stack, halving as its side's turn starts, rounded down (turn_opens; Ryan, 16
+	# November).
 	# On a foe ("brittled"), laid by the Brittle keyword's number: every blow of a weapon the foe takes deals a point more a stack, a
 	# strike of 0 included (Ryan, 25 October: "Flak and overcharge exist in part to get past
 	# armour"), an add before the multiplies (a Shocked foe takes a strike aimed at it plus Brittle, doubled) and
 	# before its armour comes off (the bible's armour row); equipment's blow stays nothing
-	# (damage_taken). The stacks halve at the end of each round, rounded down (Empowered's
-	# clock: Skirmish.end_round halves a foe's), so a piece feeding three a round settles near
-	# six and a boss never ramps. The clock is this entry's decay, read where Brittle is laid, by
+	# (damage_taken). Halving a round, a piece feeding three a round settles near six before it
+	# halves and a boss never ramps. The clock is this entry's decay, read where Brittle is laid, by
 	# the bot and by the hold (stacks_next_round), so the stock pass's loop can read a stack a
 	# round against it (Ryan's question, 22 October).
 	"brittled": {"id": "brittled", "decay": "half",
 		"tags": ["brittle", "mark"], "effects": [{"trigger": "static", "effect": "add_damage_taken", "value": 1}]},
 	# On a machine ("brittled_mech"), laid by a foe's Brittle rider, its number a blow: the same
 	# point a stack on every blow it takes, the shield taking the extra first as it takes any
-	# blow, and the same clock, a machine's halving statuses going with its Empowered as the
-	# round ends (tick). So it stands whole for the foes still to strike this turn and half for
-	# the next: a Brittle 1 is the pack's this turn and gone by the next. An ally's Cleanse
+	# blow, and the same clock, halving as the player's turn starts. So it stands whole for the foes
+	# still to strike this turn and half for the next: a Brittle 1 is the pack's this turn and gone by the next. An ally's Cleanse
 	# lifts it; a Ward turns the rider away as it turns any.
 	"brittled_mech": {"id": "brittled_mech", "decay": "half",
 		"tags": [CLEANSABLE], "effects": [{"trigger": "static", "effect": "add_damage_taken", "value": 1}]},
@@ -632,11 +629,8 @@ const STATUS := {
 	# Regenerating 3 gives 3, 2 and 1 and grants add their stacks. A foe's is hit points as its
 	# turn ends, after its Ablating and Vitriol have ticked, so an Ablate is a race and never a
 	# wall (regrowth() below; the Marsh's by lean). A machine's is shield as its turn ends, after
-	# its Ablating the same (regenerating_mech; built 30 October for the Storm Petrel's lock, which
-	# no longer grants it, and kept on Ryan's word of 17 November with no piece granting it yet:
-	# "put machine regeneration back, that will literally be added in this session probably").
-	# Until 15 November a foe's was its value at each of three actions. A buff a Purge lowers, on
-	# either side.
+	# its Ablating the same (regenerating_mech; the Buzzard's Sustain grants it). A buff a Purge
+	# lowers, on either side.
 	"regenerating": {"id": "regenerating", "decay": "tick",
 		"tags": ["buff"], "effects": [{"trigger": "status", "effect": "regrow", "value": 1}]},
 	# Coolant (the commander's team cooling: Ryan's list of 3 December, "Team wide passive cooling for a

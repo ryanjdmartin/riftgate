@@ -3984,7 +3984,7 @@ func _validate_factions(errs: Array[String]) -> void:
 			if not tier_one[size] and not comps.is_empty():
 				errs.append("%s: needs a tier-one %s, so every tier fights" % [where, size])
 		if f.has("boss"):
-			# One foe id, or a list of them (three a domain once the slate lands), each once.
+			# One foe id, or a list of them, each once.
 			var ids: Array = f["boss"] if f["boss"] is Array else [f["boss"]]
 			if ids.is_empty():
 				errs.append("%s: boss names no foe; leave it out for a domain without one" % where)

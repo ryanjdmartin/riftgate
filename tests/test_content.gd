@@ -618,7 +618,7 @@ func test_a_boss_is_marked_by_content_and_may_be_any_size() -> void:
 		if e.begins_with("faction %s" % fid) and e.contains("is a hero"):
 			refused = true
 	assert_true(refused, "a hero named the boss is refused")
-	# A list of bosses (three a domain once the slate lands, 22 October): each once, none a hero.
+	# A list of bosses: each once, none a hero.
 	var boss_id := str(db.spawn_table(fid, 1)[0][0])
 	db.factions[fid]["boss"] = ["small_boss", boss_id]
 	assert_true(db.validate().is_empty(), "a list of bosses validates: %s" % str(db.validate()))

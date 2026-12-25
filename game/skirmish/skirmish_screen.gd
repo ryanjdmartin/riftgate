@@ -1780,7 +1780,7 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	var entry: Dictionary = ContentDB.load_default().foes.get(foe.content_id, {})
 	v.flip_h = bool(entry.get("flip", false))
 	v.hover = WINGED_LIFT if bool(entry.get("winged", false)) else 0.0   # what flies floats over its shadow
-	# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may be dropped on it, so it is
+	# Aloft (16 November; the Rocs' Stoop, the Lancer's Jump): no die may be dropped on it, so it is
 	# drawn as what is out of the fight is, a faint ghost under a dashed edge, and higher over its
 	# shadow. A first cut, to judge running (RIFTGATE_ALOFT_DEBUG=1 holds every foe so). A Phased
 	# foe (17 November) is drawn the same, where it stands, while it is out of reach: the fight
@@ -2314,7 +2314,7 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# term's).
 		rows.append(["warning", str(foe.charge), Templates.say("chip.countdown", {"term": str(ContentDB.load_default().vocabulary.get("countdown", {}).get("name", "")), "n": foe.charge, "move": str(foe.pending.get("name", ""))}), Terms.colour("countdown")])
 	if Effects.has(foe, "aloft"):
-		# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may
+		# Aloft (16 November; the Rocs' Stoop, the Lancer's Jump): no die may
 		# be dropped on it, and the chip says why the foe is no target; a Purge that reaches it takes it.
 		rows.append(status_row("aloft", _foe_glyph("aloft"), "", str(Effects.status_name("aloft")), _foe_chip_colour("aloft")))
 	if Skirmish.foe_phased(foe):

@@ -104,7 +104,7 @@ static func lines_for(f: Face, place: int, shown: int, base: Face, states: Array
 	out.append_array(extra)
 	for g in grants:
 		# A rule its machine writes on the entry (the Gearing's spill, Effects.written_rules), by its
-		# mark in the Ability's hexagon, as the die's rail draws it.
+		# mark in the Ability's hexagon: here alone, the die wearing no chip for it.
 		out.append(marked(text_line("rule", str(g), "rule"), [source_mark(DieFaceView.rule_mark(f, "spills"), "ability", DieFaceView.rule_ink())]))
 	if not f.tags.is_empty():
 		var names: Array[String] = []

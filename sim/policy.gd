@@ -1257,7 +1257,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	elif sk.driller_of(target) != null:
 		score += DRILL_FOCUS
 	if f.has(Face.Keyword.DISPEL):
-		# Purge (28 October): what every foe the entry reaches carries but Numbed and Guarded,
+		# Purge (28 October): the buffs every foe the entry reaches carries, Numbed among them,
 		# the target's at the odds it outlives the blow, its Undying whatever.
 		for foe in sk.ridden_by(f, target, ms):
 			if foe == target or foe.alive():

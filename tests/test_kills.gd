@@ -5,8 +5,8 @@ extends TestCase
 ## killed during the death check and revives, that shouldn't count for kill triggers. Same with
 ## gel splits"), nor a part, whatever fells it, only its core ("technically one giant unit,
 ## thematically, the parts are extensions"; "I thought I said only the core counts"), nor a foe
-## gone whole by its own burst. One count, read by the kill triggers, the grudge, salvage and
-## menace.
+## gone whole by its own burst. One count, read by the kill triggers, the grudge and the battle's
+## count of kills.
 
 const L := Face.Reach.DIRECT
 const I := Face.Reach.INDIRECT
@@ -57,7 +57,7 @@ func test_a_foe_that_gets_back_up_is_no_kill_until_it_stays_down() -> void:
 	assert_true(g.alive(), "it got back up once the spend was done")
 	assert_eq(sk.team_kills, 0, "no kill: it got back up")
 	assert_eq(sk.rerolls_left, rerolls, "so the kill trigger fired nothing")
-	assert_eq(sk.kills_by_type(sq), {}, "and salvage and menace count nothing")
+	assert_eq(sk.kills_by_type(sq), {}, "and the battle counts nothing")
 	sk.end_round()
 	sk.start_round()
 	assert_true(sk.assign(0, g), "felled again, and it stays down")
@@ -136,7 +136,7 @@ func test_a_part_is_never_a_kill_only_its_core() -> void:
 	assert_true(sk.assign(0, eye), "a part felled while its core stands")
 	assert_eq(sk.team_kills, 0, "no kill: a core and its parts are one unit")
 	assert_eq(Effects.stacks_of(m, "overcharged"), 0, "so its kill trigger stays quiet")
-	assert_eq(sk.kills_by_type(sq), {}, "and salvage and menace count nothing")
+	assert_eq(sk.kills_by_type(sq), {}, "and the battle counts nothing")
 	sk.end_round()
 	sk.start_round()
 	assert_true(sk.assign(0, core), "the core falls")
@@ -183,7 +183,7 @@ func test_a_merge_and_a_burst_are_no_kills() -> void:
 	assert_false(bomb.alive(), "the bomb burst")
 	assert_true(sk.field_foes().all(func(f: Foe) -> bool: return f.content_id != "gel"), "the Gels were taken in")
 	assert_eq(sk.team_kills, 0, "no kill of the team's")
-	assert_eq(sk.kills_by_type(sq), {}, "so salvage and menace count none (the audit's fourth bug)")
+	assert_eq(sk.kills_by_type(sq), {}, "so the battle counts none (the audit's fourth bug)")
 
 
 func test_the_tally_survives_a_save_and_an_undo() -> void:
