@@ -56,7 +56,7 @@ func _init() -> void:
 	_ground.setup(db, frames, Vector2(720.0, float(shot_h) if not shot_h.is_empty() else 1280.0),
 		float(shot_scale) if not shot_scale.is_empty() else 1.0, int(args[4]) if args.size() >= 5 else 1)
 	for i in range(roundi(float(args[2]) * FPS) if args.size() >= 3 else 0):
-		_ground.tick(1.0 / FPS)
+		_ground._process(1.0 / FPS)
 	print("yard_clip: %s, %s, %s, from the %s view; %d Frames" % [_ground.setting, _ground.hour, _ground.bustle, _ground.view, frames.size()])
 	process_frame.connect(_on_frame)
 
@@ -87,4 +87,4 @@ func _on_frame() -> void:
 		print("yard_clip: %d frames, %.1f s of the scene" % [_total, _total / FPS])
 		quit(0)
 		return
-	_ground.tick(1.0 / FPS)
+	_ground._process(1.0 / FPS)   # as the game steps it, the dots under its crew laid again with them

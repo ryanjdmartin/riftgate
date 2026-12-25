@@ -24,6 +24,12 @@ const STILL_MOST := 12.0    # seconds that one of the crew may get nowhere for o
 static var _measured: Dictionary = {}   # chassis -> {"extent", "flyer", "hover"}: every one with a model, at the ground's sizes
 
 
+## A place as it is laid out, before anything in it moves.
+class _Laid extends StagingGround:
+	func tick(_delta: float) -> void:
+		pass
+
+
 ## A roster's Frame as the campaign's screen hands it over.
 func _frame(db: ContentDB, id: String, uid: int, shop: bool = false) -> Dictionary:
 	var u := db.make_mech(id, uid)
@@ -506,6 +512,48 @@ func test_nothing_that_walks_or_drives_goes_through_another() -> void:
 		assert_true(near.has("reach") and near.has("held"), "%s: a Frame is called and taxis in that time" % setting)
 		stirred.merge(tracks)
 		assert_eq(_through(tracks, _standing(g, stirred)), [], "%s: nothing that walks or drives goes through what stands" % setting)
+		g.free()
+
+
+## A place is laid out with nothing on wheels in anything else, or in anybody, however long the
+## scene's draw keeps each where it starts; and what stands at a stop of its own is off the lane of
+## all that goes another way round, by as much as those keep clear of it going by: across a lane it
+## would hold them up for as long as it stood there.
+func test_a_place_is_laid_out_with_every_stop_off_every_other_lane() -> void:
+	var db := ContentDB.load_default()
+	for setting in StagingGround.SETTINGS:
+		var g := _Laid.new()
+		g.setup(db, [], Vector2(360.0, 640.0), 1.0, 7, {"setting": setting, "hour": "day", "bustle": StagingGround.BUSTLES.back(), "view": "foot"})
+		var apart := INF
+		var crew := INF
+		for w in g._wheels:
+			for thing in [w["node"]] + (w["tows"] as Array):
+				var corners := _ground_corners(thing)
+				for other in g._wheels:
+					for that in [] if other == w else [other["node"]] + (other["tows"] as Array):
+						apart = minf(apart, _apart(corners, _ground_corners(that)))
+				for t in g._techs:
+					if (t as Tech).get_parent() == g and absf((t as Tech).position.y - (thing as Node3D).position.y) < 0.6:
+						crew = minf(crew, _apart(corners, PackedVector2Array([Vector2(t.position.x, t.position.z)])))
+		assert_true(apart > StagingGround.BESIDE, "%s: nothing on wheels starts in anything else, or beside it closer than they pass (%.2f m)" % [setting, apart])
+		assert_true(crew > PERSON, "%s: or in anybody (%.2f m)" % [setting, crew])
+		var off := INF
+		for w in g._wheels:
+			var node: Node3D = w["node"]
+			var route: PackedVector3Array = w["route"]
+			for stop in range(0, route.size(), 2):
+				var into := route[stop] - route[stop - 1]
+				node.position = route[stop]
+				node.rotation.y = atan2(-into.x, -into.z)
+				var corners := _ground_corners(node)
+				for other in g._wheels:
+					var lane: PackedVector3Array = other["route"]
+					var half: float = (other["prints"] as Array).reduce(func(most: float, print: Rect2) -> float: return maxf(most, print.size.x * 0.5), 0.0)
+					for k in range(0 if lane == route else lane.size()):
+						for side in range(4):
+							var near := Geometry2D.get_closest_points_between_segments(corners[side - 1], corners[side], Vector2(lane[k - 1].x, lane[k - 1].z), Vector2(lane[k].x, lane[k].z))
+							off = minf(off, near[0].distance_to(near[1]) - half)
+		assert_true(off > StagingGround.BESIDE, "%s: and none stands at a stop where another has to pass (%.2f m)" % [setting, off])
 		g.free()
 
 

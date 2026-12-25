@@ -1424,16 +1424,19 @@ func _way_on(one: Tech, along: Vector3) -> Vector3:
 			bodies.append([stands, print])
 	var others: Array = []   # and who: each [where it is from here, how it walks, how far from it to keep]
 	var reach := LOOK * 2.0 * Tech.BRISK_SPEED + SHOULDER
+	var ahead := false   # whether it is ahead of those still to come in the crew's own order, which settles a tie
 	for k in range(_techs.size()):
 		var off := Vector2(_stood[k].x - at.x, _stood[k].z - at.y)
 		if absf(off.x) > reach or absf(off.y) > reach or absf(_stood[k].y - one.position.y) > 0.6:
 			continue
 		var other: Tech = _techs[k]
+		if other == one:
+			ahead = true
 		if other == one or other.get_parent() != self:
 			continue
 		var walks := other.moving and not other.held
 		var goes := other.onward() * other.speed if walks else Vector3.ZERO
-		if walks and _goes_first(one, way, off, other, Vector2(goes.x, goes.z)):
+		if walks and _goes_first(one, way, off, other, Vector2(goes.x, goes.z), ahead):
 			continue
 		others.append([off, Vector2(goes.x, goes.z), SHOULDER if walks else clampf(off.distance_to(bound) - 0.01, PERSON, SHOULDER)])   # one who stands by where it is going it comes as near as that is
 	var far := minf(one.speed * LOOK, bound.length())
@@ -1452,14 +1455,15 @@ func _way_on(one: Tech, along: Vector3) -> Vector3:
 
 
 ## Whether `one` of the crew, going `way`, comes before `other`, `off` from it and going `goes`, to
-## where their ways cross; nobody does where those run together, or where the two are all but there.
-static func _goes_first(one: Tech, way: Vector2, off: Vector2, other: Tech, goes: Vector2) -> bool:
+## where their ways cross, or with it there and `ahead` of it in the crew's order; nobody does where
+## those run together, or where the two are all but there.
+static func _goes_first(one: Tech, way: Vector2, off: Vector2, other: Tech, goes: Vector2, ahead: bool) -> bool:
 	var to := goes.normalized()
 	var across := way.cross(to)
 	if absf(across) < 0.5 or off.length() < 1.5 * SHOULDER:
 		return false
 	var sooner := (off.cross(way) / other.speed - off.cross(to) / one.speed) / across
-	return sooner > 0.1 or (sooner > -0.1 and one.get_instance_id() < other.get_instance_id())
+	return sooner > 0.1 or (sooner > -0.1 and ahead)
 
 
 ## Whether walking on from `at` along `way`, `far` metres at `speed`, comes within PERSON of any of

@@ -451,10 +451,10 @@ func crew() -> void:
 	var fx := STORES.x + 7.6
 	ground.drive(ground.motor("loader"), [Vector3(fx, 0.0, STORES.z + 7.0), Vector3(fx, 0.0, -26.0), Vector3(EAST + 1.6, 0.0, -30.0), Vector3(fx + 1.0, 0.0, -27.5)], 2.2, Vector2(5.0, 12.0))
 	# The tanker, between the fuel farm and the pad, out across the line on the crossing's north side,
-	# its nose short of the last site's light tower as it turns there, and back south of where the
-	# tugs turn onto it, turning short of a flyer's wings on the pad; and
-	# a hauler up the line to the gate and back, its lanes clear of the tugs' and of the tanker's turn.
-	ground.drive(ground.motor("hauler_tank"), [Vector3(ROAD - 6.0, 0.0, CROSS.y - 1.0), Vector3(-LINE, 0.0, CROSS.y - 1.0), Vector3(-LINE, 0.0, CROSS.y + 7.5), Vector3(ROAD - 6.0, 0.0, CROSS.y + 7.5)], 2.6, Vector2(8.0, 20.0))
+	# where it stands between the tugs' way behind it and the last site's light tower before it, and
+	# back south of where the tugs turn onto it, turning short of a flyer's wings on the pad; and a
+	# hauler up the line to the gate and back, its lanes clear of the tugs' and of the tanker's turn.
+	ground.drive(ground.motor("hauler_tank"), [Vector3(ROAD - 3.5, 0.0, CROSS.y - 2.8), Vector3(-LINE, 0.0, CROSS.y - 2.8), Vector3(-LINE, 0.0, CROSS.y + 7.5), Vector3(ROAD - 3.5, 0.0, CROSS.y + 7.5)], 2.6, Vector2(8.0, 20.0))
 	ground.drive(YardWheels.make("hauler_cargo"), [Vector3(-LINE + 4.0, 0.0, APRON.y - 6.0), Vector3(-LINE + 4.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.y - 6.0)], 3.4, Vector2(10.0, 30.0), [], 0)
 	# The road under the city's line: cars and vans each way, and a convoy up it.
 	var north := [Vector3(VIADUCT.x + 3.6, 0.0, 420.0), Vector3(VIADUCT.x + 3.6, 0.0, STREET_Z + 2.0), Vector3(700.0, 0.0, STREET_Z + 2.0)]
