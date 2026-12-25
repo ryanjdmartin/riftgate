@@ -1013,6 +1013,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _codex.is_open():
 		_codex._go_back()
+	elif _formation.is_open():
+		_formation.close()
 	elif _question.visible:
 		_question.shut()
 	elif _log.visible:

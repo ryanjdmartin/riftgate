@@ -1318,9 +1318,21 @@ func live_test_the_phones_back_is_back_and_never_shuts_the_app_in_a_run() -> voi
 	s._deploy()
 	_back_opens_the_menu(menu, s._battle, "a campaign's battle")
 	assert_false(s._menu.is_open(), "the run's own menu under it left shut")
+	s._battle._on_hex_held(s._battle.battle.field.packs()[0].pos)
+	var formation: FormationBox = s._battle._formation
+	assert_true(formation.is_open(), "a pack held opens its formation")
+	for cell in formation._grid.cells:
+		if not str(cell).is_empty():
+			formation.foe_tapped.emit(str(cell))
+			break
+	assert_true(s._battle._codex.is_open(), "a Sprite of it its codex")
+	menu._phone_back()
+	assert_true(formation.is_open() and not s._battle._codex.is_open(), "which goes back to the formation")
+	menu._phone_back()
+	assert_false(formation.is_open() or s._battle._menu.is_open(), "and the formation shuts before any menu")
 	s._battle._log.toggle()
 	menu._phone_back()
-	assert_false(s._battle._log.visible or s._battle._menu.is_open(), "the battle's log open shuts first")
+	assert_false(s._battle._log.visible or s._battle._menu.is_open(), "the battle's log the same")
 	s._battle._ask_end_turn()
 	menu._phone_back()
 	assert_false(s._battle._question.visible or s._battle._menu.is_open(), "and END TURN's question")
