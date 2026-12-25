@@ -259,9 +259,7 @@ var _shown_round := 0             # the round the header shows: a change plays t
 var _clock_label: Label
 var _eye: HudButton
 var _log_btn: HudButton              # LOG, left of MENU: the fight's whole log full screen (Ryan, 3 December: "log can move to a button popup")
-var _log_full: Control = null        # the log full screen: a shade with a panel
-var _log_full_text: RichTextLabel
-var _log_full_scroll: ScrollContainer
+var _log: LogBox = null              # it, full screen
 ## The commander's powers (the bible's section 8; Ryan, 3 December: "Go with two slots, they can go
 ## where the log is"): a slot each, in the fight's order. One is aimed as a die is, by a drag: at a
 ## die or its Frame, at any Frame for one over the whole team, or at a Sprite; a tap reads it. One
@@ -453,10 +451,7 @@ func _acquire_intents() -> void:
 	for v in _view_foe.keys():
 		if v.visible and not v.dead:
 			v.acquire()
-var _confirm_shade: Control
-var _confirm: HudPanel
-var _confirm_text: Label
-var _confirm_action: Callable = Callable()
+var _question: AskBox                 # END TURN's, over unspent dice
 var _reroll_btn: HudButton
 var _reboot_btn: HudButton   # the reboot's control, the middle of the bottom row: a drop's target and no button, live while any machine may reboot
 var _reboot_hover := false   # a die whose machine may reboot is held over REBOOT
@@ -467,9 +462,7 @@ var _undo_btn: HudButton
 var _undo_from: int = 0   # the tick (ms) the undo opens again after a spend, once its blow has played
 var _undo_waiting := false   # a spend's blow is playing: _process opens the undo once the clock passes _undo_from
 var _end_btn: HudButton
-var _overlay: Control
-var _overlay_title: Label
-var _overlay_text: Label
+var _outcome: OutcomeBox
 var _replay_shade: Control            # swallows taps while the enemy's turn replays
 var _fx: FeedFX = null                # the display's rare analysis events
 var _drag_from: int = -1
@@ -616,7 +609,7 @@ func _build() -> void:
 	_power_views.clear()
 	_home.clear()
 	_live_tweens.clear()
-	_log_full = null
+	_log = null
 	_chooser = null
 	H = Hud.screen_height(self)
 	_lay_rows()
@@ -637,7 +630,7 @@ func _build() -> void:
 	# (Ryan, 4 December: "A lot of that stuff is flavour, and useless. Lets just go ROUND 1 . timer
 	# and scrap the terrain and "assign.""). The tag holds a round of two figures.
 	var tag_w := Hud.mono().get_string_size(Templates.say("hud.round", {"n": 88}), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 32.0
-	_header = _tag("", 13, true)
+	_header = HudButton.tag("", 13)
 	_place(_header, Vector2(12, 14), Vector2(tag_w, 28))
 	_shown_round = 0   # laid out afresh: the round shows without its cue
 	_clock_label = Hud.label(_clock_text(), 12, Color(Palette.HUD, 0.7), Hud.mono())
@@ -647,7 +640,7 @@ func _build() -> void:
 	# the top bar, we have space there"): the whole fight so far, full screen, as the battle screen's
 	# LOG opens the battle's.
 	var log_x := W - 96.0 - 12.0 - 64.0
-	_log_btn = HudButton.new("LOG", _toggle_log_full)
+	_log_btn = HudButton.new("LOG", func() -> void: _log.toggle())
 	_log_btn.hit_pad = Vector2(0.0, 10.0)   # over the whole bar's height, short of MENU's reach
 	_log_btn.tooltip_text = "Every event of the fight so far"
 	_place(_log_btn, Vector2(log_x, 10), Vector2(64, 34))
@@ -979,9 +972,13 @@ func _build() -> void:
 	dv.add_child(_details_entry)
 
 	_build_codex()
-	_build_confirm()
-	_build_outcome()
-	_build_log_full()
+	_question = AskBox.new(560.0)
+	add_child(_question)
+	_outcome_extra = outcome_extra.call() if outcome_extra.is_valid() else null
+	_outcome = OutcomeBox.new(back_label, func() -> void: back_requested.emit(), _outcome_extra)
+	add_child(_outcome)
+	_log = LogBox.new(_log_text, Vector2(W, H), 18)
+	add_child(_log)
 	_build_chooser()
 	if _menu != null:
 		_menu.move_to_front()
@@ -1323,133 +1320,10 @@ func _biome() -> String:
 	return str(db.factions.get(best, {}).get("bleed", ""))
 
 
-## A log body: bbcode, sized by its content, filling its scroller's width.
-func _log_label(size_px: int) -> RichTextLabel:
-	var l := RichTextLabel.new()
-	l.bbcode_enabled = true
-	l.fit_content = true
-	l.scroll_active = false
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.add_theme_font_override("normal_font", Hud.mono())
-	l.add_theme_font_size_override("normal_font_size", size_px)
-	l.add_theme_color_override("default_color", Palette.HUD)
-	return l
-
-
-## The log full screen, from LOG: the whole fight so far in a bigger face, on a shade. A tap on
-## the shade or CLOSE puts it away.
-func _build_log_full() -> void:
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.82)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.visible = false
-	Hud.shuts(shade, _toggle_log_full)
-	add_child(shade)
-	_log_full = shade
-	var panel := HudPanel.new(18.0)
-	panel.position = Vector2(16, 40)
-	panel.size = Vector2(W - 32, H - 80)
-	shade.add_child(panel)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	panel.add_child(col)
-	var head := _tag("LOG // EVERY EVENT", 12, true)
-	head.custom_minimum_size = Vector2(220, 26)
-	head.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	col.add_child(head)
-	_log_full_scroll = _log_scroller()
-	_log_full_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(_log_full_scroll)
-	_log_full_text = _log_label(18)
-	_log_full_scroll.add_child(_log_full_text)
-	var close := HudButton.new("CLOSE", _toggle_log_full)
-	close.sound = "ui_back"
-	close.custom_minimum_size = Vector2(0, 52)
-	col.add_child(close)
-
-
-func _toggle_log_full() -> void:
-	if _log_full == null:
-		return
-	_log_full.visible = not _log_full.visible
-	if _log_full.visible:
-		_log_full_text.text = _log_text()
-		_scroll_to_end(_log_full_scroll)
-
-
 func _build_codex() -> void:
 	# Codex: a hold opens it; a tap anywhere outside closes it (`CodexBox`).
 	_codex = CodexBox.new()
 	add_child(_codex)
-
-
-func _build_confirm() -> void:
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.6)
-	_confirm_shade = shade
-	_confirm_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_confirm_shade.visible = false
-	Hud.shuts(_confirm_shade, _hide_confirm)
-	add_child(_confirm_shade)
-	_confirm = HudPanel.new(22.0)
-	_confirm.custom_minimum_size = Vector2(520, 0)
-	_confirm.visible = false
-	_place(_confirm, Vector2(100, 560), Vector2(520, 0))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 18)
-	_confirm.add_child(v)
-	_confirm_text = Hud.label("", 20, Palette.INK)
-	_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_confirm_text.custom_minimum_size = Vector2(470, 0)
-	v.add_child(_confirm_text)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	v.add_child(row)
-	var no := HudButton.new("NO", _hide_confirm)
-	no.sound = "ui_back"
-	no.custom_minimum_size = Vector2(0, 54)
-	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(no)
-	var yes := HudButton.new("YES", _confirm_yes)
-	yes.sound = "confirm"
-	yes.filled = true
-	yes.custom_minimum_size = Vector2(0, 54)
-	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(yes)
-
-
-func _build_outcome() -> void:
-	_overlay = ColorRect.new()
-	_overlay.color = Color(0, 0, 0, 0.72)
-	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.visible = false
-	add_child(_overlay)
-	var oc := CenterContainer.new()
-	oc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.add_child(oc)
-	var op := HudPanel.new(28.0)
-	oc.add_child(op)
-	var ov := VBoxContainer.new()
-	ov.add_theme_constant_override("separation", 14)
-	op.add_child(ov)
-	_overlay_title = Hud.label("", 44, Palette.HUD, Hud.display_bold())
-	_overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ov.add_child(_overlay_title)
-	_overlay_text = Hud.label("", 18, Palette.MUTED)
-	_overlay_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_overlay_text.custom_minimum_size = Vector2(420, 0)
-	ov.add_child(_overlay_text)
-	_outcome_extra = null
-	if outcome_extra.is_valid():
-		_outcome_extra = outcome_extra.call()
-		if _outcome_extra != null:
-			ov.add_child(_outcome_extra)
-	var back := HudButton.new(back_label, func() -> void: back_requested.emit())
-	back.sound = "ui_back"
-	back.custom_minimum_size = Vector2(0, 54)
-	ov.add_child(back)
 
 
 ## Enemy column centres: three columns at a wide pitch, four at a tight one. A massive foe stands
@@ -1496,17 +1370,6 @@ func _place(c: Control, pos: Vector2, sz: Vector2) -> void:
 	c.size = sz
 	_home[c] = pos
 	add_child(c)
-
-
-## A filled, non-interactive readout tag such as "LOG // EVERY EVENT".
-func _tag(text: String, size_px: int, mono: bool) -> HudButton:
-	var t := HudButton.new(text)
-	t.filled = true
-	t.mono = mono
-	t.font_size = size_px
-	t.slant_px = 8.0
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return t
 
 
 # ---------------------------------------------------------------- refresh
@@ -1790,7 +1653,7 @@ func _refresh(save: bool = true) -> void:
 		_pin_power_aim()   # and a waiting Decoy's on its Sprite
 
 	_refresh_powers()
-	_refresh_log()
+	_log.follow()
 	# A die in hand that would bring the team a reroll lights REROLL and shows the count it
 	# would leave (15 November: the grant's own preview, no buff and no chip).
 	var gained := int(_round.get("rerolls", 0)) if assigning else 0
@@ -1892,16 +1755,6 @@ func _fight_stamp() -> String:
 	return str(bits)
 
 
-## The full log, while it is open, follows the fight: what just happened is its last line.
-func _refresh_log() -> void:
-	if _log_full == null or not _log_full.visible:
-		return
-	var text := _log_text()
-	if _log_full_text.text != text:
-		_log_full_text.text = text
-		_scroll_to_end(_log_full_scroll)
-
-
 ## The whole log as bbcode, one line per event, every line at full strength (Ryan, 9 November:
 ## "don't fade out the log text in the skirmish log"), a roll's bar where a draw was made, dimmer,
 ## under the lines (Ryan, 2 November: "undo to your last roll"; the round's roll, a reroll, a spend
@@ -1917,41 +1770,6 @@ func _log_text() -> String:
 		if j < n:
 			out += "[color=#%s]> %s[/color]\n" % [Color(Palette.HUD, 1.0).to_html(true), sk.log[j]]
 	return out
-
-
-## Scroll a log to its last line once the new text has been laid out: the label sizes
-## itself on its next process and the scroller sorts a frame after, so keep pushing to the
-## end for a few frames rather than guessing which one.
-func _scroll_to_end(sc: ScrollContainer) -> void:
-	if sc == null or not is_inside_tree():
-		return
-	for k in range(3):
-		await get_tree().process_frame
-		if not is_instance_valid(sc) or not sc.is_inside_tree():
-			return
-		sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value)
-
-
-## A scroller in the overlay style: a thin track in the HUD colour, no arrows.
-func _log_scroller() -> ScrollContainer:
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	var bar := sc.get_v_scroll_bar()
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(Palette.HUD, 0.12)
-	track.content_margin_left = 2.0
-	track.content_margin_right = 2.0
-	var grab := StyleBoxFlat.new()
-	grab.bg_color = Color(Palette.HUD, 0.7)
-	var grab_hi := StyleBoxFlat.new()
-	grab_hi.bg_color = Palette.HUD
-	bar.add_theme_stylebox_override("scroll", track)
-	bar.add_theme_stylebox_override("grabber", grab)
-	bar.add_theme_stylebox_override("grabber_highlight", grab_hi)
-	bar.add_theme_stylebox_override("grabber_pressed", grab_hi)
-	bar.custom_minimum_size = Vector2(8, 0)
-	return sc
 
 
 func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -> void:
@@ -3862,8 +3680,8 @@ func _open_menu() -> void:
 	_menu.open()
 
 
-## Escape and the phone's own back: the codex or a power's question shuts, else the menu opens
-## (Ryan, 22 December: "should open the menu, not quit").
+## Escape and the phone's own back: what is open to read or answer shuts (the codex, a question, the
+## log), else the menu opens (Ryan, 22 December: "should open the menu, not quit").
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
@@ -3872,6 +3690,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close_codex()
 	elif _chooser != null and _chooser.visible:
 		close_chooser()
+	elif _question.visible:
+		_question.shut()
+	elif _log.visible:
+		_log.toggle()
 	else:
 		_open_menu()
 
@@ -4318,7 +4140,7 @@ func _build_chooser() -> void:
 	col.add_theme_constant_override("separation", 16)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chooser_panel.add_child(col)
-	_chooser_title = _tag("", 12, true)
+	_chooser_title = HudButton.tag("", 12)
 	_chooser_title.custom_minimum_size = Vector2(300, 26)
 	_chooser_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(_chooser_title)
@@ -6649,28 +6471,7 @@ func _animate_arrival(v: UnitView, delay: float) -> void:
 	tw.tween_property(v, "position", home, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-# ---------------------------------------------------------------- buttons and confirms
-
-func _ask(text: String, on_yes: Callable) -> void:
-	_confirm_text.text = text
-	_confirm_action = on_yes
-	_confirm_shade.visible = true
-	_confirm.visible = true
-	_confirm.reset_size()
-
-
-func _hide_confirm() -> void:
-	_confirm.visible = false
-	_confirm_shade.visible = false
-	_confirm_action = Callable()
-
-
-func _confirm_yes() -> void:
-	var action := _confirm_action
-	_hide_confirm()
-	if action.is_valid():
-		action.call()
-
+# ---------------------------------------------------------------- buttons
 
 ## The dice a REROLL rolls: every unspent, unlocked die of a machine still standing, never one the
 ## commander locked in (Lock In); with none, the button is dark (the audit's tenth bug, 8 November).
@@ -6849,7 +6650,7 @@ func _on_end_turn() -> void:
 	_cancel_power_wait()
 	var n := _unspent_count()
 	if n > 0:
-		_ask("%d %s still unspent. End the turn anyway?" % [n, "die is" if n == 1 else "dice are"], _end_turn_now)
+		_question.ask("%d %s still unspent. End the turn anyway?" % [n, "die is" if n == 1 else "dice are"], _end_turn_now)
 	else:
 		_end_turn_now()
 
@@ -6889,7 +6690,7 @@ func _end_turn_now() -> void:
 		_heat_rearm()   # the machines have cooled: one back under three quarters can be warned again
 		for i in range(locked.size()):
 			locked[i] = _opened_held(i, kept)   # locked again on the entry it was locked into (Lock In); every other die open to the reroll
-	_refresh_log()   # an open log takes the enemy's turn as it is written
+	_log.follow()   # an open log takes the enemy's turn as it is written
 	_play_enemy_turn(before, func() -> void:
 		if outcome != Skirmish.Outcome.NONE:
 			_show_outcome(outcome)
@@ -6924,13 +6725,10 @@ func _show_outcome(outcome: int) -> void:
 		Skirmish.Outcome.VICTORY:
 			Sound.voice_clear()
 			Sound.play("victory")
-			_overlay_title.text = "VICTORY"
-			_overlay_text.text = "The pack is gone."
+			_outcome.show_end("VICTORY", "The pack is gone.")
 		Skirmish.Outcome.DEFEAT:
 			Sound.play("defeat")
-			_overlay_title.text = "WRECKED"
-			_overlay_text.text = "Every machine is down. Survivors of the pack march on."
-	_overlay.visible = true
+			_outcome.show_end("WRECKED", "Every machine is down. Survivors of the pack march on.")
 	if _outcome_extra != null and _outcome_extra.has_method("play"):
 		_outcome_extra.call("play")
 	finished.emit(outcome)

@@ -100,9 +100,9 @@ class ScanBar extends Control:
 			draw_rect(Rect2(0.0, y + i * 3.0, size.x, 1.0), Color(1, 1, 1, 0.07 - 0.015 * absi(i)))
 		if map != null:
 			map.sweep_at(y - map_y)
-var _overlay: Control
-var _overlay_title: Label
-var _overlay_text: Label
+var _question: AskBox       # END TURN's, while a machine can still act
+var _outcome: OutcomeBox
+var _log: LogBox = null     # every event of the battle, from the board's LOG
 var _skirmish: SkirmishScreen = null
 
 
@@ -330,7 +330,7 @@ func _build() -> void:
 	_place(_board, Vector2(12.0, STRIP_Y + 6.0), Vector2(W - 24.0, STRIP_H - 12.0))
 	# The log is off the screen (Ryan, 29 September: only for debugging; the board took its
 	# strip): the LOG button at the board's corner opens every event full screen.
-	var log_btn := HudButton.new("LOG", _toggle_log_full)
+	var log_btn := HudButton.new("LOG", func() -> void: _log.toggle())
 	log_btn.mono = true
 	log_btn.font_size = 10
 	log_btn.slant_px = 6.0
@@ -351,7 +351,8 @@ func _build() -> void:
 	_details_entry = EntryReadout.new()
 	_details_entry.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_details.add_child(_details_entry)
-	_build_log_full()
+	_log = LogBox.new(_log_text, Vector2(W, H), 16)
+	add_child(_log)
 	# One scan bar over the whole screen, on the top layer: it crosses the map and the
 	# controls alike, and whatever geometry lies under it lights (Ryan, 21 September).
 	_formation = FormationBox.new()
@@ -364,119 +365,18 @@ func _build() -> void:
 	_scan.map_y = MAP_Y
 	_place(_scan, Vector2.ZERO, Vector2(W, H))
 
-	_build_confirm()
-	_build_outcome()
+	_question = AskBox.new(H * 0.5 - 90.0)
+	add_child(_question)
+	_outcome = OutcomeBox.new("BACK", func() -> void: back_requested.emit())
+	add_child(_outcome)
 	if _menu != null:
 		_menu.move_to_front()
-
-
-var _confirm_shade: Control
-var _confirm: HudPanel
-var _confirm_text: Label
-var _confirm_action := Callable()
-
-
-## The question END TURN asks while a machine can still act: the fight's confirm (the skirmish
-## screen's, over unspent dice), a panel over a shade, NO and YES; a tap on the shade is NO.
-func _build_confirm() -> void:
-	_confirm_action = Callable()   # a rebuild (a colour change) drops a question left open
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.6)
-	_confirm_shade = shade
-	_confirm_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_confirm_shade.visible = false
-	Hud.shuts(_confirm_shade, _hide_confirm)
-	add_child(_confirm_shade)
-	_confirm = HudPanel.new(22.0)
-	_confirm.custom_minimum_size = Vector2(520, 0)
-	_confirm.visible = false
-	_place(_confirm, Vector2(100, H * 0.5 - 90.0), Vector2(520, 0))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 18)
-	_confirm.add_child(v)
-	_confirm_text = Hud.label("", 20, Palette.INK)
-	_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_confirm_text.custom_minimum_size = Vector2(470, 0)
-	v.add_child(_confirm_text)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	v.add_child(row)
-	var no := HudButton.new("NO", _hide_confirm)
-	no.sound = "ui_back"
-	no.custom_minimum_size = Vector2(0, 54)
-	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(no)
-	var yes := HudButton.new("YES", _confirm_yes)
-	yes.sound = "confirm"
-	yes.filled = true
-	yes.custom_minimum_size = Vector2(0, 54)
-	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(yes)
-
-
-func _ask(text: String, on_yes: Callable) -> void:
-	_confirm_text.text = text
-	_confirm_action = on_yes
-	_confirm_shade.visible = true
-	_confirm.visible = true
-	_confirm.reset_size()
-
-
-func _hide_confirm() -> void:
-	_confirm.visible = false
-	_confirm_shade.visible = false
-	_confirm_action = Callable()
-
-
-func _confirm_yes() -> void:
-	var action := _confirm_action
-	_hide_confirm()
-	if action.is_valid():
-		action.call()
-
-
-func _build_outcome() -> void:
-	_overlay = ColorRect.new()
-	_overlay.color = Color(0, 0, 0, 0.72)
-	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.visible = false
-	add_child(_overlay)
-	var oc := CenterContainer.new()
-	oc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.add_child(oc)
-	var op := HudPanel.new(28.0)
-	oc.add_child(op)
-	var ov := VBoxContainer.new()
-	ov.add_theme_constant_override("separation", 14)
-	op.add_child(ov)
-	_overlay_title = Hud.label("", 44, Palette.HUD, Hud.display_bold())
-	_overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ov.add_child(_overlay_title)
-	_overlay_text = Hud.label("", 18, Palette.MUTED)
-	_overlay_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_overlay_text.custom_minimum_size = Vector2(420, 0)
-	ov.add_child(_overlay_text)
-	var back := HudButton.new("BACK", func() -> void: back_requested.emit())
-	back.sound = "ui_back"
-	back.custom_minimum_size = Vector2(0, 54)
-	ov.add_child(back)
 
 
 func _place(c: Control, pos: Vector2, sz: Vector2) -> void:
 	c.position = pos
 	c.size = sz
 	add_child(c)
-
-
-func _tag(text: String, size_px: int, mono: bool) -> HudButton:
-	var t := HudButton.new(text)
-	t.filled = true
-	t.mono = mono
-	t.font_size = size_px
-	t.slant_px = 8.0
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return t
 
 
 # ---------------------------------------------------------------- refresh
@@ -592,7 +492,7 @@ func _refresh(replan: bool = true) -> void:
 	# the Rupture (BattleMapView.set_shell).
 	_map.set_shell(battle.fractures, battle.is_sealed(), battle.thresholds.size())
 	_map.queue_redraw()
-	_refresh_log()
+	_log.follow()
 	# The one button (Ryan, 22 November): EXECUTE while a machine is in hand, lit while it has
 	# waypoints or an order to play and dim otherwise, and while the move it took plays; with none
 	# in hand, ENGAGE while a fight is ready (a catch, or a machine ordered onto a pack), else END
@@ -630,71 +530,15 @@ func _walks_from() -> Array:
 	return out
 
 
-func _refresh_log() -> void:
-	if _log_full_text == null:
-		return
+## The battle's log as bbcode, a line an event.
+func _log_text() -> String:
 	var lines: Array[String] = battle.field.log
 	var out := ""
 	if lines.is_empty():
 		out = "[color=#%s]%s[/color]" % [Color(Palette.HUD, 0.45).to_html(true), Templates.say("hud.log_empty", {"turn": battle.field.phase + 1, "packs": battle.field.packs().size()})]
 	for line in lines:
 		out += "[color=#%s]> %s[/color]\n" % [Color(Palette.HUD, 1.0).to_html(true), line]
-	_log_full_text.text = out
-
-
-var _log_full: Control = null
-var _log_full_text: RichTextLabel = null
-var _log_full_scroll: ScrollContainer = null
-
-## Every event of the battle, full screen, from the board's LOG button; a tap outside or
-## CLOSE puts it away (the skirmish's log has the same shape).
-func _build_log_full() -> void:
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.82)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.visible = false
-	Hud.shuts(shade, _toggle_log_full)
-	add_child(shade)
-	_log_full = shade
-	var panel := HudPanel.new(18.0)
-	panel.position = Vector2(16, 40)
-	panel.size = Vector2(W - 32, H - 80)
-	shade.add_child(panel)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	panel.add_child(col)
-	var head := _tag(Templates.say("hud.log_every"), 12, true)
-	head.custom_minimum_size = Vector2(220, 26)
-	head.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	col.add_child(head)
-	_log_full_scroll = ScrollContainer.new()
-	_log_full_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_log_full_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(_log_full_scroll)
-	_log_full_text = RichTextLabel.new()
-	_log_full_text.bbcode_enabled = true
-	_log_full_text.fit_content = true
-	_log_full_text.scroll_active = false
-	_log_full_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_log_full_text.add_theme_font_override("normal_font", Hud.mono())
-	_log_full_text.add_theme_font_size_override("normal_font_size", 16)
-	_log_full_text.add_theme_color_override("default_color", Palette.HUD)
-	_log_full_scroll.add_child(_log_full_text)
-	var close := HudButton.new("CLOSE", _toggle_log_full)
-	close.sound = "ui_back"
-	close.custom_minimum_size = Vector2(0, 52)
-	col.add_child(close)
-
-
-func _toggle_log_full() -> void:
-	if _log_full == null:
-		return
-	_log_full.visible = not _log_full.visible
-	if _log_full.visible:
-		_refresh_log()
-		await get_tree().process_frame
-		if _log_full_scroll != null:
-			_log_full_scroll.scroll_vertical = int(_log_full_scroll.get_v_scroll_bar().max_value)
+	return out
 
 
 func _select(u: Unit) -> void:
@@ -1173,8 +1017,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _codex.is_open():
 		_codex._go_back()
-	elif _log_full != null and _log_full.visible:
-		_toggle_log_full()
+	elif _question.visible:
+		_question.shut()
+	elif _log.visible:
+		_log.toggle()
 	else:
 		_open_menu()
 
@@ -1567,7 +1413,7 @@ func _on_peak_beat(what: String) -> void:
 func _declare_locks_waiting() -> void:
 	if battle.state != Battle.State.PLAN or battle.field.locks.is_empty() or _map.is_blocking():
 		return
-	if _band_up() or _reveal != null or _overlay.visible or _confirm_shade.visible or (_menu != null and _menu.visible) or (_log_full != null and _log_full.visible):
+	if _band_up() or _reveal != null or _outcome.visible or _question.visible or (_menu != null and _menu.visible) or _log.visible:
 		return
 	var events: Array = []
 	for pair in battle.take_locks():
@@ -1817,7 +1663,7 @@ func _ask_end_turn() -> void:
 		_on_end_turn()
 		return
 	Sound.play("ui_tap")
-	_ask(Templates.say("hud.end_turn_ask", {"n": n}), _on_end_turn)
+	_question.ask(Templates.say("hud.end_turn_ask", {"n": n}), _on_end_turn)
 
 
 ## ENGAGE: the next fight opens with the machines ordered onto it; the boss's fight plays its
@@ -2074,14 +1920,10 @@ func _show_outcome() -> void:
 		Sound.say("loss_gate")
 	match battle.outcome:
 		Battle.Outcome.VICTORY:
-			_overlay_title.text = Templates.say("hud.outcome_victory_title")
-			_overlay_text.text = Templates.say("hud.outcome_victory", {"boss": battle.boss.display_name if battle.boss != null else Templates.say("map.boss").to_lower(), "gate": f.gate_hp, "turns": f.phase, "fights": battle.skirmishes_fought})
+			_outcome.show_end(Templates.say("hud.outcome_victory_title"), Templates.say("hud.outcome_victory", {"boss": battle.boss.display_name if battle.boss != null else Templates.say("map.boss").to_lower(), "gate": f.gate_hp, "turns": f.phase, "fights": battle.skirmishes_fought}))
 		Battle.Outcome.GATE_FALLEN:
-			_overlay_title.text = Templates.say("hud.outcome_fallen_title")
-			_overlay_text.text = Templates.say("hud.outcome_fallen", {"n": f.phase + 1})
+			_outcome.show_end(Templates.say("hud.outcome_fallen_title"), Templates.say("hud.outcome_fallen", {"n": f.phase + 1}))
 		_:
 			# A wipe fells the city (economy_pass.md: "A squad wiped or a gate at nothing fells the
 			# city and banks nothing").
-			_overlay_title.text = Templates.say("hud.outcome_wrecked_title")
-			_overlay_text.text = Templates.say("hud.outcome_wrecked")
-	_overlay.visible = true
+			_outcome.show_end(Templates.say("hud.outcome_wrecked_title"), Templates.say("hud.outcome_wrecked"))

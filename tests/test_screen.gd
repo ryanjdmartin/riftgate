@@ -1332,10 +1332,10 @@ func test_double_tap_opens_and_closes_the_codex() -> void:
 func test_end_turn_asks_only_when_dice_would_be_wasted() -> void:
 	var s := _screen(5)
 	s._on_end_turn()
-	assert_true(s._confirm.visible, "asks with dice unspent")
+	assert_true(s._question.visible, "asks with dice unspent")
 	assert_eq(s.sk.round, 1, "nothing happened yet")
-	s._hide_confirm()
-	assert_false(s._confirm.visible, "no keeps the turn")
+	s._question.shut()
+	assert_false(s._question.visible, "no keeps the turn")
 	# Every die spent where the screen lets it go: a self-only piece on its own machine, and a
 	# die that comes back (a reset gun's kill) spent again.
 	for sweep in range(12):
@@ -1358,7 +1358,7 @@ func test_end_turn_asks_only_when_dice_would_be_wasted() -> void:
 			break
 	assert_eq(s.sk.state, Skirmish.State.ASSIGN, "the fight is still on")
 	s._on_end_turn()
-	assert_false(s._confirm.visible, "no question when every die is spent")
+	assert_false(s._question.visible, "no question when every die is spent")
 	assert_eq(s.sk.round, 2, "the turn ended at once")
 	s.free()
 
@@ -1369,7 +1369,7 @@ func test_end_turn_runs_the_enemy_and_returns_to_the_player() -> void:
 	for m in s.sk.mechs:
 		before += m.unit.hull + m.unit.shield
 	s._on_end_turn()
-	s._confirm_yes()
+	s._question.yes()
 	assert_eq(s.sk.round, 2, "round two began at once")
 	assert_eq(s.sk.state, Skirmish.State.ASSIGN, "back to the player")
 	var after := 0
@@ -1439,15 +1439,15 @@ func test_the_log_opens_from_its_button_and_holds_every_line() -> void:
 	for k in range(12):
 		s.sk.log.append("line %d" % k)
 	s._refresh()
-	assert_false(s._log_full.visible, "full log closed to start")
+	assert_false(s._log.visible, "full log closed to start")
 	s._log_btn.pressed.emit()
-	assert_true(s._log_full.visible, "LOG opens the full log")
-	assert_true(s._log_full_text.text.contains("line 0") and s._log_full_text.text.contains("line 11"), "the full log has the whole fight")
+	assert_true(s._log.visible, "LOG opens the full log")
+	assert_true(s._log.text.text.contains("line 0") and s._log.text.text.contains("line 11"), "the full log has the whole fight")
 	s.sk.log.append("line 12")
 	s._refresh()
-	assert_true(s._log_full_text.text.contains("line 12"), "and follows it while open")
-	s._toggle_log_full()
-	assert_false(s._log_full.visible, "and closes it again")
+	assert_true(s._log.text.text.contains("line 12"), "and follows it while open")
+	s._log.toggle()
+	assert_false(s._log.visible, "and closes it again")
 	s.free()
 
 
@@ -1787,8 +1787,8 @@ func test_the_last_kill_ends_the_fight_without_end_turn() -> void:
 	s.setup(sk)
 	s._use_die(0, sk.front[0])
 	assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "decided by the die")
-	assert_true(s._overlay.visible, "the outcome shows at once (headless: no delay)")
-	assert_eq(s._overlay_title.text, "VICTORY", "title")
+	assert_true(s._outcome.visible, "the outcome shows at once (headless: no delay)")
+	assert_eq(s._outcome.title.text, "VICTORY", "title")
 	assert_true(s._end_btn.disabled, "nothing left to end")
 	s.free()
 
@@ -2389,13 +2389,13 @@ func test_the_enemy_turn_replays_before_the_outcome() -> void:
 		m.unit.hull = 1
 		m.unit.shield = 0
 	s._on_end_turn()
-	s._confirm_yes()
+	s._question.yes()
 	assert_true(s.sk.turn_events.size() > 0, "the enemy struck")
 	var ev: Dictionary = s.sk.turn_events[0]
 	assert_true(ev.has("shield") and ev.has("hull"), "each blow carries the mech's gauges after it, for the replay")
 	assert_eq(s.sk.outcome, Skirmish.Outcome.DEFEAT, "and it wrecked the team")
-	assert_true(s._overlay.visible, "the outcome shows once the replay is done (headless: at once)")
-	assert_eq(s._overlay_title.text, "WRECKED", "title")
+	assert_true(s._outcome.visible, "the outcome shows once the replay is done (headless: at once)")
+	assert_eq(s._outcome.title.text, "WRECKED", "title")
 	assert_false(s._replay_shade.visible, "taps are taken again")
 	s.free()
 

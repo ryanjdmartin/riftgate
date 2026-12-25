@@ -314,15 +314,15 @@ func test_end_turn_asks_while_a_machine_can_still_act() -> void:
 	var b := s.battle
 	assert_eq(s._resolve_btn.text, "END TURN", "nothing entered")
 	s._on_main_button()
-	assert_true(s._confirm.visible and s._confirm_shade.visible, "END TURN asks first")
-	assert_eq(s._confirm_text.text, "%d machines can still move or fight. End the turn anyway?" % b.mechs().size(), "in plain words")
+	assert_true(s._question.visible, "END TURN asks first")
+	assert_eq(s._question.text.text, "%d machines can still move or fight. End the turn anyway?" % b.mechs().size(), "in plain words")
 	assert_eq(b.field.phase, 0, "and nothing has ended")
-	s._hide_confirm()
-	assert_false(s._confirm.visible, "NO puts it away")
+	s._question.shut()
+	assert_false(s._question.visible, "NO puts it away")
 	assert_eq(b.field.phase, 0, "with the turn as it was")
 	s._on_main_button()
-	s._confirm_yes()
-	assert_false(s._confirm.visible, "YES puts it away")
+	s._question.yes()
+	assert_false(s._question.visible, "YES puts it away")
 	assert_eq(b.field.phase, 1, "and ends the turn")
 	assert_true(s._board._title().ends_with("TURN 02"), "the next turn opens")
 	assert_true(b.forced.is_empty(), "with no catch to fight first")
@@ -331,7 +331,7 @@ func test_end_turn_asks_while_a_machine_can_still_act() -> void:
 	s._refresh()
 	assert_true(s._resolve_btn.pulse, "nothing left: the button pulses")
 	s._on_main_button()
-	assert_false(s._confirm.visible, "and ends the turn without asking")
+	assert_false(s._question.visible, "and ends the turn without asking")
 	assert_eq(b.field.phase, 2, "at once")
 	s.free()
 
@@ -420,7 +420,7 @@ func test_a_tap_on_a_pack_with_a_machine_in_hand_orders_it_and_engage_opens_the_
 	for f in sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
-	assert_true(s._skirmish._overlay.visible, "skirmish outcome shown")
+	assert_true(s._skirmish._outcome.visible, "skirmish outcome shown")
 	s._on_skirmish_back()
 	assert_eq(s._skirmish, null, "skirmish screen gone")
 	assert_false(b.field.units.has(sq), "pack wiped")
@@ -952,8 +952,8 @@ func test_a_wipe_shows_the_loss_display_and_the_city_falling() -> void:
 	b._check_outcome()
 	assert_eq(b.outcome, Battle.Outcome.WRECKED, "a wipe")
 	s._show_outcome()
-	assert_true(s._overlay.visible, "the loss display")
-	assert_eq(s._overlay_text.text, Templates.say("hud.outcome_wrecked"), "the city falls in its words")
+	assert_true(s._outcome.visible, "the loss display")
+	assert_eq(s._outcome.text.text, Templates.say("hud.outcome_wrecked"), "the city falls in its words")
 	assert_eq(f.gate_hp, gate, "the battle's own gate is untouched")
 	s.free()
 
@@ -1368,7 +1368,7 @@ func test_the_enemys_turn_shows_what_it_did_in_order() -> void:
 	assert_eq(events.map(func(ev: Dictionary) -> String: return str(ev["kind"])), ["strike", "strike"], "the strikes alone")
 	assert_true(f.locks.is_empty(), "the locks taken all the same")
 	s._after_turn()
-	assert_true(s._overlay.visible, "the outcome follows the strikes")
+	assert_true(s._outcome.visible, "the outcome follows the strikes")
 	s.free()
 
 
@@ -1482,10 +1482,10 @@ func test_a_hunter_that_turns_while_the_player_plans_is_declared_at_rest() -> vo
 	var hunter: Unit = b.field.packs()[0]
 	var m: Unit = b.mechs()[0]
 	b.field.locks = [[hunter.id, m.id]]
-	s._overlay.visible = true
+	s._outcome.visible = true
 	s._process(0.016)
 	assert_eq(b.field.locks.size(), 1, "under the overlay it waits")
-	s._overlay.visible = false
+	s._outcome.visible = false
 	s._process(0.016)
 	assert_true(b.field.locks.is_empty(), "at rest it is taken")
 	assert_true(s._band != null and is_instance_valid(s._band), "and declared on the band")
@@ -1730,8 +1730,8 @@ func test_gate_falling_shows_the_outcome() -> void:
 	load("res://tests/test_battle.gd").threaten_gate(b, sq)
 	s._refresh()
 	s._on_end_turn()
-	assert_true(s._overlay.visible, "overlay shown")
-	assert_eq(s._overlay_title.text, "GATE FALLEN", "title")
+	assert_true(s._outcome.visible, "overlay shown")
+	assert_eq(s._outcome.title.text, "GATE FALLEN", "title")
 	assert_true(s._resolve_btn.disabled, "no more turns")
 	s.free()
 
@@ -2474,7 +2474,7 @@ func test_the_fights_outcome_shows_its_summary_the_meter_growing_to_what_it_pays
 	for f in screen.sk.field_foes():
 		f.hp = 0
 	screen._end_turn_now()
-	assert_true(screen._overlay.visible, "the outcome shows")
+	assert_true(screen._outcome.visible, "the outcome shows")
 	var worth := ContentDB.worth_of(sq.squad)
 	var dropped := 0
 	for d in b.fight_drops():

@@ -105,8 +105,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     there is to tap (`hud_tile.gd`, or `hud_card.gd` for a choice that is read), what the chosen
     one says (`hud_callout.gd`) and the page's foot with BACK and the next thing to do
     (`foot_bar.gd`); `hud_sheet.gd` the popup over it
-  - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box, the
-    pause menu and the loading cover (`loading_screen.gd`: it stands before a heavy screen is
+  - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box, what the
+    battle's two screens open over themselves (`ask_box.gd` a question, `log_box.gd` the log,
+    `outcome_box.gd` how it ended), the pause menu and the loading cover (`loading_screen.gd`: it stands before a heavy screen is
     built and lifts once that screen has drawn); `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
     joints and acts from the model's sidecar, its parts welded at load); `terms.gd` (the one table of every term, its icon and colour group) and `keyword_tip.gd`
     (a term's entry, opened by a tap); the feed's effects, the predator sense and the
