@@ -185,7 +185,7 @@ func set_pick(chassis_id: String, slot: int, component_id: String) -> void:
 	var p := picks(chassis_id)
 	if slot < 0 or slot >= p.size():
 		return
-	p[slot] = component_id if db.components.has(component_id) else ""
+	p[slot] = component_id if db.component_dealt(component_id) else ""   # nothing back in design
 	if p == stock_picks(chassis_id):
 		loadouts.erase(chassis_id)
 	else:
@@ -216,7 +216,7 @@ func set_module(chassis_id: String, slot: int, module_id: String) -> void:
 	var p := module_picks(chassis_id)
 	if slot < 0 or slot >= p.size():
 		return
-	p[slot] = module_id if db.modules.has(module_id) else ""
+	p[slot] = module_id if db.module_dealt(module_id) else ""
 	if p.all(func(m) -> bool: return str(m).is_empty()):
 		modules.erase(chassis_id)
 	else:
@@ -381,7 +381,7 @@ static func from_dict(d: Dictionary, content: ContentDB = null) -> MenuSetup:
 			var p: Array = []
 			for cid in lo[id]:
 				if p.size() < n:
-					p.append(str(cid) if s.db.components.has(str(cid)) else "")
+					p.append(str(cid) if s.db.component_dealt(str(cid)) else "")
 			while p.size() < n:
 				p.append("")
 			if p != s.stock_picks(str(id)):

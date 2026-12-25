@@ -1029,6 +1029,27 @@ func live_test_the_settings_pages_words_read_on_a_phone() -> void:
 	vp.free()
 
 
+## A setup kept from before a piece went back in design fields nothing of it: its hardpoint and its
+## slot stand empty, as the pickers would leave them.
+func test_a_kept_setup_fields_no_piece_back_in_design() -> void:
+	var db := ContentDB.new()
+	db.load_dir(ContentDB.DIR)
+	var s := MenuSetup.defaults(db)
+	var id := str(s.fielded()[0])
+	var stock: Array = s.picks(id)
+	var piece := str(stock[0])
+	var other := str(db.basics().filter(func(cid: String) -> bool: return cid != piece)[0])
+	var module := str(db.modules.keys().filter(func(m) -> bool: return db.module_dealt(str(m)))[0])
+	s.set_pick(id, 0, other)
+	s.set_module(id, 0, module)
+	var kept := s.to_dict()
+	db.components[other]["status"] = "planned"
+	db.modules[module]["status"] = "planned"
+	var back := MenuSetup.from_dict(kept, db)
+	assert_eq(str(back.picks(id)[0]), "", "the component's hardpoint stands empty")
+	assert_eq(str(back.module_picks(id)[0]), "", "and the module's slot")
+
+
 ## The machines back in design (the refit pass's four since its model landed, 10 November; a
 ## chassis whose entry says so) are left out of the squad: no tile to deploy, the page naming them,
 ## none deployed, the launch greyed when nobody else is picked, and the team as it was picked kept
