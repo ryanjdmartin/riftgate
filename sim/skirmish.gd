@@ -672,9 +672,8 @@ static func is_out(ms: MechState, by = null) -> bool:
 ## timed status runs out but the swallow itself (each moves a round later for every round's end
 ## it sits out: Effects.pause_round), nothing of its own cools, regenerates or fires, a buff of
 ## its own holds nothing on the field, and it burns nothing: the rounds it sat out never came
-## for it. Let go as its swallow's rounds run out, it is back before that round's end is read,
-## the end it was owed from the round it was taken in; let go sooner (its swallower felled or
-## hurt), it goes on from where it stood. Two things are no clock and reach it all the same: an
+## for it. Let go as its swallow's rounds run out or sooner (its swallower felled or hurt), it
+## goes on from where it stood. Two things are no clock and reach it all the same: an
 ## event of its fight (a foe felled banks its count), and a reboot it had begun, which recovers
 ## as the next round opens, the second half of a turn it gave before it was taken.
 static func paused(ms: MechState) -> bool:
@@ -4558,12 +4557,13 @@ func _enemy_turn() -> void:
 	if outcome != Outcome.NONE:
 		return
 	# A Swallowed machine first (Ryan, 16 November: "Swallowed it's out of play so everything
-	# should pause"): one whose swallow has run its rounds is let go here, as the round ends, so
-	# this round's end reads it like any machine, the end of the round it was taken in, owed
-	# since; one still held has everything timed on it moved a round later.
+	# should pause"): the swallow's own count runs, and everything else timed on it moves a round
+	# later, on the round's end it is let go at too, since a swallow lands after its own round's
+	# count (_land_swallows). Let go here, it is in the fight for what the round's end still reads
+	# (_finish_round), which its own round's end passed it by for: a kill of its own.
 	for ms in mechs:
 		if paused(ms):
-			Effects.pause_round(ms.unit, round, "swallowed")
+			Effects.pause_round(ms.unit, "swallowed")
 	_land_phases()   # before the round's timed effects run out: the wait for Phased is one of them
 	for ms in mechs:
 		if not paused(ms):

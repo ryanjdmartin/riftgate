@@ -1302,9 +1302,8 @@ On a machine:
   on the field (Essence Flare), it neither burns nor overheats,
   and no timed status on it runs out: each, a dark entry's rounds among them, moves a round
   later for every round's end it sits out, so the rounds it sat out never came for it. Only the
-  swallow's own rounds run. Let go as they run out, it is back before that round's end is
-  read, the end it was owed from the round it was taken in: what was that round's ends, its
-  Brittle halves, a kill of its own is read. Let go sooner, it goes on from where it stood.
+  swallow's own rounds run. Let go as they run out or sooner, it goes on from where it stood; a
+  kill of its own in the round it was taken is read as the round it is let go in ends.
   Two things are no clock and reach it all the same: an event of its fight (a foe felled banks
   an Ammit's Essence), and a reboot it had begun, which recovers as the next round opens.
 - **Power** (store, the Giant Sloth's): its Cold Fusion Accumulator gains a Power each time its own die

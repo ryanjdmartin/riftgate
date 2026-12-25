@@ -1570,22 +1570,21 @@ static func end_round(u, round: int) -> void:
 
 
 ## The round's end for a unit whose clocks are stopped but one (a Swallowed machine: Ryan, 16
-## November, "Swallowed it's out of play so everything should pause"). While the one status
-## that runs (`running`: the swallow, a timer counting rounds) loses a stack, every other timed
-## thing the unit carries moves a round later, a cooldown and a jam among them, so a round sat
-## out is never counted against it. On its last stack it goes, nothing moves and false comes
-## back: the unit is back before this round's end is read, which reads it like any other. True
-## while the unit is still paused.
-static func pause_round(u, round: int, running: String) -> bool:
-	if stacks_of(u, running) <= 1:
-		remove(u, running)
-		return false   # its last round: it is back before this round's end is read, which reads it as any other
+## November, "Swallowed it's out of play so everything should pause"): the one status that runs
+## (`running`: the swallow, a timer counting rounds) loses a stack and goes with its last, and every
+## other timed thing the unit carries moves a round later, a cooldown and a jam among them, so a
+## round sat out is never counted against it, the last of them included.
+static func pause_round(u, running: String) -> void:
+	var keep: Array = []
 	for m in u.modifiers:
 		if m.id == running:
 			m.stacks -= 1
+			if m.stacks <= 0:
+				continue
 		elif m.scope == ROUNDS:
 			m.expires_round += 1
-	return true
+		keep.append(m)
+	u.modifiers = keep
 
 
 static func end_skirmish(u) -> void:
