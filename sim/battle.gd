@@ -48,8 +48,8 @@ var moved: Dictionary = {}
 ## The machines whose move this action has played on the map with an order standing (Ryan, 16
 ## November: "if an attack wasn't ordered, it cannot attack. What is allowed, is plotting a path,
 ## THEN selecting an attack in range. Once execute is run, the action is forfeit (barring undo, of
-## course)"): mech id -> true. Its order stands as given: it takes no other, and taking it back
-## ends the action. A move that plays with no order standing ends the action there (take_plan).
+## course)"): mech id -> true. Its order stands as given: it takes no other, and UNDO alone takes it
+## back. A move that plays with no order standing ends the action there (take_plan).
 var played: Dictionary = {}
 ## The turn's undo, in the order things were done (Ryan, 25 October: "undo should happen in
 ## global order, not on a per-unit basis"): one entry a move or an order (an order's move into
@@ -1476,15 +1476,6 @@ func order(m: Unit, target: Unit, push: bool = true) -> bool:
 	_push(m, push)
 	orders[m.id] = target
 	return true
-
-
-## Take an order back; once the machine's move has played that ends its action (take_plan).
-func cancel_order(m: Unit) -> void:
-	if m != null and orders.has(m.id):
-		_push(m)
-		orders.erase(m.id)
-		if played.has(m.id):
-			_end_action(m.id)
 
 
 ## A tap or a drag onto a pack (bible section 5), as one step and one undo: along a drawn route

@@ -25,7 +25,6 @@ extends Control
 ## October: "if we have contextual help that can get repurposed or removed and just live in the
 ## menu"; "And yes remove keywords button").
 
-signal resumed
 signal display_changed(key: String, value: Variant)
 signal hud_changed
 signal quit_requested
@@ -124,7 +123,6 @@ func close() -> void:
 	visible = false
 	Sound.play("menu_close")
 	Sound.duck(false)
-	resumed.emit()
 
 
 func is_open() -> bool:

@@ -455,23 +455,9 @@ func formation_unit(domain: String, index: int = 0) -> Unit:
 	return Battlefield.pack_of(forms[index % forms.size()], domain)
 
 
-## A domain's formation, unpacked.
-func formation_foes(domain: String, index: int = 0) -> Array:
-	var u := formation_unit(domain, index)
-	return Array(db.foes_for(u)) if u != null else []
-
-
 ## The battle's ramp: its number as the Convergence (the campaign's a battle a step).
 func ramp() -> int:
 	return clampi(maxi(0, battle - 1), 0, Ramp.TOP)
-
-
-## The elite a domain fields first at the battle's tier: its first elite composition's id, or
-## "" when it has none, so the slot holds the lead's formation alone and the Fracture count
-## stands (the bench hero that stood in went on 27 October, Ryan: "just a can of worms").
-func elite_of(domain: String) -> String:
-	var elites := db.elite_compositions(domain, tier() + 1, ramp())
-	return str(elites[0]["id"]) if not elites.is_empty() else ""
 
 
 ## The boss a domain brings: the campaign's rule (Campaign.draw_boss_from), read, not copied

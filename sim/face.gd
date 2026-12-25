@@ -1098,11 +1098,6 @@ func level_form(charges: int) -> Face:
 	return c
 
 
-## The most Charges a form of the piece asks: its levels' count, nought for a piece with none.
-func top_level() -> int:
-	return levels.size()
-
-
 ## The musters a charged spend costs (one unless the draft says more).
 func muster_price() -> int:
 	return maxi(1, int(charged.get("muster", 1)))

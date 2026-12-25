@@ -1820,12 +1820,6 @@ func _validate_loot(errs: Array[String]) -> void:
 				errs.append("loot: the %s's drop's module is a chance from 0 to 1" % who)
 
 
-## The loot kind an elite (`who` "elite") or a boss ("boss") drops as its pack falls (content's
-## `drops` in loot.json; economy_pass.md), "" for none.
-func drop_kind(who: String) -> String:
-	return str(drop_rules(who).get("kind", ""))
-
-
 ## What an elite (`who` "elite") or a boss ("boss") drops as its pack falls: {"kind", "components":
 ## [lo, hi], "module": a chance}, the kind's own count and chance where content's `drops` names
 ## none of its own (Ryan, 20 December: "in an ideal world I'd have elites drop 1-2 and bosses 2-3";

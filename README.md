@@ -40,8 +40,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     (the runners' `--refit`, the game's `RIFTGATE_REFIT`)
   - `policy.gd` a player for the headless skirmish: a ladder of skill (random, blind, greedy,
     a two-round planner) with personas on top
-  - `loadouts.gd` sample dice and packs for prototypes and tests; `menu_setup.gd` what the main
-    menu launches, kept between launches in `user://menu_setup.json`
+  - `menu_setup.gd` what the main menu launches, kept between launches in `user://menu_setup.json`
   - `battle.gd` one battle end to end: the two turns, the Rupture meter and its Fractures,
     the boss's seal
   - `battle_bot.gd` plays a whole battle headless (the map's defence rule, every fight by

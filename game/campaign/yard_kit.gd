@@ -10,7 +10,6 @@ extends RefCounted
 ## class (frame_metres).
 
 const TILE_M := 3.2           # metres one 64 pixel tile covers on a place's walls and ground
-const TECH_M := 1.8           # a tech, helmet and all
 const BULK_M := {"light": 4.2, "medium": 5.2, "heavy": 6.2, "assault": 7.2}   # a Frame's bulk by its class by mass, under a roof made for one Frame: the cube root of its bounds' volume, in metres
 const YARD_BULK_M := {"light": 4.2, "medium": 5.6, "heavy": 8.4, "assault": 12.0}   # and out of doors, where the classes stand apart as they are told: a light Frame the same, the heaviest near three times it
 

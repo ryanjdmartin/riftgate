@@ -1168,7 +1168,7 @@ func test_a_move_played_with_no_order_ends_the_action() -> void:
 
 ## Plotting a path and then ordering an attack in range is the action (Ryan, 16 November): the
 ## order stands once the move has played, as given, the machine fighting it at ENGAGE; it takes no
-## other order, and taking it back then ends the action.
+## other order, and it is no plan in hand to cancel.
 func test_a_path_then_an_order_stands_once_the_move_plays() -> void:
 	var b := _battle()
 	var m: Unit = b.mechs()[0]
@@ -1193,9 +1193,8 @@ func test_a_path_then_an_order_stands_once_the_move_plays() -> void:
 	var saved := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))
 	assert_true(saved.played.has(m.id), "a save keeps it played")
 	assert_true((b.next_fight()["machines"] as Array).has(m), "it fights at ENGAGE")
-	b.cancel_order(m)
-	assert_eq(b.actions_left(m), 0, "taken back once its move has played, its action is over")
-	assert_false(b.played.has(m.id), "nothing standing")
+	assert_false(b.cancel(m), "played, it is nothing to cancel")
+	assert_eq(b.order_of(m), sq, "and the order stands")
 
 
 ## EXECUTE plays every planned move at once: an UNDO of the last takes back that machine's move and
@@ -2114,8 +2113,8 @@ func test_an_order_needs_the_pack_in_range_and_engage_opens_the_fight() -> void:
 	assert_eq(b.state, Battle.State.PLAN, "nothing opens on the order")
 	assert_eq(b.next_fight()["target"], sq, "the next fight is at the pack")
 	assert_eq(b.next_fight()["machines"], [a], "with the machine ordered")
-	b.cancel_order(a)
-	assert_true(b.next_fight().is_empty(), "taken back")
+	assert_true(b.cancel(a), "taken back")
+	assert_true(b.next_fight().is_empty(), "no fight waits")
 	b.order(a, sq)
 	var sk := b.engage()
 	assert_true(sk != null, "ENGAGE opens it")

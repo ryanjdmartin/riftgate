@@ -764,10 +764,22 @@ func test_nothing_steps_into_a_kills_slot() -> void:
 	assert_eq(sk.front[1], null, "nothing stepped into it")
 
 
+## Six entries, a bit of everything.
+func _gunner_die() -> Die:
+	return Die.of([Face.attack(20, L), Face.attack(20, L), Face.attack(30, L, Face.Keyword.PENETRATE, 10), Face.attack(20, I),
+		Face.shield(20), Face.vent(20)])
+
+
+## Six more, artillery and support.
+func _mortar_die() -> Die:
+	return Die.of([Face.attack(35, I), Face.attack(35, I), Face.attack(20, I, Face.Keyword.ABLATE), Face.attack(40, I, Face.Keyword.SUPPRESS, 20),
+		Face.vent(30), Face.shield(10)])
+
+
 func test_rerolls_are_limited_and_work_after_attacking() -> void:
 	var sk := Skirmish.new(1)
 	sk.add_mech(_mech("A", Die.single(Face.attack(10, L))))
-	sk.add_mech(_mech("B", Loadouts.gunner_die()))
+	sk.add_mech(_mech("B", _gunner_die()))
 	sk.add_foes([_ghoul(90)])
 	sk.begin()
 	sk.start_round()
@@ -798,8 +810,8 @@ func test_same_seed_same_rolls() -> void:
 	var a := Skirmish.new(99)
 	var b := Skirmish.new(99)
 	for sk in [a, b]:
-		sk.add_mech(_mech("A", Loadouts.gunner_die()))
-		sk.add_mech(_mech("B", Loadouts.mortar_die()))
+		sk.add_mech(_mech("A", _gunner_die()))
+		sk.add_mech(_mech("B", _mortar_die()))
 		sk.add_foes([_ghoul(90)])
 		sk.begin()
 		sk.start_round()

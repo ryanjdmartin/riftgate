@@ -119,7 +119,7 @@ func test_a_battle_holds_its_fractures_with_the_elites_folded_in() -> void:
 					dealt.append(id)
 				else:
 					assert_eq(id, "", "with no elite left, nothing stands in (Ryan, 27 October)")
-					assert_eq(r.encounter_foes(e).size(), r.formation_foes(r.lead).size(), "the lead's formation holds the slot")
+					assert_eq(r.encounter_foes(e).size(), r.db.foes_for(r.formation_unit(r.lead)).size(), "the lead's formation holds the slot")
 
 
 func test_the_guest_joins_from_tier_two_and_takes_every_other_formation() -> void:
@@ -224,7 +224,7 @@ func test_a_boss_brings_its_curated_escort() -> void:
 	for e in r.encounters:
 		if e["kind"] == "formation":
 			var plain: int = r.encounter_foes(e).size()
-			assert_eq(plain, r.formation_foes(str(e["domain"]), int(e.get("index", 0))).size(), "no escort outside a boss fight: a formation is its composition")
+			assert_eq(plain, r.db.foes_for(r.formation_unit(str(e["domain"]), int(e.get("index", 0)))).size(), "no escort outside a boss fight: a formation is its composition")
 		elif e["kind"] == "elite":
 			assert_true(r.encounter_foes(e).all(func(f) -> bool: return not f.escorts), "no escort in an elite's slot")
 

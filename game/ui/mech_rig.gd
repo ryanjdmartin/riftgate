@@ -6097,11 +6097,6 @@ func release_aim(joint: String) -> void:
 		_held_aim[joint]["on"] = false
 
 
-## Whether a joint is held on a bearing now (hold_aim).
-func aim_held(joint: String) -> bool:
-	return _held_aim.has(joint) and bool(_held_aim[joint].get("on", false))
-
-
 ## The body's own turn from its rest now, degrees to its left: its act's, its gait's, its form's and a
 ## turn onto a target (aim on BODY). A held aim takes it off its joint (hold_aim).
 func body_yaw() -> float:
