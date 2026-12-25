@@ -135,6 +135,9 @@ func test_changed_over_is_always_on_a_folded_die_and_shows_its_carriage() -> voi
 	assert_false(MechRig.holds_form(u, "changed_over"), "the model keeps Alpha on deck")
 	Effects.turn_die(u)
 	assert_eq(Terms.glyph_at("changed_over", 2), "carriage_b", "B on Bravo")
+	for n in [1, 2]:
+		var coming := SkirmishScreen._coming_rows({"changed_over": {"stacks": n}}, [], SkirmishScreen.status_glyph, SkirmishScreen._chip_colour)
+		assert_eq(str(coming[0][0]), ["carriage_a", "carriage_b"][n - 1], "and a swap on its way wears the Carriage it brings")
 	assert_eq(SkirmishScreen.stack_count("changed_over", 2), "", "still no number")
 	assert_true(MechRig.holds_form(u, "changed_over"), "the model raises Bravo at 2")
 	var plain := _folded_unit(false)

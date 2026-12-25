@@ -2649,7 +2649,10 @@ static func _coming_rows(coming: Dictionary, skip: Array, glyph_of: Callable, co
 		var c: Dictionary = coming[id]
 		var n := int(c.get("stacks", 0))
 		var named := stack_named(str(c.get("name", Effects.status_name(str(id)))), str(id), n)
-		rows.append(_incoming_row(status_row(str(id), glyph_of.call(id), stack_count(str(id), n), named, colour_of.call(id)), 0, ""))
+		var glyph := Terms.glyph_at(str(id), n)   # a mark that says its state: the Carriage coming
+		if glyph.is_empty():
+			glyph = str(glyph_of.call(id))
+		rows.append(_incoming_row(status_row(str(id), glyph, stack_count(str(id), n), named, colour_of.call(id)), 0, ""))
 	return rows
 
 
