@@ -2879,13 +2879,14 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     from beside its path stops for it to pass. It is played for as long as it is looked at,
     never looped (`StagingGround`,
     `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
-    Over it stands the menu between battles: the Convergence's band, how many fronts stand open,
-    and its five rooms. HANGAR (its tile says how many Frames, or how many are in the shop),
-    PROCUREMENT (how much is for sale; the showroom, below), INTEL (the party, the run's numbers
-    with Anathema by domain, and the codex, a tab each) and ENGINEERING (not built) are a tile
-    each, and MISSION, the table, is the button filled at the foot. A battle's report and the
-    run's end are pages over the staging ground: the battle's result, what it paid, and what the
-    Convergence's fall did to every other city.
+    Over it stands the menu between battles: the Convergence's band, how many fronts stand open, a
+    small clock with the scene's time of day, running on as the scene does
+    (`StagingGround.clock_text`), and its five rooms. HANGAR (its tile says how many Frames, or how
+    many are in the shop), PROCUREMENT (how much is for sale; the showroom, below), INTEL (the
+    party, the run's numbers with Anathema by domain, and the codex, a tab each) and ENGINEERING
+    (not built) are a tile each, and MISSION, the table, is the button filled at the foot. A
+    battle's report and the run's end are pages over the staging ground: the battle's result, what
+    it paid, and what the Convergence's fall did to every other city.
   - **The briefing room**, mission select: the country in light on a projection table seen
     close, its officers moving about it half out of the frame (`HoloTable`, `MissionMap`),
     the capital walled at its middle, a city at each corner and a
