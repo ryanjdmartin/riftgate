@@ -540,13 +540,14 @@ func _prey_key(sq: Unit, m: Unit) -> int:
 	return _taste(sq, m, sq.pos)
 
 
-## A hunter's caveat as a key, read from `at` where it is the nearest that counts.
+## A hunter's caveat as a key, read from `at` where it is the nearest that counts. A machine's shield
+## is its full one: every fight opens on it, whatever the last one left.
 func _taste(sq: Unit, m: Unit, at: Vector2i) -> int:
 	match sq.hunts:
 		"weakest":
-			return m.hull + m.shield
+			return m.hull + m.shield_max
 		"strongest":
-			return -(m.hull + m.shield)
+			return -(m.hull + m.shield_max)
 		"slowest":
 			return m.movespeed
 	return distance_from(sq, at, m)

@@ -773,18 +773,24 @@ func test_a_hunter_picks_its_prey_by_its_caveat_and_keeps_it() -> void:
 	sq.behaviour = "hunt"
 	var slow := f.add_unit(Unit.mech(2, "Polar Bear", _o(1, 9), 1))
 	slow.hull = 90
-	slow.shield = 30
+	slow.shield_max = 30
 	var weak := f.add_unit(Unit.mech(3, "Kite", _o(3, 9), 5))
 	weak.hull = 20
-	weak.shield = 10
+	weak.shield_max = 10
 	var mid := f.add_unit(Unit.mech(4, "Badger", _o(5, 9), 3))
 	mid.hull = 60
-	mid.shield = 20
+	mid.shield_max = 20
 	sq.hunts = "slowest"
 	assert_eq(f.pick_prey(sq), slow, "the slowest")
 	sq.prey = 0
 	sq.hunts = "weakest"
 	assert_eq(f.pick_prey(sq), weak, "the weakest, by hull and shield")
+	# A shield the last fight broke is whole as the next one opens, so it makes nobody weaker.
+	mid.hull = 15
+	mid.shield = 0
+	sq.prey = 0
+	assert_eq(f.pick_prey(sq), weak, "by the shield it fights with, 35 to the Kite's 30")
+	mid.hull = 60
 	sq.prey = 0
 	sq.hunts = "strongest"
 	assert_eq(f.pick_prey(sq), slow, "the strongest")
