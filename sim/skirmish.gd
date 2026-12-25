@@ -4224,7 +4224,6 @@ func end_round() -> int:
 	_finish_round()
 	# No reinforcement phase (Ryan, 6 November: "Cut"): a pack is what its grid holds, so a kill's
 	# slot stays empty unless a split, a summon or a part regrowing in its corpse's place fills it.
-	_refresh_guards()
 	_check_outcome()
 	if outcome == Outcome.NONE:
 		state = State.ROUND_START
@@ -4252,10 +4251,10 @@ func field_holds(whom = null) -> Array:
 
 ## The round's end, once the enemy's turn is done and the fight undecided: the webs burst, a
 ## Peacekeeper's Enforced runs down a stack, the machines' once-a-round notes go, a machine whose own
-## attack killed fires what its passive grants for it, and the parts due grow back. Nothing halves or ticks here since 16 November: each does
-## at its carrier's turn start or end. The fight's own (end_round, which then refreshes its cores' guards
-## and its machines' allies and reads the outcome) and the round preview's copy (preview_round)
-## both run it, so the preview's round ends as the round will.
+## attack killed fires what its passive grants for it, the parts due grow back and each core's guard
+## stands as its parts do. Nothing halves or ticks here since 16 November: each does at its carrier's
+## turn start or end. The fight's own (end_round, which then reads the outcome) and the round preview's
+## copy (preview_round) both run it, so the preview's round ends as the round will.
 func _finish_round() -> void:
 	_round_over = true
 	_burst_webs()
@@ -4264,7 +4263,8 @@ func _finish_round() -> void:
 	_tick_mechs()
 	_round_kills()
 	_regrow_parts()
-	_transform_gas()   # last, so what the gas becomes acts from the next round
+	_transform_gas()   # last of what acts, so what the gas becomes acts from the next round
+	_refresh_guards()   # a part grown back guards its core again
 	_round_over = false
 
 
