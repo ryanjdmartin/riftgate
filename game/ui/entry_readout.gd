@@ -1588,6 +1588,9 @@ func _has_point(point: Vector2) -> bool:
 ## under it never reads it as a tap on nothing; in a scrolling plate (the codex, the keywords
 ## list) the press goes on, so a drag that starts on a term still scrolls.
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.is_pressed() and not _in_scroller():
+		accept_event()   # a finger's press comes again as its touch (Hud.pressed_through): the word's too
+		return
 	if not (event is InputEventMouseButton) or (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT:
 		return
 	var mb := event as InputEventMouseButton

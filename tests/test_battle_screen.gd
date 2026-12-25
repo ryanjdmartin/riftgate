@@ -805,6 +805,35 @@ func live_test_a_tap_that_puts_the_readout_away_presses_nothing_under_it() -> vo
 	vp.free()
 
 
+## A finger on a keyword of the docked readout opens its tip and leaves the readout up: the tap is the
+## word's, both halves of it, never the panel's to shut on.
+func live_test_a_finger_on_a_word_of_the_docked_readout_opens_its_tip() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s := _screen()
+	vp.add_child(s)
+	var words := 0
+	var seen := {}
+	for h in s.battle.map.terrain:
+		var ground: String = s.battle.map.ground_id(h)
+		if seen.has(ground) or s.battle.field.unit_at(h) != null:
+			continue
+		seen[ground] = true
+		s._select(null)
+		s._on_hex_tapped(h)
+		_lay_out(vp)
+		if not s._details.visible or s._details_entry._hits.is_empty():
+			continue
+		words += 1
+		_tap(vp, s._details_entry.get_global_transform() * (s._details_entry._hits[0]["rect"] as Rect2).get_center())
+		assert_true(KeywordTip.current() != null, "%s: its word's tip opens" % ground)
+		assert_true(s._details.visible, "%s: over the readout, which stays" % ground)
+		KeywordTip.close_open()
+	assert_true(words > 0, "a ground whose readout carries a word")
+	vp.free()
+
+
 ## A finger on a formation's Sprite opens its codex and leaves it open: the touch that follows the
 ## press it opened on lands on nothing of the codex's.
 func live_test_a_finger_on_a_formations_sprite_opens_its_codex() -> void:
@@ -829,6 +858,19 @@ func live_test_a_finger_on_a_formations_sprite_opens_its_codex() -> void:
 			_lay_out(vp)
 			assert_true(s._formation.visible, "and BACK shows the formation again")
 		assert_true(held > 0, "a pack to look at")
+		# Wherever on its plate: a short entry's own BACK stands under the foot of a front cell.
+		for fid in s.battle.db.foes:
+			if str(s.battle.db.foes[fid].get("status", "")) == "planned":
+				continue
+			for foot in [Vector2(6.0, -6.0), Vector2(-6.0, -6.0)]:
+				s._formation.open("A PACK", "SUBTITLE", [str(fid)])
+				_lay_out(vp)
+				var cell := FormationBox.cell_span(s._formation._grid.cells, 0, s._formation._grid.cell_rect)
+				_tap(vp, s._formation._grid.get_global_transform() * (Vector2(cell.position.x if foot.x > 0.0 else cell.end.x, cell.end.y) + foot))
+				assert_true(s._codex.is_open() and not s._formation.visible, "%s: its codex stays open at %d, tapped at a corner" % [fid, tall])
+				_lay_out(vp)   # the plate where this entry leaves it, as the next tap finds it
+				s._codex.close()
+				s._formation.visible = false
 		vp.free()
 
 

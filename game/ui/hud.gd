@@ -273,15 +273,21 @@ static func pass_touches(list: Node) -> void:
 		pass_touches(c)
 
 
-## `shade`, behind a popup, shuts it: the mouse's press on it, or a finger's, calls `shut`. A finger's
-## press comes twice, as the mouse Godot emulates from it and then as the touch, and a button answers
-## the touch, so the shade waits for that too: gone at the first, it would let the second through to
-## the button under it.
+## Whether `e` is the press to act on where the act changes what stands under it: the mouse's, or a
+## finger's touch. A finger's press comes twice, as the mouse Godot emulates from it and then as the
+## touch, and a button answers the touch: acted on at the first, the second would land on whatever the
+## act had left there.
+static func pressed_through(e: InputEvent) -> bool:
+	if not e.is_pressed():
+		return false
+	return e is InputEventScreenTouch or (e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION)
+
+
+## `shade`, behind a popup, shuts it: a press on it calls `shut`, and lands on nothing under it.
 static func shuts(shade: Control, shut: Callable) -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	shade.gui_input.connect(func(e: InputEvent) -> void:
-		var clicked := e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION
-		if e.is_pressed() and (clicked or e is InputEventScreenTouch):
+		if pressed_through(e):
 			shut.call())
 
 

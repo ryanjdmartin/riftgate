@@ -45,7 +45,7 @@ class _Grid extends Control:
 		return Rect2(x, y, CELL, CELL)
 
 	func _gui_input(event: InputEvent) -> void:
-		if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		if not Hud.pressed_through(event):   # its codex opens in this box's place, its own BACK under the finger
 			return
 		accept_event()
 		var hit := -1
