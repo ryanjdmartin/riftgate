@@ -47,7 +47,8 @@ const STRUCTURE_M := 0.28    # metres a unit of the Arsenal's wall's model at a 
 const WALL_STEP := 17.36     # a length of an installation's wall along its line (`rampart`),
 const WALL_TOP := 20.7       # its pylons' tops over the ground,
 const GATE_HALF := 29.0      # and half its gatehouse's width
-const LEAD := 9.0            # a route's corner is rounded within this of it
+const LEAD := 9.0            # a Frame's route's corner is rounded within this of it,
+const TURN := 6.0            # and one of what runs past the place (`traffic`) within this
 const ROAD_CLEAR := 16.0     # metres what runs on a road keeps behind the tail of what went before it on its lane, its own length within it
 const MAX_FRAMES := 5        # the Frames a place shows at the most
 const SITE := Vector2(22.0, 28.0)   # the room a site keeps for its Frame: across it and along it, the largest chassis and a walk round it
@@ -63,8 +64,9 @@ const STEP_CLEAR := 1.2      # where that is within this of something on wheels 
 const FAR_WHEELS := 13.0     # two things on wheels this far apart, or
 const FAR_CREW := 12.0       # one of them and one of the crew, are nowhere near each other
 const CROSSING := 0.7        # a way crosses a closed one where their headings' dot is under this either way: along it, it keeps off all of it
-const ALONGSIDE := 0.9       # one of the crew and something on wheels go along together where their headings' dot is over this either way: each keeps to its own side
+const ALONGSIDE := 0.9       # one of the crew and something on wheels go along together, or meet, where their headings' dot is over this either way: the one on foot goes round it
 const PERSON := 0.4          # metres one of the crew keeps clear from its middle: its body, and a hand's breadth round it
+const DRIVEN := 2.4          # and this far off the middle of where anything drives, where it has somewhere to stand to choose
 const SHOULDER := 0.7        # two of the crew pass this far apart, middle to middle,
 const LOOK := 1.5            # each looking this many seconds on for whoever and whatever is before it
 const TURNS := [0.0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7]   # radians it turns aside to go round them, the least first and its right before its left
@@ -463,8 +465,9 @@ func site(at: Vector3, yaw: float, way: Array, kit: float = 1.0, spot: Variant =
 
 
 ## A pad: where a flyer lifts off and comes down, its trailer standing on it between. `out` is
-## the bearing it flies off on (radians, 0 north). A setting may give several: the roster's
-## flyers take them in their order, and fly from them in turn.
+## the bearing it flies off on and comes back in by (radians, 0 north and more than that west of
+## it). A setting may give several: the roster's flyers take them in their order, and fly from
+## them in turn.
 func pad(at: Vector3, yaw: float, out: float, kit: float = 1.0) -> void:
 	_pads.append({"at": at, "yaw": yaw, "out": out, "kit": kit, "holder": -1})
 	_pad = _pads[0]
@@ -943,13 +946,13 @@ func motor(kind: String, parent: Node = null) -> Node3D:
 
 
 ## Something on wheels that drives `route` round and round at `speed` metres a second, from the
-## route's point `start`, stopping at every second point for a time out of `stops` (seconds, least
-## and most), holding behind whatever stands ahead on its own line and out of a taxiing Frame's
-## way; `tows` follow it in a train, each `hitch` metres behind the one ahead.
+## route's point `start`, where it stands as it came to it, stopping at every second point for a
+## time out of `stops` (seconds, least and most), holding behind whatever stands ahead on its own
+## line and out of a taxiing Frame's way; `tows` follow it in a train, each `hitch` metres behind
+## the one ahead.
 func drive(node: Node3D, route: Array, speed: float, stops: Vector2, tows: Array = [], start: int = 0, hitch: float = 3.3) -> void:
 	var at: Vector3 = route[start % route.size()]
-	var to: Vector3 = route[(start + 1) % route.size()]
-	var back := (at - to).normalized()
+	var back := ((route[(start - 1 + route.size()) % route.size()] as Vector3) - at).normalized()
 	node.position = at
 	node.rotation.y = atan2(back.x, back.z)
 	add_child(node)
@@ -979,13 +982,7 @@ func drive(node: Node3D, route: Array, speed: float, stops: Vector2, tows: Array
 ## same route keep to it as a lane at the one speed: none sets out, or is under way as the scene
 ## opens, within ROAD_CLEAR of another's tail, so none ever runs through another.
 func traffic(nodes: Array, route: Array, speed: float, gap: Vector2, spacing: Variant = 0.0, both: bool = false, hides: bool = true) -> void:
-	var pts: Array = [route[0]]
-	pts.append_array(eased(route[0], route.slice(1)))
-	var curve := Curve3D.new()
-	curve.bake_interval = 0.5
-	for i in range(pts.size()):
-		var lean := ((pts[mini(pts.size() - 1, i + 1)] as Vector3) - (pts[maxi(0, i - 1)] as Vector3)) / 6.0   # through each point along the line of its neighbours
-		curve.add_point(pts[i], -lean, lean)
+	var curve := rounded(route, TURN)
 	for n in nodes:
 		if (n as Node).get_parent() == null:
 			add_child(n)
@@ -1076,6 +1073,22 @@ func _place_traffic(t: Dictionary) -> void:
 			ahead = -ahead
 		node.position = curve.sample_baked(off, true)
 		node.rotation.y = atan2(-ahead.x, -ahead.z)
+
+
+## A line along `route` with each of its corners rounded off, from `lead` metres short of it to as
+## far past it, or from just short of the middle of a leg that is less than two of those long.
+static func rounded(route: Array, lead: float) -> Curve3D:
+	var line := Curve3D.new()
+	line.bake_interval = 0.5
+	line.add_point(route[0])
+	for k in range(1, route.size() - 1):
+		var at: Vector3 = route[k]
+		var back := (((route[k - 1] as Vector3) - at) * 0.49).limit_length(lead)
+		var on := (((route[k + 1] as Vector3) - at) * 0.49).limit_length(lead)
+		line.add_point(at + back, Vector3.ZERO, back * -0.55)
+		line.add_point(at + on, on * -0.55)
+	line.add_point(route[-1])
+	return line
 
 
 ## A route with a point either side of each corner, so the corner is rounded within `lead` of it
@@ -1258,6 +1271,16 @@ static func _footprint(node: Node3D) -> Rect2:
 static func clearance(p: Vector2, at: Transform2D, print: Rect2) -> float:
 	var d := (p * at - print.get_center()).abs() - print.size * 0.5
 	return d.max(Vector2.ZERO).length() if d.x > 0.0 or d.y > 0.0 else maxf(d.x, d.y)
+
+
+## Whether something on wheels drives over `p`, or by it so near as to wait for whoever stands there.
+func driven(p: Vector3) -> bool:
+	return _wheels.any(func(w: Dictionary) -> bool:
+		var route: PackedVector3Array = w["route"]
+		for k in range(route.size()):
+			if Geometry3D.get_closest_point_to_segment(p, route[k - 1], route[k]).distance_to(p) < DRIVEN:
+				return true
+		return false)
 
 
 ## Whether something on wheels (`w`, one of `_wheels`) waits for one of the crew: whoever stands or
@@ -1613,7 +1636,7 @@ func _stand(i: int, where: Dictionary, job: String) -> void:
 	f["site"] = where
 	f["job"] = job
 	f["rest"] = rest
-	f["works"] = StagingWorks.make(self, actor, where, job, rest, base)
+	f["works"] = StagingWorks.make(self, actor, where, job, _goes(f), rest, base)
 
 
 ## A flyer's cradle trailer, built to its belly: [the trailer, the height its lowest point rests
@@ -1670,19 +1693,14 @@ static func _ahead(yaw: float) -> Vector3:
 	return Vector3(-sin(yaw), 0.0, -cos(yaw))
 
 
-## The Frames that may taxi out: on the ground, out of the shop, and never the one on the first
-## site, which every view of a setting is taken of.
+## Whether one of `_frames` may taxi out: on the ground, out of the shop, and never the one on the
+## first site, which every view of a setting is taken of.
+func _goes(f: Dictionary) -> bool:
+	return not (f["actor"] as FrameActor).flyer and not bool(f["shop"]) and not (f["site"] as Dictionary).get("way", []).is_empty() and not is_same(f["site"], _sites[0])
+
+
 func _errand_frames() -> Array:
-	var out: Array = []
-	for i in range(_frames.size()):
-		var f: Dictionary = _frames[i]
-		var actor: FrameActor = f["actor"]
-		if actor.flyer or bool(f["shop"]) or (f["site"] as Dictionary).get("way", []).is_empty():
-			continue
-		if is_same(f["site"], _sites[0]):
-			continue
-		out.append(i)
-	return out
+	return range(_frames.size()).filter(func(i: int) -> bool: return _goes(_frames[i]))
 
 
 ## Where a marshal stands to wave a Frame off `where` and back onto it: past the line it leaves
@@ -1796,8 +1814,8 @@ func _next_pad(p: Dictionary) -> Dictionary:
 
 
 ## The flyer whose turn it is: on its trailer between flights; then up, off along its pad's
-## bearing and out of sight, back over the place in a pass or two, and in from astern to come down
-## on its trailer. The next flight is the next pad's flyer's.
+## bearing and out of sight, back over the place in a pass or two, and in the way it went off,
+## turning about as it comes down on its trailer. The next flight is the next pad's flyer's.
 func _tick_flight(delta: float) -> void:
 	if _flight.is_empty():
 		return
@@ -1846,9 +1864,9 @@ func _tick_flight(delta: float) -> void:
 					e.erase("was")
 					_next(e, "pass")
 				else:
-					var back := _ahead(yaw)
-					actor.put(rest - back * FLY_OUT + Vector3(0.0, 80.0, 0.0), yaw)
-					actor.fly([rest - back * 220.0 + Vector3(0.0, 44.0, 0.0), rest - back * 70.0 + Vector3(0.0, 22.0, 0.0), rest + Vector3(0.0, 13.0, 0.0), rest], FLY_SPEED, true, FLY_SPEED, yaw)
+					var out := _ahead(float(pad_of["out"]))
+					actor.put(rest + out * FLY_OUT + Vector3(0.0, 80.0, 0.0), atan2(out.x, out.z))
+					actor.fly([rest + out * 220.0 + Vector3(0.0, 44.0, 0.0), rest + out * 70.0 + Vector3(0.0, 22.0, 0.0), rest + Vector3(0.0, 13.0, 0.0), rest], FLY_SPEED, true, FLY_SPEED, yaw)
 					e["marshal"] = _call(spot)
 					_next(e, "land")
 		"pass":

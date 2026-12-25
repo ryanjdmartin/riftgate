@@ -293,8 +293,8 @@ func _build_city() -> void:
 			Rect2(-104.0, SOUTH_STORE.end.y + 2.0, VIADUCT.x - 8.0 + 104.0, 160.0)]:
 		var r: Rect2 = region
 		var z := r.position.y
-		while z < r.end.y:
-			var deep := rng.randf_range(18.0, 28.0)
+		while z < r.end.y - 8.0:
+			var deep := minf(rng.randf_range(18.0, 28.0), r.end.y - z)
 			var x := r.position.x + rng.randf_range(0.0, 6.0)
 			while x < r.end.x - 10.0:
 				var wide := minf(rng.randf_range(16.0, 30.0), r.end.x - x)
@@ -335,7 +335,7 @@ func _build_viaduct() -> void:
 	var south := 420.0
 	var west := -460.0
 	var spans: Array = [[Vector3(VIADUCT.x, 0.0, south), Vector3(VIADUCT.x, 0.0, centre.y)]]   # its line, length by length
-	var arc := _arc(centre, VIADUCT_R, 6)
+	var arc := _arc(centre, VIADUCT_R, 12)
 	for k in range(arc.size() - 1):
 		spans.append([arc[k], arc[k + 1]])
 	spans.append([Vector3(centre.x, 0.0, VIADUCT.y), Vector3(west, 0.0, VIADUCT.y)])
@@ -357,8 +357,8 @@ func _build_viaduct() -> void:
 	while z > WALL_Z + 18.0:
 		piers.append(Vector3(VIADUCT.x, 0.0, z))
 		z -= 34.0
-	piers.append(arc[2])
 	piers.append(arc[4])
+	piers.append(arc[8])
 	var x := centre.x - 20.0
 	while x > west + 10.0:
 		piers.append(Vector3(x, 0.0, VIADUCT.y))
@@ -372,11 +372,11 @@ func _build_viaduct() -> void:
 	b.build(ground)
 	# The trains: up the east side and west past the wall on the outer track, east and down on the inner.
 	var outer: Array = [Vector3(VIADUCT.x + 2.2, VIADUCT_Y, south)]
-	for p in _arc(centre, VIADUCT_R + 2.2, 6):
+	for p in _arc(centre, VIADUCT_R + 2.2, 12):
 		outer.append((p as Vector3) + Vector3(0.0, VIADUCT_Y, 0.0))
 	outer.append(Vector3(west, VIADUCT_Y, VIADUCT.y - 2.2))
 	var inner: Array = [Vector3(west, VIADUCT_Y, VIADUCT.y + 2.2)]
-	var round := _arc(centre, VIADUCT_R - 2.2, 6)
+	var round := _arc(centre, VIADUCT_R - 2.2, 12)
 	round.reverse()
 	for p in round:
 		inner.append((p as Vector3) + Vector3(0.0, VIADUCT_Y, 0.0))
@@ -421,7 +421,7 @@ func crew() -> void:
 	ground.pair(Vector3(WEST + 3.0, 0.0, 4.0), ["loader", "officer"])           # at the depot
 	ground.walker("mechanic", Vector3(WEST + 2.25, 0.0, 20.0), [Vector3(WEST + 2.25, 0.0, -44.0), Vector3(WEST + 2.25, 0.0, 28.0)])   # along the west road
 	# One crossing the line from the great hall to the east row and back.
-	var across: Array = [Vector3(-9.5, 0.0, -46.4), Vector3(9.5, 0.0, -58.0), Vector3(EAST - 2.2, 0.0, -58.0), Vector3(9.5, 0.0, -58.0), Vector3(-9.5, 0.0, -46.4), Vector3(WEST + 8.0, 0.0, -46.4)]
+	var across: Array = [Vector3(-9.5, 0.0, -46.4), Vector3(9.5, 0.0, -56.4), Vector3(EAST - 2.2, 0.0, -56.4), Vector3(9.5, 0.0, -56.4), Vector3(-9.5, 0.0, -46.4), Vector3(WEST + 8.0, 0.0, -46.4)]
 	ground.walker("mechanic", Vector3(WEST + 8.0, 0.0, -46.4), across)
 	for k in range(2):   # stores carried from the depot's stacks up to the hangar on the west row
 		var x := WEST + 3.6 + k * 0.5
@@ -434,7 +434,7 @@ func crew() -> void:
 	ground.walker("officer", Vector3(ROAD - 1.8, 0.0, 34.0), [Vector3(ROAD - 1.8, 0.0, -100.0), Vector3(ROAD - 1.8, 0.0, 40.0)])   # up the east road, between the lifter's way and the tugs'
 	ground.walker("loader", Vector3(12.0, 0.0, CROSS.y - 6.5), [Vector3(-1.5, 0.0, CROSS.y - 6.5), Vector3(ROAD - 12.0, 0.0, CROSS.y - 6.5)])   # along the south crossing's edge, short of where the bowser turns at either end
 	ground.walker("mechanic", Vector3(HALL_AT.x + 5.0, 0.0, -92.0), [Vector3(HALL_AT.x + 5.0, 0.0, -56.0), Vector3(HALL_AT.x + 5.0, 0.0, -94.0)])   # across the great hall's mouth
-	ground.walker("loader", Vector3(-9.5, 0.0, 22.0), [Vector3(9.5, 0.0, 12.0), Vector3(EAST - 2.2, 0.0, 12.0), Vector3(9.5, 0.0, 12.0), Vector3(-9.5, 0.0, 22.0), Vector3(-ROAD + 7.0, 0.0, 26.0), Vector3(-9.5, 0.0, 22.0)])   # and one more across the line and back, to the west road's edge
+	ground.walker("loader", Vector3(-9.5, 0.0, 23.2), [Vector3(9.5, 0.0, 12.0), Vector3(EAST - 2.2, 0.0, 12.0), Vector3(9.5, 0.0, 12.0), Vector3(-9.5, 0.0, 23.2), Vector3(-ROAD + 7.0, 0.0, 26.0), Vector3(-9.5, 0.0, 23.2)])   # and one more across the line and back, to the west road's edge
 	ground.walker("officer", Vector3(WEST + 1.5, 0.0, -40.0), [Vector3(WEST + 1.5, 0.0, 26.0), Vector3(WEST + 1.5, 0.0, -42.0)])   # a second along the west road, between the first and the wall
 	# The loop the tugs run: up the east road, across before the operations block, down the line's
 	# east edge and back across at the south, on the crossing's south side.

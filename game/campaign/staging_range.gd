@@ -692,7 +692,7 @@ func _build_city() -> void:
 	var deep := 2.0 * (STREET_Z - EDGE.end.y)   # a street's width
 	ground.city(b, [Rect2(-440.0, EDGE.position.y + 4.0, 440.0 + EDGE.position.x - deep, 520.0),
 		Rect2(EDGE.end.x + 8.0, EDGE.position.y + 4.0, 300.0, 520.0),
-		Rect2(EDGE.position.x - deep, EDGE.end.y + deep, EDGE.size.x + deep + 8.0, 300.0)], Vector3(0.0, 0.0, 0.0), 30.0, 70.0)
+		Rect2(EDGE.position.x, EDGE.end.y + deep, EDGE.size.x + 8.0, 300.0)], Vector3(0.0, 0.0, 0.0), 30.0, 70.0)
 	b.build(ground)
 
 
@@ -839,7 +839,7 @@ func crew() -> void:
 		var ends := [Vector3(-560.0, 0.0, z), Vector3(560.0, 0.0, z)]
 		if not east:
 			ends.reverse()
-		ground.traffic([v], ends, 9.0 + k * 0.6, Vector2(3.0, 14.0))
+		ground.traffic([v], ends, 9.0 if east else 9.6, Vector2(3.0, 14.0))
 
 
 func target(site: Dictionary) -> Dictionary:

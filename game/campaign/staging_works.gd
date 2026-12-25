@@ -8,8 +8,8 @@ extends RefCounted
 ##   "repair"  a Frame in the shop: a mechanic up at the torch, its light and its sparks struck
 ##             and rested as the work goes, and a plate on trestles with a second at it;
 ##   "check"   an inspector with a slate walking round it, a mechanic down at its foot;
-##   "adjust"  a mechanic up at it in a boom lift's basket or on a stand, a ground power cart
-##             cabled to it and two of the crew at the cart;
+##   "adjust"  a mechanic up at it in a boom lift's basket or on a stand, or at a low one's flank,
+##             a ground power cart cabled to it and two of the crew at the cart;
 ##   "arm"     a weapons check: an ammunition sled, a loader carrying from it and back, an
 ##             officer ahead of it and its weapons traversing;
 ##   "fuel"    a tanker alongside with its hose across, its driver at the valve;
@@ -20,15 +20,24 @@ extends RefCounted
 ##   "flight"  a flyer on the pad between flights: a power cart, a mechanic and an officer;
 ##   "rest"    its cones alone.
 ## A mechanic gets up to a tall Frame by a tower of decks against its flank with a gangway in to
-## where its body is, or by a boom lift; to a low one by a stand. While the Frame is to move its
-## crew stand clear (`stand_clear`) and come back to their work after (`resume`).
+## where its body is, or by a boom lift; to a low one by a stand. A Frame that taxies out turns
+## about on its site as it comes back: what is about it stands past where it turns, and no more
+## reaches in to it than comes away before it moves (a cable, a hose, a lift that backs off and turns
+## its boom along the flank), as its crew stand clear (`stand_clear`). Once it stands there again
+## that comes back to it, and they to their work (`resume`).
 
 const DECK_STEP := 2.5       # a tower's decks, one over another
 const TOWER := Vector2(2.8, 3.4)   # a tower's foot: out from the Frame and along it
 const CLEAR := 1.4           # what stands about a Frame stands this far off its widest
-const ROOM := 0.7            # its crew walk this far round the Frame and round their own kit
+const PAST := 0.4            # and past where one that taxies out turns about, this far;
+const WATCH := 2.0           # its crew stand this far past there while it moves,
+const APART := 1.2           # and this far from each other
+const ROOM := 0.7            # they walk this far round the Frame and round their own kit
 const FRONT := StagingGround.SITE.y * 0.5 - 0.6   # and its crew no further ahead of its middle or behind it than this, inside its site's lines: past them is what drives
 const TALL := 6.0            # a Frame this high and higher is worked on from a tower or a lift
+const REEL := 2.2            # seconds a cable or a hose takes to reel in,
+const BACK := 1.4            # metres a second a lift backs off at,
+const SWING := 2.6           # and seconds it takes to turn its boom along the flank then
 const SWEEP := 34.0          # degrees a weapon traverses either way in a weapons check
 const TORCH_REACH := 9.0
 const STRING := Vector2i(3, 6)      # bursts a string fires at one target, at the least and the most
@@ -43,14 +52,20 @@ var ground: StagingGround
 var actor: FrameActor
 var job := "rest"
 var clear := false            # its crew stood clear now, or going
-var crew: Array = []          # each {"tech", "at": where it works, "job", "face": what it looks at, "clear": where it stands while the Frame moves, "up": true on a deck or in a basket, where it stays}
+var crew: Array = []          # each {"tech", "at": where it works, "job", "face": what it looks at, "up": true on a deck or in a basket, where it stays}
 
 var _root: Node3D             # on the ground under the Frame, turned as it faces: x to its right, -z ahead
 var _half := Vector2.ZERO     # half what stands on the site, across and along: the Frame, and its trailer where it rests on one
 var _top := 0.0               # the Frame's top over the ground
 var _rest := 0.0              # its lowest point over the ground
 var _kit := 1.0               # the flank its kit stands on: -1 its left, 1 its right
+var _turn := 0.0              # how far out what is about it stands clear of its turning about: nothing for one that stays where it stands
 var _solid: Array = []        # what its crew walk round: the ground the Frame and each piece of its kit covers, each a Rect2 across (x) and astern (y) in `_root`'s space
+var _lines: Array = []        # its cable or its hose, a node that stands where it is reeled in to
+var _lift: MeshInstance3D = null   # its boom lift,
+var _lift_out := 0.0          # how far out that stands at work,
+var _lift_back := 0.0         # and how far it backs off
+var _drawn := 0.0             # seconds of its lines' reeling in and its lift's backing off gone by (`_draw_off`)
 var _torch: OmniLight3D = null
 var _spark: MeshInstance3D = null
 var _shower: CPUParticles3D = null
@@ -64,8 +79,9 @@ var _clock := 0.0
 
 
 ## The works of `job` about `actor` where it stands on `site` (StagingGround.site's), its lowest
-## point `rest` over the ground and `base` half the trailer under it where it has one.
-static func make(on: StagingGround, frame: FrameActor, site: Dictionary, job_arg: String, rest: float = 0.0, base: Vector2 = Vector2.ZERO) -> StagingWorks:
+## point `rest` over the ground and `base` half the trailer under it where it has one; `goes` for
+## one that taxies out and back.
+static func make(on: StagingGround, frame: FrameActor, site: Dictionary, job_arg: String, goes: bool, rest: float = 0.0, base: Vector2 = Vector2.ZERO) -> StagingWorks:
 	var w := StagingWorks.new()
 	w.ground = on
 	w.actor = frame
@@ -77,6 +93,7 @@ static func make(on: StagingGround, frame: FrameActor, site: Dictionary, job_arg
 	w._rest = rest
 	w._half = Vector2(maxf(frame.extent.x * 0.5, base.x), maxf(frame.extent.z * 0.5, base.y))
 	w._top = rest + frame.extent.y
+	w._turn = frame.sweep() + PAST if goes else 0.0
 	w._solid = [Rect2(-w._half, 2.0 * w._half)]
 	w._phase = on.rng.randf() * 10.0
 	w._root = Node3D.new()
@@ -108,9 +125,9 @@ func _build() -> void:
 		"fire":
 			_fire(b)
 		"fuel":
-			_fuel(b)
+			_fuel()
 		"flight":
-			_flight(b)
+			_flight()
 	b.build(_root)
 	for c in crew:
 		var t: Tech = c["tech"]
@@ -123,27 +140,45 @@ func _build() -> void:
 func _hand(role: String, across: float, ahead: float, job_arg: String, up: float = 0.0, face: Variant = null) -> Tech:
 	var t := ground.tech(role, at(across, ahead, up))
 	var look: Vector3 = face if face != null else at(0.0, ahead, up)
-	var n := crew.size()
-	crew.append({"tech": t, "at": t.position, "job": job_arg, "face": look, "up": up > 0.0,
-		"clear": at(_kit * (_half.x + 7.0 + n * 1.2), _half.y * 0.3 - n * 0.9)})
+	crew.append({"tech": t, "at": t.position, "job": job_arg, "face": look, "up": up > 0.0})
 	return t
 
 
+## How far out on its kit's flank a thing stands that covers the ground from `z0` to `z1` along the
+## Frame, its near side `near` metres off the Frame or more: past where the Frame turns about.
+func _berth(near: float, z0: float, z1: float) -> float:
+	var off := maxf(0.0, maxf(z0, -z1))   # the nearest of it, along the Frame, to its middle
+	return maxf(_half.x + near, sqrt(maxf(0.0, _turn * _turn - off * off)))
+
+
+## `node`, kit of its own, is put out on the kit's flank from where it stands along the Frame, its
+## near side `near` metres off the Frame or more (`_berth`), and its crew walk round it.
+func _put_out(node: Node3D, near: float) -> void:
+	_root.add_child(node)
+	var over := _covers(node)
+	var inner := over.position.x if _kit > 0.0 else -over.end.x
+	node.position.x += _kit * (_berth(near, over.position.y, over.end.y) - inner)
+	_solid.append(_covers(node))
+
+
+## The cones at its corners: at one that taxies out, far enough across for a long tail to swing in
+## between them as it turns onto its line.
 func _cones(b: YardKit.Batch) -> void:
 	var cone := YardKit.flat(Color("ff6a14"))
 	var band := YardKit.flat(Color("f4f4ee"))
+	var across := maxf(_half.x + CLEAR, minf(_half.y, StagingGround.SITE.x * 0.5 - 0.6) if _turn > 0.0 else 0.0)
 	for x in [-1.0, 1.0]:
 		for z in [-1.0, 1.0]:
-			var c := Vector3(x * (_half.x + CLEAR), 0.0, z * (_half.y + CLEAR))
+			var c := Vector3(x * across, 0.0, z * (_half.y + CLEAR))
 			b.cyl(0.04, 0.2, 0.62, 8, c + Vector3(0.0, 0.33, 0.0), cone)
 			b.box(Vector3(0.44, 0.04, 0.44), c + Vector3(0.0, 0.02, 0.0), cone)
 			b.cyl(0.1, 0.13, 0.12, 8, c + Vector3(0.0, 0.36, 0.0), band)
 
 
-## How far out to its kit's flank the Frame's body reaches at a mechanic's working height over a
-## deck `level` over the ground, `ahead` of its middle.
+## How far out to its kit's flank the Frame's body reaches from a deck `level` over the ground to
+## over the head of a mechanic on it, `ahead` of its middle.
 func _body(level: float, ahead: float) -> float:
-	return actor.reach(_kit, level + 0.5 - _rest, level + 1.9 - _rest, ahead, 1.6)
+	return actor.reach(_kit, level - 0.2 - _rest, level + 1.9 - _rest, ahead, 1.6)
 
 
 ## The way up to the Frame for one at work on it: a tower of decks against a tall Frame's flank
@@ -211,8 +246,10 @@ func _stand(b: YardKit.Batch, ahead: float) -> Vector3:
 	return Vector3(sx, ahead, deck + 0.05)
 
 
-## A tool cart on the ground at `across` and `ahead`.
-func _cart(b: YardKit.Batch, across: float, ahead: float) -> void:
+## A tool cart on the ground `ahead` of the Frame's middle, its near side `near` metres off the
+## Frame or more (`_berth`).
+func _cart(b: YardKit.Batch, near: float, ahead: float) -> void:
+	var across := _kit * (_berth(near, -ahead - 0.8, -ahead + 0.8) + 0.45)
 	var red := YardKit.skin("clydesdale_panel", Color(0.75, 0.3, 0.2), 1.6)
 	var dark := YardKit.flat(Color("15181b"))
 	var c := Vector3(across, 0.0, -ahead)
@@ -223,29 +260,35 @@ func _cart(b: YardKit.Batch, across: float, ahead: float) -> void:
 	_solid.append(Rect2(across - 0.45, -ahead - 0.8, 0.9, 1.6))
 
 
-## A cable or a hose along the ground and up: thin dark lengths from point to point.
-func _line(b: YardKit.Batch, points: Array, thick: float, colour: Color) -> void:
+## A cable or a hose along the ground and up, thin lengths from point to point: it reels in to the
+## first of them.
+func _line(points: Array, thick: float, colour: Color) -> void:
+	var b := YardKit.Batch.new()
 	var mat := YardKit.flat(colour, 0.7)
 	for i in range(1, points.size()):
-		var a: Vector3 = points[i - 1]
-		var p: Vector3 = points[i]
+		var a: Vector3 = points[i - 1] - points[0]
+		var p: Vector3 = points[i] - points[0]
 		var d := p - a
 		if d.length() < 0.01:
 			continue
 		var flat_len := Vector2(d.x, d.z).length()
 		b.box(Vector3(thick, thick, d.length() + thick), (a + p) * 0.5, mat, Vector3(atan2(d.y, flat_len), atan2(-d.x, -d.z), 0.0))
+	var line := b.build(_root)
+	line.position = points[0]
+	_lines.append(line)
 
 
-## A ground power cart on the kit's flank, its beacon turning and its cable across to the Frame.
-func _power(b: YardKit.Batch, ahead: float) -> Vector3:
-	var cart := ground.motor("cart_power", _root)
-	var across := _kit * (_half.x + 4.4)
-	cart.position = Vector3(across, 0.0, -ahead)
-	cart.rotation.y = _kit * PI * 0.5   # its reel toward the Frame
-	_solid.append(_covers(cart))
+## A ground power cart on the kit's flank, its beacon turning and its cable across to the Frame:
+## where it stands, across and ahead.
+func _power(ahead: float) -> Vector2:
+	var cart := ground.motor("cart_power")
+	cart.position.z = -ahead
+	cart.rotation.y = -_kit * PI * 0.5   # its reel toward the Frame
+	_put_out(cart, 3.0)
+	var across := cart.position.x
 	var low := maxf(0.6, actor.reach(_kit, 0.2, 1.6, ahead, 1.2))
-	_line(b, [Vector3(across - _kit * 1.0, 0.95, -ahead), Vector3(across - _kit * 1.5, 0.05, -ahead), Vector3(_kit * (low + 0.3), 0.05, -ahead + 0.4), Vector3(_kit * low * 0.8, 0.9, -ahead + 0.4)], 0.09, Color("e8741a"))
-	return Vector3(across, ahead, 0.0)
+	_line([Vector3(across - _kit * 1.0, 0.95, -ahead), Vector3(across - _kit * 1.5, 0.05, -ahead), Vector3(_kit * (low + 0.3), 0.05, -ahead + 0.4), Vector3(_kit * low * 0.8, 0.9, -ahead + 0.4)], 0.09, Color("e8741a"))
+	return Vector2(across, ahead)
 
 
 ## A Frame in the shop: a mechanic up at the torch, and a plate off it on trestles with another at it.
@@ -263,7 +306,7 @@ func _repair(b: YardKit.Batch) -> void:
 	b.box(Vector3(1.9, 0.14, 2.6), Vector3(px, 0.91, pz), YardKit.skin("nemesis_plate", Color.WHITE, 2.4, 0.6, 0.3), Vector3(0.0, 0.2, 0.0))
 	_solid.append(Rect2(px - 1.2, pz - 1.45, 2.4, 2.9))
 	_hand("mechanic", px - _kit * 1.5, -pz, "crouch", 0.0, at(px, -pz))
-	_cart(b, _kit * (_half.x + 3.0), -_half.y * 0.2)
+	_cart(b, 2.55, minf(-_half.y * 0.2, _half.y * 0.25 - TOWER.y * 0.5 - 1.1))   # astern of the tower
 	welder.face(at(0.0, up.y, up.z))
 
 
@@ -308,31 +351,44 @@ func _check(b: YardKit.Batch) -> void:
 	var ahead := _half.y * 0.5
 	var low := maxf(0.6, actor.reach(_kit, 0.1, 1.4, ahead, 1.4))
 	_hand("mechanic", _kit * (low + 0.75), ahead, "crouch")
-	_cart(b, _kit * (_half.x + 2.6), ahead - 1.8)
+	_cart(b, 2.15, ahead - 1.8)
 
 
 ## An adjustment: a mechanic up at the Frame, in a boom lift's basket at a tall one and on a stand
-## at a low one; a power cart cabled to it and two of the crew at the cart.
+## at a low one, or on the ground at a low one that taxies out; a power cart cabled to it and two of
+## the crew at the cart.
 func _adjust(b: YardKit.Batch) -> void:
 	var ahead := -_half.y * 0.2
 	if _top >= TALL:
-		var high := minf(9.0, 0.7 * _top - 1.0)
-		var body := _body(high, _half.y * 0.3)
-		var base := _half.x + 4.6
-		var lift := YardWheels.lift(base - body - 1.0, high)
-		lift.position = Vector3(_kit * base, 0.0, -_half.y * 0.3)
-		lift.rotation.y = _kit * PI * 0.5   # its nose and its boom toward the Frame
-		_root.add_child(lift)
-		_solid.append(Rect2(_kit * base - 2.0, lift.position.z - 1.1, 4.0, 2.2))   # on its tracks: they walk under its boom
-		_hand("mechanic", _kit * (body + 1.0), _half.y * 0.3, "work", high)
-		ahead = -_half.y * 0.55
+		_lift_in(_half.y * 0.3)
+		ahead = minf(-_half.y * 0.55, _half.y * 0.3 - 3.2)   # astern of the lift, whichever way that is turned
+	elif _turn > 0.0:
+		_hand("mechanic", _kit * (maxf(0.6, actor.reach(_kit, 0.2, 1.8, _half.y * 0.25, 1.4)) + 0.8), _half.y * 0.25, "work")
 	else:
 		var up := _stand(b, _half.y * 0.25)
 		_hand("mechanic", up.x, up.y, "work", up.z)
-	var cart := _power(b, ahead)
-	var one := _hand("mechanic", cart.x + _kit * 0.2, cart.y + 1.7, "talk")
-	var two := _hand("loader", cart.x + _kit * 0.6, cart.y + 2.9, "talk")
+	var cart := _power(ahead)
+	var one := _hand("mechanic", cart.x + _kit * 0.2, cart.y - 1.7, "talk")
+	var two := _hand("loader", cart.x + _kit * 0.6, cart.y - 2.9, "talk")
 	_face_each(one, two)
+
+
+## A boom lift on the kit's flank, `ahead` of the Frame's middle, its boom in to where the Frame's
+## body is and a mechanic in its basket. Before its Frame moves it backs off until its basket is
+## clear of the Frame's widest and its tracks are past where the Frame turns about (`_draw_off`).
+func _lift_in(ahead: float) -> void:
+	var high := minf(9.0, 0.7 * _top - 1.0)
+	var body := _body(high, ahead)
+	_lift_out = _half.x + 4.6
+	var reach := _lift_out - body - 1.0
+	_lift = YardWheels.lift(reach, high)
+	_lift.position.z = -ahead
+	_root.add_child(_lift)
+	_solid.append(Rect2(_kit * _lift_out - 2.0, -ahead - 1.1, 4.0, 2.2))   # on its tracks: they walk under its boom
+	if _turn > 0.0:
+		_lift_back = maxf(maxf(0.0, _half.x + PAST - body - 0.5), _berth(0.0, -ahead - reach - 0.5, -ahead + 2.0) + 1.1 - _lift_out)
+	crew.append({"tech": ground.rider("mechanic", _lift, Vector3(0.0, high, -reach)), "job": "work", "face": Vector3(0.0, high, -reach - 1.0), "up": true})
+	_draw_off()
 
 
 func _face_each(one: Tech, two: Tech) -> void:
@@ -363,12 +419,12 @@ func _fire(b: YardKit.Batch) -> void:
 ## The ammunition sled on the kit's flank and the cases by it, and the loader who carries
 ## from it to the Frame and back (`_porter`).
 func _ammunition(b: YardKit.Batch) -> void:
-	var across := _kit * (_half.x + 3.4)
 	var ahead := _half.y * 0.4
 	var sled := YardWheels.make("sled_cases")
-	sled.position = Vector3(across, 0.0, -ahead)
-	_root.add_child(sled)
-	_solid.append(_covers(sled).merge(Rect2(across + _kit * 1.55 - 0.6, -ahead - 0.95, 1.2, 2.2)))   # it and the cases by it
+	sled.position.z = -ahead
+	_put_out(sled, 2.7)
+	var across := sled.position.x
+	_solid[-1] = (_solid[-1] as Rect2).merge(Rect2(across + _kit * 1.55 - 0.6, -ahead - 0.95, 1.2, 2.2))   # it and the cases by it
 	var olive := YardKit.skin("clydesdale_panel", Color(0.42, 0.46, 0.34), 1.6)
 	var band := YardKit.flat(Color("e8b820"))
 	for k in range(5):
@@ -382,24 +438,24 @@ func _ammunition(b: YardKit.Batch) -> void:
 
 ## Fuelling: a tanker alongside, its valve to the Frame and its hose across the ground to it, its
 ## driver at the valve and a mechanic at the Frame's end of the hose.
-func _fuel(b: YardKit.Batch) -> void:
-	var tanker := ground.motor("hauler_tank", _root)
-	var across := _kit * (_half.x + 3.6)
-	tanker.position = Vector3(across, 0.0, 0.8)
+func _fuel() -> void:
+	var tanker := ground.motor("hauler_tank")
+	tanker.position.z = 0.8
 	tanker.rotation.y = PI if _kit > 0.0 else 0.0   # its right flank, where its valve is, toward the Frame
-	_solid.append(_covers(tanker).grow_side(SIDE_LEFT if _kit > 0.0 else SIDE_RIGHT, 0.5))   # and its hose's fall from the valve
+	_put_out(tanker, 2.3)
+	_solid[-1] = (_solid[-1] as Rect2).grow_side(SIDE_LEFT if _kit > 0.0 else SIDE_RIGHT, 0.5)   # and its hose's fall from the valve
 	var valve: Vector3 = tanker.transform * YardWheels.VALVE
 	var ahead := -valve.z
 	var low := maxf(0.6, actor.reach(_kit, 0.2, 1.8, ahead, 1.4))
-	_line(b, [valve, Vector3(valve.x - _kit * 0.5, 0.06, valve.z), Vector3(_kit * (low + 0.5), 0.06, valve.z + 0.5), Vector3(_kit * low * 0.85, 1.1, valve.z + 0.5)], 0.11, Color("1c1e22"))
+	_line([valve, Vector3(valve.x - _kit * 0.5, 0.06, valve.z), Vector3(_kit * (low + 0.5), 0.06, valve.z + 0.5), Vector3(_kit * low * 0.85, 1.1, valve.z + 0.5)], 0.11, Color("1c1e22"))
 	_hand("loader", valve.x - _kit * 0.8, ahead - 1.1, "stand", 0.0, at(valve.x, ahead, 1.2))
 	_hand("mechanic", _kit * (low + 0.9), ahead - 0.5, "work")
 
 
 ## A flyer on the pad between flights: a power cart cabled to it, a mechanic at its flank and an
 ## officer with a slate off its nose.
-func _flight(b: YardKit.Batch) -> void:
-	_power(b, -_half.y * 0.3)
+func _flight() -> void:
+	_power(-_half.y * 0.3)
 	var low := maxf(_half.x * 0.3, actor.reach(_kit, 0.0, 1.9 - _rest, _half.y * 0.2, 1.4))
 	_hand("mechanic", _kit * (low + 0.8), _half.y * 0.2, "work")
 	_hand("officer", -_kit * (_half.x * 0.5 + 2.0), _half.y + 4.2, "slate", 0.0, at(0.0, 0.0, _rest + 1.0))
@@ -407,31 +463,93 @@ func _flight(b: YardKit.Batch) -> void:
 
 # ---------------------------------------------------------------- as its Frame moves
 
-## Its crew leave their work and stand off to the flank, and what the Frame was doing for them
-## stops; `at_once` for a scene that opens with them stood there.
+## Its crew leave their work and stand off clear of where the Frame turns and goes, what the Frame
+## was doing for them stops, and what reaches in to it comes away once they are off (`tick`);
+## `at_once` for a scene that opens so.
 func stand_clear(at_once: bool = false) -> void:
 	clear = true
-	var going: Array = []   # [who, where to]
-	for c in crew:
-		if bool(c["up"]):
-			(c["tech"] as Tech).stand("stand")
-		else:
-			going.append([c["tech"], c["clear"]])
-	if not _rounds.is_empty():
-		going.append([_rounds["tech"], at(-_kit * (_half.x + 7.0), _half.y * 0.3)])
-	if not _porter.is_empty():
-		(_porter["tech"] as Tech).carry(false)
-		going.append([_porter["tech"], at(_kit * (_half.x + 7.0 + crew.size() * 1.2), -_half.y * 0.2)])
-	for g in going:
-		var t: Tech = g[0]
+	var taken: Array = []
+	for t in _afoot():
+		var to := _aside(t.position, taken)
 		if at_once:
-			t.position = g[1]
+			t.position = to
 			t.stand("stand")
 			t.face(_root.position)
 		else:
-			_send(t, g[1], "stand", _root.position)
+			_send(t, to, "stand", _root.position)
+	for c in crew:
+		if bool(c["up"]):
+			(c["tech"] as Tech).stand("stand")
+	if not _porter.is_empty():
+		(_porter["tech"] as Tech).carry(false)
+	if at_once:
+		_drawn = _draw_s()
+		_draw_off()
 	for joint in _aims + _gun_joints():
 		actor.rig.release_aim(joint)
+
+
+## Those of its crew who work on the ground.
+func _afoot() -> Array[Tech]:
+	var out: Array[Tech] = []
+	for c in crew:
+		if not bool(c["up"]):
+			out.append(c["tech"])
+	for round_of in [_rounds, _porter]:
+		if not (round_of as Dictionary).is_empty():
+			out.append(round_of["tech"])
+	return out
+
+
+## Where one of its crew at `from` stands while the Frame moves: there, or at the nearest place on
+## the same flank that is WATCH past where the Frame turns about, WATCH off its way out and clear
+## of its kit, of its lift backed off, of what drives by and of those `taken` already, to which it
+## is added.
+func _aside(from: Vector3, taken: Array) -> Vector3:
+	var on := from * _root.transform
+	var here := Vector2(on.x, on.z)
+	var side := _kit if is_zero_approx(here.x) else signf(here.x)
+	var off := maxf(_turn, _half.length()) + WATCH
+	var way: Array = _site.get("way", [])
+	var leaves := -1.0 if way.is_empty() else signf(((way[0] as Vector3) * _root.transform).z)   # ahead, or astern
+	var kept: Array = _solid.slice(1)
+	if _lift != null:
+		var boom := -_lift.get_aabb().position.z
+		var out := _lift_out + _lift_back + 2.0
+		kept.append(Rect2(minf(_kit * out, 0.0), _lift.position.z - boom, out, boom + 2.3))
+	var places: Array = [here]
+	for ring in range(4):
+		for k in range(-15, 16):
+			var r := off + ring * APART
+			var z := FRONT * k / 15.0
+			places.append(Vector2(side * (r if z * leaves > 0.0 else sqrt(maxf(0.0, r * r - z * z))), z))
+	places.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_squared_to(here) < q.distance_squared_to(here))
+	for to in places:
+		if (absf(to.x) if to.y * leaves > 0.0 else to.length()) < off - 0.01 or taken.any(func(p: Vector2) -> bool: return p.distance_to(to) < APART):
+			continue
+		var stands: Vector3 = _root.transform * Vector3(to.x, 0.0, to.y)
+		if not kept.any(func(over: Rect2) -> bool: return StagingGround.clearance(to, Transform2D.IDENTITY, over) < ROOM) and not ground.driven(stands):
+			taken.append(to)
+			return stands
+	return from
+
+
+## How long what reaches in to the Frame takes to come away.
+func _draw_s() -> float:
+	return maxf(0.0 if _lines.is_empty() else REEL, 0.0 if _lift == null else _lift_back / BACK + SWING)
+
+
+## What reaches in to the Frame, `_drawn` seconds into coming away: its lines reeling in, and its
+## lift backing off along its tracks and then turning them, its boom going round to lie ahead along
+## the flank.
+func _draw_off() -> void:
+	var left := 1.0 - clampf(_drawn / REEL, 0.0, 1.0)
+	for line in _lines:
+		line.visible = left > 0.0
+		line.scale.x = maxf(left, 0.01)
+	if _lift != null:
+		_lift.position.x = _kit * (_lift_out + minf(_drawn * BACK, _lift_back))
+		_lift.rotation.y = _kit * PI * 0.5 * (1.0 - smoothstep(0.0, SWING, _drawn - _lift_back / BACK))   # its nose and its boom toward the Frame at work
 
 
 ## The joints that turn its weapons onto a target as it fires (FrameActor.guns).
@@ -443,19 +561,23 @@ func _gun_joints() -> Array:
 	return out
 
 
-## Whether every one of them on the ground has got clear.
+## Whether every one of them on the ground has got clear, and all that reached in to the Frame.
 func stood_clear() -> bool:
-	if not clear:
-		return false
-	for c in crew:
-		if (c["tech"] as Tech).moving:
-			return false
-	return not (not _rounds.is_empty() and (_rounds["tech"] as Tech).moving) and not (not _porter.is_empty() and (_porter["tech"] as Tech).moving)
+	return clear and _off_work() and _drawn >= _draw_s()
 
 
-## Back to their work.
+func _off_work() -> bool:
+	return not _afoot().any(func(t: Tech) -> bool: return t.moving)
+
+
+## Back to their work, once what reaches in to the Frame has (`tick`).
 func resume() -> void:
 	clear = false
+	if _drawn <= 0.0:
+		_go_back()
+
+
+func _go_back() -> void:
 	for c in crew:
 		var t: Tech = c["tech"]
 		if bool(c["up"]):
@@ -546,7 +668,16 @@ func tick(delta: float) -> void:
 		if _shower.is_inside_tree() and _shower.emitting != struck:   # a ground built out of the tree throws no sparks
 			_shower.emitting = struck
 	if clear:
+		if _drawn < _draw_s() and _off_work():
+			_drawn = minf(_drawn + delta, _draw_s())
+			_draw_off()
 		return
+	if _drawn > 0.0:
+		_drawn = maxf(_drawn - delta, 0.0)
+		_draw_off()
+		if _drawn > 0.0:
+			return
+		_go_back()
 	if not _rounds.is_empty():
 		var inspector: Tech = _rounds["tech"]
 		if not inspector.moving:

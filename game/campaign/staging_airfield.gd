@@ -136,7 +136,7 @@ func footprints() -> Array:
 ## city's towers.
 func pass_way(over: Vector3) -> Array:
 	var mid := Vector3(clampf(over.x, -80.0, 110.0), 40.0, clampf(over.z, -70.0, 20.0))
-	return [Vector3(-330.0, 84.0, -400.0), Vector3(-226.0, 58.0, -240.0), Vector3(-180.0, 48.0, -110.0), mid, Vector3(260.0, 56.0, -230.0), Vector3(400.0, 90.0, -380.0)]
+	return [Vector3(-250.0, 88.0, -460.0), Vector3(-226.0, 58.0, -240.0), Vector3(-180.0, 48.0, -110.0), mid, Vector3(262.0, 56.0, -230.0), Vector3(300.0, 86.0, -440.0)]
 
 
 func build() -> void:
@@ -247,9 +247,10 @@ func _build_runway() -> void:
 
 ## The sites on the flight line, each with its marks and its way off the scene (north onto the
 ## lane, east along it and in at the great hall's door); the pads, each a plated deck of eight sides
-## with a ring of light set in it, its flyer facing south over the line and going off north over
-## the wall; the stands where the other squadrons' flyers are parked; and the marshals' posts north
-## of the lane, clear of every way off it.
+## with a ring of light set in it, its flyer facing south over the line and going off over the
+## north wall, a little west of north, clear of the city's blocks; the stands where the other
+## squadrons' flyers are parked; and the marshals' posts north of the lane, clear of every way off
+## it.
 func _build_sites() -> void:
 	var inside := HALL_AT + Vector3(30.0, 0.0, 0.0)   # where a Frame stands in the hall
 	var n := 1
@@ -266,7 +267,7 @@ func _build_sites() -> void:
 	var stud := ground.lit(Color("ffb648"), 7.0)
 	for x in PADS:
 		var at := Vector3(float(x), 0.0, PAD_Z)
-		ground.pad(at, PI, 0.0, 1.0)
+		ground.pad(at, PI, PI / 9.0, 1.0)
 		mark_pad(at, PI, Color("e8b820"))
 		b.cyl(15.4, 15.4, 0.04, 8, at + Vector3(0.0, 0.02, 0.0), rim, Vector3(0.0, PI / 8.0, 0.0))
 		b.cyl(14.6, 14.6, 0.06, 8, at + Vector3(0.0, 0.03, 0.0), deck, Vector3(0.0, PI / 8.0, 0.0))
@@ -625,8 +626,8 @@ func _tick_pair(delta: float) -> void:
 	_pair["t"] = float(_pair["t"]) - delta
 	if float(_pair["t"]) > 0.0:
 		return
-	var way: Array = [Vector3(-330.0, 84.0, -400.0), Vector3(-236.0, 54.0, -250.0), Vector3(-196.0, 44.0, -110.0), Vector3(-200.0, 40.0, -6.0), Vector3(-184.0, 38.0, 14.0),
-		Vector3(-150.0, 37.0, 8.0), Vector3(-64.0, 37.0, -8.0), Vector3(float(PADS[0]) + 20.0, 34.0, PAD_Z), Vector3(280.0, 54.0, -250.0), Vector3(400.0, 90.0, -380.0)]
+	var way: Array = [Vector3(-250.0, 88.0, -460.0), Vector3(-236.0, 54.0, -250.0), Vector3(-196.0, 44.0, -110.0), Vector3(-200.0, 40.0, -6.0), Vector3(-184.0, 38.0, 14.0),
+		Vector3(-150.0, 37.0, 8.0), Vector3(-64.0, 37.0, -8.0), Vector3(float(PADS[0]) + 20.0, 34.0, PAD_Z), Vector3(300.0, 52.0, -230.0), Vector3(310.0, 86.0, -440.0)]
 	if ground.rng.randf() < 0.5:
 		way.reverse()
 	var heading: Vector3 = (way[1] as Vector3) - (way[0] as Vector3)
@@ -714,7 +715,7 @@ func crew() -> void:
 	ground.drive(ground.motor("tug"), run, 3.0, Vector2(3.0, 8.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_cases")], 2)
 	ground.drive(ground.motor("hauler_tank"), run, 3.0, Vector2(4.0, 10.0), [], 4)
 	if wheels > 2.0:
-		ground.drive(ground.motor("tug"), run, 3.1, Vector2(3.0, 8.0), [YardWheels.make("sled_drums")], 3)
+		ground.drive(ground.motor("tug"), run, 3.1, Vector2(3.0, 8.0), [YardWheels.make("sled_drums")], 1)
 	# A loader before the store's door, between it and the pallets.
 	ground.drive(ground.motor("loader"), [STORES + Vector3(14.0, 0.0, 6.0), STORES + Vector3(30.0, 0.0, 6.0), STORES + Vector3(30.0, 0.0, 9.0), STORES + Vector3(14.0, 0.0, 9.0)], 2.2, Vector2(5.0, 12.0))
 	# The tank hauler: from its bay under the cells' canopy north to the pads' road, east along it

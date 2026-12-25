@@ -154,21 +154,10 @@ func pass_way(_over: Vector3) -> Array:
 	return []
 
 
-## A flyer's way by its `corners`, each rounded off from `lead` metres short of it to as far past
-## it, in points evenly apart: the line FrameActor.fly draws through points is as smooth as they
-## are even.
+## A flyer's way by its `corners`, each rounded off within `lead` of it (StagingGround.rounded), in
+## points evenly apart: the line FrameActor.fly draws through points is as smooth as they are even.
 static func banked(corners: Array, lead: float) -> Array:
-	var line := Curve3D.new()
-	line.add_point(corners[0])
-	for k in range(1, corners.size() - 1):
-		var at: Vector3 = corners[k]
-		var back := ((corners[k - 1] as Vector3) - at) * 0.5
-		var on := ((corners[k + 1] as Vector3) - at) * 0.5
-		back = back.limit_length(lead)
-		on = on.limit_length(lead)
-		line.add_point(at + back, Vector3.ZERO, back * -0.55)
-		line.add_point(at + on, on * -0.55)
-	line.add_point(corners[-1])
+	var line := StagingGround.rounded(corners, lead)
 	var legs := int(line.get_baked_length() / WAY_LEG)
 	return range(legs + 1).map(func(k: int) -> Vector3: return line.sample_baked(line.get_baked_length() * k / legs))
 

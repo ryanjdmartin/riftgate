@@ -22,6 +22,7 @@ const TAXI_PACE := 0.3        # the share of its full speed on the map it taxis 
 const TAXI_MIN := 1.1         # metres a second, at the least and at the most
 const TAXI_MAX := 2.6
 const TURN_PACE := 0.45       # the share of its standing turn's pace on the map it turns at
+const SPLAY := 1.2           # a spider's feet reach this many times as far from its middle as it turns about as they do at rest
 const AHEAD_STEPS := 24       # the moments of its way ahead a planned walker is given (Map3D.AHEAD_STEPS)
 const POWER_S := 2.5          # seconds it takes to come up or to stand down: a cushion filling, a hovercraft settling
 const CUSHION := 0.15         # metres a hovercraft's lowest point keeps off the ground on its cushion, however it tips
@@ -29,7 +30,8 @@ const AIR_ACCEL := 9.0        # metres a second squared it gathers and sheds spe
 const AIR_EASE := Vector2(0.9, 0.3)   # leaving rest or coming to it in the air, its speed is this and this more a metre from its rest
 const AIR_TURN := 1.5         # per second: how briskly its nose follows its way through the air
 const AIR_PITCH := 0.55       # the share of its climb's angle its nose takes
-const AIR_FINAL := 34.0       # metres of its way from where it comes down: within them a landing flyer's nose holds the facing it rests on
+const AIR_FINAL := 34.0       # metres of its way from where it comes down: within them a landing flyer's nose comes round to the facing it rests on,
+const AIR_ABOUT := 0.7        # no faster than this, in radians a second
 
 var chassis_id := ""
 var rig: MechRig = null
@@ -205,6 +207,11 @@ func radius() -> float:
 	return 0.5 * Vector2(extent.x, extent.z).length()
 
 
+## The furthest it reaches as it turns about on the spot: a spider's feet go wide of where they stand.
+func sweep() -> float:
+	return radius() * (SPLAY if rig.meta.values().any(func(m: Dictionary) -> bool: return m["radial"]) else 1.0)
+
+
 ## Stand down: its fans run down and a hovercraft settles onto the ground; `at_once` for one that
 ## has stood so all along.
 func stand_down(at_once: bool = false) -> void:
@@ -358,7 +365,8 @@ func _fly_on(delta: float) -> void:
 	var level := Vector2(way.x, way.z).length()
 	var was := _pivot.rotation.y
 	if _air_lands and not is_nan(_air_yaw) and length - _air_at < AIR_FINAL:   # coming down: round onto the facing it rests on, and held there as it eases onto its place
-		_pivot.rotation.y = lerp_angle(was, _air_yaw, 1.0 - exp(-delta * AIR_TURN))
+		var turn := wrapf(_air_yaw - was, -PI, PI) * (1.0 - exp(-delta * AIR_TURN))
+		_pivot.rotation.y = was + clampf(turn, -AIR_ABOUT * delta, AIR_ABOUT * delta)
 	elif level > 0.3:   # going somewhere, not straight up or down: its nose comes round onto its way
 		_pivot.rotation.y = lerp_angle(was, atan2(-way.x, -way.z), 1.0 - exp(-delta * AIR_TURN))
 	_turn_vel = wrapf(_pivot.rotation.y - was, -PI, PI) / delta
