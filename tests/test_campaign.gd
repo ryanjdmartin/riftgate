@@ -1218,6 +1218,23 @@ func test_the_hangar_sets_the_commanders_powers() -> void:
 	assert_false(c.set_power(0, str(all[0])), "never mid-battle")
 
 
+## A run never repeats a boss: two rifts may show one while a domain is short of others, and beaten at
+## the one it leaves the other's card for a boss still standing.
+func test_a_boss_beaten_at_one_rift_leaves_the_other_that_shows_it() -> void:
+	var c := _run(9)
+	var fid := str(c.db.factions.keys()[0])
+	var two: Array = c.cities.keys().filter(func(id) -> bool: return not c.cities[id].capital).slice(0, 2)
+	var all: Array = Array(c.db.bosses_of(fid))
+	for id in two:
+		c.cities[id].rift = c._rift(fid, "", false)
+		c.cities[id].rift["boss"] = all[0]
+	_end(_battle(c, str(two[0])), Battle.Outcome.VICTORY)
+	c.finish_battle()
+	assert_eq(c.bosses_ended[fid], [all[0]], "beaten at the one")
+	var now := str(c.front(str(two[1]))["boss"])
+	assert_true(all.has(now) and now != str(all[0]), "the other shows one still standing (%s)" % now)
+
+
 func test_each_battle_draws_a_boss_its_domain_has_not_ended_on_this_run() -> void:
 	var c := _run(9)
 	var front := str(c.fronts()[0])
@@ -1252,6 +1269,13 @@ func test_each_battle_draws_a_boss_its_domain_has_not_ended_on_this_run() -> voi
 	var second := str(c.cities.keys()[1]) if str(c.cities.keys()[0]) == front else str(c.cities.keys()[0])
 	c.cities[second].rift = c._rift(fid, "", false)
 	assert_true(str(c.front(second)["boss"]) != shown, "two open rifts of a domain show two bosses")
+	# Every boss beaten or on the map: a rift shows one still standing over one the run has beaten.
+	var beaten: Array = three.filter(func(id) -> bool: return str(id) != shown)
+	c.bosses_ended[fid] = beaten
+	c.cities[second].rift = {}
+	for k in range(8):
+		assert_eq(c.draw_boss(fid), shown, "the one the run has not beaten")
+	c.bosses_ended.clear()
 	c.cities[second].rift = {}
 	var b := _battle(c, front)
 	assert_eq(str(b.lineup[0]), shown, "the boss its card named")

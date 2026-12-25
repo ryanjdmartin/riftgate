@@ -459,6 +459,8 @@ func finish_battle() -> Dictionary:
 				report["closed"] = _close_beaten(faction)
 			elif int(bosses_beaten[faction]) >= FINAL_AFTER and not finals_won.has(faction):
 				report["finals"] = _set_finals(faction)
+			else:
+				_draw_again(faction)
 	elif b.outcome == Battle.Outcome.WITHDRAWN:
 		# Conceded (the battle's menu): the city falls, and the take so far comes home with the
 		# machines still standing.
@@ -723,26 +725,40 @@ func reward() -> Dictionary:
 ## The boss a rift a domain leads draws as it opens (the bible's section 9, decided 15 October;
 ## built 22 October; drawn at the opening since the mission map, so the front's card names it):
 ## one of its bosses its battles have not ended on this run and no other open rift of its shows,
-## by the run's seed; once every one is ended or shown, any of them. A domain with one boss draws
-## nothing from the seed. Empty for a domain without one.
+## by the run's seed; with every one ended or shown, one not ended, so no beaten boss comes back
+## (the third beaten sets the domain's final, and its rifts all show that); any of them only once all
+## are ended. A domain with one boss draws nothing from the seed. Empty for a domain without one.
 func draw_boss(faction_id: String) -> String:
-	var taken: Array = (bosses_ended.get(faction_id, []) as Array).duplicate()
+	var shown: Array = []
 	for c in cities.values():
-		if not c.fallen and not c.rift.is_empty() and str(c.rift.get("faction", "")) == faction_id and not taken.has(str(c.rift.get("boss", ""))):
-			taken.append(str(c.rift.get("boss", "")))
-	return draw_boss_from(db, rng, faction_id, {faction_id: taken})
+		if not c.fallen and not c.rift.is_empty() and str(c.rift.get("faction", "")) == faction_id:
+			shown.append(str(c.rift.get("boss", "")))
+	return draw_boss_from(db, rng, faction_id, bosses_ended, shown)
+
+
+## A domain short of bosses may show one at two rifts (draw_boss): beaten at the one, the other draws
+## anew, so a run never repeats a boss.
+func _draw_again(faction_id: String) -> void:
+	for c in cities.values():
+		if not c.fallen and str(c.rift.get("faction", "")) == faction_id and bosses_ended.get(faction_id, []).has(str(c.rift.get("boss", ""))):
+			c.rift["boss"] = ""
+			c.rift["boss"] = draw_boss(faction_id)
 
 
 ## The rule itself, for both modes (the Gauntlet reads it too; the battle screen audit's
-## Structure 8: it carried a copy): `ended` is faction id -> the bosses the run's battles ended on.
-static func draw_boss_from(content: ContentDB, draw: RandomNumberGenerator, faction_id: String, ended_by_faction: Dictionary) -> String:
+## Structure 8: it carried a copy): `ended_by_faction` is faction id -> the bosses the run's battles
+## ended on, `shown` those the domain's open rifts stand on.
+static func draw_boss_from(content: ContentDB, draw: RandomNumberGenerator, faction_id: String, ended_by_faction: Dictionary, shown: Array = []) -> String:
 	var all := content.bosses_of(faction_id)
 	if all.size() <= 1:
 		return all[0] if not all.is_empty() else ""
 	var ended: Array = ended_by_faction.get(faction_id, [])
-	var open: Array = all.filter(func(id: String) -> bool: return not ended.has(id))
+	var left: Array = all.filter(func(id: String) -> bool: return not ended.has(id))
+	if left.is_empty():
+		left = all
+	var open: Array = left.filter(func(id: String) -> bool: return not shown.has(id))
 	if open.is_empty():
-		open = all
+		open = left
 	return str(open[draw.randi_range(0, open.size() - 1)])
 
 
