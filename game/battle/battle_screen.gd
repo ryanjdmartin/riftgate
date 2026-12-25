@@ -340,13 +340,9 @@ func _build() -> void:
 	# The readout lives in one place, docked over the bottom of the map (thumbs, not a
 	# mouse: Ryan, 21 September), and a tap on it dismisses it.
 	_details = HudPanel.new(DETAILS_PAD)
-	_details.mouse_filter = Control.MOUSE_FILTER_STOP
 	_details.visible = false
 	_details.custom_minimum_size = Vector2(W - 24.0, STRIP_H - 12.0)   # fills its strip (Ryan, 29 September: short, it looked odd)
-	_details.gui_input.connect(func(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed:
-			_dismiss_readout()
-			_details.accept_event())
+	Hud.shuts(_details, _dismiss_readout)
 	add_child(_details)
 	_details_entry = EntryReadout.new()
 	_details_entry.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

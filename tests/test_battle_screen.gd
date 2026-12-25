@@ -781,6 +781,57 @@ func test_the_engage_light_falls_on_the_packs_the_engine_lets_it_fight() -> void
 	assert_true(s._map.may_fight.is_valid(), "the screen hands the map the engine's rule")
 
 
+## A finger's tap that puts the readout away is the readout's alone: it lies over the board's LOG, and
+## Godot gives a tap twice, as the mouse and then as a touch.
+func live_test_a_tap_that_puts_the_readout_away_presses_nothing_under_it() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s := _screen()
+	vp.add_child(s)
+	s._on_hex_tapped(s.battle.field.packs()[0].pos)
+	assert_true(s._details.visible, "a pack's readout up")
+	var log_btn: HudButton = null
+	for b in s.find_children("*", "HudButton", true, false):
+		if (b as HudButton).text == "LOG":
+			log_btn = b
+	var at := log_btn.get_global_rect().get_center()
+	assert_true(s._details.get_global_rect().has_point(at), "over the board's LOG")
+	_tap(vp, at)
+	assert_false(s._details.visible, "a tap puts it away")
+	assert_false(s._log.visible, "and opens no log")
+	_tap(vp, at)
+	assert_true(s._log.visible, "the next one does")
+	vp.free()
+
+
+## A finger on a formation's Sprite opens its codex and leaves it open: the touch that follows the
+## press it opened on lands on nothing of the codex's.
+func live_test_a_finger_on_a_formations_sprite_opens_its_codex() -> void:
+	for tall in [1280, 1616]:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(720, tall)
+		(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+		var s := _screen()
+		vp.add_child(s)
+		var pack: Unit = s.battle.field.packs()[0]
+		s._formation.open("A PACK", "", FormationBox.cells_of(pack, s.battle.columns))
+		_lay_out(vp)
+		var held := 0
+		for i in range(8):
+			var fid := str(s._formation._grid.cells[i])
+			if fid.is_empty():
+				continue
+			held += 1
+			_tap(vp, s._formation._grid.get_global_transform() * s._formation._grid.cell_rect(i).get_center())
+			assert_true(s._codex.is_open(), "cell %d's codex stays open at %d" % [i, tall])
+			s._codex._go_back()
+			_lay_out(vp)
+			assert_true(s._formation.visible, "and BACK shows the formation again")
+		assert_true(held > 0, "a pack to look at")
+		vp.free()
+
+
 ## Dismissing the readout clears the pack looked at with its hex, so the map draws its fight marks
 ## no longer (the battle screen audit, Bug 4: the pack was kept in a variable of its own, cleared
 ## apart from the hex, and the marks stayed after the panel was gone).
