@@ -517,7 +517,7 @@ func _loot_choices() -> Array:
 	return out
 
 
-## The boss's token, unpacked as a component (Ryan, 25 October, in place of a blueprint): one of
+## The boss's token, unpacked as a component (Ryan, 25 October): one of
 ## CHOICES at the battle's tier, never below while the tier has them (his call of 24 October);
 ## its modules fill a tier short of components (tier three holds two), then the tier below.
 func _token_choices() -> Array:

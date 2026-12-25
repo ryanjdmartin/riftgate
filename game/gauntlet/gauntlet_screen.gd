@@ -368,7 +368,7 @@ func _open_hardpoint(uid: int, slot: int, entry: int) -> void:
 	ids.sort_custom(func(a, b) -> bool: return _db.component_tier(a) > _db.component_tier(b) or (_db.component_tier(a) == _db.component_tier(b) and _db.component_name(a) < _db.component_name(b)))
 	for cid in ids:
 		options.append(["%s  ·  T%d  ·  ×%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid)), int(run.components[cid])], RunCards.face_of(_db, str(cid)), str(cid)])
-	for cid in _db.starting_blueprints():
+	for cid in _db.basics():
 		options.append(["%s  ·  BASIC  ·  FREE" % _db.component_name(str(cid)).to_upper(), RunCards.face_of(_db, str(cid)), str(cid)])
 	_show_chooser("%s  ·  ENTRY %s" % [str(_db.chassis[m.chassis].get("name", m.chassis)).to_upper(), Hud.roman(entry + 1)], options,
 		func(id: String) -> void: _fit(uid, slot, id))

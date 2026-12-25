@@ -2299,11 +2299,10 @@ func _has_error(db: ContentDB, word: String) -> bool:
 	return false
 
 
-func test_a_component_stores_its_tier_and_the_basics_are_the_starting_blueprints() -> void:
+func test_a_component_stores_its_tier_and_a_basic_is_never_a_find() -> void:
 	# 7 October: tier is power and complexity, never the maker. Stored since the stock pass (22
 	# October): a component carries its tier whatever stocks it, and moving a chassis moves
-	# nothing. A basic is a tier-one piece with a flag, the blueprints a run starts with (Ryan, 20
-	# November: "Basic is just a flag that says it's in the starting blueprints"), and never a find.
+	# nothing. A basic is a tier-one piece with a flag, always the hangar's to build, and never a find.
 	var db := _fresh()
 	var stocked := ""
 	var host := ""
@@ -2314,16 +2313,16 @@ func test_a_component_stores_its_tier_and_the_basics_are_the_starting_blueprints
 				host = str(id)
 	assert_true(not stocked.is_empty(), "the content stocks a basic")
 	assert_eq(db.component_tier(stocked), 1, "a basic is a tier-one piece")
-	assert_true(db.starting_blueprints().has(stocked), "a basic is a starting blueprint")
+	assert_true(db.basics().has(stocked), "a basic, by its flag")
 	assert_false(db.loot_pool(1).has(stocked), "and never a find")
 	db.chassis[host]["tier"] = 3
 	assert_eq(db.component_tier(stocked), 1, "a chassis moving tier moves none of its stock")
 	db.components[stocked].erase("basic")
 	assert_eq(db.component_tier(stocked), 1, "the tier is the component's own")
-	assert_false(db.starting_blueprints().has(stocked), "and without the flag it is found, never started with")
+	assert_false(db.basics().has(stocked), "and without the flag it is none")
 	assert_true(db.loot_pool(1).has(stocked), "a find of tier one")
-	for cid in db.starting_blueprints():
-		assert_eq(db.component_tier(str(cid)), 1, "%s starts the run as a basic, tier one" % cid)
+	for cid in db.basics():
+		assert_eq(db.component_tier(str(cid)), 1, "%s is a tier-one piece" % cid)
 	db = _fresh()
 	db.components[stocked]["tier"] = 2
 	assert_true(_has_error(db, "a basic is a tier-one piece"), "a basic of another tier is refused")
@@ -2697,7 +2696,7 @@ func test_every_component_derives_a_sound_the_game_plays() -> void:
 		assert_true(not Sound.blow(layers).is_empty(), "%s's sound %s has a blow" % [id, layers])
 
 
-func test_a_locked_component_is_never_a_blueprint() -> void:
+func test_a_locked_component_is_its_chassiss_alone() -> void:
 	# Ryan, 9 October: locked components are powerful and unique, which is why they are locked.
 	var db := _fresh()
 	var locked := ""
@@ -2709,12 +2708,12 @@ func test_a_locked_component_is_never_a_blueprint() -> void:
 			plain = str(id)
 	assert_true(not locked.is_empty() and not plain.is_empty(), "the content has a locked component and a tier-one stock")
 	assert_eq(db.component_tier(locked), ContentDB.NO_TIER, "a locked component has no tier")
-	for bp in db.starting_blueprints():
-		assert_false(db.is_fixed(str(bp)), "no starting blueprint is locked anywhere: %s" % bp)
+	for cid in db.basics():
+		assert_false(db.is_fixed(str(cid)), "no basic is locked anywhere: %s" % cid)
 	db.chassis[plain]["loadout"][0] = locked
 	assert_true(_has_error(db, "locked on a chassis, so no hardpoint stocks it"), "a hardpoint stocking a locked component is refused")
-	assert_eq(db.component_tier(locked), ContentDB.NO_TIER, "and even then it is never a blueprint")
-	assert_false(db.starting_blueprints().has(locked), "nor started with")
+	assert_eq(db.component_tier(locked), ContentDB.NO_TIER, "and even then it has none")
+	assert_false(db.basics().has(locked), "nor is it a basic")
 	db = _fresh()
 	db.components[locked]["tier"] = 2
 	assert_true(_has_error(db, "locked on a chassis, so it carries no tier"), "a locked component storing a tier is refused")

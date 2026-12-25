@@ -51,7 +51,7 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     salvage, the between-battle rules, the finale
   - `gauntlet.gd` the Gauntlet: battles without the map, each its fights back to back
     and then its boss, with the loot between
-  - `profile.gd` what outlives a run: the pool, the codex, the tier, the favour piece
+  - `profile.gd` what outlives a run: the pool, the codex, the tier, a sponsor's piece
   - `save.gd` the battle to `user://battle.json` and back, the run to `user://campaign.json`,
     the Gauntlet to `user://gauntlet.json`, the profile to `user://profile.json`
 - `content/`: game data. `vocabulary.json` (every mechanic term; `codex` is the rule as the

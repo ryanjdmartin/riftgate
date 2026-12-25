@@ -1860,7 +1860,7 @@
    "codex": "A component built into the chassis.\nAlways on the die.\nUses no hardpoint.\nCannot be removed, sold or built.\nNo other Frame carries it.",
    "status": "implemented",
    "design": {
-    "holes": "Never bought open. Locked pieces are powerful and unique, never blueprints, so no hardpoint stocks one and none carries a tier (the validator holds it; ContentDB.component_tier answers 0)."
+    "holes": "Never bought open. Locked pieces are powerful and unique, so no hardpoint stocks one and none carries a tier (the validator holds it)."
    }
   },
   {

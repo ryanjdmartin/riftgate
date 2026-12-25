@@ -435,7 +435,7 @@ func test_the_hangar_fits_from_the_stores_and_the_basics_are_free() -> void:
 		if it["kind"] == "component":
 			piece = it["id"]
 			break
-	var basic := str(r.db.starting_blueprints()[0])
+	var basic := str(r.db.basics()[0])
 	var old := str(m.loadout[0])
 	assert_false(r.fit(m.uid, 0, piece), "nothing in the stores to fit")
 	r.components[piece] = 1

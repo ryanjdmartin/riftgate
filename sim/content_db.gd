@@ -1133,9 +1133,8 @@ func city_makers() -> Array:
 ## chassis carries its tier, 1 to 3; every component that is not locked carries its own, 1 to 3,
 ## found or brought by a bought chassis, and a chassis stocks components up to its own tier, a
 ## tier three to tier two (stock_tier). A basic is a piece flagged `basic`, which the campaign's
-## hangar builds for salvage (is_basic; the flag is Ryan's of 20 November, from when a run started
-## with the basics' blueprints; tier zero is no longer a tier, one ladder of three). A locked
-## component has none (NO_TIER).
+## hangar builds for salvage (is_basic; the flag is Ryan's of 20 November). A locked component has
+## none (NO_TIER).
 const NO_TIER := -1
 
 
@@ -1171,13 +1170,13 @@ static func stock_tier(own: int) -> int:
 
 func component_tier(component_id: String) -> int:
 	if is_fixed(component_id):
-		return NO_TIER   # locked: powerful and unique, never a blueprint (Ryan, 9 October)
+		return NO_TIER   # locked: powerful and unique, its chassis's alone (Ryan, 9 October)
 	var t = components.get(component_id, {}).get("tier", null)
 	return int(t) if (t is float or t is int) else NO_TIER
 
 
 ## Is this component locked on some chassis (its `fixed` list)? A locked component is the
-## machine's own: no hardpoint stocks it, it has no tier, and it is never a blueprint.
+## machine's own: no hardpoint stocks it, it has no tier, and it is never built or found.
 func is_fixed(component_id: String) -> bool:
 	for id in chassis.keys():
 		if chassis[id].get("fixed", []).has(component_id):
@@ -1216,9 +1215,9 @@ func chassis_runnable(chassis_id: String) -> bool:
 	return true
 
 
-## Every basic (is_basic): what the Gauntlet's hangar fits freely. The name is from when a run
-## started with the basics' blueprints; the campaign builds basics for salvage (Campaign.build).
-func starting_blueprints() -> Array:
+## Every basic (is_basic), in content order: what the Gauntlet's hangar fits freely and the
+## campaign's builds for salvage (Campaign.build).
+func basics() -> Array:
 	var out: Array = []
 	for cid in components.keys():
 		if is_basic(str(cid)):
@@ -1234,7 +1233,7 @@ func is_basic(component_id: String) -> bool:
 
 ## Is this component in the game's hands today? Not while it is a planned draft: one the
 ## engine cannot run yet, or one the refit pass retired or sent back to design (the shields and
-## vents, undealt since 10 November). A draft is no blueprint, no loot and no basic.
+## vents, undealt since 10 November). A draft is no loot and no basic.
 func component_dealt(component_id: String) -> bool:
 	return components.has(component_id) and str(components[component_id].get("status", "implemented")) != "planned"
 
@@ -3069,14 +3068,14 @@ func _validate_chassis(errs: Array[String]) -> void:
 		for cid in chassis[id].get("fixed", []):
 			fixed_ids[cid] = true
 	for cid in fixed_ids.keys():
-		# Locked components are powerful and unique (Ryan, 9 October): never a blueprint, so
-		# no hardpoint stocks one and none carries a tier.
+		# Locked components are powerful and unique (Ryan, 9 October): no hardpoint stocks one and
+		# none carries a tier.
 		if stocked_ids.has(cid):
-			errs.append("component %s: locked on a chassis, so no hardpoint stocks it (a locked component is never a blueprint)" % cid)
+			errs.append("component %s: locked on a chassis, so no hardpoint stocks it" % cid)
 		if components.get(cid, {}).has("tier"):
 			errs.append("component %s: locked on a chassis, so it carries no tier" % cid)
 		if components.get(cid, {}).has("basic"):
-			errs.append("component %s: locked on a chassis, so it is never a basic (no blueprint)" % cid)
+			errs.append("component %s: locked on a chassis, so it is never a basic" % cid)
 	# A piece's forms by Charge (the Giant Sloth's gun, 30 November) are a locked piece's: its store
 	# is its chassis's.
 	for cid in components.keys():

@@ -1114,13 +1114,9 @@ func build_price(component_id: String) -> int:
 	return int(BASIC_PRICE[t - 1]) if t >= 1 and t <= BASIC_PRICE.size() else 0
 
 
-## The basics the hangar can build, in content order (ContentDB.is_basic, a build price).
+## The basics the hangar can build: those with a price (build_price).
 func buildable() -> Array:
-	var out: Array = []
-	for cid in db.components.keys():
-		if build_price(str(cid)) > 0:
-			out.append(str(cid))
-	return out
+	return db.basics().filter(func(cid: String) -> bool: return build_price(cid) > 0)
 
 
 ## Build one copy of a basic into the stores, for salvage, without limit (economy_pass.md: "Basics

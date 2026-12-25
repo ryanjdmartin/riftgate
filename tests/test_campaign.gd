@@ -95,8 +95,6 @@ func test_a_new_run_has_a_city_per_maker_around_the_capital() -> void:
 		assert_eq(db.chassis_tier(m.chassis), 1, "%s is a tier-one chassis" % m.chassis)
 		assert_true(offered.has(m.chassis), "%s was in the draft" % m.chassis)
 	assert_eq(c.salvage, Campaign.START_SALVAGE, "starting salvage: the one purse")
-	assert_false("favour" in c, "no second currency")
-	assert_false("blueprints" in c, "and no blueprints")
 	assert_true(not c.buildable().is_empty(), "the basics are built from the start")
 	for cid in c.buildable():
 		assert_true(db.is_basic(cid), "%s is a basic" % cid)

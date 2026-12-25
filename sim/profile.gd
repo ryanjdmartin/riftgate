@@ -10,7 +10,7 @@ extends RefCounted
 var pool: Array = []          # component ids found in any run (held at its end, basics aside): what a later run's offers may show
 var codex: Array = []         # what the player has met: the ids of the chassis a run fielded and of the domains it beat a boss of
 var tier: int = 0             # difficulty tiers cleared
-var sponsorship_piece: String = "" # the rare component a sponsoring maker placed in the next run's kit ("" for none; the makers' favour was renamed Sponsorship 7 October, Favour being the currency now)
+var sponsorship_piece: String = "" # the rare component a sponsoring maker placed in the next run's kit, "" for none
 var livery: Array = []        # colours unlocked by a maker's Sponsorship (section 10; after the hangar)
 var runs: int = 0
 var runs_won: int = 0
@@ -34,7 +34,7 @@ func absorb(c: Campaign) -> void:
 
 
 ## The components a run held at its end, in the stores and fitted, basics aside (the hangar
-## builds those): its finds, now that nothing is a blueprint (economy_pass.md).
+## builds those): its finds.
 static func found(c: Campaign) -> Array:
 	var out: Array = []
 	var held: Array = c.components.keys()

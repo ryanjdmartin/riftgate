@@ -194,8 +194,8 @@ func test_a_machine_standing_on_a_cache_claims_it_as_the_turn_ends() -> void:
 	assert_eq(b.loot.size(), 1, "a cache nobody stands on stays where it lies")
 
 
-## A cache may hold a module (economy_pass.md: the Relic's old blueprint chance a one-in-two module
-## chance), of the battle's tier or the highest under it with one (ContentDB.module_pool).
+## A cache may hold a module, by its kind's chance (content/loot.json), of the battle's tier or the
+## highest under it with one (ContentDB.module_pool).
 func test_a_cache_may_hold_a_module() -> void:
 	var b := _battle()
 	var db := ContentDB.load_default()
