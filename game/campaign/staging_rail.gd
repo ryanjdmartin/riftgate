@@ -26,6 +26,8 @@ const PLAT := 40.0           # the platform's near edge
 const PLAT_W := 4.0
 const PLAT_H := 1.1
 const PLAT_Z := Vector2(-98.0, 34.0)   # its ends
+const DOCK := PLAT + 2.85     # where the crane sets a case down across it: against its far edge, clear of
+const WALK := PLAT + 1.0      # the way along it, between its light posts and what stands on it
 const SIDING := 47.5         # the siding's middle
 const MAIN := 52.5           # the through line's
 const CRANE_Z := -20.0       # the crane's middle along the lines: the first site's
@@ -111,6 +113,13 @@ func admits(wide: float, tall: float) -> bool:
 	return through(HALL_DOOR, wide, tall)
 
 
+## A roster's flyer passes over from the north, down over the lines and the crane, and away west
+## by the south street: above all that stands on the place, and clear of the quarters' blocks.
+func pass_way(over: Vector3) -> Array:
+	var on := Vector3(clampf(over.x, 24.0, 86.0), clampf(over.y, 42.0, 46.0), clampf(over.z, -70.0, 0.0))
+	return banked([Vector3(22.0, 90.0, -372.0), on + Vector3(0.0, 4.0, -60.0), on, Vector3(14.0, 52.0, 111.0), Vector3(-330.0, 90.0, 111.0)], 55.0)
+
+
 func build() -> void:
 	_build_ground()
 	_build_sites()
@@ -171,7 +180,7 @@ func _build_sites() -> void:
 		b.box(Vector3(LINE, 0.02, 0.3), Vector3(signf(at.x) * LINE * 0.5, 0.05, at.z), yellow)   # its lead onto the line
 		n += 1
 	b.build(ground, false)
-	ground.pad(PAD, 0.0, PI * 0.25, -1.0)
+	ground.pad(PAD, 0.0, -PI / 12.0, -1.0)   # its flyer lifts off north over the lines, clear of the spire
 	mark_pad(PAD, 0.0, Color("e8b820"), YardKit.skin("concrete", Color(0.5, 0.5, 0.53), 6.0))
 	ground.post(Vector3(-LINE - 1.6, 0.0, -19.2), Vector3(0.0, 0.0, -19.2))
 	ground.post(Vector3(LINE + 1.4, 0.0, -40.0), Vector3(0.0, 0.0, -40.0))
@@ -309,7 +318,7 @@ func _build_crane() -> void:
 	_load.position = Vector3(0.0, -1.65, 0.0)
 	_block.add_child(_load)
 	_set_down = _case()
-	_set_down.position = Vector3(PLAT + 2.0, PLAT_H + 0.8, CRANE_Z)
+	_set_down.position = Vector3(DOCK, PLAT_H + 0.8, CRANE_Z)
 	ground.add_child(_set_down)
 
 
@@ -861,12 +870,12 @@ func crew() -> void:
 	ground.walker("officer", Vector3(front, 0.0, GOODS_Z.y - 4.0), [Vector3(front, 0.0, GOODS_Z.x + 26.0), Vector3(front, 0.0, GOODS_Z.y - 2.0)])   # under the goods hall's canopy, south of the loader's door
 	ground.pair(Vector3(GOODS_X - 2.0, 0.0, GOODS_Z.x - 2.5))                              # between the goods hall's north end and the stacks
 	ground.pair(Vector3(-HALL_DOOR.x * 0.5 - 3.0, 0.0, HALL_AT.z + 3.0), ["mechanic", "officer"])   # at the hall's door post
-	ground.walker("mechanic", Vector3(deck, PLAT_H, 24.0), [Vector3(deck, PLAT_H, -90.0), Vector3(deck, PLAT_H, 28.0)])   # along the platform
+	ground.walker("mechanic", Vector3(WALK, PLAT_H, -38.0), [Vector3(WALK, PLAT_H, -90.0), Vector3(WALK, PLAT_H, CRANE_Z - 10.0)])   # along the platform, north of where the porters come to
 	# One crossing the line from the goods hall's road's edge to the foot of the platform and back.
 	var across: Array = [Vector3(-9.5, 0.0, 14.0), Vector3(9.5, 0.0, 18.0), Vector3(PLAT - 3.0, 0.0, 20.0), Vector3(9.5, 0.0, 18.0), Vector3(-9.5, 0.0, 14.0), Vector3(ROAD + 6.0, 0.0, 12.0)]
 	ground.walker("loader", Vector3(ROAD + 6.0, 0.0, 12.0), across)
 	for k in range(2):   # cases carried up the platform to where the crane sets down
-		var x := PLAT + 0.8 + k * 0.65
+		var x := WALK - 0.3 + k * 0.7
 		ground.porter([Vector3(x, PLAT_H, 19.6 - k), Vector3(x, PLAT_H, CRANE_Z - 3.0 - k * 1.3)])
 	ground.pair(Vector3(GOODS_X + 1.4, 0.0, GOODS_Z.x + 33.0), ["loader", "loader"])
 	ground.pair(Vector3(-LINE - 4.0, 0.0, 26.0), ["officer", "mechanic"])                # by the pad
@@ -887,20 +896,22 @@ func crew() -> void:
 	ground.drive(ground.motor("tug"), edges, 3.0, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums"), YardWheels.make("sled_cases")])
 	# The loader, between the stacks and the goods hall's open door, along their faces and off the road.
 	var fl := GOODS_X + 1.8
-	ground.drive(ground.motor("loader"), [Vector3(fl, 0.0, GOODS_Z.x - 30.0), Vector3(fl, 0.0, GOODS_Z.x + 14.0), Vector3(GOODS_X - 5.0, 0.0, GOODS_Z.x + 17.0), Vector3(fl, 0.0, GOODS_Z.x + 20.0)], 2.4, Vector2(4.0, 9.0))
+	var door := Vector3(fl, 0.0, GOODS_Z.x + 17.0)   # square on to its middle
+	ground.drive(ground.motor("loader"), [Vector3(fl, 0.0, GOODS_Z.x - 30.0), door, Vector3(GOODS_X - 5.0, 0.0, door.z), door], 2.4, Vector2(4.0, 9.0))
 	# A hauler down the goods hall's road, short of the pad's crew, and back; a second loader at the hall, and one in the goods yard.
 	ground.drive(YardWheels.make("hauler_cargo"), [Vector3(ROAD - 0.2, 0.0, GOODS_Z.x - 36.0), Vector3(ROAD - 0.2, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, GOODS_Z.x - 36.0)], 3.4, Vector2(3.0, 9.0), [], 2)
 	var hx := HALL_DOOR.x * 0.5 + 5.0
 	ground.drive(ground.motor("loader"), [Vector3(hx, 0.0, HALL_AT.z + 8.0), Vector3(PLAT - 3.0, 0.0, PLAT_Z.x - 6.0), Vector3(PLAT - 3.0, 0.0, -90.0), Vector3(hx, 0.0, HALL_AT.z + 11.0)], 2.2, Vector2(5.0, 12.0))
-	var gx := GOODS.x + 4.4   # between the containers and the cases, up and down
-	ground.drive(ground.motor("loader"), [Vector3(gx, 0.0, GOODS.z - 14.0), Vector3(gx, 0.0, GOODS.z + 13.0), Vector3(gx - 2.6, 0.0, GOODS.z + 13.0), Vector3(gx - 2.6, 0.0, GOODS.z - 14.0)], 2.2, Vector2(4.0, 10.0))
+	var by := Vector2(GOODS.x + 4.6, GOODS.x - 2.0)   # round the cases: out between them and the containers, back between them and the haulers, turning past the containers' ends
+	var past := Vector2(GOODS.z - 17.6, GOODS.z + 15.1)
+	ground.drive(ground.motor("loader"), [Vector3(by.x, 0.0, past.x), Vector3(by.x, 0.0, past.y), Vector3(by.y, 0.0, past.y), Vector3(by.y, 0.0, past.x)], 2.2, Vector2(4.0, 10.0))
 	if ground.pace("hands") > 2.0:   # at a rush: cases carried from the goods yard's haulers to its stacks, and more of the crew about
 		for k in range(2):
 			var z := GOODS.z - 6.0 + k * 6.5
 			ground.porter([Vector3(GOODS.x - 4.6, 0.0, z + 0.6), Vector3(GOODS.x - 1.6, 0.0, z - 1.0), Vector3(GOODS.x + 0.4, 0.0, z - 3.5 + k)])
 		ground.pair(Vector3(GOODS.x - 12.0, 0.0, GOODS.z + 15.0), ["officer", "loader"])
 		ground.pair(Vector3(GOODS_X + 2.4, 0.0, GOODS_Z.y + 4.0), ["mechanic", "mechanic"])
-		ground.walker("officer", Vector3(deck + 0.9, PLAT_H, -10.0), [Vector3(deck + 0.9, PLAT_H, 30.0), Vector3(deck + 0.9, PLAT_H, -94.0)])   # along the platform's far side
+		ground.walker("officer", Vector3(deck + 0.9, PLAT_H, -6.0), [Vector3(deck + 0.9, PLAT_H, 11.0), Vector3(deck + 0.9, PLAT_H, CRANE_Z + 4.0)])   # along the platform's far side, between the porters' stack and where the crane sets down
 	if ground.pace("wheels") > 2.0:   # and a second tug's train on the line's edges, and a second shunter in the marshalling yard
 		ground.drive(ground.motor("tug"), edges, 2.6, Vector2(4.0, 10.0), [YardWheels.make("sled_drums")], 2)
 		_shunt(34.0)
@@ -923,7 +934,7 @@ func _tick_crane(delta: float) -> void:
 	var at_rake := 5.3
 	var at_dock := PLAT_H + 2.45
 	var y := up - down_rake * (up - at_rake) - down_dock * (up - at_dock)
-	_trolley.position.x = lerpf(SIDING, PLAT + 2.0, across)
+	_trolley.position.x = lerpf(SIDING, DOCK, across)
 	var drop := _trolley.position.y - y
 	_block.position.y = -drop
 	_ropes.scale.y = drop

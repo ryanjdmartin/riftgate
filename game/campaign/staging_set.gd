@@ -26,6 +26,7 @@ const HOLD := 0.88           # the share of the way to the picture's side edge a
 const LOOK_ROOM := 0.85      # the share of what the first site's Frame leaves free at the picture's side edge that a lens's own slow look may take up
 const LOOK_OVER := Vector2(4.5, 3.5)   # one of the crew who comes out from the lens to the first site's Frame looks it over from this far out from its kit's flank and past its nose, clear of its kit and the inspector's round (StagingWorks)
 const SET_DOWN := Vector2(6.0, 2.4)    # and a loader sets down the cases carried out to it this far out and past
+const WAY_LEG := 30.0        # metres between the points of a flyer's way (`banked`)
 
 var ground: StagingGround
 var stand_ground := PackedVector2Array()   # the corners on the ground of what the work stand covers (`work_stand`), once it is built
@@ -146,12 +147,30 @@ func strafe(_at: Vector3, _velocity: Vector3) -> Dictionary:
 	return {}
 
 
-## The way of a pass by one of the roster's flyers that the ground would have go over `over`, where
-## the setting lays it itself to keep it clear of what stands round it: the points it flies
-## through, from where it shows to where it is gone. None where the ground's own straight way,
-## in from far off one side and off the other, is clear.
+## The way of a pass by one of the roster's flyers that the ground would have go over `over`, laid
+## by the setting to keep it clear of what stands round it: the points it flies through, from
+## where it shows to where it is gone (the ground has it flown either way round).
 func pass_way(_over: Vector3) -> Array:
 	return []
+
+
+## A flyer's way by its `corners`, each rounded off from `lead` metres short of it to as far past
+## it, in points evenly apart: the line FrameActor.fly draws through points is as smooth as they
+## are even.
+static func banked(corners: Array, lead: float) -> Array:
+	var line := Curve3D.new()
+	line.add_point(corners[0])
+	for k in range(1, corners.size() - 1):
+		var at: Vector3 = corners[k]
+		var back := ((corners[k - 1] as Vector3) - at) * 0.5
+		var on := ((corners[k + 1] as Vector3) - at) * 0.5
+		back = back.limit_length(lead)
+		on = on.limit_length(lead)
+		line.add_point(at + back, Vector3.ZERO, back * -0.55)
+		line.add_point(at + on, on * -0.55)
+	line.add_point(corners[-1])
+	var legs := int(line.get_baked_length() / WAY_LEG)
+	return range(legs + 1).map(func(k: int) -> Vector3: return line.sample_baked(line.get_baked_length() * k / legs))
 
 
 ## A round fired from `from` at what `aim` is (`target`'s), its shot of `kind` (ShotTrail's) in its

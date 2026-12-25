@@ -51,14 +51,23 @@ func eye(view: String) -> Array:
 			return foot_view(FOOT, Vector2(0.0, 9.5))
 		"roof":   # from the great hall's roof, over the line at the east row: the old hangars' lit doors, the tower, the city's line on its viaduct behind them and the city close behind that
 			return [Vector3(-40.0, 32.0, -50.0), Vector3(25.0, 6.0, -47.0), 58.0]
-		"air":    # from high over the city's south-east, across the whole yard to the wall
-			return [Vector3(84.0, 128.0, 110.0), Vector3(-4.0, 0.0, -44.0), 54.0]
+		"air":    # from over the west road, short of the city's blocks behind it by more than the lens's turn swings: across the line at the first site's Frame, the old hangars and the tower, the city's line behind them and the city behind that
+			return [Vector3(-66.0, 66.0, 31.0), Vector3(28.0, 0.0, -42.0), 54.0]
 		_:        # from a mast on the east row, across the line at the great hall's door, the first site's Frame before it
 			return [Vector3(47.0, 13.0, -8.0), Vector3(8.0, 5.5, -52.5), 60.0]
 
 
 func admits(wide: float, tall: float) -> bool:
 	return through(HALL_DOOR, wide, tall)
+
+
+## A roster's flyer passes over by the strip behind the north wall, south over the great hall,
+## across the line at the south crossing and back north behind the east row, past the tower: above
+## all that stands in the yard, and clear of the city's blocks on three sides of it.
+func pass_way(over: Vector3) -> Array:
+	var x := clampf(over.x, 68.0, 72.0)
+	var y := clampf(over.y, 37.0, 40.0)
+	return banked([Vector3(-300.0, 84.0, -168.0), Vector3(-48.0, 50.0, -168.0), Vector3(-44.0, y, 46.0), Vector3(x, y, 46.0), Vector3(x + 2.0, 52.0, -168.0), Vector3(225.0, 78.0, -168.0)], 52.0)
 
 
 func build() -> void:
@@ -143,9 +152,9 @@ func _build_sites() -> void:
 		b.box(Vector3(LINE, 0.02, 0.3), Vector3(signf(at.x) * LINE * 0.5, 0.05, at.z), yellow)   # its lead onto the line
 		n += 1
 	b.build(ground, false)
-	ground.pad(PAD, 0.0, -PI * 0.25, -1.0)
+	ground.pad(PAD, 0.0, -PI / 12.0, -1.0)   # its flyer lifts off north over the line, between the city's blocks either side
 	mark_pad(PAD, 0.0, Color("e8b820"), YardKit.skin("concrete", Color(0.5, 0.5, 0.53), 6.0))
-	ground.post(Vector3(-LINE - 1.6, 0.0, -44.3), Vector3(0.0, 0.0, -44.3))
+	ground.post(Vector3(-LINE - 1.6, 0.0, -45.1), Vector3(0.0, 0.0, -45.1))
 	ground.post(Vector3(LINE + 1.6, 0.0, -8.0), Vector3(0.0, 0.0, -8.0))
 	ground.post(Vector3(-LINE - 2.0, 0.0, 28.0), Vector3(0.0, 0.0, 28.0))
 
@@ -410,9 +419,9 @@ func crew() -> void:
 	ground.walker("loader", Vector3(EAST - 1.6, 0.0, -20.0), [Vector3(EAST - 1.6, 0.0, -96.0), Vector3(EAST - 1.6, 0.0, 16.0)])   # along the east row
 	ground.pair(Vector3(EAST - 2.4, 0.0, -53.0))                                # at an old hangar's door
 	ground.pair(Vector3(WEST + 3.0, 0.0, 4.0), ["loader", "officer"])           # at the depot
-	ground.walker("mechanic", Vector3(WEST + 2.0, 0.0, 20.0), [Vector3(WEST + 2.0, 0.0, -44.0), Vector3(WEST + 2.0, 0.0, 28.0)])   # along the west road
+	ground.walker("mechanic", Vector3(WEST + 2.25, 0.0, 20.0), [Vector3(WEST + 2.25, 0.0, -44.0), Vector3(WEST + 2.25, 0.0, 28.0)])   # along the west road
 	# One crossing the line from the great hall to the east row and back.
-	var across: Array = [Vector3(-9.5, 0.0, -46.4), Vector3(9.5, 0.0, -58.0), Vector3(EAST - 3.0, 0.0, -58.0), Vector3(9.5, 0.0, -58.0), Vector3(-9.5, 0.0, -46.4), Vector3(WEST + 8.0, 0.0, -46.4)]
+	var across: Array = [Vector3(-9.5, 0.0, -46.4), Vector3(9.5, 0.0, -58.0), Vector3(EAST - 2.2, 0.0, -58.0), Vector3(9.5, 0.0, -58.0), Vector3(-9.5, 0.0, -46.4), Vector3(WEST + 8.0, 0.0, -46.4)]
 	ground.walker("mechanic", Vector3(WEST + 8.0, 0.0, -46.4), across)
 	for k in range(2):   # stores carried from the depot's stacks up to the hangar on the west row
 		var x := WEST + 3.6 + k * 0.5
@@ -422,11 +431,11 @@ func crew() -> void:
 	ground.pair(STORES + Vector3(-3.6, 0.0, 5.6), ["officer", "loader"])        # at the stores, by the power cart
 	ground.pair(Vector3(EAST + 0.6, 0.0, 9.0), ["mechanic", "mechanic"])        # at the vehicle park
 	ground.pair(Vector3(-LINE - 4.0, 0.0, 36.0), ["officer", "mechanic"])       # by the pad
-	ground.walker("officer", Vector3(ROAD - 3.0, 0.0, 40.0), [Vector3(ROAD - 3.0, 0.0, -100.0), Vector3(ROAD - 3.0, 0.0, 46.0)])   # up the east road
-	ground.walker("loader", Vector3(12.0, 0.0, CROSS.y - 6.5), [Vector3(-3.0, 0.0, CROSS.y - 6.5), Vector3(ROAD - 12.0, 0.0, CROSS.y - 6.5)])   # along the south crossing's edge, short of where the bowser turns at either end
+	ground.walker("officer", Vector3(ROAD - 1.8, 0.0, 34.0), [Vector3(ROAD - 1.8, 0.0, -100.0), Vector3(ROAD - 1.8, 0.0, 40.0)])   # up the east road, between the lifter's way and the tugs'
+	ground.walker("loader", Vector3(12.0, 0.0, CROSS.y - 6.5), [Vector3(-1.5, 0.0, CROSS.y - 6.5), Vector3(ROAD - 12.0, 0.0, CROSS.y - 6.5)])   # along the south crossing's edge, short of where the bowser turns at either end
 	ground.walker("mechanic", Vector3(HALL_AT.x + 5.0, 0.0, -92.0), [Vector3(HALL_AT.x + 5.0, 0.0, -56.0), Vector3(HALL_AT.x + 5.0, 0.0, -94.0)])   # across the great hall's mouth
-	ground.walker("loader", Vector3(-9.5, 0.0, 22.0), [Vector3(9.5, 0.0, 12.0), Vector3(EAST - 3.0, 0.0, 12.0), Vector3(9.5, 0.0, 12.0), Vector3(-9.5, 0.0, 22.0), Vector3(-ROAD + 7.0, 0.0, 26.0), Vector3(-9.5, 0.0, 22.0)])   # and one more across the line and back, to the west road's edge
-	ground.walker("officer", Vector3(WEST + 0.9, 0.0, -40.0), [Vector3(WEST + 0.9, 0.0, 26.0), Vector3(WEST + 0.9, 0.0, -42.0)])   # a second along the west road
+	ground.walker("loader", Vector3(-9.5, 0.0, 22.0), [Vector3(9.5, 0.0, 12.0), Vector3(EAST - 2.2, 0.0, 12.0), Vector3(9.5, 0.0, 12.0), Vector3(-9.5, 0.0, 22.0), Vector3(-ROAD + 7.0, 0.0, 26.0), Vector3(-9.5, 0.0, 22.0)])   # and one more across the line and back, to the west road's edge
+	ground.walker("officer", Vector3(WEST + 1.5, 0.0, -40.0), [Vector3(WEST + 1.5, 0.0, 26.0), Vector3(WEST + 1.5, 0.0, -42.0)])   # a second along the west road, between the first and the wall
 	# The loop the tugs run: up the east road, across before the operations block, down the line's
 	# east edge and back across at the south, on the crossing's south side.
 	var loop := [Vector3(ROAD + 2.0, 0.0, CROSS.y + 2.5), Vector3(ROAD + 2.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.x), Vector3(LINE - 3.0, 0.0, CROSS.y + 2.5)]
@@ -439,7 +448,7 @@ func crew() -> void:
 	ground.drive(ground.motor("loader"), west, 2.2, Vector2(5.0, 11.0), [], 2)   # and a second, from the loop's far corner
 	# A lifter between the stores and the old hangar's door behind them, across the east road.
 	var fx := STORES.x + 7.6
-	ground.drive(ground.motor("loader"), [Vector3(fx, 0.0, STORES.z + 7.0), Vector3(fx, 0.0, -26.0), Vector3(EAST + 1.6, 0.0, -30.0), Vector3(fx + 2.0, 0.0, -27.5)], 2.2, Vector2(5.0, 12.0))
+	ground.drive(ground.motor("loader"), [Vector3(fx, 0.0, STORES.z + 7.0), Vector3(fx, 0.0, -26.0), Vector3(EAST + 1.6, 0.0, -30.0), Vector3(fx + 1.0, 0.0, -27.5)], 2.2, Vector2(5.0, 12.0))
 	# The tanker, between the fuel farm and the pad, out across the line on the crossing's north side
 	# and back south of where the tugs turn onto it, turning short of a flyer's wings on the pad; and
 	# a hauler up the line to the gate and back, its lanes clear of the tugs' and of the tanker's turn.
@@ -464,6 +473,6 @@ func crew() -> void:
 		ground.porter([STORES + Vector3(0.9, 0.0, -1.8), Vector3(STORES.x - 1.0, 0.0, -30.2)])
 		ground.pair(Vector3(SOUTH_STORE.end.x - 3.0, 0.0, SOUTH_STORE.position.y - 3.0), ["loader", "officer"])   # at the south store's door
 		ground.pair(Vector3(WEST - 8.0, 0.0, 30.0), ["mechanic", "loader"])      # at the depot's south end
-		ground.walker("officer", Vector3(ROAD - 4.6, 0.0, -60.0), [Vector3(ROAD - 4.6, 0.0, -108.0), Vector3(ROAD - 4.6, 0.0, 30.0)])   # a second up the east road, beside the first's way
+		ground.walker("officer", Vector3(ROAD - 0.4, 0.0, -60.0), [Vector3(ROAD - 0.4, 0.0, -108.0), Vector3(ROAD - 0.4, 0.0, 30.0)])   # a second up the east road, beside the first's way
 	if ground.pace("wheels") > 2.0:   # and a fourth tug's train on the loop
 		ground.drive(ground.motor("tug"), loop, 2.8, Vector2(4.0, 12.0), [YardWheels.make("sled_cases")], 1)

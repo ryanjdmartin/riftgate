@@ -26,6 +26,8 @@ extends RefCounted
 const DECK_STEP := 2.5       # a tower's decks, one over another
 const TOWER := Vector2(2.8, 3.4)   # a tower's foot: out from the Frame and along it
 const CLEAR := 1.4           # what stands about a Frame stands this far off its widest
+const ROOM := 0.7            # its crew walk this far round the Frame and round their own kit
+const FRONT := StagingGround.SITE.y * 0.5 - 0.6   # and its crew no further ahead of its middle or behind it than this, inside its site's lines: past them is what drives
 const TALL := 6.0            # a Frame this high and higher is worked on from a tower or a lift
 const SWEEP := 34.0          # degrees a weapon traverses either way in a weapons check
 const TORCH_REACH := 9.0
@@ -48,6 +50,7 @@ var _half := Vector2.ZERO     # half what stands on the site, across and along: 
 var _top := 0.0               # the Frame's top over the ground
 var _rest := 0.0              # its lowest point over the ground
 var _kit := 1.0               # the flank its kit stands on: -1 its left, 1 its right
+var _solid: Array = []        # what its crew walk round: the ground the Frame and each piece of its kit covers, each a Rect2 across (x) and astern (y) in `_root`'s space
 var _torch: OmniLight3D = null
 var _spark: MeshInstance3D = null
 var _shower: CPUParticles3D = null
@@ -74,6 +77,7 @@ static func make(on: StagingGround, frame: FrameActor, site: Dictionary, job_arg
 	w._rest = rest
 	w._half = Vector2(maxf(frame.extent.x * 0.5, base.x), maxf(frame.extent.z * 0.5, base.y))
 	w._top = rest + frame.extent.y
+	w._solid = [Rect2(-w._half, 2.0 * w._half)]
 	w._phase = on.rng.randf() * 10.0
 	w._root = Node3D.new()
 	w._root.position = site["at"]
@@ -171,6 +175,7 @@ func _way_up(b: YardKit.Batch) -> Vector3:
 	for k in range(int(high / 0.4)):   # the ladder up its far side
 		b.box(Vector3(0.06, 0.05, 0.6), Vector3(cx + _kit * (TOWER.x * 0.5 + 0.12), 0.3 + k * 0.4, cz + 0.9), steel)
 	b.box(Vector3(0.5, 0.3, 0.7), Vector3(cx, high + 1.25, cz + TOWER.y * 0.5 - 0.3), ground.lit(Color("fff1d0"), 3.4))   # its work lamp
+	_solid.append(Rect2(Vector2(cx, cz) - TOWER * 0.5, TOWER).grow(0.15))
 	# The gangway in from the top deck to where the body is.
 	var body := _body(high, ahead)
 	var inner := absf(cx) - TOWER.x * 0.5
@@ -202,6 +207,7 @@ func _stand(b: YardKit.Batch, ahead: float) -> Vector3:
 	var steps := int(ceil(deck / 0.3))
 	for k in range(steps):
 		b.box(Vector3(0.8, 0.06, 0.32), Vector3(sx + _kit * 0.2, deck - (k + 1) * deck / float(steps + 1), sz + 1.25 + k * 0.3), steel)
+	_solid.append(Rect2(sx - 0.65, sz - 1.1, 1.3, 2.2 + steps * 0.3))
 	return Vector3(sx, ahead, deck + 0.05)
 
 
@@ -214,6 +220,7 @@ func _cart(b: YardKit.Batch, across: float, ahead: float) -> void:
 	b.box(Vector3(0.9, 0.08, 1.6), c + Vector3(0.0, 1.14, 0.0), dark)
 	for z in [-0.6, 0.6]:
 		b.cyl(0.14, 0.14, 0.1, 6, c + Vector3(0.3, 0.14, z), dark, Vector3(0.0, 0.0, PI * 0.5))
+	_solid.append(Rect2(across - 0.45, -ahead - 0.8, 0.9, 1.6))
 
 
 ## A cable or a hose along the ground and up: thin dark lengths from point to point.
@@ -235,6 +242,7 @@ func _power(b: YardKit.Batch, ahead: float) -> Vector3:
 	var across := _kit * (_half.x + 4.4)
 	cart.position = Vector3(across, 0.0, -ahead)
 	cart.rotation.y = _kit * PI * 0.5   # its reel toward the Frame
+	_solid.append(_covers(cart))
 	var low := maxf(0.6, actor.reach(_kit, 0.2, 1.6, ahead, 1.2))
 	_line(b, [Vector3(across - _kit * 1.0, 0.95, -ahead), Vector3(across - _kit * 1.5, 0.05, -ahead), Vector3(_kit * (low + 0.3), 0.05, -ahead + 0.4), Vector3(_kit * low * 0.8, 0.9, -ahead + 0.4)], 0.09, Color("e8741a"))
 	return Vector3(across, ahead, 0.0)
@@ -253,6 +261,7 @@ func _repair(b: YardKit.Batch) -> void:
 		for x in [-0.6, 0.6]:
 			b.box(Vector3(0.07, 0.8, 0.07), Vector3(px + x, 0.4, pz + z), steel, Vector3(0.0, 0.0, -x * 0.3))
 	b.box(Vector3(1.9, 0.14, 2.6), Vector3(px, 0.91, pz), YardKit.skin("nemesis_plate", Color.WHITE, 2.4, 0.6, 0.3), Vector3(0.0, 0.2, 0.0))
+	_solid.append(Rect2(px - 1.2, pz - 1.45, 2.4, 2.9))
 	_hand("mechanic", px - _kit * 1.5, -pz, "crouch", 0.0, at(px, -pz))
 	_cart(b, _kit * (_half.x + 3.0), -_half.y * 0.2)
 	welder.face(at(0.0, up.y, up.z))
@@ -289,7 +298,7 @@ func _torch_at(where: Vector3) -> void:
 ## A maintenance check: an inspector walking round the Frame with a slate, stopping at each
 ## corner to read it, and a mechanic down at its foot with the tool cart.
 func _check(b: YardKit.Batch) -> void:
-	var out := Vector2(_half.x + 2.8, _half.y + 2.8)
+	var out := Vector2(_half.x + 2.8, minf(_half.y + 2.8, FRONT))
 	var corners: Array = [at(out.x, out.y), at(-out.x, out.y), at(-out.x, -out.y), at(out.x, -out.y)]
 	var from := ground.rng.randi_range(0, 3)
 	var inspector := ground.tech("officer", corners[from])
@@ -314,6 +323,7 @@ func _adjust(b: YardKit.Batch) -> void:
 		lift.position = Vector3(_kit * base, 0.0, -_half.y * 0.3)
 		lift.rotation.y = _kit * PI * 0.5   # its nose and its boom toward the Frame
 		_root.add_child(lift)
+		_solid.append(Rect2(_kit * base - 2.0, lift.position.z - 1.1, 4.0, 2.2))   # on its tracks: they walk under its boom
 		_hand("mechanic", _kit * (body + 1.0), _half.y * 0.3, "work", high)
 		ahead = -_half.y * 0.55
 	else:
@@ -337,7 +347,7 @@ func _face_each(one: Tech, two: Tech) -> void:
 ## back, an officer with a slate ahead of it, and its weapons traversing slowly from side to side.
 func _arm(b: YardKit.Batch) -> void:
 	_ammunition(b)
-	_hand("officer", -_kit * (_half.x * 0.4 + 1.5), _half.y + 5.5, "slate", 0.0, at(0.0, 0.0, _top * 0.6))
+	_hand("officer", -_kit * (_half.x * 0.4 + 1.5), minf(_half.y + 5.5, FRONT), "slate", 0.0, at(0.0, 0.0, _top * 0.6))
 	_aims = actor.aim_joints()
 
 
@@ -358,6 +368,7 @@ func _ammunition(b: YardKit.Batch) -> void:
 	var sled := YardWheels.make("sled_cases")
 	sled.position = Vector3(across, 0.0, -ahead)
 	_root.add_child(sled)
+	_solid.append(_covers(sled).merge(Rect2(across + _kit * 1.55 - 0.6, -ahead - 0.95, 1.2, 2.2)))   # it and the cases by it
 	var olive := YardKit.skin("clydesdale_panel", Color(0.42, 0.46, 0.34), 1.6)
 	var band := YardKit.flat(Color("e8b820"))
 	for k in range(5):
@@ -376,6 +387,7 @@ func _fuel(b: YardKit.Batch) -> void:
 	var across := _kit * (_half.x + 3.6)
 	tanker.position = Vector3(across, 0.0, 0.8)
 	tanker.rotation.y = PI if _kit > 0.0 else 0.0   # its right flank, where its valve is, toward the Frame
+	_solid.append(_covers(tanker).grow_side(SIDE_LEFT if _kit > 0.0 else SIDE_RIGHT, 0.5))   # and its hose's fall from the valve
 	var valve: Vector3 = tanker.transform * YardWheels.VALVE
 	var ahead := -valve.z
 	var low := maxf(0.6, actor.reach(_kit, 0.2, 1.8, ahead, 1.4))
@@ -390,7 +402,7 @@ func _flight(b: YardKit.Batch) -> void:
 	_power(b, -_half.y * 0.3)
 	var low := maxf(_half.x * 0.3, actor.reach(_kit, 0.0, 1.9 - _rest, _half.y * 0.2, 1.4))
 	_hand("mechanic", _kit * (low + 0.8), _half.y * 0.2, "work")
-	_hand("officer", -_kit * (_half.x * 0.5 + 2.0), _half.y + 3.0, "slate", 0.0, at(0.0, 0.0, _rest + 1.0))
+	_hand("officer", -_kit * (_half.x * 0.5 + 2.0), _half.y + 4.2, "slate", 0.0, at(0.0, 0.0, _rest + 1.0))
 
 
 # ---------------------------------------------------------------- as its Frame moves
@@ -464,8 +476,47 @@ func resume() -> void:
 
 
 func _send(t: Tech, to: Vector3, then: String, look: Vector3) -> void:
-	t.walk([to], then)
+	t.walk(_round(t.position, to), then)
 	t.arrived = func() -> void: t.face(look)
+
+
+## The way on foot from `from` to `to`: straight where that is clear, and the shortest way round
+## the corners of the Frame and its kit (`_solid`) where it is not. Whoever stands nearer to one of
+## them than ROOM comes and goes as near as that; who works under the Frame walks out from there.
+func _round(from: Vector3, to: Vector3) -> Array:
+	var ways := AStar2D.new()
+	for p in [from, to]:
+		var on: Vector3 = (p as Vector3) * _root.transform
+		ways.add_point(ways.get_point_count(), Vector2(on.x, on.z))
+	var bars: Array = []   # what neither goes through: a box each, for the test
+	for r in _solid:
+		var rect: Rect2 = r
+		var room := ROOM
+		for id in [0, 1]:
+			room = minf(room, StagingGround.clearance(ways.get_point_position(id), Transform2D.IDENTITY, rect))
+		if room <= 0.0:
+			continue
+		var bar := rect.grow(room - 0.05)
+		bars.append(AABB(Vector3(bar.position.x, -1.0, bar.position.y), Vector3(bar.size.x, 2.0, bar.size.y)))
+		var past := rect.grow(ROOM)
+		for corner in [past.position, Vector2(past.end.x, past.position.y), past.end, Vector2(past.position.x, past.end.y)]:
+			ways.add_point(ways.get_point_count(), corner)
+	for i in range(ways.get_point_count()):
+		for k in range(i):
+			var a := ways.get_point_position(k)
+			var z := ways.get_point_position(i)
+			if not bars.any(func(bar: AABB) -> bool: return bar.intersects_segment(Vector3(a.x, 0.0, a.y), Vector3(z.x, 0.0, z.y)) != null):
+				ways.connect_points(k, i)
+	var out := Array(ways.get_point_path(0, 1)).slice(1, -1).map(func(p: Vector2) -> Vector3: return _root.transform * Vector3(p.x, 0.0, p.y))
+	out.append(to)
+	return out
+
+
+## The ground a piece of kit on wheels covers where it stands under the Frame's `_root`.
+static func _covers(node: Node3D) -> Rect2:
+	var body := node as MeshInstance3D
+	var over: AABB = body.transform * body.get_aabb()
+	return Rect2(over.position.x, over.position.z, over.size.x, over.size.z)
 
 
 ## Everything of it leaves the place.
@@ -500,8 +551,8 @@ func tick(delta: float) -> void:
 		var inspector: Tech = _rounds["tech"]
 		if not inspector.moving:
 			_rounds["wait"] = float(_rounds["wait"]) - delta
-			if float(_rounds["wait"]) <= 0.0:
-				var corners: Array = _rounds["corners"]
+			var corners: Array = _rounds["corners"]
+			if float(_rounds["wait"]) <= 0.0 and not ground.in_way(inspector.position, (corners[int(_rounds["next"])] as Vector3) - inspector.position):   # stopped by a closed way, until its Frame has passed
 				_send(inspector, corners[int(_rounds["next"])], "slate", _root.position)
 				_rounds["next"] = (int(_rounds["next"]) + 1) % corners.size()
 				_rounds["wait"] = ground.rng.randf_range(5.0, 11.0)

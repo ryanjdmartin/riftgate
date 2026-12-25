@@ -136,10 +136,7 @@ func footprints() -> Array:
 ## city's towers.
 func pass_way(over: Vector3) -> Array:
 	var mid := Vector3(clampf(over.x, -80.0, 110.0), 40.0, clampf(over.z, -70.0, 20.0))
-	var way: Array = [Vector3(-330.0, 84.0, -400.0), Vector3(-226.0, 58.0, -240.0), Vector3(-180.0, 48.0, -110.0), mid, Vector3(260.0, 56.0, -230.0), Vector3(400.0, 90.0, -380.0)]
-	if ground.rng.randf() < 0.5:
-		way.reverse()
-	return way
+	return [Vector3(-330.0, 84.0, -400.0), Vector3(-226.0, 58.0, -240.0), Vector3(-180.0, 48.0, -110.0), mid, Vector3(260.0, 56.0, -230.0), Vector3(400.0, 90.0, -380.0)]
 
 
 func build() -> void:

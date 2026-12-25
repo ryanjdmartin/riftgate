@@ -19,6 +19,7 @@ const JOG_SPEED := 3.0
 const STRIDE := 1.5          # metres its two steps cover, walking,
 const JOG_STRIDE := 2.3      # and at a jog: its legs reach further, they do not only go quicker
 const TURN_RATE := 7.0       # per second: how briskly it turns to where it is going
+const REJOIN := 3.0          # metres it takes to come back onto its line from where it has gone round something
 const EASE := 9.0            # per second: how briskly its joints take a new pose
 
 const HIP := 0.9             # metres its hip joints stand over the ground
@@ -49,6 +50,7 @@ var speed := WALK_SPEED
 var loop := false             # a route walked round and round
 var carrying := false         # a loader with a crate in its arms, standing or walking
 var held := false             # waiting where it stands for something to pass, its route kept
+var aside := Vector3.ZERO     # the way it goes round whoever or whatever is before it, along the ground: nothing where it goes `onward`
 var arrived: Callable = Callable()   # called once as a route ends
 
 var _hips: Node3D
@@ -60,7 +62,8 @@ var _props: Array = []        # [node, the jobs it shows in, true where it shows
 var _crate: Node3D = null
 var _wand_mat: StandardMaterial3D = null
 var _route: PackedVector3Array = PackedVector3Array()
-var _leg := 0                 # the route's point it walks to
+var _leg := 0                 # the route's point it walks to,
+var _from := Vector3.ZERO     # and where it set out for that point from
 var _then := "stand"          # the job it takes up where the route ends
 var _phase := 0.0
 var _clock := 0.0
@@ -528,6 +531,7 @@ func stand(job_arg: String = "stand", yaw: float = NAN) -> void:
 func walk(route: Array, then: String = "stand", pace: float = WALK_SPEED, loop_arg: bool = false) -> void:
 	_route = PackedVector3Array(route)
 	_leg = 0
+	_from = position
 	_then = then
 	speed = pace
 	loop = loop_arg
@@ -543,9 +547,24 @@ func face(at: Vector3) -> void:
 		_face = atan2(-d.x, -d.z)
 
 
-## The way it is turned to go, along the ground.
-func heading() -> Vector3:
-	return Vector3(-sin(_face), 0.0, -cos(_face))
+## From where it stands to the next point of its route, along the ground: nothing where it walks none.
+func bound() -> Vector3:
+	return Vector3(_route[_leg].x - position.x, 0.0, _route[_leg].z - position.z) if moving else Vector3.ZERO
+
+
+## The way it goes where nothing is before it: along the line to the next point of its route, and
+## back onto that line from where it has gone aside, so what stands beside the line stays clear of
+## it. Nothing where it walks none, or stands at the very point it walks to.
+func onward() -> Vector3:
+	var left := bound()
+	var line := left + position - _from
+	line.y = 0.0
+	var length := line.length()
+	if length < 0.01:
+		return left.normalized()
+	var on := line / length
+	var along := minf((position - _from).dot(on) + REJOIN, length)
+	return (left - on * (length - along)).normalized()
 
 
 ## Take a crate up in both arms, or put it down: a loader's, and no other role has one.
@@ -578,11 +597,11 @@ func tick(delta: float) -> void:
 
 
 func _step(delta: float) -> void:
-	var to := _route[_leg]
-	var d := Vector3(to.x - position.x, 0.0, to.z - position.z)
+	var d := bound()
 	var go := speed * delta
 	if d.length() <= go:
-		position = Vector3(to.x, position.y, to.z)
+		position += d
+		_from = position
 		_leg += 1
 		if _leg >= _route.size():
 			if loop:
@@ -595,8 +614,9 @@ func _step(delta: float) -> void:
 					arrived = Callable()
 					done.call()
 		return
-	position += d.normalized() * go
-	_face = atan2(-d.x, -d.z)
+	var way := onward() if aside == Vector3.ZERO else aside
+	position += way * go
+	_face = atan2(-way.x, -way.z)
 	_phase += go / lerpf(STRIDE, JOG_STRIDE, clampf(inverse_lerp(WALK_SPEED, JOG_SPEED, speed), 0.0, 1.0)) * TAU
 
 
