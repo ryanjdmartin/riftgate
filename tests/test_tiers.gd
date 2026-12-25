@@ -161,8 +161,9 @@ func test_the_gauntlet_buys_up_on_the_same_verb_at_no_price() -> void:
 	m.chassis = "test_frame"
 	r.roster.append(m)
 	r.state = Gauntlet.HANGAR
-	r.battle = 0
-	assert_eq(r.upgrade_error(99, "arc"), "tier 2 opens with tier-2 rifts", "the first battles' tier opens none")
-	r.battle = Gauntlet.TIER_EVERY
-	assert_true(r.upgrade(99, "arc"), "the next battle at tier two opens it")
+	for ahead in [1, Gauntlet.TIER_EVERY]:
+		r.battle = ahead
+		assert_eq(r.upgrade_error(99, "arc"), "tier 2 opens with tier-2 rifts", "battle %d ahead is tier one's: it opens none" % ahead)
+	r.battle = Gauntlet.TIER_EVERY + 1
+	assert_true(r.upgrade(99, "arc"), "the first battle of tier two ahead opens it")
 	assert_eq([r.machine_tier(m), m.branches], [2, ["arc"]], "its tier and its pick")

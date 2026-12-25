@@ -45,8 +45,10 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     the boss's seal
   - `battle_bot.gd` plays a whole battle headless (the map's defence rule, every fight by
     `policy.gd`), for the campaign runner
-  - `campaign.gd` the run: five cities and their gates, rifts rolled as fronts, the roster and
-    its shop, salvage, the between-battle rules, the finale
+  - `garage.gd` a run's machines and the stores they are fitted from, with the hangar's verbs:
+    what the campaign and the Gauntlet are both built on
+  - `campaign.gd` the run: five cities and their gates, rifts rolled as fronts, the shop,
+    salvage, the between-battle rules, the finale
   - `gauntlet.gd` the Gauntlet: battles without the map, each its fights back to back
     and then its boss, with the loot and the hangar's verbs between
   - `profile.gd` what outlives a run: the pool, the codex, the tier, the favour piece

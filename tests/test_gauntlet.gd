@@ -442,7 +442,7 @@ func test_the_hangar_fits_from_the_stores_and_the_basics_are_free() -> void:
 	assert_true(r.fit(m.uid, 0, piece), "a stored piece fits")
 	assert_eq(m.loadout[0], piece, "on that hardpoint")
 	assert_false(r.components.has(piece), "out of the stores")
-	assert_eq(int(r.components.get(old, 0)), 0 if r.is_basic(old) else 1, "the piece it replaced back in the stores, unless a basic")
+	assert_eq(int(r.components.get(old, 0)), 0 if r.db.is_basic(old) else 1, "the piece it replaced back in the stores, unless a basic")
 	assert_true(r.fit(m.uid, 0, basic), "a basic fits without stores")
 	assert_eq(int(r.components.get(piece, 0)), 1, "the stored piece back again")
 	var size_before := m.loadout.size()

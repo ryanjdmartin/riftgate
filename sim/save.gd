@@ -153,8 +153,7 @@ static func from_dict(d: Dictionary) -> Battle:
 	b.guest = str(d.get("guest", ""))
 	b.foes_killed = int(d.get("foes_killed", 0))
 	b.menace_killed = int(d.get("menace_killed", 0))
-	for fid in d.get("menace_by", {}).keys():
-		b.menace_by[str(fid)] = int(d["menace_by"][fid])
+	b.menace_by = _counts(d.get("menace_by", {}))
 	b.meter_bonus = int(d.get("meter_bonus", 0))
 	for uid in d.get("pack_paid", {}).keys():
 		b.pack_paid[int(str(uid))] = int(d["pack_paid"][uid])
@@ -169,9 +168,7 @@ static func from_dict(d: Dictionary) -> Battle:
 	for ld in d.get("loot", []):
 		if ld is Dictionary:
 			b.loot.append(_loot_from(ld))
-	var tally: Dictionary = d.get("sponsorship", {})
-	for k in tally.keys():
-		b.sponsorship[str(k)] = int(tally[k])
+	b.sponsorship.merge(_counts(d.get("sponsorship", {})), true)
 	var hexes: Dictionary = d.get("action_hexes", {})
 	for uid in hexes.keys():
 		b.action_hexes[int(str(uid))] = int(hexes[uid])
@@ -863,6 +860,42 @@ static func _hexes_from(list) -> Array[Vector2i]:
 	return out
 
 
+# ---------------------------------------------------------------- both modes' runs
+
+## What both modes' runs keep of their machines and stores (Garage).
+static func _garage_dict(g: Garage) -> Dictionary:
+	var roster: Array = []
+	for m in g.roster:
+		roster.append({"uid": m.uid, "chassis": m.chassis, "loadout": m.loadout, "modules": m.modules, "shop": m.shop, "tier": m.tier, "branches": m.branches})
+	return {"seed": g.seed_value, "rng": str(g.rng.state), "roster": roster, "next_uid": g._next_uid, "components": g.components, "modules": g.modules}
+
+
+static func _garage_into(g: Garage, d: Dictionary) -> void:
+	g.rng.state = str(d.get("rng", "0")).to_int()
+	g.roster.clear()
+	for md in d.get("roster", []):
+		var m := Garage.Machine.new()
+		m.uid = int(md.get("uid", 0))
+		m.chassis = str(md.get("chassis", ""))
+		m.loadout = _strings(md.get("loadout", []))
+		m.modules = _strings(md.get("modules", []))
+		m.shop = int(md.get("shop", 0))
+		m.tier = int(md.get("tier", 0))
+		m.branches = _strings(md.get("branches", []))
+		g.roster.append(m)
+	g._next_uid = int(d.get("next_uid", g.roster.size() + 1))
+	g.components = _counts(d.get("components", {}))
+	g.modules = _counts(d.get("modules", {}))
+
+
+## A tally by id read back, its counts whole.
+static func _counts(d: Dictionary) -> Dictionary:
+	var out := {}
+	for id in d.keys():
+		out[str(id)] = int(d[id])
+	return out
+
+
 # ---------------------------------------------------------------- the run
 
 const RUN_PATH := "user://campaign.json"
@@ -889,16 +922,12 @@ static func campaign_to_dict(c: Campaign) -> Dictionary:
 	for city in c.cities.values():
 		cities.append({"id": city.id, "capital": city.capital, "gate": city.gate, "gate_max": city.gate_max,
 			"fallen": city.fallen, "quiet": city.quiet, "rift": city.rift})
-	var roster: Array = []
-	for m in c.roster:
-		roster.append({"uid": m.uid, "chassis": m.chassis, "loadout": m.loadout, "modules": m.modules, "shop": m.shop, "tier": m.tier, "branches": m.branches})
-	return {
+	var d := _garage_dict(c)
+	d.merge({
 		"version": RUN_VERSION,
-		"seed": c.seed_value,
-		"rng": str(c.rng.state),
 		"state": c.state, "won": c.won, "turn": c.turn, "convergence": c.convergence,
-		"cities": cities, "roster": roster, "next_uid": c._next_uid,
-		"components": c.components, "modules": c.modules, "salvage": c.salvage, "shelf": c.shelf, "ledger": c.ledger,
+		"cities": cities,
+		"salvage": c.salvage, "shelf": c.shelf, "ledger": c.ledger,
 		"rewards": c.rewards, "bosses_beaten": c.bosses_beaten, "bosses_ended": c.bosses_ended, "finals_won": c.finals_won, "party": c.party,
 		"anathema": c.anathema,
 		"battle": to_dict(c.battle) if c.battle != null else null,
@@ -906,12 +935,13 @@ static func campaign_to_dict(c: Campaign) -> Dictionary:
 		"history": c.history,
 		"sponsorship": c.sponsorship,
 		"powers": c.powers,
-	}
+	})
+	return d
 
 
 static func campaign_from_dict(d: Dictionary) -> Campaign:
 	var c := Campaign.new(int(d.get("seed", 1)))
-	c.rng.state = str(d.get("rng", "0")).to_int()
+	_garage_into(c, d)
 	c.state = int(d.get("state", Campaign.PICK))
 	c.won = bool(d.get("won", false))
 	c.turn = int(d.get("turn", 0))
@@ -929,38 +959,12 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 		city.rift = {} if rift.is_empty() else {"faction": str(rift.get("faction", "")), "guest": str(rift.get("guest", "")), "final": bool(rift.get("final", false)), "tier": int(rift.get("tier", 0)),
 			"seed": int(rift.get("seed", 0)), "boss": str(rift.get("boss", "")), "offer": _choices(rift.get("offer", []))}
 		c.cities[city.id] = city
-	c.roster.clear()
-	for md in d.get("roster", []):
-		var m := Campaign.Machine.new()
-		m.uid = int(md.get("uid", 0))
-		m.chassis = str(md.get("chassis", ""))
-		for cid in md.get("loadout", []):
-			m.loadout.append(str(cid))
-		for mid in md.get("modules", []):
-			m.modules.append(str(mid))
-		m.shop = int(md.get("shop", 0))
-		m.tier = int(md.get("tier", 0))
-		for pick in md.get("branches", []):
-			m.branches.append(str(pick))
-		c.roster.append(m)
-	c._next_uid = int(d.get("next_uid", c.roster.size() + 1))
-	c.components.clear()
-	var owned: Dictionary = d.get("components", {})
-	for cid in owned.keys():
-		c.components[str(cid)] = int(owned[cid])
-	c.modules.clear()
-	var stored: Dictionary = d.get("modules", {})
-	for mid in stored.keys():
-		c.modules[str(mid)] = int(stored[mid])
 	c.salvage = int(d.get("salvage", 0))
 	c.shelf.clear()
 	var stocked: Dictionary = d.get("shelf", {})
 	for cid in stocked.keys():
 		c.shelf[str(cid)] = _choices(stocked[cid])
-	c.ledger.clear()
-	var ledger: Dictionary = d.get("ledger", {})
-	for k in ledger.keys():
-		c.ledger[str(k)] = int(ledger[k])
+	c.ledger = _counts(d.get("ledger", {}))
 	# A won battle's choice while it waits (the maker's offer).
 	c.rewards = []
 	for rw in d.get("rewards", []):
@@ -970,19 +974,13 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 				if rw.has(key):
 					owed[key] = str(rw[key])
 			c.rewards.append(owed)
-	c.bosses_beaten.clear()
-	var beaten: Dictionary = d.get("bosses_beaten", {})
-	for f in beaten.keys():
-		c.bosses_beaten[str(f)] = int(beaten[f])
+	c.bosses_beaten = _counts(d.get("bosses_beaten", {}))
 	c.bosses_ended.clear()
 	var ended: Dictionary = d.get("bosses_ended", {})
 	for f in ended.keys():
 		c.bosses_ended[str(f)] = _strings(ended[f])
 	c.finals_won = _strings(d.get("finals_won", []))
-	c.anathema.clear()
-	var ana: Dictionary = d.get("anathema", {})
-	for f in ana.keys():
-		c.anathema[str(f)] = int(ana[f])
+	c.anathema = _counts(d.get("anathema", {}))
 	c.party.clear()
 	var dealt: Dictionary = d.get("party", {})
 	for fid in dealt.keys():
@@ -997,10 +995,7 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 	for rd in d.get("history", []):
 		c.history.append(_report_from(rd))
 	c.powers = _strings(d.get("powers", []))
-	c.sponsorship.clear()
-	var tally: Dictionary = d.get("sponsorship", {})
-	for k in tally.keys():
-		c.sponsorship[str(k)] = int(tally[k])
+	c.sponsorship = _counts(d.get("sponsorship", {}))
 	return c
 
 
@@ -1076,48 +1071,29 @@ static func load_gauntlet(path: String = GAUNTLET_PATH) -> Gauntlet:
 ## as they stand (their damage, dice and live modifiers) and the fight open, if one is, with its
 ## random stream, so a resumed fight plays on exactly as it would have.
 static func gauntlet_to_dict(r: Gauntlet) -> Dictionary:
-	var roster: Array = []
-	for m in r.roster:
-		roster.append({"uid": m.uid, "chassis": m.chassis, "loadout": m.loadout, "modules": m.modules, "tier": m.tier, "branches": m.branches})
-	return {
+	var d := _garage_dict(r)
+	d.merge({
 		"version": GAUNTLET_VERSION,
-		"seed": r.seed_value,
-		"rng": str(r.rng.state),
 		"state": r.state, "won": r.won, "battle": r.battle,
-		"roster": roster, "next_uid": r._next_uid, "squad": r.squad,
-		"components": r.components, "modules": r.modules,
+		"squad": r.squad,
 		"party": r.party, "bosses_ended": r.bosses_ended, "finals_won": r.finals_won,
 		"lead": r.lead, "guest": r.guest, "encounters": r.encounters, "fight": r.fight,
 		"units": _units(r.units),
 		"skirmish": _skirmish_dict(r.current, null) if r.current != null else null,
 		"rewards": r.rewards, "history": r.history, "lost_at": r.lost_at,
 		"powers": r.powers,   # the commander's powers the run brings, by id (3 December)
-	}
+	})
+	return d
 
 
 static func gauntlet_from_dict(d: Dictionary) -> Gauntlet:
 	var r := Gauntlet.new(int(d.get("seed", 1)))
-	r.rng.state = str(d.get("rng", "0")).to_int()
+	_garage_into(r, d)
 	r.state = int(d.get("state", Gauntlet.DRAFT))
 	r.won = bool(d.get("won", false))
 	r.battle = int(d.get("battle", 0))
-	for md in d.get("roster", []):
-		var m := Gauntlet.Machine.new()
-		m.uid = int(md.get("uid", 0))
-		m.chassis = str(md.get("chassis", ""))
-		m.loadout = _strings(md.get("loadout", []))
-		m.modules = _strings(md.get("modules", []))
-		m.tier = int(md.get("tier", 0))
-		m.branches = _strings(md.get("branches", []))
-		r.roster.append(m)
-	r._next_uid = int(d.get("next_uid", r.roster.size() + 1))
 	for uid in d.get("squad", []):
 		r.squad.append(int(uid))
-	for key in ["components", "modules"]:
-		var store: Dictionary = r.components if key == "components" else r.modules
-		var saved: Dictionary = d.get(key, {})
-		for id in saved.keys():
-			store[str(id)] = int(saved[id])
 	var dealt: Dictionary = d.get("party", {})
 	for fid in dealt.keys():
 		r.party[str(fid)] = str(dealt[fid])

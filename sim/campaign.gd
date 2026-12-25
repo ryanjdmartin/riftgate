@@ -1,5 +1,5 @@
 class_name Campaign
-extends RefCounted
+extends Garage
 
 ## The run (bible sections 3 and 10, decided 5 October; the between-battle rules, first
 ## pass, 6 October). Five cities, one a capital, each gate the only number that tracks its
@@ -112,31 +112,14 @@ class City:
 	var rift: Dictionary = {}       # empty for none; {"faction", "guest", "final", "tier", "seed", "boss", "offer"} (_rift)
 
 
-## One machine of the roster: a chassis, what is fitted on its hardpoints, and the shop.
-class Machine:
-	var uid: int = 0
-	var chassis: String = ""
-	var loadout: Array = []         # hardpoint components fitted, in die order; fixed ones are the chassis's
-	var modules: Array = []         # the modules in its slots, in slot order (module_slots)
-	var shop: int = 0               # battles left in the shop; 0 is ready
-	var tier: int = 0               # the machine's tier (ContentDB.machine_tier), 0 its chassis's: bought up in the hangar (upgrade); a wreck keeps it
-	var branches: Array = []        # its upgrades' picks along its chassis's branches, in the order taken
-
-
-var seed_value: int = 1
 ## A map shape every battle of the run is fought on (BattleMap.KINDS), for the campaign runner's
 ## --shape; "" draws each battle's shape by its seed, as the game does. Never saved.
 var map_kind := ""
-var rng := RandomNumberGenerator.new()
-var db: ContentDB
 var state: int = PICK
 var won: bool = false
 var turn: int = 0                 # turns ended
 var convergence: int = 0       # the campaign's clock toward the finale (named the Convergence, Ryan, 7 October)
 var cities: Dictionary = {}       # city id -> City, the capital last
-var roster: Array = []            # Machine
-var components: Dictionary = {}   # the stores: component id -> copies owned and not fitted
-var modules: Dictionary = {}      # the stores: module id -> copies owned and not fitted
 var salvage: int = 0             # the run's one currency (economy_pass.md): earned in the field (kills, loot), spent on rushes, upgrades, basics built, the shelf and the damage fee; never below 0
 ## What a won battle owes, one choice taken (take): the host maker's offer, {"kind": "offer",
 ## "maker", "choices"}, the rift's own as it was dealt (the first battle's the fourth machine). A
@@ -165,7 +148,6 @@ var history: Array = []           # one report a battle (finish_battle's)
 ## campaign's screen opens a run on content's first, one a slot (Commander.defaults).
 var powers: Array = []
 var sponsorship: Dictionary = {}   # measure -> the run's tally (the bible's Sponsorship row; never shown live): each battle's added at its end; sponsorship_by_maker reads it through the makers' content
-var _next_uid: int = 1
 
 
 ## A new run. `team` is the starting roster's chassis ids, the player's pick from
@@ -279,30 +261,12 @@ func _add_city(id: String, capital: bool) -> void:
 	cities[id] = c
 
 
-## Add a machine of `chassis_id` in its stock loadout, ready. Its uid is the run's.
-func add_machine(chassis_id: String) -> Machine:
-	var m := Machine.new()
-	m.uid = _next_uid
-	_next_uid += 1
-	m.chassis = chassis_id
-	m.loadout = (db.chassis[chassis_id].get("loadout", []) as Array).duplicate()
-	roster.append(m)
-	return m
-
-
 # ---------------------------------------------------------------- reading the run
 
 func capital() -> City:
 	for c in cities.values():
 		if c.capital:
 			return c
-	return null
-
-
-func machine(uid: int) -> Machine:
-	for m in roster:
-		if m.uid == uid:
-			return m
 	return null
 
 
@@ -378,11 +342,6 @@ func turns_to_fall(city_id: String) -> int:
 ## tallies menace in hundredths of a pip, ContentDB.MENACE_PER_PIP).
 static func salvage_for(menace_killed: int) -> int:
 	return (menace_killed * SALVAGE_PER_PIP) / ContentDB.MENACE_PER_PIP
-
-
-## A machine as a battle fields it: its chassis in what it wears, at the tier its upgrades bought.
-func make_unit(m: Machine) -> Unit:
-	return db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate(), m.branches.duplicate(), m.tier)
 
 
 ## Open a battle at `city_id` with the ready machines `uids` (one to SQUAD). Null when the
@@ -586,10 +545,10 @@ func _bank_take(b: Battle, report: Dictionary) -> void:
 		got += int(l.get("salvage", 0))
 		for cid in l.get("components", []):
 			if db.components.has(str(cid)):
-				_store(str(cid))
+				_keep("component", str(cid))
 		var mid := str(l.get("module", ""))
 		if db.modules.has(mid):
-			modules[mid] = int(modules.get(mid, 0)) + 1
+			_keep("module", mid)
 	report["kill_salvage"] = kills
 	report["loot_salvage"] = got
 	report["salvage"] = kills + got
@@ -730,14 +689,6 @@ static func machines_open(content: ContentDB, maker: String, battle_tier: int, h
 	return open
 
 
-## The chassis the roster holds, one id a machine.
-func held_chassis() -> Array:
-	var out: Array = []
-	for m in roster:
-		out.append(m.chassis)
-	return out
-
-
 ## The machines left in the draft (its missing pick): what the run's draft offered that the
 ## roster does not hold, in the draft's order.
 func draft_left() -> Array:
@@ -755,15 +706,11 @@ func take(index: int) -> bool:
 	if index < 0 or index >= choices.size():
 		return false
 	var id := str(choices[index].get("id", ""))
-	match str(choices[index].get("kind", "")):
-		"chassis":
-			add_machine(id)
-			for city_id in shelf.keys():   # a shelf stocks only a chassis the roster lacks
-				shelf[city_id] = (shelf[city_id] as Array).filter(func(it) -> bool: return str(it["kind"]) != "chassis" or str(it["id"]) != id)
-		"component":
-			_store(id)
-		"module":
-			modules[id] = int(modules.get(id, 0)) + 1
+	var kind := str(choices[index].get("kind", ""))
+	_gain(kind, id)
+	if kind == "chassis":
+		for city_id in shelf.keys():   # a shelf stocks only a chassis the roster lacks
+			shelf[city_id] = (shelf[city_id] as Array).filter(func(it) -> bool: return str(it["kind"]) != "chassis" or str(it["id"]) != id)
 	rewards.pop_front()
 	return true
 
@@ -1079,16 +1026,6 @@ func front(city_id: String) -> Dictionary:
 
 # ---------------------------------------------------------------- the hangar
 
-## A machine's tier (ContentDB.machine_tier): its chassis's as it arrives, more for each upgrade.
-func machine_tier(m: Machine) -> int:
-	return db.machine_tier(m.chassis, m.branches, m.tier)
-
-
-## The highest machine tier the Convergence opens: a tier's rifts open its machines' upgrades.
-func open_tier() -> int:
-	return tier() + 1
-
-
 ## Why this machine may not be bought up a tier now with `pick`, "" when it may: between battles,
 ## the Convergence's gate, its branch's pick where its chassis has branches, and its price in
 ## salvage (upgrade_price). A wreck in the shop may be bought up (it keeps its tier: "It's baked
@@ -1125,17 +1062,9 @@ func upgrade(uid: int, pick: String = "") -> bool:
 	if not upgrade_error(uid, pick).is_empty():
 		return false
 	var price := upgrade_price(uid)
-	buy_up(db, machine(uid), pick)
+	_buy_up(machine(uid), pick)
 	_spend(price, "upgrade")
 	return true
-
-
-## A machine bought up a tier, its branch's pick with it: the one change, for both modes (the
-## Gauntlet's upgrade pays nothing and reads it too; Structure 8).
-static func buy_up(content: ContentDB, m, pick: String) -> void:   # `m` either mode's Machine (each an inner class of its own)
-	m.tier = content.machine_tier(m.chassis, m.branches, m.tier) + 1
-	if not pick.is_empty():
-		m.branches.append(pick)
 
 
 ## A chassis's price at the shelf at a machine tier (1 to 3; CHASSIS_PRICE), the unit a rush, an
@@ -1171,36 +1100,9 @@ func can_rush_any() -> bool:
 	return false
 
 
-## Refit a hardpoint (instant, section 3; Gauntlet.fit's verb): `slot` counts the chassis's
-## hardpoints from 0. A component id fits one copy from the stores there, what the slot held going
-## back to them; "" strips it. A slot past the fitted ones takes the next free hardpoint. False when
-## refused: a battle under way, a wreck in the shop (its kit is there with it), a slot the chassis
-## lacks, nothing to strip, or none in the stores.
-func fit(uid: int, slot: int, component_id: String) -> bool:
-	var m := machine(uid)
-	if state != PICK or m == null or m.shop > 0 or slot < 0 or slot >= int(db.chassis[m.chassis].get("hardpoints", 0)):
-		return false
-	if component_id.is_empty():
-		if slot >= m.loadout.size():
-			return false
-		_store(str(m.loadout[slot]))
-		m.loadout.remove_at(slot)
-		return true
-	if int(components.get(component_id, 0)) <= 0:
-		return false
-	components[component_id] = int(components[component_id]) - 1
-	if int(components[component_id]) == 0:
-		components.erase(component_id)
-	if slot < m.loadout.size():
-		_store(str(m.loadout[slot]))
-		m.loadout[slot] = component_id
-	else:
-		m.loadout.append(component_id)
-	return true
-
-
-func _store(component_id: String) -> void:
-	components[component_id] = int(components.get(component_id, 0)) + 1
+## A machine's kit is changed between battles, a wreck's not at all: it is in the shop with it.
+func _may_fit(m: Machine) -> bool:
+	return state == PICK and m.shop == 0
 
 
 ## What one copy of a basic costs to build (economy_pass.md), by its tier (BASIC_PRICE: tiers one
@@ -1229,7 +1131,7 @@ func build(component_id: String) -> bool:
 	if state != PICK or price <= 0 or salvage < price:
 		return false
 	_spend(price, "build")
-	_store(component_id)
+	_keep("component", component_id)
 	return true
 
 
@@ -1315,23 +1217,18 @@ func sale_price_machine(uid: int) -> int:
 ## Sell one unfitted copy of a component from the stores. False when refused: not between
 ## battles, or none in the stores.
 func sell_component(component_id: String) -> bool:
-	if state != PICK or int(components.get(component_id, 0)) <= 0:
-		return false
-	components[component_id] = int(components[component_id]) - 1
-	if int(components[component_id]) <= 0:
-		components.erase(component_id)
-	_earn(sale_price({"kind": "component", "id": component_id}), "sold")
-	return true
+	return _sell("component", component_id)
 
 
 ## Sell one unfitted module from the stores. False when refused, as sell_component.
 func sell_module(module_id: String) -> bool:
-	if state != PICK or int(modules.get(module_id, 0)) <= 0:
+	return _sell("module", module_id)
+
+
+func _sell(kind: String, id: String) -> bool:
+	if state != PICK or not _draw_out(kind, id):
 		return false
-	modules[module_id] = int(modules[module_id]) - 1
-	if int(modules[module_id]) <= 0:
-		modules.erase(module_id)
-	_earn(sale_price({"kind": "module", "id": module_id}), "sold")
+	_earn(sale_price({"kind": kind, "id": id}), "sold")
 	return true
 
 
@@ -1347,9 +1244,9 @@ func sell_machine(uid: int) -> bool:
 	var price := sale_price_machine(uid)
 	if m.shop <= 0:
 		for cid in m.loadout:
-			_store(str(cid))
+			_keep("component", str(cid))
 		for mid in m.modules:
-			modules[str(mid)] = int(modules.get(str(mid), 0)) + 1
+			_keep("module", str(mid))
 	roster.erase(m)
 	_earn(price, "sold")
 	return true
@@ -1409,47 +1306,8 @@ func buy(city_id: String, index: int) -> bool:
 	if price <= 0 or salvage < price or (kind == "chassis" and held_chassis().has(id)):
 		return false
 	_spend(price, kind)
-	match kind:
-		"chassis":
-			add_machine(id)
-		"component":
-			_store(id)
-		"module":
-			modules[id] = int(modules.get(id, 0)) + 1
+	_gain(kind, id)
 	stock.remove_at(index)
-	return true
-
-
-## How many modules this machine takes (ContentDB.module_slots: its chassis's, and what its
-## picks add).
-func module_slots(m: Machine) -> int:
-	return db.module_slots(m.chassis, m.branches, m.tier)
-
-
-## Put a module from the stores in a slot of a machine, the one it replaces going back to them; ""
-## empties the slot (Gauntlet.fit_module's verb). A slot past the filled ones takes the next free.
-## False when refused: a battle under way, a wreck in the shop, a slot the machine lacks, nothing to
-## take out, or none in the stores.
-func fit_module(uid: int, slot: int, module_id: String) -> bool:
-	var m := machine(uid)
-	if state != PICK or m == null or m.shop > 0 or slot < 0 or slot >= module_slots(m):
-		return false
-	if module_id.is_empty():
-		if slot >= m.modules.size():
-			return false
-		modules[str(m.modules[slot])] = int(modules.get(str(m.modules[slot]), 0)) + 1
-		m.modules.remove_at(slot)
-		return true
-	if int(modules.get(module_id, 0)) <= 0:
-		return false
-	modules[module_id] = int(modules[module_id]) - 1
-	if int(modules[module_id]) <= 0:
-		modules.erase(module_id)
-	if slot < m.modules.size():
-		modules[str(m.modules[slot])] = int(modules.get(str(m.modules[slot]), 0)) + 1
-		m.modules[slot] = module_id
-	else:
-		m.modules.append(module_id)
 	return true
 
 

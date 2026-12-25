@@ -1,5 +1,5 @@
 class_name Gauntlet
-extends RefCounted
+extends Garage
 
 ## The Gauntlet (Ryan, 25 October, the quick campaign until 19 December; the bible's Gauntlet
 ## row, section 3): a run of battles with no map and no cities, Slice and Dice's flow. A battle is
@@ -57,27 +57,10 @@ const CHOICES := 3             # a loot pick, the token and the offer: one of th
 const LOOT_TIERS := [[1.0, 0.0, 0.0], [0.45, 0.5, 0.05], [0.25, 0.6, 0.15]]
 
 
-## One machine of the roster: a chassis, its hardpoint components in die order (the empty
-## hardpoints are what the list leaves over) and its modules in slot order.
-class Machine:
-	var uid: int = 0
-	var chassis: String = ""
-	var loadout: Array = []
-	var modules: Array = []
-	var tier: int = 0               # the machine's tier (ContentDB.machine_tier), 0 its chassis's: bought up in the hangar (upgrade)
-	var branches: Array = []        # its upgrades' picks along its chassis's branches, in the order taken
-
-
-var seed_value: int = 1
-var rng := RandomNumberGenerator.new()
-var db: ContentDB
 var state: int = DRAFT
 var won: bool = false
 var battle: int = 0               # battles begun, the first 1; the finale is BATTLES + 1
-var roster: Array = []            # Machine
 var squad: Array = []             # roster uids, up to SQUAD, in the order they deploy
-var components: Dictionary = {}   # the stores: component id -> copies unfitted (the basics are never counted: free and without limit)
-var modules: Dictionary = {}      # the stores: module id -> copies unfitted
 var party: Dictionary = {}        # domain -> its dealt hero (the finale's line)
 var bosses_ended: Dictionary = {} # domain -> the bosses beaten this run, so the next draws another (the campaign's rule)
 var finals_won: Array = []        # domains whose final was won: their hero leaves the finale's line, as in the campaign
@@ -96,7 +79,6 @@ var lost_at: Dictionary = {}      # where a lost run ended: {"battle", "fight", 
 ## for a run no commander leads, the runner's (tools/gauntlet_run.gd), whose numbers stand without
 ## them.
 var powers: Array = []
-var _next_uid: int = 1
 
 
 func _init(seed_arg: int = 1) -> void:
@@ -137,26 +119,7 @@ func choose(ids: Array) -> bool:
 	return true
 
 
-## Add a machine of `chassis_id` in its stock (a bought chassis brings one copy of each piece
-## it stocks, bible section 10).
-func add_machine(chassis_id: String) -> Machine:
-	var m := Machine.new()
-	m.uid = _next_uid
-	_next_uid += 1
-	m.chassis = chassis_id
-	m.loadout = db.chassis[chassis_id].get("loadout", []).duplicate()
-	roster.append(m)
-	return m
-
-
 # ---------------------------------------------------------------- reading the run
-
-func machine(uid: int) -> Machine:
-	for m in roster:
-		if m.uid == uid:
-			return m
-	return null
-
 
 ## The battle's tier, 0 to 2 (shown 1 to 3): a step of the Convergence a battle, a tier every
 ## TIER_EVERY; the finale fights at the top.
@@ -180,18 +143,14 @@ func live_units() -> Array:
 	return units.filter(func(u) -> bool: return u.hull > 0)
 
 
-func hardpoints(m: Machine) -> int:
-	return int(db.chassis.get(m.chassis, {}).get("hardpoints", 0))
+func _may_fit(_m: Machine) -> bool:
+	return state == HANGAR
 
 
-func module_slots(m: Machine) -> int:
-	return db.module_slots(m.chassis, m.branches, m.tier)   # its chassis's, and what its picks add (the Clydesdale's Versatile)
-
-
-## Basics are free and without limit in the hangar: the run starts with their blueprints and
-## has no salvage to build with (bible section 3's Gauntlet row).
-func is_basic(component_id: String) -> bool:
-	return db.is_basic(component_id)
+## Basics are free and without limit in the hangar, never counted in the stores: the run has no
+## salvage to build with (bible section 3's Gauntlet row).
+func _endless(kind: String, id: String) -> bool:
+	return kind == "component" and db.is_basic(id)
 
 
 # ---------------------------------------------------------------- the hangar
@@ -211,46 +170,6 @@ func set_squad(uids: Array) -> bool:
 	return true
 
 
-## Put a component on a hardpoint of a machine, from the stores or a basic; the piece it
-## replaces goes back to the stores. "" strips the hardpoint. A hardpoint past the fitted ones
-## takes the next place in the die's order.
-func fit(uid: int, slot: int, component_id: String) -> bool:
-	var m := machine(uid)
-	if state != HANGAR or m == null or slot < 0 or slot >= hardpoints(m):
-		return false
-	if component_id.is_empty():
-		if slot >= m.loadout.size():
-			return false
-		_store_component(str(m.loadout[slot]))
-		m.loadout.remove_at(slot)
-		return true
-	if not db.components.has(component_id) or db.is_fixed(component_id):
-		return false
-	if not is_basic(component_id) and int(components.get(component_id, 0)) <= 0:
-		return false
-	if not is_basic(component_id):
-		components[component_id] = int(components[component_id]) - 1
-		if int(components[component_id]) <= 0:
-			components.erase(component_id)
-	if slot < m.loadout.size():
-		_store_component(str(m.loadout[slot]))
-		m.loadout[slot] = component_id
-	else:
-		m.loadout.append(component_id)
-	return true
-
-
-## A machine's tier (ContentDB.machine_tier): its chassis's as it arrives, more for each upgrade.
-func machine_tier(m: Machine) -> int:
-	return db.machine_tier(m.chassis, m.branches, m.tier)
-
-
-## The highest machine tier the next battle's tier opens (the campaign's gate on one tree): its
-## tier counted 0 to 2, shown 1 to 3.
-func open_tier() -> int:
-	return clampi(mini(TOP_TIER, battle / TIER_EVERY) + 1, 1, 3)
-
-
 ## Why this machine may not be bought up a tier now with `pick`, "" when it may: in the hangar, the
 ## Convergence's gate and its branch's pick (the campaign's verb, ContentDB.upgrade_error). The
 ## Gauntlet has no salvage, so an upgrade costs nothing here.
@@ -267,44 +186,8 @@ func upgrade_error(uid: int, pick: String = "") -> String:
 func upgrade(uid: int, pick: String = "") -> bool:
 	if not upgrade_error(uid, pick).is_empty():
 		return false
-	Campaign.buy_up(db, machine(uid), pick)   # the campaign's change, for nothing here
+	_buy_up(machine(uid), pick)
 	return true
-
-
-## Put a module from the stores in a slot of a machine; the one it replaces goes back. ""
-## empties the slot.
-func fit_module(uid: int, slot: int, module_id: String) -> bool:
-	var m := machine(uid)
-	if state != HANGAR or m == null or slot < 0 or slot >= module_slots(m):
-		return false
-	if module_id.is_empty():
-		if slot >= m.modules.size():
-			return false
-		modules[str(m.modules[slot])] = int(modules.get(str(m.modules[slot]), 0)) + 1
-		m.modules.remove_at(slot)
-		return true
-	if int(modules.get(module_id, 0)) <= 0:
-		return false
-	modules[module_id] = int(modules[module_id]) - 1
-	if int(modules[module_id]) <= 0:
-		modules.erase(module_id)
-	if slot < m.modules.size():
-		modules[str(m.modules[slot])] = int(modules.get(str(m.modules[slot]), 0)) + 1
-		m.modules[slot] = module_id
-	else:
-		m.modules.append(module_id)
-	return true
-
-
-func _store_component(component_id: String) -> void:
-	if component_id.is_empty() or is_basic(component_id):
-		return   # a basic needs no keeping
-	components[component_id] = int(components.get(component_id, 0)) + 1
-
-
-## A machine as a battle fields it (Campaign.make_unit).
-func make_unit(m: Machine) -> Unit:
-	return db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate(), m.branches.duplicate(), m.tier)
 
 
 ## Into the battle the hangar shows: the squad's machines made whole from their fits.
@@ -604,15 +487,9 @@ func take(index: int) -> bool:
 		return false
 	var item: Dictionary = choices[index]
 	var id := str(item.get("id", ""))
-	match str(item.get("kind", "")):
-		"component":
-			components[id] = int(components.get(id, 0)) + 1
-		"module":
-			modules[id] = int(modules.get(id, 0)) + 1
-		"chassis":
-			var m := add_machine(id)
-			if squad.size() < SQUAD:
-				squad.append(m.uid)
+	_gain(str(item.get("kind", "")), id)
+	if str(item.get("kind", "")) == "chassis" and squad.size() < SQUAD:
+		squad.append(roster.back().uid)
 	rewards.pop_front()
 	if rewards.is_empty():
 		_next_battle()
@@ -650,7 +527,7 @@ func _token_choices() -> Array:
 		var comps: Array = pool(item_tier).filter(func(it) -> bool: return it["kind"] == "component")
 		var mods: Array = pool(item_tier).filter(func(it) -> bool: return it["kind"] == "module")
 		for list in [comps, mods]:
-			_shuffle(list)
+			Campaign._shuffle(list, rng)
 			for it in list:
 				if out.size() < CHOICES:
 					out.append(it)
@@ -662,7 +539,7 @@ func _token_choices() -> Array:
 ## A maker's offer (the campaign's, Campaign.offer_of, with the maker drawn from all five: Ryan,
 ## 25 October, so the Arsenal's chassis are seen too): one of each kind it can put up.
 func _offer_choices(maker: String) -> Array:
-	return Campaign.offer_of(db, maker, tier() + 1, roster.map(func(m) -> String: return m.chassis), rng)
+	return Campaign.offer_of(db, maker, tier() + 1, held_chassis(), rng)
 
 
 ## The first battle's offer (the campaign's rule; Ryan, 19 November: "a choice of 1 of 3
@@ -670,7 +547,7 @@ func _offer_choices(maker: String) -> Array:
 ## lacks, dealt as the campaign deals them (Campaign.machines_of). With no city here to host
 ## the battle the maker is drawn among those with a machine to put up. Empty when none has one.
 func _fourth_machine() -> Dictionary:
-	var held: Array = roster.map(func(m) -> String: return m.chassis)
+	var held := held_chassis()
 	var able: Array = []
 	for mk in db.makers.keys():
 		if not Campaign.machines_open(db, str(mk), tier(), held).is_empty():
@@ -682,11 +559,3 @@ func _fourth_machine() -> Dictionary:
 	for id in Campaign.machines_of(db, maker, tier(), held, CHOICES, rng):
 		choices.append({"kind": "chassis", "id": str(id)})
 	return {"kind": "offer", "maker": maker, "choices": choices}
-
-
-func _shuffle(a: Array) -> void:
-	for i in range(a.size() - 1, 0, -1):
-		var j := rng.randi_range(0, i)
-		var t = a[i]
-		a[i] = a[j]
-		a[j] = t
