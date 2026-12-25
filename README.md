@@ -194,12 +194,12 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     `rules_sweep_proposal.md` (the
     rules sweep's limits on design space, for his marks); `bosses_proposal.md` (the
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
-    domains' buffs and debuffs, the purging leaders, Phased by source);
-    `mechanics_audit.md` (the second sweep of the rules and the gameplay text against the engine) and
-    `campaign_audit.md` (the campaign's code), both of 25 December: what was wrong, the questions for
-    him and what is left;
+    domains' buffs and debuffs, the purging leaders, Phased by source); `mechanics_audit.md`;
     the skirmish code audit (7 November, its order of work done 30 November), retired to git: `git show e0dc187:docs/skirmish_audit.md`;
-    the battle screen audit (1 December, its bugs, Ryan's eleven calls, its structure passes, its unused list and its text done 2 December), retired to git: `git show 78a42b5:docs/battle_screen_audit.md`.
+    the battle screen audit (1 December, its bugs, Ryan's eleven calls, its structure passes, its unused list and its text done 2 December), retired to git: `git show 78a42b5:docs/battle_screen_audit.md`;
+    `campaign_audit.md` (the campaign's code, 25 December) and, of the same day, `mechanics_audit.md`
+    (the rules and the gameplay text against the engine, its second sweep): what was wrong, the
+    questions for him and what is left.
   - Retired, in git: the vocabulary pass's proposal and its table of marks
     (`git show 07f01fb:docs/vocabulary_pass_proposal.md`,
     `git show 07f01fb:docs/vocabulary_table.md`), which is what "the proposal's section N" in

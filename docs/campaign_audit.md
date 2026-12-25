@@ -43,7 +43,8 @@ but the three questions below. No balance number moved. What was wrong:
 - **The pages.** A finger's tap beside a popup shut it and pressed what lay under it. The settings
   went under the page they had drawn again; a codex under the popup it came from. A Frame's page put
   back as it was still offered SAVE. The showroom's cards kept a damaged city's mark-up after its
-  repair. Back opened the menu over an open log or END TURN's question.
+  repair. Back opened the menu over an open log, END TURN's question or a pack's formation, and a
+  finger on a formation's Sprite could shut the codex it had just opened.
 - **The frame.** The menus' scanlines, some 640 rects on the phone, were drawn again every frame,
   behind a battle too; a tap on the mission map framed the whole table again; a battle was made
   before its loading cover came up.
@@ -63,8 +64,9 @@ but the three questions below. No balance number moved. What was wrong:
 2. **A finale is no city.** The capital's rift goes through the code every city's does, and each
    place that forgot to ask gave a bug: the forfeit, the boss count, the lost battle's report, the
    plates still counting down. A new rule on a city asks first whether it is the capital's too.
-3. **A tap arrives twice.** Godot sends a finger's press as a mouse's and then as its own, so a
-   popup that shuts on the first lets the second through. `Hud.shuts` is the one way to shut one.
+3. **A tap arrives twice.** Godot sends a finger's press as a mouse's and then as its own, so what
+   acts on the first lets the second through to whatever it leaves there. `Hud.shuts` is the one way
+   to shut a popup, and `Hud.pressed_through` says which of the two to act on.
 4. **A save said less than the undo did.** The undo copied a fight's tallies and the save did not.
    Both read one dictionary now, so a new tally is kept by both or by neither.
 
@@ -93,11 +95,11 @@ but the three questions below. No balance number moved. What was wrong:
 - With a final chosen, the plates warn of what the turn costs the other cities as if the battle were
   lost. Winning it also closes that domain's other rifts (28 of 94 finals won), which no plate says.
 - The staging ground's crew walking through one another and through wheels (*run*: three of the four
-  settings) is `claude/blissful-gauss-yv516m`'s, on your ask of 25 December. Read on that branch at
-  `75fb71b7`, ten minutes of each setting at a rush: past the yard's first seconds nothing passes
-  through anything. But at the rail head the lorry on the last road stops for good one to three
-  minutes in, in three seeds of four: a loader on foot ahead of it and the lorry each wait for the
-  other.
+  settings) is `claude/blissful-gauss-yv516m`'s, on your ask of 25 December. Read on that branch, ten
+  minutes of each setting at a rush: past the yard's first seconds nothing passes through anything
+  (`75fb71b7`). But at the rail head the lorry on the last road stops for good two to six minutes
+  in, in four seeds of four (`67fe30e1`): a loader on foot ahead of it and the lorry each wait for
+  the other.
 
 ## Latent
 
