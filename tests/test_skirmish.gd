@@ -4174,7 +4174,7 @@ func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	var hull := a.unit.hull + a.unit.shield
 	sk.end_round()
 	assert_eq(sk.field_foes().size(), 3, "two ghouls took the empty slots at once (Ryan, 26 October)")
-	assert_true("\n".join(sk.log).contains("2 The Revenant answer the call, stepping up"), "the log says so, by the foe's name, never its id (the audit's thirteenth bug)")
+	assert_true("\n".join(sk.log).contains("2 The Revenant answer the call"), "the log says so, by the foe's name, never its id (the audit's thirteenth bug)")
 	assert_eq(a.unit.hull + a.unit.shield, hull, "and struck nobody the round they came")
 	for f in sk.field_foes():
 		assert_eq(f.pack_id, 7, "in the summoner's pack")
@@ -4183,17 +4183,21 @@ func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	var s3 := Skirmish.new(5, 1)
 	s3.add_mech(_mech("C", Die.single(Face.attack(10, L)), 40, 100))
 	var n3 := _archer(30, 10)
-	n3.actions = [_special("buff", "summon", {"foe": "revenant"})]
+	n3.actions = [_special("buff", "summon", {"foe": "revenant"}), {"id": "shot", "name": "Shot", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": []}]
 	n3.action = n3.actions[0]
 	s3.add_foes([_ghoul(300, 1), n3])
 	s3.foe_factory = func(id: String) -> Foe: return Foe.make(id, 30, 10)
 	s3.begin()
 	s3.start_round()
 	assert_false(s3.legal_actions(n3).has(n3.actions[0]), "the front full: the summon is no move it may announce")
+	n3.next_move = str(n3.actions[0]["id"])
+	s3._choose_foe_action(n3)
+	assert_eq(str(n3.action["id"]), "shot", "nor as a follow-up: the roll decides")
 	n3.action = n3.actions[0]
 	s3._foe_acts(n3, s3.mechs[0])
 	assert_true(s3.dealt.is_empty(), "made to anyway, nothing waits")
 	assert_eq(s3.field_foes().size(), 2, "and nothing came")
+	assert_true("\n".join(s3.log).contains("nothing answers"), "as the log says")
 	# Room for one, a call for two: it summons what fits (Ryan, 8 November: "Summoner should be
 	# able to summon whatever they're able to"), never shut by a slot left just short.
 	var s4 := Skirmish.new(7, 2)
@@ -4207,10 +4211,9 @@ func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	s4.start_round()
 	assert_eq(s4._free_slots_for(Foe.make("revenant", 30, 10)), 1, "one front slot open")
 	assert_true(s4.legal_actions(n4).has(n4.actions[0]), "room for one of two: the call may be announced")
-	s4.assign(0, s4.front[0]) if false else null
 	s4._foe_acts(n4, s4.mechs[0])
 	assert_eq(s4.field_foes().size(), 3, "and one stands, as many as fit")
-	assert_true("\n".join(s4.log).contains("1 stepping up"), "the log says how many")
+	assert_true("\n".join(s4.log).contains("1 revenant answers the call"), "the log counts who came")
 	var s2 := Skirmish.new(6, 1)
 	s2.add_mech(_mech("B", Die.single(Face.attack(10, L)), 40, 100))
 	var n2 := _archer(30, 10)

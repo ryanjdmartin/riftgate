@@ -400,8 +400,6 @@
   {"id": "log.self_and_beside_gain", "text": {"one": "{name} and 1 beside it gain {n} {status}", "other": "{name} and {count} beside it gain {n} {status}"}, "fills": ["name", "count", "n", "status"], "count": "count"},
   {"id": "log.none_to_ready", "text": "no Sprite needs readying", "fills": []},
   {"id": "log.answers", "text": {"one": "1 {named} answers the call", "other": "{count} {named} answer the call"}, "fills": ["count", "named"], "count": "count"},
-  {"id": "log.answers_up", "text": {"one": "1 {named} answers the call, stepping up", "other": "{count} {named} answer the call, stepping up"}, "fills": ["count", "named"], "count": "count"},
-  {"id": "log.answers_some_up", "text": {"one": "1 {named} answers the call, {up} stepping up", "other": "{count} {named} answer the call, {up} stepping up"}, "fills": ["count", "named", "up"], "count": "count"},
   {"id": "log.none_answers", "text": "nothing answers", "fills": []},
   {"id": "log.team_loses_rerolls", "text": {"one": "the team loses 1 reroll next round", "other": "the team loses {n} rerolls next round"}, "fills": ["n"], "count": "n"},
   {"id": "log.gains_at_turn_end", "text": "{target} gains {n} {status} at Turn End", "fills": ["target", "n", "status"]},

@@ -2338,13 +2338,15 @@ func _choose_foe_action(f: Foe, announced = null) -> void:
 		f.last_special = "" if f.attacks() else str(f.action.get("id", ""))
 		return
 	# A follow-up (30 October): the move its last move named in `then` comes now, announced like
-	# any; a borrowed swing with nothing taken has nothing to swing, and the roll decides.
+	# any; a borrowed swing with nothing taken has nothing to swing and a summon with no slot free
+	# calls nobody, and the roll decides.
 	var next := f.next_move
 	f.next_move = ""
 	f.committed = false
 	if not next.is_empty():
 		for a in f.actions:
-			if str(a.get("id", "")) == next and (Foe.power_status(a).is_empty() or Effects.has(f, Foe.power_status(a))):
+			if str(a.get("id", "")) == next and (Foe.power_status(a).is_empty() or Effects.has(f, Foe.power_status(a))) \
+					and (str(a.get("effect", "")) != "summon" or _summon_has_room(f, a)):
 				f.action = a
 				f.committed = true   # announced a round ahead, so no Disrupt turns it (Ryan, 2 November): the first move was the window
 				f.last_special = "" if f.attacks() else str(f.action.get("id", ""))
@@ -6835,11 +6837,11 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				var named := who   # the foe's own name in the log, never its content id (the audit's thirteenth bug)
 				for i in range(count):
 					var n := _called_up(who, f)
-					if n != null:
+					if n != null and _step_up(n, f.column):
 						named = n.display_name
-						if _step_up(n, f.column):
-							stood += 1
-				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "calls"), "result": Templates.say("log.answers" if stood == 0 else ("log.answers_up" if stood == count else "log.answers_some_up"), {"count": count, "named": named, "up": stood})}))
+						stood += 1
+				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "calls"),
+					"result": Templates.say("log.answers", {"count": stood, "named": named}) if stood > 0 else Templates.say("log.none_answers")}))
 			else:
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "calls"), "result": Templates.say("log.none_answers")}))
 		"merge":

@@ -2070,7 +2070,7 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   one with no room never forms.
 - **A summon** takes an empty slot of its rank at once, the nearest its summoner's column, the
   left on a tie, its round over like a split's half's; a call for several stands as many as fit,
-  and a summoner with room for none never picks the summon. A summon may call back only what its
+  and a summoner with room for none never picks the summon, as a follow-up either: the roll decides. A summon may call back only what its
   pack has lost (the Wild Huntsman's Horn): it is picked only while fewer of the kind it calls
   stand in the fight than rode out with the pack, and calls no more than that, so the pack never
   grows past its start. An elite it calls stands at its battle's tier, as the ones that rode out do.
