@@ -276,10 +276,11 @@ func _encounters(t: int) -> Array:
 ## The fight a battle ends on: one of the lead's bosses its battles have not ended on this run,
 ## or from FINAL_TIER its final, the dealt hero with three of its domain's units, drawn as one more
 ## boss while that hero stands (Ryan, 25 October: "finale bosses can just appear as a random
-## boss in tier 2 or 3"); once all are beaten, any of its bosses again.
+## boss in tier 2 or 3"); the last hero standing keeps to the finale, which would have nobody to field
+## (the campaign's four finals, impossible by design); once all are beaten, any of its bosses again.
 func _boss_encounter(t: int) -> Dictionary:
 	var hero := str(party.get(lead, ""))
-	var final_open := t >= FINAL_TIER and db.foes.has(hero) and not finals_won.has(lead)
+	var final_open := t >= FINAL_TIER and db.foes.has(hero) and not finals_won.has(lead) and finals_won.size() < party.size() - 1
 	var ended: Array = bosses_ended.get(lead, [])
 	var open: Array = Array(db.bosses_of(lead)).filter(func(id) -> bool: return not ended.has(id))
 	var n := open.size() + (1 if final_open else 0)

@@ -2982,7 +2982,7 @@ and nothing scales a pack.
   end. Then the boss's fight, the campaign's boss unit at the tier's numbers with its own escort
   (alone with none; no formation beside it, one pack being one fight): one of the lead's bosses
   its battles have not ended on this run, or from tier two its final, its dealt hero with three of
-  its domain's units at the tier, drawn as one more boss while that hero stands; once all are beaten, any of its bosses again. The finale's last
+  its domain's units at the tier, drawn as one more boss while that hero and another domain's stand; once all are beaten, any of its bosses again. The finale's last
   fight is the party's line, every domain's dealt hero promoted, a domain
   whose final was won leaving its column to a standing domain's boss, as in the campaign.
 - **A formation** is one of the domain's formation compositions at the battle's tier, in

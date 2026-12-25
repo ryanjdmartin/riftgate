@@ -198,6 +198,13 @@ func test_a_final_may_close_a_battle_from_tier_two_and_leaves_the_finales_line()
 	r2.bosses_ended[r2.lead] = Array(r2.db.bosses_of(r2.lead))
 	r2.finals_won.append(r2.lead)
 	assert_eq(r2._boss_encounter(r2.tier())["kind"], "boss", "a won final never comes back: a boss again")
+	# Four finals won would leave the finale nobody to field, so the last hero standing keeps to it.
+	var r3 := _run()
+	r3.finals_won = r3.party.keys().slice(1)
+	r3.lead = str(r3.party.keys()[0])
+	r3.bosses_ended[r3.lead] = r3.db.bosses_of(r3.lead)
+	assert_eq(r3._boss_encounter(Gauntlet.FINAL_TIER)["kind"], "boss", "three finals won: the last domain brings none")
+	assert_eq(r3.finale_line().size(), r3.party.size(), "and the finale has its whole line")
 
 
 func test_a_boss_brings_its_curated_escort() -> void:
