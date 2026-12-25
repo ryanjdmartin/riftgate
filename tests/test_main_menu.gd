@@ -660,6 +660,30 @@ func live_test_the_phones_back_undoes_one_thing_at_a_time() -> void:
 	vp.free()
 
 
+## A finger's tap on the shade beside SETTINGS shuts it and is the shade's alone: Godot gives a tap
+## twice, as the mouse and then as a touch, and a mode under a shade gone at the first took the second.
+func live_test_a_tap_that_shuts_the_settings_opens_no_mode_under_them() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var m: MainMenu = MENU.new()
+	m.scenery = false
+	vp.add_child(m)
+	m.build(MenuSetup.defaults(m._db))
+	_settle(vp, m)
+	m._open_settings()
+	_settle(vp, m)
+	var mode: Rect2 = m._title_box.find_children("*", "BaseButton", true, false).filter(func(b) -> bool: return b is HudButton and (b as HudButton).text == "CAMPAIGN")[0].get_global_rect()
+	var at := Vector2(mode.position.x + 8.0, mode.get_center().y)
+	assert_true(m._settings.is_open() and not m._settings._panel.get_global_rect().has_point(at), "SETTINGS is up, its shade over CAMPAIGN's edge")
+	_tap(vp, at)
+	assert_false(m._settings.is_open(), "a tap on the shade shuts it")
+	assert_eq(m.page, "title", "and opens no mode under it")
+	_tap(vp, at)
+	assert_eq(m.page, "campaign", "which a tap of its own opens")
+	vp.free()
+
+
 ## Every Frame the menus show has its portrait (tools/portraits.gd), no older than the game's list of
 ## them: a tile with none is a name alone.
 func test_every_frame_fielded_has_its_portrait() -> void:

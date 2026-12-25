@@ -67,9 +67,8 @@ func _init() -> void:
 	_scrim = ColorRect.new()
 	_scrim.color = Color(0, 0, 0, 0.7)
 	_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_scrim.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed and _page == _home and not _busy:
+	Hud.shuts(_scrim, func() -> void:
+		if _page == _home and not _busy:
 			close())
 	add_child(_scrim)
 	_panel = HudPanel.new(24.0)
