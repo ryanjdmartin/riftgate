@@ -17,10 +17,10 @@ const OPENED := []
 class ProbeSkirmish extends Skirmish:
 	var opened: Array = []
 
-	func _when_word_holds(f: Foe, a: Dictionary, w: String) -> bool:
+	func _when_word_holds(f: Foe, a: Dictionary, w: String, announced = null) -> bool:
 		if opened.has(w):
 			return true
-		return super(f, a, w)
+		return super(f, a, w, announced)
 
 
 var db: ContentDB
