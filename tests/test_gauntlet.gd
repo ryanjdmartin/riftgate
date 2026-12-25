@@ -465,6 +465,44 @@ func test_the_hangar_fits_from_the_stores_and_the_basics_are_free() -> void:
 	assert_eq(r.units[0].modules.size(), 1, "the battle's machine wears its module")
 
 
+## A fight holds the pack it is against, as the map's does, whichever encounter it is and resumed too:
+## what a pack calls back (the Wild Huntsman's Horn) is counted against what rode out with it.
+func test_a_fight_holds_the_pack_it_is_against() -> void:
+	var r := _run()
+	var hunt := {}
+	for t in [1, 2, 3]:
+		for c in r.db.wandering_compositions(t):
+			for m in c["members"]:
+				for a in r.db.foes[str(m[0])].get("actions", []):
+					if bool(a.get("refill", false)):
+						hunt = {"composition": str(c["id"]), "caller": str(m[0]), "calls": a, "tier": t}
+	assert_false(hunt.is_empty(), "content has a wanderer that calls its own back")
+	_at_battle(r, 1 + Campaign.TIER_EVERY * (int(hunt["tier"]) - 1))
+	assert_true(r.start_battle(), "into the battle")
+	for i in range(r.encounters.size()):
+		r.fight = i
+		r.current = null
+		var unit := r.encounter_unit(r.encounters[i])
+		var got := r.open_fight().packs.map(func(u: Unit) -> Array: return [u.is_boss, u.member_list(), u.lineup, u.boss_tier])
+		assert_eq(got, [[unit.is_boss, unit.member_list(), unit.lineup, unit.boss_tier]], "encounter %d (%s)" % [i, r.encounters[i]["kind"]])
+	r.fight = 0
+	r.encounters[0] = {"kind": "elite", "domain": r.lead, "foe": str(hunt["composition"])}
+	r.current = null
+	var sk := r.open_fight()
+	sk.begin()
+	sk.start_round()
+	var back := SaveGame.gauntlet_from_dict(JSON.parse_string(JSON.stringify(SaveGame.gauntlet_to_dict(r))))
+	for fight in [sk, back.current]:
+		var caller: Foe = fight.field_foes().filter(func(f: Foe) -> bool: return f.content_id == str(hunt["caller"]))[0]
+		var kind := str(hunt["calls"]["foe"])
+		assert_eq(fight.refill_short(caller, hunt["calls"]), 0, "all that rode out stand")
+		var one: Foe = fight.field_foes().filter(func(f: Foe) -> bool: return f.content_id == kind)[0]
+		one.hp = 0
+		one.stays_down = true
+		fight._clear_dead()
+		assert_eq(fight.refill_short(caller, hunt["calls"]), 1, "one down, one to call back")
+
+
 func test_a_run_saves_and_resumes_mid_fight_alike() -> void:
 	var r := _run(9)
 	r.components[str(r.pool(2)[0]["id"])] = 1

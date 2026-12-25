@@ -2628,10 +2628,8 @@ func _split(f: Foe, at_rank: int = -1, at_col: int = -1) -> void:
 	var count := maxi(1, int(f.on_death.get("count", 1)))
 	var made: Array[Foe] = []
 	for i in range(count):
-		var n = foe_factory.call(who)
-		if n is Foe:
-			n.pack_id = f.pack_id
-			n.joined = true
+		var n := _called_up(who, f)
+		if n != null:
 			made.append(n)
 	if made.is_empty():
 		return
@@ -2656,6 +2654,23 @@ func _split(f: Foe, at_rank: int = -1, at_col: int = -1) -> void:
 		log.append(Templates.say("log.split", {"name": f.display_name, "child": name_of, "n": stood}))
 	else:
 		log.append(Templates.say("log.split_no_room", {"name": f.display_name, "child": name_of}))
+
+
+## A foe made inside the fight (a split's half, a summon, a part growing back) for `by`'s pack, none of
+## what rode out with it (Foe.joined); null where the fight has no content or none of that id. The
+## pack's leaders stand at the battle's tier here as they were dealt (ContentDB.foes_for): an elite
+## by its kind, and a part (`part_of`) with the core it grows on.
+func _called_up(who: String, by: Foe, part_of: bool = false) -> Foe:
+	var n = foe_factory.call(who) if foe_factory.is_valid() and not who.is_empty() else null
+	if not (n is Foe):
+		return null
+	n.pack_id = by.pack_id
+	n.joined = true
+	if n.elite or (part_of and (by.commands or by.elite)):
+		for sq in packs:
+			if sq.id == by.pack_id:
+				ContentDB.scale_boss(n, sq.boss_tier, sq.boss_step)
+	return n
 
 
 ## A foe that arrives mid-round (a split's half, a summon) steps up into the slot `_split_slot`
@@ -6828,11 +6843,9 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 				var stood := 0
 				var named := who   # the foe's own name in the log, never its content id (the audit's thirteenth bug)
 				for i in range(count):
-					var n = foe_factory.call(who)
-					if n is Foe:
+					var n := _called_up(who, f)
+					if n != null:
 						named = n.display_name
-						n.pack_id = f.pack_id
-						n.joined = true
 						if _step_up(n, f.column):
 							stood += 1
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "calls"), "result": Templates.say("log.answers" if stood == 0 else ("log.answers_up" if stood == count else "log.answers_some_up"), {"count": count, "named": named, "up": stood})}))
@@ -9519,11 +9532,9 @@ func _regrow_parts() -> void:
 			if int(d[1]) > round:
 				keep.append(d)
 				continue
-			var n = foe_factory.call(str(d[0]))
-			if not (n is Foe):
+			var n := _called_up(str(d[0]), core, true)
+			if n == null:
 				continue
-			n.pack_id = core.pack_id
-			n.joined = true
 			var at := _corpse_slot(core, str(d[0]))
 			if at.x >= 0:
 				corpses.erase(at)

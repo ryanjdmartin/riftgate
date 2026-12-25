@@ -294,7 +294,7 @@ func test_a_fight_plays_on_the_models_dice() -> void:
 	var foes: Array = []
 	for n in range(4):
 		foes.append(db.make_foe(str(spawn[0][0])))
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
+	sk.foe_factory = db.foe_factory()
 	sk.add_foes(foes)
 	sk.begin()
 	var shields: Array = []

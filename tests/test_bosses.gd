@@ -1007,16 +1007,123 @@ func test_a_boss_grows_its_armour_by_its_step_a_tier() -> void:
 		var plated := Foe.make("shell", 48, 7)
 		plated.armour = 1
 		plated.armour_step = 1
-		db.scale_boss(plated, t)
+		ContentDB.scale_boss(plated, t)
 		assert_eq(plated.armour, 1 + t, "tier %d: a point a tier above one" % (t + 1))
 		var plain := Foe.make("plain", 48, 7)
 		plain.armour = 1
-		db.scale_boss(plain, t)
+		ContentDB.scale_boss(plain, t)
 		assert_eq(plain.armour, 1, "tier %d: no step, the same armour" % (t + 1))
 	for id in db.foes.keys():
 		if int(db.foes[id].get("armour_step", 0)) > 0:
 			var f := db.make_foe(str(id))
 			assert_eq(f.armour_step, int(db.foes[id]["armour_step"]), "%s carries its step from content" % id)
+
+
+## A fight against one pack, from content, by a machine nothing in it wrecks.
+func _against(db: ContentDB, sq: Unit) -> Skirmish:
+	var sk := Skirmish.new(1)
+	for at in range(2):
+		var u := Unit.mech(at, "Wall", Vector2i.ZERO)
+		u.hull_max = 99999
+		u.hull = 99999
+		u.die = Die.single(Face.blank())
+		sk.add_mech(u)
+	sk.foe_factory = db.foe_factory()
+	sk.add_foes(db.foes_for(sq), sq)
+	sk.begin()
+	sk.start_round()
+	return sk
+
+
+static func _numbers(f: Foe) -> Array:
+	return [f.content_id, f.hp_max, f.attack, f.armour]
+
+
+## A part that grows back is the part its core was dealt, at the battle's tier where that one stood at
+## it (the second mechanics audit, 24 December: it came back at content's numbers, a tier three's eye
+## at a tier one's).
+func test_a_part_grows_back_at_the_numbers_it_was_dealt() -> void:
+	var db := ContentDB.load_default()
+	var cores := 0
+	for id in db.foes.keys():
+		if int(db.foes[id].get("regrow_parts", 0)) <= 0:
+			continue
+		for t in range(ContentDB.BOSS_TIERS.size()):
+			var sk := _against(db, Battle.make_listed_unit(db, [[str(id), 1]], t))
+			var core: Foe = sk.field_foes().filter(func(f: Foe) -> bool: return f.content_id == str(id))[0]
+			var s := ContentDB.boss_tier(t)
+			for p in sk.parts_of(core):
+				var own: Dictionary = db.foes[p.content_id]
+				assert_eq([p.hp_max, p.attack], [roundi(int(own["hp"]) * float(s["hp"])), int(own["attack"]) + int(s["attack"])],
+					"%s at tier %d: its %s stands at the tier with it" % [id, t + 1, p.content_id])
+			var dealt := sk.parts_of(core).map(_numbers)
+			var part: Foe = sk.parts_of(core)[0]
+			part.hp = 0
+			sk._clear_dead()
+			assert_eq(sk.parts_of(core).size(), dealt.size() - 1, "%s: a part down" % id)
+			for k in range(core.regrow_parts + 1):
+				sk.end_round()
+				sk.start_round()
+			var stand := sk.parts_of(core).map(_numbers)
+			dealt.sort()
+			stand.sort()
+			assert_eq(stand, dealt, "%s at tier %d: back as it was dealt" % [id, t + 1])
+		cores += 1
+	assert_true(cores > 0, "content has a core whose parts grow back")
+
+
+## So is what a summon calls back of the pack's own leaders (the Wild Huntsman's Horn); the rank and
+## file a summon calls stand at content's numbers at any tier, as every one does.
+func test_a_summon_calls_an_elite_at_its_battles_tier_and_the_rank_and_file_at_their_own() -> void:
+	var db := ContentDB.load_default()
+	var calls := {true: 0, false: 0}
+	for id in db.foes.keys():
+		for a in db.foes[id].get("actions", []):
+			var who := str(a.get("foe", ""))
+			if str(a.get("effect", "")) != "summon" or not db.foes.has(who) or str(a.get("status", "")) == "planned":
+				continue
+			var sk := _against(db, Battle.make_listed_unit(db, [[str(id), 1], [who, 1]] if who != str(id) else [[who, 2]], 2))
+			var dealt: Foe = sk.field_foes().filter(func(f: Foe) -> bool: return f.content_id == who)[-1]
+			var caller: Foe = sk.field_foes().filter(func(f: Foe) -> bool: return f.content_id == str(id))[0]
+			dealt.hp = 0
+			dealt.stays_down = true
+			sk._clear_dead()
+			caller.action = db.make_foe(str(id)).actions.filter(func(m) -> bool: return str(m.get("id", "")) == str(a["id"]))[0]
+			sk._foe_acts(caller, sk.mechs[0])
+			var up: Array = sk.field_foes().filter(func(f: Foe) -> bool: return f.content_id == who and f.joined)
+			assert_true(up.size() > 0, "%s's %s is answered" % [id, a["id"]])
+			for f in up:
+				assert_eq(_numbers(f), _numbers(dealt), "%s's %s: %s as the pack was dealt one" % [id, a["id"], who])
+			calls[db.is_elite(who)] += 1
+	assert_true(calls[true] > 0 and calls[false] > 0, "content has both: %s" % str(calls))
+
+
+## A list a runner names is fielded as the battle fields the same unit: a boss with its escort at the
+## tier, a composition on its own grid.
+func test_a_listed_unit_deals_what_a_battle_deals() -> void:
+	var db := ContentDB.load_default()
+	var bosses := 0
+	for fid in db.factions.keys():
+		for boss_id in db.bosses_of(str(fid)):
+			for t in range(ContentDB.BOSS_TIERS.size()):
+				var made := Battle.make_boss_unit(db, str(fid), t, boss_id, [boss_id])
+				var listed := Battle.make_listed_unit(db, [[boss_id, 1]] + made.members, t)
+				assert_eq(Array(db.foes_for(listed)).map(_dealt), Array(db.foes_for(made)).map(_dealt), "%s at tier %d" % [boss_id, t + 1])
+				bosses += 1
+		for t in [1, 2, 3]:
+			for c in db.compositions(str(fid), t):
+				if str(c["size"]) == "escort":
+					continue
+				var sq := Battlefield.pack_of(c, str(fid))
+				sq.boss_tier = t - 1
+				var listed := Battle.make_listed_unit(db, c["members"], t - 1, c["layout"])
+				assert_eq(Array(db.foes_for(listed)).map(_dealt), Array(db.foes_for(sq)).map(_dealt), "%s at tier %d" % [c["id"], t])
+				assert_eq(listed.layout, sq.layout, "%s: its grid" % c["id"])
+	assert_true(bosses > 0, "content has bosses")
+
+
+static func _dealt(f: Foe) -> Array:
+	return _numbers(f) + [f.commands, f.escorts, f.joined]
 
 
 func test_the_validator_holds_an_armour_step_to_the_foes_that_scale() -> void:

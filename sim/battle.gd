@@ -346,6 +346,23 @@ static func make_boss_unit(content: ContentDB, faction_id: String, t: int, boss_
 	return u
 
 
+## Foes given as a list ([id, count] each: a runner's cell) as the one unit a battle fields them in,
+## so a fight set up from a list deals its leaders, and what it calls up, as the game's do: a
+## domain's boss at its head commands the rest as its escort, and any other list is a pack, its grid
+## with it. At the tier, 0 to 2; unplaced and undressed, as make_boss_unit's.
+static func make_listed_unit(content: ContentDB, members: Array, t: int = 0, grid: Array = []) -> Unit:
+	var head := str(members[0][0])
+	var u: Unit
+	if content.is_boss(head):
+		u = make_boss_unit(content, content.faction_of_foe(head), t, head, [head], ["", 0])
+		u.set_members(members.slice(1))
+		u.layout = grid.duplicate()
+	else:
+		u = Battlefield.pack_of({"members": members, "layout": grid}, content.faction_of_foe(head))
+		u.boss_tier = t
+	return u
+
+
 ## The graded tide's opening (Ryan, 24 November: "There needs to be more packs on the field at the
 ## start, for sure"): packs before every band of the wall, each of its band's rating and each
 ## its own moves from the row before the wall, as [band, rating, column, moves], in the order
@@ -1790,13 +1807,6 @@ func ground_terrain(group: Array) -> int:
 	return int(map.terrain.get(ground_hex(group), BattleMap.Terrain.PLAIN))
 
 
-## What a skirmish of this battle calls up content with (a summon, a split, a part regrowing):
-## the content database's foes. A fight resumed from a save takes it too (the mechanics audit,
-## 25 October: without it a resumed fight never split, summoned or regrew).
-func foe_factory() -> Callable:
-	return func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
-
-
 ## A fight's seed from what the fight is, never from how many fights opened before it (Ryan, 7
 ## November: "If the dice order affects reproduction, then we should fix that"): the battle's
 ## seed, the turn, its packs and its machines, so the same fight rolls the same dice whichever
@@ -1819,7 +1829,7 @@ func _build_skirmish(group: Array) -> Skirmish:
 	var sk := Skirmish.new(fight_seed(group), columns)
 	sk.terrain = ground_terrain(group)
 	sk.ground = map.ground_id(ground_hex(group))
-	sk.foe_factory = foe_factory()   # a summoning action calls up content
+	sk.foe_factory = db.foe_factory()
 	# A dealt layout places its pack (the long wall brief, section 6): a fight holds one pack, a
 	# catch's included.
 	var enemies := group.filter(func(x: Unit) -> bool: return x.is_enemy() and field.units.has(x))

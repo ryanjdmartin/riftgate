@@ -2074,11 +2074,11 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   and a summoner with room for none never picks the summon. A summon may call back only what its
   pack has lost (the Wild Huntsman's Horn): it is picked only while fewer of the kind it calls
   stand in the fight than rode out with the pack, and calls no more than that, so the pack never
-  grows past its start.
+  grows past its start. An elite it calls stands at its battle's tier, as the ones that rode out do.
 - **A corpse**: a part that falls and will grow back leaves its corpse in its slot, drawn dimmed
-  with the rounds until it regrows, and grows back there; no swap or arrival takes the slot
-  meanwhile. A part with no corpse to grow into takes the nearest empty slot of its rank,
-  or waits for one. The corpses go with their core.
+  with the rounds until it regrows, and grows back there at the numbers it was dealt; no swap or
+  arrival takes the slot meanwhile. A part with no corpse to grow into takes the nearest empty
+  slot of its rank, or waits for one. The corpses go with their core.
 
 ### Withdrawal
 A fight has no withdrawal: it ends in the pack's fall or the machines' wreck (a campaign's battle
@@ -2466,7 +2466,7 @@ a stat.
   the finale's line; it stands while one of its commanders does and holds the rift whatever
   its escort. It stands at the battle's tier (the tiers as the Gauntlet shows them, one
   to three: in the campaign tier two runs from Convergence 4 and tier three from 8, and the
-  finale at 12 takes tier three's numbers): its commanders' HP ×1.1 at tier two and
+  finale at 12 takes tier three's numbers): its commanders' HP and their parts' ×1.1 at tier two and
   ×1.25 at tier three, their attack +1 and +2, a boss whose kit is armour its `armour_step` more
   armour a tier above one (the Cinder Tortoise 1, 2 and 3). Its escort is curated, never grown by
   the tier: its domain's `escort` composition at the battle's tier, one that names the boss first
@@ -2620,8 +2620,8 @@ a stat.
   spent, the same roll picking which among those not yet sent, so every domain may meet them,
   none waits on them and nobody learns an order. An elite
   may come again in a later battle, never twice in one; a run never repeats a boss. Every elite
-  stands at the battle's tier as a boss does, its HP and attack the tier's, the other members of
-  its composition at their own. The last Fracture is the Rupture:
+  stands at the battle's tier as a boss does, its parts with it, its HP and attack the tier's, the
+  other members of its composition at their own. The last Fracture is the Rupture:
   the boss's seal breaks, and nothing else breaks it. A battle whose opening and tide count no
   pack sizes no Rupture, and its boss stands unsealed from the first turn (no pack is sent
   such a battle in the game; the rule is said so the edge is one). A field cleared with the seal standing

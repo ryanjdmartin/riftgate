@@ -427,13 +427,14 @@ func encounter_unit(enc: Dictionary) -> Unit:
 		"final":
 			var hero := str(enc.get("foe", ""))
 			# The campaign's final: the hero with its domain's wildlife in the other columns.
-			return Battle.make_boss_unit(db, domain, tier(), hero, [hero], ["", Skirmish.DEFAULT_COLUMNS - 1]) if db.foes.has(hero) else null
+			return Battle.make_boss_unit(db, domain, tier(), hero, [hero], ["", Skirmish.DEFAULT_COLUMNS - 1], ramp()) if db.foes.has(hero) else null
 		"elite":
 			var c := db.elite_composition(lead, tier() + 1, str(enc.get("foe", "")))
 			if not c.is_empty():
 				var sq := Battlefield.pack_of(c, lead)
 				if sq != null:
 					sq.boss_tier = tier()   # an elite stands at its battle's tier (31 October), as the field's do
+					sq.boss_step = ContentDB.step_in_tier(tier(), ramp())
 					return sq
 	return formation_unit(domain, int(enc.get("index", 0)))
 
@@ -492,13 +493,13 @@ func open_fight() -> Skirmish:
 	if current != null:
 		return current
 	var sk := Skirmish.new(rng.randi())
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
+	sk.foe_factory = db.foe_factory()
 	for u in live_units():
 		sk.add_mech(u)
 	sk.set_powers(Commander.build(powers, db))
 	var unit := encounter_unit(encounters[fight])
 	if unit != null:
-		sk.add_foes(db.foes_for(unit))
+		sk.add_foes(db.foes_for(unit), unit)
 		sk.layout = unit.layout.duplicate()   # a layout places its pack as on the map (section 6)
 	current = sk
 	return sk

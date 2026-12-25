@@ -120,7 +120,7 @@ func _chain(sq: Array, fac: String, seed_value: int) -> Dictionary:
 		if live.is_empty():
 			break
 		var sk := Skirmish.new(seed_value * 1009 + k * 7)
-		sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
+		sk.foe_factory = db.foe_factory()
 		for u in live:
 			u.shield = u.shield_max   # the shield full as the fight opens, as Battle._build_skirmish opens one
 			sk.add_mech(u)

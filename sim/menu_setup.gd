@@ -300,7 +300,7 @@ func make_skirmish() -> Skirmish:
 		sq.id = 90
 		sq.display_name = str(c["id"]).replace("_", " ")
 		sq.boss_tier = clampi(fight_tier - 1, 0, 2)
-		sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
+		sk.foe_factory = db.foe_factory()
 		sk.add_foes(db.foes_for(sq), sq)
 		sk.layout = sq.layout.duplicate()
 		return sk if not sk.dealt.is_empty() else null
@@ -327,7 +327,7 @@ func make_skirmish() -> Skirmish:
 		unit.set_members(members)
 	if unit == null:
 		return null
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
+	sk.foe_factory = db.foe_factory()
 	sk.add_foes(ContentDB.fit_grid(db.foes_for(unit)), unit)
 	if sk.dealt.is_empty():
 		return null

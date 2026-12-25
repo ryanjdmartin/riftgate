@@ -224,7 +224,7 @@ static func from_dict(d: Dictionary) -> Battle:
 	var sd = d.get("skirmish", null)
 	if sd is Dictionary:
 		b.current = _skirmish_from(sd, b.field)
-		b.current.foe_factory = b.foe_factory()   # a resumed fight splits, summons and regrows as the fresh one did
+		b.current.foe_factory = b.db.foe_factory()
 	b.lineup = _strings(d.get("lineup", []))
 	var esc: Array = d.get("escort", [])
 	b.escort = [str(esc[0]), int(esc[1])] if esc.size() >= 2 else []
@@ -1200,9 +1200,12 @@ static func gauntlet_from_dict(d: Dictionary) -> Gauntlet:
 		r.units.append(_unit_from(ud))
 	var sd = d.get("skirmish", null)
 	if sd is Dictionary:
-		var by_id := func(uid: int) -> Unit: return r.unit_of(uid)
+		# The fight's machines by their ids and its pack, which has none of its own (0): the encounter's
+		# unit again, as the fight opened on it (Gauntlet.open_fight).
+		var pack := r.encounter_unit(r.encounters[r.fight])
+		var by_id := func(uid: int) -> Unit: return pack if uid == 0 else r.unit_of(uid)
 		r.current = _skirmish_build(sd, by_id)
-		r.current.foe_factory = func(foe_id: String) -> Foe: return r.db.make_foe(foe_id) if r.db.foes.has(foe_id) else null
+		r.current.foe_factory = r.db.foe_factory()
 	r.rewards = []
 	for rd in d.get("rewards", []):
 		var reward := {"kind": str(rd.get("kind", "")), "choices": []}

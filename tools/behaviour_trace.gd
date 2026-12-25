@@ -280,24 +280,10 @@ func _fight(db: ContentDB, team: Array, p: Dictionary, k: int, seed_value: int, 
 	for m in team:
 		uid += 1
 		sk.add_mech(db.make_mech(str(m[0]), uid, Vector2i.ZERO, m[1], []))
-	var foes: Array = []
-	for entry in p["mix"]:
-		for n in range(int(entry[1])):
-			var fo := db.make_foe(str(entry[0]))
-			if int(p.get("tier", 0)) > 0 and (db.is_boss(str(entry[0])) or db.is_elite(str(entry[0]))):
-				db.scale_boss(fo, int(p["tier"]))
-			foes.append(fo)
-	var fielded: Array = []
-	for fo in foes:
-		fielded.append(fo)
-		for pt in db.parts_for(fo):
-			if int(p.get("tier", 0)) > 0 and db.is_boss(fo.content_id):
-				db.scale_boss(pt, int(p["tier"]))   # a boss's parts at its tier; an elite's at their own (ContentDB.foes_for)
-			fielded.append(pt)
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
-	sk.add_foes(fielded)
-	if p.has("layout"):
-		sk.layout = Array(p["layout"]).duplicate()
+	var pack := Battle.make_listed_unit(db, p["mix"], int(p.get("tier", 0)), p.get("layout", []))
+	sk.foe_factory = db.foe_factory()
+	sk.add_foes(db.foes_for(pack), pack)
+	sk.layout = pack.layout.duplicate()
 	sk.begin()
 	sk._emit("begin", sk._new_log() + "\n" + sk._state())
 	var pol := Policy.make(k, seed_value)

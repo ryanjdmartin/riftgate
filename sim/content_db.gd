@@ -953,13 +953,22 @@ func foes_for(sq: Unit) -> Array[Foe]:
 			continue
 		for i in range(int(e[1])):
 			var f := make_foe(fid)
-			if is_elite(fid):
-				scale_boss(f, sq.boss_tier, sq.boss_step)   # every elite stands at its battle's tier as a boss does (Ryan, 2 November)
 			f.pack_id = sq.id
 			f.escorts = sq.is_boss
-			out.append(f)
-			out.append_array(parts_for(f))
+			var stand: Array[Foe] = [f]
+			stand.append_array(parts_for(f))
+			if is_elite(fid):
+				for n in stand:
+					scale_boss(n, sq.boss_tier, sq.boss_step)   # every elite stands at its battle's tier as a boss does, its parts with it (Ryan, 2 November)
+			out.append_array(stand)
 	return out
+
+
+## What a fight calls content up with (a summon, a split, a part growing back: Skirmish.foe_factory):
+## a foe by its id, null where content has none. A fight resumed from a save takes it too (the
+## mechanics audit, 25 October: without it a resumed fight never split, summoned or regrew).
+func foe_factory() -> Callable:
+	return func(foe_id: String) -> Foe: return make_foe(foe_id) if foes.has(foe_id) else null
 
 
 ## A boss unit at its battle's tier, 0 to 2 (Ryan, 25 and 26 October: bosses scale to the tier,
@@ -1031,7 +1040,7 @@ static func fit_grid(list: Array[Foe]) -> Array[Foe]:
 ## so the plaque, the codex and a save read them as its own. A boss whose kit is armour grows it
 ## by its `armour_step` a tier above one, from a lighter start (Ryan, 31 October: "just the ones
 ## that have it", since a tier-one team has little against armour; the Cinder Tortoise's 1, 2, 3).
-func scale_boss(f: Foe, t: int, step: int = 0) -> void:
+static func scale_boss(f: Foe, t: int, step: int = 0) -> void:
 	var s := boss_tier(t)
 	f.hp_max = maxi(1, roundi(f.hp_max * float(s["hp"]) * (1.0 + float(leader_step_trial * clampi(step, 0, Campaign.TIER_EVERY - 1)) / 100.0)))
 	f.hp = f.hp_max
