@@ -6720,15 +6720,7 @@ func _do_reboot(i: int) -> bool:
 	Sound.play("vent")
 	if sealed_before and not Effects.is_sealed(sk.mechs[i].unit):
 		_form_shift_at(0.0, i, false)   # a reboot opens a sealed machine: its shell bursts as the die drops
-	if is_inside_tree():
-		for act in sk.last_acts:   # a machine a last act struck holds its gauges until the act lands
-			var g: Array = act.get("gauges", [])
-			for k in range(mini(g.size(), (act["mechs"] as Array).size())):
-				if not _shown_gauges.has(int(act["mechs"][k])):
-					_shown_gauges[int(act["mechs"][k])] = g[k]
 	_refresh()
-	if sk.outcome != Skirmish.Outcome.NONE:
-		_show_outcome(sk.outcome)
 	return true
 
 

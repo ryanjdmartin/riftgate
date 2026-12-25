@@ -4777,18 +4777,18 @@ func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
 		return
 	if f.has_keyword(f.action, "scorch"):
 		var ns := f.rider(f.action, "scorch") * landed
-		_fire_on(t, "scorched", ns, f)
-		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": ns, "status": str(Effects.status_name("scorched"))}))
+		if _fire_on(t, "scorched", ns, f):
+			log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": ns, "status": str(Effects.status_name("scorched"))}))
 	if f.has_keyword(f.action, "ablate"):
 		var nb := f.rider(f.action, "ablate") * landed
-		_fire_on(t, "ablating_mech", nb, f)
-		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nb, "status": str(Effects.status_name("ablating_mech"))}))
+		if _fire_on(t, "ablating_mech", nb, f):
+			log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nb, "status": str(Effects.status_name("ablating_mech"))}))
 	# Primed (a stoker's, 28 October; the primers' format since 15 November): each blow of a
 	# move that strikes leaves Ablating 1, as an Ablate rider would, and the move spends a
 	# stack (_enemy_turn).
 	if Effects.stacks_of(f, "primed") > 0:
-		_fire_on(t, "ablating_mech", landed, f)
-		log.append(Templates.say("log.gains_cause", {"target": t.unit.display_name, "n": landed, "status": str(Effects.status_name("ablating_mech")), "cause": Templates.say("log.whose", {"name": f.display_name, "piece": str(Effects.status_name("primed"))})}))
+		if _fire_on(t, "ablating_mech", landed, f):
+			log.append(Templates.say("log.gains_cause", {"target": t.unit.display_name, "n": landed, "status": str(Effects.status_name("ablating_mech")), "cause": Templates.say("log.whose", {"name": f.display_name, "piece": str(Effects.status_name("primed"))})}))
 	if f.has_keyword(f.action, "jam") and t.face_index >= 0:
 		# Jam: the entry the die shows is Jammed, switched off until the machine reboots.
 		Effects.disable_entry(t.unit, t.face_index, "foe:" + f.content_id, Effects.JAM_REBOOT)
@@ -4802,8 +4802,8 @@ func _resolve_riders(f: Foe, t: MechState, landed: int) -> void:
 		# point more on every blow it takes a stack, so the pack's blows after this move land
 		# harder; the stacks halve as its next turn starts, and an ally's Cleanse lifts them.
 		var nc := f.rider(f.action, "brittle") * landed
-		_fire_on(t, "brittled_mech", nc, f)
-		log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nc, "status": str(Effects.status_name("brittled_mech"))}))
+		if _fire_on(t, "brittled_mech", nc, f):
+			log.append(Templates.say("log.gains", {"target": t.unit.display_name, "n": nc, "status": str(Effects.status_name("brittled_mech"))}))
 	if f.has_keyword(f.action, "expose") and not _any_exposed():
 		# One machine at a time, and never a mark renewed (the rule of announcing, legal_actions):
 		# a blow whose rider this is may be its foe's one move (the Piercing Eye's Gaze), so the
@@ -5155,11 +5155,15 @@ func expose_rider_lands(f: Foe) -> bool:
 
 
 ## A status a Sprite lays on a machine (every debuff of its riders and its moves): nothing where the
-## machine turns it away (turned_by, the one question); true when it landed.
+## machine turns it away (turned_by, the one question) or is immune to it, which the log tells here;
+## true when it landed, the gain its caller's to tell.
 func _fire_on(t: MechState, id: String, n: int, f: Foe) -> bool:
 	if not turned_by(t).is_empty():
 		return false
-	return Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n) != null
+	if Effects.stack(t.unit, Effects.STATUS[id], Effects.SKIRMISH, "foe:" + f.content_id, n) != null:
+		return true
+	log.append(Templates.say("log.immune", {"name": t.unit.display_name, "status": str(Effects.status_name(id))}))
+	return false
 
 
 # ---------------------------------------------------------------- resolution
@@ -6871,8 +6875,7 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 		"ablate":
 			# A Ward turns away every rider a foe lays on its machine, a special's as a blow's
 			# (Ryan, 25 October: "Should stop all riders, even from non-damaging attacks").
-			if not _move_turned(f, t, a, "stokes"):
-				_fire_on(t, "ablating_mech", maxi(1, value), f)
+			if not _move_turned(f, t, a, "stokes") and _fire_on(t, "ablating_mech", maxi(1, value), f):
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "stokes"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name("ablating_mech"))})}))
 			_debuff_hit(f, t)
 		"doom":
@@ -6883,15 +6886,13 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			var doom := str(a.get("doom", ""))
 			if _move_turned(f, t, a, doom):
 				pass
-			elif Effects.DOOMS.has(doom):
-				_fire_on(t, doom, maxi(1, value), f)
+			elif Effects.DOOMS.has(doom) and _fire_on(t, doom, maxi(1, value), f):
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, doom), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name(doom))})}))
 			_debuff_hit(f, t)
 		"brittle":
 			# Brittle on its target, a curse (the Mandragora's scream on its killer, 19 November):
 			# a point more on every blow a foe lands on it a stack, halving as its turn starts.
-			if not _move_turned(f, t, a, "curses"):
-				_fire_on(t, "brittled_mech", maxi(1, value), f)
+			if not _move_turned(f, t, a, "curses") and _fire_on(t, "brittled_mech", maxi(1, value), f):
 				log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.gains", {"target": t.unit.display_name, "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))})}))
 			_debuff_hit(f, t)
 		"brittle_all":
@@ -6902,8 +6903,8 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			for ms in targetable_mechs(f):
 				if _move_turned(f, ms, a, "curses"):
 					continue
-				_fire_on(ms, "brittled_mech", maxi(1, value), f)
-				cracked.append(ms.unit.display_name)
+				if _fire_on(ms, "brittled_mech", maxi(1, value), f):
+					cracked.append(ms.unit.display_name)
 			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "curses"), "result": Templates.say("log.these_gain", {"names": ", ".join(cracked), "n": maxi(1, value), "status": str(Effects.status_name("brittled_mech"))}) if not cracked.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("brittled_mech"))})}))
 			_debuff_hit_all(f)
 		"sap_all":
@@ -6913,8 +6914,8 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			for ms in targetable_mechs(f):
 				if _move_turned(f, ms, a, "saps"):
 					continue
-				_fire_on(ms, "sapped", maxi(1, value), f)
-				sapped.append(ms.unit.display_name)
+				if _fire_on(ms, "sapped", maxi(1, value), f):
+					sapped.append(ms.unit.display_name)
 			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "saps"), "result": Templates.say("log.these_gain", {"names": ", ".join(sapped), "n": maxi(1, value), "status": ContentDB.load_default().term_name("sapped")}) if not sapped.is_empty() else Templates.say("log.none_gains", {"status": ContentDB.load_default().term_name("sapped")})}))
 			_debuff_hit_all(f)
 		"swallow":
@@ -7045,8 +7046,8 @@ func _foe_acts(f: Foe, t: MechState, step: Dictionary = {}) -> void:
 			for ms in targetable_mechs(f):
 				if _move_turned(f, ms, a, "erupts"):
 					continue
-				_fire_on(ms, "scorched", maxi(1, value), f)
-				names.append(ms.unit.display_name)
+				if _fire_on(ms, "scorched", maxi(1, value), f):
+					names.append(ms.unit.display_name)
 			log.append(Templates.say("log.move", {"name": f.display_name, "move": _move_name(f, a, "erupts"), "result": Templates.say("log.these_gain", {"names": ", ".join(names), "n": maxi(1, value), "status": str(Effects.status_name("scorched"))}) if not names.is_empty() else Templates.say("log.none_gains", {"status": str(Effects.status_name("scorched"))})}))
 			_debuff_hit_all(f)
 		"corrupt_all":
@@ -8397,7 +8398,7 @@ func _suppress(foe: Foe, through_ward := false) -> bool:
 	# foe loses its next.
 	var next := _round_over or _acted.has(foe) or foe.fresh
 	if foe.immune_to("suppress"):
-		log.append(Templates.say("log.immune_suppress", {"name": foe.display_name, "status": str(Effects.status_name("suppressed"))}))
+		log.append(Templates.say("log.immune", {"name": foe.display_name, "status": str(Effects.status_name("suppressed"))}))
 		return false   # its own Ability (Foe.immune): nothing gained, and nothing for the Paradox
 	if suppressed_through(foe, round + 1 if next else round):
 		log.append(Templates.say("log.already", {"name": foe.display_name, "status": str(Effects.status_name("suppressed"))}))
@@ -8977,9 +8978,12 @@ func _note_break(ms: MechState) -> void:
 	ms.shield_broken = true
 	if not ms.rebooting:
 		log.append(Templates.say("log.shield_broken", {"name": ms.unit.display_name, "status": ContentDB.load_default().term_name("broken")}))
-	# What lasts until the shield breaks goes with it, every stack, a reboot's drop included
-	# (Hardened Light: Ryan, 18 November, "The reboot breaks it yes. When it breaks, it loses all
-	# of them").
+	_goes_with_shield(ms)
+
+
+## What lasts until a shield breaks goes, every stack, as it does and at a reboot's drop (Hardened
+## Light: Ryan, 18 November, "The reboot breaks it yes. When it breaks, it loses all of them").
+func _goes_with_shield(ms: MechState) -> void:
 	for name in Effects.clear_on_break(ms.unit):
 		log.append(Templates.say("log.goes_with_shield", {"name": ms.unit.display_name, "status": name}))
 
@@ -9055,6 +9059,7 @@ func _reboot_now(ms: MechState, why: String = "") -> void:
 	var dropped := ms.unit.shield
 	ms.unit.shield = 0
 	_note_break(ms)
+	_goes_with_shield(ms)   # off a shield broken already too, whose machine may have gained some since
 	# A reboot opens a sealed machine (Ryan, 17 November: "Polar bear unseals when rebooting.
 	# It's a good change because you're never accidentally stuck sealed, and a weaponless build
 	# is possible if you wanted it for some reason"): the shell and its armour go at the drop,

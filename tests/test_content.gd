@@ -1180,23 +1180,6 @@ func test_face_round_trips_through_json() -> void:
 	assert_true(back.has(Face.Keyword.ABLATE) and back.has(Face.Keyword.SUPPRESS), "both keywords kept")
 
 
-func test_chassis_cooling_is_read_and_never_negative() -> void:
-	var db := ContentDB.new()
-	db.load_dir(ContentDB.DIR)
-	assert_true(db.validate().is_empty(), "content validates")
-	for id in db.chassis.keys():
-		var u := db.make_mech(id)
-		assert_eq(u.cooling, int(db.chassis[id].get("cooling", 0)), "%s cooling read from content (0 when absent)" % id)
-	var c: Dictionary = db.chassis["kite"].duplicate(true)
-	c["cooling"] = -5
-	db.chassis["frozen"] = c
-	var hit := false
-	for e in db.validate():
-		if e.begins_with("chassis frozen") and e.contains("cooling"):
-			hit = true
-	assert_true(hit, "negative cooling is refused")
-
-
 ## A chassis carries no field recharge, no shield regen and no cooling of its own: the reboot is
 ## how both gauges come back (folded in 15 November), so the validator refuses the three keys.
 ## What a loadout grants of either shows in the codex, and nothing shows where nothing is granted.
@@ -1223,6 +1206,18 @@ func test_a_chassis_has_no_recharge_regen_or_cooling_of_its_own() -> void:
 				refused[tag] = true
 	for tag in cases.keys():
 		assert_true(refused.has(tag), "%s %s on a chassis is refused" % [cases[tag][0], str(cases[tag][1])])
+	# Nor by a tier: the standard lift and a chassis's own give neither.
+	for stat in ["cooling", "shield_regen"]:
+		var lifted := ContentDB.new()
+		lifted.load_dir(ContentDB.DIR)
+		lifted.tier_lift = lifted.tier_lift.duplicate(true)
+		lifted.tier_lift["stats"][stat] = 1
+		var probe := base.duplicate(true)
+		probe["tier_lift"] = {"stats": {stat: 1}}
+		lifted.chassis["probe_lift"] = probe
+		var said := lifted.validate()
+		assert_true(said.any(func(e: String) -> bool: return e.begins_with("tier_lift:") and e.contains(stat)), "%s in the standard lift is refused" % stat)
+		assert_true(said.any(func(e: String) -> bool: return e.begins_with("chassis probe_lift:") and e.contains(stat)), "%s in a chassis's own is refused" % stat)
 	db.chassis["probe_plain"] = base.duplicate(true)
 	var plain := db.make_mech("probe_plain")
 	var bare: Dictionary = db.codex_for_unit(plain)

@@ -457,7 +457,7 @@
   {"id": "log.when_hit", "text": "When Hit", "fills": []},
   {"id": "log.spills", "text": "{name} spills over: {n} into {target}", "fills": ["name", "n", "target"]},
   {"id": "log.runs_hot", "text": "{name} runs hot: +{n} {status}", "fills": ["name", "n", "status"]},
-  {"id": "log.immune_suppress", "text": "{name} is Immune: {status} does not land", "fills": ["name", "status"]},
+  {"id": "log.immune", "text": "{name} is Immune: {status} does not land", "fills": ["name", "status"]},
   {"id": "log.already", "text": "{name} is already {status}", "fills": ["name", "status"]},
   {"id": "log.numbed_strip", "text": "{name}: -1 {status} instead of {suppressed} ({left} left)", "fills": ["name", "status", "suppressed", "left"]},
   {"id": "log.golden_breaks", "text": "{name} loses {status} under {suppressed}", "fills": ["name", "status", "suppressed"]},

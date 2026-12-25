@@ -3054,14 +3054,12 @@ func _validate_chassis(errs: Array[String]) -> void:
 	# stocks components up to its own tier at tiers one and two, and a tier three to tier two (the
 	# bible's tiers row; the validator's half since 11 November, with the Skua's Pod), so a
 	# tier-three component is only ever found.
-	# The standard lift a tier (tier_step): stat lines the engine knows, whole numbers.
+	# The standard lift a tier (tier_step).
 	var lift_stats = tier_lift.get("stats", {})
 	if not (lift_stats is Dictionary):
 		errs.append("tier_lift: stats is a stat -> number map")
 	else:
-		for k in lift_stats.keys():
-			if not Effects.STATS.has(str(k)) or not (lift_stats[k] is float or lift_stats[k] is int) or float(lift_stats[k]) != floorf(float(lift_stats[k])):
-				errs.append("tier_lift: stats %s must be one of %s, a whole number" % [str(k), ", ".join(Effects.STATS)])
+		_validate_lift("tier_lift: stats", lift_stats, errs)
 	var capital := capital_maker()
 	var stocked_ids := {}
 	var fixed_ids := {}
@@ -3124,16 +3122,14 @@ func _validate_chassis(errs: Array[String]) -> void:
 		if c.has("designation") and str(c["designation"]).strip_edges().is_empty():
 			errs.append("%s: designation is empty" % where)
 		# A chassis's own lift a tier, on top of the standard one (tier_step; the White Rhino's armour,
-		# 14 December): stat lines the engine knows, whole numbers.
+		# 14 December).
 		if c.has("tier_lift"):
 			var own = c["tier_lift"]
 			var own_stats = own.get("stats", null) if own is Dictionary else null
 			if not (own_stats is Dictionary) or (own as Dictionary).keys().any(func(k) -> bool: return not ["stats", "design"].has(str(k))):
 				errs.append("%s: tier_lift is {stats: a stat -> number map}, what the chassis gains a tier on top of the standard lift" % where)
 			else:
-				for k in own_stats.keys():
-					if not Effects.STATS.has(str(k)) or not (own_stats[k] is float or own_stats[k] is int) or float(own_stats[k]) != floorf(float(own_stats[k])):
-						errs.append("%s: tier_lift stats %s must be one of %s, a whole number" % [where, str(k), ", ".join(Effects.STATS)])
+				_validate_lift("%s: tier_lift stats" % where, own_stats, errs)
 		_validate_name_clash(where, str(id), c, errs)
 		if c.has("recharge_combat"):
 			errs.append("%s: recharge_combat is gone; in a fight shield comes only from components (a passive may say otherwise)" % where)
@@ -3293,6 +3289,16 @@ func _validate_branches(where: String, c: Dictionary, errs: Array[String]) -> vo
 				# design space should never be a rule").
 				if eff.has("entry") and not fixed.has(str(eff["entry"])):
 					errs.append("%s: a step tweaks a locked piece, %s, or the passive: an entry names one of them" % [sw, ", ".join(fixed) if not fixed.is_empty() else "none on this chassis"])
+
+
+## A tier's lift (tier_step), the standard one or a chassis's own: stat lines the engine knows, whole
+## numbers, and neither a cooling nor a regen, which no chassis has of its own (the reboot).
+func _validate_lift(where: String, stats: Dictionary, errs: Array[String]) -> void:
+	for k in stats.keys():
+		if not Effects.STATS.has(str(k)) or not (stats[k] is float or stats[k] is int) or float(stats[k]) != floorf(float(stats[k])):
+			errs.append("%s %s must be one of %s, a whole number" % [where, str(k), ", ".join(Effects.STATS)])
+		elif ["cooling", "shield_regen"].has(str(k)):
+			errs.append("%s %s: no chassis cools or regenerates by itself, at any tier" % [where, str(k)])
 
 
 ## A chassis nickname (or id) that is a machine's name in BattleTech, Heavy Gear, Warhammer

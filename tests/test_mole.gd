@@ -314,6 +314,48 @@ func test_a_named_immunity_keeps_that_status_off_its_machine() -> void:
 	assert_true(Effects.stack(u, Effects.STATUS["ablating_mech"], Effects.SKIRMISH, "foe", 1, Effects.DECAY_TURN) != null, "a status it is not immune to lands")
 
 
+## The log tells an immunity as it is: a rider or a move of a Sprite's that laid nothing is no gain.
+func test_the_log_says_an_immune_machine_gained_nothing() -> void:
+	var u := _mole(8, [{"trigger": "static", "effect": "immune", "value": "brittled"}])
+	var beside := _gunner()
+	var foe := Foe.make("revenant", 100, 2)
+	foe.actions = [{"id": "pin", "name": "Pin", "kind": "attack", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": ["brittle"], "brittle": 2, "text": ""},
+		{"id": "scream", "name": "Scream", "kind": "debuff", "effect": "brittle", "value": 2, "weight": 1, "text": ""},
+		{"id": "howl", "name": "Howl", "kind": "debuff", "effect": "brittle_all", "value": 2, "weight": 1, "text": ""}]
+	var sk := _fight([u, beside], [foe])
+	var gains := Templates.say("log.gains", {"target": "Mole", "n": 2, "status": str(Effects.status_name("brittled_mech"))})
+	var immune := Templates.say("log.immune", {"name": "Mole", "status": str(Effects.status_name("brittled_mech"))})
+	for i in range(3):
+		sk.log.clear()
+		foe.action = foe.actions[i]
+		foe.target = sk.mechs[0]
+		sk.end_round()
+		assert_false(Effects.has(u, "brittled_mech"), "%s lays none" % foe.actions[i]["name"])
+		assert_false(sk.log.any(func(l: String) -> bool: return l.contains(gains) or l.contains("Mole, Gunner")), "%s is not told as a gain: %s" % [foe.actions[i]["name"], str(sk.log)])
+		assert_true(sk.log.has(immune), "but as the immunity it met")
+		sk.start_round()
+	assert_true(Effects.has(beside, "brittled_mech"), "the machine beside it gains what the last lays on every one")
+
+
+## The bot holds a burrower's drill, whatever its hit is worth, while its machine is short of its
+## Momentum with its shield or its heat not made good; it drills at the cap, or whole and cold.
+func test_the_bot_holds_the_drill_until_its_machine_is_ready() -> void:
+	var u := _mole()
+	u.shield = 1
+	var foe := _dummy(40)
+	var sk := _fight([u], [foe])
+	var ms: Skirmish.MechState = sk.mechs[0]
+	_dig(sk, 1)
+	assert_true(Effects.stacks_of(u, "momentum") < Effects.store_cap(u, "momentum") and u.shield < u.shield_max, "a turn under: short of its cap, its shield not whole")
+	var bot := Policy.make(Policy.GREEDY, 1)
+	bot.play_round(sk)
+	assert_false(ms.assigned, "the bot leaves its die")
+	assert_true(Effects.has(u, "burrowed") and foe.hp == 40, "and it stays under")
+	u.shield = u.shield_max
+	bot.play_round(sk)
+	assert_true(ms.assigned and foe.hp < 40, "whole and cold, it drills")
+
+
 func test_frozen_momentum_lays_brittle_cryo_a_pin_and_frozen_which_keeps_the_cryo_through_its_cash() -> void:
 	var steps := [{"trigger": "static", "effect": "momentum", "entry": DRILL, "status": "frozen_momentum"}]
 	var u := _mole(8, steps)
