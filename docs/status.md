@@ -546,7 +546,7 @@ it, and every file the publish replaces, again); an agent can read and publish i
   His marks are its `marks` collection, a document an item keyed by its id (the
   script's docstring gives the fields): read them before the fold; republish from the script when
   the proposal moves, never while he is on the page.
-- Mount looks: https://claude.ai/artifact/4TJpBGz1TMGFgqcQK9oHLE (Version 3, 24 December), built by
+- Mount looks: https://claude.ai/artifact/4TJpBGz1TMGFgqcQK9oHLE (Version 4, 24 December), built by
   `tools/pages/mount_looks_page.py` (`db` and `user`, contract 0.2.111) from
   `tools/lowforge/looks/mount_looks.py`, content and the machines' models: the thirty looks, which he
   hangs on any mount of any machine in the hangar's own 3D view (the Cottonmouth's mounts are inside
