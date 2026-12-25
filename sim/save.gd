@@ -153,7 +153,7 @@ static func from_dict(d: Dictionary) -> Battle:
 	b.guest = str(d.get("guest", ""))
 	b.foes_killed = int(d.get("foes_killed", 0))
 	b.menace_killed = int(d.get("menace_killed", 0))
-	b.menace_by = _counts(d.get("menace_by", {}))
+	b.menace_by = _counts(d.get("menace_by", {b.faction: b.menace_killed}))   # saved before the count by domain (25 December), it is all its own domain's
 	b.meter_bonus = int(d.get("meter_bonus", 0))
 	for uid in d.get("pack_paid", {}).keys():
 		b.pack_paid[int(str(uid))] = int(d["pack_paid"][uid])

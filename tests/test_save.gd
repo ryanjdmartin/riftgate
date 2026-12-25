@@ -429,6 +429,19 @@ func test_a_fight_put_down_keeps_its_tallies() -> void:
 	assert_eq(sk.sponsorship["guarded"], 7, "a copy's tallies are its own")
 
 
+## The menace a battle's packs have paid, by domain, rides in its save; a battle a build from before
+## the count by domain (25 December) saved has the whole tally alone, and all of it is its own
+## domain's, as that build banked it.
+func test_a_battles_menace_by_domain_survives_the_trip() -> void:
+	var b := _battle()
+	b.menace_killed = 900
+	b.menace_by = {"peak": 700, "marsh": 200}
+	var d: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(b)))
+	assert_eq(SaveGame.from_dict(d).menace_by, b.menace_by, "each domain's count comes back")
+	d.erase("menace_by")
+	assert_eq(SaveGame.from_dict(d).menace_by, {b.faction: 900}, "a save without it gives the tally to the battle's own domain")
+
+
 ## The Mines (the Lammergeier's, 9 November) ride the save: a foe's Mine is a status, its damage
 ## and its riders, so a resumed fight blows it alike.
 func test_the_mines_survive_the_trip() -> void:
