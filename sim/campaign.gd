@@ -363,10 +363,11 @@ func fronts() -> Array:
 
 
 ## The warning the front card shows (6 October: never a forced last stand): turns until an
-## undefended city's gate bleeds to zero and it falls unfought. -1 when nothing bleeds it.
+## undefended city's gate bleeds to zero and it falls unfought. -1 when nothing bleeds it, as nothing
+## does once the finale is due: no turn is left to end.
 func turns_to_fall(city_id: String) -> int:
 	var c: City = cities.get(city_id)
-	if c == null or c.fallen or c.capital or c.rift.is_empty():
+	if c == null or c.fallen or c.capital or c.rift.is_empty() or finale_due():
 		return -1
 	return int(ceil(float(c.gate) / float(BLEED)))
 

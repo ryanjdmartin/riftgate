@@ -210,7 +210,7 @@ func _refresh() -> void:
 	_clear_page()
 	var phase := _phase()
 	var bay := phase == "draft" or phase == "reward" or IN_BAY.has(phase)   # the panel under the pad
-	_band.visible = run != null and (phase == "hub" or phase == "map" or phase == "brief" or phase == "report")
+	_band.visible = run != null and run.state != Campaign.OVER and (phase == "hub" or phase == "map" or phase == "brief" or phase == "report")
 	_money.visible = run != null
 	if run != null:
 		_band.show_run(run)

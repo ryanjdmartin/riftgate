@@ -789,7 +789,30 @@ func test_a_repair_never_gives_the_capital_up() -> void:
 	assert_eq(s._primary.text, "FORFEIT", "the capital's offers the forfeit")
 	s._on_primary()
 	assert_true(s.run.state == Campaign.OVER and s.run.capital().fallen, "and gives it up")
+	assert_true(s._phase() == "report" and not s._band.visible, "the run's last report shows no count: there is nothing left to count to")
 	s.free()
+
+
+## Once the finale is due no turn is left to bleed a city, so no plate says when one falls.
+func test_no_city_is_said_to_fall_once_the_finale_is_due() -> void:
+	var c := Campaign.new(7)
+	c.history.append({"turn": 0, "result": "withdrew"})
+	var open := c.fronts()
+	var map := MissionMap.new()
+	map.setup(ContentDB.load_default(), Vector2(720, 1280))
+	map.show_run(c, str(open[0]))
+	assert_true(_plate(map, str(open[1])).contains("FALLS IN") and _plate(map, str(open[1])).contains("THEN"), "a front left alone says both: %s" % _plate(map, str(open[1])))
+	c.convergence = Campaign.FINALE_AT - 1
+	c.pass_turn()
+	assert_eq(c.fronts(), [c.capital().id], "the finale is due")
+	map.show_run(c, c.capital().id)
+	for id in open:
+		assert_false(_plate(map, str(id)).contains("FALLS") or _plate(map, str(id)).contains("THEN"), "neither with the finale due: %s" % _plate(map, str(id)))
+	map.free()
+
+
+func _plate(map: MissionMap, id: String) -> String:
+	return " | ".join((map._plates[id]["lines"] as Array).map(func(l) -> String: return str(l[0])))
 
 
 func test_a_stand_down_asks_first_and_reports_what_it_took() -> void:

@@ -805,6 +805,9 @@ func test_an_undefended_gate_bleeds_and_falls_unfought() -> void:
 	assert_eq(c.turns_to_fall(front), 1, "the warning says so")
 	c.pass_turn()
 	assert_true(c.cities[front].fallen, "fallen, with no battle")
+	var next := str(c.fronts()[0])
+	c.convergence = Campaign.FINALE_AT
+	assert_eq(c.turns_to_fall(next), -1, "and once the finale is due nothing more falls: no turn is left")
 
 
 func test_rifts_open_with_the_tier_and_a_guest_joins_from_its_tier() -> void:
