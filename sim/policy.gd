@@ -1151,8 +1151,6 @@ func coating_worth(sk: Skirmish, ms: Skirmish.MechState, sid: String) -> float:
 ## the shield the splash will cost. Suppress counts the blow it stops.
 func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) -> float:
 	var real := f
-	if drill_held(ms, real):
-		return HELD   # whatever its hit is worth
 	f = sk.entry_in_use(ms, f, target)   # as the spend makes it over this foe: its passives, its last use's carry, its lone-target strikes (Skirmish.entry_in_use)
 	var quick := not f.acts_again() and second_action(sk, ms, real)   # its machine's second action this round (the Swift's), none where the use acts again of its own, a carried Rapid included
 	var field := f.reach == Face.Reach.EVERY_FOE   # it targets the field: no foe takes an aimed strike (24 November)
@@ -1254,7 +1252,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 		score += (1.0 - p_kill) * web_score(sk, target)
 	# A burrower's drill (the Mole's Inertia Drill): its turns in the foe (drill_worth). A use on a
 	# foe a drill is in gives that drill's machine a Momentum, a share of a turn more in it.
-	if is_drill(ms, real):
+	if real.component != "" and real.component == str(Effects.burrow_rule(ms.unit).get("piece", "")):
 		score += drill_worth(sk, ms, real, target)
 	elif sk.driller_of(target) != null:
 		score += DRILL_FOCUS
@@ -1427,10 +1425,6 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 
 
 
-## What a spend's own shield costs its machine (the Buzzard's, 18 November): a zap's cost where its
-## shield pays one, the whole shield for a gun that fires it (the Shield-burner Cannon), read as
-## burn_cost reads shield gone this turn. A placeholder, as every weight: the regrowth a break shuts
-## off until the reboot (its carrion) is not counted.
 ## Whether a burrower's drill is still at work in a foe standing (the Mole's): its drill's form of
 ## its own on a live foe, which its next burrow would take home.
 static func drill_working(sk: Skirmish, ms: Skirmish.MechState) -> bool:
@@ -1444,24 +1438,6 @@ static func drill_working(sk: Skirmish, ms: Skirmish.MechState) -> bool:
 			if Effects.DRILL_STATUSES.has(m.id) and m.source == source:
 				return true
 	return false
-
-
-## A spend's score where the bot waits a turn rather than make it: below nothing, so the die is left
-## (play_round).
-const HELD := -1.0
-
-
-## Whether an entry is its machine's drill (the piece a burrower's burrow leaves alone on its die: the
-## Mole's Inertia Drill), which only a machine under shows.
-static func is_drill(ms: Skirmish.MechState, f: Face) -> bool:
-	return f.component != "" and f.component == str(Effects.burrow_rule(ms.unit).get("piece", ""))
-
-
-## Whether a burrower under waits a turn rather than drill (a first cut, 24 November): short of its cap
-## of Momentum, with its shield or its heat not yet made good.
-static func drill_held(ms: Skirmish.MechState, f: Face) -> bool:
-	return is_drill(ms, f) and Effects.stacks_of(ms.unit, "momentum") < Effects.store_cap(ms.unit, "momentum") \
-		and (ms.unit.shield < ms.unit.shield_max or ms.heat > 0)
 
 
 ## The Inertia Drill's mark at a foe (the Mole's; a first cut, 24 November), over its hit, which the
@@ -1601,6 +1577,10 @@ func lured_needles(sk: Skirmish, ms: Skirmish.MechState, f: Face, foes: Array) -
 	return worth
 
 
+## What a spend's own shield costs its machine (the Buzzard's, 18 November): a zap's cost where its
+## shield pays one, the whole shield for a gun that fires it (the Shield-burner Cannon), read as
+## burn_cost reads shield gone this turn. A placeholder, as every weight: the regrowth a break shuts
+## off until the reboot (its carrion) is not counted.
 func shield_spend_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
 	if f == null or ms.shield_broken:
 		return 0.0

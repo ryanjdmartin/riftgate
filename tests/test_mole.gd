@@ -337,23 +337,19 @@ func test_the_log_says_an_immune_machine_gained_nothing() -> void:
 	assert_true(Effects.has(beside, "brittled_mech"), "the machine beside it gains what the last lays on every one")
 
 
-## The bot holds a burrower's drill, whatever its hit is worth, while its machine is short of its
-## Momentum with its shield or its heat not made good; it drills at the cap, or whole and cold.
-func test_the_bot_holds_the_drill_until_its_machine_is_ready() -> void:
+## The bot drills on its machine's first turn under, short of its cap of Momentum and its shield not
+## made good.
+func test_the_bot_drills_on_its_first_turn_under() -> void:
 	var u := _mole()
 	u.shield = 1
 	var foe := _dummy(40)
 	var sk := _fight([u], [foe])
 	var ms: Skirmish.MechState = sk.mechs[0]
 	_dig(sk, 1)
-	assert_true(Effects.stacks_of(u, "momentum") < Effects.store_cap(u, "momentum") and u.shield < u.shield_max, "a turn under: short of its cap, its shield not whole")
-	var bot := Policy.make(Policy.GREEDY, 1)
-	bot.play_round(sk)
-	assert_false(ms.assigned, "the bot leaves its die")
-	assert_true(Effects.has(u, "burrowed") and foe.hp == 40, "and it stays under")
-	u.shield = u.shield_max
-	bot.play_round(sk)
-	assert_true(ms.assigned and foe.hp < 40, "whole and cold, it drills")
+	assert_true(Effects.has(u, "burrowed") and Effects.stacks_of(u, "momentum") < Effects.store_cap(u, "momentum") and u.shield < u.shield_max, "a turn under: short of its cap, its shield not whole")
+	Policy.make(Policy.GREEDY, 1).play_round(sk)
+	assert_true(ms.assigned and foe.hp < 40, "the bot drills all the same")
+	assert_false(Effects.has(u, "burrowed"), "and stands again")
 
 
 func test_frozen_momentum_lays_brittle_cryo_a_pin_and_frozen_which_keeps_the_cryo_through_its_cash() -> void:

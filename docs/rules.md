@@ -1772,9 +1772,8 @@ Ablate, Suppressed, Shocked, Paradox, Vitriol, the Web Bomb, Cryo, Brittle, Expo
   the hitter as ever and leaves the Cryo, a Numbed spent in its place if it has one, and Frozen
   goes. A machine immune to a status takes none of it, whatever lays it.
 - The fight bot burrows a burrower by the reboot's reads, but never while its drill still works
-  in a standing foe unless it overheats; under, it holds the drill until it has its cap of
-  Momentum or is whole and cold, then drills the foe its blows and its mark pay most on, and it
-  leans its squad's uses onto a foe a drill is in.
+  in a standing foe unless it overheats; under, it drills on its first turn there, the foe its
+  blows and its mark pay most on, and it leans its squad's uses onto a foe a drill is in.
 - The fight bot reboots a machine past its maximum, unless a vent it shows takes it back
   under (which saves the burn, its shield broken all the same); one whose shield is broken when a blow is coming or its heat is half spent; one whose
   entry would pass its maximum, where it has heat to shed and this round's blows would take a

@@ -15327,3 +15327,23 @@ gate points let through a win, its tables 1, 3, 5 and 6).
 
 Cited by `docs/economy_pass.md` (the bonus's placeholder and its watch list): a direction, no
 price.
+
+## 25 December: the Mole's drill held by the bot and not, a direction
+
+**The question** (the mechanics audit's): the entries of 20 and 24 November say the bot holds the
+Mole's drill until its cap of Momentum and until its machine is whole and cold. It never did: the
+hold was a -1 added to a score the drill's own hit kept above nothing, so it drilled on its first
+turn under every time. Made to hold (until the cap, or whole and cold), does the bot play the Mole
+better? `tools/balance.gd -- --seeds 20 --policies greedy --rows mole,team:mole@glacial,team:mole@magma --team mole@glacial --team mole@magma`,
+every pack of the matrix (101), each machine alone, 2,020 fights a row, once with the hold and once
+without it, on the audit's branch (`a7b70e48`).
+
+| The machine | The drill held | Not held | 24 November's read, never held |
+|---|---|---|---|
+| The Mole, no pick | 50.7% | 53.6% | 54.1% |
+| The Glacial Mole | 58.7% | 61.2% | 61.0% |
+| The Magma Mole | 58.5% | 61.2% | 61.0% |
+
+Read: the hold costs two and a half to three points in every row, and in each half of the packs, so
+it is out and the bot drills on its first turn under. 24 November's read stands as it was taken. A
+direction at 20 seeds a cell, not a read.
