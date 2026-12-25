@@ -15405,10 +15405,10 @@ now and then on another Sprite. Does a squad lose by its going?
 parts 0 and 5 of 8 (51 cells of 202, 510 fights), the branch at `3c4ff492` with the old line put
 back and without it, the same fights on the same seeds.
 
-| The squad | Won, the old line | Won, without it | HP lost, the old line | HP lost, without it |
+| The squad | Won, the old line | Won, without it | Team hull lost, the old line | Team hull lost, without it |
 |---|---|---|---|---|
 | The Mole, the Polar Bear, the Kite | 92.8% | 94.4% | 17.6% | 16.6% |
 | The Magma Mole, the Badger, the Echidna | 92.3% | 92.3% | 14.1% | 14.0% |
 
-Read: no squad loses by it; two cells of the 51 moved, both for the better. A direction, on two
-squads and a quarter of the packs.
+Read: neither squad loses by it; the wins moved in two cells of the 51, both for the better. A
+direction, on two squads and a quarter of the packs.
