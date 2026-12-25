@@ -1873,10 +1873,13 @@ func _show_report() -> void:
 		_sub.text = "NO BATTLE FOUGHT"
 	else:
 		var result := str(r.get("result", ""))
-		_title.text = "RIFT SEALED" if result == "won" else ("WITHDRAWN. THE CITY FALLS" if result == "withdrew" else "THE CITY FALLS")
+		var falls := "THE CAPITAL FALLS" if bool(r.get("finale", false)) else "THE CITY FALLS"
+		_title.text = "RIFT SEALED" if result == "won" else ("WITHDRAWN. %s" % falls if result == "withdrew" else falls)
 		_sub.text = "%s  ·  %s" % [MissionMap.city_name(_db, run.cities[str(r.get("city", ""))]), _domain_name(str(r.get("faction", "")))]
-		_list.add_child(RunCards.section("THE BATTLE"))
-		for line in _battle_lines(r):
+		var lines := _battle_lines(r)
+		if not lines.is_empty():
+			_list.add_child(RunCards.section("THE BATTLE"))
+		for line in lines:
 			_list.add_child(_line(str(line[0]), line[1]))
 	if not _events.is_empty():
 		_list.add_child(RunCards.section("THE CONVERGENCE"))
@@ -1895,6 +1898,8 @@ func _battle_lines(r: Dictionary) -> Array:
 		out.append(["EVERY FRAME WRECKED", Palette.LOSS])
 	if result == "won":
 		out.append(["GATE RESTORED: %d/%d" % [city.gate, city.gate_max], Palette.HULL])
+	elif bool(r.get("finale", false)):
+		pass   # the capital's own fall is the title's, and takes no toll
 	elif result == "withdrew":
 		out.append(["THE CITY IS CONCEDED. THE CAPITAL'S GATE -%d" % run.fall_toll(), Palette.LOSS])
 	else:

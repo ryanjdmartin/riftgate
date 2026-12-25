@@ -793,6 +793,26 @@ func test_a_repair_never_gives_the_capital_up() -> void:
 	s.free()
 
 
+## The finale is fought for the capital: lost or conceded, its report says the capital falls, never a
+## city's fall and its toll on a gate that has gone.
+func test_a_finale_lost_reports_the_capital_fallen_and_no_toll() -> void:
+	for outcome in [Battle.Outcome.GATE_FALLEN, Battle.Outcome.WITHDRAWN]:
+		var s := _past_the_first()
+		s.run.convergence = Campaign.FINALE_AT - 1
+		s.run.pass_turn()
+		assert_eq(s.run.fronts(), [s.run.capital().id], "the finale is due")
+		s._choose_front(s.run.capital().id)
+		_fight(s, outcome)
+		var said := said_on(s._panel)
+		var conceded: bool = outcome == Battle.Outcome.WITHDRAWN
+		assert_eq(s._title.text, "WITHDRAWN. THE CAPITAL FALLS" if conceded else "THE CAPITAL FALLS", "the title")
+		assert_false(said.contains("THE CITY") or said.contains("GATE -"), "no city's fall, and no toll: %s" % said)
+		assert_false(said.contains("THE BATTLE"), "nor a heading with nothing under it")
+		s._on_primary()
+		assert_eq(s._title.text, "THE RUN IS LOST", "and the run is over")
+		s.free()
+
+
 ## Once the finale is due no turn is left to bleed a city, so no plate says when one falls.
 func test_no_city_is_said_to_fall_once_the_finale_is_due() -> void:
 	var c := Campaign.new(7)
