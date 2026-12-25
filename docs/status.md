@@ -373,8 +373,8 @@ play line in the to-do's Ryan list.
   README's debug switches show each running. The hangar's live view can be driven headless in a
   cloud session (three.js 0.128.0 from npm, the page served locally, Playwright aiming its camera;
   no script kept). Look tests are stills in `docs/looks/`, their choices in their briefs.
-  The thirty looks for a mount (24 December, most of them equipment's) wait for Ryan's marks, and no
-  machine, piece or game code knows one.
+  The thirty looks for a mount (24 December, most of them equipment's) wait for Ryan's marks on their
+  page (Pages), and no machine, piece or game code knows one.
 - **Audio.** Three pairs play (Hold The Line, Night Shift, The Far Bank; `Sound.PAIRS`): a battle
   picks one and loops it, the map half on the field and the battle half in a fight; Hold The Line
   plays its thirty-second round (`hold_sketches.ship`). Low Ground, The Crossing and Full Bore play
@@ -546,6 +546,13 @@ it, and every file the publish replaces, again); an agent can read and publish i
   His marks are its `marks` collection, a document an item keyed by its id (the
   script's docstring gives the fields): read them before the fold; republish from the script when
   the proposal moves, never while he is on the page.
+- Mount looks: https://claude.ai/artifact/4TJpBGz1TMGFgqcQK9oHLE (Version 3, 24 December), built by
+  `tools/pages/mount_looks_page.py` (`db` and `user`, contract 0.2.111) from
+  `tools/lowforge/looks/mount_looks.py`, content and the machines' models: the thirty looks, which he
+  hangs on any mount of any machine in the hangar's own 3D view (the Cottonmouth's mounts are inside
+  its drum), and Claude's six leans behind them. His marks are its `marks` collection, a document an
+  item keyed by its id (the script's docstring gives the fields): read them before a look lands or
+  changes; a republish sends the files that moved, never while he is on the page.
 - The rules sweep: https://claude.ai/artifact/LUUwdjFtsqGsVv3NYWzxpN (Version 2, 20 November),
   from `docs/rules_sweep_proposal.md` by `tools/pages/rules_sweep_page.py`, contract 0.2.96. His
   marks are its `marks` collection, a document an item (`{item, mark, note, by, day, updated}`):

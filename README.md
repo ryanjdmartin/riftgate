@@ -117,7 +117,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
 - `tools/`: each script carries its own usage notes at its head; the commands are below.
   - Generated documents: `export_vocabulary.gd`, `pages/bible_tables.py`,
     `pages/bible_merge.py`, `pages/rules_sweep_page.py`, `pages/terminology_marks_page.py`,
-    `pages/tide_marks_page.py`, `pages/tier_one_bench_page.py`, `synergy_map.py`
+    `pages/tide_marks_page.py`, `pages/tier_one_bench_page.py`, `pages/mount_looks_page.py`,
+    `synergy_map.py`
   - Runners: `balance.gd`, `anchor_read.gd`, `campaign_run.gd`, `battle_run.gd`, `gauntlet_run.gd`,
     `map_survey.gd`, `siege_charge_sim.gd` (the Giant Sloth's Charge tuning), `front_model.gd` (the
     choice of front on the campaign's own engine, every battle won)
@@ -302,6 +303,11 @@ python3 tools/pages/tide_marks_page.py > build/tide_marks.html
 # the tier-one bench as the page Ryan marks on (status has the link), from docs/tier_one_bench_proposal.md alone, failing
 # when its tables and its counts part; publish, then declare capabilities {"db": {}, "user": {}}, his marks in its collection `marks`
 python3 tools/pages/tier_one_bench_page.py > build/tier_one_bench.html
+# the looks a mount could wear as the page Ryan hangs on any machine in 3D and marks (status has the link), from
+# tools/lowforge/looks/mount_looks.py, content and the machines' models, into build/mount_looks/ in about a minute (--project
+# as the look sheets'); publish every file there at its own path, then declare capabilities {"db": {}, "user": {}}, his marks in
+# its collection `marks`
+$BPY_PYTHON tools/pages/mount_looks_page.py
 python3 tools/pages/rules_sweep_page.py > /tmp/rules_sweep.html   # the rules sweep's page for his marks, from docs/rules_sweep_proposal.md
 
 # the hangar page (https://claude.ai/artifact/YAswJ7eGJ43ZFMQ6U1yhuH)

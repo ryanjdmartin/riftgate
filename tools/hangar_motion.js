@@ -3959,11 +3959,12 @@ class Stage {
       this.stand(dt * this.speedK);
       if (this.flights && this.flights.length) this.fly(dt * this.speedK);
       this.controls.update();
-      this.renderer.render(this.scene, this.camera);
+      this.draw();
       this.raf = requestAnimationFrame(step);
     };
     this.raf = requestAnimationFrame(step);
   }
+  draw() { this.renderer.render(this.scene, this.camera); }   // the mount looks' page draws its own (tools/pages/mount_looks_page.py)
   advance(dt) {
     const rig = this.rig;
     if (this.isShape) { this.pivot.rotation.y += 0.5 * dt; return; }   // a class alone turns on its stand
@@ -4134,7 +4135,7 @@ class Stage {
       this.burns.push(part);
     }
   }
-  seek(t) { if (this.rig && this.rig.current) { this.rig.seek(t); this.renderer && this.renderer.render(this.scene, this.camera); this.emit(); } }
+  seek(t) { if (this.rig && this.rig.current) { this.rig.seek(t); this.renderer && this.draw(); this.emit(); } }
 }
 
 window.HangarMotion = {Rig, Route, Stage, MovePath, HoverBalance, curve, cycleCurve, curveAt, sample, sampleCycle, clampDegrees, labelled, MOVE_REF_SPEED};
