@@ -1286,17 +1286,6 @@ func seed_caches(content: ContentDB, seed_arg: int) -> void:
 		behind = behind.filter(func(h: Vector2i) -> bool: return _cache_fits(h))
 
 
-## A cache's kind (`content/loot.json`): the one it was seeded as (seed_caches, the battle screen
-## audit's Structure 2: the engine rolled a kind and kept its tier, and four readers recovered the
-## kind from the tier, right only while the kinds' tiers stay distinct). A cache from before the kind
-## was kept (an older save, a test's hand-made cache) still reads by its tier.
-static func cache_kind(c: Dictionary) -> String:
-	var kind := str(c.get("kind", ""))
-	if kind.is_empty():
-		kind = ContentDB.load_default().loot_kind_of_tier(int(c.get("tier", 1)))
-	return kind
-
-
 ## A cache's kind rolled at `depth` (0 at the wall's end of the field, 1 at the rift's), each kind
 ## weighted between its two weights; "" when nothing weighs.
 func _roll_kind(content: ContentDB, kinds: Array, depth: float, rng: RandomNumberGenerator) -> String:

@@ -14,7 +14,11 @@ extends RefCounted
 ## it travels as a string. Nothing here is shown to the player.
 
 const PATH := "user://battle.json"
-const VERSION := 54   # 2: moves in tens (2 October); 3: the water feature and the map's kind (3 and 4 October); 4: the generator's roads changed under every seed, and the guest, kills and wrecks (6 October); 5: the redesigned round, a turn of actions and fights in place of routes and contacts (8 October); 6: moves in hexes, a move in one go (28 October's movement proposal); 7: the six map shapes, every seed's map laid anew (29 October); 8: the fords and streets three or four in all, every river and city laid anew, and the horde wading (29 October); 9: hunters at ring two, and a sealed-off prey's stand-in in place of the re-pick (29 October); 10: the long wall (the field's size from the ramp, the tide, a pusher's wall segment, one pack one fight, no withdrawal, the shield the fight's, a pack's threat rating and dealt layout; 6 November); 11: no reinforcement inside a fight (a pack is what its slots hold, a regrowing foe's corpse holds its slot, a catch's overflow held back) and the compositions fitted to the ranks (7 November); 12: the field's caches, seeded with the map, and those claimed (7 November); 13: a hunter's catch a fight of its own, and no escort grown by the tier (7 November); 14: a cache's kind by its depth, the seam's upgrade gone (8 November); 15: a composition its grid, the cycle's entries carrying eight cells (8 November); 16: a composition saying whether its pack hunts, never its foes, and a hunter catching at the pounce alone, no pack carrying a ring (8 November); 17: the shapes relaid for the shallow field (the mouth a share of the depth, the fjords and cliffs by the width, the shores' rough ground), every seed's map laid anew (9 November); 18: the Armadillo's id the Polar Bear's, polar_bear (9 November), so a battle saved with the old id is set aside rather than drawn without its model; 19: every id still wearing an old name its name's (9 November): kite, buzzard, oblation_mantle, eleven foes and the compositions named for them; 20: the Lammergeier's Mines on foes, a foe status, in place of the slots' shots (9 November); 21: the refit pass's model landed (10 November): the stock dice with no shield or vent, the Halo Shield's id its name's (halo_projector), every chassis its own shield regen; 22: the rift five hexes, the two in front of its middle with its row's three, and the boss in front of them (10 November), every map's mouth laid anew, and the formation pass's compositions in place of the old (the same day); 23: the boss holding its hex in front of the rift, no patrol (10 November); 24: menace a pack's threat rating in hundredths of a pip (11 November), so a battle's tally and its thresholds are counted anew, with the Rupture sized in beats and the stall guard gone; 25: a cooldown counted after the round of its spend, Rapid's own switch-off back and Instant a keyword (12 November), so a die saved with a Rapid piece's printed cooldown, the Spin-Up's spin or a fist's Breach is set aside; 26: the rules no piece printed left the engine (12 November: Empowered a kill, a passive's keep of a status, Reset, an entry's heat a blow and label, the battle's fought record), so a die saved with one, or a machine saved holding kept Empowered, is set aside, and the readers for older saves' forms went with them; 27: the reboot the rule (15 November): no chassis regains shield or cools of its own, heat past the maximum stays and burns, and a machine's four reboot states are every fight's, so a fight saved under the rule before it is set aside; 28: the vocabulary pass's build (15 November): Ablate in Burn's place, a machine's Ablating damage where its Burning was heat, and the keywords and statuses the pass cut or renamed, so a fight saved under the old words is set aside; 29: the pass's renames (16 November): Jam and Jammed, Essence and the Quintessence Tap, Recover and Heal, and Swap, Web and Spillover as rules written on their pieces, so a fight saved under the ids before them is set aside; 30: the pass's first rule changes (16 November): Regenerating in stacks that fade and Primed a primer, so a fight saved with either on its old clock is set aside; 31: Brittle in place of Flak and Crushed (16 November), the keyword and both statuses under new ids, so a fight saved under the old ones is set aside; 32: a drain as its foe's own Ability (16 November), no rider on a blow, so a fight saved with the rider on its moves is set aside; 33: the four places a status ends (16 November), a machine's Regenerating, a Barrier, a Ward, a pin and Exposed each on a new clock, so a fight saved with one on its old clock is set aside; 34: a move as a list of steps (16 November), what a foe took a status of its own, Appropriated, so a fight saved with a steal's hold is set aside; 35: the shapes relaid on Ryan's notes of 16 November (one fat river with two narrows and no tributary, the fjord a river delta, the steppe's crags and ponds always laid, the city with no water), so a battle saved on a river, a fjord, a steppe or a city, whose map its seed now lays anew, is set aside; 36: his second notes of the day (the river's one narrow at the middle, the delta's channels the whole depth, the gorge's chunks of land between chasms, the city's cross-streets every third row and its suburb, the steppe drawing on every shape, the badlands' scrub thinned), so a battle saved before them is set aside; 37: his third (the delta a true delta of thin streams, the city's two open sections at most, the steppe's lakes and no chasm, soft ground on the aprons, and a machine's action ended by its move played with no order standing, the moves played kept apart on the save), so a battle saved before them is set aside; 38: the steppe's walls half cliffs and kept off the rift's mouth (his of the same evening), so a battle saved on a steppe before them is set aside; 39: the foes' targeting afresh (17 November): a pick drawn level or by its attack's own word, none held by a move at every machine or at nobody, and no foe carrying an aim, so a fight saved with the old aims' picks is set aside; 40: the foes' bench landed (17 November): moves gone from six foes and added to five, falls on six, a foe's Phased and a foe's immunities, so a fight saved before, whose foes' moves it names by their place, is set aside; 41: the Quick-turn Avionics Relay rewritten (18 November): a kind spent sends its entries onto cooldown for the round, a Rapid or Instant spend leaves its kind lit, and its quick-turn marker gone; and the Buzzard's rework with its Shield-burner Cannon's id, so a fight saved before is set aside; 42: a machine's tier (20 November), each tier above its chassis's a modifier and the tier itself on the unit, and the Honey Badger's Ore (its armour the Ore chip's, no Armoured granted) and the Prairie Dog's Spreader, so a fight saved before is set aside; 43: the Nemesis's Rage and the Whip Scorpion's Death Ray (23 November): rage a status its heat lays in place of a store, one Knuckles of Fury under a new id, the charged store and the reboot's blast gone, and a machine's reboot piece saved while it is up, so a fight saved before is set aside; 44: the graded tide the game's own (25 November): the rift's cycle and the tears' are gone from the field, the tide's lists by rating in their place, so a battle saved before is set aside; 45: the Cassowary's redesign (26 November): its six-shot count and the shots status gone, Sustained Recoil its store and the Negentropy Spinner's count its move, so a fight saved with the old count or a die without the Spinner's rule is set aside; 46: the countdown's rework (29 November): no move gathers, a foe's pending move the one its Countdown counts toward at Round Start, Knell and Omen, the Pilgrim's Approach, and Parry and Buckler Up as stacks, so a fight saved before is set aside; 47: the Cottonmouth's Integrated Volatile Gas Canister (27 November), its die an entry longer and Integrated first, so a battle saved with its die of four is set aside; 48: the dealt foes' queue and the withdrawal's flag, both empty since the long wall, a machine's lock, the screen's own, and its allies count, which no passive read, left the fight's record (30 November), and Empowered is one status, the foes' kindled folded into overcharged (1 December); 49: every id still wearing an old name its name's (2 December): the Needletail's the Swift's, swift, and the siege battery's the Giant Sloth's, giant_sloth (its ids siege_battery and megatherium since 30 November), so a battle saved with an old id is set aside rather than drawn without its model; 50: the Clydesdale's Carriages (2 December): Changed Over always on it, its count the Carriage up, its passive Omni-Functional Carriage Racks under its own id, the Changeover Instant and two module slots, so a battle saved with its second battery up as one stack, or with the old passive, is set aside; 51: the Wild Boar's kit of 3 December (Juggernaut an ability never laid, the Juggernaut Drive's waiting buff and its shove gone, the Plow a Rapid Armoured 2) and the Rage's immunity its own rule, so a battle saved with the old Drive or the old Plow is set aside; 52: the commander's powers (3 December): the fight's powers and their cooldowns, a die a commander locks in, the ranks it flips for a turn, and the battle's picks, so a battle saved before is set aside; 53: the basics reshaped (16 December): the Enfilade Beam's and the Airburst Shell's ids renamed vulcan_beam and airburst_rocket, and tier one's stock dice dealt from the twelve, so a battle saved with the old ids is set aside; 54: the Cassowary's second redesign (18 December): Spun Up its store in Sustained Recoil's place, gained a roll and spent whole by the weapon it doubles, its die stepping but on a Rapid or Instant roll, the Negentropy Spinner Rapid with no move of its own, and its branch steps anew, so a fight saved with Sustained Recoil, the old Spun Up or the Spinner's move is set aside
+## The save's form. Raised whenever a save written before would be read wrong, or draw or run what is
+## gone: a key or an id renamed, a rule whose state changed. A file of another version is no save
+## (_read), so nothing here reads an older form. A run's version goes up with the battle's, which a run
+## holds, and the Gauntlet's with the fight's; a key added whose default is right raises none.
+const VERSION := 54
 
 
 # ---------------------------------------------------------------- the file
@@ -128,8 +132,7 @@ static func _order_ids(orders: Dictionary) -> Dictionary:
 	return out
 
 
-## A dictionary keyed by unit id, with string keys for JSON.
-## A dictionary by number as JSON keeps it, its keys strings.
+## A dictionary keyed by number (a unit's id, a rating) as JSON keeps it, its keys strings.
 static func _string_keys(d: Dictionary) -> Dictionary:
 	var out := {}
 	for k in d.keys():
@@ -192,8 +195,6 @@ static func from_dict(d: Dictionary) -> Battle:
 		b.spent[int(str(uid))] = int(d["spent"][uid])
 	for uid in d.get("moved", []):
 		b.moved[int(uid)] = true
-	# The move points spent (22 November); a save from before them had one move an action, so a
-	# machine that had moved has its whole move spent.
 	for uid in d.get("move_used", {}).keys():
 		b.move_used[int(str(uid))] = int(d["move_used"][uid])
 	for uid in d.get("played", []):
@@ -243,7 +244,7 @@ static func _field_dict(f: Battlefield) -> Dictionary:
 		tears.append([(t["pos"] as Vector2i).x, (t["pos"] as Vector2i).y, int(t.get("opened", 0))])
 	var caches: Array = []   # the caches lying on the field (7 November)
 	for c in f.caches:
-		caches.append([int(c["id"]), int(c["tier"]), (c["pos"] as Vector2i).x, (c["pos"] as Vector2i).y, Battlefield.cache_kind(c)])
+		caches.append([int(c["id"]), int(c["tier"]), (c["pos"] as Vector2i).x, (c["pos"] as Vector2i).y, str(c["kind"])])
 	return {
 		"gate_hp": f.gate_hp, "gate_hp_max": f.gate_hp_max,
 		"rift_pressure": f.rift_pressure, "rift_pressure_max": f.rift_pressure_max,
@@ -292,14 +293,11 @@ static func _field_from(d: Dictionary, map: BattleMap) -> Battlefield:
 			f._graded_at[int(str(r))] = int(graded_at[r])
 	f.hunters = _compositions_from(d.get("hunters", []))
 	f._hunter_index = int(d.get("hunter_index", 0))
-	f.tear_row = int(d.get("tear_row", d.get("seam_row", f.tear_row_start())))   # the seam's row, by its name until 23 November
+	f.tear_row = int(d.get("tear_row", f.tear_row_start()))
 	for t in d.get("tears", []):
-		f.tears.append({"pos": Vector2i(int(t[0]), int(t[1])), "opened": int(t[2]) if t.size() > 2 else 0})
+		f.tears.append({"pos": Vector2i(int(t[0]), int(t[1])), "opened": int(t[2])})
 	for c in d.get("caches", []):
-		if c is Array and (c as Array).size() >= 4:
-			var cache := {"id": int(c[0]), "tier": int(c[1]), "pos": Vector2i(int(c[2]), int(c[3]))}
-			cache["kind"] = str(c[4]) if c.size() > 4 else Battlefield.cache_kind(cache)   # a save from before the kind rode with it reads by its tier
-			f.caches.append(cache)
+		f.caches.append({"id": int(c[0]), "tier": int(c[1]), "pos": Vector2i(int(c[2]), int(c[3])), "kind": str(c[4])})
 	f.peaks = int(d.get("peaks", 0))
 	f.rift_spawns = int(d.get("rift_spawns", 0))
 	f.tear_spawns = int(d.get("tear_spawns", 0))
@@ -368,7 +366,7 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	u.foe_id = str(d.get("foe_id", ""))
 	u.strength = int(d.get("strength", 0))
 	u.members.clear()
-	for m in d.get("members", []):   # a composition's members (30 October); a save from before has none
+	for m in d.get("members", []):   # a composition's members (30 October)
 		if m is Array and (m as Array).size() >= 2:
 			u.members.append([str(m[0]), int(m[1])])
 	u.composition = str(d.get("composition", ""))
@@ -378,7 +376,7 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	u.prey = int(d.get("prey", 0))
 	u.goal_col = int(d.get("goal_col", -1))
 	u.squad = int(d.get("squad", ContentDB.SQUAD_DEFAULT))
-	u.full_strength = int(d.get("full_strength", 0))   # a save from before 10 November has none: the pack strikes for its rating whole (Battlefield.strike_of)
+	u.full_strength = int(d.get("full_strength", 0))
 	u.layout = []
 	for cell in d.get("layout", []):
 		u.layout.append(str(cell))
@@ -405,7 +403,7 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	for mid in d.get("modules", []):   # the fitted modules' ids, for the codex (their effects are the modifiers above)
 		u.modules.append(str(mid))
 	u.branches.clear()
-	for pick in d.get("branches", []):   # its branches' picks, the same (a save from before 17 November has none)
+	for pick in d.get("branches", []):   # its branches' picks, the same
 		u.branches.append(str(pick))
 	u.tier = int(d.get("tier", 0))   # the machine's tier, the same (its lift is the modifiers above)
 
@@ -630,7 +628,7 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 		ms.free_rerolls = int(md.get("free_rerolls", 0))
 		ms.ammo_max = int(md.get("ammo_max", ms.ammo_max))
 		ms.ammo = int(md.get("ammo", ms.ammo))
-		ms.hot_entry = int(md.get("hot_entry", -1))   # the overheat's culprit (a save from before 3 November has none)
+		ms.hot_entry = int(md.get("hot_entry", -1))   # the overheat's culprit
 		# The reboot's states.
 		ms.spends = int(md.get("spends", 0))
 		ms.rebooting = bool(md.get("rebooting", false))
@@ -678,7 +676,7 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 			"component": str(ld.get("component", "")), "fixed": bool(ld.get("fixed", false)), "tags": (ld.get("tags", []) as Array).duplicate(),
 			"fired": (ld.get("fired", []) as Array).duplicate(true),   # its machine as the salvo fired (Skirmish._as_fired)
 			"base_times": float(ld.get("base_times", 1.0))})
-	sk.kills = _typed_tallies_from(d["kills"]) if d.has("kills") else _kills_before_the_tally(sk, d)
+	sk.kills = _typed_tallies_from(d.get("kills", {}))
 	sk.roll_marks.clear()
 	for m in d.get("roll_marks", []):
 		sk.roll_marks.append(int(m))
@@ -706,54 +704,12 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 	for col in d.get("flipped", []):
 		sk.flipped_columns.append(int(col))
 	# Each foe's pick among its own (Ryan, 26 November: "Intents pick their target at round start"),
-	# by its place in the list, and the stuns its cleanses free; a save from before draws them as
-	# things stand.
-	var picks = d.get("ally_picks", null)
-	if picks is Array:
-		for i in range(foes.size()):
-			var pi := int(picks[i]) if i < (picks as Array).size() else -1
-			foes[i].ally_pick = foes[pi] if pi >= 0 and pi < foes.size() else null
-		sk._refresh_freed()
-	else:
-		sk._draw_missing_ally_picks()
-
-
-## A fight saved before the one kill tally (8 November): its kills worked out as they were then,
-## what each pack came with less its own left on the field or waiting, and every foe that joined
-## it and fell; a save from before the record of what came reads the pack itself (its members,
-## a boss unit's lineup or its commanders).
-static func _kills_before_the_tally(sk: Skirmish, d: Dictionary) -> Dictionary:
-	var came_with := _typed_tallies_from(d.get("came_with", {}))
-	var joined := _typed_tallies_from(d.get("joined_fallen_types", {}))
-	var out := {}
-	for sq in sk.packs:
-		var came: Dictionary = came_with.get(sq.id, {})
-		if came.is_empty():
-			if sq.is_boss:
-				for cid in sq.lineup:
-					came[str(cid)] = int(came.get(str(cid), 0)) + 1
-				if sq.lineup.is_empty():
-					for f in sk.field_foes():
-						if f.pack_id == sq.id and f.commands:
-							came[f.content_id] = int(came.get(f.content_id, 0)) + 1
-			for m in sq.member_list():
-				if not str(m[0]).is_empty():
-					came[str(m[0])] = int(came.get(str(m[0]), 0)) + int(m[1])
-		var left := {}
-		for f in sk.field_foes():
-			if f.pack_id == sq.id and f.alive() and Skirmish.is_own(sq, f):
-				left[f.content_id] = int(left.get(f.content_id, 0)) + 1
-		var tally := {}
-		for cid in came.keys():
-			var n := int(came[cid]) - int(left.get(cid, 0))
-			if n > 0:
-				tally[str(cid)] = n
-		var j: Dictionary = joined.get(sq.id, {})
-		for cid in j.keys():
-			tally[str(cid)] = int(tally.get(str(cid), 0)) + int(j[cid])
-		if not tally.is_empty():
-			out[sq.id] = tally
-	return out
+	# by its place in the list, and the stuns its cleanses free.
+	var picks: Array = d.get("ally_picks", [])
+	for i in range(foes.size()):
+		var pi := int(picks[i]) if i < picks.size() else -1
+		foes[i].ally_pick = foes[pi] if pi >= 0 and pi < foes.size() else null
+	sk._refresh_freed()
 
 
 ## A tally by pack and type (pack id -> {content id: count}), with string keys for JSON.
@@ -809,13 +765,13 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 	f.pack_id = int(d.get("pack_id", 0))
 	f.size = int(d.get("size", 1))
 	f.armour = int(d.get("armour", 0))
-	f.resist = int(d.get("resist", -1))   # its stun resist (2 November); a save from before reads the default by size
+	f.resist = int(d.get("resist", -1))   # its stun resist (2 November), -1 the default by size
 	f.last_special = str(d.get("last_special", ""))
 	f.kin = int(d.get("kin", 0))
-	f.boss = bool(d.get("boss", f.size >= 2))   # a save from before 15 October read a massive foe as the boss
+	f.boss = bool(d.get("boss", false))
 	f.hero = bool(d.get("hero", false))
-	f.elite = bool(d.get("elite", false))   # a mini-boss (3 November); a save from before has none
-	f.commands = bool(d.get("commands", f.boss))   # a save from before 21 October: a boss commanded its unit
+	f.elite = bool(d.get("elite", false))   # a mini-boss (3 November)
+	f.commands = bool(d.get("commands", false))
 	f.escorts = bool(d.get("escorts", false))
 	var od = d.get("on_death", {})
 	if od is Dictionary and od.has("summon"):
@@ -830,8 +786,6 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 	f.joined = bool(d.get("joined", false))
 	f.fresh = bool(d.get("fresh", false))
 	f.actions = []
-	var moved := []   # each saved move's place in the list as loaded, -1 for one dropped
-	var bellowed := 0
 	for a in d.get("actions", []):
 		var act: Dictionary = a.duplicate()
 		for key in ["strikes", "weight", "swarm", "value", "count", "countdown"]:
@@ -851,13 +805,6 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 							step[key] = int(step[key])
 					steps.append(step)
 			act[list] = steps
-		if str(act.get("effect", "")) == "enrage":
-			# A Bellow saved before the Nob's rage was its own (8 November): the rage it gave, now
-			# the foe's from the start, and the move gone.
-			bellowed = maxi(1, int(act.get("value", 1)))
-			moved.append(-1)
-			continue
-		moved.append(f.actions.size())
 		f.actions.append(act)
 	if f.actions.is_empty():
 		f.actions = [Foe.basic_action()]
@@ -866,7 +813,6 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 	var ti := int(d.get("target", -1))
 	f.target = sk.mechs[ti] if ti >= 0 and ti < sk.mechs.size() else null
 	var ai := int(d.get("action", -1))
-	ai = int(moved[ai]) if ai >= 0 and ai < moved.size() else ai
 	f.action = f.actions[ai] if ai >= 0 and ai < f.actions.size() else f.actions[0]
 	f.part_ids = Array(d.get("part_ids", [])).map(func(x): return str(x))   # a boss in parts (15 October)
 	f.guard = str(d.get("guard", ""))
@@ -877,7 +823,7 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 	f.grudge = int(d.get("grudge", 0))   # the team's kills its grudge reads (30 October)
 	f.spent_once = Array(d.get("spent_once", [])).map(func(x): return str(x))   # its moves used once a fight (30 October)
 	f.swallow_mark = int(d.get("swallow_mark", -1))   # its HP as it swallowed, -1 holding none (31 October)
-	f.rage = maxi(int(d.get("rage", 0)), bellowed)   # what the team's safe spends add to its blows while it stands (3 November; its own from the start since 8 November)
+	f.rage = int(d.get("rage", 0))   # what the team's safe spends add to its blows while it stands (3 November; its own from the start since 8 November)
 	f.golden_mark = int(d.get("golden_mark", -1))   # its HP as it went gold, -1 while calm (4 November)
 	f.drains = bool(d.get("drains", false))   # its blows regrow what they take from a hull, its own Ability (16 November)
 	f.strikes_when_buffed = bool(d.get("strikes_when_buffed", false))   # it strikes only with a buff on it or coming, its own Ability (20 November)
@@ -886,7 +832,6 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 		for k in (im as Dictionary).keys():
 			f.immune[str(k)] = true if im[k] is bool else str(im[k])
 	var pi := int(d.get("pending", -1))   # the move its Countdown counts toward (29 November)
-	pi = int(moved[pi]) if pi >= 0 and pi < moved.size() else pi
 	if pi >= 0 and pi < f.actions.size():
 		f.pending = f.actions[pi]
 		f.charge = int(d.get("charge", 0))
@@ -921,7 +866,7 @@ static func _hexes_from(list) -> Array[Vector2i]:
 # ---------------------------------------------------------------- the run
 
 const RUN_PATH := "user://campaign.json"
-const RUN_VERSION := 47   # 2: the threat became the Convergence; 3: Favour and the starting blueprints (7 October); 4: the battle inside it in the redesigned round (8 October); 5: the battle inside it in hexes (28 October); 6: the battle inside it on the six map shapes (29 October); 7: the battle inside it with the fords and streets laid anew (29 October); 8: the battle inside it with the hunters at ring two (29 October); 9: the battle inside it on the long wall (6 November); 10: the battle inside it with no reinforcement inside a fight (7 November); 11: the battle inside it with the field's caches (7 November); 12: the battle inside it with a catch a fight a hunter (7 November); 13: its caches by depth (8 November); 14: its compositions grids (8 November); 15: its compositions saying whether they hunt, and no ring but the pounce (8 November); 16: the battle inside it on the relaid shapes (9 November); 17: the battle inside it, and its roster, with the Polar Bear's id (9 November); 18: the battle inside it, its roster and its fronts with every renamed id (9 November); 19: the battle inside it with the Lammergeier's Mines on foes (9 November); 20: the battle inside it and its roster on the refit pass's model (10 November): the stock dice, halo_projector, the regen; 21: the battle inside it with the rift's five hexes (10 November) and the formation pass's compositions; 22: the battle inside it with the boss holding its hex (10 November); 23: the battle inside it and its Anathema with menace a pack's threat rating (11 November); 24: the battle inside it and its roster with the cooldown counted after its spend, Rapid's own switch-off and Instant (12 November); 25: the battle inside it and its roster without Empowered a kill and the kept status (12 November); 26: the battle inside it and its roster under the reboot (15 November); 27: the battle inside it and its roster under the vocabulary pass's words (15 November); 28: the battle inside it and its roster under the pass's renames, the Ammit's pieces among them (16 November); 29: the battle inside it and its roster under the pass's first rule changes, Regenerating's stacks and Primed as a primer (16 November); 30: the battle inside it and its roster with Brittle in place of Flak and Crushed (16 November); 31: the battle inside it with a drain as its foe's own Ability (16 November); 32: the battle inside it on the four places a status ends (16 November); 33: the battle inside it with a foe's take as Appropriated (16 November); 34: its roster with each machine's tier and its branches' picks (20 November); 35: its roster with the Clydesdale a tier one in basics, and the battle inside it with the Cassowary's redesign (26 November); 36: the battle inside it with the countdown's rework (29 November); 37: the battle inside it with the Cottonmouth's Volatile Gas Canister (27 November); 38: the fight's record it holds, version 48 (30 November); 39: the battle inside it and its roster with the Swift's and the Giant Sloth's ids, and the fight's record it holds, version 49 (2 December); 40: the battle inside it and its roster with the Clydesdale's Carriages and its two module slots, version 50 (2 December); 41: the battle inside it and its roster with the Wild Boar's kit and branches, version 51 (3 December); 42: the battle inside it with the commander's powers, version 52 (3 December); 43: each rift with its battle's seed and its boss, dealt as it opened, and the run's commander's powers (11 December); 44: each rift with its maker's offer, a won battle's choices while they wait, and modules in the stores and on the roster (12 December); 45: the battle inside it and its roster with the basics reshaped and the renamed ids, version 53 (16 December); 46: the battle inside it with the Cassowary's second redesign, version 54 (18 December); 47: the economy pass, one purse of salvage and no Favour, no blueprints and no token, the shelf and the purse's ledger, and a battle's loot holding modules and the drops (19 December)
+const RUN_VERSION := 47   # raised with the battle's (VERSION), and for the run's own form
 
 
 ## Whether a run is saved that this build can open.
@@ -1030,7 +975,7 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 	for f in beaten.keys():
 		c.bosses_beaten[str(f)] = int(beaten[f])
 	c.bosses_ended.clear()
-	var ended: Dictionary = d.get("bosses_ended", {})   # a save from before 22 October has none: every boss open
+	var ended: Dictionary = d.get("bosses_ended", {})
 	for f in ended.keys():
 		c.bosses_ended[str(f)] = _strings(ended[f])
 	c.finals_won = _strings(d.get("finals_won", []))
@@ -1038,12 +983,10 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 	var ana: Dictionary = d.get("anathema", {})
 	for f in ana.keys():
 		c.anathema[str(f)] = int(ana[f])
-	var dealt = d.get("party", null)
-	if dealt is Dictionary:
-		# A save from before 21 October keeps the deal its seed makes (Campaign.deal_party).
-		c.party.clear()
-		for fid in dealt.keys():
-			c.party[str(fid)] = str(dealt[fid])
+	c.party.clear()
+	var dealt: Dictionary = d.get("party", {})
+	for fid in dealt.keys():
+		c.party[str(fid)] = str(dealt[fid])
 	var bd = d.get("battle", null)
 	c.battle = from_dict(bd) if bd is Dictionary else null
 	c.battle_city = str(d.get("battle_city", ""))
@@ -1111,7 +1054,7 @@ static func _choices(v) -> Array:
 # ---------------------------------------------------------------- the Gauntlet
 
 const GAUNTLET_PATH := "user://gauntlet.json"
-const GAUNTLET_VERSION := 27   # 2: its roster with the Polar Bear's id, polar_bear in place of armadillo (9 November); 3: its roster and fights with every renamed id, kite and buzzard among them (9 November); 4: its fights with the Lammergeier's Mines on foes (9 November); 5: its roster and fights on the refit pass's model (10 November): the stock dice, halo_projector, the regen, the basics six; 6: its fights on the formation pass's compositions (10 November); 7: its roster and fights with the cooldown counted after its spend, Rapid's own switch-off and Instant (12 November); 8: its roster and fights without Empowered a kill and the kept status (12 November); 9: its roster and fights under the reboot (15 November); 10: its roster and fights under the vocabulary pass's words (15 November); 11: its roster and fights under the pass's renames (16 November); 12: its roster and fights under the pass's first rule changes (16 November); 13: its roster and fights with Brittle in place of Flak and Crushed (16 November); 14: its fights with a drain as its foe's own Ability (16 November); 15: its fights on the four places a status ends (16 November); 16: its fights with a foe's take as Appropriated (16 November); 17: its roster with each machine's tier and its branches' picks (20 November); 18: its roster with the Clydesdale a tier one in basics, and its fights with the Cassowary's redesign (26 November); 19: its fights with the countdown's rework (29 November); 20: its fights with the Cottonmouth's Volatile Gas Canister (27 November); 21: the fight's record it holds, version 48 (30 November); 22: its roster and fights with the Swift's and the Giant Sloth's ids, and the fight's record it holds, version 49 (2 December); 23: its roster and fights with the Clydesdale's Carriages and its two module slots, version 50 (2 December); 24: its roster and fights with the Wild Boar's kit and branches, version 51 (3 December); 25: its commander's powers, the run's picks and each fight's own, version 52 (3 December); 26: its roster, stores and fights with the basics reshaped and the renamed ids, version 53 (16 December); 27: its fight with the Cassowary's second redesign, version 54 (18 December)
+const GAUNTLET_VERSION := 27   # raised with the fight's form (VERSION), and for the run's own
 
 
 ## Whether a Gauntlet run is saved that this build can open.

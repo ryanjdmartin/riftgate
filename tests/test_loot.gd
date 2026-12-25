@@ -23,6 +23,13 @@ func _battle(seed_value: int = 3) -> Battle:
 	return b
 
 
+## A cache laid by hand, of the content's lowest kind unless one is named.
+func _cache(id: int, pos: Vector2i, kind: String = "") -> Dictionary:
+	var db := ContentDB.load_default()
+	var of := kind if not kind.is_empty() else str(db.loot_kinds()[0])
+	return {"id": id, "kind": of, "tier": int(db.loot[of]["tier"]), "pos": pos}
+
+
 ## A hex a machine's move reaches, with nothing on it and room for a cache.
 func _reachable(b: Battle, m: Unit) -> Vector2i:
 	for h in b.destinations_for(m).keys():
@@ -55,7 +62,7 @@ func test_the_caches_lie_on_the_field_from_the_start_short_of_the_wall() -> void
 			assert_true(f.map.has(h) and not f.map.is_structure(h), "on the field")
 			assert_true(BattleMap.passable(int(f.map.terrain[h]), []), "on ground a walker can cross (Ryan, 2 December: any traversable hex)")
 			assert_true(f.unit_at(h) == null, "on no unit")
-			assert_false(db.loot_kind_of_tier(int(c["tier"])).is_empty(), "of one of the content's kinds")
+			assert_true(db.loot.has(str(c["kind"])), "of one of the content's kinds")
 			assert_false(c.has("flattened"), "the seam does nothing to a cache (8 November)")
 			seen_kinds[int(c["tier"])] = true
 			for o in f.caches:
@@ -72,12 +79,7 @@ func test_the_caches_lie_on_the_field_from_the_start_short_of_the_wall() -> void
 	assert_true(seen_kinds.size() >= 2, "more than one kind comes up")
 
 
-## A cache's kind follows its depth (Ryan, 8 November): each kind's weight is read between its
-## wall's-end and rift's-end values by the row, so a kind weighted nothing at the wall never lies in
-## the nearest row, and over many battles the better kinds lie deeper.
-## A cache carries its kind from its seeding (the battle screen audit's Structure 2: the engine
-## rolled a kind and kept a tier, and the readers recovered the kind from the tier), and the kind
-## rides with it in a save; a cache from before reads by its tier still.
+## A cache carries its kind from its seeding, and the kind rides with it in a save.
 func test_a_cache_carries_its_kind_and_a_save_keeps_it() -> void:
 	var b := _battle(3)
 	var db := ContentDB.load_default()
@@ -85,12 +87,9 @@ func test_a_cache_carries_its_kind_and_a_save_keeps_it() -> void:
 	for c in b.field.caches:
 		assert_true(db.loot.has(str(c["kind"])), "seeded with its kind: %s" % str(c["kind"]))
 		assert_eq(int(db.loot[str(c["kind"])]["tier"]), int(c["tier"]), "its tier its kind's")
-		assert_eq(Battlefield.cache_kind(c), str(c["kind"]), "read as it was seeded")
 	var b2 := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))   # through JSON, as a save goes
 	for i in range(b.field.caches.size()):
 		assert_eq(str(b2.field.caches[i]["kind"]), str(b.field.caches[i]["kind"]), "the kind rides with the save")
-	var old := {"id": 9, "tier": 2, "pos": Vector2i.ZERO}
-	assert_eq(Battlefield.cache_kind(old), db.loot_kind_of_tier(2), "a cache from before the kind rode with it reads by its tier")
 
 
 ## A cache may lie on any ground a walker can cross, a wade as much as the open (Ryan, 2 December:
@@ -148,7 +147,7 @@ func test_a_cache_under_a_machine_is_claimed_as_the_battle_is_won() -> void:
 	var b := _battle()
 	b.field.caches.clear()
 	var m: Unit = b.mechs()[0]
-	b.field.caches.append({"id": 7, "tier": 1, "pos": m.pos})
+	b.field.caches.append(_cache(7, m.pos))
 	b.field.units.erase(b.boss)   # the boss's fight won, as finish_skirmish leaves it
 	assert_true(b._check_outcome(), "the battle is decided")
 	assert_eq(b.outcome, Battle.Outcome.VICTORY, "won")
@@ -163,8 +162,8 @@ func test_a_machine_standing_on_a_cache_claims_it_as_the_turn_ends() -> void:
 	var m: Unit = b.mechs()[0]
 	var h := _reachable(b, m)
 	assert_ne(h, Battlefield.NO_HEX, "a hex its move reaches")
-	var kind := db.loot_kind_of_tier(1)
-	b.field.caches.append({"id": 7, "tier": 1, "pos": h})
+	var kind := str(db.loot_kinds()[0])
+	b.field.caches.append(_cache(7, h))
 	assert_false(b.move_to(m, h).is_empty(), "the machine moves onto it")
 	assert_false(b.field.cache_at(h).is_empty(), "the cache waits for the turn's end: an undo never shows what it holds")
 	assert_true(b.loot.is_empty(), "nothing claimed yet")
@@ -189,7 +188,7 @@ func test_a_machine_standing_on_a_cache_claims_it_as_the_turn_ends() -> void:
 	assert_eq(got["salvage"], want["salvage"], "what it holds is drawn from the battle's seed and the cache, the same whenever it is opened")
 	assert_eq(got["components"], want["components"], "the same components")
 	assert_true(b.field.log.any(func(l) -> bool: return str(l).contains("claims a %s" % str(e["name"]))), "the log says who claimed what")
-	b.field.caches.append({"id": 8, "tier": 1, "pos": Hex.offset_to_axial(0, 1)})
+	b.field.caches.append(_cache(8, Hex.offset_to_axial(0, 1)))
 	b.forced = []
 	b.end_turn()
 	assert_eq(b.loot.size(), 1, "a cache nobody stands on stays where it lies")
@@ -200,22 +199,22 @@ func test_a_machine_standing_on_a_cache_claims_it_as_the_turn_ends() -> void:
 func test_a_cache_may_hold_a_module() -> void:
 	var b := _battle()
 	var db := ContentDB.load_default()
-	var mod_tier := 0
+	var holds := ""
 	for k in db.loot_kinds():
 		if float(db.loot[k].get("module", 0.0)) > 0.0:
-			mod_tier = int(db.loot[k]["tier"])
-	assert_true(mod_tier > 0, "a kind holds a chance at a module")
+			holds = str(k)
+	assert_false(holds.is_empty(), "a kind holds a chance at a module")
 	var pool := db.module_pool(b.tier + 1)
 	assert_false(pool.is_empty(), "the tier has modules to find")
 	var found := 0
 	for id in range(1, 41):
-		var got := b.open_cache({"id": id, "tier": mod_tier, "pos": Vector2i.ZERO})
+		var got := b.open_cache(_cache(id, Vector2i.ZERO, holds))
 		if not str(got["module"]).is_empty():
 			found += 1
 			assert_true(pool.has(str(got["module"])), "a module of the pool")
 	assert_true(found > 0, "the chance comes up across caches")
-	var low := b.open_cache({"id": 1, "tier": 1, "pos": Vector2i.ZERO})
-	if float(db.loot[db.loot_kind_of_tier(1)].get("module", 0.0)) <= 0.0:
+	var low := b.open_cache(_cache(1, Vector2i.ZERO))
+	if float(db.loot[str(db.loot_kinds()[0])].get("module", 0.0)) <= 0.0:
 		assert_eq(str(low["module"]), "", "a kind with no chance holds none")
 
 
@@ -230,7 +229,7 @@ func test_the_campaign_banks_the_loot_as_it_banks_the_kills() -> void:
 	var pool := db.loot_pool(b.tier + 1)
 	var cid := str(pool[0])
 	var mid := str(db.module_pool(b.tier + 1)[0])
-	b.loot = [{"kind": db.loot_kind_of_tier(1), "tier": 1, "salvage": 25, "components": [cid], "module": mid, "by": int(uids[0])}]
+	b.loot = [{"kind": str(db.loot_kinds()[0]), "tier": 1, "salvage": 25, "components": [cid], "module": mid, "by": int(uids[0])}]
 	var before := int(c.components.get(cid, 0))
 	b.outcome = Battle.Outcome.VICTORY
 	b.state = Battle.State.DONE
@@ -243,7 +242,7 @@ func test_the_campaign_banks_the_loot_as_it_banks_the_kills() -> void:
 	# A fall loses it, as it loses the kills'.
 	var c2 := Campaign.new(5)
 	var b2 := c2.start_battle(str(c2.fronts()[0]), uids)
-	b2.loot = [{"kind": db.loot_kind_of_tier(1), "tier": 1, "salvage": 25, "components": [cid], "module": "", "by": int(uids[0])}]
+	b2.loot = [{"kind": str(db.loot_kinds()[0]), "tier": 1, "salvage": 25, "components": [cid], "module": "", "by": int(uids[0])}]
 	b2.field.gate_hp = 0
 	b2.outcome = Battle.Outcome.GATE_FALLEN
 	b2.state = Battle.State.DONE
@@ -286,21 +285,18 @@ func test_the_content_refuses_a_bad_kind() -> void:
 func test_a_tap_on_a_cache_says_its_kind_and_likely_contents() -> void:
 	var b := _battle()
 	var db := ContentDB.load_default()
-	var c := {"id": 5, "tier": 1, "pos": Vector2i.ZERO}
-	var lines := BattleScreen.cache_lines(c)
+	var lines := BattleScreen.cache_lines(_cache(5, Vector2i.ZERO))
 	var said := "\n".join(lines.map(func(l) -> String: return str(l.get("text", ""))))
-	var e: Dictionary = db.loot[db.loot_kind_of_tier(1)]
+	var e: Dictionary = db.loot[str(db.loot_kinds()[0])]
 	assert_true(said.contains(str(e["name"]).to_upper()), "its kind")
 	assert_true(said.contains(Templates.say("map.salvage", {"low": int(e["salvage"][0]), "high": int(e["salvage"][1])})), "its kind's salvage, a range, never the number")
 	assert_false(said.contains("seam"), "nothing of the seam: it does nothing to a cache")
 	var said_lines := 2 + (1 if int(e.get("components", 0)) > 0 else 0) + (1 if float(e.get("module", 0.0)) > 0.0 else 0) + (0 if str(e.get("codex", "")).is_empty() else 1)
 	assert_eq(lines.size(), said_lines, "its name, its numbers and its codex, nothing of how it is claimed (Ryan, 1 December: \"remove\")")
-	var top := 0
-	for id in db.loot.keys():
-		top = maxi(top, int(db.loot[id].get("tier", 0)))
-	var up := BattleScreen.cache_lines({"id": 6, "tier": top, "pos": Vector2i.ZERO})
+	var top := str(db.loot_kinds()[-1])
+	var up := BattleScreen.cache_lines(_cache(6, Vector2i.ZERO, top))
 	var said_up := "\n".join(up.map(func(l) -> String: return str(l.get("text", ""))))
-	assert_true(said_up.contains(str(db.loot[db.loot_kind_of_tier(top)]["name"]).to_upper()), "the top kind by its name")
+	assert_true(said_up.contains(str(db.loot[top]["name"]).to_upper()), "the top kind by its name")
 
 
 # ---------------------------------------------------------------- a cache's picture

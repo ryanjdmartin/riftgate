@@ -1861,14 +1861,6 @@ func loot_kinds() -> Array:
 	return out
 
 
-## The kind of a tier, "" for none.
-func loot_kind_of_tier(t: int) -> String:
-	for id in loot.keys():
-		if int(loot[id].get("tier", 0)) == t:
-			return str(id)
-	return ""
-
-
 ## The components a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the
 ## tier's unlocked components the engine runs (a locked one is never loot), and never a basic,
 ## which the hangar builds.

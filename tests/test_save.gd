@@ -64,8 +64,7 @@ func _play_alike(a: Skirmish, b: Skirmish) -> void:
 
 
 ## A pack's heads as it was fielded ride in the save (10 November), so a pack a fight has worn
-## strikes the wall by the same share after a reload; a save from before has none and the pack
-## strikes for its rating whole.
+## strikes the wall by the same share after a reload.
 func test_a_worn_packs_strike_rides_in_the_save() -> void:
 	var b := _battle()
 	var sq: Unit = b.field.packs()[0]
@@ -82,12 +81,6 @@ func test_a_worn_packs_strike_rides_in_the_save() -> void:
 	var again: Unit = back.field.unit_by_id(sq.id)
 	assert_eq(again.full_strength, sq.full_strength, "the count comes back")
 	assert_eq(Battlefield.strike_of(again), worn, "and so does its strike")
-	for u in d["field"]["units"]:
-		(u as Dictionary).erase("full_strength")
-	var old := SaveGame.from_dict(d)
-	var before: Unit = old.field.unit_by_id(sq.id)
-	assert_eq(before.full_strength, 0, "a save from before carries none")
-	assert_eq(Battlefield.strike_of(before), clampi(before.squad, 1, 4) * Battlefield.STRIKE_PER_PIP, "so the pack strikes for its rating whole")
 
 
 ## A pusher's wall segment rides in the save (the long wall brief 3.3).
@@ -305,10 +298,6 @@ func test_a_foe_keeps_its_role_and_its_death_through_the_trip() -> void:
 	assert_eq(str(split.on_death.get("summon", "")), "blob_half", "the splitter still splits")
 	assert_eq(split.on_death.get("count", 0), 2, "into as many, a whole number")
 	assert_true((trip.call(gone) as Foe).stays_down, "a foe gone whole stays down")
-	var old := SaveGame._foe_dict(Foe.make("old", 100, 20), sk)
-	old.erase("boss")
-	old["size"] = 2
-	assert_true(SaveGame._foe_from(old, sk).boss, "a save from before 15 October marks its massive foe the boss, as it played")
 
 
 ## A composition's members ride in the save (30 October), and a fight's tallies by type with

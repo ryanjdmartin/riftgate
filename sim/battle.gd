@@ -1662,7 +1662,7 @@ func claim_caches() -> Array:
 ## whenever it is claimed (open_kind).
 func open_cache(c: Dictionary) -> Dictionary:
 	var t := int(c.get("tier", 1))
-	return open_kind(Battlefield.cache_kind(c), t, [seed_value, "cache", int(c.get("id", 0)), t])
+	return open_kind(str(c["kind"]), t, [seed_value, "cache", int(c.get("id", 0)), t])
 
 
 ## What a loot kind holds, drawn on the stream `key` names: its salvage, so many components of the

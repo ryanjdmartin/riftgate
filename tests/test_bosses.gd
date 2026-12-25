@@ -1294,8 +1294,7 @@ func test_the_validator_holds_wanders_to_the_elites() -> void:
 
 ## The Nob's rage is its own from the fight's start (Ryan, 8 November, on the Bellow it had to cast
 ## first: "It's not innate? ... That is so unbelievably incorrect"): the content's Nob rages before
-## it has acted, the team's first shield feeds it, and it has no move to bellow with; a fight
-## saved with a Bellow still on its list loads with the rage and the move gone.
+## it has acted, the team's first shield feeds it, and it has no move to bellow with.
 func test_the_nobs_rage_is_its_own_from_the_fights_start() -> void:
 	var db := ContentDB.load_default()
 	var nob := db.make_foe("goblin_nob")
@@ -1308,15 +1307,6 @@ func test_the_nobs_rage_is_its_own_from_the_fights_start() -> void:
 	sk.start_round()
 	assert_true(sk.assign(0), "the team's first buff, before the Nob has acted")
 	assert_eq(Effects.stacks_of(nob, "enraged"), nob.rage, "feeds its rage at once")
-	var fd := SaveGame._foe_dict(nob, sk)
-	var bellow := {"id": "bellow", "name": "Bellow", "kind": "buff", "effect": "enrage", "value": 2, "once": true, "opens": true, "weight": 1, "text": ""}
-	fd["actions"] = [bellow] + fd["actions"]
-	fd["action"] = 2   # the third saved move, the second once the Bellow goes
-	fd["rage"] = 0
-	var old := SaveGame._foe_from(JSON.parse_string(JSON.stringify(fd)), sk)
-	assert_eq(old.rage, 2, "an old save's Bellow becomes its rage")
-	assert_false(old.actions.any(func(a: Dictionary) -> bool: return str(a.get("effect", "")) == "enrage"), "and the move goes")
-	assert_eq(str(old.action.get("id", "")), str(nob.actions[1].get("id", "")), "its announced move still the one it was")
 
 
 ## The rage (3 November): every Buff or Debuff the team uses stacks Enraged on a foe that rages, a

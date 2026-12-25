@@ -1013,7 +1013,7 @@ func test_the_readout_carries_a_picture_at_its_right() -> void:
 	if not cache.is_empty() and f.unit_at(cache["pos"]) == null:
 		s._on_hex_tapped(cache["pos"])
 		assert_eq(int(s._details_entry.lines[0]["hex"]["chest"]), int(cache["tier"]), "a cache's chest")
-		assert_eq(s._details_entry.lines[0]["hex"]["picture"], Sprites.map_cache(Battlefield.cache_kind(cache)), "under it the token the map stands for it (Ryan, 4 December: \"the exact model/sprite on the hex as it looks on the map\")")
+		assert_eq(s._details_entry.lines[0]["hex"]["picture"], Sprites.map_cache(str(cache["kind"])), "under it the token the map stands for it (Ryan, 4 December: \"the exact model/sprite on the hex as it looks on the map\")")
 	s.free()
 
 

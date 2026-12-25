@@ -205,22 +205,3 @@ func test_the_tally_survives_a_save_and_an_undo() -> void:
 	assert_eq(sk.kills_by_type(sq), {"revenant": 2}, "two")
 	assert_true(sk.undo(), "taken back")
 	assert_eq([sk.kills_by_type(sq), sk.team_kills], [{"revenant": 1}, 1], "an undone kill counts for nothing")
-
-
-func test_a_save_from_before_the_tally_counts_its_kills_the_old_way() -> void:
-	var sk := Skirmish.new(1, 2)
-	sk.add_mech(_mech("A", Die.single(Face.attack(30, L))))
-	var sq := _pack(4)
-	sk.add_foes([_foe("revenant", 20), _foe("revenant", 500)], sq)
-	sk.begin()
-	sk.start_round()
-	assert_true(sk.assign(0, sk.front[0]), "one falls")
-	var d := SaveGame._fight_dict(sk)
-	d.erase("kills")
-	d["came_with"] = {"4": {"revenant": 2}}
-	d["joined_fallen_types"] = {"4": {"gel_half": 1}}
-	var units: Array[Unit] = []
-	for ud in d["units"]:
-		units.append(SaveGame._unit_from(ud))
-	var old := SaveGame._skirmish_build(d, func(at: int) -> Unit: return units[at] if at >= 0 and at < units.size() else null)
-	assert_eq(old.kills_by_type(old.packs[0]), {"revenant": 1, "gel_half": 1}, "what it came with less what is left, and every joined foe that fell")

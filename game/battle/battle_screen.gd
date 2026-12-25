@@ -168,7 +168,7 @@ func _debug_caches(b: Battle) -> void:
 			if k >= kinds.size():
 				break
 			if f._cache_fits(h):
-				f.caches.append({"id": f.caches.size() + 1, "tier": int(b.db.loot[kinds[k]].get("tier", 1)), "pos": h})
+				f.caches.append({"id": f.caches.size() + 1, "kind": kinds[k], "tier": int(b.db.loot[kinds[k]].get("tier", 1)), "pos": h})
 				k += 1
 
 
@@ -919,7 +919,7 @@ func hex_picture(h: Vector2i) -> Dictionary:
 		out["picture"] = _map.portrait_of(wreck)
 		out["dim"] = true
 	elif not cache.is_empty():
-		out["picture"] = Sprites.map_cache(Battlefield.cache_kind(cache))
+		out["picture"] = Sprites.map_cache(str(cache["kind"]))
 		out["chest"] = int(cache.get("tier", 1))
 	return out
 
@@ -1106,7 +1106,7 @@ static func ground_lines(t: int, word: String = "") -> Array:
 ## contents"): its kind and what such a kind holds, by its numbers.
 static func cache_lines(c: Dictionary) -> Array:
 	var db := ContentDB.load_default()
-	var kind := Battlefield.cache_kind(c)
+	var kind := str(c["kind"])
 	var e: Dictionary = db.loot.get(kind, {})
 	var out: Array = [_title(str(e.get("name", kind)), Templates.say("map.cache"))]
 	var sv: Array = e.get("salvage", [0, 0])
@@ -1271,7 +1271,7 @@ func _on_formation_foe(fid: String) -> void:
 static func cache_codex(c: Dictionary) -> Dictionary:
 	var db := ContentDB.load_default()
 	var t := int(c.get("tier", 1))
-	var kind := Battlefield.cache_kind(c)
+	var kind := str(c["kind"])
 	var e: Dictionary = db.loot.get(kind, {})
 	var sv: Array = e.get("salvage", [0, 0])
 	var items: Array = [["salvage", "%d-%d" % [int(sv[0]), int(sv[1])]]]

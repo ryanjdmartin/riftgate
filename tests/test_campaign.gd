@@ -1432,9 +1432,10 @@ func test_the_defence_rule_takes_a_cache_when_no_pack_is_in_reach() -> void:
 	var near_a: Vector2i = by_d[ds[0]][0]
 	var near_b: Vector2i = by_d[ds[0]][1]
 	var far: Vector2i = by_d[ds[ds.size() - 1]][0]
-	b.field.caches = [{"id": 1, "tier": 3, "pos": far, "flattened": false}, {"id": 2, "tier": 1, "pos": near_a, "flattened": false}]
+	var kinds := b.db.loot_kinds()   # the lowest tier first
+	b.field.caches = [{"id": 1, "kind": kinds[-1], "tier": 3, "pos": far}, {"id": 2, "kind": kinds[0], "tier": 1, "pos": near_a}]
 	assert_eq(BattleBot.cache_in_reach(b, m), near_a, "the nearest cache its move reaches, whatever the farther one's kind")
-	b.field.caches.append({"id": 3, "tier": 2, "pos": near_b, "flattened": false})
+	b.field.caches.append({"id": 3, "kind": kinds[1], "tier": 2, "pos": near_b})
 	assert_eq(BattleBot.cache_in_reach(b, m), near_b, "between two as near, the higher kind")
 	var bot := BattleBot.make(Policy.GREEDY, 2)
 	bot.take_turn(b)

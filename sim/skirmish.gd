@@ -2572,15 +2572,6 @@ func _keep_ally_picks() -> void:
 	_refresh_freed()
 
 
-## A fight saved before the picks among the foes' own (26 November): every caster's drawn as
-## things stand, in the order they strike.
-func _draw_missing_ally_picks() -> void:
-	for f in field_foes():
-		if f.alive() and f.ally_pick == null and not Foe.ally_effect(f.action).is_empty():
-			f.ally_pick = _pick_ally(f, _casters_ahead(f))
-	_refresh_freed()
-
-
 ## Would a cleanse picked on this foe lift a stun before it acts this round: one is cast ahead of it
 ## in the order they strike, by a caster alive, not fresh, yet to act and
 ## unstunned (or freed in turn). A stun it carries is freed (_is_freed), and one laid on it now
