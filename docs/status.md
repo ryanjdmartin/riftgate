@@ -89,11 +89,11 @@ play line in the to-do's Ryan list.
 - **The machines.** Five makers and 29 chassis, 28 dealt (twelve at tier one, eleven at two, five
   at three), the Swallowtail back in design (`"status": "planned"`). 91 components, 10 of them
   planned drafts nothing deals (the slottable shields and vents, and the Backdraft Charge, the
-  Suppression Battery and the Null Field Emitter back in design on Ryan's word); 20 modules, 3
+  Suppression Battery and the Null Field Emitter back in design on Ryan's word); 20 modules, 4
   planned. The stock dice, the basics, the move and the tiers, each with its lift and its branch's
   pick, are the rules' Machines (the bible's locked and tiers rows); `tier_lift`'s numbers are
-  placeholders the foes' line sizes, the upgrade (`UPGRADE_PRICE`) is free in the Gauntlet,
-  and no screen buys one yet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
+  placeholders the foes' line sizes, and the upgrade is bought on a Frame's page in the bay and
+  free in the Gauntlet. Fifteen carry `branches`; `RIFTGATE_TEAM` fields picks in a
   standalone fight, a Frame's kit in the main menu a build. A kit is its bible row's and the rules'; his
   play of every one built passed on 2 December. Newest: the White Rhino's control kit (14 December,
   on his direction that day after his play of 11 December: its Drone attaching as each round starts
@@ -195,6 +195,8 @@ play line in the to-do's Ryan list.
   it in every run as tier one is sized (`docs/campaign_run.md`), so the won branch is the tests';
   with every fight on the budget it wins a quarter of second battles at best, a machine short.
   What a battle should leave a squad with is his, by his play of a second battle.
+  The roster, the stores, the fitting and the tiers are one file for both modes
+  (`sim/garage.gd`); the code audit of 25 December is `docs/campaign_audit.md`.
 - **The screens.** The main menu (`godot --path .`, 19 December, on Ryan's "cleaning up the
   harness into an actual main menu") is the game's title: CAMPAIGN, GAUNTLET (the quick campaign,
   renamed, its code too: `sim/gauntlet.gd`, `game/gauntlet/`, still an experiment on his word of 20
@@ -329,7 +331,7 @@ play line in the to-do's Ryan list.
   (`content/templates.json` through `sim/templates.gd`) or the vocabulary's (`Effects.status_name`,
   `Face.reach_word`), the battle log, the map's readout and the HUD's own words (hud.*, in their own
   voice outside the standard) among them. The in-game keywords list holds the shared words alone
-  (the vocabulary's `glossary` says why one is left out). The ledger holds eight texts he passed and
+  (the vocabulary's `glossary` says why one is left out). The ledger holds four texts he passed and
   none he wrote, so every other shown text is a session's draft; he judges the text in play and
   raises what he finds (1 December: "it doesn't need to be a task").
 - **The hangar page.** `tools/hangar.html` over `tools/hangar_data.py`'s files, a tab a kind:
@@ -410,7 +412,9 @@ play line in the to-do's Ryan list.
 
 ## Next, in order
 
-Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list).
+Each a session of its own; Ryan's play runs beside them (the to-do's Ryan list), and his calls on
+the two audits of 25 December (`docs/mechanics_audit.md`, the finale's line first, and
+`docs/campaign_audit.md`) are built as he makes them.
 
 1. **The foes' line** (`docs/briefs/foes_line.md`). Every domain's kit and sizing stand at the
    baseline, the first battle is built and the bot prices a purge. From here, in this order:

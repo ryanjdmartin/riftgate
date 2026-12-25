@@ -15381,3 +15381,16 @@ without it, on the audit's branch (`a7b70e48`).
 Read: the hold costs two and a half to three points in every row, and in each half of the packs, so
 it is out and the bot drills on its first turn under. 24 November's read stands as it was taken. A
 direction at 20 seeds a cell, not a read.
+
+## 25 December: the gate damage a battle does, read right in the campaign's report
+
+`tools/campaign_run.gd`'s row "Gate damage a battle" read the gate once the battle had been settled:
+a won battle's after the win had restored it, so nothing, and a fallen city's at nothing, so its
+whole gate, whatever the packs had struck. The campaign code audit found it, and since `f76ad157` the
+report keeps the gate as the battle left it. That row in the entries above, since 6 December at the
+least (the oldest history the session's checkout held), is no read of what reached a wall.
+
+The same forty runs from seed 1 again (`tools/campaign_run.gd -- --runs 40`, `docs/campaign_run.md`):
+46 a battle, 0 to 200, where the report of 20 December said 162, 100 to 200. The plain player still
+loses every battle, 86% of them to a wipe, so a city falls with most of its gate standing. The rest of
+the report stands where it stood: 884 fights to 888, and no rate moved past a few points.

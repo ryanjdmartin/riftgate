@@ -1,115 +1,210 @@
-# Mechanics audit: what is still open
+# Mechanics audit, the second sweep, 25 December
 
-What is left of the audit of 25 October, a sweep of the game's mechanics for anything that did
-not add up or did not match the records, written before the long wall, the refit and the
-reboot. Of its forty-two findings thirty are fixed or settled and one went with its rule,
-Silence. The eleven below are still true of the game on 17 November, each checked against
-today's code and content and kept under its old number, which code comments cite. None is
-decided. A Text finding is Ryan's shown text or the records to move, a Question is his call,
-and a Gap is the validator's. The file retires once these are fixed, struck or turned into
-rows and tasks.
+Ryan's ask of 24 December: "I'd like the code audit, and the mechanics review, but taking in the
+new direction as locked." This is the mechanics review: every line of `docs/rules.md` and every
+piece's gameplay text held against the engine. The code audit is `docs/campaign_audit.md`.
 
-The long form, with every fixed finding and its trace, is
-`git show cc446826:docs/mechanics_audit.md`.
+It takes the place of the first sweep's list (25 October, eleven findings open on 17 November; the
+long form is `git show cc446826:docs/mechanics_audit.md`). What is left of those is below under its
+old number, which code comments cite: 14, 18, 20, 41 and 42. The new findings number on from 43.
 
-## The skirmish
+Read from main at `7c7ce9c4`. Twenty-two readers took the rules a section each, thirteen the shown
+text (the components, the modules, the statuses' and keywords' tips, the Sprites' moves, the
+chassis), and one played fights against the preview and UNDO, all by small fights run on the real
+content. Twenty-four of them were stopped by a usage limit before they wrote up: what they had run
+was recovered, and Claude checked every finding against the code before it was built or listed. Read
+lightly, and so the likeliest to hide something: the bot (`sim/policy.gd`), half of
+`skirmish_screen.gd`, and the map's drawing (`battle_map_view.gd`, `map_3d.gd`). Left out: the
+Sprites' codexes on Ryan's word, and the commander's powers with the direction.
 
-### 14. Text: "below half" fires at exactly half, and "when hurt" reads a brace's armour as hull
-`Skirmish._when_word_holds` takes `below_half` as `hp * 2 <= hp_max`, where the shown word is
-"when below half" (`Foe.WHEN_TEXT`): the Bomb, at 4 hit points, may self-destruct at 2. One
-or the other moves. Its neighbour `missing_hull`, "when hurt", needs the move's own value
-missing, which is right for a Recover and wrong for a brace: the Sandworm's Burrow, armour 3,
-waits for 3 hit points lost, and the Old Man's Burrow, the Firelord's Submerge and the Mantis
-Ant's Burrow read their armour the same way.
+"The new direction as locked" was read so: nothing is raised on what it replaces (the commander's
+layer, the mid-turn reroll, Rapid and Instant as they run, a kit ahead of its chassis's pass);
+everything else is judged against the game as it will be; and what only makes sense under today's
+turn is listed for the trial's session, at the foot.
 
-### 16. Text: the Grievance Reliquary Empowers on more than blows
-"Taking hull damage Empowers it, a stack a blow." Its trigger is any hull lost
-(`Skirmish._hull_damaged`: a blow, a tick, a bite, a hull price, an overheat's burn), by
-Ryan's rule of 10 October that hull damage is any of them. So a Tithe Coupling beside it
-Empowers every spend. The text says "each time it loses hull", or the effect reads blows
-alone.
+A **Question** is Ryan's call, with Claude's lean; a **Chassis** line waits for that chassis's pass;
+**Latent** is wrong and reached by nothing in content yet. The file retires once its questions are
+answered and the rest is struck, built or a task.
 
-### 18. Text: the Stingray deepens most stacks it lays, not all
-"Every stack this machine applies, to a foe, an ally or itself, is one deeper for every 5 heat
-it carries." A die entry's stacks pass through `Skirmish._stacks_from`. A weapon's Ablating on
-its own firer (`self_ablate`, the Stoker's) and a passive's or a module's stacks (the Phase
-Conjugator's Armoured, the Grievance Reliquary's Empowered) do not. The Stoker is a hardpoint
-piece, so a Stingray at 10 heat that carries one burns itself 1 and not 3.
+## Where it stands
 
-### 20. Question: the winning turn is free of heat
-A fight ends the moment it is decided, so END TURN's costs never land on the turn it is won:
-no burn for heat past the maximum and no tick. Every fight opens with heat at nothing and
-the shield whole (`Battle._build_skirmish`), so a machine may fire past its maximum on a
-killing turn for nothing, and under the reboot that turn is the one a burn would have
-priced. The lean of 25 October was to leave it, the last turn's freedom. The bot and the
-numbers pass should know it either way.
+Every mismatch the records settle is fixed on `claude/eager-thompson-mv9stk`, each with a test that
+failed first. No balance number moved. What played wrong:
 
-### 21. Smaller ones
-- A foe that readies itself may ready itself again. `Skirmish.legal_actions` refuses no
-  `revive_once` on a foe already Undying, and the status renews, so the move is wasted. The
-  Dullahans' Reraise is once a fight. The Zombie Knight's, the Death Knight's and the Dread
-  Knight's Reraise and the two giants' Rise Again are not. The ally form has its guard
-  (`ally_unready`).
-- The Susceptibility Tensor's "a foe carrying any status" reads the team's debuffs alone
-  (`Effects.carries_status`, `FOE_STATUSES`), never a foe's own Armoured, Empowered or
-  Undying, though each shows as a chip. The text says "any debuff", or the read widens.
+- **Swallowed.** The die of a Frame out of play still rolled, so the Giant Sloth, the Cassowary and
+  the Nemesis gained while they were gone; a Frame came back a round short on every cooldown and
+  timed buff; a swallow could take the last Frame in the fight; and the Wild Boar, immune to every
+  debuff, could be swallowed.
+- **Stuns, splits and falls.** A stun on a Sprite that had only just stood up (a split's half, a
+  riser) was spent on a turn it never had. A Sprite its own blow's bolt felled went on striking.
+- **Guarded.** Chain's ping and the Sonic Needles' bolt took HP off a core nothing else could hurt.
+- **The reboot.** The Giant Petrel's Booster gave a rebooting Frame its turn back. The Whip
+  Scorpion's REBOOT never read DEATH RAY or CANCEL. Hardened Light laid on a broken shield outlived
+  the reboot.
+- **The Sprites' moves.** Five readied themselves to rise when they were ready already, and lost the
+  turn. A summon that follows another move was picked with the field full. A hunter weighed a Frame's
+  shield as its last fight had left it, a number no screen shows.
+- **Tiers.** A part that grew back, a rider called back and the Astromancer's orbs stood at tier
+  one's numbers in a fight of a higher tier (The foes' line, below).
+- **The battlefield.** After the Rupture the pressure's clock could stick full; a tear could open on
+  another tear and send twice; now and then a pack opened its walk from the wall and struck it on the
+  first turn. A plan of several waypoints, cancelled, stood its Frame partway along.
+- **The words.** The log said an immune Frame gained what it was immune to; a burn that rounds down
+  to nothing told as Hull lost, and paid as it; three tips and two modules promised what the engine
+  does not do; the Clydesdale's incoming mark was always Alpha's.
 
-## The campaign
+The rules' text was gone through line by line with it: some seventy places said what the game had
+stopped doing, or left out what it does. The lines that say a rule for the first time are under
+Rules a session wrote.
 
-### 36. Small ones
-- `Profile.absorb` folds a run's blueprints into the pool, the basics every run starts with
-  among them (`ContentDB.starting_blueprints`), where the pool is "blueprint ids found in any
-  run". It has no guard against folding the same run twice. And a finale won counts a boss
-  beaten for the capital's rolled domain (`Campaign.finish_battle`, `bosses_beaten`), so the
-  codex gains a domain the run did not beat.
-- Comments that drifted. `Campaign.SHOP_BATTLES` says a wreck sits out "battles", and it is
-  turns (`docs/rules.md`, The campaign). `ContentDB._resolve_promotions` says a promoted form
-  has armour 5, and content has 2. `Profile.codex` says chassis and foe ids, and it holds
-  faction ids too.
+## Questions, Ryan's call
 
-## Content and shown text
+**43. The finale deals more than its eight slots hold.** With a final won, a boss of that domain
+takes the beaten hero's place in the line and brings its parts, and sometimes an escort, to a field
+four commanders already fill. What finds no slot never stands: that happens in half the line-ups a
+run can meet once a final is won (1,312 of 2,688), and in 32 of them it is one of the four themselves
+(the Vampire Lord, left out for a tentacle of the Colossus's). The rules say no fight is given more
+than its slots hold. Claude's lean: a line brings no escort, the four stand before any part, and a
+boss keeps the parts that fit. How hard a finale should be after three finals was never sized, and
+this is where it would be.
 
-### 38. Text: the promoted forms show their heroes' codex
-None of the eight promoted entries sets a codex, so each takes its hero's
-(`ContentDB._resolve_promotions`), which the class change contradicts. Each is massive, in
-the front rank, with armour 2, beside lines that say "a small figure in the back rank" (the
-Summoner), "stands behind the dead" (the Cleric) and "no sword, no armour" (the Martial
-Artist).
+**44. Floraison's tier-three escort does not fit beside it.** Five Sprites for four columns, so its
+Warg never stands (`floraisons_hunt_3`; the one misfit in 351 boss fights). Which one goes is
+Ryan's; the validator can then hold every escort to the room beside its boss.
 
-### 39. Text: codex lines that promise what the engine does not run
-For Ryan's codex pass, each his prose to judge.
+**45. The die held over a Sprite shows its strikes alone.** An Aftershock's hit, and a Mine the
+Syrinx Drone sets off, take HP too, and neither is in the number: the die says 6 where 14 come off, so a
+kill can read as a scratch. Ryan of Shocked, 9 December: "The die would show 3 damage despite killing
+a 6hp sprite?" Claude's lean: count both.
 
-- The Zombie Knight's "the first time you put it down it gets back up" holds only once it
-  has picked Reraise, which waits until it is hurt: killed from whole it stays down.
-- The Gel "hits back", with one move and no reaction.
-- Six Revenants "arrive for every one you put down", where a pack never grows.
-- The Magma Elemental's fist "lands every round until it is dead", sharing its pick with
-  Eruption once it is hurt.
-- The Warrior "stops picking targets", the Black Mage "stops throwing fire" and the Cleric
-  has "one spell left", where each move that opens below half joins the others and replaces
-  none.
+**14. "When hurt" waits for a brace's own number.** The move opens once as much HP is lost as its
+number. That is right for a heal and odd for armour: the three Sandworms' Burrow, the Old Man of the
+Desert's and the Mantis Ant's, and the Firelord's Submerge, wait for two to four HP lost. Claude's
+lean: the number for a heal, any HP lost for armour. It would have those six brace sooner.
 
-### 40. Text: the vocabulary's Direct omits the Exposed status
-Direct "targets any front-rank foe, and any back-rank foe whose column is exposed". An
-Exposed foe stands in Direct reach of every machine too (`docs/rules.md`, Exposed). The rest
-of the drift this finding listed is fixed or went with its entries.
+**46. A doom's strike is no "When Hit".** Knell and Omen say "Take a hit for 18 damage", but a Nemesis
+gains no Heat from one, while the Whip Scorpion does take one double. Claude's lean: a hit like any
+other.
 
-## The validator
+**47. A Barrier is spent by a hit the armour behind it would have stopped.** Its tip says "If the hit
+would deal damage". Claude's lean: leave it, and have the rules say the Barrier comes first.
 
-### 41. Gap: the Rapid tier rule is not enforced, and a test asserts the opposite
-"A Rapid vent is never below tier three ... and a Rapid shield never below tier two"
-(`docs/rules.md`, Player keywords), but `ContentDB._validate_face` checks no tier for it, and
-`test_rapid_rides_on_anything_and_shock_on_weapons_only` builds a tier-one Rapid vent and
-asserts it validates. Content complies. With shields and vents off the die the rule may be
-the thing to cut: one of the two moves.
+**48. Overrun does nothing behind a Penetrate.** A kill's spill is refused where the weapon's Penetrate
+has hit the Sprite behind already, though the die glows for it. On the Wild Boar, where every weapon
+penetrates, the module does next to nothing. Claude's lean: keep the refusal and stop the glow.
 
-### 42. Other gaps
-- No unknown key is refused on a die entry, a component, a chassis, a module or a faction: a
-  typo such as `"cooldwon": 0` is ignored in silence. A foe's fall, a move's steps and a
-  charged store are held to a list (`FALL_ACT_KEYS`, `ALSO_KEYS`, `CHARGED_KEYS`); no more.
-- `heat_max` is no required chassis key, and its fallback is 60 (`ContentDB.make_mech`), five
-  times the scale.
-- "No piece grants it to every ally at once" (`docs/rules.md`, Barrier) is unchecked: a
-  Barrier that targets every ally passes.
-- A die entry's `heat` may be negative or fractional, and an effect's `multiply_heat` may be
-  0, with no error.
+**49. King Gel's Merge of a single Gel lays an Empowered that is gone before it strikes.** "Buffs and
+debuffs that decay at end of round should just have a minimum of 2" (16 November) holds a rally and
+a Brittle today, and no merge. Claude's lean: two.
+
+**20. The winning turn is free of heat.** A fight ends the moment it is decided, so a Frame may fire
+past its maximum on the killing turn for nothing. Claude's lean: leave it, the last turn's freedom.
+
+**50. The last Sprite and the last Frame falling to one blow is a defeat.** A Bomb's burst does it.
+The rules name no order. Claude's lean: write the defeat down.
+
+**51. "Opens with its first blow."** The rules say so of every Sprite; the engine draws round one like
+any other, and the goblins' opening wall is built on that. Claude's lean: strike the clause.
+
+**52. An overheat on a Frame already rebooting** has no shield to break and is still its one overheat
+before the next reboot, so it stands up Overheated with its shield whole. Only a Nemesis can reach it
+today. Claude's lean: leave it.
+
+## Chassis, each for its own pass
+
+- **Clydesdale**: the Changeover says its die may not land on it again; a team reroll the same round
+  can (12 rolls of 40).
+- **Cottonmouth**: its drum turns the Shift Whistle, an Every Sprite piece, into its Indirect shot,
+  where the Reach rule says no passive does. Lean: the drum passes it by.
+- **Puffin**: what Maximum Overdrive adds is left out of the Mine a Lammergeier's same spend lays.
+  Lean: it goes in. Between fights its codex prints "gains 0 Empowered" for the Overdrive Injector.
+- **Baboon**: a Mine fed again counts no Paradox. Lean: his text as written, which counts it.
+- **White Rhino**: its Enforcer sits on a Sprite that is climbing and strikes nobody that round. Lean:
+  pass it by. And Peacekeeper's second step leaves a Swallowed Rhino worse off than no step at all:
+  its Enforced runs out while it is gone.
+- **Mole**: a burst of the Giant Sloth's lights on the drilled Sprite gives no Momentum. Lean: it
+  should.
+- **Stingray** (18): two kinds of stack it lays are not deepened by its Heat, a weapon's Ablate on
+  itself and what a module lays.
+- **Macaque**: the Beam Buckler's Barrier has no cooldown, as every component's has; its gate is the
+  offhand's turn in the cycle.
+- **Cassowary**: the Negentropy Spinner's gear is empty on the die. Lean: it holds Cleanse.
+- **Dingo**: the Combat Translocator's row never says the second target gains Shocked too.
+
+## The foes' line
+
+Tiers two and three are a little harder where a fight calls something up, since it now stands at the
+battle's tier: at tier three the Thrashing Tentacle comes back at 13 HP and 7, not 10 and 5; the Piercing Eye
+at 10 and 10, not 8 and 8; a rider at 25 and 10, not 20 and 8; the Astromancer's orbs stand with it.
+The runner's older cells for the Fallen Weapon, the Ruby Colossus, the Astromancer and the Wild Hunt
+at those tiers were read without it.
+
+## Rules a session wrote
+
+Claude's lines in `docs/rules.md`, each with what it stands on, Ryan's to turn:
+
+- A Frame let go by a swallower in the player's turn rolls its die and acts that round. Claude's
+  reading of "Swallowed it's out of play so everything should pause" (16 November).
+- Its timers do not count the round's end it is let go in. The same words, and "Round end, swallow
+  it?" (22 November).
+- A Guarded core loses nothing to Chain's ping or the needles' bolt. "I wouldn't think so by
+  definition", of its Ablate and Vitriol.
+- An immunity to every debuff turns a swallow away. "While active, the Boar is immune to all Debuffs"
+  (3 December).
+- Every elite stands at its battle's tier, its parts and what it calls up with it. "Scale the elites
+  by tier" (2 November).
+- A summon that follows a move is not picked with no room for it. "A summoner should not summon if
+  there's no space" (7 November).
+- A boss a run has beaten does not come back while its domain has another, and the Gauntlet's last
+  hero standing keeps to its finale. The bible's finals row: "Four finals must be impossible".
+- Anathema goes to the domain of the pack that fell, a guest's to the guest's. The bible's tally row:
+  "Anathema is the tally by domain". A wandering elite's and the finale's line pay to their own
+  domains by the same line.
+- A hunter weighs a Frame by its hull and its whole shield, as every fight opens it. Claude's reading.
+- The bot drills on a Mole's first turn under. Measured (`docs/measurements.md`, 25 December).
+
+## Latent
+
+- A fall that heals, cleanses or readies one of its own lands on nobody, and the validator passes it.
+- A burst that ends its Sprite still runs the steps written after it.
+- Nothing asks a condition of a heal, a revive or a move that goes gold: a heal written without one is
+  cast with nobody hurt, and a rage begins again in the middle of itself.
+- A Mine leaves out the Chain of a debuff, and takes the Disrupt of a weapon over every Sprite.
+- A swap lays Shocked alone on its second target, whatever else it carries.
+- A Max Heat that changed in the middle of a fight would not be read until the next.
+- Maximum Overdrive's Ablate lands on the Sprite a weapon over every Sprite was dropped on.
+- The log says nothing when a Ward keeps the Enforcer off every Sprite there is.
+- (42) The validator refuses no unknown key on a chassis, a component, a module or a die entry, no
+  Heat below nothing, and no Barrier component over every ally or without its cooldown.
+
+## Small marks
+
+- The Polar Bear's Shoring Jack frames its seal on the die and not in the readout; the Death Ray's
+  cooling is blue on the die and ink in the readout.
+- A chip an ability has on its way (Essence, Changed Over, Appropriated) stands beside the one worn,
+  where a status's joins it.
+
+## For the trial's session
+
+What reads only under today's turn, found on the way and left alone:
+
+- **Leaves with the commander.** The rules' The commander's powers, and the lines that lean on it: a
+  die a power locked in, Retask and Call in the folded die's, Coolant (nothing else lays it), Decoy in
+  the White Rhino's list, the campaign's Start and its powers' bullet. In the engine: `held_entry`
+  and its reads, `flipped_columns` and `trade_ranks_back`, `can_use_power` and `use_power`, Coolant's
+  step at the turn's end, `Campaign.powers` and `set_power`, the battle's `set_powers`, and the bot's
+  `_spend_powers` with its reserve.
+- **Moves with the roll and the stack.** The rules' Rapid and Instant whole; the reset to two rerolls,
+  UNDO's floors at a roll, a Drain's cap; the die that rerolls nothing while the reboot's piece is up;
+  Power's "a reroll it takes part in, a Rapid or Instant roll"; the Immelmann Booster, the Spindrift
+  Salvo, the Reheat Uplink, the Swift's Relay, the Aile Booster, the Breaching Plow and Warden's
+  second step.
+- A Swallowed Frame's die now stands down as the round opens (`Skirmish.start_round`); under a roll phase
+  that gate moves into it.
+- (41) "A Rapid vent is never below tier three, a Rapid shield never below tier two" is unenforced and
+  a test asserts the opposite. Shields and vents are off the die, so the sentence can go with the
+  keyword.
+- Beside Instant the rules say every other roll steps the Cassowary's die. Rapid's has been a true roll
+  too since 18 December, as the stepping die's own bullet says.
+- That branch already settles two things found here: a doom laid on a Frame that carries it, and a kept
+  chip coloured as it stands.
