@@ -594,6 +594,57 @@ func live_test_every_page_is_laid_out_for_a_thumb() -> void:
 		vp.free()
 
 
+## A word of a card tapped is the word's tap: its tip opens over the popup, and the card it is on, a
+## button whole, is not chosen by it nor left held, by a finger or a mouse; a tap beside its words
+## chooses it. (The campaign code audit, 25 December: a finger on a keyword of an upgrade took the upgrade.)
+func live_test_a_word_of_a_card_opens_its_tip_and_chooses_nothing() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var m: MainMenu = MENU.new()
+	m.scenery = false
+	vp.add_child(m)
+	var db := m._db
+	m.build(MenuSetup.defaults(db))
+	var tried := 0
+	for id in db.chassis.keys():
+		if tried >= 3 or not db.chassis_runnable(str(id)) or db.branch_builds(str(id)).size() < 2:
+			continue
+		m.open_kit(str(id))
+		var stood := m.setup.branch_picks(str(id))
+		m._choose_build()
+		_settle(vp, m)
+		var worded: Array = m._info.rows.get_children().filter(func(c) -> bool: return c is HudCard and not (c as HudCard).chosen and (c as HudCard)._said != null and not (c as HudCard)._said._hits.is_empty())
+		if worded.is_empty():
+			continue
+		tried += 1
+		var card: HudCard = worded[0]
+		var word: Vector2 = card._said.get_global_transform() * (card._said._hits[0]["rect"] as Rect2).get_center()
+		_tap(vp, word)
+		assert_true(KeywordTip.current() != null, "%s: a finger on a word of a card opens its tip" % id)
+		assert_true(m._info != null and m.setup.branch_picks(str(id)) == stood, "%s: and takes no upgrade" % id)
+		KeywordTip.close_open()
+		for down in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = down
+			click.position = word
+			click.global_position = word
+			vp.push_input(click)
+		assert_true(KeywordTip.current() != null and m._info != null, "%s: a mouse the same" % id)
+		assert_false(card.is_pressed(), "%s: the card let go" % id)
+		KeywordTip.close_open()
+		_drag(vp, word, Vector2(0.0, -60.0))
+		assert_true(KeywordTip.current() == null and m._info != null, "%s: a drag from the word is neither" % id)
+		_settle(vp, m)
+		var picks := str(card.tag)
+		_tap(vp, card.get_global_rect().position + Vector2(HudCard.PAD, HudCard.PAD))
+		assert_eq(",".join(m.setup.branch_picks(str(id))), picks, "%s: a tap beside its words takes it" % id)
+		m.setup.set_branches(str(id), stood)
+	assert_eq(tried, 3, "three Frames with an upgrade to read")
+	vp.free()
+
+
 ## What the quick battle and a composition are set to stands on one glass, unscrolled, however short
 ## the phone (Ryan, 22 December, of the menus: "trying to cram lots of information into scrollable
 ## rows").

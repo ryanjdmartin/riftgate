@@ -1586,7 +1586,8 @@ func _has_point(point: Vector2) -> bool:
 
 ## A tap on a term opens its tip beside it. In a popup the press is the term's, so the screen
 ## under it never reads it as a tap on nothing; in a scrolling plate (the codex, the keywords
-## list) the press goes on, so a drag that starts on a term still scrolls.
+## list) the press goes on, so a drag that starts on a term still scrolls, and a card the term is
+## on lets go of it once it is a tap.
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.is_pressed() and not _in_scroller():
 		accept_event()   # a finger's press comes again as its touch (Hud.pressed_through): the word's too
@@ -1605,7 +1606,10 @@ func _gui_input(event: InputEvent) -> void:
 	var ids := _press_terms
 	_press_terms = []
 	if mb.position.distance_to(_press_at) <= TAP_SLOP:
-		accept_event()
+		if _in_scroller():
+			_let_go()
+		else:
+			accept_event()
 		open_tip(ids, _hit_rect(_press_at))
 
 
@@ -1613,6 +1617,16 @@ func _gui_input(event: InputEvent) -> void:
 func open_tip(ids: Array, rect: Rect2) -> KeywordTip:
 	var xf := get_global_transform_with_canvas() if is_inside_tree() else Transform2D.IDENTITY
 	return KeywordTip.open(self, ids, xf * rect)
+
+
+## The button these words stand on (HudCard) lets go of a press that was a word's, as it does when a
+## scroll begins, so the lift that follows chooses nothing.
+func _let_go() -> void:
+	var n := get_parent()
+	while n != null:
+		if n is BaseButton:
+			n.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+		n = n.get_parent()
 
 
 func _in_scroller() -> bool:
