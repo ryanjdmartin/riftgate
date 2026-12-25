@@ -2845,22 +2845,27 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     the shop, a check, an adjustment from a tower or a lift, a weapons check, fuelling, or
     its cones alone; at the range every Frame's work is its weapons check, firing strings
     down its own lane at what stands up it, a loader carrying cases out to it between them
-    and an officer behind it, and nobody goes past the line. They stand at sizes of the ground's own, the heavier classes scaled up
+    and an officer behind it, and nobody goes past the line. What is built about a Frame that
+    taxies stands clear of where it turns about on its site, and all that reaches in to it (a
+    cable, a hose, a boom lift) comes away before it moves and goes back once it has stood
+    down again. The Frames stand at sizes of the ground's own, the heavier classes scaled up
     past what the map has room to draw (`YardKit.YARD_BULK_M`), and a site, a tower and a
     great bay's door are sized on the largest chassis content has. A Frame moves only to
-    leave the scene and to come back: one at a time a marshal calls one, it comes up, its way
-    off its site and along the line into the setting's great bay is closed to whatever
-    drives or walks and cleared, and it taxis out; later it comes back, is halted on its
-    site, turns to face the way it stood and stands down. The one called next is another than
-    the one that went last, where another may go. The Frame on the first site, the
-    largest, never leaves: every view is taken of it and holds it whole whatever chassis it
-    is, through the slow look each lens keeps of its own (the lens at a person's height
+    leave the scene and to come back: one at a time a marshal calls one, its crew stand off,
+    it comes up, its way off its site and along the line into the setting's great bay is
+    closed to whatever drives or walks and cleared, and it taxis out, cutting across the
+    corners of its way so that a long one swings over less of the ground beside it; later it
+    comes back, is halted on its site, turns to face the way it stood and stands down. The one
+    called next is another than the one that went last, where another may go. The Frame on the
+    first site, the largest, never leaves: every view is taken of it and holds it whole whatever
+    chassis it is, through the slow look each lens keeps of its own (the lens at a person's height
     drawn in or let out, taking in the crew's kit on its flank where it has the room; a
     view that stands still turned no further than it needs), and a work light stands by it
     after dark. A flyer has no gear to stand on, so it rests on a cradle sled, and the
     first of them, where another Frame is left for the first site, stands on the pad and
-    lifts off for a test flight, passes over and comes back down; at the air station every
-    flyer out of the shop stands on a pad of its own while a Frame is left for the first
+    lifts off for a test flight, passes over clear of all that stands in sight and comes back
+    in the way it went off, turning about as it comes down onto its cradle; at the air station
+    every flyer out of the shop stands on a pad of its own while a Frame is left for the first
     site, and they fly in turn, one in the air at a time. No rift stands in any sky (one
     there would be a battle under way): now and then a hairline crack of pale light comes up
     faint in it, a few dark shards by it, stays some seconds and goes, and most of the time
@@ -2871,13 +2876,17 @@ CAMPAIGN), in the places CARE works in: Its screens, below.
     moving: from a person's height, with hands to spare, one of the crew goes out from the two
     by the lens to the first site's Frame, looks it over and comes back, and a loader carries
     cases out to it from a stack beside them (at the range to its flank behind the line, not
-    past its nose). Nothing that walks, drives or taxis comes into the work stand. What goes along a Frame's closed
-    way keeps off all of it, and what crosses it waits only while the Frame is near. Nothing
-    goes through anything else: a vehicle keeps the ground before its nose clear of
-    any other vehicle or what that tows (where two face each other, the first goes), and
-    waits for one of the crew crossing before it; one of the crew whose way would run into it
-    from beside its path stops for it to pass. It is played for as long as it is looked at,
-    never looped (`StagingGround`,
+    past its nose). Nothing that walks, drives or taxis comes into the work stand. What has
+    still to go along a Frame's closed way keeps off all of it, and what crosses it waits only
+    while the Frame is near, one of the crew who waits standing out of the path of whatever
+    drives by. Nothing in sight goes through anything else, or through what is built: a vehicle
+    keeps the ground before its nose clear of any other vehicle or what that tows (where two
+    face each other, the first goes), and waits for one of the crew crossing before it; one of
+    the crew whose way would run into it from beside its path stops for it to pass. Two of the
+    crew pass a shoulder's room apart: where their ways cross, the one who comes to the
+    crossing first goes on and the other goes behind. The crew walk round a Frame and its kit,
+    and a marshal round whatever stands between its post and the Frame it calls. The scene is
+    played for as long as it is looked at, never looped (`StagingGround`,
     `StagingSet`, `StagingWorks`, `FrameActor`, `Tech`). It carries nothing the game reads.
     Over it stands the menu between battles: the Convergence's band, how many fronts stand open, a
     small clock with the scene's time of day, running on as the scene does

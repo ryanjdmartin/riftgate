@@ -43,10 +43,11 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 1990 tests, 465,055 checks, green on 4.8 stable (24 December, the shell's trial looks and the wall whole beside a gorge, with main merged). Read the
-  checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
-  SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
-  cloud session (at times past 400 seconds), ten and a half on the desk.
+- Tests: 1998 tests, 465,240 checks, green on 4.8 stable (25 December, nothing in the staging
+  ground's places going through anything else). Read the checks' count, never the exit code alone
+  (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every log is the runner's
+  own test, raised on purpose. About four minutes in a cloud session (at times past 400 seconds),
+  ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
@@ -160,10 +161,11 @@ play line in the to-do's Ryan list.
   minimum level of activity I want in all scenes") and the person's lens on a work stand's deck
   to see the work spread out: the run's own Frames stood down on sites of
   their own at sizes scaled up by class, the crew's work built about each, one Frame at a time
-  taxiing out and back with its way closed, the next one called another than the last, the
-  traffic giving way by footprint (wheels to each other, wheels and the crew where they cross),
-  the crew coming and going before a person's lens as the place is busy, a flyer on a cradle
-  trailer or up on a test flight
+  taxiing out and back with its way closed and its kit standing clear of where it turns, the
+  next one called another than the last, nothing in sight going through anything else or through
+  what is built (25 December, the same row: the traffic giving way by footprint, the crew round
+  what drives, what stands and each other), the crew coming and going before a person's lens as
+  the place is busy, a flyer on a cradle trailer or up on a test flight
   (his second notes of the 13th, the same row), every view holding the first site's Frame
   whole; the briefing room,
   mission select on a projection table seen close with the five cities on it, officers moving

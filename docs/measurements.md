@@ -15361,3 +15361,55 @@ Frames in the scene: one moment, and the whole app's rate, which would not show 
 lower.
 
 Read: the haze and the traffic are in; the lens is Ryan's call.
+
+## 25 December: what goes through what on the staging ground, before and after, in a cloud session
+
+**The question** (Ryan, 25 December, of vehicles a session had counted clipping each other and the
+crew in the yard: "Then look at the clipping"): how often anything in the campaign's places goes
+through anything else, on main as it stood (`3194812`) and now. Scratch probes of the game's own
+scenes, the same draws for both, every errand and flight back to back (`debug`), so more happens in
+a minute of them than in one of play.
+
+**On the ground**: 24 draws a cell (seeds 701 to 724) of one to five Frames out of every chassis
+content has, 150 s each at 15 steps a second. Each cell reads busy, then a rush.
+
+| | Scenes of 24 with a vehicle in another or in one of the crew | Times two of the crew walked through each other | The longest one of the crew got nowhere, s | Driven, m a minute | Walked, m a minute |
+|---|---|---|---|---|---|
+| The yard, before | 9, 20 | 95, 125 | 20.5, 56.1 | 1118, 1241 | 1094, 1296 |
+| The yard, now | 0, 0 | 0, 0 | 4.4, 4.4 | 1115, 1242 | 1086, 1310 |
+| The rail head, before | 0, 0 | 113, 188 | 40.1, 30.5 | 876, 1005 | 892, 1139 |
+| The rail head, now | 0, 0 | 0, 0 | 5.5, 5.5 | 837, 961 | 900, 1150 |
+| The range, before | 0, 0 | 8, 4 | 1.1, 1.1 | 1411, 1540 | 1147, 1309 |
+| The range, now | 0, 0 | 0, 0 | 1.3, 1.1 | 1436, 1577 | 1131, 1291 |
+| The air station, before | 3, 3 | 82, 187 | 6.7, 8.3 | 2605, 2943 | 1075, 1141 |
+| The air station, now | 0, 0 | 0, 0 | 4.7, 4.5 | 2632, 2960 | 1072, 1141 |
+
+**Against what stands** (buildings, posts, parked kit): the line from where each point of every
+moving body was to where it is a fifth of a second on, tried on every triangle that stands, one
+scene a setting at a rush (seed 7, 150 s), counted where one of the four views sees it. Before, 67
+things went through something: 48 at the rail head (its trains and street traffic through the
+skyline's blocks among them), 12 in the yard, 6 at the range, one at the air station. Now none,
+the range's two trains aside, which run into their station's lit mouth as they are meant to.
+
+**A Frame against its own kit**, every ground chassis in every job, out, back and turning about: it
+touched some of it in 57 of the yard's 92 and 2 of the range's 46 before, and in none now.
+
+**In the air**, as played: a scene for each view of each setting (seeds 41 to 56, 200 s each),
+counted where that view sees it. Before, 5 of 12 lift-offs, 7 of 33 passes and 6 of 33 of the
+other squadrons' pair went into something. Now none of 104 flights does.
+
+**The yard's view from the air** is the one from the west (his "switch to the west view"): eye, aim
+and degrees -66, 66, 31 at 28, 0, -42, 54. As built, 1.85% of the picture moves by 24 December's
+probe, against 1.04% from the view it replaces and 2.97% in his least; through its slow turn it
+comes no nearer than 3.6 m to a block of the city in 300 cities.
+
+**What it costs**: a step of the scene on one core of the container, the largest Frames at a rush,
+took 2.7 ms before and 2.6 now in the yard, 2.8 and 2.7 at the rail head, 4.3 and 3.8 at the range,
+5.3 and 3.9 at the air station.
+
+Read: every setting had these faults, and the yard had its own before its traffic grew; 24
+December's count, five in 32 minutes, was of the yard's vehicles alone over a few seeds. The old
+test watched one draw a setting, the largest Frames', for its vehicles against each other and the
+crew. Today's watch a mix of Frames in each setting for whatever walks or drives, against each
+other and all that stands, and read every place as it is laid out. The 192 draws here are the
+wider net, and nothing past them is proved.
