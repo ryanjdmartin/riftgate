@@ -133,6 +133,8 @@ Each its own small pass with no change in behaviour, none pressing:
 - Read by tests alone: `Showroom.featured`, `Settings.reset_display`, `Battlefield.is_free`,
   `Effects.explain` with `Effects.effect_text` (some 130 phrases the screen left behind), and a
   dozen small readers of the rig, the die and the sounds. `Tech.JOBS` is a list nothing reads.
+- `tools/endgame_fours.py` refuses its own squads, on main too: they are 23 October's, the Baboon's
+  five pieces for its four hardpoints and several pieces drafts today.
 
 ## Text and records
 
