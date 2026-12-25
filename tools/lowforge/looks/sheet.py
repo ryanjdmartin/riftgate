@@ -55,6 +55,60 @@ def run(cmd, cwd=None, seconds=600):
     return p.returncode == 0, p.stdout
 
 
+def godot():
+    return shutil.which("godot") or os.path.expanduser("~/bin/godot")
+
+
+def import_models(project):
+    ok, out = run([godot(), "--headless", "--path", project, "--import"], seconds=900)
+    if not ok:
+        print(out[-2000:])
+        sys.exit("sheet: the import failed")
+
+
+def shoot(project, script, args, seconds=180):
+    """One of this folder's render scripts run in `project`, under xvfb-run where there is no display."""
+    wrap = [] if os.environ.get("DISPLAY") else ["xvfb-run", "-a"]
+    return run(wrap + [godot(), "--path", project, "--rendering-method", "gl_compatibility", "--resolution", "360x640",
+                       "-s", "tools/lowforge/looks/" + script, "--"] + [str(a) for a in args], cwd=project, seconds=seconds)
+
+
+def clear_models(project, models):
+    """Delete built look tests and all their import wrote beside them."""
+    folder = os.path.join(project, "art", "models")
+    for f in os.listdir(folder):
+        if any(f == m + ".glb" or f.startswith(m + ".") or f.startswith(m + "_") for m in models):
+            os.remove(os.path.join(folder, f))
+
+
+def lay_out(title, rows, out):
+    """The sheet: a title line, then the rows, each cell (label, render) its label over its
+    render. Written under this checkout unless `out` is a whole path; its size."""
+    from PIL import Image, ImageDraw, ImageFont
+    font = ImageFont.truetype(FONT, 13)
+    pad, label_h, title_h = 6, 22, 30
+    rows = [[(label, Image.open(png).convert("RGBA")) for label, png in row] for row in rows]
+    heights = [max(im.height for _, im in row) for row in rows]
+    W = max(sum(im.width for _, im in row) for row in rows) + pad * 2
+    H = title_h + sum(hh + label_h for hh in heights) + pad
+    canvas = Image.new("RGB", (W, H), GROUND)
+    draw = ImageDraw.Draw(canvas)
+    draw.text((pad, 6), title, font=font, fill=INK)
+    y = title_h
+    for row, hh in zip(rows, heights):
+        x = pad
+        for label, im in row:
+            draw.text((x, y + 2), label, font=font, fill=INK)
+            ground = Image.new("RGBA", im.size, GROUND + (255,))
+            canvas.paste(Image.alpha_composite(ground, im).convert("RGB"), (x, y + label_h))
+            x += im.width
+        y += hh + label_h
+    out = out if os.path.isabs(out) else os.path.join(ROOT, out)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    canvas.save(out)
+    return W, H
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("module")
@@ -67,14 +121,12 @@ def main():
     a = ap.parse_args()
 
     import bpy  # noqa: F401  (the look modules import mathutils, which bpy registers)
-    from PIL import Image, ImageDraw, ImageFont
     sys.path.insert(0, LF)
     sys.path.insert(0, HERE)
     os.chdir(LF)
     module = __import__(a.module)
     sheet = getattr(module, a.sheet)
     project = os.path.abspath(a.project)
-    godot = shutil.which("godot") or os.path.expanduser("~/bin/godot")
     work = tempfile.mkdtemp(prefix="looksheet_")
     rows = [r for r in sheet["rows"] if a.only is None or r["model"] in a.only]
     models = []
@@ -97,12 +149,8 @@ def main():
 
     try:
         # Import, then render every view.
-        ok, out = run([godot, "--headless", "--path", project, "--import"], seconds=900)
-        if not ok:
-            print(out[-2000:])
-            sys.exit("sheet: the import failed")
-        wrap = [] if os.environ.get("DISPLAY") else ["xvfb-run", "-a"]
-        cells = []   # (row index, label, image path)
+        import_models(project)
+        cells = [[] for _ in rows]   # a row's (label, image path)s
         for ri, r in enumerate(rows):
             w, h = r.get("cell", sheet.get("cell", (320, 320)))
             maker = getattr(getattr(module, r["model"]), "maker", "minerva")
@@ -110,54 +158,23 @@ def main():
                 v = VIEWS[v] if isinstance(v, str) else v
                 label, yaw, pitch = v[:3]
                 pose = [str(x) for pair in (v[3].items() if len(v) > 3 else ()) for x in pair][:2]   # one joint and its turn
-                png = os.path.join(work, "%s_%d_%d.png" % (r["model"], len(cells), ri))
-                ok, out = run(wrap + [godot, "--path", project, "--rendering-method", "gl_compatibility", "--resolution", "360x640",
-                                      "-s", "tools/lowforge/looks/look_shot.gd", "--", r["model"], maker, png,
-                                      str(yaw), str(pitch), str(int(w)), str(int(h))] + pose, cwd=project, seconds=180)
+                png = os.path.join(work, "%s_%d_%d.png" % (r["model"], ri, len(cells[ri])))
+                ok, out = shoot(project, "look_shot.gd", [r["model"], maker, png, yaw, pitch, int(w), int(h)] + pose)
                 if not ok or not os.path.exists(png):
                     print(out[-2000:])
                     sys.exit("sheet: %s did not render (%s)" % (r["model"], label))
-                cells.append((ri, "%s: %s" % (r["label"], label) if r.get("label") else label, png))
+                cells[ri].append(("%s: %s" % (r["label"], label) if r.get("label") else label, png))
                 if a.raw:
                     os.makedirs(a.raw, exist_ok=True)
                     shutil.copy(png, os.path.join(a.raw, "%s_%s%s.png" % (r["model"], label.replace(" ", "_"), "_turned" if pose else "")))
     finally:
         if not a.keep:
-            folder = os.path.join(project, "art", "models")
-            for f in os.listdir(folder):
-                if any(f == m + ".glb" or f.startswith(m + ".") or f.startswith(m + "_") for m in models):
-                    os.remove(os.path.join(folder, f))
+            clear_models(project, models)
 
-    # Lay the sheet out: a title line, then a row a model, each cell its label over its render.
-    font = ImageFont.truetype(FONT, 13)
-    head = ImageFont.truetype(FONT, 13)
-    pad, label_h, title_h = 6, 22, 30
-    images = [(ri, label, Image.open(p).convert("RGBA")) for ri, label, p in cells]
-    row_ids = sorted({ri for ri, _, _ in images})
-    widths = [sum(im.width for ri, _, im in images if ri == k) for k in row_ids]
-    heights = [max(im.height for ri, _, im in images if ri == k) for k in row_ids]
-    W = max(widths) + pad * 2
-    H = title_h + sum(hh + label_h for hh in heights) + pad
-    canvas = Image.new("RGB", (W, H), GROUND)
-    draw = ImageDraw.Draw(canvas)
-    draw.text((pad, 6), sheet["title"], font=head, fill=INK)
-    y = title_h
-    for k, hh in zip(row_ids, heights):
-        x = pad
-        for ri, label, im in images:
-            if ri != k:
-                continue
-            draw.text((x, y + 2), label, font=font, fill=INK)
-            ground = Image.new("RGBA", im.size, GROUND + (255,))
-            canvas.paste(Image.alpha_composite(ground, im).convert("RGB"), (x, y + label_h))
-            x += im.width
-        y += hh + label_h
     out = a.out or sheet["out"]
-    out = out if os.path.isabs(out) else os.path.join(ROOT, out)
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    canvas.save(out)
+    W, H = lay_out(sheet["title"], cells, out)
     shutil.rmtree(work, ignore_errors=True)
-    print("sheet: %d renders of %d models -> %s (%dx%d)" % (len(cells), len(models), out, W, H))
+    print("sheet: %d renders of %d models -> %s (%dx%d)" % (sum(len(row) for row in cells), len(models), out, W, H))
 
 
 if __name__ == "__main__":

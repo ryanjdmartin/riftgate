@@ -725,6 +725,9 @@ godot --path . --resolution 360x640 -s tools/lowforge/looks/look_shot.gd -- wslo
 # project> builds, imports and renders there, so several rounds built side by side never meet in one import; a view written
 # (label, yaw, pitch, {joint: degrees}) is shot with that joint turned, as the game aims a turret
 $BPY_PYTHON tools/lowforge/looks/sheet.py siege_looks
+# the looks a mount could wear (24 December): thirty shapes in five metals, each alone, in its round-port form and worn on
+# machines, into docs/looks/mount_*.png in one Godot run (about a minute); --project as above
+$BPY_PYTHON tools/lowforge/looks/mount_sheet.py
 
 # the map tokens and the contact sheet from the grids in docs/sprites-enemies.html into art/foes, then the import
 tools/spriter/.venv/bin/python tools/sheet_export.py

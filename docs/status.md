@@ -373,6 +373,8 @@ play line in the to-do's Ryan list.
   README's debug switches show each running. The hangar's live view can be driven headless in a
   cloud session (three.js 0.128.0 from npm, the page served locally, Playwright aiming its camera;
   no script kept). Look tests are stills in `docs/looks/`, their choices in their briefs.
+  The thirty looks for a mount (24 December, most of them equipment's) wait for Ryan's marks, and no
+  machine, piece or game code knows one.
 - **Audio.** Three pairs play (Hold The Line, Night Shift, The Far Bank; `Sound.PAIRS`): a battle
   picks one and loops it, the map half on the field and the battle half in a fight; Hold The Line
   plays its thirty-second round (`hold_sketches.ship`). Low Ground, The Crossing and Full Bore play
