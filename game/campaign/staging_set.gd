@@ -25,7 +25,7 @@ const KIT_TOP := 2.6         # and how high: a cart, a trailer, whoever works at
 const HOLD := 0.88           # the share of the way to the picture's side edge a Frame may reach before a view that stands still turns to bring it in
 const LOOK_ROOM := 0.85      # the share of what the first site's Frame leaves free at the picture's side edge that a lens's own slow look may take up
 const LOOK_OVER := Vector2(4.5, 3.5)   # one of the crew who comes out from the lens to the first site's Frame looks it over from this far out from its kit's flank and past its nose, clear of its kit and the inspector's round (StagingWorks)
-const SET_DOWN := Vector2(6.0, 2.4)    # and a loader sets down the cases carried out to it this far out and past
+const SET_DOWN := Vector2(6.0, 2.6)    # and a loader sets down the cases carried out to it this far out and past
 const WAY_LEG := 30.0        # metres between the points of a flyer's way (`banked`)
 
 var ground: StagingGround
@@ -267,12 +267,12 @@ func site_tower(b: YardKit.Batch, at: Vector3, yaw: float, flank: float, tall: f
 ## lens stand, at the picture's edge on the side the Frame's kit is not, between `near`'s two
 ## distances ahead of the lens (the ground before it that is theirs to stand on); where one of the crew
 ## who comes out from them stands to look the Frame over (LOOK_OVER); and where a loader sets down
-## what is carried out to it (SET_DOWN), both inside the site's room, past its nose or, where `past`
-## is -1, as far behind its middle. The person stands on the
+## what is carried out to it (SET_DOWN), past its nose or, where `past` is -1, as far behind its
+## middle, and the loader no further from there than `along`. The person stands on the
 ## deck of a work stand at `spot` (STEP_M up: the setting builds it, `work_stand`), and the two by
 ## the lens stand on the ground before it, where the picture's foot edge cuts them at the waist if
 ## that ground is theirs.
-func foot_view(spot: Vector3, near: Vector2 = Vector2(0.0, 10.0), fill: float = FOOT_FILL.x, kit_room: float = KIT_ROOM, past: float = 1.0) -> Array:
+func foot_view(spot: Vector3, near: Vector2 = Vector2(0.0, 10.0), fill: float = FOOT_FILL.x, kit_room: float = KIT_ROOM, past: float = 1.0, along: float = StagingGround.SITE.y * 0.5 - 1.6) -> Array:
 	var h := ground.hero()
 	var at: Vector3 = h["at"]
 	var top := float(h["top"])
@@ -324,9 +324,8 @@ func foot_view(spot: Vector3, near: Vector2 = Vector2(0.0, 10.0), fill: float = 
 	var kit_way := Vector3(cos(yaw), 0.0, -sin(yaw)) * kit
 	var side := -1.0 if kit_way.dot(right) > 0.0 else 1.0
 	var pair := stood + look * before + right * side * before * half * aspect * 0.84
-	var room := StagingGround.SITE
-	var far := by(at, yaw, kit * (size.x * 0.5 + LOOK_OVER.x), past * minf(size.y * 0.5 + LOOK_OVER.y, room.y * 0.5 - 0.6))
-	var drop := by(at, yaw, kit * (size.x * 0.5 + SET_DOWN.x), past * minf(size.y * 0.5 + SET_DOWN.y, room.y * 0.5 - 1.6))
+	var far := by(at, yaw, kit * (size.x * 0.5 + LOOK_OVER.x), past * minf(size.y * 0.5 + LOOK_OVER.y, along + 1.0))
+	var drop := by(at, yaw, kit * (size.x * 0.5 + SET_DOWN.x), past * minf(size.y * 0.5 + SET_DOWN.y, along))
 	return [eye_at, aim, fov, pair, far, drop]
 
 
@@ -347,6 +346,7 @@ func work_stand(b: YardKit.Batch, at: Vector3, toward: Vector3) -> void:
 	for corner in [Vector3(-1.15, 0.0, -0.55), Vector3(1.15, 0.0, -0.55), Vector3(1.15, 0.0, 1.8 + up * 0.7), Vector3(-1.15, 0.0, 1.8 + up * 0.7)]:
 		var on: Vector3 = put.call(corner)
 		stand_ground.append(Vector2(on.x, on.z))
+	ground.foot(Array(stand_ground).reduce(func(over: Rect2, p: Vector2) -> Rect2: return over.expand(p), Rect2(stand_ground[0], Vector2.ZERO)))
 	b.box(Vector3(2.2, 0.12, 2.2), put.call(Vector3(0.0, up - 0.06, 0.6)), deck, Vector3(0.0, yaw, 0.0))
 	b.box(Vector3(2.2, 0.15, 0.04), put.call(Vector3(0.0, up + 0.07, -0.48)), yellow, Vector3(0.0, yaw, 0.0))   # the toe board
 	for x in [-1.0, 1.0]:

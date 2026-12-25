@@ -4,10 +4,11 @@ extends TestCase
 ## a window: the scene a step of a run shows; the room a site and a great bay's door keep for
 ## every chassis; each setting standing the run's Frames stood down on sites of their own, a flyer
 ## on a trailer; a Frame moving only to leave the scene and come back, its feet on the ground as
-## it goes and nothing in its way; a hovercraft's cushion holding it off the ground; the pad's
-## flyer flying and coming down, a flyer alone taking the first site; every view of a setting
-## holding the Frame on its first site whole, through the lens's own look; and the lamps a setting
-## stands against what the phone's renderer lights a mesh by.
+## it goes and nothing in its way; nothing that moves going through another or through what stands,
+## and no Frame, kit or crew standing in what is built; a hovercraft's cushion holding it off the
+## ground; the pad's flyer flying and coming down, a flyer resting on its cradle, one alone taking
+## the first site; every view of a setting holding the Frame on its first site whole, through the
+## lens's own look; and the lamps a setting stands against what the phone's renderer lights a mesh by.
 
 const STEP := 1.0 / 15.0
 const LOOK_STEP := 1.75     # seconds between the moments a lens's own slow look is read at,
@@ -15,8 +16,10 @@ const LOOK_MOMENTS := 160   # over more than the longest of its turns
 const RUNS_S := 120.0       # seconds the comings and goings before a person's lens are watched for
 const IN_SIGHT := 0.4       # the share of their walking each is in the picture for, at the least: they set out from beside the lens and end past the Frame's flank
 const TRAFFIC_S := 150.0    # seconds a busy setting's traffic is watched for
+const TRACE_TICKS := 3      # and the ticks from one look at where all that moves there is to the next (`_through`)
 const PERSON := 0.25        # metres from one of the crew's middle to the edge of its body
-const STILL_MOST := 12.0    # seconds of the place's ways all open that a thing on wheels may stand through off its stops: what holds it up moves on
+const SHOULDERS := 0.36     # and from one's middle to another's where the two are in each other
+const STILL_MOST := 12.0    # seconds that one of the crew may get nowhere for on its way, and that a thing on wheels may stand off its stops for with every way open: what holds it up moves on
 
 static var _measured: Dictionary = {}   # chassis -> {"extent", "flyer", "hover"}: every one with a model, at the ground's sizes
 
@@ -63,6 +66,32 @@ func _by_bulk(db: ContentDB, flyers: bool) -> Array:
 		var ea: Vector3 = sizes[a]["extent"]
 		var eb: Vector3 = sizes[b]["extent"]
 		return ea.x * ea.y * ea.z > eb.x * eb.y * eb.z or (ea.x * ea.y * ea.z == eb.x * eb.y * eb.z and a < b))
+	return out
+
+
+## A roster for a busy place, drawn by `seed_value`: two Frames that go on the ground, one to be called
+## out whichever takes the first site, and two or three more of any kind, now and then one in the shop.
+func _mix(db: ContentDB, seed_value: int) -> Array:
+	var draw := RandomNumberGenerator.new()
+	draw.seed = seed_value
+	var walkers := _by_bulk(db, false)
+	var out: Array = []
+	for k in range(draw.randi_range(StagingGround.MAX_FRAMES - 1, StagingGround.MAX_FRAMES)):
+		var from: Array = walkers if k < 2 else walkers + _by_bulk(db, true)
+		out.append(_frame(db, from[draw.randi_range(0, from.size() - 1)], k + 1, k >= 2 and draw.randf() < 0.3))
+	return out
+
+
+## The chassis that ask the most of a site, found by their sizes: the widest, the tallest and the
+## longest that go on the ground, the least of those, and the widest that flies.
+func _telling(db: ContentDB) -> Array:
+	var sizes := _sizes(db)
+	var walkers := _by_bulk(db, false)
+	var out: Array = []
+	for axis in [0, 1, 2]:
+		out.append(walkers.reduce(func(best: String, id: String) -> String: return id if (sizes[id]["extent"] as Vector3)[axis] > (sizes[best]["extent"] as Vector3)[axis] else best))
+	out.append(walkers[-1])
+	out.append(_by_bulk(db, true).reduce(func(best: String, id: String) -> String: return id if (sizes[id]["extent"] as Vector3).x > (sizes[best]["extent"] as Vector3).x else best))
 	return out
 
 
@@ -351,100 +380,191 @@ func _watch_runs(g: StagingGround, setting: String) -> void:
 		assert_eq(carried.get(one, [false, false]), [carries, false], "%s: the %s carries a case out, where it carries one, and none back" % [setting, one.role])
 
 
-## Nothing on the ground goes through anything else there: in each setting at its busiest, from a
-## person's height, with a Frame called out the moment the last has stood down, no one of the crew
-## on the ground, walking or standing, comes within its body (PERSON) of anything on wheels or what
-## it tows; nothing on wheels runs into anything else on wheels, or what that tows; nothing that
-## drives or walks comes within a taxiing Frame's reach; and nothing on wheels stands off its stops
-## for long while no way is closed (STILL_MOST): held up, never for good.
+## Nothing on the ground goes through anything: in each setting at its busiest, from a person's
+## height, about a mix of Frames of its own (`_mix`), with one called out the moment the last has
+## stood down, nobody walking or standing comes within its body (PERSON) of anything on wheels or
+## what that tows, nor is in anybody else (SHOULDERS); nothing on wheels runs into anything else on
+## wheels; nothing that drives or walks comes within a taxiing Frame's reach, and it goes by whoever
+## stands about; and none of them goes through what stands: what is built, the Frames that keep
+## their sites and the kit about them. And everything moves on: nothing on wheels stands off its
+## stops for long while no way is closed, nobody on the way somewhere gets nowhere for long
+## (STILL_MOST), and a Frame called sets off because its way is clear, never because it has waited
+## its longest.
 func test_nothing_that_walks_or_drives_goes_through_another() -> void:
 	var db := ContentDB.load_default()
-	var frames: Array = []
-	for id in _by_bulk(db, false).slice(0, StagingGround.MAX_FRAMES - 1):
-		frames.append(_frame(db, id, frames.size() + 1))
-	frames.append(_frame(db, str(_by_bulk(db, true)[0]), frames.size() + 1))
-	for setting in StagingGround.SETTINGS:
-		var g := _ground(db, frames, {"setting": setting, "hour": "day", "bustle": StagingGround.BUSTLES.back(), "view": "foot"})
+	for k in range(StagingGround.SETTINGS.size()):
+		var setting: String = StagingGround.SETTINGS[k]
+		var g := _ground(db, _mix(db, k + 1), {"setting": setting, "hour": "day", "bustle": StagingGround.BUSTLES.back(), "view": "foot"})
 		assert_true(g._wheels.size() >= 3, "%s: at its busiest, it has wheels about" % setting)
 		g.debug = true
 		g._errand_wait = 0.0
-		var crew := INF
-		var crew_at := ""
-		var wheels := INF
-		var wheels_at := ""
-		var reach := INF
-		var stand := INF   # how near anything that walks, drives or taxis comes to the work stand a person's lens stands on
-		var stand_at := ""
-		var still := {}
-		var last_at := {}
-		var longest := 0.0
+		var near := {}      # what is not to touch what -> how near it came at the nearest: [metres, what and where]
+		var note := func(what: String, gap: float, who: String, at: Vector3) -> void:
+			if gap < float((near.get(what, [INF]) as Array)[0]):
+				near[what] = [gap, "%s at %.0f s by (%.0f, %.0f)" % [who, g._clock, at.x, at.z]]
+		var spans := {}     # what is on wheels -> the furthest its corners are from where it stands
+		var still := {}     # each on wheels -> [where it was last, seconds it has stood there with every way open and nothing to stop for]
+		var way := {}       # each of the crew on its way -> [where it was, when]: half a metre from there, it is anew
+		var tracks := {}    # each that walks or drives -> how it stood at each look that found it moved
+		var stirred := {}   # whatever else has moved, or been out of sight
+		var stood := {}     # and what has not yet: how it stood as the scene opened
+		for f in g._frames:
+			for n in (f["works"] as StagingWorks)._root.get_children():
+				stood[n] = (n as Node3D).transform
+		for n in g.get_children():
+			if n is Node3D:
+				stood[n] = (n as Node3D).transform
+		var stand := g.place.stand_ground
+		var stand_at := Vector3((stand[0].x + stand[2].x) * 0.5, 0.0, (stand[0].y + stand[2].y) * 0.5)
 		for tick in range(int(TRAFFIC_S / STEP)):
 			g.tick(STEP)
-			var bodies: Array = []   # each [its place in _wheels, its node, its corners on the ground]
-			for k in range(g._wheels.size()):
-				var w: Dictionary = g._wheels[k]
-				var node: Node3D = w["node"]
-				var moved := last_at.has(node) and (last_at[node] as Vector3).distance_to(node.position) > 0.001
-				if moved or float(w["wait"]) > 0.0:
-					still[node] = 0.0
+			var bodies: Array = []   # what is on wheels: each [its place in _wheels, where it stands, its corners on the ground, its span]
+			for n in range(g._wheels.size()):
+				var w: Dictionary = g._wheels[n]
+				for thing in [w["node"]] + (w["tows"] as Array):
+					var node: Node3D = thing
+					var corners := _ground_corners(node)
+					if not spans.has(node):
+						spans[node] = _span(corners, node.position)
+					bodies.append([n, node.position, corners, spans[node]])
+				var at: Vector3 = (w["node"] as Node3D).position
+				var was: Array = still.get(n, [at, 0.0])
+				if at.distance_to(was[0]) > 0.001 or float(w["wait"]) > 0.0:
+					was = [at, 0.0]
 				elif g._corridor.is_empty():
-					still[node] = float(still.get(node, 0.0)) + STEP
-				last_at[node] = node.position
-				longest = maxf(longest, float(still.get(node, 0.0)))
-				var things: Array = [node]
-				things.append_array(w["tows"])
-				for thing in things:
-					bodies.append([k, thing, _ground_corners(thing)])
+					was[1] = float(was[1]) + STEP
+				still[n] = was
+				note.call("standing off its stops", STILL_MOST - float(was[1]), "something", at)
+			for p in g.place.footprints():   # what the setting drives itself
+				var shape: PackedVector2Array = p
+				var mid := Vector3((shape[0].x + shape[2].x) * 0.5, 0.0, (shape[0].y + shape[2].y) * 0.5)
+				bodies.append([-1, mid, shape, _span(shape, mid)])
 			for a in range(bodies.size()):
 				for b in range(a + 1, bodies.size()):
-					if int(bodies[a][0]) == int(bodies[b][0]) or absf((bodies[a][1] as Node3D).position.y - (bodies[b][1] as Node3D).position.y) > 1.0:
-						continue
-					var gap := _apart(bodies[a][2], bodies[b][2])
-					if gap < wheels:
-						wheels = gap
-						wheels_at = "at %.0f s by (%.0f, %.0f)" % [g._clock, (bodies[a][1] as Node3D).position.x, (bodies[a][1] as Node3D).position.z]
-			var prints: Array = g.place.footprints()   # what the setting drives itself
-			for p in prints:
-				for body in bodies:
-					var gap := _apart(p, body[2])
-					if gap < wheels:
-						wheels = gap
-						wheels_at = "by what %s drives itself at %.0f s" % [setting, g._clock]
+					if int(bodies[a][0]) != int(bodies[b][0]) and _about(bodies[a][1], bodies[b][1], float(bodies[a][3]) + float(bodies[b][3])):
+						note.call("wheels", _apart(bodies[a][2], bodies[b][2]), "two of them", bodies[a][1])
+			var out: bool = not g._errand.is_empty()
+			var going: FrameActor = g._frames[int(g._errand["frame"])]["actor"] if out else null
 			var waved: Tech = (g._errand.get("marshal", {}) as Dictionary).get("tech")
-			var going: FrameActor = g._frames[int(g._errand["frame"])]["actor"] if not g._errand.is_empty() else null
+			if out and str(g._errand["phase"]) in ["call", "up", "back"]:
+				note.call("held", (45.0 if str(g._errand["phase"]) == "call" else StagingGround.HOLD_MOST) - float(g._errand["t"]), going.chassis_id, going.position)
+			var taxis := out and going.moving
+			var over := Rect2(-going.extent.x * 0.5, -going.extent.z * 0.5, going.extent.x, going.extent.z) if taxis else Rect2()
+			for body in bodies:
+				if taxis:
+					note.call("reach", _flat(body[1], going.position) - going.radius(), "something on wheels", body[1])
+				if _about(body[1], stand_at, float(body[3]) + 3.0):
+					note.call("stand", _apart(stand, body[2]), "something on wheels", body[1])
+			if taxis:
+				note.call("stand", _apart(stand, PackedVector2Array([Vector2(going.position.x, going.position.z)])) - going.radius(), going.chassis_id, going.position)
+			var squares := {}   # a metre of the ground -> who of the crew is on it
 			for t in g._techs:
 				var one: Tech = t
 				if one.get_parent() != g:
 					continue
-				for shape in bodies.map(func(body: Array) -> PackedVector2Array: return body[2]) + prints:
-					var gap := _apart(shape, PackedVector2Array([Vector2(one.position.x, one.position.z)]))
-					if gap < crew:
-						crew = gap
-						crew_at = "a %s %s at %.0f s at (%.0f, %.0f)" % ["walking" if one.moving else "standing", one.role, g._clock, one.position.x, one.position.z]
-				var by_stand := _apart(g.place.stand_ground, PackedVector2Array([Vector2(one.position.x, one.position.z)])) - PERSON
-				if by_stand < stand:
-					stand = by_stand
-					stand_at = "a %s %s at %.0f s at (%.0f, %.0f)" % ["walking" if one.moving else "standing", one.role, g._clock, one.position.x, one.position.z]
-				if going != null and going.moving and one.moving and one != waved:
-					reach = minf(reach, Vector2(one.position.x - going.position.x, one.position.z - going.position.z).length() - going.radius())
-			if going != null and going.moving:
+				var at := one.position
+				var who := "a %s %s" % ["walking" if one.moving else "standing", one.role]
 				for body in bodies:
-					reach = minf(reach, Vector2((body[1] as Node3D).position.x - going.position.x, (body[1] as Node3D).position.z - going.position.z).length() - going.radius())
-				var taxi := _apart(g.place.stand_ground, PackedVector2Array([Vector2(going.position.x, going.position.z)])) - going.radius()
-				if taxi < stand:
-					stand = taxi
-					stand_at = "%s taxiing at %.0f s" % [going.chassis_id, g._clock]
-			for body in bodies:
-				var gap := _apart(g.place.stand_ground, body[2])
-				if gap < stand:
-					stand = gap
-					stand_at = "something on wheels at %.0f s by (%.0f, %.0f)" % [g._clock, (body[1] as Node3D).position.x, (body[1] as Node3D).position.z]
-		assert_true(crew > PERSON, "%s: no one of the crew comes within its body of what drives (%.2f m, %s)" % [setting, crew, crew_at])
-		assert_true(wheels > 0.0, "%s: nothing that drives runs into another (%.2f m apart at the nearest, %s)" % [setting, wheels, wheels_at])
-		assert_true(reach > 0.0 and reach < INF, "%s: a Frame taxis, and nothing that drives or walks comes within its reach (the nearest came to %.1f m of it)" % [setting, reach])
-		assert_true(longest < STILL_MOST, "%s: and nothing on wheels stands off its stops for long with every way open (%.0f s at the longest)" % [setting, longest])
-		assert_true(g.place.stand_ground.size() == 4 and stand > 0.0, "%s: nothing that walks, drives or taxis comes into the work stand (%.2f m at the nearest, %s)" % [setting, stand, stand_at])
+					if _about(body[1], at, float(body[3]) + 1.0):
+						note.call("crew", _apart(body[2], PackedVector2Array([Vector2(at.x, at.z)])) - PERSON, who, at)
+				if _about(at, stand_at, 4.0):
+					note.call("stand", _apart(stand, PackedVector2Array([Vector2(at.x, at.z)])) - PERSON, who, at)
+				var square := Vector2i(floori(at.x), floori(at.z))
+				for x in [-1, 0, 1]:
+					for z in [-1, 0, 1]:
+						for other in squares.get(square + Vector2i(x, z), []):
+							if (one.moving or (other as Tech).moving) and absf((other as Tech).position.y - at.y) < 0.5:
+								note.call("each other", _flat((other as Tech).position, at) - SHOULDERS, who, at)
+				squares.get_or_add(square, []).append(one)
+				if taxis and one != waved:
+					if one.moving:
+						note.call("reach", _flat(at, going.position) - going.radius(), who, at)
+					else:
+						note.call("stood by", StagingGround.clearance(Vector2(at.x, at.z), Transform2D(-going.yaw(), Vector2(going.position.x, going.position.z)), over) - PERSON, who, at)
+				if not one.moving or g._yielding.has(one):
+					way.erase(one)
+				elif not way.has(one) or at.distance_to(way[one][0]) > 0.5:
+					way[one] = [at, g._clock]
+				else:
+					note.call("getting nowhere", STILL_MOST - (g._clock - float(way[one][1])), who, at)
+			if tick % TRACE_TICKS == 0:
+				for t in g._techs + g._wheels.map(func(w: Dictionary) -> Node3D: return w["node"]) + g._wheels.reduce(func(all: Array, w: Dictionary) -> Array: return all + w["tows"], []):
+					var track: Array = tracks.get_or_add(t, [])
+					if (t as Node).get_parent() == g and (track.is_empty() or not (track[-1] as Transform3D).origin.is_equal_approx((t as Node3D).position)):
+						track.append((t as Node3D).transform)
+				for n in stood.keys():
+					if not is_instance_valid(n) or not (n as Node3D).visible or (n as Node3D).transform != stood[n]:
+						stood.erase(n)
+						stirred[n] = true
+		for said in [
+				["crew", "nobody comes within its body of what drives"], ["each other", "nobody walks through anybody"], ["wheels", "nothing that drives runs into another"],
+				["reach", "nothing that drives or walks comes within a taxiing Frame's reach"], ["stood by", "a taxiing Frame passes clear of whoever stands by"],
+				["stand", "nothing comes into the work stand the lens stands on"], ["standing off its stops", "nothing on wheels stands off its stops for long with every way open"],
+				["getting nowhere", "nobody on the way somewhere gets nowhere for long"], ["held", "a Frame called sets off because its way is clear"]]:
+			var got: Array = near.get(said[0], [INF, "never"])
+			assert_true(float(got[0]) > 0.0, "%s: %s (%.2f to spare at the least: %s)" % [setting, said[1], got[0], got[1]])
+		assert_true(near.has("reach") and near.has("held"), "%s: a Frame is called and taxis in that time" % setting)
+		stirred.merge(tracks)
+		assert_eq(_through(tracks, _standing(g, stirred)), [], "%s: nothing that walks or drives goes through what stands" % setting)
 		g.free()
+
+
+## How far apart two places are over the ground.
+func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+## Whether two places are on one level, and within `far` metres of each other over the ground.
+func _about(a: Vector3, b: Vector3, far: float) -> bool:
+	return absf(a.y - b.y) <= 1.0 and Vector2(a.x - b.x, a.z - b.z).length_squared() < far * far
+
+
+## The furthest of a shape on the ground from `at`.
+func _span(corners: PackedVector2Array, at: Vector3) -> float:
+	return Array(corners).reduce(func(most: float, p: Vector2) -> float: return maxf(most, p.distance_to(Vector2(at.x, at.z))), 0.0)
+
+
+## Every surface that stands under `top` as it is now, in its space, but what is see-through, its
+## crew, and `but` (nodes) with all under them.
+func _standing(top_node: Node, but: Dictionary) -> TriangleMesh:
+	var faces := PackedVector3Array()
+	var todo: Array = [[top_node, Transform3D.IDENTITY]]
+	while not todo.is_empty():
+		var top: Array = todo.pop_back()
+		for c in (top[0] as Node).get_children():
+			if but.has(c) or c is Tech or c.is_queued_for_deletion() or (c is Node3D and not (c as Node3D).visible):
+				continue
+			var at: Transform3D = (top[1] as Transform3D) * (c as Node3D).transform if c is Node3D else top[1]
+			if c is MeshInstance3D and (c as MeshInstance3D).mesh != null:
+				var skin := (c as MeshInstance3D).get_active_material(0) as BaseMaterial3D
+				if skin == null or skin.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+					faces.append_array(at * (c as MeshInstance3D).mesh.get_faces())
+			todo.append([c, at])
+	var out := TriangleMesh.new()
+	out.create_from_faces(faces)
+	return out
+
+
+## Which of `tracks` (`test_nothing_that_walks_or_drives_goes_through_another`) went through any of
+## `still`, and where: one of the crew at its knees, its head and either side of it, a thing on
+## wheels at the corners of its body.
+func _through(tracks: Dictionary, still: TriangleMesh) -> Array:
+	var out: Array = []
+	for n in tracks:
+		var points: Array = [Vector3(0.0, 0.5, 0.0), Vector3(0.0, 1.4, 0.0), Vector3(0.2, 1.0, 0.0), Vector3(-0.2, 1.0, 0.0)]
+		if n is MeshInstance3D:
+			var box := (n as MeshInstance3D).get_aabb()
+			box = AABB(box.position + Vector3(0.15, 0.45, 0.15), (box.size - Vector3(0.3, 0.6, 0.3)).max(Vector3.ONE * 0.01))
+			points = range(8).map(func(k: int) -> Vector3: return box.get_endpoint(k))
+		var track: Array = tracks[n]
+		var hit := {}
+		for k in range(1, track.size()):
+			for p in points:
+				if hit.is_empty():
+					hit = still.intersect_segment((track[k - 1] as Transform3D) * p, (track[k] as Transform3D) * p)
+		if not hit.is_empty():
+			out.append("%s at %s" % ["a " + (n as Tech).role if n is Tech else "something on wheels", (hit["position"] as Vector3).snappedf(0.1)])
+	return out
 
 
 ## The corners on the ground of what a node's mesh covers, as the node stands.
@@ -476,6 +596,250 @@ func _apart(a: PackedVector2Array, b: PackedVector2Array) -> float:
 				on_b = Vector2(minf(on_b.x, p.dot(across)), maxf(on_b.y, p.dot(across)))
 			best = maxf(best, maxf(on_b.x - on_a.y, on_a.x - on_b.y))
 	return best
+
+
+## The chassis that ask the most of a site (`_telling`), in the shop and out of it, stand on every
+## site of every setting, and the flyer on every pad, in none of what is built there: neither the
+## Frame's own ground, nor its kit's at each job, nor whoever works there; and no lane that anything
+## drives on runs over any of them.
+func test_every_site_and_what_works_there_stand_clear_of_what_is_built() -> void:
+	var db := ContentDB.load_default()
+	for setting in StagingGround.SETTINGS:
+		var g := _ground(db, [], {"setting": setting, "hour": "day", "bustle": StagingGround.BUSTLES.back(), "view": "mast"})
+		var driven := {}
+		var lanes: Array = []   # what each thing on wheels drives along: [its route, half its width]
+		for w in g._wheels:
+			for thing in [w["node"]] + (w["tows"] as Array):
+				driven[thing] = true
+			lanes.append([w["route"], (w["prints"] as Array).reduce(func(most: float, p: Rect2) -> float: return maxf(most, maxf(-p.position.x, p.end.x)), 0.0)])
+		var still := _standing(g, driven)
+		var faults: Array = []
+		for id in _telling(db):
+			for shop in [false, true]:
+				g.show_frames([_frame(db, id, 1, shop)])
+				var f: Dictionary = g._frames[0]
+				var flyer: bool = (f["actor"] as FrameActor).flyer
+				for where in g._sites + (g._pads if flyer and not shop else []):
+					for job in (["repair"] if shop else (g.place.jobs() if (where as Dictionary).has("way") else ["flight"])):
+						(f["works"] as StagingWorks).free_all()
+						if f["trailer"] != null:
+							(f["trailer"] as Node).free()
+							f["trailer"] = null
+						(f["site"] as Dictionary)["holder"] = -1
+						g._stand(0, where, job)
+						var fault := _in_the_way(f["works"], still, lanes)
+						if fault != "":
+							faults.append("%s at %s, %s: %s" % [id, where["at"], job, fault])
+		assert_eq(faults, [], "%s: no Frame, kit or crew stands in what is built, or in a lane" % setting)
+		g.show_frames(_mix(db, 1))
+		still = _standing(g, driven)
+		var posts: Array = g._marshals.map(func(m: Dictionary) -> Vector3: return m["home"])
+		var blocked: Array = []
+		for where in g._sites.slice(1) + g._pads:
+			var spot: Vector3 = g._spot(where) if (where as Dictionary).has("way") else g._pad_spot(where)
+			posts.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _flat(a, spot) < _flat(b, spot))
+			for way in [[posts[0], spot], [spot, posts[0]], [posts[1], spot], [spot, posts[1]]]:   # the nearest goes out to it, or the next where that one is out
+				var at: Vector3 = way[0]
+				for p in g._way_to(way[0], way[1]):
+					var hit := still.intersect_segment(at + Vector3.UP, p + Vector3.UP)
+					if not hit.is_empty():
+						blocked.append("%s to %s by %s" % [way[0], way[1], (hit["position"] as Vector3).snappedf(0.1)])
+					at = p
+		assert_eq(blocked, [], "%s: a marshal's way to every site and back to its post goes round whatever stands" % setting)
+		g.free()
+
+
+## What is wrong with where `works` stand: whose ground, the Frame's, a piece of its kit's or one of
+## its crew's, something that `still` holds stands on, or one of `lanes` runs over. Nothing where all is well.
+func _in_the_way(works: StagingWorks, still: TriangleMesh, lanes: Array) -> String:
+	var root := works._root.transform
+	var grounds: Array = works._solid.duplicate()
+	if works._lift != null:
+		grounds.append(StagingWorks._covers(works._lift))
+	for t in works._afoot():
+		var at: Vector3 = t.position * root
+		grounds.append(Rect2(at.x - PERSON, at.z - PERSON, 2.0 * PERSON, 2.0 * PERSON))
+	for k in range(grounds.size()):
+		var over: Rect2 = grounds[k]
+		var what := "the Frame" if k == 0 else ("its kit" if k < grounds.size() - works._afoot().size() else "one of its crew")
+		for high in [0.4, 1.2]:   # across it both ways, knee-high and chest-high
+			for across in [true, false]:
+				var long := over.size.x if across else over.size.y
+				var wide := over.size.y if across else over.size.x
+				var rows := maxi(1, int(ceil(wide / 0.5)))
+				for n in range(rows + 1):
+					var from := Vector3(over.position.x, high, over.position.y) + (Vector3(0.0, 0.0, wide * n / rows) if across else Vector3(wide * n / rows, 0.0, 0.0))
+					var to := from + (Vector3(long, 0.0, 0.0) if across else Vector3(0.0, 0.0, long))
+					var hit := still.intersect_segment(root * from, root * to)
+					if not hit.is_empty():
+						return "%s in something at %s" % [what, (hit["position"] as Vector3).snappedf(0.1)]
+		for lane in lanes:
+			var route: PackedVector3Array = lane[0]
+			for n in range(route.size()):
+				var from := route[n - 1] * root
+				var to := route[n] * root
+				var near := Rect2(over).grow(float(lane[1]))
+				if AABB(Vector3(near.position.x, -1.0, near.position.y), Vector3(near.size.x, 2.0, near.size.y)).intersects_segment(Vector3(from.x, 0.0, from.z), Vector3(to.x, 0.0, to.z)) != null:
+					return "%s in a lane by %s" % [what, route[n].snappedf(1.0)]
+	return ""
+
+
+## A Frame called out goes, and comes back to turn about, clear of all that its crew have set about
+## it: with what reaches in to it come away, no part of its body (its outline at each of a few
+## heights) goes through any of its kit, nor its ground over any of its crew, stood clear.
+func test_a_frame_called_out_goes_and_comes_back_clear_of_its_kit() -> void:
+	var db := ContentDB.load_default()
+	for setting in StagingGround.SETTINGS:
+		var g := _ground(db, [], {"setting": setting, "hour": "day", "bustle": "busy", "view": "mast"})
+		var where: Dictionary = g._sites[1]
+		for id in _telling(db):
+			var a := FrameActor.make(db, id, [], {}, 1, "map", YardKit.YARD_BULK_M)
+			var stances := [] if a.flyer else _way_out_and_back(a, where)
+			var outlines := _outlines(a)
+			var over := Rect2(-a.extent.x * 0.5, -a.extent.z * 0.5, a.extent.x, a.extent.z)
+			for job in [] if a.flyer else g.place.jobs():
+				a.put(where["at"], float(where["yaw"]))
+				var works := StagingWorks.make(g, a, where, job, true)
+				works.stand_clear(true)
+				var kit := _standing(works._root, {})
+				var into := works._root.transform.affine_inverse()
+				var met := {}
+				var near := INF
+				for stance in stances:
+					var there: Transform3D = into * Transform3D(Basis(Vector3.UP, -(stance as Transform2D).get_rotation()), Vector3((stance as Transform2D).origin.x, 0.0, (stance as Transform2D).origin.y))
+					for outline in outlines:
+						for k in range(outline.size()):
+							if met.is_empty():
+								met = kit.intersect_segment(there * outline[k - 1], there * outline[k])
+					for t in works._afoot():
+						near = minf(near, StagingGround.clearance(Vector2(t.position.x, t.position.z), stance, over))
+				assert_true(met.is_empty(), "%s: %s goes and comes back clear of its kit (%s: %s)" % [setting, id, job, met.get("position", "")])
+				assert_true(near > PERSON, "%s: and of its crew (%s, %s: %.2f m)" % [setting, id, job, near])
+				works.free_all()
+			a.free()
+		g.free()
+
+
+## The outline of `a` as it stands, seen from above, at each of a few heights: what of its body is
+## about as high, all of it within the line round the furthest of that.
+func _outlines(a: FrameActor) -> Array:
+	var out: Array = []
+	for high in [0.4, 1.4, 3.0, 5.0]:
+		var about := PackedVector2Array()
+		for p in a.shape():
+			if absf(p.y - a._low * a.metres - high) < high * 0.5:
+				about.append(Vector2(p.x, p.z))
+		if about.size() > 2:
+			out.append(Array(Geometry2D.convex_hull(about)).map(func(p: Vector2) -> Vector3: return Vector3(p.x, high, p.y)))
+	return out
+
+
+## How `a` stands at each step of its way off `where`, back onto it, and round to face as it stood.
+func _way_out_and_back(a: FrameActor, where: Dictionary) -> Array:
+	var out: Array = []
+	var way: Array = where["way"]
+	a.put(where["at"], float(where["yaw"]))
+	a.stand_up()
+	for back in [false, true]:
+		if back:
+			var into: Vector3 = (way[-1] as Vector3) - (way[-2] as Vector3)
+			a.put(way[-1], atan2(-into.x, -into.z))
+		a.walk(StagingGround.wide(a.position, StagingGround._way_back(where) if back else way))
+		while a.moving:
+			var far := _flat(a.position, where["at"])
+			if far < StagingGround.SITE.y:
+				out.append(Transform2D(-a.yaw(), Vector2(a.position.x, a.position.z)))
+			elif not back:
+				break
+			a.tick(0.1 if far < StagingGround.SITE.y + 6.0 else 0.4)
+	a.turn_to(float(where["yaw"]))
+	for tick in range(100):
+		a.tick(0.1)
+		out.append(Transform2D(-a.yaw(), Vector2(a.position.x, a.position.z)))
+	return out
+
+
+## A Frame cuts across a corner of its way, so that a long one's nose and tail swing over less of the
+## ground beside it: nothing of the way comes near the corner itself, a leg too short for the cut is
+## cut at just short of its middle, and a point it goes straight on through stays.
+func test_a_frame_cuts_across_the_corners_of_its_way() -> void:
+	var lead := StagingGround.LEAD
+	var corner := Vector3(0.0, 0.0, -60.0)
+	var way := StagingGround.wide(Vector3.ZERO, [corner, Vector3(80.0, 0.0, -60.0)])
+	assert_eq(way, [Vector3(0.0, 0.0, 2.0 * lead - 60.0), Vector3(0.0, 0.0, lead - 60.0), Vector3(lead, 0.0, -60.0), Vector3(2.0 * lead, 0.0, -60.0), Vector3(80.0, 0.0, -60.0)],
+		"a long leg is straight to within the cut, and straight from it")
+	way = StagingGround.wide(Vector3.ZERO, [Vector3(0.0, 0.0, -10.0), Vector3(10.0, 0.0, -10.0)])
+	assert_true(way.size() == 3 and (way[0] as Vector3).is_equal_approx(Vector3(0.0, 0.0, -5.5)) and (way[1] as Vector3).is_equal_approx(Vector3(4.5, 0.0, -10.0)), "a short one is cut short of its middle (%s)" % [way])
+	assert_eq(StagingGround.wide(Vector3.ZERO, [Vector3(0.0, 0.0, -30.0), Vector3(0.0, 0.0, -90.0)]), [Vector3(0.0, 0.0, -30.0), Vector3(0.0, 0.0, -90.0)], "and straight on is no corner")
+
+
+## What a closed way is kept clear of: whatever goes along it keeps off all of it, by the way it has
+## still to go and not by where it heads now; whatever only crosses it, off the part near the Frame.
+func test_a_closed_way_is_kept_off_by_whatever_will_go_along_it() -> void:
+	var g := StagingGround.new()
+	g._corridor = StagingGround._way_points(Vector3.ZERO, [Vector3(0.0, 0.0, -100.0)])
+	g._corridor_r = 10.0
+	g._corridor_near = 10   # its first points, as far as a Frame would come while one crossed before it
+	var across := func(z: float, then: Array = []) -> bool:   # one stood on it at `z`, going on across it, and by `then`
+		return g.in_way(Vector3(4.0, 0.0, z), PackedVector3Array([Vector3(-30.0, 0.0, z)] + then))
+	assert_true(across.call(-15.0), "what crosses it near the Frame is in its way")
+	assert_false(across.call(-70.0), "and what crosses it further on is not")
+	assert_true(g.in_way(Vector3(4.0, 0.0, -70.0), PackedVector3Array([Vector3(4.0, 0.0, -20.0)])), "what comes down it is, however far on")
+	assert_true(g.in_way(Vector3(4.0, 0.0, -70.0), PackedVector3Array([Vector3(-3.0, 0.0, -70.0), Vector3(-3.0, 0.0, -10.0)])), "and so is what heads across it now and turns down it at the next corner")
+	assert_false(across.call(-70.0, [Vector3(-30.0, 0.0, -10.0)]), "but not what turns only once it is off it")
+	assert_true(g.in_way(Vector3(4.0, 0.0, -70.0), PackedVector3Array([Vector3(-3.0, 0.0, -70.0)])), "what stops on it is")
+	assert_false(g.in_way(Vector3(14.0, 0.0, -15.0), PackedVector3Array([Vector3(14.0, 0.0, -90.0)])), "and what goes by beside it is not")
+	assert_true(g._gives_way(Vector3(14.0, 0.0, -15.0), PackedVector3Array([Vector3(-30.0, 0.0, -15.0)]), 6.0), "one about to step onto it near the Frame waits")
+	assert_false(g._gives_way(Vector3(4.0, 0.0, -15.0), PackedVector3Array([Vector3(-30.0, 0.0, -15.0)]), 6.0), "one already on it goes on, and off")
+	g.free()
+
+
+## One of the crew goes round somebody who stands at a corner of its way, and on to where it was going.
+func test_one_of_the_crew_goes_round_whoever_stands_at_a_corner_of_its_way() -> void:
+	var db := ContentDB.load_default()
+	var g := _ground(db, [], {"setting": "yard", "hour": "day", "bustle": "busy", "view": "mast"})
+	var from := Vector3(-14.0, 0.0, 70.0)
+	var corner := from + Vector3(6.0, 0.0, 0.0)
+	var there := corner + Vector3(0.0, 0.0, 6.0)
+	for off in [Vector3.ZERO, Vector3(0.3, 0.0, 0.2), Vector3(-0.2, 0.0, 0.5)]:
+		var stands := g.tech("officer", corner + off)
+		var walks := g.tech("mechanic", from)
+		walks.walk([corner, there])
+		var near := INF
+		for tick in range(int(20.0 / STEP)):
+			g.tick(STEP)
+			near = minf(near, _flat(walks.position, stands.position))
+			if not walks.moving:
+				break
+		assert_true(not walks.moving and walks.position.distance_to(there) < 0.05, "it gets there")
+		assert_true(near > SHOULDERS, "and through nobody (%.2f m from middle to middle)" % near)
+		g.dismiss(stands)
+		g.dismiss(walks)
+	g.free()
+
+
+## Two of the crew whose ways cross, come to it together: each keeps to its line but for a step
+## behind the other, and through nobody.
+func test_two_of_the_crew_whose_ways_cross_go_behind_each_other() -> void:
+	var db := ContentDB.load_default()
+	var g := _ground(db, [], {"setting": "yard", "hour": "day", "bustle": "busy", "view": "mast"})
+	var middle := Vector3(-14.0, 0.0, 70.0)
+	for late in [-0.5, -0.2, 0.0, 0.2, 0.5]:
+		for way in [-1.0, 1.0]:
+			var one := g.tech("officer", middle + Vector3(-6.0, 0.0, 0.0))
+			var two := g.tech("loader", middle + Vector3(0.0, 0.0, way * (6.0 + late)))
+			one.walk([middle + Vector3(6.0, 0.0, 0.0)])
+			two.walk([middle + Vector3(0.0, 0.0, -way * 6.0)])
+			var near := INF
+			var stray := 0.0
+			for tick in range(int(20.0 / STEP)):
+				g.tick(STEP)
+				near = minf(near, _flat(one.position, two.position))
+				stray = maxf(stray, maxf(absf(one.position.z - middle.z), absf(two.position.x - middle.x)))
+			assert_true(near > SHOULDERS and stray < 0.8 and not one.moving and not two.moving, "they come within %.2f m and go %.2f m off their lines at the most (%.1f m apart in time, from side %.0f)" % [near, stray, late, way])
+			g.dismiss(one)
+			g.dismiss(two)
+	g.free()
 
 
 ## The Frame called out is another than the one that went last, wherever another may go: from the
@@ -606,6 +970,33 @@ func test_the_pads_flyer_flies_and_comes_down_where_it_stood() -> void:
 	assert_true(a.position.distance_to(_rest_of(f)) < 0.05 and absf(wrapf(a.yaw() - float(g._pad["yaw"]), -PI, PI)) < 0.02, "onto its trailer, as it stood")
 	assert_false(a.up, "stood down")
 	assert_true((g._frames[other]["actor"] as FrameActor).position.is_equal_approx(_rest_of(g._frames[other])), "the other flyer has kept its trailer")
+	g.free()
+
+
+## A flyer rests on its cradle and not in it: nothing of it comes under the top of what it lies on,
+## and it lies on something.
+func test_a_flyer_rests_on_its_cradle_and_not_in_it() -> void:
+	var db := ContentDB.load_default()
+	var g := _ground(db, [], {"setting": "yard", "hour": "day", "bustle": "busy", "view": "mast"})
+	for id in _by_bulk(db, true):
+		var a := FrameActor.make(db, id, [], {}, 1, "map", YardKit.YARD_BULK_M)
+		var built := g._cradle(a)
+		var trailer: MeshInstance3D = built[0]
+		var body := TriangleMesh.new()
+		body.create_from_faces(Transform3D(Basis.IDENTITY, Vector3(0.0, float(built[1]) - a._low * a.metres, 0.0)) * a.shape())
+		var under := TriangleMesh.new()
+		under.create_from_faces(trailer.mesh.get_faces())
+		var least := INF
+		for x in range(-22, 23):
+			for z in range(-80, 81):
+				var foot := Vector3(x * 0.1, 0.0, z * 0.1)
+				var top := under.intersect_segment(foot + Vector3(0.0, 20.0, 0.0), foot)
+				var hull := body.intersect_segment(foot, foot + Vector3(0.0, 20.0, 0.0))
+				if not top.is_empty() and not hull.is_empty():
+					least = minf(least, (hull["position"] as Vector3).y - (top["position"] as Vector3).y)
+		assert_true(least > -0.02 and least < 0.06, "%s lies on its cradle (its hull %.2f m over the top of it at the nearest)" % [id, least])
+		trailer.free()
+		a.free()
 	g.free()
 
 

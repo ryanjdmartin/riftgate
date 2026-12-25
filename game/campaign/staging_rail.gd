@@ -80,7 +80,7 @@ const SITES := [
 	[Vector3(BERTH, 0.0, -58.0), PI * 0.5, 1.0, -1.0],
 	[Vector3(-STAND, 0.0, -38.0), -PI * 0.5, -1.0, -1.0],
 	[Vector3(-STAND, 0.0, -4.0), -PI * 0.5, 1.0, -1.0],
-	[Vector3(-STAND, 0.0, -74.0), -PI * 0.5, -1.0, 1.0],
+	[Vector3(-STAND, 0.0, -86.0), -PI * 0.5, -1.0, 1.0],
 ]
 
 var _trolley: Node3D
@@ -102,7 +102,7 @@ func scars() -> Array:
 func eye(view: String) -> Array:
 	match view:
 		"foot":   # from the gap in the west row, across the line at the Frame under the crane, between its legs, the rake behind it: let out for the crane, which takes the kit in with it
-			return foot_view(FOOT, Vector2(0.0, 11.0), 0.64, 0.0)
+			return foot_view(FOOT, Vector2(0.0, 7.5), 0.64, 0.0)
 		"roof":   # from the control spire's cab, over the pad and the west sites to the crane and the hall
 			return [SPIRE + Vector3(2.0, 25.0, 0.0), Vector3(19.0, 4.0, -40.0), 60.0]
 		"air":    # from high over the south, up the whole of it: the lines, the crane, the sites, the goods hall and the loading hall
@@ -190,7 +190,7 @@ func _build_sites() -> void:
 	ground.pad(PAD, 0.0, -PI / 12.0, -1.0)   # its flyer lifts off north over the lines, clear of the spire
 	mark_pad(PAD, 0.0, Color("e8b820"), YardKit.skin("concrete", Color(0.5, 0.5, 0.53), 6.0))
 	ground.post(Vector3(-LINE - 1.6, 0.0, -19.2), Vector3(0.0, 0.0, -19.2))
-	ground.post(Vector3(LINE + 1.4, 0.0, -40.0), Vector3(0.0, 0.0, -40.0))
+	ground.post(Vector3(LINE + 1.4, 0.0, -72.0), Vector3(0.0, 0.0, -72.0))
 	ground.post(Vector3(-LINE - 2.0, 0.0, 18.0), Vector3(0.0, 0.0, 18.0))
 
 
@@ -283,6 +283,7 @@ func _build_crane() -> void:
 	var span := CRANE_X.y - CRANE_X.x
 	for x in [CRANE_X.x, CRANE_X.y]:
 		for z in [CRANE_Z - CRANE_LEGS, CRANE_Z + CRANE_LEGS]:
+			ground.foot(Rect2(x - 0.65, z - 1.3, 1.3, 2.6))
 			b.box(Vector3(1.3, CRANE_H, 1.3), Vector3(x, CRANE_H * 0.5, z), paint, Vector3.ZERO)
 			b.box(Vector3(1.5, 3.0, 1.5), Vector3(x, CRANE_H - 1.5, z), dark)                                 # its shoulder
 			b.box(Vector3(0.1, CRANE_H - 6.0, 0.3), Vector3(x + (0.68 if x < xc else -0.68), CRANE_H * 0.5, z), ground.lit(Color("7fd8ff"), 2.0))
@@ -890,7 +891,7 @@ func crew() -> void:
 		ground.porter([Vector3(x, PLAT_H, 19.6 - k), Vector3(x, PLAT_H, CRANE_Z - 3.0 - k * 1.3)])
 	ground.pair(Vector3(GOODS_X + 1.4, 0.0, GOODS_Z.x + 33.0), ["loader", "loader"])
 	ground.pair(Vector3(-LINE - 4.0, 0.0, 26.0), ["officer", "mechanic"])                # by the pad
-	ground.walker("mechanic", Vector3(ROAD + 4.4, 0.0, -80.0), [Vector3(ROAD + 4.4, 0.0, 16.0), Vector3(ROAD + 4.4, 0.0, -96.0)])   # down the goods hall's road, clear of the hauler
+	ground.walker("mechanic", Vector3(ROAD + 2.9, 0.0, -80.0), [Vector3(ROAD + 2.9, 0.0, 16.0), Vector3(ROAD + 2.9, 0.0, -96.0)])   # down the goods hall's road, between the hauler and the west sites' lamps
 	ground.walker("loader", Vector3(HALL_DOOR.x * 0.5 + 3.0, 0.0, HALL_AT.z + 5.0), [Vector3(-HALL_DOOR.x * 0.5 - 6.0, 0.0, HALL_AT.z + 5.0), Vector3(HALL_DOOR.x * 0.5 + 6.0, 0.0, HALL_AT.z + 5.0)])   # across the hall's mouth
 	ground.walker("officer", Vector3(9.5, 0.0, -44.0), [Vector3(-9.5, 0.0, -56.0), Vector3(ROAD + 6.0, 0.0, -56.0), Vector3(-9.5, 0.0, -56.0), Vector3(9.5, 0.0, -44.0), Vector3(PLAT - 1.6, 0.0, -40.0), Vector3(9.5, 0.0, -44.0)])   # and one more across the line, between the east sites and back
 	# The motor pool: a pair at the chargers, one down between the parked rows, and the guard at the gate.
@@ -910,7 +911,7 @@ func crew() -> void:
 	var door := Vector3(fl, 0.0, GOODS_Z.x + 17.0)   # square on to its middle
 	ground.drive(ground.motor("loader"), [Vector3(fl, 0.0, GOODS_Z.x - 30.0), door, Vector3(GOODS_X - 5.0, 0.0, door.z), door], 2.4, Vector2(4.0, 9.0))
 	# A hauler down the goods hall's road, short of the pad's crew, and back; a second loader at the hall, and one in the goods yard.
-	ground.drive(YardWheels.make("hauler_cargo"), [Vector3(ROAD - 0.2, 0.0, GOODS_Z.x - 36.0), Vector3(ROAD - 0.2, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, PAD.z - 18.0), Vector3(ROAD + 1.4, 0.0, GOODS_Z.x - 36.0)], 3.4, Vector2(3.0, 9.0), [], 2)
+	ground.drive(YardWheels.make("hauler_cargo"), [Vector3(ROAD - 0.7, 0.0, GOODS_Z.x - 36.0), Vector3(ROAD - 0.7, 0.0, PAD.z - 18.0), Vector3(ROAD + 0.9, 0.0, PAD.z - 18.0), Vector3(ROAD + 0.9, 0.0, GOODS_Z.x - 36.0)], 3.4, Vector2(3.0, 9.0), [], 2)
 	var hx := HALL_DOOR.x * 0.5 + 5.0
 	ground.drive(ground.motor("loader"), [Vector3(hx, 0.0, HALL_AT.z + 8.0), Vector3(PLAT - 3.0, 0.0, PLAT_Z.x - 6.0), Vector3(PLAT - 3.0, 0.0, -90.0), Vector3(hx, 0.0, HALL_AT.z + 11.0)], 2.2, Vector2(5.0, 12.0))
 	var lanes := Vector2(GOODS.x + 4.6, GOODS.x - 2.0)   # round the cases: out between them and the containers, back between them and the haulers, turning past the containers' ends
@@ -919,7 +920,7 @@ func crew() -> void:
 	if ground.pace("hands") > 2.0:   # at a rush: cases carried from the goods yard's haulers to its stacks, and more of the crew about
 		for k in range(2):
 			var z := GOODS.z - 6.0 + k * 6.5
-			ground.porter([Vector3(GOODS.x - 4.6, 0.0, z + 0.6), Vector3(GOODS.x - 1.6, 0.0, z - 1.0), Vector3(GOODS.x + 0.4, 0.0, z - 3.5 + k)])
+			ground.porter([Vector3(GOODS.x - 4.6, 0.0, z + 0.6), Vector3(GOODS.x + 0.4, 0.0, z - 3.5 + k)])
 		ground.pair(Vector3(GOODS.x - 12.0, 0.0, GOODS.z + 15.0), ["officer", "loader"])
 		ground.pair(Vector3(GOODS_X + 2.4, 0.0, GOODS_Z.y + 4.0), ["mechanic", "mechanic"])
 		ground.walker("officer", Vector3(deck + 0.9, PLAT_H, -6.0), [Vector3(deck + 0.9, PLAT_H, 11.0), Vector3(deck + 0.9, PLAT_H, CRANE_Z + 4.0)])   # along the platform's far side, between the porters' stack and where the crane sets down

@@ -47,8 +47,8 @@ const SITES := [
 
 func eye(view: String) -> Array:
 	match view:
-		"foot":   # from beside the great hall, across the line at the first site's Frame head on, the old hangars behind it
-			return foot_view(FOOT, Vector2(0.0, 9.5))
+		"foot":   # from beside the great hall, across the line at the first site's Frame head on, the old hangars behind it: whoever is out before the lens stands off the line, and off the ground a Frame turns onto it over
+			return foot_view(FOOT, Vector2(0.0, 6.5), FOOT_FILL.x, KIT_ROOM, 1.0, 8.6)
 		"roof":   # from the great hall's roof, over the line at the east row: the old hangars' lit doors, the tower, the city's line on its viaduct behind them and the city close behind that
 			return [Vector3(-40.0, 32.0, -50.0), Vector3(25.0, 6.0, -47.0), 58.0]
 		"air":    # from over the west road, short of the city's blocks behind it by more than the lens's turn swings: across the line at the first site's Frame, the old hangars and the tower, the city's line behind them and the city behind that
@@ -156,7 +156,7 @@ func _build_sites() -> void:
 	mark_pad(PAD, 0.0, Color("e8b820"), YardKit.skin("concrete", Color(0.5, 0.5, 0.53), 6.0))
 	ground.post(Vector3(-LINE - 1.6, 0.0, -45.1), Vector3(0.0, 0.0, -45.1))
 	ground.post(Vector3(LINE + 1.6, 0.0, -8.0), Vector3(0.0, 0.0, -8.0))
-	ground.post(Vector3(-LINE - 2.0, 0.0, 28.0), Vector3(0.0, 0.0, 28.0))
+	ground.post(Vector3(-LINE - 2.0, 0.0, 18.0), Vector3(0.0, 0.0, 18.0))
 
 
 ## The great hall: the one roof in the yard a heavy Frame goes under. Portals over its bay, a
@@ -419,15 +419,16 @@ func crew() -> void:
 	ground.walker("loader", Vector3(EAST - 1.6, 0.0, -20.0), [Vector3(EAST - 1.6, 0.0, -96.0), Vector3(EAST - 1.6, 0.0, 16.0)])   # along the east row
 	ground.pair(Vector3(EAST - 2.4, 0.0, -53.0))                                # at an old hangar's door
 	ground.pair(Vector3(WEST + 3.0, 0.0, 4.0), ["loader", "officer"])           # at the depot
-	ground.walker("mechanic", Vector3(WEST + 2.25, 0.0, 20.0), [Vector3(WEST + 2.25, 0.0, -44.0), Vector3(WEST + 2.25, 0.0, 28.0)])   # along the west road
-	# One crossing the line from the great hall to the east row and back.
-	var across: Array = [Vector3(-9.5, 0.0, -46.4), Vector3(9.5, 0.0, -56.4), Vector3(EAST - 2.2, 0.0, -56.4), Vector3(9.5, 0.0, -56.4), Vector3(-9.5, 0.0, -46.4), Vector3(WEST + 8.0, 0.0, -46.4)]
-	ground.walker("mechanic", Vector3(WEST + 8.0, 0.0, -46.4), across)
-	for k in range(2):   # stores carried from the depot's stacks up to the hangar on the west row
+	ground.walker("mechanic", Vector3(WEST + 2.25, 0.0, 20.0), [Vector3(WEST + 2.25, 0.0, -42.0), Vector3(WEST + 2.25, 0.0, 28.0)])   # along the west road, short of the great hall's buttresses
+	# One crossing the line from the great hall, short of its buttresses, to the east row and back.
+	var across: Array = [Vector3(-9.5, 0.0, -46.4), Vector3(9.5, 0.0, -57.0), Vector3(EAST - 2.2, 0.0, -57.0), Vector3(9.5, 0.0, -57.0), Vector3(-9.5, 0.0, -46.4), Vector3(HALL_AT.x + 3.0, 0.0, -46.4)]
+	ground.walker("mechanic", across[-1], across)
+	for k in range(2):   # stores carried from the depot's stacks up to the hangar on the west row, and square in at its door
 		var x := WEST + 3.6 + k * 0.5
-		ground.porter([Vector3(x, 0.0, 2.0 + k * 1.2), Vector3(x, 0.0, -12.0 - k * 1.2), Vector3(WEST + 0.4, 0.0, -16.0 - k * 1.6)])
+		var z := -16.0 - k * 1.6
+		ground.porter([Vector3(x, 0.0, 2.0 + k * 1.2), Vector3(x, 0.0, z), Vector3(WEST + 0.4, 0.0, z)])
 	for k in range(2):   # and from the apron's stores out to the first site's kit
-		ground.porter([STORES + Vector3(-1.4 + k * 1.1, 0.0, -1.6), Vector3(STORES.x - 3.6 + k * 1.3, 0.0, -29.4 - k * 0.6)])
+		ground.porter([STORES + Vector3(-1.4 + k * 1.1, 0.0, -1.6), Vector3(STORES.x - 2.8 + k * 1.3, 0.0, -27.0 - k * 0.6)])
 	ground.pair(STORES + Vector3(-3.6, 0.0, 5.6), ["officer", "loader"])        # at the stores, by the power cart
 	ground.pair(Vector3(EAST + 0.6, 0.0, 9.0), ["mechanic", "mechanic"])        # at the vehicle park
 	ground.pair(Vector3(-LINE - 4.0, 0.0, 36.0), ["officer", "mechanic"])       # by the pad
@@ -442,17 +443,18 @@ func crew() -> void:
 	ground.drive(ground.motor("tug"), loop, 3.0, Vector2(3.0, 9.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums")])
 	ground.drive(ground.motor("tug"), loop, 2.6, Vector2(4.0, 10.0), [YardWheels.make("sled_drums")], 2)
 	ground.drive(ground.motor("tug"), loop, 2.8, Vector2(3.0, 9.0), [YardWheels.make("sled_cases")], 3)
-	var x := -ROAD + 3.5   # up the west road and back down it, clear of the porters' way from the depot
-	var west := [Vector3(x, 0.0, 26.0), Vector3(x, 0.0, -42.0), Vector3(x - 3.0, 0.0, -42.0), Vector3(x - 3.0, 0.0, 26.0)]
+	var x := -ROAD + 3.5   # up the west road and back down it, clear of the porters' way from the depot and short of the great hall's buttress
+	var west := [Vector3(x, 0.0, 26.0), Vector3(x, 0.0, -40.5), Vector3(x - 3.0, 0.0, -40.5), Vector3(x - 3.0, 0.0, 26.0)]
 	ground.drive(ground.motor("loader"), west, 2.4, Vector2(4.0, 9.0))
 	ground.drive(ground.motor("loader"), west, 2.2, Vector2(5.0, 11.0), [], 2)   # and a second, from the loop's far corner
 	# A lifter between the stores and the old hangar's door behind them, across the east road.
 	var fx := STORES.x + 7.6
 	ground.drive(ground.motor("loader"), [Vector3(fx, 0.0, STORES.z + 7.0), Vector3(fx, 0.0, -26.0), Vector3(EAST + 1.6, 0.0, -30.0), Vector3(fx + 1.0, 0.0, -27.5)], 2.2, Vector2(5.0, 12.0))
-	# The tanker, between the fuel farm and the pad, out across the line on the crossing's north side
-	# and back south of where the tugs turn onto it, turning short of a flyer's wings on the pad; and
+	# The tanker, between the fuel farm and the pad, out across the line on the crossing's north side,
+	# its nose short of the last site's light tower as it turns there, and back south of where the
+	# tugs turn onto it, turning short of a flyer's wings on the pad; and
 	# a hauler up the line to the gate and back, its lanes clear of the tugs' and of the tanker's turn.
-	ground.drive(ground.motor("hauler_tank"), [Vector3(ROAD - 6.0, 0.0, CROSS.y - 3.0), Vector3(-LINE, 0.0, CROSS.y - 3.0), Vector3(-LINE, 0.0, CROSS.y + 7.5), Vector3(ROAD - 6.0, 0.0, CROSS.y + 7.5)], 2.6, Vector2(8.0, 20.0))
+	ground.drive(ground.motor("hauler_tank"), [Vector3(ROAD - 6.0, 0.0, CROSS.y - 1.0), Vector3(-LINE, 0.0, CROSS.y - 1.0), Vector3(-LINE, 0.0, CROSS.y + 7.5), Vector3(ROAD - 6.0, 0.0, CROSS.y + 7.5)], 2.6, Vector2(8.0, 20.0))
 	ground.drive(YardWheels.make("hauler_cargo"), [Vector3(-LINE + 4.0, 0.0, APRON.y - 6.0), Vector3(-LINE + 4.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.x - 26.0), Vector3(1.0, 0.0, APRON.y - 6.0)], 3.4, Vector2(10.0, 30.0), [], 0)
 	# The road under the city's line: cars and vans each way, and a convoy up it.
 	var north := [Vector3(VIADUCT.x + 3.6, 0.0, 420.0), Vector3(VIADUCT.x + 3.6, 0.0, STREET_Z + 2.0), Vector3(700.0, 0.0, STREET_Z + 2.0)]
@@ -470,7 +472,7 @@ func crew() -> void:
 		column.append(v)
 	ground.traffic(column, north, 9.0, Vector2(20.0, 50.0), 11.5)
 	if ground.pace("hands") > 2.0:   # at a rush: a third carrying out to the first site, and more of the crew about
-		ground.porter([STORES + Vector3(0.9, 0.0, -1.8), Vector3(STORES.x - 1.0, 0.0, -30.2)])
+		ground.porter([STORES + Vector3(0.9, 0.0, -1.8), Vector3(STORES.x - 0.2, 0.0, -28.6)])
 		ground.pair(Vector3(SOUTH_STORE.end.x - 3.0, 0.0, SOUTH_STORE.position.y - 3.0), ["loader", "officer"])   # at the south store's door
 		ground.pair(Vector3(WEST - 8.0, 0.0, 30.0), ["mechanic", "loader"])      # at the depot's south end
 		ground.walker("officer", Vector3(ROAD - 0.4, 0.0, -60.0), [Vector3(ROAD - 0.4, 0.0, -108.0), Vector3(ROAD - 0.4, 0.0, 30.0)])   # a second up the east road, beside the first's way

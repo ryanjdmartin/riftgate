@@ -54,7 +54,7 @@ const TOWER_H := 22.0        # its cab's floor
 const AMMO := Vector3(112.0, 0.0, 74.0)           # the magazine's middle
 const PAD := Vector3(24.0, 0.0, 140.0)
 const OPS := Vector3(-62.0, 0.0, 97.0)            # the operations block's middle
-const CONTROL := Vector3(80.0, 0.0, 7.0)          # range control's stand, off the first firing point's east side, clear of the way there from the lens
+const CONTROL := Vector3(80.0, 0.0, 5.5)          # range control's stand, off the first firing point's east side, clear of the way there from the lens
 const RUN_SPAN := 66.0       # how far either way of the middle the running target runs, between the blast walls
 const RUN_SPEED := 5.0       # metres a second it runs at
 const TRACER_SPEED := 240.0  # metres a second a tracer crosses the ground at: slower than a round, to be seen
@@ -510,14 +510,14 @@ func _build_tower() -> void:
 	for y in [6.0, 13.0]:
 		b.cyl(4.4 - 1.8 * (y + 0.4) / TOWER_H + 0.15, 4.4 - 1.8 * (y - 0.4) / TOWER_H + 0.15, 0.8, 4, Vector3(at.x, y, at.z), dark, quarter)
 	b.box(Vector3(0.3, TOWER_H - 6.0, 0.5), Vector3(at.x - 2.5, TOWER_H * 0.5, at.z), ground.inside(Color("cfe6ff"), 1.4))   # the strip up its west face
-	b.cyl(5.9, 3.4, 1.4, 4, cab + Vector3(0.0, -0.9, 0.0), dark, quarter)               # the cab's corbel
-	b.box(Vector3(8.4, 0.4, 8.4), cab, plate)                                          # its floor and the balcony
+	b.cyl(6.5, 3.4, 1.4, 4, cab + Vector3(0.0, -0.9, 0.0), dark, quarter)               # the cab's corbel
+	b.box(Vector3(9.6, 0.4, 9.6), cab, plate)                                          # its floor and the balcony
 	b.box(Vector3(6.4, 1.2, 6.4), cab + Vector3(0.0, 0.8, 0.0), plate)                  # its sill
-	b.cyl(4.6, 4.4, 1.9, 8, cab + Vector3(0.0, 2.35, 0.0), ground.inside(Color("cfe6ff"), 1.4), Vector3(0.0, PI * 0.125, 0.0))   # its glass, lit from inside after dark
+	b.cyl(4.0, 3.8, 1.9, 8, cab + Vector3(0.0, 2.35, 0.0), ground.inside(Color("cfe6ff"), 1.4), Vector3(0.0, PI * 0.125, 0.0))   # its glass, lit from inside after dark
 	b.cyl(2.4, 5.0, 1.4, 8, cab + Vector3(0.0, 4.0, 0.0), dark, Vector3(0.0, PI * 0.125, 0.0))   # its roof
 	for k in range(4):   # the balcony's parapet
 		var turn := k * PI * 0.5
-		b.box(Vector3(8.4, 1.0, 0.2), cab + Vector3(sin(turn), 0.0, cos(turn)) * 4.1 + Vector3(0.0, 0.7, 0.0), dark, Vector3(0.0, turn, 0.0))
+		b.box(Vector3(9.6, 1.0, 0.2), cab + Vector3(sin(turn), 0.0, cos(turn)) * 4.7 + Vector3(0.0, 0.7, 0.0), dark, Vector3(0.0, turn, 0.0))
 	b.cyl(0.1, 0.3, 7.0, 4, cab + Vector3(0.0, 8.2, 0.0), dark)                          # its mast
 	b.box(Vector3(0.5, 3.0, 0.5), cab + Vector3(0.0, 8.0, 0.0), YardKit.glow(Color("ff3a2a"), 2.4))
 	b.build(ground)
@@ -774,7 +774,7 @@ func crew() -> void:
 		var sentry := ground.tech("officer", GATE + Vector3(side * 6.4, 0.0, -2.4))
 		sentry.face(GATE + Vector3(0.0, 0.0, -2.4))
 	var deck := Vector3(TOWER_AT.x, TOWER_H + 0.2, TOWER_AT.z)
-	var spotter := ground.tech("officer", deck + Vector3(-1.6, 0.0, -3.4))                   # on the control tower's balcony, over the lanes
+	var spotter := ground.tech("officer", deck + Vector3(-1.6, 0.0, -4.15))                  # on the control tower's balcony, over the lanes
 	spotter.stand("point")
 	spotter.face(Vector3(0.0, 0.0, MID_Z))
 	for k in range(5):   # on range control's stand, watching the lanes

@@ -32,8 +32,8 @@ const CLEAR := 1.4           # what stands about a Frame stands this far off its
 const PAST := 0.4            # and past where one that taxies out turns about, this far;
 const WATCH := 2.0           # its crew stand this far past there while it moves,
 const APART := 1.2           # and this far from each other
-const ROOM := 0.7            # they walk this far round the Frame and round their own kit
-const FRONT := StagingGround.SITE.y * 0.5 - 0.6   # and its crew no further ahead of its middle or behind it than this, inside its site's lines: past them is what drives
+const FRONT := StagingGround.SITE.y * 0.5 - 0.6   # and its crew no further ahead of its middle or behind it than this, inside its site's lines: past them is what drives;
+const FLANK := StagingGround.SITE.x * 0.5 - 0.6   # nor an inspector's round further out to either side
 const TALL := 6.0            # a Frame this high and higher is worked on from a tower or a lift
 const REEL := 2.2            # seconds a cable or a hose takes to reel in,
 const BACK := 1.4            # metres a second a lift backs off at,
@@ -166,7 +166,7 @@ func _put_out(node: Node3D, near: float) -> void:
 func _cones(b: YardKit.Batch) -> void:
 	var cone := YardKit.flat(Color("ff6a14"))
 	var band := YardKit.flat(Color("f4f4ee"))
-	var across := maxf(_half.x + CLEAR, minf(_half.y, StagingGround.SITE.x * 0.5 - 0.6) if _turn > 0.0 else 0.0)
+	var across := maxf(_half.x + CLEAR, minf(_half.y, FLANK) if _turn > 0.0 else 0.0)
 	for x in [-1.0, 1.0]:
 		for z in [-1.0, 1.0]:
 			var c := Vector3(x * across, 0.0, z * (_half.y + CLEAR))
@@ -341,7 +341,7 @@ func _torch_at(where: Vector3) -> void:
 ## A maintenance check: an inspector walking round the Frame with a slate, stopping at each
 ## corner to read it, and a mechanic down at its foot with the tool cart.
 func _check(b: YardKit.Batch) -> void:
-	var out := Vector2(_half.x + 2.8, minf(_half.y + 2.8, FRONT))
+	var out := Vector2(minf(_half.x + 2.8, FLANK), minf(_half.y + 2.8, FRONT))
 	var corners: Array = [at(out.x, out.y), at(-out.x, out.y), at(-out.x, -out.y), at(out.x, -out.y)]
 	var from := ground.rng.randi_range(0, 3)
 	var inspector := ground.tech("officer", corners[from])
@@ -528,7 +528,7 @@ func _aside(from: Vector3, taken: Array) -> Vector3:
 		if (absf(to.x) if to.y * leaves > 0.0 else to.length()) < off - 0.01 or taken.any(func(p: Vector2) -> bool: return p.distance_to(to) < APART):
 			continue
 		var stands: Vector3 = _root.transform * Vector3(to.x, 0.0, to.y)
-		if not kept.any(func(over: Rect2) -> bool: return StagingGround.clearance(to, Transform2D.IDENTITY, over) < ROOM) and not ground.driven(stands):
+		if not kept.any(func(over: Rect2) -> bool: return StagingGround.clearance(to, Transform2D.IDENTITY, over) < StagingGround.ROOM) and not ground.driven(stands):
 			taken.append(to)
 			return stands
 	return from
@@ -598,40 +598,17 @@ func _go_back() -> void:
 
 
 func _send(t: Tech, to: Vector3, then: String, look: Vector3) -> void:
-	t.walk(_round(t.position, to), then)
+	t.walk(way_round(t.position, to), then)
 	t.arrived = func() -> void: t.face(look)
 
 
-## The way on foot from `from` to `to`: straight where that is clear, and the shortest way round
-## the corners of the Frame and its kit (`_solid`) where it is not. Whoever stands nearer to one of
-## them than ROOM comes and goes as near as that; who works under the Frame walks out from there.
-func _round(from: Vector3, to: Vector3) -> Array:
-	var ways := AStar2D.new()
-	for p in [from, to]:
-		var on: Vector3 = (p as Vector3) * _root.transform
-		ways.add_point(ways.get_point_count(), Vector2(on.x, on.z))
-	var bars: Array = []   # what neither goes through: a box each, for the test
-	for r in _solid:
-		var rect: Rect2 = r
-		var room := ROOM
-		for id in [0, 1]:
-			room = minf(room, StagingGround.clearance(ways.get_point_position(id), Transform2D.IDENTITY, rect))
-		if room <= 0.0:
-			continue
-		var bar := rect.grow(room - 0.05)
-		bars.append(AABB(Vector3(bar.position.x, -1.0, bar.position.y), Vector3(bar.size.x, 2.0, bar.size.y)))
-		var past := rect.grow(ROOM)
-		for corner in [past.position, Vector2(past.end.x, past.position.y), past.end, Vector2(past.position.x, past.end.y)]:
-			ways.add_point(ways.get_point_count(), corner)
-	for i in range(ways.get_point_count()):
-		for k in range(i):
-			var a := ways.get_point_position(k)
-			var z := ways.get_point_position(i)
-			if not bars.any(func(bar: AABB) -> bool: return bar.intersects_segment(Vector3(a.x, 0.0, a.y), Vector3(z.x, 0.0, z.y)) != null):
-				ways.connect_points(k, i)
-	var out := Array(ways.get_point_path(0, 1)).slice(1, -1).map(func(p: Vector2) -> Vector3: return _root.transform * Vector3(p.x, 0.0, p.y))
-	out.append(to)
-	return out
+## The way on foot from `from` to `to`, round the Frame and its kit (`_solid`).
+func way_round(from: Vector3, to: Vector3) -> Array:
+	var a := from * _root.transform
+	var z := to * _root.transform
+	var way := StagingGround.way_past(Vector2(a.x, a.z), Vector2(z.x, z.z), _solid).map(func(p: Vector2) -> Vector3: return _root.transform * Vector3(p.x, 0.0, p.y))
+	way[-1] = to
+	return way
 
 
 ## The ground a piece of kit on wheels covers where it stands under the Frame's `_root`.
@@ -683,7 +660,7 @@ func tick(delta: float) -> void:
 		if not inspector.moving:
 			_rounds["wait"] = float(_rounds["wait"]) - delta
 			var corners: Array = _rounds["corners"]
-			if float(_rounds["wait"]) <= 0.0 and not ground.in_way(inspector.position, (corners[int(_rounds["next"])] as Vector3) - inspector.position):   # stopped by a closed way, until its Frame has passed
+			if float(_rounds["wait"]) <= 0.0 and not ground.in_way(inspector.position, PackedVector3Array([corners[int(_rounds["next"])]])):   # stopped by a closed way, until its Frame has passed
 				_send(inspector, corners[int(_rounds["next"])], "slate", _root.position)
 				_rounds["next"] = (int(_rounds["next"]) + 1) % corners.size()
 				_rounds["wait"] = ground.rng.randf_range(5.0, 11.0)

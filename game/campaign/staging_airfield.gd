@@ -696,12 +696,13 @@ func crew() -> void:
 	if wheels > 2.0:
 		ground.drive(ground.motor("tug"), loop, 2.9, Vector2(3.0, 9.0), [YardWheels.make("sled_cases")], 4)
 	# The arming run round the first site: sleds up between it and the second from behind the line,
-	# west across its Frame's nose and back the same way a lane further out, stopping behind the
-	# line, at the nose and at the turn.
-	var gap := -1.5 * PITCH
+	# past the kit that the widest Frame on it is given and clear of the second's, west across its
+	# Frame's nose and back the same way a lane further out, stopping behind the line, at the nose
+	# and at the turn.
+	var gap := -PITCH - StagingGround.SITE.x * 0.5 - 1.3
 	var nose := -StagingGround.SITE.y * 0.5 - 3.5
-	var arming := [Vector3(gap - 2.0, 0.0, 22.0), Vector3(gap - 2.0, 0.0, nose), Vector3(-2.0 * PITCH - 14.0, 0.0, nose), Vector3(-2.0 * PITCH - 14.0, 0.0, nose - 4.0),
-		Vector3(gap + 2.0, 0.0, nose - 4.0), Vector3(gap + 2.0, 0.0, 22.0)]
+	var arming := [Vector3(gap - 2.5, 0.0, 22.0), Vector3(gap - 2.5, 0.0, nose), Vector3(-2.0 * PITCH - 14.0, 0.0, nose), Vector3(-2.0 * PITCH - 14.0, 0.0, nose - 4.0),
+		Vector3(gap, 0.0, nose - 4.0), Vector3(gap, 0.0, 22.0)]
 	ground.drive(ground.motor("tug"), arming, 3.2, Vector2(2.0, 6.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_drums")])
 	ground.drive(ground.motor("tug"), arming, 3.0, Vector2(2.0, 6.0), [YardWheels.make("sled_drums"), YardWheels.make("sled_cases")], 2)
 	ground.drive(ground.motor("tug"), arming, 3.1, Vector2(2.0, 6.0), [YardWheels.make("sled_cases"), YardWheels.make("sled_cases")], 4)
