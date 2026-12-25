@@ -1218,6 +1218,12 @@ func preview_round(hover_mech: int = -1, hover_target = null) -> Dictionary:
 					burnt[int(st["mech"])] += int(st["n"])
 				"ablate", "doom":
 					ablated[int(st["mech"])] += int(st["n"])
+		# Heat past a maximum that burns nothing (the Heatsink's share rounded down) is Overheated all
+		# the same: no step tells it, so the gauge does.
+		for i in range(mechs.size()):
+			var ended: MechState = copy.mechs[i]
+			if burnt[i] == 0 and ended.alive() and not paused(ended):
+				over[i] = ended.overheat_stacks()
 	var heat_end: Array[int] = []
 	for i in range(mechs.size()):
 		heat_end.append(copy.mechs[i].heat)   # the gauge does not settle: what stands past the maximum stays

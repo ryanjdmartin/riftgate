@@ -290,6 +290,8 @@ func test_a_burn_of_nothing_is_no_hull_lost() -> void:
 	assert_eq(Effects.stacks_of(u, "overcharged"), 0, "so Hull Damaged grants nothing")
 	assert_false("\n".join(sk.log.slice(from)).contains("-0"), "and the log names no loss")
 	assert_true(sk.turn_end_of("burn").all(func(st: Dictionary) -> bool: return bool(st["broke"])), "the turn's end shows the break, and no burn without one")
+	var ahead: Dictionary = sk.preview_round()["mechs"][0]
+	assert_eq([int(ahead["overheat"]), int(ahead["burn"])], [1, 0], "and the round ahead reads the stack it carries, burning nothing")
 	ms.heat = 14
 	sk._burn_overheated()
 	assert_eq([u.hull, Effects.stacks_of(u, "overcharged")], [hull - 1, 2], "a burn of 1 is Hull lost and heard")
