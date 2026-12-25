@@ -561,7 +561,7 @@
    "id": "dispel",
    "category": "keyword",
    "name": "Purge",
-   "codex": "Resolve: Reduce stacks of every Buff on each unit hit by {N}.",
+   "codex": "Resolve: Reduce stacks of every Buff on each unit hit by {N} per hit.",
    "status": "implemented",
    "design": {
     "holes": "One id, dispel, on both sides (28 October); numbered 2 November (Ryan: \"lower everything by N and price accordingly\", a softer answer to armour and damage stacking that prices cheap and common; the Null Field Emitter at Purge 2, a placeholder). One purge on either side (Effects.purge): N stacks off every buff, whatever granted it (Ryan, 8 November: \"A stack is a stack, doesn't matter where it came from\"); retired with it the purge by source of 28 October (a die entry's stacks gone for good, a store's, a form's or a passive's put to sleep until the player's turn), which he called cryptic. What the unit is, its form or its passive mechanic, is an Ability and no buff, so no purge reaches it (the same day)."
@@ -927,7 +927,7 @@
    "id": "webbed",
    "category": "status",
    "name": "Web Bomb",
-   "codex": "Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb.",
+   "codex": "Round End: The Sprite carrying Web Bomb and the Sprite beside it on its right, or on its left if none, gain Suppressed, then remove Web Bomb.",
    "status": "implemented",
    "glossary": false,
    "design": {
@@ -1189,7 +1189,7 @@
    "id": "mine",
    "category": "status",
    "name": "Mine",
-   "codex": "Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.\nWhen defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders.",
+   "codex": "Holds the riders of every use that laid it.\nWhen defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with the riders it holds.",
    "status": "implemented",
    "glossary": false,
    "design": {

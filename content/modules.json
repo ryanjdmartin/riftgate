@@ -31,7 +31,7 @@
     "hull": 8
    },
    "text": {
-    "description": "{self}'s Direct Weapons aimed at the front rank deal +1 damage.",
+    "description": "{self}'s Direct Weapons deal +1 damage to a Sprite in the front rank.",
     "effects": [
      {
       "trigger": "on_attack",
@@ -281,7 +281,7 @@
     "hull": 8
    },
    "text": {
-    "description": "{self}'s Indirect Weapons aimed at the back rank deal +1 damage.",
+    "description": "{self}'s Indirect Weapons deal +1 damage to a Sprite in the back rank.",
     "effects": [
      {
       "trigger": "on_attack",

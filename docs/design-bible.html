@@ -708,8 +708,8 @@ Resolve: If hit, the Mole gains 1 Momentum.</td><td>No</td><td>Until its Mole's 
   <tr><td>Heated Momentum</td><td>Debuff</td><td>Foes</td><td>Turn Start: Gain 1 Brittle, 2 Ablate, Pinned and Seared, and the Mole loses 5 Momentum.
 Then, if the Mole has 0 Momentum, Heated Momentum returns to the Mole.
 Resolve: If hit, the Mole gains 1 Momentum.</td><td>No</td><td>Until its Mole's Momentum runs out, or the Mole burrows</td><td>the Mole's Magma Mole I (passive)</td><td>Unique: the Mole</td></tr>
-  <tr><td>Mine</td><td>Debuff</td><td>Foes</td><td>Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.
-When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders.</td><td>Yes: its damage, every spend adding to it, one Mine a foe</td><td>The fight, until the foe falls or the Syrinx Drone detonates it</td><td>the Lammergeier's Reverberant Payload (passive)</td><td>Unique: the Lammergeier</td></tr>
+  <tr><td>Mine</td><td>Debuff</td><td>Foes</td><td>Holds the riders of every use that laid it.
+When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with the riders it holds.</td><td>Yes: its damage, every spend adding to it, one Mine a foe</td><td>The fight, until the foe falls or the Syrinx Drone detonates it</td><td>the Lammergeier's Reverberant Payload (passive)</td><td>Unique: the Lammergeier</td></tr>
   <tr><td>Paradox</td><td>Debuff</td><td>Foes</td><td>At 5 or more stacks: Gain Suppressed, then remove all Paradox.</td><td>Yes: one each time it gains a debuff other than Paradox or Suppressed, however many stacks; at five or more it Suppresses and clears</td><td>The skirmish; never decays</td><td>the Baboon's Pocket Paradox (passive)</td><td>Unique: the Baboon</td></tr>
   <tr><td>Pinned</td><td>Debuff</td><td>Foes</td><td>When Brittle would be reduced: Prevent it, then remove Pinned.
 Turn End: If there is no Brittle, remove Pinned.</td><td>Never: a second pin refreshes it</td><td>Until the halving it stops</td><td>via Applied Momentum; via Frozen Momentum; via Heated Momentum</td><td>Unique: the Mole</td></tr>
@@ -724,7 +724,7 @@ Turn End: Gain 1 Numbed, 2 if Massive, 3 if elite, hero or boss, then remove Sup
   <tr><td>Vitriol</td><td>Debuff</td><td>Foes</td><td>Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1.</td><td>Yes: a stack per weapon hit on a foe showing no intent on the spider; a tick a stack</td><td>A stack fades as each of its turns ends</td><td>the Funnel-web's Ambush (passive)</td><td>Unique: the Funnel-web</td></tr>
   <tr><td>Volatile Gas</td><td>Debuff</td><td>Foes</td><td>Round End: Transform into another random Debuff.</td><td>Yes: each stack turns into a debuff of its own</td><td>Until the round ends</td><td>Volatile Gas Canister (the Cottonmouth's) (locked)</td><td>Unique: the Cottonmouth</td></tr>
-  <tr><td>Web Bomb</td><td>Debuff</td><td>Foes</td><td>Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb.</td><td>No</td><td>Until the round's end, when it bursts</td><td>Web Bomb (the Funnel-web's) (locked)</td><td>Unique: the Funnel-web</td></tr>
+  <tr><td>Web Bomb</td><td>Debuff</td><td>Foes</td><td>Round End: The Sprite carrying Web Bomb and the Sprite beside it on its right, or on its left if none, gain Suppressed, then remove Web Bomb.</td><td>No</td><td>Until the round's end, when it bursts</td><td>Web Bomb (the Funnel-web's) (locked)</td><td>Unique: the Funnel-web</td></tr>
   <tr><td>Approach</td><td>Ability</td><td>Foes</td><td>All Moves Gain:
   Resolve: Reduce stacks by 1.
 At 0 stacks: Chef's Knife unlocks.
@@ -756,7 +756,7 @@ Turn End: Reduce stacks by 1.</td><td>Renews: a timer, one rage at a time</td><t
 The die may land on the Instant component again.</td><td>0</td><td>1</td><td>2</td><td>&mdash;</td></tr>
   <tr><td>Lure</td><td>Hit: Change intended target to {self}.</td><td>3</td><td>4</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Penetrate</td><td>Also hits all other Sprites in the same column, dealing {N} damage.</td><td>2</td><td>2</td><td>5</td><td>&mdash;</td></tr>
-  <tr><td>Purge</td><td>Resolve: Reduce stacks of every Buff on each unit hit by {N}.</td><td>0 (+1 planned)</td><td>1</td><td>0</td><td>&mdash;</td></tr>
+  <tr><td>Purge</td><td>Resolve: Reduce stacks of every Buff on each unit hit by {N} per hit.</td><td>0 (+1 planned)</td><td>1</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Rapid</td><td>Resolve: Reroll the die for free, never onto the Rapid component.
 The Rapid component goes dark for the rest of the round.</td><td>1 (+1 planned)</td><td>7</td><td>1</td><td>&mdash;</td></tr>
   <tr><td>Sapped</td><td>Resolve: Each Sprite hit gains {N} Sapped per hit.</td><td>0</td><td>3</td><td>0</td><td>&mdash;</td></tr>
@@ -780,7 +780,7 @@ Each hit deals full damage and is reduced by Armour separately.</td><td>5</td><t
   <tr><td>The hopper (its piece's own rule, in line, no term since 30 November)</td><td></td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Braces (its piece's own rule, in line, no term since 30 November)</td><td></td><td>2</td><td>1</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Swap (its piece's own rule, in line, no term since 30 November)</td><td></td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>
-  <tr><td>Web Bomb</td><td>Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb.</td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>
+  <tr><td>Web Bomb</td><td>Round End: The Sprite carrying Web Bomb and the Sprite beside it on its right, or on its left if none, gain Suppressed, then remove Web Bomb.</td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>The lights (its piece's own rule, in line, no term)</td><td></td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Gather (its piece's own rule, in line, no term since 30 November)</td><td></td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>
   <tr><td>Detonate (its piece's own rule, in line, no term since 30 November)</td><td></td><td>0</td><td>1</td><td>0</td><td>&mdash;</td></tr>

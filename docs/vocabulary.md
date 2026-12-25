@@ -177,7 +177,7 @@ The die may land on the Instant component again. | implemented |
 | **Jammed** | Resolve: The component shown by each Frame hit gains Jammed. | implemented, listed with Jammed |
 | **Destroy** | After Hit: If Hull damage was dealt, destroy the component the target's die shows. | planned |
 | **Corrupted** | Resolve: The component shown by each Frame hit gains {N} Corrupted per hit. | implemented, listed with Corrupted |
-| **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N}. | implemented |
+| **Purge** | Resolve: Reduce stacks of every Buff on each unit hit by {N} per hit. | implemented |
 | **Cleanse** | Resolve: Remove every Debuff from the target, except those that cannot be cleansed. | implemented |
 
 ## Status
@@ -236,7 +236,7 @@ Round End: Remove Phased. | implemented |
 Turn End: Gain 1 Numbed, 2 if Massive, 3 if elite, hero or boss, then remove Suppressed. | implemented |
 | **Vitriol** | Turn End: Lose 10% of current HP per stack ({N}), rounded down, then reduce stacks by 1.
 Cannot reduce HP below 1. | implemented, out of the keywords list |
-| **Web Bomb** | Round End: The Sprite carrying Web Bomb and the nearest Sprite to its right in the same rank, or to its left if none, gain Suppressed, then remove Web Bomb. | implemented, out of the keywords list |
+| **Web Bomb** | Round End: The Sprite carrying Web Bomb and the Sprite beside it on its right, or on its left if none, gain Suppressed, then remove Web Bomb. | implemented, out of the keywords list |
 | **Caustic Coating** | Weapons Gain:
   Hit: Ignore 1 Armour per stack ({N}).
   Then, if no Armour remains, +2 damage. | implemented, out of the keywords list |
@@ -271,8 +271,8 @@ Turn Start: Reduce stacks by half, rounded down. | implemented |
 | **Destroyed component** | The destroyed component comes up blank for the rest of the battle.
 Stat bonuses from the component still apply.
 Other effects of the component do not. | planned |
-| **Mine** | Weapons and Debuffs aimed at the Sprite carrying the Mine, by the Frame that laid it, add their damage and riders to the Mine.
-When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with its riders. | implemented, out of the keywords list |
+| **Mine** | Holds the riders of every use that laid it.
+When defeated: The Mine goes off, hitting every Sprite adjacent to it for 1 damage per stack ({N}), with the riders it holds. | implemented, out of the keywords list |
 | **Rage** | When gained: Cleanse self.
 Immune to all Debuffs.
 Fixed: Knuckles of Fury
@@ -782,7 +782,7 @@ Every entry whose `design.holes` is not empty. This is the list of things the me
 - **Cooldown** (implemented): A price as heat is. Counted after the round of the spend since 12 November (Ryan: "change the count so 1 is how I intended"; the round of the spend counted from 14 October, when a weapon's 1 cost nothing, the die spent for the round anyway). The city's battlefield abilities count their own cooldowns in phases.
 - **Grants a reroll** (implemented): The Rallied buff until 15 November (Ryan's mark: "This doesn't need to be a temporary buff or a keyword ... We can communicate by highlighting the reroll button as part of the preview, if one will be granted"; the grant passing the round's two: "allow it"). A reroll the Horn grants still counts toward the Muster when spent on the carrier. A session's draft, his to write.
 - **Component** (implemented): Multi-slot components were set aside as invisible complexity.
-- **Integrated component** (implemented): Never bought open. Locked pieces are powerful and unique, never blueprints, so no hardpoint stocks one and none carries a tier (the validator holds it; ContentDB.component_tier answers 0).
+- **Integrated component** (implemented): Never bought open. Locked pieces are powerful and unique, so no hardpoint stocks one and none carries a tier (the validator holds it).
 - **Module** (implemented): Fitted in a Frame's kit in the main menu and the Gauntlet's hangar: the campaign's roster, the loot that drops them and its hangar wait for the economy pass and the hangar screen.
 - **On injury** (planned): Planned with Destroy, out of the engine since 4 December (Ryan: "cut destroy from the code and send to planned"); the Reinforced Skeleton's trigger, planned with it ("Same with skeleton, no destroy isnt a good passive anymore").
 - **Armour** (implemented): Numbers are placeholders.
