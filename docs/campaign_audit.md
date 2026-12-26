@@ -23,8 +23,8 @@ It retires once its questions are answered and what is left of it is struck or t
 
 ## Where it stands
 
-Every bug found is fixed on `claude/eager-thompson-mv9stk`, each with a test that failed first,
-but the three questions below. No balance number moved. What was wrong:
+Every bug found is fixed, each with a test that failed first, but the three questions below. No
+balance number moved. What was wrong:
 
 - **A run's rules.** With the finale due and nobody fit to fight, REPAIR on any quiet city gave the
   capital up. A run that lost no city fought its finale at a fourth tier the game does not have. A
@@ -95,12 +95,6 @@ but the three questions below. No balance number moved. What was wrong:
   a glass like your phone's).
 - With a final chosen, the plates warn of what the turn costs the other cities as if the battle were
   lost. Winning it also closes that domain's other rifts (28 of 94 finals won), which no plate says.
-- The staging ground's crew walking through one another and through wheels (*run*: three of the four
-  settings) is `claude/blissful-gauss-yv516m`'s, on your ask of 25 December. Read on that branch, ten
-  minutes of each setting at a rush: past the yard's first seconds nothing passes through anything
-  (`75fb71b7`). But at the rail head the lorry on the last road stops for good two to six minutes
-  in, in four seeds of four (`67fe30e1`): a loader on foot ahead of it and the lorry each wait for
-  the other.
 
 ## Latent
 

@@ -28,8 +28,8 @@ answered and the rest is struck, built or a task.
 
 ## Where it stands
 
-Every mismatch the records settle is fixed on `claude/eager-thompson-mv9stk`, each bug with a test
-that failed first. No balance number moved. What played wrong:
+Every mismatch the records settle is fixed, each bug with a test that failed first. No balance
+number moved. What played wrong:
 
 - **Swallowed.** The die of a Frame out of play still rolled, so the Giant Sloth, the Cassowary and
   the Nemesis gained while they were gone; a Frame came back a round short on every cooldown and
@@ -147,8 +147,6 @@ Claude's lines in `docs/rules.md`, each with what it stands on, Ryan's to turn:
   reading of "Swallowed it's out of play so everything should pause" (16 November).
 - Its timers do not count the round's end it is let go in. The same words, and "Round end, swallow
   it?" (22 November).
-- A Guarded core loses nothing to Chain's ping or the needles' bolt. "I wouldn't think so by
-  definition", of its Ablate and Vitriol.
 - An immunity to every debuff turns a swallow away. "While active, the Boar is immune to all Debuffs"
   (3 December).
 - Every elite stands at its battle's tier, its parts and what it calls up with it. "Scale the elites
