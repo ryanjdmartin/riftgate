@@ -139,9 +139,21 @@ def to_inst(name, **params):
     return change
 
 
-def rekit(call, sounds, seats, said=None):
+def whole_levels(sound):
+    """A drum's whole energy in full and through the phone model, as the groove plays it."""
+    out = []
+    for s in sound if isinstance(sound, list) else [sound]:
+        s = np.concatenate([s / max(1.0, float(np.max(np.abs(s)))), np.zeros(F.n_of(0.2))])
+        out.append(tuple(10.0 * math.log10(float(np.sum(v ** 2)) + 1e-12) for v in (s, phone(s))))
+    return tuple(float(np.mean(v)) for v in zip(*out))
+
+
+def rekit(call, sounds, seats, said=None, ring=()):
     """`call`'s kit with each drum in `seats` (drum: (seat, pitch)) on `sounds`' seat, at the level of
-    the drum it replaces (its loudest 50 ms, halfway between full and a phone)."""
+    the drum it replaces (its loudest 50 ms, halfway between full and a phone). A drum in `ring` is
+    one whose weight is its tail (The Far Bank's kick booms for 3.8 s, a machine's for 0.4): its
+    gain is halfway between that and the one that matches its whole energy, or the short drum
+    arrives with a third of the boom's sub and the track's bottom goes."""
     kit = dict(call["kit"])
     for drum, seat in seats.items():
         if drum not in kit or drum not in call["drums"]:
@@ -149,6 +161,8 @@ def rekit(call, sounds, seats, said=None):
         entry = kit[drum]
         sound = sounds[seat] if isinstance(seat, str) else seat()
         g = meet(hit_levels(entry[0]), hit_levels(sound))
+        if drum in ring:
+            g = math.sqrt(g * meet(whole_levels(entry[0]), whole_levels(sound)))
         kit[drum] = (sound, entry[1] * g) + tuple(entry[2:])
         if said is not None:
             said.append("%-22s     %+5.1f dB" % ("kit " + drum, 20.0 * math.log10(g)))
@@ -232,7 +246,7 @@ def far_rows(which):
     sounds = st["kit"]()
     kept = {k: v for k, v in (call.get("swap") or {}).items() if k not in st["notes"] and k not in st["pads"] and k not in st["stabs"]}
     new = revoice(call, far_groups(st), said)
-    new = rekit(dict(new, swap=kept or None, air=st["air"] or call["air"]), sounds, FAR_SEATS, said)
+    new = rekit(dict(new, swap=kept or None, air=st["air"] or call["air"]), sounds, FAR_SEATS, said, ring=("kick", "kick_soft"))
     state = F.RNG.bit_generator.state
 
     def mixed(kw):
@@ -394,14 +408,16 @@ def wav_path(rid):
 
 def render(job):
     """One job's rows, in a worker (a set's two, a half's two, or a row alone): each rendered,
-    brought to its shipped half's level, and written with what its levelling did beside it."""
+    brought to its shipped half's level (halfway between full and a phone, as a voice is: a row
+    with less under 80 Hz than the shipped half, matched in full alone, played 3 to 6 dB over it
+    on a phone), and written with what its levelling did beside it."""
     name, what = job
     ref = P.read_wav(shipped(name))
     done = []
     for rid, x, said in {"far": far_rows, "hold": hold_rows, "night": night_rows}[what[0]](what[1]):
         if len(x) != len(ref):
             raise ValueError("%s is %d samples, the shipped half %d: not one timeline" % (rid, len(x), len(ref)))
-        write(rid, F.limit(x * 10.0 ** ((F.mean_level(ref) - F.mean_level(x)) / 20.0)))
+        write(rid, F.limit(x * meet(levels(ref), levels(x))))
         with open(os.path.join(OUT, rid + ".txt"), "w") as f:
             f.write("\n".join(said) + "\n")
         done.append(rid)
