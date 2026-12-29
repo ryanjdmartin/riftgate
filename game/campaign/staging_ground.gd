@@ -47,20 +47,36 @@ const STRUCTURE_M := 0.28    # metres a unit of the Arsenal's wall's model at a 
 const WALL_STEP := 17.36     # a length of an installation's wall along its line (`rampart`),
 const WALL_TOP := 20.7       # its pylons' tops over the ground,
 const GATE_HALF := 29.0      # and half its gatehouse's width
-const LEAD := 9.0            # a route's corner is rounded within this of it
+const LEAD := 9.0            # a Frame cuts across a corner of its way from this far short of it to this far past it (`wide`),
+const TURN := 6.0            # and one of the way of what runs past the place (`traffic`) is rounded off within this
 const ROAD_CLEAR := 16.0     # metres what runs on a road keeps behind the tail of what went before it on its lane, its own length within it
 const MAX_FRAMES := 5        # the Frames a place shows at the most
 const SITE := Vector2(22.0, 28.0)   # the room a site keeps for its Frame: across it and along it, the largest chassis and a walk round it
 const SPOT_PAST := 11.5      # a marshal stands this far past the line a Frame leaves its site onto, off to the side it turns from
-const NOSE := 4.0            # something on wheels keeps this far before its nose clear of anything else on wheels,
-const BESIDE := 0.6          # and this either side of its body there
+const NOSE := 4.0            # something on wheels keeps the ground it covers over this much more of its way clear of anything else on wheels,
+const BESIDE := 0.6          # and this either side of its body there;
+const SPARE := 0.15          # past one that waits on it in turn, no more than this
+const PIVOT := 4.0           # per second: how briskly it turns at a corner
 const BRAKE := 7.0           # it waits for one of the crew crossing this near in front of it,
 const LANE := 1.0            # within this of its sides,
 const STEP := 1.2            # and one of the crew waits to step this far on
 const STEP_CLEAR := 1.2      # where that is within this of something on wheels crossing its way, or of what that tows
+const FAR_WHEELS := 13.0     # two things on wheels this far apart, or
+const FAR_CREW := 12.0       # one of them and one of the crew, are nowhere near each other
 const CROSSING := 0.7        # a way crosses a closed one where their headings' dot is under this either way: along it, it keeps off all of it
-const ALONGSIDE := 0.9       # one of the crew and something on wheels go along together where their headings' dot is over this either way: each keeps to its own side
-const PERSON := 0.3          # metres one of the crew stands out from its middle
+const ALONGSIDE := 0.9       # one of the crew and something on wheels go along together, or meet, where their headings' dot is over this either way: the one on foot goes round it
+const PERSON := 0.4          # metres one of the crew keeps clear from its middle: its body, and a hand's breadth round it
+const DRIVEN := 2.4          # and this far off the middle of where anything drives, where it has somewhere to stand to choose
+const SHOULDER := 0.7        # two of the crew pass this far apart, middle to middle,
+const LOOK := 1.5            # each looking this many seconds on for whoever and whatever is before it
+const ROOM := 0.7            # and one who sets off round a Frame, its kit or what else stands in the way (`way_past`) walks this far off it
+const TURNS := {             # radians it turns aside to go round them, by the side it is going round on (Tech.side): that side's before the other's, the least first
+	0: [0.0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7],
+	1: [0.0, 0.25, 0.5, 0.8, 1.2, 1.7, -0.25, -0.5, -0.8, -1.2, -1.7],
+	-1: [0.0, -0.25, -0.5, -0.8, -1.2, -1.7, 0.25, 0.5, 0.8, 1.2, 1.7],
+}
+const SHORT := 2.5           # one of the crew stops this far short of a closed way,
+const PULLS_UP := 6.0        # and something on wheels this far
 const AWAY := Vector2(35.0, 80.0)      # seconds a Frame gone into the great bay stays there
 const BETWEEN := Vector2(40.0, 90.0)   # seconds from one Frame's standing down to the next one's being called
 const GROUNDED := Vector2(30.0, 70.0)  # seconds the pad's flyer stands on its trailer between flights
@@ -75,16 +91,13 @@ const TORCHES := 2           # the torches that throw light, of however many are
 const FAR_M := 900.0         # how far the lens draws, where a setting has it draw no further (StagingSet.far): the stars and the far cloud stand out near the end of it
 const WORK_LIGHT := Vector2(3.5, 4.5)   # the work light by the first site's Frame stands this far off its flank and this far ahead of its nose
 
-## What a view asks: how near the lens draws, how far off the sun's shadows are still cast, and a
-## flyer's pass, how far beyond what the lens looks at it goes over and how far its way is turned
-## from straight across the picture (radians, least and most): from a person's height it comes
-## over the shoulder and away, or in from far off and overhead, since one that crossed would be
-## gone in a moment.
+## What a view asks: how near the lens draws, how far off the sun's shadows are still cast, and how
+## far beyond what the lens looks at a flyer's pass would go over (metres, least and most).
 const LENS := {
-	"foot": {"near": 0.3, "shadows": 170.0, "over": Vector2(70.0, 170.0), "turned": Vector2(0.95, 1.25)},
-	"mast": {"near": 0.5, "shadows": 240.0, "over": Vector2(10.0, 70.0), "turned": Vector2(0.0, 0.5)},
-	"roof": {"near": 1.0, "shadows": 300.0, "over": Vector2(10.0, 70.0), "turned": Vector2(0.0, 0.5)},
-	"air": {"near": 2.5, "shadows": 460.0, "over": Vector2(10.0, 70.0), "turned": Vector2(0.0, 0.5)},
+	"foot": {"near": 0.3, "shadows": 170.0, "over": Vector2(70.0, 170.0)},
+	"mast": {"near": 0.5, "shadows": 240.0, "over": Vector2(10.0, 70.0)},
+	"roof": {"near": 1.0, "shadows": 300.0, "over": Vector2(10.0, 70.0)},
+	"air": {"near": 2.5, "shadows": 460.0, "over": Vector2(10.0, 70.0)},
 }
 
 ## An hour's light: the sky from its top to its horizon and the ground under it, the sun (or the
@@ -146,11 +159,13 @@ var _sites: Array = []       # each {"at", "yaw", "way": its way off the scene i
 var _pad: Dictionary = {}    # the first pad: {"at", "yaw", "out": the bearing its flyer flies off on, "kit", "holder"}; empty where the setting has none
 var _pads: Array = []        # every pad, in the order the setting gave them; a flyer to each, one of them in the air at a time
 var _marshals: Array = []    # each {"tech", "home", "busy"}
+var _feet: Array = []        # the ground that lamps, a crane's legs and the lens's work stand cover, which a marshal sent across the place walks round: a Rect2 each (`foot`)
 var _frames: Array = []      # each {"actor", "site", "shop", "job", "works", "trailer": a flyer's, "rest": its lowest point over the ground}
 var _techs: Array = []
+var _stood := PackedVector3Array()   # where each of them stands as the frame begins
 var _blinks: Array = []      # [a light's material, its period, its phase, its energy lit, its mesh]
 var _scars: Array = []       # the sky's scars, each its materials and its round of coming and going (`_build_scars`)
-var _wheels: Array = []      # what drives about: each {"node", "route", "leg", "wait", "speed", "stops", "tows", "hitch", "trail", "heading": the way it last drove, "prints": its footprint and each tow's (`_footprint`)}
+var _wheels: Array = []      # what drives about: each {"node", "route", "leg", "wait", "speed", "stops", "tows", "hitch", "trail", "heading": the way it last drove, "prints": its footprint and each tow's (`_footprint`), "goes": driving now, not stood at a stop or held up}
 var _traffic: Array = []     # what runs past the place out of everything's way (`traffic`): each {"nodes", "curve", "long", "speed", "gap", "behind": each node's metres behind the first, "both", "hides", "lane": the route's, for those that share it, "way", "run", "wait"}
 var _porters: Array = []     # who go out along a route and back by it: each {"tech", "route", "wait", "out", "carries": a case on the way out, "job" and "toward": what it does at the route's end and what it looks at there, "idle": what it does back at its start, "stays" and "rests": seconds at the end and at the start, least and most}
 var _torches: Array = []     # the torches' lights
@@ -458,11 +473,17 @@ func site(at: Vector3, yaw: float, way: Array, kit: float = 1.0, spot: Variant =
 
 
 ## A pad: where a flyer lifts off and comes down, its trailer standing on it between. `out` is
-## the bearing it flies off on (radians, 0 north). A setting may give several: the roster's
-## flyers take them in their order, and fly from them in turn.
+## the bearing it flies off on and comes back in by (radians, 0 north and more than that west of
+## it). A setting may give several: the roster's flyers take them in their order, and fly from
+## them in turn.
 func pad(at: Vector3, yaw: float, out: float, kit: float = 1.0) -> void:
 	_pads.append({"at": at, "yaw": yaw, "out": out, "kit": kit, "holder": -1})
 	_pad = _pads[0]
+
+
+## Something stands on `over` of the ground that a marshal sent across the place walks round.
+func foot(over: Rect2) -> void:
+	_feet.append(over)
 
 
 ## A marshal's post: where one stands until a Frame is to move.
@@ -658,6 +679,7 @@ func lamp(b: YardKit.Batch, at: Vector3, toward: Variant, tall: float = 17.0, th
 	var way: Vector3 = (toward as Vector3).normalized() if toward is Vector3 else Vector3(float(toward), 0.0, 0.0)
 	var turn := Vector3(0.0, atan2(-way.z, way.x), 0.0)
 	var pole := YardKit.skin("gate_dark")
+	foot(Rect2(at.x - 0.175, at.z - 0.175, 0.35, 0.35))
 	b.box(Vector3(0.35, tall, 0.35), Vector3(at.x, tall * 0.5, at.z), pole)
 	b.box(Vector3(2.6, 0.3, 0.5), Vector3(at.x, tall, at.z) + way * 1.0, pole, turn)
 	b.box(Vector3(1.5, 0.35, 1.1), Vector3(at.x, tall - 0.25, at.z) + way * 2.0, lit(Color("fff1d0"), 3.4), turn)
@@ -674,6 +696,7 @@ func tower(b: YardKit.Batch, at: Vector3, toward: Variant, tall: float = 26.0, t
 	var dark := YardKit.skin("gate_dark")
 	var lean := Basis.from_euler(Vector3(0.0, turn, 0.0)) * Basis.from_euler(Vector3(0.0, 0.0, -0.3))
 	var head := Vector3(at.x, tall - 1.0, at.z) + way * 0.5
+	foot(Rect2(at.x - 0.6, at.z - 0.6, 1.2, 1.2))
 	b.cyl(0.3, 0.85, tall, 4, Vector3(at.x, tall * 0.5, at.z), dark, Vector3(0.0, PI * 0.25, 0.0))
 	b.cyl(0.75, 0.75, 0.5, 4, Vector3(at.x, tall * 0.42, at.z), YardKit.skin("gate_plate"), Vector3(0.0, PI * 0.25, 0.0))
 	var hood := BoxMesh.new()
@@ -938,13 +961,13 @@ func motor(kind: String, parent: Node = null) -> Node3D:
 
 
 ## Something on wheels that drives `route` round and round at `speed` metres a second, from the
-## route's point `start`, stopping at every second point for a time out of `stops` (seconds, least
-## and most), holding behind whatever stands ahead on its own line and out of a taxiing Frame's
-## way; `tows` follow it in a train, each `hitch` metres behind the one ahead.
+## route's point `start`, where it stands as it came to it, stopping at every second point for a
+## time out of `stops` (seconds, least and most), holding behind whatever stands ahead on its own
+## line and out of a taxiing Frame's way; `tows` follow it in a train, each `hitch` metres behind
+## the one ahead.
 func drive(node: Node3D, route: Array, speed: float, stops: Vector2, tows: Array = [], start: int = 0, hitch: float = 3.3) -> void:
 	var at: Vector3 = route[start % route.size()]
-	var to: Vector3 = route[(start + 1) % route.size()]
-	var back := (at - to).normalized()
+	var back := ((route[(start - 1 + route.size()) % route.size()] as Vector3) - at).normalized()
 	node.position = at
 	node.rotation.y = atan2(back.x, back.z)
 	add_child(node)
@@ -957,7 +980,7 @@ func drive(node: Node3D, route: Array, speed: float, stops: Vector2, tows: Array
 	for tow in tows:
 		prints.append(_footprint(tow))
 	var w := {"node": node, "route": PackedVector3Array(route), "leg": (start + 1) % route.size(), "wait": rng.randf_range(0.0, stops.y),
-		"speed": speed, "stops": stops, "tows": tows, "hitch": hitch, "trail": trail, "heading": -back, "prints": prints}
+		"speed": speed, "stops": stops, "tows": tows, "hitch": hitch, "trail": trail, "heading": -back, "prints": prints, "goes": false}
 	_wheels.append(w)
 	_tick_tows(w)
 
@@ -974,13 +997,7 @@ func drive(node: Node3D, route: Array, speed: float, stops: Vector2, tows: Array
 ## same route keep to it as a lane at the one speed: none sets out, or is under way as the scene
 ## opens, within ROAD_CLEAR of another's tail, so none ever runs through another.
 func traffic(nodes: Array, route: Array, speed: float, gap: Vector2, spacing: Variant = 0.0, both: bool = false, hides: bool = true) -> void:
-	var pts: Array = [route[0]]
-	pts.append_array(eased(route[0], route.slice(1)))
-	var curve := Curve3D.new()
-	curve.bake_interval = 0.5
-	for i in range(pts.size()):
-		var lean := ((pts[mini(pts.size() - 1, i + 1)] as Vector3) - (pts[maxi(0, i - 1)] as Vector3)) / 6.0   # through each point along the line of its neighbours
-		curve.add_point(pts[i], -lean, lean)
+	var curve := rounded(route, TURN)
 	for n in nodes:
 		if (n as Node).get_parent() == null:
 			add_child(n)
@@ -1073,29 +1090,51 @@ func _place_traffic(t: Dictionary) -> void:
 		node.rotation.y = atan2(-ahead.x, -ahead.z)
 
 
-## A route with a point either side of each corner, so the corner is rounded within `lead` of it
-## and a long straight stays straight (MovePath rounds a corner over a share of its legs).
-static func eased(from: Vector3, route: Array, lead: float = LEAD) -> Array:
+## A line along `route` with each of its corners rounded off, from `lead` metres short of it to as
+## far past it, or from just short of the middle of a leg that is less than two of those long.
+static func rounded(route: Array, lead: float) -> Curve3D:
+	var line := Curve3D.new()
+	line.bake_interval = 0.5
+	line.add_point(route[0])
+	for k in range(1, route.size() - 1):
+		var at: Vector3 = route[k]
+		var back := (((route[k - 1] as Vector3) - at) * 0.49).limit_length(lead)
+		var on := (((route[k + 1] as Vector3) - at) * 0.49).limit_length(lead)
+		line.add_point(at + back, Vector3.ZERO, back * -0.55)
+		line.add_point(at + on, on * -0.55)
+	line.add_point(route[-1])
+	return line
+
+
+## A Frame's way from `from` along `route`, each corner of it cut across from LEAD short of it to as
+## far past it, or from just short of the middle of a leg too short for that: a long Frame's nose and
+## tail swing over no more of the ground beside its line than they must. A long leg has a point as far
+## again along it, so that it stays straight (MovePath rounds a corner over a share of its legs).
+static func wide(from: Vector3, route: Array) -> Array:
 	var pts: Array = [from]
 	pts.append_array(route)
 	var out: Array = []
-	for i in range(1, pts.size()):
-		var a: Vector3 = pts[i - 1]
-		var p: Vector3 = pts[i]
-		var span := a.distance_to(p)
-		if span > 2.4 * lead:
-			if i > 1:
-				out.append(a + (p - a) / span * lead)
-			if i < pts.size() - 1:
-				out.append(p - (p - a) / span * lead)
-		out.append(p)
+	for i in range(1, pts.size() - 1):
+		var at: Vector3 = pts[i]
+		var back: Vector3 = (pts[i - 1] as Vector3) - at
+		var on: Vector3 = (pts[i + 1] as Vector3) - at
+		if back.normalized().dot(on.normalized()) < -0.999:   # straight on
+			out.append(at)
+			continue
+		if back.length() > 4.4 * LEAD:
+			out.append(at + back.limit_length(2.0 * LEAD))
+		out.append(at + (back * 0.45).limit_length(LEAD))
+		out.append(at + (on * 0.45).limit_length(LEAD))
+		if on.length() > 4.4 * LEAD:
+			out.append(at + on.limit_length(2.0 * LEAD))
+	out.append(pts[-1])
 	return out
 
 
 # ---------------------------------------------------------------- the crew and the wheels
 
 ## Those who go out along a route and back by it (`porter`, `runner`): each sets out when its wait
-## is up, and one who waits where a closed way's Frame is coming (`_in_way`) stays until it has passed.
+## is up, and one who waits where a closed way's Frame is coming (`in_way`) stays until it has passed.
 func _tick_porters(delta: float) -> void:
 	for p in _porters:
 		var t: Tech = p["tech"]
@@ -1109,7 +1148,7 @@ func _tick_porters(delta: float) -> void:
 		if not out:
 			route.reverse()
 		route.remove_at(0)
-		if _in_way(t.position, (route[0] as Vector3) - t.position):
+		if in_way(t.position, PackedVector3Array(route)):
 			continue
 		t.carry(out and bool(p["carries"]))
 		t.walk(route, str(p["job"]) if out else str(p["idle"]))
@@ -1125,10 +1164,12 @@ func _tick_porters(delta: float) -> void:
 
 
 func _tick_wheels(delta: float) -> void:
-	for w in _wheels:
+	for k in range(_wheels.size()):
+		var w: Dictionary = _wheels[k]
 		var node: Node3D = w["node"]
+		w["goes"] = false
 		if float(w["wait"]) > 0.0:
-			if not _in_way(node.position, w["heading"]):
+			if not in_way(node.position, _before(w)):
 				w["wait"] = float(w["wait"]) - delta
 				continue
 			w["wait"] = 0.0   # stopped where a closed way's Frame is coming: it moves on, off it
@@ -1145,70 +1186,104 @@ func _tick_wheels(delta: float) -> void:
 			continue
 		var heading := d.normalized()
 		w["heading"] = heading
-		if _wheels_ahead(w) or _gives_way(node.position, node.position + heading * 6.0, heading) or _foot_ahead(w):
+		var ahead := _ground_ahead(w)
+		if _gives_way(node.position, _before(w), PULLS_UP) or _foot_ahead(w, ahead) or _wheels_ahead(k, ahead):
 			continue
+		w["goes"] = true
 		node.position += heading * go
-		node.rotation.y = lerp_angle(node.rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 4.0))
+		node.rotation.y = lerp_angle(node.rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * PIVOT))
 		_tick_tows(w)
 
 
-## Whether something else on wheels, or what it tows, stands before `w`'s nose (NOSE, and BESIDE
-## either side of it): `w` waits for it to move on, behind it on its own way or short of where it
-## crosses. Where each stands before the other, the one first in `_wheels` goes.
-func _wheels_ahead(w: Dictionary) -> bool:
-	var before := _before(w)
-	var at := (w["node"] as Node3D).position.y
-	for o in _wheels:
-		if is_same(o, w) or absf((o["node"] as Node3D).position.y - at) > 1.0 or not _stands_in(before, o):
+## The points something on wheels (`w`, one of `_wheels`) has still to come to, in their order, once
+## round its route.
+static func _before(w: Dictionary) -> PackedVector3Array:
+	var route: PackedVector3Array = w["route"]
+	var leg := int(w["leg"])
+	return route.slice(leg) + route.slice(0, leg)
+
+
+## The ground `w` is about to cover: the stances (`_stance`) its body goes through over the next
+## NOSE metres of its route, swinging round a corner as it does (`_tick_wheels`), and no further on
+## than its next stop.
+func _ground_ahead(w: Dictionary) -> Array:
+	var node: Node3D = w["node"]
+	var route: PackedVector3Array = w["route"]
+	var at := node.position
+	var yaw := node.rotation.y
+	var leg := int(w["leg"])
+	var left := NOSE
+	var out: Array = []
+	while left > 0.01:
+		var d := route[leg] - at
+		var run := d.length()
+		var way := atan2(-d.x, -d.z)
+		var step := minf(minf(left, run), 1.5 if absf(wrapf(way - yaw, -PI, PI)) < 0.1 else 0.25)   # a straight is covered by a few of them, a swing by many
+		if run > 0.01:
+			at += d / run * step
+			yaw = lerp_angle(yaw, way, 1.0 - exp(-step / float(w["speed"]) * PIVOT))
+			out.append(Transform2D(-yaw, Vector2(at.x, at.z)))
+			left -= step
+		if run - step < 0.01:
+			leg = (leg + 1) % route.size()
+			if leg % 2 == 1:
+				break
+	return out
+
+
+## Whether something else on wheels, or what it tows, stands on the ground the `k`th of `_wheels` is
+## about to cover (`ahead`: `_ground_ahead`), or within BESIDE of it: it waits there for that to move
+## on, behind it on its own way or short of where it crosses. Where each waits on the other the first
+## of them in `_wheels` goes on by, if it has SPARE to do it in; where it has not, the other does.
+func _wheels_ahead(k: int, ahead: Array) -> bool:
+	var w: Dictionary = _wheels[k]
+	for j in range(_wheels.size()):
+		var o: Dictionary = _wheels[j]
+		if j == k or not _stands_on(o, w, ahead, BESIDE):
 			continue
-		if _wheels.find(w) < _wheels.find(o) and _stands_in(_before(o), w):
-			continue
+		if float(o["wait"]) <= 0.0 and not _stands_on(o, w, ahead, SPARE):
+			var theirs := _ground_ahead(o)
+			if _stands_on(w, o, theirs, BESIDE) and (k < j or _stands_on(w, o, theirs, SPARE)):
+				continue
 		return true
 	return false
 
 
-## The ground before `w`'s nose that it keeps clear (`_wheels_ahead`), by its corners.
-func _before(w: Dictionary) -> PackedVector2Array:
-	var print: Rect2 = (w["prints"] as Array)[0]
-	return _corners(w["node"], Rect2(print.position.x - BESIDE, print.position.y - NOSE, print.size.x + 2.0 * BESIDE, NOSE + 0.5))
-
-
-## Whether `o` (one of `_wheels`), or anything it tows, stands on any of the ground `zone` is.
-func _stands_in(zone: PackedVector2Array, o: Dictionary) -> bool:
+## Whether `o` (one of `_wheels`), or anything it tows, stands on the ground `w` is about to cover
+## (`ahead`), or within `beside` metres of its body's sides there.
+func _stands_on(o: Dictionary, w: Dictionary, ahead: Array, beside: float) -> bool:
+	var from := (w["node"] as Node3D).position
+	var print := ((w["prints"] as Array)[0] as Rect2).grow_individual(beside, 0.0, beside, 0.0)
 	var things: Array = [o["node"]]
 	things.append_array(o["tows"])
 	for k in range(things.size()):
-		if _overlap(zone, _corners(things[k], (o["prints"] as Array)[k])):
-			return true
+		var thing: Node3D = things[k]
+		if absf(thing.position.y - from.y) > 1.0 or absf(thing.position.x - from.x) > FAR_WHEELS or absf(thing.position.z - from.z) > FAR_WHEELS:
+			continue
+		var stands := _stance(thing)
+		for stance in ahead:
+			if _overlap(stance, print, stands, (o["prints"] as Array)[k]):
+				return true
 	return false
 
 
-## The corners on the ground of `print` (a footprint, `_footprint`, or ground in its space) as `node`
-## stands.
-static func _corners(node: Node3D, print: Rect2) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for p in [print.position, Vector2(print.end.x, print.position.y), print.end, Vector2(print.position.x, print.end.y)]:
-		var on: Vector3 = node.transform * Vector3(p.x, 0.0, p.y)
-		out.append(Vector2(on.x, on.z))
-	return out
+## How a thing stands on the ground, from above: its place there and its turn.
+static func _stance(node: Node3D) -> Transform2D:
+	return Transform2D(-node.rotation.y, Vector2(node.position.x, node.position.z))
 
 
-## Whether two shapes of four corners on the ground overlap: no line along an edge of either
-## parts them.
-static func _overlap(a: PackedVector2Array, b: PackedVector2Array) -> bool:
-	for shape in [a, b]:
-		for k in range(4):
-			var edge: Vector2 = shape[(k + 1) % 4] - shape[k]
-			var across := Vector2(-edge.y, edge.x)
-			var on_a := Vector2(INF, -INF)
-			var on_b := Vector2(INF, -INF)
-			for p in a:
-				on_a = Vector2(minf(on_a.x, p.dot(across)), maxf(on_a.y, p.dot(across)))
-			for p in b:
-				on_b = Vector2(minf(on_b.x, p.dot(across)), maxf(on_b.y, p.dot(across)))
-			if on_a.y < on_b.x or on_b.y < on_a.x:
-				return false
-	return true
+## Whether footprint `print` at stance `at` and footprint `other` at `by` overlap: no line along a
+## side of either parts them.
+static func _overlap(at: Transform2D, print: Rect2, by: Transform2D, other: Rect2) -> bool:
+	return not _parts(at.affine_inverse() * by, print, other) and not _parts(by.affine_inverse() * at, other, print)
+
+
+## Whether a line along a side of `print` parts it from `other`, which stands at `at` in its space.
+static func _parts(at: Transform2D, print: Rect2, other: Rect2) -> bool:
+	var half := other.size * 0.5
+	var reach := (at.x * half.x).abs() + (at.y * half.y).abs() + print.size * 0.5
+	var off := (at * other.get_center() - print.get_center()).abs()
+	return off.x > reach.x or off.y > reach.y
 
 
 ## Where a thing on wheels stands on the ground in its own space: its body's bounds across (x) and
@@ -1221,41 +1296,66 @@ static func _footprint(node: Node3D) -> Rect2:
 	return Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
 
 
-## How far `p` is off `node`'s footprint `print` on the ground: less than nothing inside it.
-static func _off(p: Vector3, node: Node3D, print: Rect2) -> float:
-	var local := node.transform.affine_inverse() * p
-	var dx := maxf(print.position.x - local.x, local.x - print.end.x)
-	var dz := maxf(print.position.y - local.z, local.z - print.end.y)
-	if dx <= 0.0 and dz <= 0.0:
-		return maxf(dx, dz)
-	return Vector2(maxf(dx, 0.0), maxf(dz, 0.0)).length()
+## How far `p` is off footprint `print` at stance `at`: less than nothing inside it.
+static func clearance(p: Vector2, at: Transform2D, print: Rect2) -> float:
+	var d := (p * at - print.get_center()).abs() - print.size * 0.5
+	return d.max(Vector2.ZERO).length() if d.x > 0.0 or d.y > 0.0 else maxf(d.x, d.y)
 
 
-## Whether something on wheels (`w`, one of `_wheels`) waits for `one` of the crew: one walking
-## before its nose as it faces, within BRAKE and within LANE of its sides, across its way or the way
-## it goes (one coming at it head on keeps to its own side). One beside its path whose own way would
-## run into it is no one it waits for: that one stops for it to pass (`_wheels_in_step`). Where a
-## closed way's Frame is coming it does not wait for one stopped short of that way (`_yielding`): it
-## moves on, off the way.
-func _waits_for(w: Dictionary, one: Tech) -> bool:
+## Whether something on wheels drives over `p`, or by it so near as to wait for whoever stands there.
+func driven(p: Vector3) -> bool:
+	return _wheels.any(func(w: Dictionary) -> bool:
+		var route: PackedVector3Array = w["route"]
+		for k in range(route.size()):
+			if Geometry3D.get_closest_point_to_segment(p, route[k - 1], route[k]).distance_to(p) < DRIVEN:
+				return true
+		return false)
+
+
+## Whether something on wheels (`w`, one of `_wheels`) waits for one of the crew: whoever stands or
+## walks on the ground it is about to cover (`ahead`: `_ground_ahead`), and whoever is crossing
+## before it (`_crosses`).
+func _foot_ahead(w: Dictionary, ahead: Array) -> bool:
+	var node: Node3D = w["node"]
+	var print := ((w["prints"] as Array)[0] as Rect2).grow(PERSON)
+	var from := node.position
+	for k in range(_techs.size()):
+		if absf(_stood[k].x - from.x) > FAR_CREW or absf(_stood[k].z - from.z) > FAR_CREW or absf(_stood[k].y - from.y) > 0.6:
+			continue
+		var one: Tech = _techs[k]
+		if one.get_parent() != self:
+			continue
+		if _crosses(w, one):
+			return true
+		var on := Vector2(one.position.x, one.position.z)
+		for stance in ahead:
+			if print.has_point(on * (stance as Transform2D)):
+				return true
+	return false
+
+
+## Whether `one` of the crew is crossing before `w`: walking before its nose as it faces, within
+## BRAKE and within LANE of its sides, across its way or the way it goes (one coming at it head on
+## goes round it). One beside its path whose own way would run into it is no one it waits for: that
+## one stops for it to pass (`_way_on`). Nor is one stopped short of a closed way (`_yielding`)
+## crossing anything.
+func _crosses(w: Dictionary, one: Tech) -> bool:
 	var node: Node3D = w["node"]
 	var heading: Vector3 = w["heading"]
-	if not one.moving or one.get_parent() != self or absf(one.position.y - node.position.y) > 0.6:
-		return false
-	if one.heading().dot(heading) < -ALONGSIDE or (_yielding.has(one) and _in_way(node.position, heading)):
+	if not one.moving or one.onward().dot(heading) < -ALONGSIDE or _yielding.has(one):
 		return false
 	var print: Rect2 = (w["prints"] as Array)[0]
-	var local := node.transform.affine_inverse() * one.position
-	if local.x < print.position.x - LANE or local.x > print.end.x + LANE or local.z > print.position.y or local.z < print.position.y - BRAKE:
+	var local := Vector2(one.position.x, one.position.z) * _stance(node)
+	if local.x < print.position.x - LANE or local.x > print.end.x + LANE or local.y > print.position.y or local.y < print.position.y - BRAKE:
 		return false
 	return (local.x > print.position.x - PERSON and local.x < print.end.x + PERSON) or not _runs_into(one, node, print)
 
 
-## Whether `one` of the crew, walking on the way it heads, would run into `node`'s footprint `print`,
-## its own body (PERSON) round it, were the thing to stand where it is.
+## Whether `one` of the crew, walking on the way it is bound, would run into `node`'s footprint
+## `print`, its own body (PERSON) round it, were the thing to stand where it is.
 static func _runs_into(one: Tech, node: Node3D, print: Rect2) -> bool:
 	var from := node.transform.affine_inverse() * one.position
-	var way := node.transform.basis.inverse() * one.heading()
+	var way := node.transform.basis.inverse() * one.onward()
 	var near := 0.0
 	var far := INF
 	for axis in [[from.x, way.x, print.position.x, print.end.x], [from.z, way.z, print.position.y, print.end.y]]:
@@ -1272,32 +1372,118 @@ static func _runs_into(one: Tech, node: Node3D, print: Rect2) -> bool:
 	return near <= far
 
 
-## Whether one of the crew is crossing in front of `w` (`_waits_for`).
-func _foot_ahead(w: Dictionary) -> bool:
-	for t in _techs:
-		if _waits_for(w, t):
-			return true
-	return false
-
-
-## Whether something on wheels crossing `one`'s way, or standing at a stop on it, or what it tows,
-## is within STEP_CLEAR of where `one` is about to step: it waits for that to pass, unless the thing
-## has stopped for it (`_waits_for`).
-func _wheels_in_step(one: Tech) -> bool:
-	if one.get_parent() != self:
-		return false
-	var step := one.position + one.heading() * STEP
+## The way one of the crew stopped short of a closed way steps to let something on wheels by that
+## is about to drive over where it stands: square off that one's way to the nearer side of it, or
+## to the other where the nearer is on the closed way. Nowhere (Vector3.ZERO) where nothing is.
+func _off_path(one: Tech) -> Vector3:
+	var at := Vector2(one.position.x, one.position.z)
 	for w in _wheels:
 		var node: Node3D = w["node"]
-		if absf(node.position.y - one.position.y) > 0.6:
+		if float(w["wait"]) > 0.0 or absf(node.position.x - at.x) > FAR_CREW or absf(node.position.z - at.y) > FAR_CREW or absf(node.position.y - one.position.y) > 0.6:
 			continue
-		if float(w["wait"]) <= 0.0 and (absf(one.heading().dot(w["heading"])) > ALONGSIDE or _waits_for(w, one)):
+		var print := ((w["prints"] as Array)[0] as Rect2).grow(PERSON + SPARE)
+		for stance in _ground_ahead(w):
+			var on := at * (stance as Transform2D)
+			if not print.has_point(on):
+				continue
+			var off := on.x - print.get_center().x
+			var way := (stance as Transform2D).x * (1.0 if off >= 0.0 else -1.0)
+			var clear := at + way * (print.size.x * 0.5 - absf(off))
+			if _in_corridor(Vector3(clear.x, 0.0, clear.y)):
+				way = -way
+			return Vector3(way.x, 0.0, way.y)
+	return Vector3.ZERO
+
+
+## The way `one` of the crew goes on now to go `along`, over the ground: that, or turned aside from
+## it as little as takes it by whoever and whatever is before it (`_blocked`), on the one side
+## (Tech.side) until it is by. Where two walk across each other's ways the one who comes to the
+## crossing first goes on (`_goes_first`), and the other round behind it. Nowhere (Vector3.ZERO)
+## where it waits: for something driving across its way to pass, within STEP_CLEAR of its next step,
+## or for a way round to open.
+func _way_on(one: Tech, along: Vector3) -> Vector3:
+	var at := Vector2(one.position.x, one.position.z)
+	var bound := Vector2(one.bound().x, one.bound().z)
+	var way := Vector2(along.x, along.z)
+	var bodies: Array = []   # what is about it on wheels: each [its stance, its footprint]
+	for w in _wheels:
+		if absf((w["node"] as Node3D).position.y - one.position.y) > 0.6:
 			continue
-		var things: Array = [node]
+		var heading: Vector3 = w["heading"]
+		var across := bool(w["goes"]) and absf(way.dot(Vector2(heading.x, heading.z))) <= ALONGSIDE
+		var things: Array = [w["node"]]
 		things.append_array(w["tows"])
 		for k in range(things.size()):
-			if _off(step, things[k], (w["prints"] as Array)[k]) < STEP_CLEAR:
+			var thing: Node3D = things[k]
+			if absf(thing.position.x - at.x) > FAR_CREW or absf(thing.position.z - at.y) > FAR_CREW:
+				continue
+			var stands := _stance(thing)
+			var print: Rect2 = (w["prints"] as Array)[k]
+			if across and clearance(at + way * STEP, stands, print) < STEP_CLEAR:
+				return Vector3.ZERO
+			bodies.append([stands, print])
+	var others: Array = []   # and who: each [where it is from here, how it walks, how far from it to keep]
+	var reach := LOOK * 2.0 * Tech.BRISK_SPEED + SHOULDER
+	var ahead := false   # whether it is ahead of those still to come in the crew's own order, which settles a tie
+	for k in range(_techs.size()):
+		var off := Vector2(_stood[k].x - at.x, _stood[k].z - at.y)
+		if absf(off.x) > reach or absf(off.y) > reach or absf(_stood[k].y - one.position.y) > 0.6:
+			continue
+		var other: Tech = _techs[k]
+		if other == one:
+			ahead = true
+		if other == one or other.get_parent() != self:
+			continue
+		var walks := other.moving and not other.held
+		var goes := other.onward() * other.speed if walks else Vector3.ZERO
+		if walks and _goes_first(one, way, off, other, Vector2(goes.x, goes.z), ahead):
+			continue
+		others.append([off, Vector2(goes.x, goes.z), SHOULDER if walks else clampf(off.distance_to(bound) - 0.01, PERSON, SHOULDER)])   # one who stands by where it is going it comes as near as that is
+	var far := minf(one.speed * LOOK, bound.length())
+	var side := one.side
+	if side == 0:
+		for other in others:
+			if _blocked(at, way, far, one.speed, [], [other]):
+				side = -roundi(way.cross((other[1] as Vector2).normalized()))
+				break
+	for turn in TURNS[side]:
+		var to := way.rotated(turn)
+		if not _blocked(at, to, far, one.speed, bodies, others):
+			one.side = int(signf(turn))
+			return Vector3(to.x, 0.0, to.y)
+	return Vector3.ZERO
+
+
+## Whether `one` of the crew, going `way`, comes before `other`, `off` from it and going `goes`, to
+## where their ways cross, or with it there and `ahead` of it in the crew's order; nobody does where
+## those run together, or where the two are all but there.
+static func _goes_first(one: Tech, way: Vector2, off: Vector2, other: Tech, goes: Vector2, ahead: bool) -> bool:
+	var to := goes.normalized()
+	var across := way.cross(to)
+	if absf(across) < 0.5 or off.length() < 1.5 * SHOULDER:
+		return false
+	var sooner := (off.cross(way) / other.speed - off.cross(to) / one.speed) / across
+	return sooner > 0.1 or (sooner > -0.1 and ahead)
+
+
+## Whether walking on from `at` along `way`, `far` metres at `speed`, comes within PERSON of any of
+## `bodies` or as near any of `others` as that is to be kept from (`_way_on`), and nearer than it is now.
+static func _blocked(at: Vector2, way: Vector2, far: float, speed: float, bodies: Array, others: Array) -> bool:
+	for body in bodies:
+		var now := clearance(at, body[0], body[1])
+		if now > far + PERSON:
+			continue
+		for step in [0.25, 1.0, far]:
+			var then := clearance(at + way * minf(step, far), body[0], body[1])
+			if then < PERSON and then < now:
 				return true
+	for other in others:
+		var off: Vector2 = other[0]
+		var closing: Vector2 = way * speed - (other[1] as Vector2)
+		var nearest := clampf(off.dot(closing) / maxf(closing.length_squared(), 0.0001), 0.0, far / speed)
+		var by := (off - closing * nearest).length()
+		if by < float(other[2]) and by < off.length() - 0.001:
+			return true
 	return false
 
 
@@ -1342,7 +1528,8 @@ func _call(spot: Vector3) -> Dictionary:
 			best = m
 	if not best.is_empty():
 		best["busy"] = true
-		(best["tech"] as Tech).walk([spot], "stand", Tech.BRISK_SPEED)
+		var t: Tech = best["tech"]
+		t.walk(_way_to(t.position, spot), "stand", Tech.BRISK_SPEED)
 	return best
 
 
@@ -1352,7 +1539,54 @@ func _release(m: Dictionary) -> void:
 		return
 	m["busy"] = false
 	var t: Tech = m["tech"]
-	t.walk([m["home"]], "stand")
+	t.walk(_way_to(t.position, m["home"]), "stand")
+
+
+## The way on foot across the place from `from` to `to`, round what stands in it: `_feet`, and every
+## Frame and its kit.
+func _way_to(from: Vector3, to: Vector3) -> Array:
+	var way := way_past(Vector2(from.x, from.z), Vector2(to.x, to.z), _feet).map(func(p: Vector2) -> Vector3: return Vector3(p.x, to.y, p.y))
+	for f in _frames:
+		var on: Array = []
+		var at := from
+		for p in way:
+			on.append_array((f["works"] as StagingWorks).way_round(at, p))
+			at = p
+		way = on
+	return way
+
+
+## The way on foot over the ground from `from` to `to`, its end the last of it: straight where that
+## is clear, and the shortest way round the corners of `solids` (the ground that things cover, a
+## Rect2 each), ROOM off them, where it is not. Whoever stands nearer to one of them than that comes
+## and goes as near as that, and whoever is on one walks out from there.
+static func way_past(from: Vector2, to: Vector2, solids: Array) -> Array:
+	var ways := AStar2D.new()
+	ways.add_point(0, from)
+	ways.add_point(1, to)
+	var bars: Array = []   # what it does not go through: a box each, for the test
+	for r in solids:
+		var over: Rect2 = r
+		var room := minf(ROOM, minf(clearance(from, Transform2D.IDENTITY, over), clearance(to, Transform2D.IDENTITY, over)))
+		if room <= 0.0:
+			continue
+		var bar := over.grow(room - 0.05)
+		bars.append(AABB(Vector3(bar.position.x, -1.0, bar.position.y), Vector3(bar.size.x, 2.0, bar.size.y)))
+		var past := over.grow(ROOM)
+		for corner in [past.position, Vector2(past.end.x, past.position.y), past.end, Vector2(past.position.x, past.end.y)]:
+			ways.add_point(ways.get_point_count(), corner)
+	var open := func(i: int, k: int) -> bool:
+		var a := ways.get_point_position(i)
+		var z := ways.get_point_position(k)
+		return not bars.any(func(bar: AABB) -> bool: return bar.intersects_segment(Vector3(a.x, 0.0, a.y), Vector3(z.x, 0.0, z.y)) != null)
+	if open.call(0, 1):
+		return [to]
+	for i in range(ways.get_point_count()):
+		for k in range(i):
+			if open.call(i, k):
+				ways.connect_points(k, i)
+	var way := Array(ways.get_point_path(0, 1)).slice(1)
+	return way if not way.is_empty() else [to]
 
 
 ## Whether a marshal called to `spot` has got there; true where there was none to call.
@@ -1528,7 +1762,7 @@ func _stand(i: int, where: Dictionary, job: String) -> void:
 	f["site"] = where
 	f["job"] = job
 	f["rest"] = rest
-	f["works"] = StagingWorks.make(self, actor, where, job, rest, base)
+	f["works"] = StagingWorks.make(self, actor, where, job, _goes(f), rest, base)
 
 
 ## A flyer's cradle trailer, built to its belly: [the trailer, the height its lowest point rests
@@ -1585,19 +1819,14 @@ static func _ahead(yaw: float) -> Vector3:
 	return Vector3(-sin(yaw), 0.0, -cos(yaw))
 
 
-## The Frames that may taxi out: on the ground, out of the shop, and never the one on the first
-## site, which every view of a setting is taken of.
+## Whether one of `_frames` may taxi out: on the ground, out of the shop, and never the one on the
+## first site, which every view of a setting is taken of.
+func _goes(f: Dictionary) -> bool:
+	return not (f["actor"] as FrameActor).flyer and not bool(f["shop"]) and not (f["site"] as Dictionary).get("way", []).is_empty() and not is_same(f["site"], _sites[0])
+
+
 func _errand_frames() -> Array:
-	var out: Array = []
-	for i in range(_frames.size()):
-		var f: Dictionary = _frames[i]
-		var actor: FrameActor = f["actor"]
-		if actor.flyer or bool(f["shop"]) or (f["site"] as Dictionary).get("way", []).is_empty():
-			continue
-		if is_same(f["site"], _sites[0]):
-			continue
-		out.append(i)
-	return out
+	return range(_frames.size()).filter(func(i: int) -> bool: return _goes(_frames[i]))
 
 
 ## Where a marshal stands to wave a Frame off `where` and back onto it: past the line it leaves
@@ -1656,7 +1885,7 @@ func _tick_errand(delta: float) -> void:
 			_signal(marshal, "stand", actor.position)
 			if actor.settled() and t > FrameActor.POWER_S + 1.5 and (_way_clear() or t > HOLD_MOST):
 				_signal(marshal, "wave", actor.position)
-				actor.walk(eased(actor.position, site["way"]))
+				actor.walk(wide(actor.position, site["way"]))
 				_next(e, "out")
 		"out":    # across its site, onto the line and away into the great bay
 			_signal(marshal, "wave" if actor.position.distance_to(site["at"]) < SITE.y else "stand", actor.position)
@@ -1673,7 +1902,7 @@ func _tick_errand(delta: float) -> void:
 				_next(e, "back")
 		"back":   # held in the bay until its way back is clear and its marshal is out
 			if actor.settled() and t > FrameActor.POWER_S + 1.0 and ((_on_spot(marshal, spot) and _way_clear()) or t > HOLD_MOST):
-				actor.walk(eased(actor.position, _way_back(site)))
+				actor.walk(wide(actor.position, _way_back(site)))
 				_next(e, "in")
 		"in":     # out of the bay and back along the line, waved onto its site as it nears and halted on it
 			_signal(marshal, "wave" if actor.position.distance_to(site["at"]) < 46.0 else "stand", actor.position)
@@ -1711,8 +1940,8 @@ func _next_pad(p: Dictionary) -> Dictionary:
 
 
 ## The flyer whose turn it is: on its trailer between flights; then up, off along its pad's
-## bearing and out of sight, back over the place in a pass or two, and in from astern to come down
-## on its trailer. The next flight is the next pad's flyer's.
+## bearing and out of sight, back over the place in a pass or two, and in the way it went off,
+## turning about as it comes down on its trailer. The next flight is the next pad's flyer's.
 func _tick_flight(delta: float) -> void:
 	if _flight.is_empty():
 		return
@@ -1761,9 +1990,9 @@ func _tick_flight(delta: float) -> void:
 					e.erase("was")
 					_next(e, "pass")
 				else:
-					var back := _ahead(yaw)
-					actor.put(rest - back * FLY_OUT + Vector3(0.0, 80.0, 0.0), yaw)
-					actor.fly([rest - back * 220.0 + Vector3(0.0, 44.0, 0.0), rest - back * 70.0 + Vector3(0.0, 22.0, 0.0), rest + Vector3(0.0, 13.0, 0.0), rest], FLY_SPEED, true, FLY_SPEED, yaw)
+					var out := _ahead(float(pad_of["out"]))
+					actor.put(rest + out * FLY_OUT + Vector3(0.0, 80.0, 0.0), atan2(out.x, out.z))
+					actor.fly([rest + out * 220.0 + Vector3(0.0, 44.0, 0.0), rest + out * 70.0 + Vector3(0.0, 22.0, 0.0), rest + Vector3(0.0, 13.0, 0.0), rest], FLY_SPEED, true, FLY_SPEED, yaw)
 					e["marshal"] = _call(spot)
 					_next(e, "land")
 		"pass":
@@ -1796,27 +2025,19 @@ func _gone(e: Dictionary, actor: FrameActor) -> void:
 	_next(e, "gone")
 
 
-## A pass: in from far off one side of what the lens looks at, low over it on a shallow curve,
-## and off the other; how far beyond it and how its way lies across the picture are the view's
-## (LENS).
+## A pass: in from out of sight, low over the place by the way the setting lays it
+## (StagingSet.pass_way) for a point beyond what the lens looks at, and off out of sight again,
+## either way round.
 func _pass(actor: FrameActor) -> void:
 	var look := _aim - _eye
-	var lens: Dictionary = LENS[view]
-	var beyond: Vector2 = lens["over"]
-	var turned: Vector2 = lens["turned"]
-	var across := Vector3(look.z, 0.0, -look.x).normalized() * (1.0 if rng.randf() < 0.5 else -1.0)
-	var way := across.rotated(Vector3.UP, rng.randf_range(turned.x, turned.y) * (1.0 if rng.randf() < 0.5 else -1.0))
-	var depth := Vector3(look.x, 0.0, look.z).normalized()
-	var over := Vector3(_aim.x, 0.0, _aim.z) + depth * rng.randf_range(beyond.x, beyond.y) + Vector3(0.0, rng.randf_range(30.0, 46.0), 0.0)
-	var own: Array = place.pass_way(over)
-	if own.size() >= 2:   # the setting lays the way itself, clear of what stands round it
-		var heading: Vector3 = (own[1] as Vector3) - (own[0] as Vector3)
-		actor.put(own[0], atan2(-heading.x, -heading.z))
-		actor.fly(own.slice(1), FLY_SPEED, false, FLY_SPEED)
-		return
-	var bend := way.cross(Vector3.UP) * rng.randf_range(-40.0, 40.0)
-	actor.put(over - way * FLY_OUT + Vector3(0.0, 36.0, 0.0), atan2(-way.x, -way.z))
-	actor.fly([over - way * 190.0 + bend + Vector3(0.0, 8.0, 0.0), over, over + way * 190.0 - bend + Vector3(0.0, 10.0, 0.0), over + way * FLY_OUT + Vector3(0.0, 50.0, 0.0)], FLY_SPEED, false, FLY_SPEED)
+	var beyond: Vector2 = LENS[view]["over"]
+	var over := Vector3(_aim.x, rng.randf_range(30.0, 46.0), _aim.z) + Vector3(look.x, 0.0, look.z).normalized() * rng.randf_range(beyond.x, beyond.y)
+	var way: Array = place.pass_way(over)
+	if rng.randf() < 0.5:
+		way.reverse()
+	var heading: Vector3 = (way[1] as Vector3) - (way[0] as Vector3)
+	actor.put(way[0], atan2(-heading.x, -heading.z))
+	actor.fly(way.slice(1), FLY_SPEED, false, FLY_SPEED)
 
 
 ## The pad's flyer on a pass, where the setting has a range under it to fire into
@@ -1881,9 +2102,9 @@ func _tick_corridor() -> void:
 	var actor: FrameActor = f["actor"]
 	match str(_errand["phase"]):
 		"call", "up":
-			_corridor = _way_points(actor.position, f["site"]["way"])
+			_corridor = _way_points(actor.position, wide(actor.position, f["site"]["way"]))
 		"back":
-			_corridor = _way_points(actor.position, _way_back(f["site"]))
+			_corridor = _way_points(actor.position, wide(actor.position, _way_back(f["site"])))
 		"out", "in":
 			_corridor = actor.way_ahead()
 	_corridor_r = actor.radius() + WAY_CLEAR
@@ -1907,49 +2128,71 @@ func _in_corridor(p: Vector3, near: bool = false) -> bool:
 	return false
 
 
-## Whether going along `heading` at `p` goes along the closed way, not across it: along it where it
-## is nearest, or still on it straight on for further than any crossing of it runs (by a bend in
-## it, where the stretch nearest turns away across one's way and the rest runs on along it).
-func _along(p: Vector3, heading: Vector3) -> bool:
+## Whether what goes on from `p` by `way` (the points it has still to come to) goes along the closed
+## way, not across it: along it where it is nearest, still on it after further than any crossing of
+## it runs (by a bend in either, where the one runs on along the other), or no further than on it.
+func _along(p: Vector3, way: PackedVector3Array) -> bool:
 	var at := Vector2(p.x, p.z)
 	var best := 0
 	for k in range(1, _corridor.size()):
 		if at.distance_squared_to(_corridor[k]) < at.distance_squared_to(_corridor[best]):
 			best = k
-	var way := _corridor[mini(best + 1, _corridor.size() - 1)] - _corridor[maxi(best - 1, 0)]
-	var going := Vector2(heading.x, heading.z)
-	if way.length() < 0.01 or going.length() < 0.01 or absf(way.normalized().dot(going.normalized())) > CROSSING:
+	var line := (_corridor[mini(best + 1, _corridor.size() - 1)] - _corridor[maxi(best - 1, 0)]).normalized()
+	if way.is_empty() or line == Vector2.ZERO or absf(line.dot((Vector2(way[0].x, way[0].z) - at).normalized())) > CROSSING:
 		return true
-	var across := 2.0 * _corridor_r / sqrt(1.0 - CROSSING * CROSSING)   # the furthest a crossing runs on the way
-	going = going.normalized() * across
-	return _in_corridor(p + Vector3(going.x, 0.0, going.y))
+	var left := 2.0 * _corridor_r / sqrt(1.0 - CROSSING * CROSSING)   # the furthest a crossing runs on the way
+	for point in way:
+		var to := Vector2(point.x, point.z)
+		while at != to:
+			var go := minf(_corridor_r * 0.5, at.distance_to(to))
+			at = at.move_toward(to, go)
+			left -= go
+			if left <= 0.0:
+				return true
+			if not _in_corridor(Vector3(at.x, 0.0, at.y)):
+				return false
+	return true
 
 
-## Whether a thing at `at` going along `heading` is in the way of the closed way's Frame: on the
-## way where whatever crosses it waits, or anywhere on it going along it.
-func _in_way(at: Vector3, heading: Vector3) -> bool:
-	return not _corridor.is_empty() and (_in_corridor(at, true) or (_in_corridor(at) and _along(at, heading)))
+## Whether a thing at `at` that goes on by `way` (the points it has still to come to) is in the way
+## of the closed way's Frame: on the way where whatever crosses it waits, or anywhere on it going
+## along it.
+func in_way(at: Vector3, way: PackedVector3Array) -> bool:
+	return not _corridor.is_empty() and (_in_corridor(at, true) or (_in_corridor(at) and _along(at, way)))
 
 
-## Whether going on from `from` to `to`, along `heading`, would put a thing in the closed way's
-## Frame's way (`_in_way`) from off the way. One already on it goes on and off.
-func _gives_way(from: Vector3, to: Vector3, heading: Vector3) -> bool:
-	return not _corridor.is_empty() and not _in_corridor(from) and _in_way(to, heading)
+## Whether going on `by` metres from `from` along `way` (the points it has still to come to) would
+## put a thing in the closed way's Frame's way (`in_way`) from off the way. One already on it goes
+## on and off.
+func _gives_way(from: Vector3, way: PackedVector3Array, by: float) -> bool:
+	if _corridor.is_empty() or _in_corridor(from):
+		return false
+	var at := from
+	for k in range(way.size()):
+		var far := at.distance_to(way[k])
+		if far > by:
+			return in_way(at.move_toward(way[k], by), way.slice(k))
+		at = way[k]
+		by -= far
+	return in_way(at, PackedVector3Array())
 
 
-## Whether nothing that drives or walks is in the way of the closed way's Frame (`_in_way`): what
+## Whether nothing that drives or walks is in the way of the closed way's Frame (`in_way`): what
 ## a Frame come up is held for. Its own marshal, walking out to wave it, is no one in its way.
 func _way_clear() -> bool:
 	var waved: Tech = (_errand.get("marshal", {}) as Dictionary).get("tech")
 	for w in _wheels:
-		if _in_way((w["node"] as Node3D).position, w["heading"]):
+		var lead: Node3D = w["node"]
+		var way := _before(w)
+		if in_way(lead.position, way):
 			return false
+		way.insert(0, lead.position)
 		for tow in w["tows"]:
-			if _in_way((tow as Node3D).position, w["heading"]):
+			if in_way((tow as Node3D).position, way):
 				return false
 	for t in _techs:
 		var one: Tech = t
-		if one.moving and one != waved and one.get_parent() == self and _in_way(one.position, one.heading()):
+		if one.moving and one != waved and one.get_parent() == self and in_way(one.position, one.before()):
 			return false
 	return true
 
@@ -1988,7 +2231,7 @@ func _build_camera() -> void:
 ## (a person's height: StagingSet.foot_view), they stand there talking, so near that the picture's
 ## edge cuts them, and the place is at work before them: one of the crew goes out from them to the
 ## first site's Frame, looks it over from off its nose and comes back, and a loader carries cases
-## out to it from a stack beside them, two side by side at a rush.
+## out to it from a stack beside them, two side by side at a rush, each round its crew's kit.
 func _frame_view() -> void:
 	var lens: Array = place.lens(view)
 	_eye = lens[0]
@@ -2015,8 +2258,10 @@ func _frame_view() -> void:
 		var h := hero()
 		var far: Vector3 = lens[4]
 		var body := (h["at"] as Vector3) + Vector3(0.0, float(h["top"]) * 0.6, 0.0)
+		var out := func(from: Vector3, to: Vector3) -> Array:
+			return [from] + (_frames[int(_sites[0]["holder"])]["works"] as StagingWorks).way_round(from, to)
 		if hands >= 1:
-			_runs.append(runner("mechanic", [at + look * 3.1 + inward * 1.5, far], "point", body, "talk"))
+			_runs.append(runner("mechanic", out.call(at + look * 3.1 + inward * 1.7, far), "point", body, "talk"))
 		if hands >= 2:   # the cases come from a stack behind the two and are set down on another off the Frame's nose
 			var stack := at + look * 2.6 - inward * 0.2
 			var from := stack + inward * 1.0 + look * 0.5
@@ -2026,10 +2271,10 @@ func _frame_view() -> void:
 			add_child(_near_kit)
 			_near_kit.add_child(YardKit.cases(stack, atan2(-look.x, -look.z)))
 			_near_kit.add_child(YardKit.cases(drop + on * 0.95, atan2(-on.x, -on.z)))
-			_runs.append(porter([from, drop]))
-			if hands >= 3:   # at a rush a second loader carries beside the first, a step to its side
-				var aside := Vector3(-on.z, 0.0, on.x) * 0.9
-				_runs.append(porter([from + aside, drop + aside]))
+			_runs.append(porter(out.call(from, drop)))
+			if hands >= 3:   # at a rush a second loader carries from the stack's far face and sets down beside the first
+				var beside := Vector3(-on.z, 0.0, on.x) * 0.9
+				_runs.append(porter(out.call(stack + look * 1.3, drop + (beside if beside.dot(inward) < 0.0 else -beside))))
 	_place_lens()
 
 
@@ -2075,6 +2320,9 @@ func tick(delta: float) -> void:
 		(f["actor"] as FrameActor).tick(delta)
 		if f["works"] != null:
 			(f["works"] as StagingWorks).tick(delta)
+	_stood.resize(_techs.size())
+	for k in range(_techs.size()):
+		_stood[k] = (_techs[k] as Tech).position
 	_tick_wheels(delta)
 	_tick_traffic(delta)
 	_tick_porters(delta)
@@ -2083,9 +2331,14 @@ func tick(delta: float) -> void:
 	_yielding = {}
 	for t in _techs:
 		var one: Tech = t
-		if one.moving and one != waved and _gives_way(one.position, one.position + one.heading() * 2.5, one.heading()):
-			_yielding[one] = true
-		one.held = one.moving and (_yielding.has(one) or _wheels_in_step(one))
+		one.held = false
+		var way := one.onward()
+		if way != Vector3.ZERO:   # nothing where it stands, or is at the very point it walks to and goes on from there
+			if one != waved and _gives_way(one.position, one.before(), SHORT):
+				_yielding[one] = true
+				way = _off_path(one)
+			one.aside = _way_on(one, way) if way != Vector3.ZERO else way
+			one.held = one.aside == Vector3.ZERO
 		one.tick(delta)
 	for bl in _blinks:
 		var on := fmod(_clock + float(bl[2]), float(bl[1])) < float(bl[1]) * 0.35

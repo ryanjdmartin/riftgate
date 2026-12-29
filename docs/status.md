@@ -43,10 +43,11 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 2042 tests, 467,462 checks, green on 4.8 stable (25 December, the two audits' fixes, with
-  main merged). Read the checks' count, never the exit code alone (the runner fails a run whose tests never ran); the one
-  SCRIPT ERROR in every log is the runner's own test, raised on purpose. About four minutes in a
-  cloud session (at times past 400 seconds), ten and a half on the desk.
+- Tests: 2051 tests, 467,856 checks, green on 4.8 stable (29 December, nothing in the staging
+  ground's places going through anything else, with main merged). Read the checks' count, never the
+  exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every log
+  is the runner's own test, raised on purpose. About four minutes in a cloud session (at times past
+  400 seconds), ten and a half on the desk.
 - A cloud session's setup is the README's Running section. Its hook imports only a checkout with
   no `.godot`: a suite failing on an undeclared class name, or on a function a script plainly
   declares, wants `--import` first. A model build rewrites `tools/lowforge/tiles/` too; restore it.
@@ -144,7 +145,9 @@ play line in the to-do's Ryan list.
   build's TRIALS, BARRIER stands one of five looks in the wall's place (pylons, bramble, dome,
   ground, storm; `game/battle/shell_looks.gd`) and BARRIER DEMO runs it through its Fractures and
   its Rupture; the wall is the game's until his pick, and stands whole beside a gorge (it stood
-  on the wrong edges there, the broken shield he kept seeing).
+  on the wrong edges there, the broken shield he kept seeing). The dome was redrawn on 25 December
+  as a field of pixels that tears apart as it curves over and ends short of the rift, on his words
+  (the proposal has them, and what the session chose where they left it open).
 - **The campaign.** Its rules run in `sim/campaign.gd` and its screens show them between its
   battles (`game/campaign/`, the main menu's CAMPAIGN), in three places built in code on Ryan's
   direction of 12 December and his notes of the 13th ("I love the art direction. It's exactly
@@ -160,10 +163,11 @@ play line in the to-do's Ryan list.
   minimum level of activity I want in all scenes") and the person's lens on a work stand's deck
   to see the work spread out: the run's own Frames stood down on sites of
   their own at sizes scaled up by class, the crew's work built about each, one Frame at a time
-  taxiing out and back with its way closed, the next one called another than the last, the
-  traffic giving way by footprint (wheels to each other, wheels and the crew where they cross),
-  the crew coming and going before a person's lens as the place is busy, a flyer on a cradle
-  trailer or up on a test flight
+  taxiing out and back with its way closed and its kit standing clear of where it turns, the
+  next one called another than the last, nothing in sight going through anything else or through
+  what is built (25 December, the same row: the traffic giving way by footprint, the crew round
+  what drives, what stands and each other), the crew coming and going before a person's lens as
+  the place is busy, a flyer on a cradle trailer or up on a test flight
   (his second notes of the 13th, the same row), every view holding the first site's Frame
   whole; the briefing room,
   mission select on a projection table seen close with the five cities on it, officers moving

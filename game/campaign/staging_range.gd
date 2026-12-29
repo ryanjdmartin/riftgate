@@ -54,7 +54,7 @@ const TOWER_H := 22.0        # its cab's floor
 const AMMO := Vector3(112.0, 0.0, 74.0)           # the magazine's middle
 const PAD := Vector3(24.0, 0.0, 140.0)
 const OPS := Vector3(-62.0, 0.0, 97.0)            # the operations block's middle
-const CONTROL := Vector3(80.0, 0.0, 8.0)          # range control's stand, off the first firing point's east side
+const CONTROL := Vector3(80.0, 0.0, 5.5)          # range control's stand, off the first firing point's east side, clear of the way there from the lens
 const RUN_SPAN := 66.0       # how far either way of the middle the running target runs, between the blast walls
 const RUN_SPEED := 5.0       # metres a second it runs at
 const TRACER_SPEED := 240.0  # metres a second a tracer crosses the ground at: slower than a round, to be seen
@@ -510,14 +510,14 @@ func _build_tower() -> void:
 	for y in [6.0, 13.0]:
 		b.cyl(4.4 - 1.8 * (y + 0.4) / TOWER_H + 0.15, 4.4 - 1.8 * (y - 0.4) / TOWER_H + 0.15, 0.8, 4, Vector3(at.x, y, at.z), dark, quarter)
 	b.box(Vector3(0.3, TOWER_H - 6.0, 0.5), Vector3(at.x - 2.5, TOWER_H * 0.5, at.z), ground.inside(Color("cfe6ff"), 1.4))   # the strip up its west face
-	b.cyl(5.9, 3.4, 1.4, 4, cab + Vector3(0.0, -0.9, 0.0), dark, quarter)               # the cab's corbel
-	b.box(Vector3(8.4, 0.4, 8.4), cab, plate)                                          # its floor and the balcony
+	b.cyl(6.5, 3.4, 1.4, 4, cab + Vector3(0.0, -0.9, 0.0), dark, quarter)               # the cab's corbel
+	b.box(Vector3(9.6, 0.4, 9.6), cab, plate)                                          # its floor and the balcony
 	b.box(Vector3(6.4, 1.2, 6.4), cab + Vector3(0.0, 0.8, 0.0), plate)                  # its sill
-	b.cyl(4.6, 4.4, 1.9, 8, cab + Vector3(0.0, 2.35, 0.0), ground.inside(Color("cfe6ff"), 1.4), Vector3(0.0, PI * 0.125, 0.0))   # its glass, lit from inside after dark
+	b.cyl(4.0, 3.8, 1.9, 8, cab + Vector3(0.0, 2.35, 0.0), ground.inside(Color("cfe6ff"), 1.4), Vector3(0.0, PI * 0.125, 0.0))   # its glass, lit from inside after dark
 	b.cyl(2.4, 5.0, 1.4, 8, cab + Vector3(0.0, 4.0, 0.0), dark, Vector3(0.0, PI * 0.125, 0.0))   # its roof
 	for k in range(4):   # the balcony's parapet
 		var turn := k * PI * 0.5
-		b.box(Vector3(8.4, 1.0, 0.2), cab + Vector3(sin(turn), 0.0, cos(turn)) * 4.1 + Vector3(0.0, 0.7, 0.0), dark, Vector3(0.0, turn, 0.0))
+		b.box(Vector3(9.6, 1.0, 0.2), cab + Vector3(sin(turn), 0.0, cos(turn)) * 4.7 + Vector3(0.0, 0.7, 0.0), dark, Vector3(0.0, turn, 0.0))
 	b.cyl(0.1, 0.3, 7.0, 4, cab + Vector3(0.0, 8.2, 0.0), dark)                          # its mast
 	b.box(Vector3(0.5, 3.0, 0.5), cab + Vector3(0.0, 8.0, 0.0), YardKit.glow(Color("ff3a2a"), 2.4))
 	b.build(ground)
@@ -531,7 +531,7 @@ func _build_control() -> void:
 	var b := YardKit.Batch.new()
 	var dark := YardKit.skin("gate_dark")
 	var plate := _plate(Color(0.74, 0.76, 0.8))
-	b.box(Vector3(40.0, 0.05, 46.0), Vector3(CONTROL.x + 9.0, 0.02, CONTROL.z - 12.0), _paving(0.66))
+	b.box(Vector3(40.0, 0.05, 46.0), Vector3(CONTROL.x + 9.0, 0.02, CONTROL.z - 11.0), _paving(0.66))
 	for k in range(3):   # the stand's tiers, a step up and back each, facing west along the line
 		b.box(Vector3(1.6, 0.6 * (k + 1), 10.0), CONTROL + Vector3(-1.6 + k * 1.6, 0.3 * (k + 1), 0.0), plate)
 	b.box(Vector3(0.3, 1.1, 10.4), CONTROL + Vector3(2.5, 2.35, 0.0), dark)    # its back parapet
@@ -692,7 +692,7 @@ func _build_city() -> void:
 	var deep := 2.0 * (STREET_Z - EDGE.end.y)   # a street's width
 	ground.city(b, [Rect2(-440.0, EDGE.position.y + 4.0, 440.0 + EDGE.position.x - deep, 520.0),
 		Rect2(EDGE.end.x + 8.0, EDGE.position.y + 4.0, 300.0, 520.0),
-		Rect2(EDGE.position.x - deep, EDGE.end.y + deep, EDGE.size.x + deep + 8.0, 300.0)], Vector3(0.0, 0.0, 0.0), 30.0, 70.0)
+		Rect2(EDGE.position.x, EDGE.end.y + deep, EDGE.size.x + 8.0, 300.0)], Vector3(0.0, 0.0, 0.0), 30.0, 70.0)
 	b.build(ground)
 
 
@@ -774,7 +774,7 @@ func crew() -> void:
 		var sentry := ground.tech("officer", GATE + Vector3(side * 6.4, 0.0, -2.4))
 		sentry.face(GATE + Vector3(0.0, 0.0, -2.4))
 	var deck := Vector3(TOWER_AT.x, TOWER_H + 0.2, TOWER_AT.z)
-	var spotter := ground.tech("officer", deck + Vector3(-1.6, 0.0, -3.4))                   # on the control tower's balcony, over the lanes
+	var spotter := ground.tech("officer", deck + Vector3(-1.6, 0.0, -4.15))                  # on the control tower's balcony, over the lanes
 	spotter.stand("point")
 	spotter.face(Vector3(0.0, 0.0, MID_Z))
 	for k in range(5):   # on range control's stand, watching the lanes
@@ -792,10 +792,10 @@ func crew() -> void:
 	# The line's officers, up and down behind the firing points, and back.
 	ground.walker("officer", Vector3(-40.0, 0.0, FRONT + 7.0), [Vector3(-LANE * 2.0 - 8.0, 0.0, FRONT + 7.0), Vector3(LANE - 10.0, 0.0, FRONT + 7.0)])
 	ground.walker("officer", Vector3(50.0, 0.0, FRONT + 10.0), [Vector3(LANE * 2.0 + 8.0, 0.0, FRONT + 10.0), Vector3(-10.0, 0.0, FRONT + 10.0)])
-	# Cases carried from the stacks at the magazine out to a hauler by it, and back.
+	# Cases carried from before the stacks at the magazine, round its bay's end, out to a hauler by it, and back.
 	for k in range(2):
-		var x := AMMO.x + 3.0 + k * 1.2
-		ground.porter([Vector3(x, 0.0, AMMO.z + 1.6 - k * 0.8), Vector3(x - 2.0, 0.0, AMMO.z - 5.0), Vector3(AMMO.x - 0.4 + k * 1.4, 0.0, AMMO.z - 8.4)])
+		var x := AMMO.x + 3.0 + k * 1.6
+		ground.porter([Vector3(x, 0.0, AMMO.z - 1.9), Vector3(x - 1.1 - k * 0.4, 0.0, AMMO.z - 5.6), Vector3(AMMO.x - 0.4 + k * 1.4, 0.0, AMMO.z - 8.4)])
 	ground.pair(Vector3(-LANE * 2.0 - 16.0, 0.0, FRONT + 10.0), ["loader", "mechanic"])         # at the line's west end
 	ground.pair(Vector3(PAD.x - 18.0, 0.0, PAD.z + 6.0), ["officer", "mechanic"])               # by the pad
 	ground.walker("mechanic", Vector3(-92.0, 0.0, REAR_Z + 8.0), [Vector3(-92.0, 0.0, REAR_Z + 8.0), Vector3(-56.0, 0.0, 86.0), Vector3(-92.0, 0.0, REAR_Z + 8.0), Vector3(HALL_AT.x + 12.0, 0.0, REAR_Z + 8.0)])   # from the hall to the operations block and back
@@ -839,7 +839,7 @@ func crew() -> void:
 		var ends := [Vector3(-560.0, 0.0, z), Vector3(560.0, 0.0, z)]
 		if not east:
 			ends.reverse()
-		ground.traffic([v], ends, 9.0 + k * 0.6, Vector2(3.0, 14.0))
+		ground.traffic([v], ends, 9.0 if east else 9.6, Vector2(3.0, 14.0))
 
 
 func target(site: Dictionary) -> Dictionary:
@@ -856,6 +856,14 @@ func target(site: Dictionary) -> Dictionary:
 	if t["kind"] == "runner":
 		return {"at": _runner.position + Vector3(0.0, 4.6, 0.0), "target": t}
 	return {"at": t["at"], "target": t}
+
+
+## A roster's flyer passes over by the open ground behind the butts, down the lanes, across them
+## and back up: over the range it fires into (`strafe`), and clear of the tower, the wall's pylons
+## and the city.
+func pass_way(over: Vector3) -> Array:
+	var on := Vector3(clampf(over.x, -60.0, 50.0), clampf(over.y, 38.0, 46.0), clampf(over.z, -90.0, 60.0))
+	return banked([Vector3(-420.0, 84.0, -212.0), Vector3(on.x - 64.0, 54.0, -206.0), on - Vector3(60.0, 0.0, 0.0), on + Vector3(60.0, 0.0, 0.0), Vector3(on.x + 64.0, 54.0, -206.0), Vector3(400.0, 84.0, -212.0)], 60.0)
 
 
 ## Where a flyer over the range at `at`, going at `velocity`, fires: the ground its guns bear on

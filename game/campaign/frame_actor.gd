@@ -22,6 +22,7 @@ const TAXI_PACE := 0.3        # the share of its full speed on the map it taxis 
 const TAXI_MIN := 1.1         # metres a second, at the least and at the most
 const TAXI_MAX := 2.6
 const TURN_PACE := 0.45       # the share of its standing turn's pace on the map it turns at
+const SPLAY := 1.2           # a spider's feet reach this many times as far from its middle as it turns about as they do at rest
 const AHEAD_STEPS := 24       # the moments of its way ahead a planned walker is given (Map3D.AHEAD_STEPS)
 const POWER_S := 2.5          # seconds it takes to come up or to stand down: a cushion filling, a hovercraft settling
 const CUSHION := 0.15         # metres a hovercraft's lowest point keeps off the ground on its cushion, however it tips
@@ -29,7 +30,9 @@ const AIR_ACCEL := 9.0        # metres a second squared it gathers and sheds spe
 const AIR_EASE := Vector2(0.9, 0.3)   # leaving rest or coming to it in the air, its speed is this and this more a metre from its rest
 const AIR_TURN := 1.5         # per second: how briskly its nose follows its way through the air
 const AIR_PITCH := 0.55       # the share of its climb's angle its nose takes
-const AIR_FINAL := 34.0       # metres of its way from where it comes down: within them a landing flyer's nose holds the facing it rests on
+const AIR_FINAL := 34.0       # metres of its way from where it comes down: within them a landing flyer's nose comes round to the facing it rests on,
+const AIR_ABOUT := 0.7        # no faster than this, in radians a second
+const FAR := 1000.0           # metres, past any Frame's own size
 
 var chassis_id := ""
 var rig: MechRig = null
@@ -64,7 +67,7 @@ var _air_cruise := 0.0        # the speed it makes for,
 var _air_rose := false        # whether it left rest at the way's start,
 var _air_lands := false       # whether it comes to rest at its end,
 var _air_yaw := NAN           # and the facing it comes to rest on, where one is asked
-var _shape := PackedVector3Array()   # its meshes' points at rest, in metres about its middle and over its model's own ground (shape)
+var _shape := PackedVector3Array()   # its meshes' surfaces at rest, in metres about its middle and over its model's own ground (shape)
 
 
 ## The Frame of `chassis_id` wearing `plan` (MechView3D.plan_for) in `paint`, for `place` (a rig's:
@@ -197,6 +200,11 @@ func yaw() -> float:
 ## The furthest its body reaches from its middle on the ground, in metres.
 func radius() -> float:
 	return 0.5 * Vector2(extent.x, extent.z).length()
+
+
+## The furthest it reaches as it turns about on the spot: a spider's feet go wide of where they stand.
+func sweep() -> float:
+	return radius() * (SPLAY if rig.meta.values().any(func(m: Dictionary) -> bool: return m["radial"]) else 1.0)
 
 
 ## Stand down: its fans run down and a hovercraft settles onto the ground; `at_once` for one that
@@ -352,7 +360,8 @@ func _fly_on(delta: float) -> void:
 	var level := Vector2(way.x, way.z).length()
 	var was := _pivot.rotation.y
 	if _air_lands and not is_nan(_air_yaw) and length - _air_at < AIR_FINAL:   # coming down: round onto the facing it rests on, and held there as it eases onto its place
-		_pivot.rotation.y = lerp_angle(was, _air_yaw, 1.0 - exp(-delta * AIR_TURN))
+		var turn := wrapf(_air_yaw - was, -PI, PI) * (1.0 - exp(-delta * AIR_TURN))
+		_pivot.rotation.y = was + clampf(turn, -AIR_ABOUT * delta, AIR_ABOUT * delta)
 	elif level > 0.3:   # going somewhere, not straight up or down: its nose comes round onto its way
 		_pivot.rotation.y = lerp_angle(was, atan2(-way.x, -way.z), 1.0 - exp(-delta * AIR_TURN))
 	_turn_vel = wrapf(_pivot.rotation.y - was, -PI, PI) / delta
@@ -436,9 +445,9 @@ func aim_joints() -> Array:
 	return out
 
 
-## Its meshes' points as it was built, in metres: across and along about its middle, and up from
-## its model's own ground. Read once, for what is built to fit it (a cradle's saddles, a tower's
-## gangway).
+## Its meshes' surfaces as it was built, three points to a triangle, in metres: across and along
+## about its middle, and up from its model's own ground. Read once, for what is built to fit it (a
+## cradle's saddles, a tower's gangway).
 func shape() -> PackedVector3Array:
 	if _shape.is_empty():
 		for mi in _node.find_children("*", "MeshInstance3D", true, false):
@@ -453,12 +462,32 @@ func shape() -> PackedVector3Array:
 				n = n.get_parent()
 			if not shown:
 				continue
+			xf = Transform3D(Basis.from_scale(Vector3.ONE * metres), Vector3(_node.position.x, 0.0, _node.position.z) * metres) * xf
 			for s in range(mesh.get_surface_count()):
-				var verts: PackedVector3Array = mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
-				for v in verts:
-					var p := xf * v
-					_shape.append(Vector3(p.x + _node.position.x, p.y, p.z + _node.position.z) * metres)
+				var arrays := mesh.surface_get_arrays(s)
+				var points: PackedVector3Array = xf * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+				for i in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array):
+					_shape.append(points[i])
 	return _shape
+
+
+## The corners of what there is of its surface inside `box`, in shape()'s space: a panel that runs
+## on past the box is cut off at its sides.
+func _surface_in(box: AABB) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var sides := [Plane(Vector3.LEFT, -box.position.x), Plane(Vector3.DOWN, -box.position.y), Plane(Vector3.FORWARD, -box.position.z),
+		Plane(Vector3.RIGHT, box.end.x), Plane(Vector3.UP, box.end.y), Plane(Vector3.BACK, box.end.z)]
+	var points := shape()
+	for i in range(0, points.size(), 3):
+		var over := AABB(points[i], Vector3.ZERO).expand(points[i + 1]).expand(points[i + 2])
+		if not box.intersects(over):
+			continue
+		var panel := points.slice(i, i + 3)
+		if not box.encloses(over):
+			for side in sides:
+				panel = Geometry3D.clip_polygon(panel, side)
+		out.append_array(panel)
+	return out
 
 
 ## The lowest point of its body over a patch of the ground under it, in metres over its own
@@ -466,9 +495,8 @@ func shape() -> PackedVector3Array:
 ## the patch's reach each way. INF where none of it is over the patch.
 func belly(across: float, along: float, half: Vector2) -> float:
 	var low := INF
-	for p in shape():
-		if absf(p.x - across) <= half.x and absf(-p.z - along) <= half.y:
-			low = minf(low, p.y)
+	for p in _surface_in(AABB(Vector3(across - half.x, -FAR, -along - half.y), Vector3(half.x, FAR, half.y) * 2.0)):
+		low = minf(low, p.y)
 	return low - _low * metres
 
 
@@ -476,10 +504,8 @@ func belly(across: float, along: float, half: Vector2) -> float:
 ## its own lowest point, within `half` metres ahead and astern of `along`: what a gangway comes up to.
 func reach(side: float, from: float, upto: float, along: float = 0.0, half: float = 2.0) -> float:
 	var out := 0.0
-	var base := _low * metres
-	for p in shape():
-		if p.y - base >= from and p.y - base <= upto and absf(-p.z - along) <= half:
-			out = maxf(out, side * p.x)
+	for p in _surface_in(AABB(Vector3(-FAR, _low * metres + from, -along - half), Vector3(2.0 * FAR, upto - from, 2.0 * half))):
+		out = maxf(out, side * p.x)
 	return out
 
 

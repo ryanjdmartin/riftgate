@@ -16,7 +16,8 @@ extends RefCounted
 ## from top to top between two anchors at the field's edge; a Fracture fells one, ends first.
 ## bramble: the rift's tendrils grown into a thorned thicket over the seven; a Fracture withers
 ## its share of the hexes to husks, ends first.
-## dome: a membrane over the seven and the rift, shimmering; a Fracture runs a crack up it.
+## dome: a field of pixels rising round the seven and the rift, tearing apart as it curves over
+## (dome_field.gdshader); a Fracture brings its share down to a broken line along the foot.
 ## ground: no wall; the seven flooded with the rift's floor, its veins beating out from the mouth
 ## and lightning crawling on it; a Fracture drains its share of the hexes to a stain.
 ## storm: the rift's lightning striking down along the seven's outer edge, a scorch where it
@@ -310,19 +311,21 @@ func items(map: BattleMap, now: Dictionary, look: String) -> Array:
 		"bramble":
 			return _bramble(g, now)
 		"dome":
-			return _dome(g, now)
+			return _dome(g, now, true)
 		"storm":
 			return _storm(g, now)
 	return []
 
 
-## What the look lays on the ground, under the rift, the overlays and everything standing: drawn
-## here, and what it covers returned (map space).
+## What the look lays on the ground, or stands behind the rest of the field, under the rift, the
+## overlays and everything standing: drawn here, and what it covers returned (map space).
 func draw_ground(map: BattleMap, now: Dictionary, look: String) -> Array:
 	var g := _geometry(map)
 	if g.is_empty():
 		return []
 	match look:
+		"dome":
+			return _dome_behind(g, now)
 		"ground":
 			return _ground(g, now)
 		"storm":
@@ -335,9 +338,10 @@ func draw_ground(map: BattleMap, now: Dictionary, look: String) -> Array:
 ## The seven as the looks read them, found once a map and a view: "hexes" (in order round the
 ## rift), "inside" (them and the rift's five), "ring" (the corners of their outer edge in order
 ## from one end of the rift's row to the other, each {"p" (its place on the grid), "at" (where a
-## thing stands there, on the glass)}), "run" (map pixels along the ring to each corner) and its
-## "length", "mouth" (the middle of the rift's five on the glass; "mouth_grid" on the grid), "eye"
-## (the vortex's) and "hull" (round all twelve).
+## thing stands there, on the glass)}), "run" (map pixels along the ring to each corner), "plates"
+## (the place round the rift of the hex each stretch between two corners is the edge of) and its
+## "length", "mouth" (the middle of the rift's five on the glass; "mouth_grid" on the grid) and
+## "eye" (the vortex's).
 func _geometry(map: BattleMap) -> Dictionary:
 	var key := "%d/%s/%s" % [map.get_instance_id(), str(MapOrient.wall_left), str(_view._origin)]
 	if key == _geo_key:
@@ -384,6 +388,7 @@ func _geometry(map: BattleMap) -> Dictionary:
 	if start == null:
 		start = (edges[0]["ends"] as Array)[0]
 	var chain: Array = [start]
+	var plates: Array = []
 	var used := {}
 	var at = start
 	while true:
@@ -395,6 +400,7 @@ func _geometry(map: BattleMap) -> Dictionary:
 		if next < 0:
 			break
 		used[next] = true
+		plates.append(int(edges[next]["plate"]))
 		var ends: Array = edges[next]["ends"]
 		at = ends[1] if ends[0] == at else ends[0]
 		chain.append(at)
@@ -423,12 +429,8 @@ func _geometry(map: BattleMap) -> Dictionary:
 	mouth_grid /= float(maxi(1, map.rift_hexes.size()))
 	# The vortex's eye: the middle of its picture as the map stands it (BattleMapView._draw_rift).
 	var eye: Vector2 = _view.center(_view.rift_foot(map)) + Vector2(BattleMapView.rift_shift(), HEX * BattleMapView.rift_drop() - 128.0)
-	# Round the seven and the rift's five together: the hull of every corner of the twelve.
-	var all := PackedVector2Array()
-	for h in inside:
-		all.append_array(MapOrient.corners(_view.center(h), HEX))
-	_geo = {"hexes": hexes, "inside": inside, "ring": ring, "run": run, "length": along,
-		"mouth": mouth, "mouth_grid": mouth_grid, "eye": eye, "hull": Geometry2D.convex_hull(all)}
+	_geo = {"hexes": hexes, "inside": inside, "ring": ring, "run": run, "plates": plates, "length": along,
+		"mouth": mouth, "mouth_grid": mouth_grid, "eye": eye}
 	return _geo
 
 
@@ -982,210 +984,252 @@ func _scorch(g: Dictionary, now: Dictionary) -> Array:
 
 # --- dome ---
 
-const DOME_BINS := 96
-const DOME := {"tint": "6a1b68", "rim": "f0a0ee", "foot": "a22f8c", "near": "cf47c1", "mid": "a22f8c", "far": "8a4a9c", "glint": "ffffff"}
+const DOME_SHADER := preload("res://game/battle/dome_field.gdshader")
+const DOME_TICK := 1.0 / 12.0  # seconds a picture of it holds
+const DOME_STEP := 8.0         # map pixels along its foot from one rib to the next
+const DOME_PIECE := 6          # ribs a piece, each piece drawn in its own place down the glass
+const DOME_ROWS := 20          # steps up a rib
+const DOME_HIGH := HEX * 3.2   # how high its crown would stand over the ground
+const DOME_OVER := 0.9         # how much of the way in to the mouth a rib would have come by there
+const DOME_ROUND := 1.15       # how late a rib leans in: one is an ellipse's, more stands upright longer
+const DOME_OUT := HEX * 0.2    # how far outside the seven its foot runs
+const DOME_FAR := HEX * 2.45   # map pixels from the vortex's eye to its foot behind the rift
+const DOME_CLEAR := HEX * 2.1  # map pixels round the vortex's eye that no rib enters: its disc and most of its arms
+const DOME_LOW := 1.7          # how much lower down it comes apart in front of what stands inside
+const DOME_SKIRT := 20.0       # map pixels of ground its foot lights
+const DOME_WIDE := 1024        # texels across its picture before the pieces start another row
+const DOME_INKS := ["d", "m", "M", "H", "h", "W"]   # the rift's (INKS), dark to white
 
-## The dome's shape, found once: its foot round the mouth by bearing (the ring's corners, the gap
-## behind the rift bridged and the corners rounded off), its height, and from them its outline on
-## the glass a column at a time ("top" and "foot", design pixels down from "at"), and the membrane
-## painted in it: a thin tint, thick at its edge and thin at its middle as a bubble is, a light on
-## its upper left.
+var _dome_vp: SubViewport = null       # the field's picture, a texel a design pixel, its pieces laid out in it
+var _dome_mesh: MeshInstance2D = null
+var _dome_of := {}                     # the shape the picture is of
+var _dome_step := -1                   # and the tick
+
+## The field's foot, walked at even steps from the middle of its far side: just outside the seven's
+## edge, closed behind the rift by half an ellipse, its corners rounded off. {"grid" (each step's place
+## on the grid, the last one the first again), "glass" (the same as it stands on the glass), "out" (the
+## way out from the mouth there), "length" (map pixels round it), "ends" (how far along it each of the
+## seven's stretches starts, and the last one ends)}.
+func _dome_foot(g: Dictionary) -> Dictionary:
+	var ring: Array = g["ring"]
+	var plates: Array = g["plates"]
+	var head: Vector2 = ring[0]["p"]
+	var tail: Vector2 = ring[ring.size() - 1]["p"]
+	var mid := (head + tail) * 0.5
+	var far := MapOrient.toward_rift()
+	var deep := DOME_FAR - (mid - (g["eye"] as Vector2)).dot(far)
+	var behind: Array = []
+	for k in range(1, 24):
+		var turn := PI * (float(k) / 24.0 - 0.5)
+		var p := mid + (head - tail) * 0.5 * sin(turn) + far * deep * cos(turn)
+		behind.append({"p": p, "at": p})
+	var line: Array = behind.slice(11) + ring + behind.slice(0, 12)
+	var run := PackedFloat32Array([0.0])
+	for k in range(1, line.size()):
+		run.append(run[k - 1] + (line[k]["p"] as Vector2).distance_to(line[k - 1]["p"]))
+	var length := run[run.size() - 1]
+	var steps := int(ceil(length / DOME_STEP))
+	var grid := PackedVector2Array()
+	var glass := PackedVector2Array()
+	var leg := 1
+	for i in range(steps + 1):
+		var want := length * float(i) / float(steps)
+		while leg < run.size() - 1 and run[leg] < want:
+			leg += 1
+		var f := (want - run[leg - 1]) / maxf(0.001, run[leg] - run[leg - 1])
+		grid.append((line[leg - 1]["p"] as Vector2).lerp(line[leg]["p"], f))
+		glass.append((line[leg - 1]["at"] as Vector2).lerp(line[leg]["at"], f))
+	grid = _rounded(grid, 9)
+	glass = _rounded(glass, 9)
+	var out := PackedVector2Array()
+	for i in range(steps + 1):
+		var side := (grid[posmod(i + 1, steps)] - grid[posmod(i - 1, steps)]).orthogonal().normalized()
+		out.append(side if side.dot(grid[i] - (g["mouth_grid"] as Vector2)) > 0.0 else -side)
+	for i in range(steps + 1):
+		grid[i] += out[i] * DOME_OUT
+		glass[i] += out[i] * DOME_OUT
+	var first := 12   # the ring's first corner in the line
+	var ends := PackedFloat32Array([run[first]])
+	for i in range(1, plates.size()):
+		if int(plates[i]) != int(plates[i - 1]):
+			ends.append(run[first + i])
+	ends.append(run[first + plates.size()])
+	return {"grid": grid, "glass": glass, "out": out, "length": length, "ends": ends}
+
+
+## A closed line of points, its last its first again, with its corners rounded off: each the mean of
+## those within `reach` of it, the near ones counting most.
+static func _rounded(line: PackedVector2Array, reach: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in range(line.size()):
+		var sum := Vector2.ZERO
+		var weight := 0.0
+		for k in range(-reach, reach + 1):
+			var w := 1.0 + cos(PI * float(k) / float(reach + 1))
+			sum += line[posmod(i + k, line.size() - 1)] * w
+			weight += w
+		out.append(sum / weight)
+	return out
+
+
+## Where a rib is on the glass `turn` degrees over, upright at its `foot` and level at 90, `way` being
+## the ground from its foot to the mouth.
+static func _dome_rib(foot: Vector2, way: Vector2, turn: float) -> Vector2:
+	var r := deg_to_rad(turn)
+	return foot + way * DOME_OVER * pow(1.0 - cos(r), DOME_ROUND) - Vector2(0.0, DOME_HIGH * sin(r))
+
+
+## The field's shape, found again only when what stands on the seven changes ("held", their places on
+## the grid): from each step of its foot a rib, rising and curving in toward the mouth and ending short
+## of the vortex, so no part of the field lies over the rift; laid out as a mesh for its picture
+## (dome_field.gdshader says what each point carries), in pieces, each {"near" (whether it stands in
+## front of what it seals), "y" (its place down the glass), "at" (what its picture covers on the map),
+## "src" (where it lies in the picture), "away" (the way the Rupture throws it)}.
 func _dome_shape(g: Dictionary) -> Dictionary:
-	if g.has("dome"):
+	var held := PackedVector2Array()
+	var shown: Array = _view.field.units.filter(func(u: Unit) -> bool: return not _view._spawn_hidden.has(u.id))
+	for h in shown.map(func(u: Unit) -> Vector2i: return u.pos) + _view.caches_shown().map(func(c: Dictionary) -> Vector2i: return c["pos"]):
+		if (g["hexes"] as Array).has(h):
+			held.append(_view.base(h))
+	if g.has("dome") and g["dome"]["held"] == held:
 		return g["dome"]
-	var mouth: Vector2 = g["mouth"]
-	var hull: PackedVector2Array = g["hull"]
-	var foot := PackedFloat32Array()
-	foot.resize(DOME_BINS)
-	for b in range(DOME_BINS):
-		var out := mouth + Vector2.from_angle(TAU * float(b) / float(DOME_BINS) - PI) * HEX * 40.0
-		foot[b] = HEX
-		for i in range(hull.size() - 1):
-			var hit = Geometry2D.segment_intersects_segment(mouth, out, hull[i], hull[i + 1])
-			if hit != null:
-				foot[b] = mouth.distance_to(hit)
-	for pass_no in range(3):
-		var next := PackedFloat32Array()
-		next.resize(DOME_BINS)
-		for b in range(DOME_BINS):
-			next[b] = (foot[(b + DOME_BINS - 1) % DOME_BINS] + 2.0 * foot[b] + foot[(b + 1) % DOME_BINS]) * 0.25
-		foot = next
-	var far := 0.0
-	var mean := 0.0
-	for b in range(DOME_BINS):
-		foot[b] *= 1.03
-		far = maxf(far, foot[b])
-		mean += foot[b] / float(DOME_BINS)
-	var height := mean * 0.5
-	# The outline: down each column of design pixels, the ground under the dome from back to front,
-	# each point lifted by the dome's height over it; the highest is the column's top, the front its foot.
-	var half := int(ceil(far / PX)) + 2
-	var rise := int(ceil(height / PX)) + 2
-	var tops := PackedInt32Array()
-	var feet := PackedInt32Array()
-	tops.resize(half * 2)
-	feet.resize(half * 2)
-	for x in range(half * 2):
-		var top := 1 << 20
-		var low := -(1 << 20)
-		var dx := (float(x - half) + 0.5) * PX
-		for y in range(-half, half):
-			var rel := Vector2(dx, (float(y) + 0.5) * PX)
-			var r := foot[int(fposmod(rel.angle() + PI, TAU) / TAU * float(DOME_BINS)) % DOME_BINS]
-			var s := rel.length() / r
-			if s > 1.0:
-				continue
-			top = mini(top, y - int(height * sqrt(1.0 - s * s) / PX))
-			low = maxi(low, y)
-		tops[x] = top + half + rise if low > -(1 << 20) else -1
-		feet[x] = low + half + rise if low > -(1 << 20) else -1
-	var first := 0
-	while first < tops.size() and tops[first] < 0:
-		first += 1
-	var last := tops.size() - 1
-	while last > first and tops[last] < 0:
-		last -= 1
-	var img := Image.create_empty(half * 2, half * 2 + rise, false, Image.FORMAT_RGBA8)
-	for x in range(first, last + 1):
-		img.fill_rect(Rect2i(x, tops[x], 1, feet[x] - tops[x] + 1), Color(Color(str(DOME["tint"])), 0.3))
-		for y in range(tops[x], feet[x] + 1):
-			# How far in from the outline, by the nearest of its top, its foot and its sides.
-			var e := mini(mini(y - tops[x], feet[x] - y), mini(x - first, last - x))
-			for k in [3, 6, 10]:
-				for n in [x - k, x + k]:
-					if n < first or n > last or y < tops[n] or y > feet[n]:
-						e = mini(e, k - 1)
-			var ink := ""
-			if e <= 1:
-				ink = DOME["foot"] if feet[x] - y <= 1 and y - tops[x] > 1 else DOME["rim"]
-			elif e <= 4:
-				ink = DOME["near"] if posmod(x + y, 2) == 0 else ""
-			elif e <= 9:
-				ink = DOME["mid"] if posmod(x, 2) == 0 and posmod(y, 2) == 0 else ""
-			elif e <= 16:
-				ink = DOME["far"] if posmod(x, 4) == 0 and posmod(y, 4) == (2 if posmod(x, 8) == 0 else 0) else ""
-			if ink != "":
-				img.set_pixel(x, y, Color(ink))
-	# The light on it: an arc on its upper left, as on a bubble.
-	var mid_x := float(first + last) * 0.5
-	var span_x := float(last - first) * 0.5
-	for a in range(400, 500):
-		for w in range(4):
-			var ang := deg_to_rad(float(a) * 0.5)
-			if a > 478 and a < 488:
-				continue   # the arc and its dot, as a bubble's light is drawn
-			var x := int(mid_x + cos(ang) * span_x * (0.76 - 0.014 * float(w)))
-			if x < first or x > last:
-				continue
-			var mid_y := float(tops[x] + feet[x]) * 0.5
-			var y := int(mid_y + sin(ang) * float(feet[x] - tops[x]) * 0.5 * (0.76 - 0.014 * float(w)))
-			img.set_pixel(x, y, Color(str(DOME["glint" if w == 1 or w == 2 else "rim"])))
-	var made := {"tex": ImageTexture.create_from_image(img), "at": _snap(mouth) - Vector2(half, half + rise) * PX,
-		"tops": tops, "feet": feet, "first": first, "last": last, "size": Vector2(half * 2, half * 2 + rise) * PX}
-	g["dome"] = made
-	return made
+	var walk := _dome_foot(g)
+	var grid: PackedVector2Array = walk["grid"]
+	var glass: PackedVector2Array = walk["glass"]
+	var out: PackedVector2Array = walk["out"]
+	var mouth: Vector2 = g["mouth_grid"]
+	var steps := grid.size() - 1
+	# How far over each rib comes, in degrees: to the edge of the vortex or nearly level, then evened
+	# along the foot and never past its own.
+	var reach := PackedFloat32Array()
+	for i in range(steps):
+		var turn := 0.0
+		while turn < 82.0 and _dome_rib(glass[i], mouth - grid[i], turn + 2.0).distance_to(g["eye"]) > DOME_CLEAR:
+			turn += 2.0
+		reach.append(turn)
+	var near := range(-4, 5)
+	var least := range(steps).map(func(i: int) -> float: return near.map(func(k: int) -> float: return reach[posmod(i + k, steps)]).min())
+	var over := range(steps).map(func(i: int) -> float: return near.reduce(func(sum: float, k: int) -> float: return sum + least[posmod(i + k, steps)], 0.0) / float(near.size()))
+	var verts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var overs := PackedColorArray()
+	var index := PackedInt32Array()
+	var pieces: Array = []
+	var pen := Vector2.ZERO   # where the next piece goes in the picture
+	var size := Vector2.ZERO
+	for a in range(0, steps, DOME_PIECE):
+		var b := mini(a + DOME_PIECE, steps)
+		var ribs: Array = []
+		var box := Rect2(glass[a], Vector2.ZERO)
+		for i in range(a, b + 1):
+			var rib := PackedVector2Array([glass[i] + out[i] * DOME_SKIRT])
+			for j in range(DOME_ROWS + 1):
+				rib.append(_dome_rib(glass[i], mouth - grid[i], over[i % steps] * float(j) / float(DOME_ROWS)))
+			for p in rib:
+				box = box.expand(p)
+			ribs.append(rib)
+		# Its box starts on every fourth design pixel of the map, so the dither runs on from piece to piece.
+		var from := (box.position / (PX * 4.0)).floor() * 4.0
+		var texels := ((box.end / PX - from) / 4.0).ceil() * 4.0
+		if pen.x + texels.x > DOME_WIDE:
+			pen = Vector2(0.0, size.y)
+		for i in range(a, b + 1):
+			var rib: PackedVector2Array = ribs[i - a]
+			var low := 1.0
+			for h in held:
+				if grid[i].y > h.y and grid[i].y < h.y + HEX * 1.5:
+					low = maxf(low, lerpf(1.0, DOME_LOW, clampf(1.6 - absf(grid[i].x - h.x) / HEX, 0.0, 1.0)))
+			var up := -DOME_SKIRT
+			for j in range(rib.size()):
+				up = 0.0 if j == 1 else (up + rib[j].distance_to(rib[j - 1]) if j > 1 else up)
+				if i > a and j > 0:
+					var v := verts.size()
+					var w := v - rib.size()
+					index.append_array([v, v - 1, w, v - 1, w - 1, w])
+				verts.append(rib[j] / PX - from + pen)
+				uvs.append(Vector2(float(walk["length"]) * float(i) / float(steps), up))
+				overs.append(Color(clampf(float(j - 1) / float(DOME_ROWS) * low, 0.0, 1.0), 0.0, 0.0))
+		# The side facing down the glass is the near one; the rest goes behind everything on the field,
+		# or it would cover a move's marks on the ground past it, a cache's mark and the units outside.
+		var mid := (a + b) / 2
+		pieces.append({"near": out[mid].y > 0.75, "y": grid[mid].y, "at": Rect2(from * PX, texels * PX),
+			"src": Rect2(pen, texels), "away": (grid[mid] - mouth).normalized()})
+		size = size.max(pen + texels)
+		pen.x += texels.x
+	var mesh: Array = []
+	mesh.resize(Mesh.ARRAY_MAX)
+	mesh[Mesh.ARRAY_VERTEX] = verts
+	mesh[Mesh.ARRAY_TEX_UV] = uvs
+	mesh[Mesh.ARRAY_COLOR] = overs
+	mesh[Mesh.ARRAY_INDEX] = index
+	g["dome"] = {"held": held, "mesh": mesh, "size": Vector2i(size), "pieces": pieces, "ends": walk["ends"]}
+	return g["dome"]
 
 
-func _dome(g: Dictionary, now: Dictionary) -> Array:
+## The field's near side, or the rest of it, as it stands now.
+func _dome(g: Dictionary, now: Dictionary, near: bool) -> Array:
 	var d := _dome_shape(g)
-	var low := 0.0
-	for x in range(int(d["first"]), int(d["last"]) + 1):
-		low = maxf(low, float(d["feet"][x]))
-	var at: Vector2 = d["at"]
-	return [{"y": at.y + low * PX, "rect": Rect2(at, d["size"]), "draw": _draw_dome.bind(d, now)}]
-
-
-## A point on the membrane: `fx` of the way across it, `fy` of the way up it from its foot.
-func _dome_at(d: Dictionary, fx: float, fy: float) -> Vector2:
-	var x := clampi(int(lerpf(float(d["first"]), float(d["last"]), fx)), int(d["first"]), int(d["last"]))
-	var y := lerpf(float(d["feet"][x]), float(d["tops"][x]), fy)
-	return (d["at"] as Vector2) + Vector2(float(x), y) * PX
-
-
-func _draw_dome(d: Dictionary, now: Dictionary) -> void:
-	var t: float = _view._ring_t
-	var at: Vector2 = d["at"]
-	var size: Vector2 = d["size"]
-	var tex: Texture2D = d["tex"]
-	var need := maxi(1, int(now["need"]))
-	var count := mini(int(now["count"]), need)
-	var burst := float(now["burst"])
-	var first := int(d["first"])
-	var last := int(d["last"])
-	if burst >= 0.0:
-		# The Rupture: the membrane in shards, thrown out from its middle and falling, and gone.
+	var burst := maxf(0.0, float(now["burst"]))
+	var out: Array = []
+	for piece in (d["pieces"] as Array).filter(func(p: Dictionary) -> bool: return p["near"] == near):
+		# The Rupture: each piece thrown up and out from the mouth, and falling as it comes apart.
 		var e := 1.0 - pow(1.0 - burst, 2.0)
-		var cut := 5
-		var cell := size / float(cut)
-		var mesh: Array = []   # the shards' corners: a lattice, its inner corners thrown off it
-		for j in range(cut + 1):
-			for i in range(cut + 1):
-				var inner := i > 0 and i < cut and j > 0 and j < cut
-				mesh.append(cell * (Vector2(i, j) + (Vector2(_h(i, j + 50), _h(i + 50, j)) - Vector2(0.5, 0.5)) * (0.7 if inner else 0.0)))
-		var fade := PackedColorArray([Color(1, 1, 1, 1.0 - burst)])
-		for cy in range(cut):
-			for cx in range(cut):
-				var row := cy * (cut + 1) + cx
-				var q: Array = [mesh[row], mesh[row + 1], mesh[row + cut + 2], mesh[row + cut + 1]]
-				var turn := 1 if _h(cx + 7, cy + 3) < 0.5 else 0   # which way the cell breaks in two
-				for half in range(2):
-					var tri := PackedVector2Array([q[turn], q[(turn + 1 + half) % 4], q[(turn + 2 + half) % 4]])
-					var mid := (tri[0] + tri[1] + tri[2]) / 3.0
-					var away := (mid - size * 0.5) / size
-					var key := row * 2 + half
-					var shift := _snap(away * HEX * 3.4 * e * (0.7 + 0.6 * _h(key, 1)) + Vector2(0.0, HEX * 1.2 * e * e)
-						+ away.orthogonal() * HEX * 0.6 * e * (_h(key, 2) - 0.5))
-					var uvs := PackedVector2Array()
-					var pts := PackedVector2Array()
-					for v in tri:
-						uvs.append(v / size)
-						pts.append(at + v + shift)
-					_view.draw_polygon(pts, fade, uvs, tex)
-		if burst < 0.3:
-			for k in range(8):
-				_spark(_dome_at(d, (float(k) + 0.5) / 8.0, _h(k, 3)), 600 + k, burst / 0.3, HEX * 0.8, 6)
+		var at: Rect2 = piece["at"]
+		at.position += _snap((piece["away"] as Vector2) * HEX * 2.0 * e + Vector2(0.0, HEX * (1.6 * burst * burst - 0.9 * e)))
+		out.append({"y": piece["y"], "rect": at, "draw": _draw_dome.bind(d, now, at, piece["src"])})
+	return out
+
+
+func _dome_behind(g: Dictionary, now: Dictionary) -> Array:
+	var rects: Array = []
+	for it in _dome(g, now, false):
+		(it["draw"] as Callable).call()
+		rects.append(it["rect"])
+	return rects
+
+
+func _draw_dome(d: Dictionary, now: Dictionary, at: Rect2, src: Rect2) -> void:
+	_paint_dome(d, now)
+	if _dome_vp != null:
+		_view.draw_texture_rect_region(_dome_vp.get_texture(), at, src)
+
+
+## The field's picture brought up to its tick, once however many pieces ask: made when the look is
+## first drawn, and painted again only as the tick turns. Nothing headless.
+func _paint_dome(d: Dictionary, now: Dictionary) -> void:
+	if DisplayServer.get_name() == "headless":
 		return
-	# Whole: breathing, brighter as a Fracture lands.
-	var newest := t - float((now["crack_at"] as Dictionary).get(count - 1, -1.0e6)) if count > 0 else 1.0e6
-	_view.draw_texture_rect(tex, Rect2(at, size), false, Color(1, 1, 1, 0.82 + 0.18 * sin(t * 1.3)))
-	if newest < FLARE_S * 1.5:
-		_view.draw_texture_rect(tex, Rect2(at, size), false, Color(1, 1, 1, 1.0 - newest / (FLARE_S * 1.5)))
-	# A band of light sliding across it, and glints.
-	var band := fposmod(t * 0.16, 1.4) - 0.2
-	for x in range(first, last + 1):
-		var u := float(x - first) / float(maxi(1, last - first))
-		var top := float(d["tops"][x])
-		var feet := float(d["feet"][x])
-		var mid := lerpf(feet, top, clampf((band - u) * 2.2 + 0.5, -1.0, 2.0))
-		var y0 := clampf(mid - 16.0, top + 2.0, feet - 2.0)
-		var y1 := clampf(mid + 16.0, top + 2.0, feet - 2.0)
-		if y1 > y0:
-			_view.draw_rect(Rect2(at + Vector2(float(x), floorf(y0)) * PX, Vector2(1.0, floorf(y1) - floorf(y0)) * PX), Color(Color(str(DOME["rim"])), 0.2))
-	for k in range(7):
-		var clock := t * 0.9 + _h(k, 7) * 3.0
-		var phase := clock - floorf(clock)
-		if phase < 0.3:
-			var p := _snap(_dome_at(d, 0.08 + 0.84 * _h(k + int(floorf(clock)) * 13, 1), 0.1 + 0.8 * _h(k + int(floorf(clock)) * 13, 2)))
-			_view.draw_rect(Rect2(p - Vector2(PX, 0.0), Vector2(PX * 3.0, PX)), BOLT)
-			_view.draw_rect(Rect2(p - Vector2(0.0, PX), Vector2(PX, PX * 3.0)), BOLT)
-	# A crack up it for each Fracture earned, run from its foot.
-	for k in range(count):
-		var age := t - float((now["crack_at"] as Dictionary).get(k, -1.0e6))
-		var fx := (float(ends_first(need - 1 if need > 1 else 1)[k % maxi(1, need - 1)]) + 1.0) / float(need)
-		var from := _dome_at(d, fx, 0.0)
-		var to := _dome_at(d, fx + (_h(k, 21) - 0.5) * 0.16, 0.62 + 0.2 * _h(k, 22))
-		var pts := _stroke(PackedVector2Array([from, to]), 4000 + k, 0.11)
-		var run := pts.slice(0, maxi(2, int(ceil(clampf(age / FALL_S, 0.0, 1.0) * float(pts.size())))))
-		var ink := _runs(run)
-		_lay(ink, Color(str(POOL["edge"])), 1)
-		_lay(ink, BOLT)
-		for f in range(2):
-			var j := 3 + int(_h(k, 30 + f) * float(pts.size() - 7))
-			if j < run.size() - 1:
-				var dir := (pts[j + 1] - pts[j - 1]).normalized().rotated(0.9 if f == 0 else -0.9)
-				var fork := _stroke(PackedVector2Array([pts[j], pts[j] + dir * HEX * (0.5 + 0.4 * _h(k, 40 + f))]), 4100 + k * 3 + f, 0.2, 3)
-				var split := _runs(fork)
-				_lay(split, Color(str(POOL["edge"])), 1)
-				_lay(split, BOLT)
-		if age < FALL_S:
-			_spark(run[run.size() - 1], 4200 + k, age / FALL_S, HEX * 0.5, 8)
+	if _dome_vp == null:
+		_dome_vp = SubViewport.new()
+		_dome_vp.transparent_bg = true
+		_dome_vp.disable_3d = true
+		_dome_mesh = MeshInstance2D.new()
+		var made := ShaderMaterial.new()
+		made.shader = DOME_SHADER
+		made.set_shader_parameter("inks", PackedColorArray(DOME_INKS.map(func(k: String) -> Color: return Color(str(INKS["alive"][k])))))
+		made.set_shader_parameter("flare", FLARE_S)
+		made.set_shader_parameter("fall", FALL_S)
+		_dome_mesh.material = made
+		_dome_vp.add_child(_dome_mesh)
+		_view.add_child(_dome_vp)
+	var step := int(_view._ring_t / DOME_TICK)
+	var same := is_same(_dome_of, d)
+	if same and step == _dome_step:
+		return
+	_dome_step = step
+	var mat: ShaderMaterial = _dome_mesh.material
+	if not same:
+		_dome_of = d
+		_dome_vp.size = d["size"]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d["mesh"])
+		_dome_mesh.mesh = mesh
+		mat.set_shader_parameter("ends", d["ends"])
+	var worn := 0.0
+	for k in range(int(now["count"])):
+		worn += smoothstep(FLARE_S, FALL_S, _view._ring_t - float((now["crack_at"] as Dictionary).get(k, -1.0e6))) / maxf(1.0, float(now["need"]))
+	mat.set_shader_parameter("worn", worn)
+	mat.set_shader_parameter("gone", PackedFloat32Array(range(7).map(func(i: int) -> float: return _spent_for(now, i))))
+	mat.set_shader_parameter("burst", now["burst"])
+	mat.set_shader_parameter("t", float(step) * DOME_TICK)
+	_dome_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
