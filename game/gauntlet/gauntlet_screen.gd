@@ -61,9 +61,7 @@ var _menu: PauseMenu = null
 func _open_menu() -> void:
 	if _menu == null:
 		_menu = PauseMenu.new()
-		_menu.hud_changed.connect(func() -> void:
-			_build()
-			_refresh())
+		_menu.hud_changed.connect(_build)
 		_menu.quit_requested.connect(func() -> void: back_requested.emit())
 		add_child(_menu)
 	_menu.move_to_front()
@@ -126,6 +124,8 @@ func _build() -> void:
 	col.add_child(_primary)
 	_codex = CodexBox.new()
 	add_child(_codex)
+	if _menu != null:
+		_menu.move_to_front()   # over the page its settings drew again
 	_refresh()
 
 
@@ -167,7 +167,6 @@ func _on_primary() -> void:
 		Gauntlet.BATTLE:
 			var sk := run.open_fight()
 			if sk != null:
-				_save()
 				_enter_fight(sk)
 		Gauntlet.REWARDS:
 			if _choice >= 0 and run.take(_choice):
@@ -250,7 +249,7 @@ func _battle_line() -> String:
 
 
 func _hangar_card(m: Gauntlet.Machine) -> HudPanel:
-	var u := _db.make_mech(m.chassis, m.uid, Vector2i.ZERO, m.loadout.duplicate(), m.modules.duplicate())
+	var u := run.make_unit(m)
 	var in_squad := run.squad.has(m.uid)
 	var panel := HudPanel.new(16.0)
 	if not in_squad:
@@ -369,7 +368,7 @@ func _open_hardpoint(uid: int, slot: int, entry: int) -> void:
 	ids.sort_custom(func(a, b) -> bool: return _db.component_tier(a) > _db.component_tier(b) or (_db.component_tier(a) == _db.component_tier(b) and _db.component_name(a) < _db.component_name(b)))
 	for cid in ids:
 		options.append(["%s  ·  T%d  ·  ×%d" % [_db.component_name(str(cid)).to_upper(), _db.component_tier(str(cid)), int(run.components[cid])], RunCards.face_of(_db, str(cid)), str(cid)])
-	for cid in _db.starting_blueprints():
+	for cid in _db.basics():
 		options.append(["%s  ·  BASIC  ·  FREE" % _db.component_name(str(cid)).to_upper(), RunCards.face_of(_db, str(cid)), str(cid)])
 	_show_chooser("%s  ·  ENTRY %s" % [str(_db.chassis[m.chassis].get("name", m.chassis)).to_upper(), Hud.roman(entry + 1)], options,
 		func(id: String) -> void: _fit(uid, slot, id))
@@ -637,6 +636,7 @@ func _enter_fight(sk: Skirmish) -> void:
 		screen.quit_requested.connect(func() -> void: quit_requested.emit())
 		screen.autosave = _save
 		_skirmish = screen
+		_save()   # once it has begun: until its Sprites are dealt to their slots a save holds none
 		add_child(screen))
 
 

@@ -66,9 +66,9 @@ func test_a_second_reading_is_the_first() -> void:
 
 
 ## The die's number and the bot's reading against what lands, for every stock entry aimed at a foe,
-## on a Sprite plain, armoured, Brittle, Shocked or behind a Barrier, in either rank. The die shows a
-## hit's number before the Sprite's own Shock and Barrier, whose chips say them; the bot reads the
-## whole use. A Mine's blast and a Chain's ping are hits of their own, never the use's, so an entry
+## on a Sprite plain, armoured, Brittle, Shocked or behind a Barrier, in either rank. Held over a
+## Sprite the die shows what its own hits take off it (preview_round's "spend"), its Shock and its
+## Barrier read; the bot reads the whole use. A Mine's blast and a Chain's ping are hits of their own, never the use's, so an entry
 ## that sets one off is read for its own hits alone where one would fire.
 func test_the_die_and_the_bot_read_what_lands() -> void:
 	var db := ContentDB.load_default()
@@ -104,8 +104,7 @@ func test_the_die_and_the_bot_read_what_lands() -> void:
 						var used := sk.entry_in_use(ms, raw, target)
 						if used.detonates or (cond == "shock" and used.has(Face.Keyword.CHAIN)):
 							continue
-						var shown := sk.shown_face(ms, raw, target)
-						var die_total := sk.shown_number(ms, shown, target) * maxi(1, shown.strikes)
+						var die_total := int((sk.preview_round(0, target)["spend"] as Dictionary).get(target, {}).get("taken", 0))
 						var reads := bot.expected_damage(sk, ms, raw, target)
 						# Each Sprite past the target, in the shape it stands in: the bot's read of it.
 						var past := {}
@@ -120,9 +119,12 @@ func test_the_die_and_the_bot_read_what_lands() -> void:
 						var before := target.hp
 						sk.assign(0, target)
 						var lost := before - target.hp
+						var hits := 0
+						for blow in sk.spend_blows:
+							if blow["foe"] == target and (str(blow["kind"]) == "strike" or (str(blow["kind"]) == "area" and used.reach == Face.Reach.EVERY_FOE)):
+								hits += int(blow["taken"])
 						checked += 1
-						var die_reads: bool = cond == "shock" or cond == "barrier" or die_total == lost
-						if not die_reads or absf(reads - float(lost)) > 0.01:
+						if die_total != hits or absf(reads - float(lost)) > 0.01:
 							wrong.append("%s %s %s, %s at rank %d: the die %d, the bot %.1f, landed %d" % [cid, str(build), raw.component, cond, rank, die_total, reads, lost])
 						for foe in past.keys():
 							var took: int = int(past[foe][0]) - (foe as Foe).hp

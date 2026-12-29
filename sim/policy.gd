@@ -1257,7 +1257,7 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 	elif sk.driller_of(target) != null:
 		score += DRILL_FOCUS
 	if f.has(Face.Keyword.DISPEL):
-		# Purge (28 October): what every foe the entry reaches carries but Numbed and Guarded,
+		# Purge (28 October): the buffs every foe the entry reaches carries, Numbed among them,
 		# the target's at the odds it outlives the blow, its Undying whatever.
 		for foe in sk.ridden_by(f, target, ms):
 			if foe == target or foe.alive():
@@ -1425,10 +1425,6 @@ func attack_score(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) ->
 
 
 
-## What a spend's own shield costs its machine (the Buzzard's, 18 November): a zap's cost where its
-## shield pays one, the whole shield for a gun that fires it (the Shield-burner Cannon), read as
-## burn_cost reads shield gone this turn. A placeholder, as every weight: the regrowth a break shuts
-## off until the reboot (its carrion) is not counted.
 ## Whether a burrower's drill is still at work in a foe standing (the Mole's): its drill's form of
 ## its own on a live foe, which its next burrow would take home.
 static func drill_working(sk: Skirmish, ms: Skirmish.MechState) -> bool:
@@ -1448,16 +1444,12 @@ static func drill_working(sk: Skirmish, ms: Skirmish.MechState) -> bool:
 ## pipeline scores: the turns its machine's Momentum keeps it in (its drain a turn, a turn at least),
 ## each a blow through the foe's armour that the Brittle held so far adds to, capped at what the foe
 ## has left, the Brittle it holds read as a blow more of the squad's a turn, and the Ablate its form
-## lays at the payout the bot reads any Ablate at. Under, short of its cap with its shield or heat
-## not yet made good, it is worth waiting a turn: the drill is held (a score below nothing). A Ward
-## turns it away unless the piece ignores Ward.
+## lays at the payout the bot reads any Ablate at. A Ward turns it away unless the piece ignores Ward.
 func drill_worth(sk: Skirmish, ms: Skirmish.MechState, f: Face, target: Foe) -> float:
 	var have := Effects.stacks_of(ms.unit, "momentum")
 	var tick := Effects.momentum_of(ms.unit, f)
 	if Effects.turns_mark(target, str(tick["status"]), f.ignores_ward):
 		return 0.0
-	if have < Effects.store_cap(ms.unit, "momentum") and (ms.unit.shield < ms.unit.shield_max or ms.heat > 0):
-		return -1.0
 	var ticks := maxi(1, ceili(float(have) / float(maxi(1, int(tick["drain"])))))
 	var lays: Dictionary = tick["lays"]
 	var brittle_per := int(lays.get("brittled", 0))
@@ -1543,7 +1535,7 @@ func needle_worth(sk: Skirmish, ms: Skirmish.MechState, foe: Foe, n: int, left: 
 func bolt_worth(sk: Skirmish, ms: Skirmish.MechState, rule: Dictionary, from: Foe, left: int) -> float:
 	var chain := int(rule.get("chain", 0))
 	var foes := sk.conducting_foes(from, ms)
-	if left > 0 and not Skirmish.out_of_reach(from, ms):
+	if left > 0 and not Skirmish.out_of_reach(from, ms) and Effects.ticks_taken(from) > 0.0:   # nothing comes off a guarded one
 		foes.append(from)
 	var worth := 0.0
 	for c in foes:
@@ -1585,6 +1577,10 @@ func lured_needles(sk: Skirmish, ms: Skirmish.MechState, f: Face, foes: Array) -
 	return worth
 
 
+## What a spend's own shield costs its machine (the Buzzard's, 18 November): a zap's cost where its
+## shield pays one, the whole shield for a gun that fires it (the Shield-burner Cannon), read as
+## burn_cost reads shield gone this turn. A placeholder, as every weight: the regrowth a break shuts
+## off until the reboot (its carrion) is not counted.
 func shield_spend_cost(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> float:
 	if f == null or ms.shield_broken:
 		return 0.0
@@ -1635,12 +1631,16 @@ func shield_gain_worth(sk: Skirmish, ms: Skirmish.MechState, gain: int) -> float
 
 
 ## The shield a spend's heat stands up (the Storm Petrel's Hardlight Generator, 17 November: a point
-## of shield for every point of heat it gains): on a shield that stands, up to its maximum.
+## of shield for every point of heat it gains): on a shield that stands, up to its maximum, and none
+## where the heat passes the machine's own, whose overheat breaks it first (Skirmish._add_heat).
 static func heat_shield_gain(sk: Skirmish, ms: Skirmish.MechState, f: Face) -> int:
 	var per := Effects.shield_per_heat(ms.unit)
 	if per <= 0 or f == null or ms.shield_broken or ms.unit.shield <= 0:
 		return 0
-	return mini(per * maxi(0, heat_of(sk, ms, f)), maxi(0, ms.unit.shield_max - ms.unit.shield))
+	var heat := maxi(0, heat_of(sk, ms, f))
+	if ms.heat + heat > ms.heat_max:
+		return 0
+	return mini(per * heat, maxi(0, ms.unit.shield_max - ms.unit.shield))
 
 
 ## How deep the bot is in pricing a grant as a buff (self_grant_worth): above none, an entry's

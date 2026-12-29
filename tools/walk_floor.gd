@@ -233,17 +233,6 @@ class Route:
 
 # ---------------------------------------------------------------- a machine on its pivot
 
-## A transform from `node`'s frame to `top`'s, by the chain between them: usable before either is in a tree.
-static func in_frame(node: Node3D, top: Node3D) -> Transform3D:
-	var xf := Transform3D.IDENTITY
-	var n: Node = node
-	while n != null and n != top:
-		if n is Node3D:
-			xf = (n as Node3D).transform * xf
-		n = n.get_parent()
-	return xf
-
-
 ## The box of a model's shown parts in its own frame, as a framing reads them (MechWeld.corners), or
 ## of every part with `hidden_too`, as the map's own bounds take them (Map3D._bounds).
 static func bounds_of(model: Node3D, hidden_too: bool = false) -> AABB:
@@ -252,7 +241,7 @@ static func bounds_of(model: Node3D, hidden_too: bool = false) -> AABB:
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		if not hidden_too and not (mi as MeshInstance3D).visible:
 			continue
-		var xf := in_frame(mi, model)
+		var xf := MechWeld.frame_in(mi, model)
 		for c in MechWeld.corners(mi):
 			out = AABB(xf * c, Vector3.ZERO) if first else out.expand(xf * c)
 			first = false

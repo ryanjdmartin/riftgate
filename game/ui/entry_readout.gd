@@ -104,7 +104,7 @@ static func lines_for(f: Face, place: int, shown: int, base: Face, states: Array
 	out.append_array(extra)
 	for g in grants:
 		# A rule its machine writes on the entry (the Gearing's spill, Effects.written_rules), by its
-		# mark in the Ability's hexagon, as the die's rail draws it.
+		# mark in the Ability's hexagon: here alone, the die wearing no chip for it.
 		out.append(marked(text_line("rule", str(g), "rule"), [source_mark(DieFaceView.rule_mark(f, "spills"), "ability", DieFaceView.rule_ink())]))
 	if not f.tags.is_empty():
 		var names: Array[String] = []
@@ -289,16 +289,16 @@ static func effects_of(f: Face, shown: int = -1, base: Face = null, cooldown: in
 			lays.append(marked(parts_line("effect", parts, "kw"), chip))
 		elif Face.ACT_AGAIN_KEYWORDS.has(k):
 			after.append(marked(parts_line("effect", [_bare(word(label))], "kw"), chip))
-		elif k in [Face.Keyword.LURE, Face.Keyword.DISRUPT, Face.Keyword.DISPEL]:
+		elif k in [Face.Keyword.LURE, Face.Keyword.DISRUPT]:
 			lays.append(marked(parts_line("effect", [_bare(word(label))], "kw"), chip))
-		elif (Face.AREA_KEYWORDS.has(k) or k == Face.Keyword.CHAIN) and not f.is_debuff():
+		elif k in [Face.Keyword.DISPEL, Face.Keyword.CHAIN] or (Face.AREA_KEYWORDS.has(k) and not f.is_debuff()):
 			# Area by shape, numbered (Ryan, 28 October): what each foe past the target takes, its
 			# change from the component's own marked as every number's is (the drum's Spread 1);
 			# Chain's the same, what each Shocked conductor takes, plain (29 October: no strike is
-			# aimed at it, so its charge stands).
+			# aimed at it, so its charge stands), a debuff's too; and a Purge's stacks off each buff.
 			var counted := Templates.parts("term.count", {"term": label, "n": num(str(n), n, own)})
 			_bare(counted[0])
-			land.append(marked(parts_line("effect", counted, "kw"), chip))
+			(lays if k == Face.Keyword.DISPEL else land).append(marked(parts_line("effect", counted, "kw"), chip))
 		else:
 			land.append(marked(parts_line("effect", [_bare(word(label))], "kw"), chip))
 	out.append_array(land)
@@ -1586,8 +1586,12 @@ func _has_point(point: Vector2) -> bool:
 
 ## A tap on a term opens its tip beside it. In a popup the press is the term's, so the screen
 ## under it never reads it as a tap on nothing; in a scrolling plate (the codex, the keywords
-## list) the press goes on, so a drag that starts on a term still scrolls.
+## list) the press goes on, so a drag that starts on a term still scrolls, and a card the term is
+## on lets go of it once it is a tap.
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.is_pressed() and not _in_scroller():
+		accept_event()   # a finger's press comes again as its touch (Hud.pressed_through): the word's too
+		return
 	if not (event is InputEventMouseButton) or (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT:
 		return
 	var mb := event as InputEventMouseButton
@@ -1602,7 +1606,10 @@ func _gui_input(event: InputEvent) -> void:
 	var ids := _press_terms
 	_press_terms = []
 	if mb.position.distance_to(_press_at) <= TAP_SLOP:
-		accept_event()
+		if _in_scroller():
+			_let_go()
+		else:
+			accept_event()
 		open_tip(ids, _hit_rect(_press_at))
 
 
@@ -1610,6 +1617,16 @@ func _gui_input(event: InputEvent) -> void:
 func open_tip(ids: Array, rect: Rect2) -> KeywordTip:
 	var xf := get_global_transform_with_canvas() if is_inside_tree() else Transform2D.IDENTITY
 	return KeywordTip.open(self, ids, xf * rect)
+
+
+## The button these words stand on (HudCard) lets go of a press that was a word's, as it does when a
+## scroll begins, so the lift that follows chooses nothing.
+func _let_go() -> void:
+	var n := get_parent()
+	while n != null:
+		if n is BaseButton:
+			n.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+		n = n.get_parent()
 
 
 func _in_scroller() -> bool:

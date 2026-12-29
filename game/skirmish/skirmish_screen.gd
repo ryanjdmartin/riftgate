@@ -259,9 +259,7 @@ var _shown_round := 0             # the round the header shows: a change plays t
 var _clock_label: Label
 var _eye: HudButton
 var _log_btn: HudButton              # LOG, left of MENU: the fight's whole log full screen (Ryan, 3 December: "log can move to a button popup")
-var _log_full: Control = null        # the log full screen: a shade with a panel
-var _log_full_text: RichTextLabel
-var _log_full_scroll: ScrollContainer
+var _log: LogBox = null              # it, full screen
 ## The commander's powers (the bible's section 8; Ryan, 3 December: "Go with two slots, they can go
 ## where the log is"): a slot each, in the fight's order. One is aimed as a die is, by a drag: at a
 ## die or its Frame, at any Frame for one over the whole team, or at a Sprite; a tap reads it. One
@@ -453,10 +451,7 @@ func _acquire_intents() -> void:
 	for v in _view_foe.keys():
 		if v.visible and not v.dead:
 			v.acquire()
-var _confirm_shade: Control
-var _confirm: HudPanel
-var _confirm_text: Label
-var _confirm_action: Callable = Callable()
+var _question: AskBox                 # END TURN's, over unspent dice
 var _reroll_btn: HudButton
 var _reboot_btn: HudButton   # the reboot's control, the middle of the bottom row: a drop's target and no button, live while any machine may reboot
 var _reboot_hover := false   # a die whose machine may reboot is held over REBOOT
@@ -467,9 +462,7 @@ var _undo_btn: HudButton
 var _undo_from: int = 0   # the tick (ms) the undo opens again after a spend, once its blow has played
 var _undo_waiting := false   # a spend's blow is playing: _process opens the undo once the clock passes _undo_from
 var _end_btn: HudButton
-var _overlay: Control
-var _overlay_title: Label
-var _overlay_text: Label
+var _outcome: OutcomeBox
 var _replay_shade: Control            # swallows taps while the enemy's turn replays
 var _fx: FeedFX = null                # the display's rare analysis events
 var _drag_from: int = -1
@@ -616,7 +609,7 @@ func _build() -> void:
 	_power_views.clear()
 	_home.clear()
 	_live_tweens.clear()
-	_log_full = null
+	_log = null
 	_chooser = null
 	H = Hud.screen_height(self)
 	_lay_rows()
@@ -637,7 +630,7 @@ func _build() -> void:
 	# (Ryan, 4 December: "A lot of that stuff is flavour, and useless. Lets just go ROUND 1 . timer
 	# and scrap the terrain and "assign.""). The tag holds a round of two figures.
 	var tag_w := Hud.mono().get_string_size(Templates.say("hud.round", {"n": 88}), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 32.0
-	_header = _tag("", 13, true)
+	_header = HudButton.tag("", 13)
 	_place(_header, Vector2(12, 14), Vector2(tag_w, 28))
 	_shown_round = 0   # laid out afresh: the round shows without its cue
 	_clock_label = Hud.label(_clock_text(), 12, Color(Palette.HUD, 0.7), Hud.mono())
@@ -647,7 +640,7 @@ func _build() -> void:
 	# the top bar, we have space there"): the whole fight so far, full screen, as the battle screen's
 	# LOG opens the battle's.
 	var log_x := W - 96.0 - 12.0 - 64.0
-	_log_btn = HudButton.new("LOG", _toggle_log_full)
+	_log_btn = HudButton.new("LOG", func() -> void: _log.toggle())
 	_log_btn.hit_pad = Vector2(0.0, 10.0)   # over the whole bar's height, short of MENU's reach
 	_log_btn.tooltip_text = "Every event of the fight so far"
 	_place(_log_btn, Vector2(log_x, 10), Vector2(64, 34))
@@ -979,9 +972,13 @@ func _build() -> void:
 	dv.add_child(_details_entry)
 
 	_build_codex()
-	_build_confirm()
-	_build_outcome()
-	_build_log_full()
+	_question = AskBox.new(560.0)
+	add_child(_question)
+	_outcome_extra = outcome_extra.call() if outcome_extra.is_valid() else null
+	_outcome = OutcomeBox.new(back_label, func() -> void: back_requested.emit(), _outcome_extra)
+	add_child(_outcome)
+	_log = LogBox.new(_log_text, Vector2(W, H), 18)
+	add_child(_log)
 	_build_chooser()
 	if _menu != null:
 		_menu.move_to_front()
@@ -1323,139 +1320,10 @@ func _biome() -> String:
 	return str(db.factions.get(best, {}).get("bleed", ""))
 
 
-## A log body: bbcode, sized by its content, filling its scroller's width.
-func _log_label(size_px: int) -> RichTextLabel:
-	var l := RichTextLabel.new()
-	l.bbcode_enabled = true
-	l.fit_content = true
-	l.scroll_active = false
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.add_theme_font_override("normal_font", Hud.mono())
-	l.add_theme_font_size_override("normal_font_size", size_px)
-	l.add_theme_color_override("default_color", Palette.HUD)
-	return l
-
-
-## The log full screen, from LOG: the whole fight so far in a bigger face, on a shade. A tap on
-## the shade or CLOSE puts it away.
-func _build_log_full() -> void:
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.82)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	shade.visible = false
-	shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			_toggle_log_full())
-	add_child(shade)
-	_log_full = shade
-	var panel := HudPanel.new(18.0)
-	panel.position = Vector2(16, 40)
-	panel.size = Vector2(W - 32, H - 80)
-	shade.add_child(panel)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
-	panel.add_child(col)
-	var head := _tag("LOG // EVERY EVENT", 12, true)
-	head.custom_minimum_size = Vector2(220, 26)
-	head.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	col.add_child(head)
-	_log_full_scroll = _log_scroller()
-	_log_full_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(_log_full_scroll)
-	_log_full_text = _log_label(18)
-	_log_full_scroll.add_child(_log_full_text)
-	var close := HudButton.new("CLOSE", _toggle_log_full)
-	close.sound = "ui_back"
-	close.custom_minimum_size = Vector2(0, 52)
-	col.add_child(close)
-
-
-func _toggle_log_full() -> void:
-	if _log_full == null:
-		return
-	_log_full.visible = not _log_full.visible
-	if _log_full.visible:
-		_log_full_text.text = _log_text()
-		_scroll_to_end(_log_full_scroll)
-
-
 func _build_codex() -> void:
 	# Codex: a hold opens it; a tap anywhere outside closes it (`CodexBox`).
 	_codex = CodexBox.new()
 	add_child(_codex)
-
-
-func _build_confirm() -> void:
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.6)
-	_confirm_shade = shade
-	_confirm_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_confirm_shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	_confirm_shade.visible = false
-	_confirm_shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			_hide_confirm())
-	add_child(_confirm_shade)
-	_confirm = HudPanel.new(22.0)
-	_confirm.custom_minimum_size = Vector2(520, 0)
-	_confirm.visible = false
-	_place(_confirm, Vector2(100, 560), Vector2(520, 0))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 18)
-	_confirm.add_child(v)
-	_confirm_text = Hud.label("", 20, Palette.INK)
-	_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_confirm_text.custom_minimum_size = Vector2(470, 0)
-	v.add_child(_confirm_text)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	v.add_child(row)
-	var no := HudButton.new("NO", _hide_confirm)
-	no.sound = "ui_back"
-	no.custom_minimum_size = Vector2(0, 54)
-	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(no)
-	var yes := HudButton.new("YES", _confirm_yes)
-	yes.sound = "confirm"
-	yes.filled = true
-	yes.custom_minimum_size = Vector2(0, 54)
-	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(yes)
-
-
-func _build_outcome() -> void:
-	_overlay = ColorRect.new()
-	_overlay.color = Color(0, 0, 0, 0.72)
-	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.visible = false
-	add_child(_overlay)
-	var oc := CenterContainer.new()
-	oc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.add_child(oc)
-	var op := HudPanel.new(28.0)
-	oc.add_child(op)
-	var ov := VBoxContainer.new()
-	ov.add_theme_constant_override("separation", 14)
-	op.add_child(ov)
-	_overlay_title = Hud.label("", 44, Palette.HUD, Hud.display_bold())
-	_overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ov.add_child(_overlay_title)
-	_overlay_text = Hud.label("", 18, Palette.MUTED)
-	_overlay_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overlay_text.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_overlay_text.custom_minimum_size = Vector2(420, 0)
-	ov.add_child(_overlay_text)
-	_outcome_extra = null
-	if outcome_extra.is_valid():
-		_outcome_extra = outcome_extra.call()
-		if _outcome_extra != null:
-			ov.add_child(_outcome_extra)
-	var back := HudButton.new(back_label, func() -> void: back_requested.emit())
-	back.sound = "ui_back"
-	back.custom_minimum_size = Vector2(0, 54)
-	ov.add_child(back)
 
 
 ## Enemy column centres: three columns at a wide pitch, four at a tight one. A massive foe stands
@@ -1502,17 +1370,6 @@ func _place(c: Control, pos: Vector2, sz: Vector2) -> void:
 	c.size = sz
 	_home[c] = pos
 	add_child(c)
-
-
-## A filled, non-interactive readout tag such as "LOG // EVERY EVENT".
-func _tag(text: String, size_px: int, mono: bool) -> HudButton:
-	var t := HudButton.new(text)
-	t.filled = true
-	t.mono = mono
-	t.font_size = size_px
-	t.slant_px = 8.0
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return t
 
 
 # ---------------------------------------------------------------- refresh
@@ -1796,7 +1653,7 @@ func _refresh(save: bool = true) -> void:
 		_pin_power_aim()   # and a waiting Decoy's on its Sprite
 
 	_refresh_powers()
-	_refresh_log()
+	_log.follow()
 	# A die in hand that would bring the team a reroll lights REROLL and shows the count it
 	# would leave (15 November: the grant's own preview, no buff and no chip).
 	var gained := int(_round.get("rerolls", 0)) if assigning else 0
@@ -1898,16 +1755,6 @@ func _fight_stamp() -> String:
 	return str(bits)
 
 
-## The full log, while it is open, follows the fight: what just happened is its last line.
-func _refresh_log() -> void:
-	if _log_full == null or not _log_full.visible:
-		return
-	var text := _log_text()
-	if _log_full_text.text != text:
-		_log_full_text.text = text
-		_scroll_to_end(_log_full_scroll)
-
-
 ## The whole log as bbcode, one line per event, every line at full strength (Ryan, 9 November:
 ## "don't fade out the log text in the skirmish log"), a roll's bar where a draw was made, dimmer,
 ## under the lines (Ryan, 2 November: "undo to your last roll"; the round's roll, a reroll, a spend
@@ -1916,48 +1763,13 @@ func _log_text() -> String:
 	var n := sk.log.size()
 	var out := ""
 	if n == 0:
-		out = "[color=#%s]> round %d // awaiting orders[/color]\n" % [Color(Palette.HUD, 0.45).to_html(true), sk.round]
+		out = "[color=#%s]%s[/color]\n" % [Color(Palette.HUD, 0.45).to_html(true), Templates.say("hud.log_awaiting", {"round": sk.round})]
 	for j in range(n + 1):
 		if sk.roll_marks.has(j):
 			out += "[color=#%s]%s[/color]\n" % [Color(Palette.HUD, 0.6).to_html(true), ROLL_BAR]   # a bar sits under the lines
 		if j < n:
 			out += "[color=#%s]> %s[/color]\n" % [Color(Palette.HUD, 1.0).to_html(true), sk.log[j]]
 	return out
-
-
-## Scroll a log to its last line once the new text has been laid out: the label sizes
-## itself on its next process and the scroller sorts a frame after, so keep pushing to the
-## end for a few frames rather than guessing which one.
-func _scroll_to_end(sc: ScrollContainer) -> void:
-	if sc == null or not is_inside_tree():
-		return
-	for k in range(3):
-		await get_tree().process_frame
-		if not is_instance_valid(sc) or not sc.is_inside_tree():
-			return
-		sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value)
-
-
-## A scroller in the overlay style: a thin track in the HUD colour, no arrows.
-func _log_scroller() -> ScrollContainer:
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	var bar := sc.get_v_scroll_bar()
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(Palette.HUD, 0.12)
-	track.content_margin_left = 2.0
-	track.content_margin_right = 2.0
-	var grab := StyleBoxFlat.new()
-	grab.bg_color = Color(Palette.HUD, 0.7)
-	var grab_hi := StyleBoxFlat.new()
-	grab_hi.bg_color = Palette.HUD
-	bar.add_theme_stylebox_override("scroll", track)
-	bar.add_theme_stylebox_override("grabber", grab)
-	bar.add_theme_stylebox_override("grabber_highlight", grab_hi)
-	bar.add_theme_stylebox_override("grabber_pressed", grab_hi)
-	bar.custom_minimum_size = Vector2(8, 0)
-	return sc
 
 
 func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -> void:
@@ -1968,7 +1780,7 @@ func _fill_foe_view(v: UnitView, foe: Foe, targets: Array[Foe], slot: int = 0) -
 	var entry: Dictionary = ContentDB.load_default().foes.get(foe.content_id, {})
 	v.flip_h = bool(entry.get("flip", false))
 	v.hover = WINGED_LIFT if bool(entry.get("winged", false)) else 0.0   # what flies floats over its shadow
-	# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may be dropped on it, so it is
+	# Aloft (16 November; the Rocs' Stoop, the Lancer's Jump): no die may be dropped on it, so it is
 	# drawn as what is out of the fight is, a faint ghost under a dashed edge, and higher over its
 	# shadow. A first cut, to judge running (RIFTGATE_ALOFT_DEBUG=1 holds every foe so). A Phased
 	# foe (17 November) is drawn the same, where it stands, while it is out of reach: the fight
@@ -2466,29 +2278,29 @@ func _foe_status_rows(foe: Foe) -> Array:
 	elif foe.alive() and not fate.is_empty() and not bool(fate.get("alive", true)):
 		rows.append(["skull", "", Templates.say("preview.defeated"), Palette.LOSS, "preview", "death"])
 	if foe.ablate_stacks() > 0:
-		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), stack_named(str(Effects.status_name("ablating")), "ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
+		rows.append(status_row("ablating", "ablate", stack_count("ablating", foe.ablate_stacks()), status_label("ablating", foe.ablate_stacks()), _foe_chip_colour("ablating")))
 	var vitriol := Effects.stacks_of(foe, "vitriol")
 	if vitriol > 0:
 		# The funnel-web's acid (18 October): its stacks, and the share they eat as its turn ends.
-		rows.append(status_row("vitriol", "vitriol", stack_count("vitriol", vitriol), stack_named("Vitriol", "vitriol", vitriol), _foe_chip_colour("vitriol")))
+		rows.append(status_row("vitriol", "vitriol", stack_count("vitriol", vitriol), status_label("vitriol", vitriol), _foe_chip_colour("vitriol")))
 	var brittle := Effects.stacks_of(foe, "brittled")
 	if brittle > 0:
 		# Wainwright & Sutler's on-hit (21 October): the count is the extra every blow of a
 		# weapon it takes deals.
-		rows.append(status_row("brittled", "brittle", stack_count("brittled", brittle), stack_named("Brittle", "brittled", brittle), _foe_chip_colour("brittled")))
+		rows.append(status_row("brittled", "brittle", stack_count("brittled", brittle), status_label("brittled", brittle), _foe_chip_colour("brittled")))
 	var cryo := Effects.stacks_of(foe, "cryoed")
 	if cryo > 0:
 		# The Polar Bear's mark (20 October; its chip from 21 October): what a weapon's hit on it
 		# cools the hitter, the stacks it spends.
-		rows.append(status_row("cryoed", "cryo", stack_count("cryoed", cryo), stack_named("Cryo", "cryoed", cryo), _foe_chip_colour("cryoed")))
+		rows.append(status_row("cryoed", "cryo", stack_count("cryoed", cryo), status_label("cryoed", cryo), _foe_chip_colour("cryoed")))
 	if Effects.has(foe, "webbed"):
 		# The funnel-web's web (18 October): the chip points at the neighbour the burst catches
 		# as the round ends (> the right-hand one; < the left-hand one, with none to its right).
 		var caught := sk.web_catch(foe)
 		var mark := "" if caught == null else (">" if caught.column > foe.column else "<")
-		rows.append(status_row("webbed", "web", mark, "Web Bomb" + ("" if caught == null else ": bursts on %s too" % caught.display_name), _foe_chip_colour("webbed")))
+		rows.append(status_row("webbed", "web", mark, str(Effects.status_name("webbed")) if caught == null else Templates.say("chip.web_catches", {"status": str(Effects.status_name("webbed")), "name": caught.display_name}), _foe_chip_colour("webbed")))
 	if foe.is_suppressed():
-		rows.append(status_row("suppressed", "suppress", "", "Suppressed", _foe_chip_colour("suppressed")))
+		rows.append(status_row("suppressed", "suppress", "", str(Effects.status_name("suppressed")), _foe_chip_colour("suppressed")))
 	var holding := sk.swallowed_by(foe) if foe.swallow_mark >= 0 else null
 	if holding != null:
 		# A swallow (30 October) and its release (31 October): the damage still to deal before it
@@ -2502,7 +2314,7 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# term's).
 		rows.append(["warning", str(foe.charge), Templates.say("chip.countdown", {"term": str(ContentDB.load_default().vocabulary.get("countdown", {}).get("name", "")), "n": foe.charge, "move": str(foe.pending.get("name", ""))}), Terms.colour("countdown")])
 	if Effects.has(foe, "aloft"):
-		# Aloft (16 November; no move grants it since the wind-ups went, 29 November): no die may
+		# Aloft (16 November; the Rocs' Stoop, the Lancer's Jump): no die may
 		# be dropped on it, and the chip says why the foe is no target; a Purge that reaches it takes it.
 		rows.append(status_row("aloft", _foe_glyph("aloft"), "", str(Effects.status_name("aloft")), _foe_chip_colour("aloft")))
 	if Skirmish.foe_phased(foe):
@@ -2527,44 +2339,44 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# glyph, with the armour every grant adds (its own brace, a Protect).
 		var arm := Effects.foe_armour_bonus(foe)
 		rows.append(status_row("braced", status_glyph("braced"), "+%d" % arm, "%s +%d" % [Effects.status_name("braced"), arm], _foe_chip_colour("braced")))
-	if Effects.has(foe, "overcharged") and Effects.foe_attack_bonus(foe) > 0:
-		var empowered := Effects.foe_attack_bonus(foe)
-		rows.append(status_row("overcharged", "overcharge", "+%d" % empowered, "Empowered +%d" % empowered, _foe_chip_colour("overcharged")))
+	var empowered := Effects.stacks_of(foe, "overcharged")
+	if empowered > 0:
+		rows.append(status_row("overcharged", "overcharge", "+%d" % empowered, "%s +%d" % [Effects.status_name("overcharged"), empowered], _foe_chip_colour("overcharged")))
 	var raged := Effects.stacks_of(foe, "enraged")
 	if raged > 0:
 		# What the Nob's rage has gathered (3 November), a buff a Purge lowers; the rage itself is
 		# its ability (_foe_abilities).
-		rows.append(status_row("enraged", "overcharge", "+%d" % raged, "Enraged +%d" % raged, _foe_chip_colour("enraged")))
+		rows.append(status_row("enraged", "overcharge", "+%d" % raged, status_label("enraged", raged), _foe_chip_colour("enraged")))
 	if Effects.has(foe, "risen"):
 		rows.append(status_row("risen", _foe_glyph("risen"), "", str(Effects.status_name("risen")), _foe_chip_colour("risen")))
 	# The four buffs a foe's specials grant (28 October), on the machines' chips: Primed's lit
 	# flame, the shield with its wall or its struck ring, the heart regrowing.
 	var primed := Effects.stacks_of(foe, "primed")
 	if primed > 0:
-		rows.append(status_row("primed", _foe_glyph("primed"), stack_count("primed", primed), stack_named("Primed", "primed", primed), _foe_chip_colour("primed")))
+		rows.append(status_row("primed", _foe_glyph("primed"), stack_count("primed", primed), status_label("primed", primed), _foe_chip_colour("primed")))
 	if Effects.has(foe, "barrier"):
-		rows.append(status_row("barrier", _foe_glyph("barrier"), "", "Barrier", _foe_chip_colour("barrier")))
+		rows.append(status_row("barrier", _foe_glyph("barrier"), "", str(Effects.status_name("barrier")), _foe_chip_colour("barrier")))
 	if Effects.has(foe, "ward"):
-		rows.append(status_row("ward", _foe_glyph("ward"), "", "Ward", _foe_chip_colour("ward")))
+		rows.append(status_row("ward", _foe_glyph("ward"), "", str(Effects.status_name("ward")), _foe_chip_colour("ward")))
 	var regrow := Effects.regrowth(foe)
 	if regrow > 0:
 		# A point a stack as its turn ends, then a stack goes (15 and 16 November): the chip is the count,
 		# its tip what it does.
 		var mending := Effects.stacks_of(foe, "regenerating")
-		rows.append(status_row("regenerating", _foe_glyph("regenerating"), stack_count("regenerating", mending), stack_named("Regenerating", "regenerating", mending), _foe_chip_colour("regenerating")))
+		rows.append(status_row("regenerating", _foe_glyph("regenerating"), stack_count("regenerating", mending), status_label("regenerating", mending), _foe_chip_colour("regenerating")))
 	var paradox := Effects.stacks_of(foe, "paradox")
 	if paradox > 0:
 		var at := sk.paradox_count()
-		rows.append(status_row("paradox", "paradox", "%d/%d" % [paradox, at] if at > 0 else str(paradox), "Paradox %d%s" % [paradox, " of %d" % at if at > 0 else ""], _foe_chip_colour("paradox")))
+		rows.append(status_row("paradox", "paradox", "%d/%d" % [paradox, at] if at > 0 else str(paradox), Templates.say("chip.paradox_of", {"status": str(Effects.status_name("paradox")), "n": paradox, "at": at}) if at > 0 else status_label("paradox", paradox), _foe_chip_colour("paradox")))
 	if Effects.has(foe, "shocked"):
-		rows.append(status_row("shocked", "shocked", "×2", "Shocked", _foe_chip_colour("shocked")))
+		rows.append(status_row("shocked", "shocked", "×2", str(Effects.status_name("shocked")), _foe_chip_colour("shocked")))
 	# The Echidna's needles, held at what a spend's needles still have to land (_shown_needles).
 	var needle := _needle_row("sonic_needle", int(_shown_needles.get(foe, Effects.stacks_of(foe, "sonic_needle"))))
 	if not needle.is_empty():
 		rows.append(needle)
 	var numbed := Effects.stacks_of(foe, "numbed")
 	if numbed > 0:
-		rows.append(status_row("numbed", "numbed", stack_count("numbed", numbed), stack_named("Numbed", "numbed", numbed), _foe_chip_colour("numbed")))
+		rows.append(status_row("numbed", "numbed", stack_count("numbed", numbed), status_label("numbed", numbed), _foe_chip_colour("numbed")))
 	var mine := Skirmish.mine_of(foe)
 	if not mine.is_empty():
 		# A Mine (the Lammergeier's Reverberant Payload, Ryan, 9 November: "the chip shows the damage
@@ -2573,17 +2385,17 @@ func _foe_status_rows(foe: Foe) -> Array:
 		rows.append(status_row("mine", "mine", str(int(mine["damage"])), Skirmish.mine_text(mine), _foe_chip_colour("mine")))
 	var sap := Effects.stacks_of(foe, "sapped")
 	if sap > 0:
-		rows.append(status_row("sapped", "sap", "-%d" % sap, stack_named("Sapped", "sapped", sap), _foe_chip_colour("sapped")))
+		rows.append(status_row("sapped", "sap", "-%d" % sap, status_label("sapped", sap), _foe_chip_colour("sapped")))
 	var shocks := Effects.stacks_of(foe, "aftershocked")
 	if shocks > 0:
 		# Aftershock (the Giant Sloth's lights' rider, 30 November): the trace with its stacks, each a
 		# weapon's hit bringing another of its number.
-		rows.append(status_row("aftershocked", _foe_glyph("aftershocked"), stack_count("aftershocked", shocks), stack_named(str(Effects.status_name("aftershocked")), "aftershocked", shocks), _foe_chip_colour("aftershocked")))
+		rows.append(status_row("aftershocked", _foe_glyph("aftershocked"), stack_count("aftershocked", shocks), status_label("aftershocked", shocks), _foe_chip_colour("aftershocked")))
 	var gas := Effects.stacks_of(foe, "gassed")
 	if gas > 0:
 		# Volatile Gas (the Cottonmouth's Canister, 27 November): the cloud with its stacks, each a
 		# random debuff as the round ends.
-		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), stack_named(str(Effects.status_name("gassed")), "gassed", gas), _foe_chip_colour("gassed")))
+		rows.append(status_row("gassed", _foe_glyph("gassed"), stack_count("gassed", gas), status_label("gassed", gas), _foe_chip_colour("gassed")))
 	for sid in Effects.DRILL_STATUSES + ["frozen"]:
 		if Effects.has(foe, sid):
 			# The Mole's drill in it, in its branch's form, and the Glacial Mole's Frozen (24 November):
@@ -2598,7 +2410,7 @@ func _foe_status_rows(foe: Foe) -> Array:
 		# chip is the debuff's alone: a back-rank foe with nothing in front wears none (Ryan, 26
 		# October: a chip for it "steps on the debuff and is very confusing"); a dragged Direct
 		# weapon lighting it says it is in reach.
-		rows.append(status_row("exposure", "exposed", "0", "Exposed", _foe_chip_colour("exposure")))
+		rows.append(status_row("exposure", "exposed", "0", str(Effects.status_name("exposure")), _foe_chip_colour("exposure")))
 	rows.append_array(_foe_abilities(foe))   # the abilities the right-most chips (Ryan, 2 December)
 	return rows
 
@@ -2616,6 +2428,11 @@ static func stack_count(id: String, n: int) -> String:
 static func stack_named(name: String, id: String, n: int) -> String:
 	var c := stack_count(id, n)
 	return name if c.is_empty() else Templates.say("term.count", {"term": name, "n": c})
+
+
+## A status's stacks as a label writes them, by its own name (the vocabulary's).
+static func status_label(id: String, n: int) -> String:
+	return stack_named(str(Effects.status_name(id)), id, n)
 
 
 ## A status's row, as the chips and the hold read it: [glyph, chip text, readout text, colour, kind,
@@ -2655,7 +2472,10 @@ static func _coming_rows(coming: Dictionary, skip: Array, glyph_of: Callable, co
 		var c: Dictionary = coming[id]
 		var n := int(c.get("stacks", 0))
 		var named := stack_named(str(c.get("name", Effects.status_name(str(id)))), str(id), n)
-		rows.append(_incoming_row(status_row(str(id), glyph_of.call(id), stack_count(str(id), n), named, colour_of.call(id)), 0, ""))
+		var glyph := Terms.glyph_at(str(id), n)   # a mark that says its state: the Carriage coming
+		if glyph.is_empty():
+			glyph = str(glyph_of.call(id))
+		rows.append(_incoming_row(status_row(str(id), glyph, stack_count(str(id), n), named, colour_of.call(id)), 0, ""))
 	return rows
 
 
@@ -3444,7 +3264,7 @@ func _show_die(i: int) -> bool:
 		# chip the die shows for it, Sealed a term a tap opens.
 		var shift := form_mark(ms, sf) if not ms.assigned else ""
 		if not shift.is_empty():
-			var said := "Seals it, spent on itself: Sealed" if shift == "seal" else "Opens it, spent: Sealed goes"
+			var said := Templates.say("hold.seals" if shift == "seal" else "hold.opens", {"status": str(Effects.status_name("sealed"))})
 			extra.append(EntryReadout.marked(EntryReadout.text_line("effect", said, "rule"), [EntryReadout.mark(shift, Glyphs.colour_for(shift))]))
 		var states: Array = _entry_states(ms, at)
 		states.append_array(_entry_marks(ms, at, i))
@@ -3584,7 +3404,7 @@ func _mech_hold_lines(i: int) -> Array:
 	var u := ms.unit
 	var out: Array = [_hold_title(u.display_name)]
 	if not ms.alive():
-		out.append({"style": "state", "text": "Wrecked: out for the rest of the battle", "parts": [], "place": ""})
+		out.append({"style": "state", "text": Templates.say("chip.wrecked"), "parts": [], "place": ""})
 		return out
 	# Each gauge with what the round leaves it at, as the field's gauge pulses it (Ryan, 9 December: "On
 	# unit tap, incoming health/shield/heat changes should appear in the popup"); held where the field
@@ -3626,7 +3446,7 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	var own: Dictionary = db.foes.get(foe.content_id, {})
 	var out: Array = [_hold_title(foe.display_name)]
 	if not foe.alive():
-		out.append({"style": "state", "text": "Destroyed: cleared at the end of the round", "parts": [], "place": ""})
+		out.append({"style": "state", "text": Templates.say("chip.defeated"), "parts": [], "place": ""})
 		return out
 	# Its HP with what the round leaves it at, as its gauge pulses it; held where a spend's blows are
 	# still landing (_shown_hp).
@@ -3637,7 +3457,7 @@ func _foe_hold_lines(foe: Foe) -> Array:
 	# removed from displays everywhere"): its moves' numbers say what it hits for.
 	var stats: Array = [_armour_parts(foe.armour, foe.armour_total(), Effects.stat_sources(foe, "armour"))]
 	if foe.is_massive():
-		stats.append([EntryReadout.word("Massive: fills the column")])
+		stats.append([EntryReadout.word(Templates.say("chip.massive"))])
 	var line := _stats_line(stats)
 	if not line.is_empty():
 		out.append(line)
@@ -3865,8 +3685,8 @@ func _open_menu() -> void:
 	_menu.open()
 
 
-## Escape and the phone's own back: the codex or a power's question shuts, else the menu opens
-## (Ryan, 22 December: "should open the menu, not quit").
+## Escape and the phone's own back: what is open to read or answer shuts (the codex, a question, the
+## log), else the menu opens (Ryan, 22 December: "should open the menu, not quit").
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
@@ -3875,6 +3695,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close_codex()
 	elif _chooser != null and _chooser.visible:
 		close_chooser()
+	elif _question.visible:
+		_question.shut()
+	elif _log.visible:
+		_log.toggle()
 	else:
 		_open_menu()
 
@@ -4310,11 +4134,8 @@ func _build_chooser() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.6)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	shade.visible = false
-	shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			close_chooser())
+	Hud.shuts(shade, close_chooser)
 	add_child(shade)
 	_chooser = shade
 	_chooser_panel = HudPanel.new(20.0)
@@ -4324,7 +4145,7 @@ func _build_chooser() -> void:
 	col.add_theme_constant_override("separation", 16)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chooser_panel.add_child(col)
-	_chooser_title = _tag("", 12, true)
+	_chooser_title = HudButton.tag("", 12)
 	_chooser_title.custom_minimum_size = Vector2(300, 26)
 	_chooser_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(_chooser_title)
@@ -6655,28 +6476,7 @@ func _animate_arrival(v: UnitView, delay: float) -> void:
 	tw.tween_property(v, "position", home, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-# ---------------------------------------------------------------- buttons and confirms
-
-func _ask(text: String, on_yes: Callable) -> void:
-	_confirm_text.text = text
-	_confirm_action = on_yes
-	_confirm_shade.visible = true
-	_confirm.visible = true
-	_confirm.reset_size()
-
-
-func _hide_confirm() -> void:
-	_confirm.visible = false
-	_confirm_shade.visible = false
-	_confirm_action = Callable()
-
-
-func _confirm_yes() -> void:
-	var action := _confirm_action
-	_hide_confirm()
-	if action.is_valid():
-		action.call()
-
+# ---------------------------------------------------------------- buttons
 
 ## The dice a REROLL rolls: every unspent, unlocked die of a machine still standing, never one the
 ## commander locked in (Lock In); with none, the button is dark (the audit's tenth bug, 8 November).
@@ -6729,15 +6529,7 @@ func _do_reboot(i: int) -> bool:
 	Sound.play("vent")
 	if sealed_before and not Effects.is_sealed(sk.mechs[i].unit):
 		_form_shift_at(0.0, i, false)   # a reboot opens a sealed machine: its shell bursts as the die drops
-	if is_inside_tree():
-		for act in sk.last_acts:   # a machine a last act struck holds its gauges until the act lands
-			var g: Array = act.get("gauges", [])
-			for k in range(mini(g.size(), (act["mechs"] as Array).size())):
-				if not _shown_gauges.has(int(act["mechs"][k])):
-					_shown_gauges[int(act["mechs"][k])] = g[k]
 	_refresh()
-	if sk.outcome != Skirmish.Outcome.NONE:
-		_show_outcome(sk.outcome)
 	return true
 
 
@@ -6752,9 +6544,13 @@ static func reboot_swap(ms: Skirmish.MechState) -> Face:
 	return ms.die.faces[at] if at >= 0 else null
 
 
-## REBOOT's word for the die in hand (`ms`, null for none): REBOOT, or for a machine whose reboot
-## fires a piece first its passive's word for the piece, CANCEL while the piece is up.
+## REBOOT's word for the die in hand (`ms`, null for none): REBOOT; BURROW for a burrower, whose
+## die burrows there (the Mole's; Ryan, 16 November: "Instead of Reboot, it Burrows"); or for a
+## machine whose reboot fires a piece first its passive's word for the piece, CANCEL while the
+## piece is up.
 static func reboot_word(ms: Skirmish.MechState) -> String:
+	if ms != null and Effects.burrows(ms.unit):
+		return "BURROW"
 	if ms == null or Effects.reboot_piece(ms.unit).is_empty():
 		return "REBOOT"
 	if ms.ray_from >= 0:
@@ -6792,20 +6588,16 @@ func _over_reboot(global_pos: Vector2) -> bool:
 
 ## The control as it stands: dashed at rest; its edge solid and pulsing while a die it would take
 ## is in hand, the drop's target; filled once that die is over it. Its word is working text in
-## code, his to write; with the die of a machine whose reboot fires a piece first in hand, the
-## piece's word from its passive (the Whip Scorpion's, Ryan, 23 November: "Reboot is replaced with
-## "Death Ray" when holding its die"), and CANCEL while that piece is up ("Holding the death ray
-## changes reboot to "Cancel"").
+## code, his to write, and reboot_word's to choose: a burrower's die in hand burrows there, and
+## with the die of a machine whose reboot fires a piece first in hand it is the piece's word from
+## its passive (the Whip Scorpion's, Ryan, 23 November: "Reboot is replaced with "Death Ray" when
+## holding its die"), CANCEL while that piece is up ("Holding the death ray changes reboot to
+## "Cancel"").
 func _dress_reboot() -> void:
 	if _reboot_btn == null:
 		return
 	_reboot_btn.text = reboot_word(sk.mechs[_drag_from] if _drag_from >= 0 and _drag_from < sk.mechs.size() else null)
 	_reboot_btn.filled = _reboot_hover
-	# A burrower's die in hand burrows there (the Mole's; Ryan, 16 November: "Instead of Reboot, it
-	# Burrows"): the control says so while it is held.
-	var word := "BURROW" if _drag_from >= 0 and _drag_from < sk.mechs.size() and Effects.burrows(sk.mechs[_drag_from].unit) else "REBOOT"
-	if _reboot_btn.text != word:
-		_reboot_btn.text = word
 	_reboot_btn.set_pulse(_drag_from >= 0 and sk.can_reboot(_drag_from))
 	_reboot_btn.queue_redraw()
 
@@ -6863,7 +6655,7 @@ func _on_end_turn() -> void:
 	_cancel_power_wait()
 	var n := _unspent_count()
 	if n > 0:
-		_ask("%d %s still unspent. End the turn anyway?" % [n, "die is" if n == 1 else "dice are"], _end_turn_now)
+		_question.ask(Templates.say("hud.unspent_ask", {"n": n}), _end_turn_now)
 	else:
 		_end_turn_now()
 
@@ -6903,7 +6695,7 @@ func _end_turn_now() -> void:
 		_heat_rearm()   # the machines have cooled: one back under three quarters can be warned again
 		for i in range(locked.size()):
 			locked[i] = _opened_held(i, kept)   # locked again on the entry it was locked into (Lock In); every other die open to the reroll
-	_refresh_log()   # an open log takes the enemy's turn as it is written
+	_log.follow()   # an open log takes the enemy's turn as it is written
 	_play_enemy_turn(before, func() -> void:
 		if outcome != Skirmish.Outcome.NONE:
 			_show_outcome(outcome)
@@ -6938,13 +6730,10 @@ func _show_outcome(outcome: int) -> void:
 		Skirmish.Outcome.VICTORY:
 			Sound.voice_clear()
 			Sound.play("victory")
-			_overlay_title.text = "VICTORY"
-			_overlay_text.text = "The pack is gone."
+			_outcome.show_end(Templates.say("hud.skirmish_won_title"), Templates.say("hud.skirmish_won"))
 		Skirmish.Outcome.DEFEAT:
 			Sound.play("defeat")
-			_overlay_title.text = "WRECKED"
-			_overlay_text.text = "Every machine is down. Survivors of the pack march on."
-	_overlay.visible = true
+			_outcome.show_end(Templates.say("hud.skirmish_lost_title"), Templates.say("hud.skirmish_lost"))
 	if _outcome_extra != null and _outcome_extra.has_method("play"):
 		_outcome_extra.call("play")
 	finished.emit(outcome)

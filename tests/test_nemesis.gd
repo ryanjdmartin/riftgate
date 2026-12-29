@@ -83,6 +83,24 @@ func test_a_turn_opened_at_its_maximum_rages_its_debuffs_lifted_and_its_die_all_
 	assert_true((ag.get("tags", []) as Array).has("ability"), "an ability: no Purge touches it")
 
 
+## Swallowed at its heat maximum it gains no Rage as a round opens: out of play, nothing of its
+## own fires (Ryan, 16 November: "Swallowed it's out of play so everything should pause"). The
+## first turn it opens back in play, it rages (the second mechanics audit, 24 December).
+func test_a_swallowed_machine_at_its_maximum_rages_only_once_it_is_back() -> void:
+	var u := _nemesis()
+	var sk := _fight([u, _mech("B", Die.single(Face.attack(1, L)))], [Foe.make("dummy", 900, 0)])
+	sk.mechs[0].heat = 9
+	Effects.lay_timer(u, Effects.STATUS["swallowed"], "test", 2)   # out this round and the next
+	sk.end_round()
+	sk.start_round()
+	assert_true(Skirmish.is_swallowed(sk.mechs[0]), "out as the round opens")
+	assert_false(Effects.raging(u), "and no Rage while it is out, at its maximum or not")
+	sk.end_round()
+	assert_false(Skirmish.is_swallowed(sk.mechs[0]), "let go as its second round out ends")
+	sk.start_round()
+	assert_true(Effects.raging(u), "it rages the first turn it opens back in play")
+
+
 ## A branch's tweak to the rage piece rides into the Rage (its Breaker's and Berserker's, Ryan, 24
 ## November: "Knuckles of Fury gains "Apply 1 Brittle.""; "Knuckles of Fury gains "Apply 1
 ## Ablate.""): a keyword granted on the piece, scoped to it, is on the fist the Rage leaves its die,

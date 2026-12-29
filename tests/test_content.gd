@@ -618,7 +618,7 @@ func test_a_boss_is_marked_by_content_and_may_be_any_size() -> void:
 		if e.begins_with("faction %s" % fid) and e.contains("is a hero"):
 			refused = true
 	assert_true(refused, "a hero named the boss is refused")
-	# A list of bosses (three a domain once the slate lands, 22 October): each once, none a hero.
+	# A list of bosses: each once, none a hero.
 	var boss_id := str(db.spawn_table(fid, 1)[0][0])
 	db.factions[fid]["boss"] = ["small_boss", boss_id]
 	assert_true(db.validate().is_empty(), "a list of bosses validates: %s" % str(db.validate()))
@@ -1180,23 +1180,6 @@ func test_face_round_trips_through_json() -> void:
 	assert_true(back.has(Face.Keyword.ABLATE) and back.has(Face.Keyword.SUPPRESS), "both keywords kept")
 
 
-func test_chassis_cooling_is_read_and_never_negative() -> void:
-	var db := ContentDB.new()
-	db.load_dir(ContentDB.DIR)
-	assert_true(db.validate().is_empty(), "content validates")
-	for id in db.chassis.keys():
-		var u := db.make_mech(id)
-		assert_eq(u.cooling, int(db.chassis[id].get("cooling", 0)), "%s cooling read from content (0 when absent)" % id)
-	var c: Dictionary = db.chassis["kite"].duplicate(true)
-	c["cooling"] = -5
-	db.chassis["frozen"] = c
-	var hit := false
-	for e in db.validate():
-		if e.begins_with("chassis frozen") and e.contains("cooling"):
-			hit = true
-	assert_true(hit, "negative cooling is refused")
-
-
 ## A chassis carries no field recharge, no shield regen and no cooling of its own: the reboot is
 ## how both gauges come back (folded in 15 November), so the validator refuses the three keys.
 ## What a loadout grants of either shows in the codex, and nothing shows where nothing is granted.
@@ -1223,6 +1206,18 @@ func test_a_chassis_has_no_recharge_regen_or_cooling_of_its_own() -> void:
 				refused[tag] = true
 	for tag in cases.keys():
 		assert_true(refused.has(tag), "%s %s on a chassis is refused" % [cases[tag][0], str(cases[tag][1])])
+	# Nor by a tier: the standard lift and a chassis's own give neither.
+	for stat in ["cooling", "shield_regen"]:
+		var lifted := ContentDB.new()
+		lifted.load_dir(ContentDB.DIR)
+		lifted.tier_lift = lifted.tier_lift.duplicate(true)
+		lifted.tier_lift["stats"][stat] = 1
+		var probe := base.duplicate(true)
+		probe["tier_lift"] = {"stats": {stat: 1}}
+		lifted.chassis["probe_lift"] = probe
+		var said := lifted.validate()
+		assert_true(said.any(func(e: String) -> bool: return e.begins_with("tier_lift:") and e.contains(stat)), "%s in the standard lift is refused" % stat)
+		assert_true(said.any(func(e: String) -> bool: return e.begins_with("chassis probe_lift:") and e.contains(stat)), "%s in a chassis's own is refused" % stat)
 	db.chassis["probe_plain"] = base.duplicate(true)
 	var plain := db.make_mech("probe_plain")
 	var bare: Dictionary = db.codex_for_unit(plain)
@@ -2304,11 +2299,10 @@ func _has_error(db: ContentDB, word: String) -> bool:
 	return false
 
 
-func test_a_component_stores_its_tier_and_the_basics_are_the_starting_blueprints() -> void:
+func test_a_component_stores_its_tier_and_a_basic_is_never_a_find() -> void:
 	# 7 October: tier is power and complexity, never the maker. Stored since the stock pass (22
 	# October): a component carries its tier whatever stocks it, and moving a chassis moves
-	# nothing. A basic is a tier-one piece with a flag, the blueprints a run starts with (Ryan, 20
-	# November: "Basic is just a flag that says it's in the starting blueprints"), and never a find.
+	# nothing. A basic is a tier-one piece with a flag, always the hangar's to build, and never a find.
 	var db := _fresh()
 	var stocked := ""
 	var host := ""
@@ -2319,16 +2313,16 @@ func test_a_component_stores_its_tier_and_the_basics_are_the_starting_blueprints
 				host = str(id)
 	assert_true(not stocked.is_empty(), "the content stocks a basic")
 	assert_eq(db.component_tier(stocked), 1, "a basic is a tier-one piece")
-	assert_true(db.starting_blueprints().has(stocked), "a basic is a starting blueprint")
+	assert_true(db.basics().has(stocked), "a basic, by its flag")
 	assert_false(db.loot_pool(1).has(stocked), "and never a find")
 	db.chassis[host]["tier"] = 3
 	assert_eq(db.component_tier(stocked), 1, "a chassis moving tier moves none of its stock")
 	db.components[stocked].erase("basic")
 	assert_eq(db.component_tier(stocked), 1, "the tier is the component's own")
-	assert_false(db.starting_blueprints().has(stocked), "and without the flag it is found, never started with")
+	assert_false(db.basics().has(stocked), "and without the flag it is none")
 	assert_true(db.loot_pool(1).has(stocked), "a find of tier one")
-	for cid in db.starting_blueprints():
-		assert_eq(db.component_tier(str(cid)), 1, "%s starts the run as a basic, tier one" % cid)
+	for cid in db.basics():
+		assert_eq(db.component_tier(str(cid)), 1, "%s is a tier-one piece" % cid)
 	db = _fresh()
 	db.components[stocked]["tier"] = 2
 	assert_true(_has_error(db, "a basic is a tier-one piece"), "a basic of another tier is refused")
@@ -2425,6 +2419,20 @@ func test_every_chassis_states_its_module_slots() -> void:
 	wide["id"] = "test_wide"
 	db.chassis["test_wide"] = wide
 	assert_true(_has_error(db, "module_slots must be"), "and so is one past the range")
+
+
+## Every chassis states its three gauges and its hardpoints (the first mechanics audit's finding
+## 42, its heat maximum's part, 24 December): the heat maximum was the one the validator never
+## asked for, and a chassis without it was built with one from an older scale. A machine is built from what
+## content says, with no number of the code's behind it.
+func test_every_chassis_states_its_gauges() -> void:
+	for key in ["hull", "shield", "heat_max", "hardpoints"]:
+		var db := _fresh()
+		var bare: Dictionary = db.chassis.values()[0].duplicate(true)
+		bare.erase(key)
+		bare["id"] = "test_bare"
+		db.chassis["test_bare"] = bare
+		assert_true(_has_error(db, "chassis test_bare: missing %s" % key), "a chassis without its %s is refused" % key)
 
 
 ## A synthetic module, so no test leans on a real entry's numbers or text.
@@ -2688,7 +2696,7 @@ func test_every_component_derives_a_sound_the_game_plays() -> void:
 		assert_true(not Sound.blow(layers).is_empty(), "%s's sound %s has a blow" % [id, layers])
 
 
-func test_a_locked_component_is_never_a_blueprint() -> void:
+func test_a_locked_component_is_its_chassiss_alone() -> void:
 	# Ryan, 9 October: locked components are powerful and unique, which is why they are locked.
 	var db := _fresh()
 	var locked := ""
@@ -2700,12 +2708,12 @@ func test_a_locked_component_is_never_a_blueprint() -> void:
 			plain = str(id)
 	assert_true(not locked.is_empty() and not plain.is_empty(), "the content has a locked component and a tier-one stock")
 	assert_eq(db.component_tier(locked), ContentDB.NO_TIER, "a locked component has no tier")
-	for bp in db.starting_blueprints():
-		assert_false(db.is_fixed(str(bp)), "no starting blueprint is locked anywhere: %s" % bp)
+	for cid in db.basics():
+		assert_false(db.is_fixed(str(cid)), "no basic is locked anywhere: %s" % cid)
 	db.chassis[plain]["loadout"][0] = locked
 	assert_true(_has_error(db, "locked on a chassis, so no hardpoint stocks it"), "a hardpoint stocking a locked component is refused")
-	assert_eq(db.component_tier(locked), ContentDB.NO_TIER, "and even then it is never a blueprint")
-	assert_false(db.starting_blueprints().has(locked), "nor started with")
+	assert_eq(db.component_tier(locked), ContentDB.NO_TIER, "and even then it has none")
+	assert_false(db.basics().has(locked), "nor is it a basic")
 	db = _fresh()
 	db.components[locked]["tier"] = 2
 	assert_true(_has_error(db, "locked on a chassis, so it carries no tier"), "a locked component storing a tier is refused")

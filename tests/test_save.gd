@@ -64,8 +64,7 @@ func _play_alike(a: Skirmish, b: Skirmish) -> void:
 
 
 ## A pack's heads as it was fielded ride in the save (10 November), so a pack a fight has worn
-## strikes the wall by the same share after a reload; a save from before has none and the pack
-## strikes for its rating whole.
+## strikes the wall by the same share after a reload.
 func test_a_worn_packs_strike_rides_in_the_save() -> void:
 	var b := _battle()
 	var sq: Unit = b.field.packs()[0]
@@ -82,12 +81,6 @@ func test_a_worn_packs_strike_rides_in_the_save() -> void:
 	var again: Unit = back.field.unit_by_id(sq.id)
 	assert_eq(again.full_strength, sq.full_strength, "the count comes back")
 	assert_eq(Battlefield.strike_of(again), worn, "and so does its strike")
-	for u in d["field"]["units"]:
-		(u as Dictionary).erase("full_strength")
-	var old := SaveGame.from_dict(d)
-	var before: Unit = old.field.unit_by_id(sq.id)
-	assert_eq(before.full_strength, 0, "a save from before carries none")
-	assert_eq(Battlefield.strike_of(before), clampi(before.squad, 1, 4) * Battlefield.STRIKE_PER_PIP, "so the pack strikes for its rating whole")
 
 
 ## A pusher's wall segment rides in the save (the long wall brief 3.3).
@@ -305,10 +298,6 @@ func test_a_foe_keeps_its_role_and_its_death_through_the_trip() -> void:
 	assert_eq(str(split.on_death.get("summon", "")), "blob_half", "the splitter still splits")
 	assert_eq(split.on_death.get("count", 0), 2, "into as many, a whole number")
 	assert_true((trip.call(gone) as Foe).stays_down, "a foe gone whole stays down")
-	var old := SaveGame._foe_dict(Foe.make("old", 100, 20), sk)
-	old.erase("boss")
-	old["size"] = 2
-	assert_true(SaveGame._foe_from(old, sk).boss, "a save from before 15 October marks its massive foe the boss, as it played")
 
 
 ## A composition's members ride in the save (30 October), and a fight's tallies by type with
@@ -361,6 +350,8 @@ func test_the_file_is_written_read_and_cleared() -> void:
 	var b := _battle(2)
 	assert_true(SaveGame.save(b, TMP), "written")
 	assert_true(SaveGame.exists(TMP), "there")
+	assert_true(SaveGame.save(b, TMP), "and written over")
+	assert_false(FileAccess.file_exists(TMP + ".new"), "with nothing left beside it")
 	var back := SaveGame.load(TMP)
 	assert_true(back != null, "read")
 	assert_eq(back.seed_value, 2, "the same battle")
@@ -372,6 +363,83 @@ func test_the_file_is_written_read_and_cleared() -> void:
 	f.close()
 	assert_true(SaveGame.load(TMP) == null, "an unknown version loads nothing")
 	SaveGame.clear(TMP)
+
+
+## A save no build now reads, another version's or a file cut short, is no save: nothing offers to
+## continue what would not open, a battle, a campaign and a Gauntlet alike.
+func test_a_save_this_build_cannot_read_is_no_save() -> void:
+	for f in [
+			[func(at: String) -> bool: return SaveGame.save(_battle(2), at), func(at: String) -> bool: return SaveGame.exists(at), func(at: String) -> Variant: return SaveGame.load(at)],
+			[func(at: String) -> bool: return SaveGame.save_campaign(Campaign.new(3), at), func(at: String) -> bool: return SaveGame.campaign_exists(at), func(at: String) -> Variant: return SaveGame.load_campaign(at)],
+			[func(at: String) -> bool: return SaveGame.save_gauntlet(Gauntlet.new(3), at), func(at: String) -> bool: return SaveGame.gauntlet_exists(at), func(at: String) -> Variant: return SaveGame.load_gauntlet(at)]]:
+		SaveGame.clear(TMP)
+		assert_false((f[1] as Callable).call(TMP), "no file, no save")
+		assert_true((f[0] as Callable).call(TMP), "written")
+		assert_true((f[1] as Callable).call(TMP) and (f[2] as Callable).call(TMP) != null, "a save this build wrote is one, and opens")
+		var text := FileAccess.get_file_as_string(TMP)
+		var older: Dictionary = JSON.parse_string(text)
+		older["version"] = int(older["version"]) - 1
+		_write(JSON.stringify(older))
+		assert_true((f[2] as Callable).call(TMP) == null, "a version older: it will not open")
+		assert_false((f[1] as Callable).call(TMP), "so none is said to be saved")
+		_write(text.left(text.length() / 2))
+		assert_false((f[1] as Callable).call(TMP), "nor for a file cut short as it was written")
+		SaveGame.clear(TMP)
+
+
+func _write(text: String) -> void:
+	var f := FileAccess.open(TMP, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+## The orders come back in the order they were given, through the file: ENGAGE fights the first
+## first, and UNDO takes the last back. By the ids as words, 12 would stand before 3.
+func test_the_orders_come_back_in_the_order_they_were_given() -> void:
+	var b := _battle()
+	var packs := b.field.packs()
+	var given: Array = []
+	for uid in [3, 12, 1]:
+		b.orders[uid] = packs[given.size() % packs.size()]
+		given.append(uid)
+	assert_true(SaveGame.save(b, TMP), "written")
+	var back := SaveGame.load(TMP)
+	assert_eq(back.orders.keys(), given, "as given")
+	SaveGame.clear(TMP)
+
+
+## What a fight has tallied for Sponsorship, and what a drain took off this round's rerolls, are the
+## fight's own numbers: put down mid-round and taken up again, it carries both on.
+func test_a_fight_put_down_keeps_its_tallies() -> void:
+	var b := _battle(9)
+	var m: Unit = b.mechs()[0]
+	var sq: Unit = b.field.packs()[0]
+	_engage(b, sq, m)
+	var sk := b.attack(sq, [m])
+	sk.begin()
+	sk.start_round()
+	sk.sponsorship = {"guarded": 7, "damaging_spends": 3, "quiet_spends": 2}
+	sk.drained = 1
+	sk.reroll_debt = 2
+	var back := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b)))).current
+	assert_eq(back.sponsorship, {"guarded": 7, "damaging_spends": 3, "quiet_spends": 2}, "the Sponsorship tallies")
+	assert_eq([back.drained, back.reroll_debt], [1, 2], "the rerolls drained, and those owed")
+	var copy := SaveGame.clone_skirmish(sk)
+	copy.sponsorship["guarded"] = 99
+	assert_eq(sk.sponsorship["guarded"], 7, "a copy's tallies are its own")
+
+
+## The menace a battle's packs have paid, by domain, rides in its save; a battle a build from before
+## the count by domain (25 December) saved has the whole tally alone, and all of it is its own
+## domain's, as that build banked it.
+func test_a_battles_menace_by_domain_survives_the_trip() -> void:
+	var b := _battle()
+	b.menace_killed = 900
+	b.menace_by = {"peak": 700, "marsh": 200}
+	var d: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(b)))
+	assert_eq(SaveGame.from_dict(d).menace_by, b.menace_by, "each domain's count comes back")
+	d.erase("menace_by")
+	assert_eq(SaveGame.from_dict(d).menace_by, {b.faction: 900}, "a save without it gives the tally to the battle's own domain")
 
 
 ## The Mines (the Lammergeier's, 9 November) ride the save: a foe's Mine is a status, its damage

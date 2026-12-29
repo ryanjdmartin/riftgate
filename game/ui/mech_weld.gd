@@ -113,7 +113,7 @@ static func _gather(node: Node, group: Node3D, keep: Array, out: Array) -> void:
 		if c is Node3D and not (c as Node3D).visible:
 			continue
 		if c is MeshInstance3D and _weldable(c as MeshInstance3D, keep):
-			var rel := _rel(c, group)
+			var rel := frame_in(c, group)
 			if _scale_of(rel) > 0.0:
 				out.append([c, group, rel])
 				continue
@@ -138,7 +138,7 @@ static func _weldable(mi: MeshInstance3D, keep: Array) -> bool:
 
 
 ## A node's transform relative to an ancestor, by its parent chain (usable outside the tree).
-static func _rel(node: Node, ancestor: Node) -> Transform3D:
+static func frame_in(node: Node, ancestor: Node) -> Transform3D:
 	var xf := Transform3D.IDENTITY
 	var n := node
 	while n != null and n != ancestor:

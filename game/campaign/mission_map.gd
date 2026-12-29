@@ -84,7 +84,7 @@ func _read() -> void:
 	if _run == null:
 		return
 	var fronts := _run.fronts()
-	var after: Dictionary = _run.gates_after(_chosen) if fronts.has(_chosen) or _standing_down else {}
+	var after: Dictionary = _run.gates_after(_chosen) if (fronts.has(_chosen) or _standing_down) and not _run.finale_due() else {}   # the finale ends the run: nothing bleeds after it
 	var mono := Hud.mono()
 	var bold := Hud.display_bold()
 	for c in _run.cities.values():
@@ -102,7 +102,7 @@ func _read() -> void:
 			var domain := str(_db.factions.get(str(c.rift.get("faction", "")), {}).get("name", "")).to_upper()
 			lines.append(["%s  ·  TIER %s%s" % [domain, Hud.roman(int(c.rift.get("tier", 0)) + 1), "  ·  FINAL" if bool(c.rift.get("final", false)) else ""], bold, 16, Palette.ENEMY])
 			var falls := _run.turns_to_fall(c.id)
-			lines.append(["GATE %d/%d  ·  FALLS IN %d" % [c.gate, c.gate_max, falls], mono, 13, Palette.LOSS if falls <= 1 else Palette.HULL])
+			lines.append(["GATE %d/%d%s" % [c.gate, c.gate_max, "  ·  FALLS IN %d" % falls if falls > 0 else ""], mono, 13, Palette.LOSS if falls == 1 else Palette.HULL])
 			if c.id != _chosen and after.has(c.id):
 				lines.append(["THEN FALLS" if int(after[c.id]) <= 0 else "THEN GATE %d" % int(after[c.id]), mono, 13, Palette.LOSS])
 		else:

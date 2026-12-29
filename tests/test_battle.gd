@@ -836,9 +836,14 @@ func test_the_thresholds_read_the_first_waves_and_the_rupture_halves_the_beat() 
 	assert_eq(sent, int(size[2]) - opened, "and the mouths send through those peaks the packs it counted")
 	assert_eq([b.field.rift_spawns, b.field.tear_spawns], [Battlefield.sends_a_peak() * Ramp.beats_at(b.tier) + (Ramp.beats_at(b.tier) / 2 if not b.field.hunters.is_empty() else 0), sent - b.field.rift_spawns], "the rift's at every peak, a tear's from the peak after it opens")
 	b.field.rift_pressure_max = 3
+	b.field.rift_pressure = 2
 	b.rupture()
 	assert_false(b.is_sealed(), "the Rupture")
 	assert_eq(b.field.rift_pressure_max, 1, "the beat halves, three to one")
+	assert_eq(b.field.rift_pressure, 0, "and what had filled the old beat stands a turn short of the new one's peak")
+	for i in range(3):
+		assert_true(b.field.tick_pressure(1), "a peak a turn from here (%d)" % i)
+		assert_eq(b.field.rift_pressure, 0, "the clock emptied by each, so the gauge counts the next one down")
 	assert_true("\n".join(b.field.log).contains("The rift convulses: the beat is now 1"), "the log says so")
 	b.rupture()
 	assert_eq(b.field.rift_pressure_max, 1, "once: nothing re-seals and nothing halves it again")
@@ -970,6 +975,33 @@ func test_waypoints_are_cut_back_cancelled_and_executed() -> void:
 	assert_eq(b.waypoints(m), [at] as Array[Vector2i], "its waypoint as it was")
 	assert_eq(b.shown_positions()[m.id][0], start, "shown where it stood")
 	assert_eq(b.actions_left(m), 1, "its action whole")
+
+
+## A plan of several waypoints lying under another machine's step (a battle taken up again holds
+## nothing in hand, so the next machine moves over a plan still waiting) comes off whole: the
+## machine stands where its first leg started, and an undo of the rest ends where the turn began.
+func test_a_plan_under_anothers_step_cancels_back_to_where_it_began() -> void:
+	var b := _battle()
+	var a: Unit = b.mechs()[0]
+	var c: Unit = b.mechs()[1]
+	var start := [a.pos, a.facing]
+	var others := [c.pos, c.facing]
+	while b.can_move(a) and b.waypoints(a).size() < 2:
+		b.move_to(a, b.destinations_for(a).keys()[0])
+	assert_eq(b.waypoints(a).size(), 2, "two waypoints laid")
+	for h in b.destinations_for(c).keys():
+		if h != start[0]:
+			b.move_to(c, h)
+			break
+	var there := c.pos
+	assert_true(there != others[0], "the other machine moves after them")
+	assert_true(b.cancel(a), "the plan under its step cancelled")
+	assert_eq([a.pos, a.facing], start, "back where its first leg started")
+	assert_eq(c.pos, there, "the other's move stands")
+	assert_true(b.waypoints(a).is_empty() and b.can_move(a), "its whole move its own again")
+	while b.can_undo():
+		b.undo()
+	assert_eq([a.pos, a.facing, c.pos, c.facing], start + others, "and the rest undone ends where the turn began")
 
 
 ## An order onto a pack, then its execute: the order stands as given, the machine played.
@@ -1136,7 +1168,7 @@ func test_a_move_played_with_no_order_ends_the_action() -> void:
 
 ## Plotting a path and then ordering an attack in range is the action (Ryan, 16 November): the
 ## order stands once the move has played, as given, the machine fighting it at ENGAGE; it takes no
-## other order, and taking it back then ends the action.
+## other order, and it is no plan in hand to cancel.
 func test_a_path_then_an_order_stands_once_the_move_plays() -> void:
 	var b := _battle()
 	var m: Unit = b.mechs()[0]
@@ -1161,9 +1193,8 @@ func test_a_path_then_an_order_stands_once_the_move_plays() -> void:
 	var saved := SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(b))))
 	assert_true(saved.played.has(m.id), "a save keeps it played")
 	assert_true((b.next_fight()["machines"] as Array).has(m), "it fights at ENGAGE")
-	b.cancel_order(m)
-	assert_eq(b.actions_left(m), 0, "taken back once its move has played, its action is over")
-	assert_false(b.played.has(m.id), "nothing standing")
+	assert_false(b.cancel(m), "played, it is nothing to cancel")
+	assert_eq(b.order_of(m), sq, "and the order stands")
 
 
 ## EXECUTE plays every planned move at once: an UNDO of the last takes back that machine's move and
@@ -2082,8 +2113,8 @@ func test_an_order_needs_the_pack_in_range_and_engage_opens_the_fight() -> void:
 	assert_eq(b.state, Battle.State.PLAN, "nothing opens on the order")
 	assert_eq(b.next_fight()["target"], sq, "the next fight is at the pack")
 	assert_eq(b.next_fight()["machines"], [a], "with the machine ordered")
-	b.cancel_order(a)
-	assert_true(b.next_fight().is_empty(), "taken back")
+	assert_true(b.cancel(a), "taken back")
+	assert_true(b.next_fight().is_empty(), "no fight waits")
 	b.order(a, sq)
 	var sk := b.engage()
 	assert_true(sk != null, "ENGAGE opens it")
@@ -2753,6 +2784,26 @@ func test_the_opening_and_the_tears_take_ground_with_a_way_to_the_wall() -> void
 	assert_ne(at, Battlefield.NO_HEX, "a tear finds a hex")
 	assert_ne(at, pocket, "never the pocket")
 	assert_true(ground.has(at), "one with a way to the wall")
+
+
+## Nothing strikes on the first turn, whatever the shape took: a gorge may cut a pack's opening hex
+## off from the wall, and the nearest ground with a way to it can lie a walk away. These maps did
+## that (the first two of their own seeds, the third asked for), and the gate was struck before the
+## player's second turn.
+func test_no_pack_opens_a_walk_from_the_wall_where_the_shape_took_its_hex() -> void:
+	for e in [[7431, ""], [9294, ""], [16, "gorge"]]:
+		var b := Battle.new(int(e[0]))
+		b.map_kind = str(e[1])
+		b.setup(_team(), "meadow")
+		assert_eq(b.map.kind, "gorge", "seed %d's shape" % int(e[0]))
+		var walks := b.field.plan_walks()
+		for sq in b.field.packs():
+			if not sq.is_boss:
+				assert_false((walks[sq.id] as Battlefield.Walk).strikes, "seed %d: %s strikes nothing with its first walk" % [int(e[0]), sq.display_name])
+				assert_false(b.field.soonest_columns(sq).is_empty(), "seed %d: and stands on ground with a way to the wall" % int(e[0]))
+		var gate := b.field.gate_hp
+		b.end_turn()
+		assert_eq(b.field.gate_hp, gate, "seed %d: the gate whole after the first enemy turn" % int(e[0]))
 
 
 ## The pack bonus (Ryan, 23 November: "Maybe add a flat fracture bonus to a pack on top of the

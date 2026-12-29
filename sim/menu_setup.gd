@@ -185,7 +185,7 @@ func set_pick(chassis_id: String, slot: int, component_id: String) -> void:
 	var p := picks(chassis_id)
 	if slot < 0 or slot >= p.size():
 		return
-	p[slot] = component_id if db.components.has(component_id) else ""
+	p[slot] = component_id if db.component_dealt(component_id) else ""   # nothing back in design
 	if p == stock_picks(chassis_id):
 		loadouts.erase(chassis_id)
 	else:
@@ -216,7 +216,7 @@ func set_module(chassis_id: String, slot: int, module_id: String) -> void:
 	var p := module_picks(chassis_id)
 	if slot < 0 or slot >= p.size():
 		return
-	p[slot] = module_id if db.modules.has(module_id) else ""
+	p[slot] = module_id if db.module_dealt(module_id) else ""
 	if p.all(func(m) -> bool: return str(m).is_empty()):
 		modules.erase(chassis_id)
 	else:
@@ -263,6 +263,12 @@ func fielded() -> Array:
 	return team.filter(func(id) -> bool: return db.chassis_runnable(str(id)))
 
 
+## Whether a Frame may join the squad: one the game can field, not in it, and a place left (a run's
+## own count, Campaign.SQUAD: a spot under each of the Sprites' columns).
+func can_deploy(id: String) -> bool:
+	return db.chassis_runnable(id) and not team.has(id) and fielded().size() < Campaign.SQUAD
+
+
 func make_team() -> Array:
 	var out: Array = []
 	var uid := 1
@@ -294,7 +300,7 @@ func make_skirmish() -> Skirmish:
 		sq.id = 90
 		sq.display_name = str(c["id"]).replace("_", " ")
 		sq.boss_tier = clampi(fight_tier - 1, 0, 2)
-		sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
+		sk.foe_factory = db.foe_factory()
 		sk.add_foes(db.foes_for(sq), sq)
 		sk.layout = sq.layout.duplicate()
 		return sk if not sk.dealt.is_empty() else null
@@ -321,7 +327,7 @@ func make_skirmish() -> Skirmish:
 		unit.set_members(members)
 	if unit == null:
 		return null
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
+	sk.foe_factory = db.foe_factory()
 	sk.add_foes(ContentDB.fit_grid(db.foes_for(unit)), unit)
 	if sk.dealt.is_empty():
 		return null
@@ -362,8 +368,8 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary, content: ContentDB = null) -> MenuSetup:
 	var s := MenuSetup.new(content)
 	for id in d.get("team", []):
-		if s.db.chassis.has(str(id)) and not s.team.has(str(id)):
-			s.team.append(str(id))
+		if s.db.chassis.has(str(id)) and not s.team.has(str(id)) and (s.can_deploy(str(id)) or not s.db.chassis_runnable(str(id))):
+			s.team.append(str(id))   # one back in design keeps its place, and is not fielded
 	if s.team.is_empty():
 		s.team = s.db.default_team()
 	var lo = d.get("loadouts", {})
@@ -375,22 +381,22 @@ static func from_dict(d: Dictionary, content: ContentDB = null) -> MenuSetup:
 			var p: Array = []
 			for cid in lo[id]:
 				if p.size() < n:
-					p.append(str(cid) if s.db.components.has(str(cid)) else "")
+					p.append(str(cid) if s.db.component_dealt(str(cid)) else "")
 			while p.size() < n:
 				p.append("")
 			if p != s.stock_picks(str(id)):
 				s.loadouts[str(id)] = p
+	var br = d.get("branches", {})   # before the modules: a pick may add the slot one stands in
+	if br is Dictionary:
+		for id in br.keys():
+			if br[id] is Array:
+				s.set_branches(str(id), br[id])
 	var mo = d.get("modules", {})
 	if mo is Dictionary:
 		for id in mo.keys():
 			if s.db.chassis.has(str(id)) and mo[id] is Array:
 				for k in range((mo[id] as Array).size()):
 					s.set_module(str(id), k, str(mo[id][k]))
-	var br = d.get("branches", {})
-	if br is Dictionary:
-		for id in br.keys():
-			if br[id] is Array:
-				s.set_branches(str(id), br[id])
 	s.powers = Commander.legal(d.get("powers", []) if d.get("powers", []) is Array else [], s.db)
 	var foes := s.pack_foes()
 	for p in d.get("packs", []):

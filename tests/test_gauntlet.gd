@@ -119,7 +119,7 @@ func test_a_battle_holds_its_fractures_with_the_elites_folded_in() -> void:
 					dealt.append(id)
 				else:
 					assert_eq(id, "", "with no elite left, nothing stands in (Ryan, 27 October)")
-					assert_eq(r.encounter_foes(e).size(), r.formation_foes(r.lead).size(), "the lead's formation holds the slot")
+					assert_eq(r.encounter_foes(e).size(), r.db.foes_for(r.formation_unit(r.lead)).size(), "the lead's formation holds the slot")
 
 
 func test_the_guest_joins_from_tier_two_and_takes_every_other_formation() -> void:
@@ -198,6 +198,13 @@ func test_a_final_may_close_a_battle_from_tier_two_and_leaves_the_finales_line()
 	r2.bosses_ended[r2.lead] = Array(r2.db.bosses_of(r2.lead))
 	r2.finals_won.append(r2.lead)
 	assert_eq(r2._boss_encounter(r2.tier())["kind"], "boss", "a won final never comes back: a boss again")
+	# Four finals won would leave the finale nobody to field, so the last hero standing keeps to it.
+	var r3 := _run()
+	r3.finals_won = r3.party.keys().slice(1)
+	r3.lead = str(r3.party.keys()[0])
+	r3.bosses_ended[r3.lead] = r3.db.bosses_of(r3.lead)
+	assert_eq(r3._boss_encounter(Gauntlet.FINAL_TIER)["kind"], "boss", "three finals won: the last domain brings none")
+	assert_eq(r3.finale_line().size(), r3.party.size(), "and the finale has its whole line")
 
 
 func test_a_boss_brings_its_curated_escort() -> void:
@@ -224,7 +231,7 @@ func test_a_boss_brings_its_curated_escort() -> void:
 	for e in r.encounters:
 		if e["kind"] == "formation":
 			var plain: int = r.encounter_foes(e).size()
-			assert_eq(plain, r.formation_foes(str(e["domain"]), int(e.get("index", 0))).size(), "no escort outside a boss fight: a formation is its composition")
+			assert_eq(plain, r.db.foes_for(r.formation_unit(str(e["domain"]), int(e.get("index", 0)))).size(), "no escort outside a boss fight: a formation is its composition")
 		elif e["kind"] == "elite":
 			assert_true(r.encounter_foes(e).all(func(f) -> bool: return not f.escorts), "no escort in an elite's slot")
 
@@ -435,14 +442,14 @@ func test_the_hangar_fits_from_the_stores_and_the_basics_are_free() -> void:
 		if it["kind"] == "component":
 			piece = it["id"]
 			break
-	var basic := str(r.db.starting_blueprints()[0])
+	var basic := str(r.db.basics()[0])
 	var old := str(m.loadout[0])
 	assert_false(r.fit(m.uid, 0, piece), "nothing in the stores to fit")
 	r.components[piece] = 1
 	assert_true(r.fit(m.uid, 0, piece), "a stored piece fits")
 	assert_eq(m.loadout[0], piece, "on that hardpoint")
 	assert_false(r.components.has(piece), "out of the stores")
-	assert_eq(int(r.components.get(old, 0)), 0 if r.is_basic(old) else 1, "the piece it replaced back in the stores, unless a basic")
+	assert_eq(int(r.components.get(old, 0)), 0 if r.db.is_basic(old) else 1, "the piece it replaced back in the stores, unless a basic")
 	assert_true(r.fit(m.uid, 0, basic), "a basic fits without stores")
 	assert_eq(int(r.components.get(piece, 0)), 1, "the stored piece back again")
 	var size_before := m.loadout.size()
@@ -463,6 +470,44 @@ func test_the_hangar_fits_from_the_stores_and_the_basics_are_free() -> void:
 	r.start_battle()
 	assert_false(r.fit(m.uid, 0, basic), "no refit while a battle is on")
 	assert_eq(r.units[0].modules.size(), 1, "the battle's machine wears its module")
+
+
+## A fight holds the pack it is against, as the map's does, whichever encounter it is and resumed too:
+## what a pack calls back (the Wild Huntsman's Horn) is counted against what rode out with it.
+func test_a_fight_holds_the_pack_it_is_against() -> void:
+	var r := _run()
+	var hunt := {}
+	for t in [1, 2, 3]:
+		for c in r.db.wandering_compositions(t):
+			for m in c["members"]:
+				for a in r.db.foes[str(m[0])].get("actions", []):
+					if bool(a.get("refill", false)):
+						hunt = {"composition": str(c["id"]), "caller": str(m[0]), "calls": a, "tier": t}
+	assert_false(hunt.is_empty(), "content has a wanderer that calls its own back")
+	_at_battle(r, 1 + Campaign.TIER_EVERY * (int(hunt["tier"]) - 1))
+	assert_true(r.start_battle(), "into the battle")
+	for i in range(r.encounters.size()):
+		r.fight = i
+		r.current = null
+		var unit := r.encounter_unit(r.encounters[i])
+		var got := r.open_fight().packs.map(func(u: Unit) -> Array: return [u.is_boss, u.member_list(), u.lineup, u.boss_tier])
+		assert_eq(got, [[unit.is_boss, unit.member_list(), unit.lineup, unit.boss_tier]], "encounter %d (%s)" % [i, r.encounters[i]["kind"]])
+	r.fight = 0
+	r.encounters[0] = {"kind": "elite", "domain": r.lead, "foe": str(hunt["composition"])}
+	r.current = null
+	var sk := r.open_fight()
+	sk.begin()
+	sk.start_round()
+	var back := SaveGame.gauntlet_from_dict(JSON.parse_string(JSON.stringify(SaveGame.gauntlet_to_dict(r))))
+	for fight in [sk, back.current]:
+		var caller: Foe = fight.field_foes().filter(func(f: Foe) -> bool: return f.content_id == str(hunt["caller"]))[0]
+		var kind := str(hunt["calls"]["foe"])
+		assert_eq(fight.refill_short(caller, hunt["calls"]), 0, "all that rode out stand")
+		var one: Foe = fight.field_foes().filter(func(f: Foe) -> bool: return f.content_id == kind)[0]
+		one.hp = 0
+		one.stays_down = true
+		fight._clear_dead()
+		assert_eq(fight.refill_short(caller, hunt["calls"]), 1, "one down, one to call back")
 
 
 func test_a_run_saves_and_resumes_mid_fight_alike() -> void:
