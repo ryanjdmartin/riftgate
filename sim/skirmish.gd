@@ -2161,7 +2161,7 @@ func legal_actions(f: Foe, announced = null) -> Array:
 		if Foe.exposes(a) and (expose_announced(f, announced) or _any_exposed()):
 			continue   # one at a time (Ryan, 15 November): none while another's Expose is out, nor while a machine stands Exposed, so the whole field's fire comes every other round at most
 		if not Foe.doom_of(a).is_empty() and doom_free(f, a, announced).is_empty():
-			continue   # every machine in its reach carries its doom, or another's same doom is out on it (Ryan, 20 December: "The reaper shouldn't try to give a unit with knell more knell. It just prolongs the timer")
+			continue   # on every machine in its reach its doom would still stand as this one landed, or another's same doom is out on it (Ryan, 20 December: "The reaper shouldn't try to give a unit with knell more knell. It just prolongs the timer"); narrowed 22 December to a doom still standing
 		if str(a.get("effect", "")) == "merge" and mergeable(f, a).is_empty():
 			continue   # nothing of its kinds stands to take in
 		if str(a.get("effect", "")) == "summon" and not _summon_has_room(f, a):
@@ -2287,11 +2287,20 @@ func drain_announced(f: Foe, announced = null) -> int:
 	return out
 
 
+## Whether a doom a machine carries would still stand as a foe's lay of it landed: in the foes'
+## turn, any stack of it; before it, more than the one its turn's end takes, or any on a machine
+## whose clocks are stopped (paused: a swallow's).
+func doom_stands(ms: MechState, doom: String) -> bool:
+	var n := Effects.stacks_of(ms.unit, doom)
+	return n > 1 or (n > 0 and (_foes_turn or paused(ms)))
+
+
 ## The machines a foe's doom may still go on (Ryan, 20 December, of the Reaper: "The reaper
 ## shouldn't try to give a unit with knell more knell. It just prolongs the timer"): those in its
-## reach (targetable_mechs) that carry none of the doom the move lays, its last stack included,
-## and that no foe whose move lays the same doom has picked this round. `announced` as
-## legal_actions takes it: unsaid, every foe on the field. Every machine in its reach, for a move
+## reach (targetable_mechs) on which none of the doom the move lays would still stand as it
+## landed (doom_stands; his "Narrow the reaper rule" of 22 December: a last stack strikes first,
+## so a doom laid after it prolongs nothing), and that no foe whose move lays the same doom has
+## picked this round. `announced` as legal_actions takes it: unsaid, every foe on the field. Every machine in its reach, for a move
 ## that lays no doom. What the rule of announcing reads (legal_actions) and the pick draws from
 ## (_pick_mech_target).
 func doom_free(f: Foe, a: Dictionary, announced = null) -> Array[MechState]:
@@ -2302,7 +2311,7 @@ func doom_free(f: Foe, a: Dictionary, announced = null) -> Array[MechState]:
 	var said: Array = announced if announced is Array else Array(field_foes())
 	var out: Array[MechState] = []
 	for ms in live:
-		if Effects.has(ms.unit, doom):
+		if doom_stands(ms, doom):
 			continue
 		var taken := false
 		for o in said:

@@ -43,7 +43,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   or the site through a session's page fetch). Checked 21 December: 4.8 stable shipped on 10
   December, after 4.8-rc3 (8 December), and no 4.9 build is out; Ryan told that day, the move his
   (the to-do). The next check is due 4 January; date this line again after each.
-- Tests: 1944 tests, 450,246 checks, green on 4.8-beta4 (21 December, the round preview landing a
+- Tests: 1944 tests, 450,263 checks, green on 4.8-beta4 (22 December, the doom rule narrowed and the round preview landing a
   grant on what the turn's end leaves, beside a doom never laid on a Frame that carries it, the
   economy's engine and the Frames' text to the standard). Read the checks' count, never
   the exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every

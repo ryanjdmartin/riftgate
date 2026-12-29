@@ -67,9 +67,10 @@ func test_a_doom_is_a_hit_a_barrier_negates_and_a_ward_turns_its_move_away() -> 
 	assert_false(Effects.has(u, "omen"), "a Ward turns the doom away as it is laid")
 
 
-# ---------------------------------------------------------------- never on a Frame that carries it
+# ---------------------------------------------------------------- never onto a doom still standing
 # Ryan, 20 December, of the Reaper: "The reaper shouldn't try to give a unit with knell more
-# knell. It just prolongs the timer."
+# knell. It just prolongs the timer." Narrowed on his word of 22 December ("Narrow the reaper
+# rule"): a last stack strikes as its Frame's turn ends, so a doom laid after it prolongs nothing."
 
 ## A foe with a doom of its own and a plain blow.
 func _doomer(doom: String = "knell") -> Foe:
@@ -86,7 +87,7 @@ func _lay(u: Unit, n: int, doom: String = "knell") -> void:
 	Effects.stack(u, Effects.STATUS[doom], Effects.SKIRMISH, "foe:doomer", n, Effects.DECAY_NONE)
 
 
-func test_a_doom_is_not_announced_while_every_frame_in_reach_carries_it() -> void:
+func test_a_doom_is_not_announced_while_it_would_stand_on_every_frame_in_reach() -> void:
 	var a := _mech("A")
 	var b := _mech("B")
 	var foe := _doomer()
@@ -99,7 +100,13 @@ func test_a_doom_is_not_announced_while_every_frame_in_reach_carries_it() -> voi
 	_lay(a, 2)
 	assert_true(_ids(sk.legal_actions(foe, [])).has("doom"), "one carries it: open, for the other")
 	_lay(b, 1)
-	assert_false(_ids(sk.legal_actions(foe, [])).has("doom"), "both carry it, one on its last stack: shut")
+	assert_true(_ids(sk.legal_actions(foe, [])).has("doom"), "the other on its last stack, which strikes before the doom lands: open")
+	assert_true(sk.doom_free(foe, foe.actions[0], []).size() == 1 and sk.doom_free(foe, foe.actions[0], [])[0].unit == b, "for that Frame alone")
+	sk._foes_turn = true
+	assert_false(_ids(sk.legal_actions(foe, [])).has("doom"), "in the foes' turn that stack has had its turn's end and stands: shut")
+	sk._foes_turn = false
+	_lay(b, 1)
+	assert_false(_ids(sk.legal_actions(foe, [])).has("doom"), "two on each: shut")
 	assert_eq(_ids(sk.legal_actions(foe, [])), ["attack"], "and the blow stands in for it")
 	assert_true(_ids(sk.legal_actions(seer, [])).has("doom"), "another doom is its own: an Omen is open on Frames that carry Knell")
 
@@ -123,9 +130,9 @@ func test_a_doom_is_aimed_at_a_frame_free_of_it_exposed_or_not() -> void:
 	foe.action = foe.actions[1]
 	assert_eq(sk._pick_mech_target(foe, [], []).unit, a, "a blow still turns on the Exposed Frame")
 	_lay(b, 2)
-	_lay(c, 1)
+	_lay(c, 2)
 	foe.action = foe.actions[0]
-	assert_true(sk._pick_mech_target(foe, [], []) != null, "a doom that came another way and finds every Frame carrying it picks as any move")
+	assert_true(sk._pick_mech_target(foe, [], []) != null, "a doom that came another way and finds it standing on every Frame picks as any move")
 
 
 func test_two_foes_never_lay_one_doom_on_one_frame_in_a_round() -> void:
@@ -160,7 +167,7 @@ func test_two_foes_never_lay_one_doom_on_one_frame_in_a_round() -> void:
 			for f in s2.field_foes():
 				if Foe.doom_of(f.action).is_empty():
 					continue
-				assert_false(Effects.has(f.target.unit, "knell"), "seed %d round %d: never on a Frame that carries it" % [seed, r + 1])
+				assert_true(Effects.stacks_of(f.target.unit, "knell") <= 1, "seed %d round %d: never onto a doom that would still stand" % [seed, r + 1])
 				assert_false(picked.has(f.target), "seed %d round %d: never two on one Frame" % [seed, r + 1])
 				picked.append(f.target)
 			laid += picked.size()
