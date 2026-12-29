@@ -54,7 +54,11 @@ static func _read(path: String, version: int = 0) -> Dictionary:
 static func _write(data: Dictionary, path: String) -> bool:
 	var text := JSON.stringify(data, "", false)
 	var beside := path + ".new"
-	return (_store(text, beside) and DirAccess.rename_absolute(beside, path) == OK) or _store(text, path)
+	if _store(text, beside) and DirAccess.rename_absolute(beside, path) == OK:
+		return true
+	if FileAccess.file_exists(beside):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(beside))   # no copy left beside a save written directly
+	return _store(text, path)
 
 
 static func _store(text: String, path: String) -> bool:

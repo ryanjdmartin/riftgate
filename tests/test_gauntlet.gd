@@ -154,6 +154,22 @@ func test_twelve_battles_then_the_finale_on_the_partys_line() -> void:
 		assert_eq(foes[i].size, 2, "every one promoted, massive")
 
 
+## An elite and a boss stand at their battle's step inside its tier, as the campaign's do: the
+## second battle of a tier deals both a step up from the first's.
+func test_an_elite_and_a_boss_stand_at_the_battles_step() -> void:
+	var r := _run()
+	_at_battle(r, 2)
+	var step := ContentDB.step_in_tier(r.tier(), r.ramp())
+	assert_true(step > 0, "a battle past its tier's first")
+	var seen := {}
+	for enc in r.encounters:
+		var kind := str(enc["kind"])
+		if kind == "elite" or kind == "boss":
+			seen[kind] = true
+			assert_eq(r.encounter_unit(enc).boss_step, step, "the %s at the battle's step" % kind)
+	assert_eq(seen.size(), 2, "an elite and a boss dealt")
+
+
 func test_a_final_may_close_a_battle_from_tier_two_and_leaves_the_finales_line() -> void:
 	# Ryan, 25 October: "finale bosses can just appear as a random boss in tier 2 or 3".
 	var finals := 0

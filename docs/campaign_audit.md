@@ -104,6 +104,14 @@ balance number moved. What was wrong:
   a graded patrol that hunts, a formation that hunts, an elite rated under four (the meter counts it
   as four) and a patrol rated four.
 - `Profile.absorb` folds the same run in twice if asked twice.
+- A save written before this work keeps what the fixes now forbid until the run moves on: a rift
+  showing a boss already beaten (it is fought again: twice in 135 old saves played out), a shelf
+  stocking a Frame the roster holds, and a Gauntlet fight resumed with no pack, whose parts and
+  riders come back unscaled. A save written since has none of them, so nothing mends an old one.
+- One test holds a plan's cancel where the mover's own step is under another's; none holds its
+  rider's half (`Battle._retaken`).
+- A save is written beside the last and moved over it, and no earlier copy is kept: a file cut
+  short reads as no save, and that run is gone.
 
 ## Structure, left
 
