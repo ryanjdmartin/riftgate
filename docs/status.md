@@ -507,9 +507,9 @@ the context that publishes has read the live page's saved source whole (a compac
 it, and every file the publish replaces, again); an agent can read and publish in its own context.
 
 - The bible: https://claude.ai/artifact/LnfQcNkQhaDQNsMTTxrjCF, from `docs/design-bible.html`, its
-  rows in the summary form its first row gives. Live from this file at `5961ff55` (29 December, the
-  service's version `1798555799-53eb`; the live page still matched the publish of 19 December, so
-  the file went up whole): the next merge's BASE. If another session moved the live page,
+  rows in the summary form its first row gives. Live from this file at `08cbe4a4` (29 December, the
+  service's version `1798558560-24ed`; the live page matched the last publish, so the file went up
+  whole): the next merge's BASE. If another session moved the live page,
   publish `tools/pages/bible_merge.py`'s three-way merge onto it (the README's Documents and pages),
   BASE checked against the live page byte for byte first. After main merges in, check the tables
   script's run before keeping it: a row it reverts belongs to a branch not yet landed. The page is
