@@ -862,6 +862,7 @@ tools/spriter/.venv/bin/python tools/soundforge/night_sketches.py [set ...] # Ni
 tools/spriter/.venv/bin/python tools/soundforge/far_sketches.py             # The Far Bank's map half
 tools/spriter/.venv/bin/python tools/soundforge/fx_sketches.py [singles|sequences]   # every effect beside the shipped one, into out/fx/ with its listening page (`fx_page.html`), unpublished
 tools/spriter/.venv/bin/python tools/soundforge/phone_sketches.py [set]     # A/B sketches of one change for the phone's speaker, into out/phone/
+tools/spriter/.venv/bin/python tools/soundforge/battle_sketches.py [check | name ...]   # the battle effects' fresh sample for both sides (29 December): every sound, the art and the shipped sounds it stands beside into out/battle/ with its listening page (`battle_page.html`); `check` prints each sound's levels and where it lands, no files
 tools/spriter/.venv/bin/python tools/soundforge/desk_parts.py [track]       # every track's melodic parts as notes into out/desk/, for the Melody Desk page's `parts`
 ```
 

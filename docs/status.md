@@ -384,7 +384,11 @@ play line in the to-do's Ryan list.
   plays its thirty-second round (`hold_sketches.ship`). Low Ground, The Crossing and Full Bore play
   nowhere until their pairs pass, in a music session of Ryan's; no domain has a boss theme. Every
   sound plays from a file the forge writes at its mix rate from its master WAV, whose import is
-  skipped (the bible's row; the README's Sound).
+  skipped (the bible's row; the README's Sound). A fresh sample of the battle's effects for both
+  sides waits on Ryan's ear (29 December, on his "I want to do an FX pass on battle sounds";
+  `tools/soundforge/battle_sketches.py`, its page below): the Frames as hardware, the Sprites as a
+  sixteen-bit console's chip, 48 sounds over 38 cues. The game plays none of it and the forge's
+  `SHIP` holds none; the bible's sound row stands as it is until he picks.
 - **The runners and tools.** `tools/balance.gd` plays the skirmish on `sim/policy.gd`'s ladder,
   `tools/campaign_run.gd` whole runs and `tools/battle_run.gd` one battle by squads;
   `tools/front_model.gd` plays the campaign's own engine with every battle won, the choice of
@@ -567,6 +571,10 @@ it, and every file the publish replaces, again); an agent can read and publish i
   order that worked is the bible's art row.
 - The Melody Desk: https://claude.ai/artifact/PcASpr5ijTdPcx1dNg3UoV
   (`tools/soundforge/melody_desk.html`; collections `parts` and `melodies`), at its version 8.
+- The battle effects sample: https://claude.ai/artifact/Wet2KzfhG27RRsuatSspiS
+  (`tools/soundforge/out/battle/`, built by `battle_sketches.py` with `battle_page.html`), at its
+  version 1 (29 December): each cue plays as the battle would, a stage replaying the screen on the
+  game's own beats, beside the sound the game plays for it today.
 - The pair page: https://claude.ai/artifact/19BTqzwbJ4q8qoUxCZNtSW (`tools/soundforge/out/pairs/`,
   built by `pair_sketches.py`, `shipped` rebuilding the passed pairs from the live manifest, read
   first), at its version 99 (2 December). A version holds at most 256 MiB of files and a publish 64
