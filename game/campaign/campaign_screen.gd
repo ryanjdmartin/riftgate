@@ -119,8 +119,11 @@ func _build() -> void:
 		if c != _menu and not c is FramePace:   # the menu outlives a rebuild it asked for, the screen's pace every one
 			c.queue_free()
 	_yard = null
+	_yard_tex = null
 	_map = null
 	_room = null
+	_room_tex = null
+	_room_tap = null
 	_yard_of = ""
 	_yard_scene = ""
 	_placed = ""
@@ -1783,6 +1786,8 @@ func _deploy() -> void:
 ## drawn under the loading cover (LoadingScreen).
 func _enter_battle() -> void:
 	LoadingScreen.cover(self, "BATTLE", func() -> void:
+		if _battle != null:
+			return   # entered already: one battle on the glass
 		if run.battle == null:
 			if run.start_battle(_front, _squad) == null:
 				return

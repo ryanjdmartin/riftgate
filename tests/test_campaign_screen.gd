@@ -1226,6 +1226,17 @@ func test_the_menu_stays_over_a_page_it_draws_again() -> void:
 	s._menu.hud_changed.emit()
 	assert_eq(s.get_child(s.get_child_count() - 1), s._menu, "over the campaign's page")
 	s.free()
+	# What the page dropped it holds no longer: a place's picture and its tap kept past the rebuild
+	# would be handed on freed, and the place left running under the next.
+	var held := _drafted()
+	held.scenery = true
+	held._build()
+	held._show_place("room")
+	assert_true(held._room_tex != null and held._room_tap != null, "the showroom stands")
+	held.scenery = false
+	held._build()
+	assert_eq([held._room, held._room_tex, held._room_tap, held._yard_tex], [null, null, null, null], "no place's parts kept past a rebuild")
+	held.free()
 	var g := GauntletScreen.new()
 	g.run = Gauntlet.new(5)
 	g._build()
