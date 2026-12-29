@@ -25,6 +25,7 @@ var left := 12               # the count the player reads (Campaign.convergence_
 var of := 12                 # a run's cells (Campaign.FINALE_AT)
 var struck := 0              # cells its fallen cities took off the end
 var every := 4               # cells a tier
+var tier := 0                # the tier the rifts open at now, from 0 (Campaign.tier)
 var next_tier := -1          # how many more until the rifts open a tier up; -1 for none before the finale
 var first := false           # the run's first battle is still to be fought
 var _t := 0.0
@@ -45,14 +46,10 @@ func show_run(run: Campaign) -> void:
 	of = Campaign.FINALE_AT
 	struck = mini(run.fallen_count(), of)
 	every = Campaign.TIER_EVERY
+	tier = run.tier()
 	next_tier = run.next_tier_in()
 	first = run.first_battle_pending()
 	queue_redraw()
-
-
-## The tier the rifts open at now, from 0.
-func tier() -> int:
-	return _spent() / maxi(1, every)
 
 
 func _spent() -> int:
@@ -64,7 +61,7 @@ func status() -> String:
 	if left <= 0:
 		return "THE FINALE IS DUE"
 	if next_tier > 0:
-		return "TIER %s RIFTS OPEN IN %d" % [Hud.roman(tier() + 2), next_tier]
+		return "TIER %s RIFTS OPEN IN %d" % [Hud.roman(tier + 2), next_tier]
 	return "THE FINALE IN %d" % left
 
 
@@ -128,11 +125,10 @@ func _draw() -> void:
 		var s: float = side
 		draw_line(Vector2(x0 - 6.0, cy + s * (WIDE + 5.0)), Vector2(x1, cy + s * (NARROW + 5.0)), Color(Palette.HUD, 0.55), 1.0)
 	# The tiers, numbered under their cells; the one the rifts open at now picked out.
-	var now := tier()
 	for i in range(tier_x.size()):
 		var from := float(tier_x[i][0])
 		var to := float(tier_x[i][1])
-		var on := i == now and left > 0
+		var on := i == tier and left > 0
 		var word := "TIER %s" % Hud.roman(i + 1)
 		var w := mono.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		var ink := Palette.INK if on else Palette.MUTED

@@ -206,22 +206,10 @@ func _fight(cid: String, mates: Array, c: Dictionary, seed_value: int, agg: Dict
 		var u := db.make_mech(str(id), uid, Vector2i.ZERO, null, [], picks if id == cid and db.branch_error(cid, picks).is_empty() else [])
 		hull_max += u.hull_max
 		sk.add_mech(u)
-	var fielded: Array = []
-	for entry in c["members"]:
-		for k in range(int(entry[1])):
-			var f := db.make_foe(str(entry[0]))
-			var scaled := db.is_boss(str(entry[0])) or db.is_elite(str(entry[0]))
-			if scaled:
-				db.scale_boss(f, 0)   # tier one's numbers, as the runner fields them
-			fielded.append(f)
-			for part in db.parts_for(f):
-				if db.is_boss(str(entry[0])):
-					db.scale_boss(part, 0)   # a boss's parts with it; an elite's at their own (ContentDB.foes_for)
-				fielded.append(part)
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
-	sk.add_foes(fielded)
-	if not Array(c["layout"]).is_empty():
-		sk.layout = Array(c["layout"]).duplicate()
+	var pack := Battle.make_listed_unit(db, c["members"], 0, c["layout"])   # tier one's numbers
+	sk.foe_factory = db.foe_factory()
+	sk.add_foes(db.foes_for(pack), pack)
+	sk.layout = pack.layout.duplicate()
 	sk.begin()
 	var pol: Policy = Policy.make(Policy.GREEDY, seed_value)
 	var me: Skirmish.MechState = sk.mechs[0]

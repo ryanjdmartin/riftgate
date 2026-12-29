@@ -61,11 +61,7 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # the pause menu's keywords page pauses the fight
 	_catch = Control.new()
 	_catch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_catch.mouse_filter = Control.MOUSE_FILTER_STOP   # the tap that closes it reaches nothing under it
-	_catch.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
-			_catch.accept_event()
-			_close.call_deferred())
+	Hud.shuts(_catch, func() -> void: _close.call_deferred())   # out of the input that closed it
 	add_child(_catch)
 	_panel = HudPanel.new(PAD)
 	_panel.fill_alpha = 1.0

@@ -995,7 +995,7 @@ func _draw_cache(c: Dictionary) -> void:
 	var at := center(h)
 	var t := int(c.get("tier", 1))
 	var a := 0.45 if field.unit_at(h) != null or field.wreck_at(h) != null else 1.0
-	var kind := Battlefield.cache_kind(c)
+	var kind := str(c["kind"])
 	if _map3d == null or not Map3D.has_cache_model(kind):
 		_chest(at, t, a, CHEST * 1.3)
 		_map_space()
@@ -1042,7 +1042,7 @@ func tile_still(h: Vector2i) -> Dictionary:
 	var out := {"texture": ImageTexture.create_from_image(img.get_region(region)), "corners": corners}
 	var cache := field.cache_at(h)
 	if not cache.is_empty():
-		var kind := Battlefield.cache_kind(cache)
+		var kind := str(cache["kind"])
 		var at := center(h)
 		var flat := 1.0 - _solid_at(h) if Map3D.has_cache_model(kind) else 0.0
 		var tex := Sprites.map_cache(kind)

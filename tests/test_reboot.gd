@@ -1003,6 +1003,31 @@ func test_a_reboot_heals_every_corrupted_entry() -> void:
 	assert_eq([Effects.corrupt_stacks(m, 0), Effects.corrupt_stacks(m, 1)], [0, 0], "and both are clean")
 
 
+## A reboot is the machine's whole turn (the rules: "a machine that could act more than once, by
+## Rapid, Instant or a grant, gives all of it up"), so no ally's piece gives a rebooting machine
+## its turn back: neither one that buys an ally's action nor one that lets an ally act again
+## takes it for a target, though a reboot leaves its die spent as a use does (the second
+## mechanics audit, 24 December). An ally whose die was spent on a use is a target still.
+func test_no_ally_gives_a_rebooting_machine_its_turn_back() -> void:
+	for kind in ["bought", "again"]:
+		var grant := Face.from_dict({"kind": "buff", "team_rerolls": 1, "ally_action": {"rerolls": 1}}) if kind == "bought" else Face.buff("braced", 1)
+		if kind == "again":
+			grant.act_again = true
+		var giver := _mech(1, "G", Die.single(grant))
+		var cold := _mech(2, "C", _gun(1))
+		var spent := _mech(3, "S", _gun(1))
+		var sk := _fight([giver, cold, spent], [Foe.make("dummy", 900, 0)])
+		sk.start_round()
+		sk.rerolls_left = 3
+		assert_true(sk.reboot_mech(1), "%s: one machine reboots" % kind)
+		assert_true(sk.assign(2, sk.front[0]), "%s: and another spends its die" % kind)
+		var targets := sk.machine_targets_for(sk.mechs[0], sk.mechs[0].face())
+		assert_true(targets.has(sk.mechs[2]), "%s: the one whose die is spent may be given its turn back" % kind)
+		assert_false(targets.has(sk.mechs[1]), "%s: the rebooting one may not" % kind)
+		assert_false(sk.can_assign(0, sk.mechs[1]), "%s: and the drop on it is refused" % kind)
+		assert_true(sk.mechs[1].rebooting and sk.mechs[1].assigned, "%s: it stays as its reboot left it" % kind)
+
+
 ## A grant of no stacks is no status (23 November, the King Gel's Empowered ×0): nothing stands at
 ## nothing to clear.
 func test_a_grant_of_no_stacks_stands_no_status() -> void:

@@ -61,7 +61,7 @@ func _geometry(root: Node3D) -> Dictionary:
 		var mi: MeshInstance3D = c
 		if mi.has_meta("is_trace") or not mi.visible:
 			continue
-		var xf := MechWeld._rel(mi, root)
+		var xf := MechWeld.frame_in(mi, root)
 		var am: ArrayMesh = mi.mesh
 		for s in range(am.get_surface_count()):
 			var src := am.surface_get_material(s)
@@ -88,7 +88,7 @@ func _edges(root: Node3D) -> Dictionary:
 			continue
 		var key := _group_of(mi, root)
 		var acc: PackedVector3Array = pts.get(key, PackedVector3Array())
-		acc.append_array(MechWeld._rel(mi, root) * TraceLines.edge_points(mi.mesh))
+		acc.append_array(MechWeld.frame_in(mi, root) * TraceLines.edge_points(mi.mesh))
 		pts[key] = acc
 	var out := {}
 	for k in pts.keys():
@@ -102,7 +102,7 @@ func _corners(root: Node3D) -> PackedVector3Array:
 	for c in root.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = c
 		if mi.visible:
-			out.append_array(MechWeld._rel(mi, root) * MechWeld.corners(mi))
+			out.append_array(MechWeld.frame_in(mi, root) * MechWeld.corners(mi))
 	return out
 
 

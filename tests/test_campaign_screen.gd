@@ -160,6 +160,21 @@ func test_intel_reads_the_party_the_run_and_the_codex() -> void:
 	s.free()
 
 
+## THE RUN counts what the battles paid whole, the performance bonus with the take, and Anathema in
+## pips, as a fight's summary does.
+func test_intel_counts_the_bonus_and_anathema_in_pips() -> void:
+	var s := _past_the_first()
+	s.run.history[0]["salvage"] = 90
+	s.run.history[0]["bonus"] = 100
+	s.run.anathema = {str(s._db.factions.keys()[0]): 350}
+	s._show_view("intel")
+	assert_true(press(s._fixed, "THE RUN"), "the run's tab")
+	var said := said_on(s._list)
+	assert_true(said.contains("SALVAGE EARNED\n190\n"), "both of a battle's payments")
+	assert_true(said.contains("\n3.5\n"), "three and a half pips")
+	s.free()
+
+
 func test_the_first_battle_is_a_choice_of_front_with_no_stand_down() -> void:
 	var s := _drafted()
 	s._show_view("map")
@@ -414,7 +429,7 @@ func test_a_frames_page_refits_in_its_panel() -> void:
 	assert_eq(s._open_uid, m.uid, "its own")
 	assert_true(press(s._panel, "STATS") and said_on(s._callout).contains("HULL"), "its stats unfold")
 	var fixed: int = s._db.chassis[m.chassis].get("fixed", []).size()
-	assert_eq(_die_on(s._list), range(s._unit(m).die.faces.size()), "its die, a tile an entry")
+	assert_eq(_die_on(s._list), range(s.run.make_unit(m).die.faces.size()), "its die, a tile an entry")
 	if fixed > 0:
 		assert_true(press_it(thing(s._list, 0)) and s._pick.is_empty() and s._info != null, "an Integrated entry is read")
 	assert_true(press_it(thing(s._list, fixed)), "a hardpoint's opens")
@@ -747,6 +762,79 @@ func test_a_city_with_no_rift_offers_its_repair() -> void:
 	s.free()
 
 
+## The forfeit is the capital's alone: with the finale due, every Frame in the shop and no rush to
+## be paid, REPAIR on a quiet city still mends that city, and only the capital's sheet gives the run up.
+func test_a_repair_never_gives_the_capital_up() -> void:
+	var s := _past_the_first()
+	s.run.convergence = Campaign.FINALE_AT
+	s.run._open_rifts()
+	var quiet := ""
+	for id in s.run.cities:
+		var c: Campaign.City = s.run.cities[id]
+		if not c.capital and not c.fallen:
+			quiet = str(id)
+			c.rift = {}
+			c.gate = c.gate_max - 50
+			break
+	for m in s.run.roster:
+		m.shop = 1
+	s.run.salvage = 100
+	assert_true(s.run.finale_due() and not s.run.can_rush_any(), "nobody to field the finale with")
+	s._show_view("map")
+	s._choose_front(quiet)
+	assert_eq(s._primary.text, "REPAIR", "a quiet city's sheet offers its repair")
+	s._on_primary()
+	assert_eq([s.run.state, s.run.cities[quiet].gate], [Campaign.PICK, Campaign.CITY_GATE], "the city is mended, and the run stands")
+	s._choose_front(s.run.capital().id)
+	assert_eq(s._primary.text, "FORFEIT", "the capital's offers the forfeit")
+	s._on_primary()
+	assert_true(s.run.state == Campaign.OVER and s.run.capital().fallen, "and gives it up")
+	assert_true(s._phase() == "report" and not s._band.visible, "the run's last report shows no count: there is nothing left to count to")
+	s.free()
+
+
+## The finale is fought for the capital: lost or conceded, its report says the capital falls, never a
+## city's fall and its toll on a gate that has gone.
+func test_a_finale_lost_reports_the_capital_fallen_and_no_toll() -> void:
+	for outcome in [Battle.Outcome.GATE_FALLEN, Battle.Outcome.WITHDRAWN]:
+		var s := _past_the_first()
+		s.run.convergence = Campaign.FINALE_AT - 1
+		s.run.pass_turn()
+		assert_eq(s.run.fronts(), [s.run.capital().id], "the finale is due")
+		s._choose_front(s.run.capital().id)
+		_fight(s, outcome)
+		var said := said_on(s._panel)
+		var conceded: bool = outcome == Battle.Outcome.WITHDRAWN
+		assert_eq(s._title.text, "WITHDRAWN. THE CAPITAL FALLS" if conceded else "THE CAPITAL FALLS", "the title")
+		assert_false(said.contains("THE CITY") or said.contains("GATE -"), "no city's fall, and no toll: %s" % said)
+		assert_false(said.contains("THE BATTLE"), "nor a heading with nothing under it")
+		s._on_primary()
+		assert_eq(s._title.text, "THE RUN IS LOST", "and the run is over")
+		s.free()
+
+
+## Once the finale is due no turn is left to bleed a city, so no plate says when one falls.
+func test_no_city_is_said_to_fall_once_the_finale_is_due() -> void:
+	var c := Campaign.new(7)
+	c.history.append({"turn": 0, "result": "withdrew"})
+	var open := c.fronts()
+	var map := MissionMap.new()
+	map.setup(ContentDB.load_default(), Vector2(720, 1280))
+	map.show_run(c, str(open[0]))
+	assert_true(_plate(map, str(open[1])).contains("FALLS IN") and _plate(map, str(open[1])).contains("THEN"), "a front left alone says both: %s" % _plate(map, str(open[1])))
+	c.convergence = Campaign.FINALE_AT - 1
+	c.pass_turn()
+	assert_eq(c.fronts(), [c.capital().id], "the finale is due")
+	map.show_run(c, c.capital().id)
+	for id in open:
+		assert_false(_plate(map, str(id)).contains("FALLS") or _plate(map, str(id)).contains("THEN"), "neither with the finale due: %s" % _plate(map, str(id)))
+	map.free()
+
+
+func _plate(map: MissionMap, id: String) -> String:
+	return " | ".join((map._plates[id]["lines"] as Array).map(func(l) -> String: return str(l[0])))
+
+
 func test_a_stand_down_asks_first_and_reports_what_it_took() -> void:
 	var s := _past_the_first()
 	s._show_view("map")
@@ -864,6 +952,15 @@ func test_the_places_build_and_show_the_run() -> void:
 		lines += str(l[0]) + "\n"
 	assert_true(lines.contains(MissionMap.city_name(s._db, s.run.cities[front])), "its plate names it")
 	assert_true(lines.contains("FALLS IN"), "and says how long it holds")
+	# Where the table's eye stands is the glass's and the pages' to say, never the city's: a city
+	# chosen, or the run shown anew, searches no framing again (the campaign code audit, 25 December).
+	var table := s._map.table
+	var eye: Vector3 = table._eye_goal
+	table._eye_goal = eye + Vector3.ONE
+	table.choose(str(s.run.fronts()[1]))
+	table.sync(HoloTable.sites_of(s.run), HoloTable.dial_of(s.run), front)
+	assert_eq(table._eye_goal, eye + Vector3.ONE, "the table framed no second time")
+	table._eye_goal = eye
 	s._choose_front(front)
 	_fight(s, Battle.Outcome.VICTORY)
 	s._on_primary()
@@ -885,6 +982,14 @@ func test_the_places_build_and_show_the_run() -> void:
 	var other := str(s._items_now()[s._items_now().size() - 1]["key"])
 	s._show_item(other)
 	assert_eq(s._room.featured(), other, "and another as it is chosen")
+	# A siege is on its city's prices: they come down on the cards as its gate is mended, the room
+	# standing as it was.
+	var city: Campaign.City = s.run.cities[other.get_slice("|", 0)]
+	for gate in [city.gate_max / 2, city.gate_max]:
+		city.gate = gate
+		s._refresh()
+		var card: Label3D = s._room._displays[other]["price"]
+		assert_eq(card.text, str(int(s._items_now().filter(func(w) -> bool: return str(w["key"]) == other)[0]["price"])), "its card says what it costs now, the gate at %d" % gate)
 	s.free()
 
 
@@ -1037,6 +1142,147 @@ func test_a_slot_buys_off_the_shelf_on_the_bill() -> void:
 	s.free()
 
 
+## A page whose every change is taken back is a page unchanged: nothing to save and nothing asked,
+## whatever order the pieces came back to the stores and the shelf in.
+func test_a_frames_page_put_back_as_it_was_has_nothing_to_save() -> void:
+	var s := _past_the_first()
+	s.run.salvage = 100000
+	var m: Campaign.Machine = s.run.ready_machines()[0]
+	var worn := str(m.loadout[0])
+	var stored: Array = s.run.buildable().filter(func(id) -> bool: return str(id) != worn).slice(0, 2)
+	for id in stored:
+		s.run.components[id] = 1
+	s._open_frame(m.uid)
+	s._fit(m.uid, 0, str(stored[0]))
+	assert_true(s._dirty(), "a piece swapped is a change")
+	s._fit(m.uid, 0, worn)
+	assert_false(s._dirty(), "and swapped back, none")
+	# Two of one shop's, the first dropping off the bill as the second goes on over it.
+	var city := ""
+	var keys: Array = []
+	for id in s.run.shelf.keys():
+		keys = s._items_now().filter(func(w) -> bool: return str(w["kind"]) == "component" and str(w["key"]).begins_with(str(id) + "|")).map(func(w) -> String: return str(w["key"]))
+		if keys.size() >= 2:
+			city = str(id)
+			break
+	assert_false(city.is_empty(), "a shop with two components")
+	var shelf: Array = s.run.shelf[city].duplicate(true)
+	s._buy_into(m.uid, 0, str(keys[0]))
+	s._buy_into(m.uid, 0, str(keys[1]))
+	s._fit(m.uid, 0, worn)
+	assert_eq(s.run.shelf[city], shelf, "bought and put back, the shelf stands in its order")
+	assert_eq([s._bill(), s._dirty()], [0, false], "and nothing is owed or changed")
+	s._on_back()
+	assert_true(s._phase() == "hangar" and s._info == null, "BACK leaves unasked")
+	s.free()
+
+
+## An upgrade undone takes its slot away, and a module bought into that slot on the page goes back to
+## its shelf with its price, as any item taken off again does.
+func test_an_upgrade_undone_gives_back_the_module_bought_into_its_slot() -> void:
+	var db := ContentDB.load_default()
+	var chassis := ""
+	var pick := ""
+	for id in db.chassis.keys():
+		if not db.chassis_runnable(str(id)):
+			continue
+		for p in db.upgrade_picks(str(id), []):
+			if db.module_slots(str(id), [str(p)], 2) > db.module_slots(str(id), [], 1):
+				chassis = str(id)
+				pick = str(p)
+	assert_false(chassis.is_empty(), "a Frame whose first upgrade adds a slot")
+	var s := CampaignScreen.new()
+	s.scenery = false
+	s.setup(Campaign.new(7, [chassis, "kite" if chassis != "kite" else "puffin"]), 7)
+	s.run.history.append({"result": "won"})   # past the first battle, so the shelf stands
+	s.run.convergence = Campaign.TIER_EVERY
+	s.run.restock()
+	s.run.salvage = 100000
+	var m: Campaign.Machine = s.run.roster[0]
+	s._open_frame(m.uid)
+	s._upgrade(m.uid, pick)
+	var slot := s.run.module_slots(m) - 1
+	while m.modules.size() < slot:   # the slots it had are full
+		var filler := str(s._db.modules.keys()[m.modules.size()])
+		s.run.modules[filler] = 1
+		s._ledger["modules"][filler] = 1
+		s.run.fit_module(m.uid, m.modules.size(), filler)
+	var items: Array = s._items_now().filter(func(w) -> bool: return str(w["kind"]) == "module")
+	assert_false(items.is_empty(), "a shop with a module")
+	s._buy_into(m.uid, slot, str(items[0]["key"]))
+	assert_eq(str(m.modules[slot]), str(items[0]["id"]), "bought into the slot the upgrade added")
+	s._undo_upgrade(m.uid)
+	assert_eq([m.modules.size(), s._bill()], [slot, 0], "undone, the slot is gone and nothing is owed")
+	assert_false(s._item_at(str(items[0]["key"])).is_empty(), "the module back on its shelf")
+	assert_eq(int(s.run.modules.get(str(items[0]["id"]), 0)), int((s._ledger["modules"] as Dictionary).get(str(items[0]["id"]), 0)), "and not in the stores")
+	s.free()
+
+
+## The settings draw the page again behind them, and stay in front of what they drew, the phone's
+## back still theirs.
+func test_the_menu_stays_over_a_page_it_draws_again() -> void:
+	var s := _drafted()
+	s._open_menu()
+	s._menu.hud_changed.emit()
+	assert_eq(s.get_child(s.get_child_count() - 1), s._menu, "over the campaign's page")
+	s.free()
+	var g := GauntletScreen.new()
+	g.run = Gauntlet.new(5)
+	g._build()
+	g._open_menu()
+	g._menu.hud_changed.emit()
+	assert_eq(g.get_child(g.get_child_count() - 1), g._menu, "over the Gauntlet's")
+	g.free()
+	var m: MainMenu = load("res://game/main_menu.gd").new()
+	m.scenery = false
+	m.build(MenuSetup.defaults(ContentDB.load_default()))
+	m._open_settings()
+	m._settings.hud_changed.emit()
+	assert_eq(m.get_child(m.get_child_count() - 1), m._settings, "and over the main menu's")
+	m.free()
+
+
+## A codex opened from a popup stands over it: the briefing's intel, its boss's tile tapped.
+func test_a_codex_opened_from_a_popup_stands_over_it() -> void:
+	var s := _drafted()
+	s._show_view("map")
+	s._choose_front(str(s.run.fronts()[0]))
+	s._on_primary()
+	assert_true(press(s._list, "INTEL ON THE RIFT") or press(s._fixed, "INTEL ON THE RIFT"), "the briefing's intel")
+	assert_true(press_it(thing(s._info, str(s.run.front(s._front)["boss"]))), "its boss's tile")
+	assert_true(s._codex.is_open(), "opens its codex")
+	assert_true(s._codex.get_index() > s._info.get_index(), "over the popup it was opened from")
+	s.free()
+
+
+## A finger's tap that shuts a popup is the popup's alone: Godot gives it twice, as the mouse and
+## then as a touch, and a button under a popup gone at the first would take the second.
+func live_test_a_tap_that_shuts_a_popup_presses_nothing_under_it() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s := CampaignScreen.new()
+	s.scenery = false
+	s.run = Campaign.new(7)
+	vp.add_child(s)
+	_settle(vp, s)
+	var menu: Control = s._head.find_children("*", "BaseButton", true, false).filter(func(b) -> bool: return b is HudButton and (b as HudButton).text == "MENU")[0]
+	var at := menu.get_global_rect().get_center()
+	s._explain_convergence()
+	_settle(vp, s)
+	_tap(vp, at)
+	assert_true(s._info == null, "a tap outside a popup shuts it")
+	assert_true(s._menu == null or not s._menu.is_open(), "and never presses MENU under it")
+	s._read_codex(s._db.codex_for_unit(s.run.make_unit(s.run.roster[0])))
+	_settle(vp, s)
+	_tap(vp, at)
+	assert_false(s._codex.is_open(), "a codex the same")
+	assert_true(s._menu == null or not s._menu.is_open(), "nor MENU under that")
+	_tap(vp, at)
+	assert_true(s._menu != null and s._menu.is_open(), "which a tap of its own opens")
+	vp.queue_free()
+
+
 ## The phone's own back (22 December: it shut the app from the hangar, Godot's default) is BACK in
 ## a run's places, shuts the menu a page at a time, opens it where there is no BACK (Ryan: "should
 ## open the menu, not quit"), in a battle, a fight and the Gauntlet too, and never leaves a mode.
@@ -1072,9 +1318,25 @@ func live_test_the_phones_back_is_back_and_never_shuts_the_app_in_a_run() -> voi
 	s._deploy()
 	_back_opens_the_menu(menu, s._battle, "a campaign's battle")
 	assert_false(s._menu.is_open(), "the run's own menu under it left shut")
-	s._battle._toggle_log_full()
+	s._battle._on_hex_held(s._battle.battle.field.packs()[0].pos)
+	var formation: FormationBox = s._battle._formation
+	assert_true(formation.is_open(), "a pack held opens its formation")
+	for cell in formation._grid.cells:
+		if not str(cell).is_empty():
+			formation.foe_tapped.emit(str(cell))
+			break
+	assert_true(s._battle._codex.is_open(), "a Sprite of it its codex")
 	menu._phone_back()
-	assert_false(s._battle._log_full.visible or s._battle._menu.is_open(), "the battle's log open shuts first")
+	assert_true(formation.is_open() and not s._battle._codex.is_open(), "which goes back to the formation")
+	menu._phone_back()
+	assert_false(formation.is_open() or s._battle._menu.is_open(), "and the formation shuts before any menu")
+	s._battle._log.toggle()
+	menu._phone_back()
+	assert_false(s._battle._log.visible or s._battle._menu.is_open(), "the battle's log the same")
+	s._battle._ask_end_turn()
+	menu._phone_back()
+	assert_false(s._battle._question.visible or s._battle._menu.is_open(), "and END TURN's question")
+	assert_eq(s._battle.battle.field.phase, 0, "answered NO")
 	_leave_mode(menu)
 	menu._show(_fight_screen())
 	var fight: SkirmishScreen = menu._current
@@ -1082,6 +1344,14 @@ func live_test_the_phones_back_is_back_and_never_shuts_the_app_in_a_run() -> voi
 	fight._open_codex(ContentDB.load_default().codex_for_unit(fight.sk.mechs[0].unit))
 	menu._phone_back()
 	assert_false(fight._codex.is_open() or fight._menu.is_open(), "the fight's codex shuts first")
+	fight._log.toggle()
+	menu._phone_back()
+	assert_false(fight._log.visible or fight._menu.is_open(), "and its log")
+	fight._on_end_turn()
+	assert_true(fight._question.visible, "asked over unspent dice")
+	menu._phone_back()
+	assert_false(fight._question.visible or fight._menu.is_open(), "and END TURN's question")
+	assert_eq(fight.sk.round, 1, "answered NO")
 	_leave_mode(menu)
 	var g := GauntletScreen.new()
 	g.run = Gauntlet.new(5)

@@ -209,8 +209,15 @@ func _frame(name: String) -> Unit:
 	return u
 
 
-## A fight where one Sprite's move is `effect` on Frame A, guarded by `guard` ("ward", "rage" or
-## ""), played through the Sprites' turn. Returns [the fight, A, the Sprite].
+## An immunity to every debuff while Juggernaut holds (the Wild Boar's Unstoppable I), on a Frame a
+## Barrier gives it.
+const JUGGERNAUT := {"id": "test_jug", "name": "Jug", "description": "", "effects": [
+	{"trigger": "static", "effect": "juggernaut_form"},
+	{"trigger": "static", "effect": "immune", "value": "debuffs", "when": "juggernaut"}]}
+
+
+## A fight where one Sprite's move is `effect` on Frame A, guarded by `guard` ("ward", "rage",
+## "juggernaut" or ""), played through the Sprites' turn. Returns [the fight, A, the Sprite].
 func _move_on_frame(effect: String, guard: String) -> Array:
 	var sk := Skirmish.new(1, 3)
 	var a := _frame("A")
@@ -230,6 +237,8 @@ func _move_on_frame(effect: String, guard: String) -> Array:
 	elif guard == "rage":
 		Effects.stack(a, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
 		sk.mechs[0].heat = 3
+	elif guard == "juggernaut":
+		a.grant_passive(JUGGERNAUT)
 	caster.action = move
 	caster.target = sk.mechs[0]
 	sk.end_round()
@@ -275,18 +284,19 @@ func test_a_frames_ward_turns_every_sprite_move_away_and_stands() -> void:
 		assert_true("\n".join(sk.log).contains("A's Ward turns it away"), "%s: told: %s" % [effect, "\n".join(sk.log)])
 
 
-func test_a_rage_turns_every_debuff_a_sprite_lays_and_nothing_else() -> void:
-	for effect in MOVES.keys():
-		var fight := _move_on_frame(effect, "rage")
-		var sk: Skirmish = fight[0]
-		var debuff: bool = MOVES[effect]
-		assert_eq(_move_landed(effect, fight[1], fight[2]), not debuff, "%s: %s" % [effect, "a Rage turns a debuff away" if debuff else "it lays no debuff: a Rage turns nothing"])
-		if debuff:
-			assert_true("\n".join(sk.log).contains("A's Rage turns it away"), "%s: told" % effect)
+func test_a_rage_or_a_juggernaut_immune_to_debuffs_turns_every_one_a_sprite_lays_and_nothing_else() -> void:
+	for guard in ["rage", "juggernaut"]:
+		for effect in MOVES.keys():
+			var fight := _move_on_frame(effect, guard)
+			var sk: Skirmish = fight[0]
+			var debuff: bool = MOVES[effect]
+			assert_eq(_move_landed(effect, fight[1], fight[2]), not debuff, "%s: %s" % [effect, "a %s turns a debuff away" % guard if debuff else "it lays no debuff: a %s turns nothing" % guard])
+			if debuff:
+				assert_true("\n".join(sk.log).contains("A's %s turns it away" % guard.capitalize()), "%s: told" % effect)
 
 
 func test_a_blows_riders_meet_the_same_question() -> void:
-	for guard in ["ward", "rage"]:
+	for guard in ["ward", "rage", "juggernaut"]:
 		var sk := Skirmish.new(1, 3)
 		var a := _frame("A")
 		sk.add_mech(a)
@@ -298,6 +308,9 @@ func test_a_blows_riders_meet_the_same_question() -> void:
 		sk.start_round()
 		if guard == "ward":
 			Effects.grant_buff(a, "ward", 1, "test", sk.round)
+		elif guard == "juggernaut":
+			a.grant_passive(JUGGERNAUT)
+			Effects.grant_buff(a, "braced", 2, "test", sk.round)   # Armoured gives it too, and lets the blow by
 		else:
 			Effects.stack(a, Effects.STATUS["rage"], Effects.SKIRMISH, "rage", 1, Effects.DECAY_NONE)
 			sk.mechs[0].heat = 3
@@ -310,7 +323,7 @@ func test_a_blows_riders_meet_the_same_question() -> void:
 			assert_false(Effects.has(a, id), "%s turns %s away" % [guard, id])
 		assert_false(Effects.is_entry_disabled(a, 0) or Effects.jams_waiting(a) > 0, "%s turns the jam away" % guard)
 		assert_eq(Effects.corrupt_stacks(a, 0), 0, "%s turns the corruption away" % guard)
-		assert_true("\n".join(sk.log).contains("A's %s turns away storm's riders" % ("Ward" if guard == "ward" else "Rage")), "%s: told once" % guard)
+		assert_true("\n".join(sk.log).contains("A's %s turns away storm's riders" % guard.capitalize()), "%s: told once" % guard)
 
 
 func test_a_cleanse_lifts_a_doom_and_a_rage_turns_one() -> void:

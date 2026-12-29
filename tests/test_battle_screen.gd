@@ -314,15 +314,15 @@ func test_end_turn_asks_while_a_machine_can_still_act() -> void:
 	var b := s.battle
 	assert_eq(s._resolve_btn.text, "END TURN", "nothing entered")
 	s._on_main_button()
-	assert_true(s._confirm.visible and s._confirm_shade.visible, "END TURN asks first")
-	assert_eq(s._confirm_text.text, "%d machines can still move or fight. End the turn anyway?" % b.mechs().size(), "in plain words")
+	assert_true(s._question.visible, "END TURN asks first")
+	assert_eq(s._question.text.text, "%d Frames can still move or fight. End the turn anyway?" % b.mechs().size(), "in plain words")
 	assert_eq(b.field.phase, 0, "and nothing has ended")
-	s._hide_confirm()
-	assert_false(s._confirm.visible, "NO puts it away")
+	s._question.shut()
+	assert_false(s._question.visible, "NO puts it away")
 	assert_eq(b.field.phase, 0, "with the turn as it was")
 	s._on_main_button()
-	s._confirm_yes()
-	assert_false(s._confirm.visible, "YES puts it away")
+	s._question.yes()
+	assert_false(s._question.visible, "YES puts it away")
 	assert_eq(b.field.phase, 1, "and ends the turn")
 	assert_true(s._board._title().ends_with("TURN 02"), "the next turn opens")
 	assert_true(b.forced.is_empty(), "with no catch to fight first")
@@ -331,7 +331,7 @@ func test_end_turn_asks_while_a_machine_can_still_act() -> void:
 	s._refresh()
 	assert_true(s._resolve_btn.pulse, "nothing left: the button pulses")
 	s._on_main_button()
-	assert_false(s._confirm.visible, "and ends the turn without asking")
+	assert_false(s._question.visible, "and ends the turn without asking")
 	assert_eq(b.field.phase, 2, "at once")
 	s.free()
 
@@ -420,7 +420,7 @@ func test_a_tap_on_a_pack_with_a_machine_in_hand_orders_it_and_engage_opens_the_
 	for f in sk.field_foes():
 		f.hp = 0
 	s._skirmish._end_turn_now()
-	assert_true(s._skirmish._overlay.visible, "skirmish outcome shown")
+	assert_true(s._skirmish._outcome.visible, "skirmish outcome shown")
 	s._on_skirmish_back()
 	assert_eq(s._skirmish, null, "skirmish screen gone")
 	assert_false(b.field.units.has(sq), "pack wiped")
@@ -781,6 +781,99 @@ func test_the_engage_light_falls_on_the_packs_the_engine_lets_it_fight() -> void
 	assert_true(s._map.may_fight.is_valid(), "the screen hands the map the engine's rule")
 
 
+## A finger's tap that puts the readout away is the readout's alone: it lies over the board's LOG, and
+## Godot gives a tap twice, as the mouse and then as a touch.
+func live_test_a_tap_that_puts_the_readout_away_presses_nothing_under_it() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s := _screen()
+	vp.add_child(s)
+	s._on_hex_tapped(s.battle.field.packs()[0].pos)
+	assert_true(s._details.visible, "a pack's readout up")
+	var log_btn: HudButton = null
+	for b in s.find_children("*", "HudButton", true, false):
+		if (b as HudButton).text == "LOG":
+			log_btn = b
+	var at := log_btn.get_global_rect().get_center()
+	assert_true(s._details.get_global_rect().has_point(at), "over the board's LOG")
+	_tap(vp, at)
+	assert_false(s._details.visible, "a tap puts it away")
+	assert_false(s._log.visible, "and opens no log")
+	_tap(vp, at)
+	assert_true(s._log.visible, "the next one does")
+	vp.free()
+
+
+## A finger on a keyword of the docked readout opens its tip and leaves the readout up: the tap is the
+## word's, both halves of it, never the panel's to shut on.
+func live_test_a_finger_on_a_word_of_the_docked_readout_opens_its_tip() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var s := _screen()
+	vp.add_child(s)
+	var words := 0
+	var seen := {}
+	for h in s.battle.map.terrain:
+		var ground: String = s.battle.map.ground_id(h)
+		if seen.has(ground) or s.battle.field.unit_at(h) != null:
+			continue
+		seen[ground] = true
+		s._select(null)
+		s._on_hex_tapped(h)
+		_lay_out(vp)
+		if not s._details.visible or s._details_entry._hits.is_empty():
+			continue
+		words += 1
+		_tap(vp, s._details_entry.get_global_transform() * (s._details_entry._hits[0]["rect"] as Rect2).get_center())
+		assert_true(KeywordTip.current() != null, "%s: its word's tip opens" % ground)
+		assert_true(s._details.visible, "%s: over the readout, which stays" % ground)
+		KeywordTip.close_open()
+	assert_true(words > 0, "a ground whose readout carries a word")
+	vp.free()
+
+
+## A finger on a formation's Sprite opens its codex and leaves it open: the touch that follows the
+## press it opened on lands on nothing of the codex's.
+func live_test_a_finger_on_a_formations_sprite_opens_its_codex() -> void:
+	for tall in [1280, 1616]:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(720, tall)
+		(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+		var s := _screen()
+		vp.add_child(s)
+		var pack: Unit = s.battle.field.packs()[0]
+		s._formation.open("A PACK", "", FormationBox.cells_of(pack, s.battle.columns))
+		_lay_out(vp)
+		var held := 0
+		for i in range(8):
+			var fid := str(s._formation._grid.cells[i])
+			if fid.is_empty():
+				continue
+			held += 1
+			_tap(vp, s._formation._grid.get_global_transform() * s._formation._grid.cell_rect(i).get_center())
+			assert_true(s._codex.is_open(), "cell %d's codex stays open at %d" % [i, tall])
+			s._codex._go_back()
+			_lay_out(vp)
+			assert_true(s._formation.visible, "and BACK shows the formation again")
+		assert_true(held > 0, "a pack to look at")
+		# Wherever on its plate: a short entry's own BACK stands under the foot of a front cell.
+		for fid in s.battle.db.foes:
+			if str(s.battle.db.foes[fid].get("status", "")) == "planned":
+				continue
+			for foot in [Vector2(6.0, -6.0), Vector2(-6.0, -6.0)]:
+				s._formation.open("A PACK", "SUBTITLE", [str(fid)])
+				_lay_out(vp)
+				var cell := FormationBox.cell_span(s._formation._grid.cells, 0, s._formation._grid.cell_rect)
+				_tap(vp, s._formation._grid.get_global_transform() * (Vector2(cell.position.x if foot.x > 0.0 else cell.end.x, cell.end.y) + foot))
+				assert_true(s._codex.is_open() and not s._formation.visible, "%s: its codex stays open at %d, tapped at a corner" % [fid, tall])
+				_lay_out(vp)   # the plate where this entry leaves it, as the next tap finds it
+				s._codex.close()
+				s._formation.visible = false
+		vp.free()
+
+
 ## Dismissing the readout clears the pack looked at with its hex, so the map draws its fight marks
 ## no longer (the battle screen audit, Bug 4: the pack was kept in a variable of its own, cleared
 ## apart from the hex, and the marks stayed after the panel was gone).
@@ -952,8 +1045,8 @@ func test_a_wipe_shows_the_loss_display_and_the_city_falling() -> void:
 	b._check_outcome()
 	assert_eq(b.outcome, Battle.Outcome.WRECKED, "a wipe")
 	s._show_outcome()
-	assert_true(s._overlay.visible, "the loss display")
-	assert_eq(s._overlay_text.text, Templates.say("hud.outcome_wrecked"), "the city falls in its words")
+	assert_true(s._outcome.visible, "the loss display")
+	assert_eq(s._outcome.text.text, Templates.say("hud.outcome_wrecked"), "the city falls in its words")
 	assert_eq(f.gate_hp, gate, "the battle's own gate is untouched")
 	s.free()
 
@@ -1013,7 +1106,7 @@ func test_the_readout_carries_a_picture_at_its_right() -> void:
 	if not cache.is_empty() and f.unit_at(cache["pos"]) == null:
 		s._on_hex_tapped(cache["pos"])
 		assert_eq(int(s._details_entry.lines[0]["hex"]["chest"]), int(cache["tier"]), "a cache's chest")
-		assert_eq(s._details_entry.lines[0]["hex"]["picture"], Sprites.map_cache(Battlefield.cache_kind(cache)), "under it the token the map stands for it (Ryan, 4 December: \"the exact model/sprite on the hex as it looks on the map\")")
+		assert_eq(s._details_entry.lines[0]["hex"]["picture"], Sprites.map_cache(str(cache["kind"])), "under it the token the map stands for it (Ryan, 4 December: \"the exact model/sprite on the hex as it looks on the map\")")
 	s.free()
 
 
@@ -1368,7 +1461,7 @@ func test_the_enemys_turn_shows_what_it_did_in_order() -> void:
 	assert_eq(events.map(func(ev: Dictionary) -> String: return str(ev["kind"])), ["strike", "strike"], "the strikes alone")
 	assert_true(f.locks.is_empty(), "the locks taken all the same")
 	s._after_turn()
-	assert_true(s._overlay.visible, "the outcome follows the strikes")
+	assert_true(s._outcome.visible, "the outcome follows the strikes")
 	s.free()
 
 
@@ -1482,10 +1575,10 @@ func test_a_hunter_that_turns_while_the_player_plans_is_declared_at_rest() -> vo
 	var hunter: Unit = b.field.packs()[0]
 	var m: Unit = b.mechs()[0]
 	b.field.locks = [[hunter.id, m.id]]
-	s._overlay.visible = true
+	s._outcome.visible = true
 	s._process(0.016)
 	assert_eq(b.field.locks.size(), 1, "under the overlay it waits")
-	s._overlay.visible = false
+	s._outcome.visible = false
 	s._process(0.016)
 	assert_true(b.field.locks.is_empty(), "at rest it is taken")
 	assert_true(s._band != null and is_instance_valid(s._band), "and declared on the band")
@@ -1730,8 +1823,8 @@ func test_gate_falling_shows_the_outcome() -> void:
 	load("res://tests/test_battle.gd").threaten_gate(b, sq)
 	s._refresh()
 	s._on_end_turn()
-	assert_true(s._overlay.visible, "overlay shown")
-	assert_eq(s._overlay_title.text, "GATE FALLEN", "title")
+	assert_true(s._outcome.visible, "overlay shown")
+	assert_eq(s._outcome.title.text, "GATE FALLEN", "title")
 	assert_true(s._resolve_btn.disabled, "no more turns")
 	s.free()
 
@@ -2474,7 +2567,7 @@ func test_the_fights_outcome_shows_its_summary_the_meter_growing_to_what_it_pays
 	for f in screen.sk.field_foes():
 		f.hp = 0
 	screen._end_turn_now()
-	assert_true(screen._overlay.visible, "the outcome shows")
+	assert_true(screen._outcome.visible, "the outcome shows")
 	var worth := ContentDB.worth_of(sq.squad)
 	var dropped := 0
 	for d in b.fight_drops():

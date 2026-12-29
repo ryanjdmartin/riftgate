@@ -1098,11 +1098,6 @@ func level_form(charges: int) -> Face:
 	return c
 
 
-## The most Charges a form of the piece asks: its levels' count, nought for a piece with none.
-func top_level() -> int:
-	return levels.size()
-
-
 ## The musters a charged spend costs (one unless the draft says more).
 func muster_price() -> int:
 	return maxi(1, int(charged.get("muster", 1)))
@@ -1429,15 +1424,15 @@ func describe() -> String:
 			for line in keyword_lines():
 				# A numbered keyword with its number: the stacks each hit leaves (Ablate, Cryo, Brittle,
 				# Sap, Volatile Gas, Aftershock), Purge N's stacks off each buff (the audit's thirteenth bug, 8
-				# November), what each Sprite past the target or each conductor takes (area by shape and
-				# Chain; a debuff's deals nothing). Each line of it, under its own condition.
+				# November), what each Sprite past the target or each conductor takes (area by shape, a
+				# debuff's dealing nothing, and Chain). Each line of it, under its own condition.
 				var k := int(line["keyword"])
 				var n := -1
 				if k in [Keyword.ABLATE, Keyword.CRYO, Keyword.BRITTLE, Keyword.SAP, Keyword.VOLATILE_GAS, Keyword.AFTERSHOCK]:
 					n = int(line["number"])
 				elif k == Keyword.DISPEL:
 					n = maxi(1, int(line["number"]))
-				if (AREA_KEYWORDS.has(k) or k == Keyword.CHAIN) and not is_debuff():
+				elif k == Keyword.CHAIN or (AREA_KEYWORDS.has(k) and not is_debuff()):
 					n = int(line["number"])
 				s += " " + (Templates.say("term.count", {"term": keyword_word(k), "n": n}) if n >= 0 else keyword_word(k))
 				if not (line["gate"] as Dictionary).is_empty():

@@ -16,7 +16,7 @@ extends Control
 ##   double-tap  -> `double_tapped`   lock or unlock (Ryan, 5 December: "the die lock will need to
 ##                                    change from hold to double-tap, so that will be the only place the
 ##                                    delay will still exist")
-##   hold        -> `held` / `hold_released`   the whole die (the screen opens it), as a hold opens a codex
+##   hold        -> `held`            the whole die (the screen opens it), as a hold opens a codex
 ##   drag        -> `drag_started` / `drag_moved(pos)` / `drag_ended(pos)`   spend the face on a target
 ## With `confirm_taps` a tap lands only once the double-tap window has passed with no second tap,
 ## so a double-tap never shows a tap's work; the face lights from the touch until the tap lands.
@@ -24,7 +24,6 @@ extends Control
 signal tapped
 signal double_tapped
 signal held
-signal hold_released
 signal drag_started
 signal drag_moved(global_pos: Vector2)
 signal drag_ended(global_pos: Vector2)
@@ -172,9 +171,7 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			if _dragging:
 				drag_ended.emit(event.global_position)
-			elif _holding:
-				hold_released.emit()
-			elif _pressed:
+			elif _pressed and not _holding:
 				var now := Time.get_ticks_msec() / 1000.0
 				if _second:
 					_second = false

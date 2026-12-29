@@ -159,13 +159,13 @@ func test_self_names_the_unit_a_text_is_about() -> void:
 
 
 
-## A Sprite move's composed words, and a component's rule, hold and state words, follow the gameplay
-## text's standard (docs/text_standard.md):
+## Every composed word follows the gameplay text's standard (docs/text_standard.md):
 ## whom it acts on (foe_target.*) names its group by who is in it (rule 2: "Every foe" became
 ## "Every Sprite", "One of its own" "Another Sprite", rule 6), and its condition (when.*), its aim
 ## and its move lines say none of the words the standard retired (rules 1, 2, 13, 21, 22 and 29:
-## foe, machine, enemy, ally, blow, strike, braces, falls; "fight" a verb alone). What the words say
-## is Ryan's; this holds their shape.
+## foe, machine, enemy, ally, blow, strike, braces, falls; "fight" a verb alone). The HUD's own voice
+## keeps its gate and its city, which fall and are struck. What the words say is Ryan's; this holds
+## their shape.
 func test_the_composed_words_keep_the_standards_shape() -> void:
 	var gone := RegEx.new()
 	gone.compile("(?i)\\b(foes?|foe's|machines?|machine's|enemy|enemies|blows?|strikes?|struck|falls|fallen|fell|felled|its own|ally|allies|ally's|braces)\\b")
@@ -176,8 +176,7 @@ func test_the_composed_words_keep_the_standards_shape() -> void:
 	for key in db.templates.keys():
 		var id := str(key)
 		var e: Dictionary = db.templates[key]
-		if not id.begins_with("foe_target.") and not id.begins_with("when.") and not id.begins_with("move.") and not id.begins_with("aim.") \
-				and not id.begins_with("rule.") and not id.begins_with("entry.") and not id.begins_with("hold.") and not id.begins_with("state."):
+		if id in ["hud.outcome_fallen_title", "hud.outcome_wrecked", "hud.gate_strikes"]:
 			continue
 		read += 1
 		var forms: Array = (e["text"] as Dictionary).values() if e["text"] is Dictionary else [e["text"]]
@@ -185,7 +184,16 @@ func test_the_composed_words_keep_the_standards_shape() -> void:
 			var m := gone.search(str(t))
 			assert_true(m == null, "%s: says '%s', a word the standard retired (%s)" % [id, m.get_string() if m != null else "", t])
 			assert_true(noun.search(str(t)) == null, "%s: a skirmish is the noun, fight a verb (rule 13): %s" % [id, t])
-	assert_true(read > 30, "every move word read: %d" % read)
+	assert_true(read > 500, "every template read: %d" % read)
+
+
+## The log's lines agree in number: one Frame gains, two gain; one Sprite answers by its name, more
+## by their count, a name never made a plural.
+func test_the_logs_lines_agree_in_number() -> void:
+	assert_eq(Templates.say("log.these_gain", {"names": "Kite", "count": 1, "n": 2, "status": "Brittle"}), "Kite gains 2 Brittle", "one Frame")
+	assert_eq(Templates.say("log.these_gain", {"names": "Kite, Mole", "count": 2, "n": 2, "status": "Brittle"}), "Kite, Mole gain 2 Brittle", "two")
+	assert_eq(Templates.say("log.answers", {"named": "Dire Wolf", "count": 1}), "Dire Wolf answers the call", "one Sprite")
+	assert_eq(Templates.say("log.answers", {"named": "Dire Wolf", "count": 2}), "2 Sprites answer the call (Dire Wolf)", "two")
 
 
 ## A component's rule, its hold in a fight and its state are lines of the standard (the text

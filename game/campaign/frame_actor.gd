@@ -174,13 +174,7 @@ func muzzle(gun: Dictionary) -> Vector3:
 
 ## A node of it in its place's space (the space this seat stands in), in the tree or out of it.
 func _frame_of(n: Node3D) -> Transform3D:
-	var xf := Transform3D.IDENTITY
-	var at: Node = n
-	while at != null and at != get_parent():
-		if at is Node3D:
-			xf = (at as Node3D).transform * xf
-		at = at.get_parent()
-	return xf
+	return MechWeld.frame_in(n, get_parent())
 
 
 ## Stand at `at` facing `yaw` (radians; 0 faces -z), at once: on the ground there, or a flyer's

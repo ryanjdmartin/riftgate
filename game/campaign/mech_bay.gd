@@ -1,5 +1,5 @@
 class_name MechBay
-extends SubViewport
+extends RunPlace
 
 ## The maintenance bay the hangar works in (Ryan, 12 December: "The hangar should be more of a
 ## mechlab, editing one chassis at a time, with the model shown as components get swapped out";
@@ -23,7 +23,7 @@ const WALL_X := 12.5          # and its sides
 const HALL := 92.0            # from the back wall to the open end: past the furthest the eye backs (FURTHEST), so no page sees the floor give out
 const TALL := 17.0
 const FOV := 38.0             # degrees across the glass's width
-const NEAR := 0.3
+const FAR := 120.0            # as far as it draws
 const PITCH := 9.0            # degrees the eye looks down
 const NEAREST := 15.0         # the eye never stands nearer the pad than this, so the bay stays about a small Frame,
 const FURTHEST := 70.0        # nor further, however little of the glass is left it
@@ -34,16 +34,6 @@ const IDLE_TURN := 0.12       # radians a second the pad turns left alone
 const REST := 2.5             # seconds after a drag before it turns by itself again
 const FACING := PI + 0.55     # how a Frame stands on the pad at rest: toward the eye, a quarter on
 
-var _db: ContentDB
-var _clock := 0.0
-var _view := Vector2(720.0, 1280.0)
-var _window := Vector2.ZERO   # what covers the glass: from its top and from its foot, in design pixels
-var _camera: Camera3D
-var _eye := Vector3.ZERO      # the eye, eased to where a framing puts it,
-var _eye_goal := Vector3.ZERO
-var _aim := Vector3.ZERO      # what it looks at: the Frame's middle,
-var _shift := 0.0             # and its lens's shift down the glass, in design pixels
-var _shift_goal := 0.0
 var _pad: Node3D              # the pad and whatever stands on it
 var _actor: FrameActor = null
 var _yaw := 0.0               # the pad's turn
@@ -51,13 +41,13 @@ var _held := 0.0              # seconds left before it turns by itself
 var idles := true             # the pad turns by itself, left alone
 var _flash := 0.0
 var _flare: OmniLight3D
-var _techs: Array = []
 var _blinks: Array = []
 
 
 func setup(db: ContentDB, view_size: Vector2, density: float = 1.0) -> void:
 	_db = db
 	_view = view_size
+	_fov = FOV
 	YardKit.stage(self, view_size, density)
 	_build_air()
 	_build_shell()
@@ -66,10 +56,6 @@ func setup(db: ContentDB, view_size: Vector2, density: float = 1.0) -> void:
 	_build_clutter()
 	_build_crew()
 	_build_camera()
-
-
-func _process(delta: float) -> void:
-	tick(delta)
 
 
 # ---------------------------------------------------------------- the Frame on the pad
@@ -97,14 +83,6 @@ func show_frame(chassis: String, plan: Array = [], paint: Dictionary = {}, uid: 
 func turn(by: float) -> void:
 	_yaw = wrapf(_yaw + by, -PI, PI)
 	_held = REST
-
-
-## What covers the glass, in design pixels from its top and from its foot.
-func cover(top: float, bottom: float) -> void:
-	if _window.is_equal_approx(Vector2(top, bottom)):
-		return
-	_window = Vector2(top, bottom)
-	_frame()
 
 
 func _height() -> float:
@@ -259,28 +237,20 @@ func _build_clutter() -> void:
 
 
 func _build_crew() -> void:
-	var up := _tech("mechanic", Vector3(-(PAD_R + 1.1), 3.5, -4.2))   # on the west gantry's first deck, at the Frame
+	var up := _tech("mechanic", Vector3(-(PAD_R + 1.1), 3.5, -4.2), 2)   # on the west gantry's first deck, at the Frame
 	up.stand("work", -PI * 0.5)
-	var low := _tech("mechanic", Vector3(PAD_R - 0.6, PAD_H, 3.0))      # down at the pad's rim
+	var low := _tech("mechanic", Vector3(PAD_R - 0.6, PAD_H, 3.0), 13)      # down at the pad's rim
 	low.stand("crouch", PI * 0.5)
-	var cart := _tech("loader", Vector3(6.4, 0.0, 2.2))
+	var cart := _tech("loader", Vector3(6.4, 0.0, 2.2), 24)
 	cart.stand("work", PI)
-	var walker := _tech("loader", Vector3(-7.2, 0.0, 6.0))
+	var walker := _tech("loader", Vector3(-7.2, 0.0, 6.0), 35)
 	walker.walk([Vector3(7.2, 0.0, 6.6), Vector3(-7.2, 0.0, 6.0)], "stand", Tech.WALK_SPEED, true)
-	var chief := _tech("marshal", Vector3(-(PAD_R - 0.2), 0.0, 3.4))
+	var chief := _tech("marshal", Vector3(-(PAD_R - 0.2), 0.0, 3.4), 46)
 	chief.stand("talk", -PI * 0.25)
-	var with := _tech("officer", Vector3(-(PAD_R + 0.8), 0.0, 4.0))
+	var with := _tech("officer", Vector3(-(PAD_R + 0.8), 0.0, 4.0), 57)
 	with.stand("talk", -PI * 0.25 + PI)
 	with.face(chief.position)
 	chief.face(with.position)
-
-
-func _tech(role: String, at: Vector3) -> Tech:
-	var t := Tech.make(role, _techs.size() * 11 + 2)
-	t.position = at
-	add_child(t)
-	_techs.append(t)
-	return t
 
 
 func _blink(at: Vector3, colour: Color, period: float) -> void:
@@ -293,11 +263,7 @@ func _blink(at: Vector3, colour: Color, period: float) -> void:
 
 func _build_camera() -> void:
 	_camera = Camera3D.new()
-	_camera.projection = Camera3D.PROJECTION_FRUSTUM
-	_camera.keep_aspect = Camera3D.KEEP_WIDTH
-	_camera.near = NEAR
-	_camera.far = 120.0
-	_camera.size = 2.0 * NEAR * tan(deg_to_rad(FOV * 0.5))   # the near plane's width
+	_shift_lens(_camera, FAR)
 	add_child(_camera)
 	_camera.add_child(MechView3D.sheen_light())
 	_camera.current = true
@@ -323,8 +289,8 @@ func _frame() -> void:
 	var d := NEAREST
 	while d < FURTHEST:
 		var eye := aim + back * d
-		var head := _project(eye, aim, shift, Vector3(0.0, PAD_H + h, 0.0))
-		var feet := _project(eye, aim, shift, Vector3(r, PAD_H, r))
+		var head := _project(eye, aim, Vector3(0.0, PAD_H + h, 0.0), shift)
+		var feet := _project(eye, aim, Vector3(r, PAD_H, r), shift)
 		if head.y >= top and feet.y <= foot and feet.x <= _view.x - SIDE:
 			break
 		d += 0.5
@@ -334,20 +300,6 @@ func _frame() -> void:
 	if _eye == Vector3.ZERO:
 		_eye = _eye_goal
 		_shift = _shift_goal
-
-
-func _place_eye() -> void:
-	_camera.transform = Transform3D(Basis.looking_at(_aim - _eye, Vector3.UP), _eye)
-	_camera.frustum_offset = Vector2(0.0, _shift / _view.x * _camera.size)
-
-
-## Where a point of the bay lands on the glass, in design pixels, seen from `eye` looking at `to`
-## through a lens shifted `shift` pixels down the glass.
-func _project(eye: Vector3, to: Vector3, shift: float, point: Vector3) -> Vector2:
-	var basis := Basis.looking_at(to - eye, Vector3.UP)
-	var local := basis.inverse() * (point - eye)
-	var k := maxf(1e-4, -local.z) * tan(deg_to_rad(FOV * 0.5))
-	return Vector2((local.x / k * 0.5 + 0.5) * _view.x, _view.y * 0.5 - local.y / k * _view.x * 0.5 + shift)
 
 
 func tick(delta: float) -> void:
@@ -360,10 +312,7 @@ func tick(delta: float) -> void:
 		_actor.tick(delta)
 	_flash = maxf(0.0, _flash - delta * 2.4)
 	_flare.light_energy = 26.0 * _flash * (0.6 + 0.4 * sin(_clock * 70.0))
-	var ease := 1.0 - exp(-delta * EYE_EASE)
-	_eye = _eye.lerp(_eye_goal, ease)
-	_shift = lerpf(_shift, _shift_goal, ease)
-	_place_eye()
+	_ease_eye(delta, EYE_EASE)
 	for t in _techs:
 		(t as Tech).tick(delta)
 	for bl in _blinks:

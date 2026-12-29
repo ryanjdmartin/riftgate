@@ -45,7 +45,7 @@ class _Grid extends Control:
 		return Rect2(x, y, CELL, CELL)
 
 	func _gui_input(event: InputEvent) -> void:
-		if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		if not Hud.pressed_through(event):   # its codex opens in this box's place, its own BACK under the finger
 			return
 		accept_event()
 		var hit := -1
@@ -86,10 +86,7 @@ func _init() -> void:
 	_shade = ColorRect.new()
 	_shade.color = Color(0, 0, 0, 0.6)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	_shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			close())
+	Hud.shuts(_shade, close)
 	add_child(_shade)
 	_panel = HudPanel.new(MARGIN)
 	_panel.custom_minimum_size = Vector2(WIDTH, 0)

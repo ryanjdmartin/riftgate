@@ -773,18 +773,24 @@ func test_a_hunter_picks_its_prey_by_its_caveat_and_keeps_it() -> void:
 	sq.behaviour = "hunt"
 	var slow := f.add_unit(Unit.mech(2, "Polar Bear", _o(1, 9), 1))
 	slow.hull = 90
-	slow.shield = 30
+	slow.shield_max = 30
 	var weak := f.add_unit(Unit.mech(3, "Kite", _o(3, 9), 5))
 	weak.hull = 20
-	weak.shield = 10
+	weak.shield_max = 10
 	var mid := f.add_unit(Unit.mech(4, "Badger", _o(5, 9), 3))
 	mid.hull = 60
-	mid.shield = 20
+	mid.shield_max = 20
 	sq.hunts = "slowest"
 	assert_eq(f.pick_prey(sq), slow, "the slowest")
 	sq.prey = 0
 	sq.hunts = "weakest"
 	assert_eq(f.pick_prey(sq), weak, "the weakest, by hull and shield")
+	# A shield the last fight broke is whole as the next one opens, so it makes nobody weaker.
+	mid.hull = 15
+	mid.shield = 0
+	sq.prey = 0
+	assert_eq(f.pick_prey(sq), weak, "by the shield it fights with, 35 to the Kite's 30")
+	mid.hull = 60
 	sq.prey = 0
 	sq.hunts = "strongest"
 	assert_eq(f.pick_prey(sq), slow, "the strongest")
@@ -1307,3 +1313,26 @@ func _lane() -> Battlefield:
 		if r != 5:
 			f.map.terrain[_o(2, r)] = BattleMap.Terrain.MOUNTAIN
 	return f
+
+
+## A tear holds its hex: the next opens on another, on the row before or after the tears' own once
+## that row has none left, so no hex is ever two mouths.
+func test_no_tear_opens_where_one_stands() -> void:
+	var f := _field(9, 20)
+	f.spawn_faction = "marsh"
+	f.graded = {1: [Battlefield.composition([["revenant", 1]], "marsh")]}
+	var row := f.tear_row
+	var on_row := 0
+	for col in range(f.map.width):
+		if f._tear_fits(Hex.offset_to_axial(col, row)):
+			on_row += 1
+	assert_true(on_row > 0, "the row holds hexes that fit")
+	var held := {}
+	for i in range(on_row + 3):
+		var at := f.tear_hex()
+		assert_ne(at, Battlefield.NO_HEX, "tear %d finds a hex" % i)
+		assert_false(held.has(at), "tear %d on a hex of its own" % i)
+		held[at] = true
+		f.tears.append({"pos": at, "opened": 0})
+	assert_eq(held.keys().filter(func(h: Vector2i) -> bool: return Hex.axial_to_offset(h).y == row).size(), on_row, "the row filled first")
+	assert_true(held.keys().all(func(h: Vector2i) -> bool: return absi(Hex.axial_to_offset(h).y - row) <= 1), "and then the rows beside it")

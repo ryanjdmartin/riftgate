@@ -253,6 +253,17 @@ func test_the_pulse_lays_hardened_light_up_to_its_cap_and_a_break_takes_every_st
 	assert_true(sk.reboot_mech(0), "the reboot")
 	assert_false(Effects.has(u, "hardened"), "its drop breaks the shield, and every stack goes with it")
 	assert_true(sk.log.any(func(l: String) -> bool: return l.contains("loses Hardened Light with its Shield")), "the log says so")
+	# Laid on a shield broken already, a stack goes at the reboot's drop all the same.
+	var bare := _mech("Bare", Die.single(_lure(true)), 10)
+	var sb := _fight([bare], [_foe(300), _foe(300)])
+	bare.shield = 0
+	sb._note_break(sb.mechs[0])
+	assert_true(sb.assign(0, sb.foe_at(0, 0)), "a lure with its shield broken")
+	assert_eq(Effects.stacks_of(bare, "hardened"), 1, "lays its stack")
+	sb.end_round()
+	sb.start_round()
+	assert_true(sb.reboot_mech(0), "the reboot")
+	assert_false(Effects.has(bare, "hardened"), "takes every stack, so none stands on the shield it brings back")
 	# A branch's grant (the Defence direction's second step): a stack for each foe hit, up to 5.
 	var wide := _lure(true)
 	wide.keywords.append(K.CLEAVE)
@@ -482,6 +493,9 @@ func test_the_bot_prices_the_shield_its_heat_stands_up_and_what_its_lure_lays_on
 	u.shield = u.shield_max
 	assert_eq(Policy.heat_shield_gain(sk, ms, gun), 0, "a full one has no room")
 	u.shield = 6
+	ms.heat = ms.heat_max - 2
+	assert_eq(Policy.heat_shield_gain(sk, ms, gun), 0, "nor does a spend past its maximum, whose overheat breaks it")
+	ms.heat = 0
 	var lure := Face.attack(0, I, [K.LURE])
 	lure.self_statuses = [{"status": "hardened", "stacks": 1, "per_foe": true}]   # the entry as its branches make it
 	assert_true(bot.self_grant_worth(sk, ms, lure, sk.front[0]) > 0.0, "Hardened against the blows its lure draws")

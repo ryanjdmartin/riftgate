@@ -152,12 +152,11 @@ def foe_rules():
     calls = len(re.findall(r"scale_boss\(", packs))
     for what, pat in [("a boss pack's commanders", r"scale_boss\(b, sq\.boss_tier(?:, sq\.boss_step)?\)"),
                       ("a commander's parts", r"for part in parts_for\(b\):\s*scale_boss\(part, sq\.boss_tier(?:, sq\.boss_step)?\)"),
-                      ("a pack's elite", r"if is_elite\(fid\):\s*scale_boss\(f, sq\.boss_tier(?:, sq\.boss_step)?\)"),
-                      ("an elite's parts, left at their own numbers", r"out\.append_array\(parts_for\(f\)\)")]:
+                      ("a pack's elite and its parts", r"stand\.append_array\(parts_for\(f\)\)\s*if is_elite\(fid\):\s*for n in stand:\s*scale_boss\(n, sq\.boss_tier(?:, sq\.boss_step)?\)")]:
         if not re.search(pat, packs):
             problems.append("ContentDB.foes_for no longer treats %s as the hangar's formations show it: update SCALING in tools/hangar.html and foe_rules() in tools/hangar_data.py" % what)
     if calls != 3:
-        problems.append("ContentDB.foes_for calls scale_boss %d times where the hangar's formations expect 3 (a commander, its parts, an elite)" % calls)
+        problems.append("ContentDB.foes_for calls scale_boss %d times where the hangar's formations expect 3 (a commander, its parts, an elite with its own)" % calls)
     battle = gd_source("sim/battle.gd")
     boss_squad = re.search(r"func make_boss_unit\(.*?\bu\.squad = (\d+)", battle, re.S)
     if not boss_squad:
@@ -166,7 +165,7 @@ def foe_rules():
     rules = {
         "_about": "The engine's rules for a pack, read out of sim/ by tools/hangar_data.py (20 November) for the hangar's formations: never edited by hand. boss_tiers is ContentDB.BOSS_TIERS, index 0 for tier one (ContentDB.scale_boss: HP times hp rounded, attack plus attack, armour plus armour_step a tier above one); scaled says whom ContentDB.foes_for scales; squad_by_size and squad_default are a composition's threat rating where it writes no squad (ContentDB.squad_of), boss_squad a boss fight's (Battle.make_boss_unit); tier_every and ramp_top place a tier on the Convergences (ContentDB.first_ramp_of, Ramp.TOP); final_escort is the tier's own units beside a final's hero (Campaign: the battle's columns less one); when_text and aim_text are how a move's condition and aim are said (the when.<word> and aim.<word> templates, content/templates.json).",
         "boss_tiers": gd_const(db, "BOSS_TIERS", "sim/content_db.gd"),
-        "scaled": {"commanders": True, "commander_parts": True, "elites": True, "elite_parts": False, "rank_and_file": False},
+        "scaled": {"commanders": True, "commander_parts": True, "elites": True, "elite_parts": True, "rank_and_file": False},
         "squad_by_size": gd_const(db, "SQUAD_BY_SIZE", "sim/content_db.gd"),
         "squad_default": gd_const(db, "SQUAD_DEFAULT", "sim/content_db.gd"),
         "boss_squad": int(boss_squad.group(1)) if boss_squad else 4,

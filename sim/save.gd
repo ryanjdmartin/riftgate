@@ -14,32 +14,56 @@ extends RefCounted
 ## it travels as a string. Nothing here is shown to the player.
 
 const PATH := "user://battle.json"
-const VERSION := 54   # 2: moves in tens (2 October); 3: the water feature and the map's kind (3 and 4 October); 4: the generator's roads changed under every seed, and the guest, kills and wrecks (6 October); 5: the redesigned round, a turn of actions and fights in place of routes and contacts (8 October); 6: moves in hexes, a move in one go (28 October's movement proposal); 7: the six map shapes, every seed's map laid anew (29 October); 8: the fords and streets three or four in all, every river and city laid anew, and the horde wading (29 October); 9: hunters at ring two, and a sealed-off prey's stand-in in place of the re-pick (29 October); 10: the long wall (the field's size from the ramp, the tide, a pusher's wall segment, one pack one fight, no withdrawal, the shield the fight's, a pack's threat rating and dealt layout; 6 November); 11: no reinforcement inside a fight (a pack is what its slots hold, a regrowing foe's corpse holds its slot, a catch's overflow held back) and the compositions fitted to the ranks (7 November); 12: the field's caches, seeded with the map, and those claimed (7 November); 13: a hunter's catch a fight of its own, and no escort grown by the tier (7 November); 14: a cache's kind by its depth, the seam's upgrade gone (8 November); 15: a composition its grid, the cycle's entries carrying eight cells (8 November); 16: a composition saying whether its pack hunts, never its foes, and a hunter catching at the pounce alone, no pack carrying a ring (8 November); 17: the shapes relaid for the shallow field (the mouth a share of the depth, the fjords and cliffs by the width, the shores' rough ground), every seed's map laid anew (9 November); 18: the Armadillo's id the Polar Bear's, polar_bear (9 November), so a battle saved with the old id is set aside rather than drawn without its model; 19: every id still wearing an old name its name's (9 November): kite, buzzard, oblation_mantle, eleven foes and the compositions named for them; 20: the Lammergeier's Mines on foes, a foe status, in place of the slots' shots (9 November); 21: the refit pass's model landed (10 November): the stock dice with no shield or vent, the Halo Shield's id its name's (halo_projector), every chassis its own shield regen; 22: the rift five hexes, the two in front of its middle with its row's three, and the boss in front of them (10 November), every map's mouth laid anew, and the formation pass's compositions in place of the old (the same day); 23: the boss holding its hex in front of the rift, no patrol (10 November); 24: menace a pack's threat rating in hundredths of a pip (11 November), so a battle's tally and its thresholds are counted anew, with the Rupture sized in beats and the stall guard gone; 25: a cooldown counted after the round of its spend, Rapid's own switch-off back and Instant a keyword (12 November), so a die saved with a Rapid piece's printed cooldown, the Spin-Up's spin or a fist's Breach is set aside; 26: the rules no piece printed left the engine (12 November: Empowered a kill, a passive's keep of a status, Reset, an entry's heat a blow and label, the battle's fought record), so a die saved with one, or a machine saved holding kept Empowered, is set aside, and the readers for older saves' forms went with them; 27: the reboot the rule (15 November): no chassis regains shield or cools of its own, heat past the maximum stays and burns, and a machine's four reboot states are every fight's, so a fight saved under the rule before it is set aside; 28: the vocabulary pass's build (15 November): Ablate in Burn's place, a machine's Ablating damage where its Burning was heat, and the keywords and statuses the pass cut or renamed, so a fight saved under the old words is set aside; 29: the pass's renames (16 November): Jam and Jammed, Essence and the Quintessence Tap, Recover and Heal, and Swap, Web and Spillover as rules written on their pieces, so a fight saved under the ids before them is set aside; 30: the pass's first rule changes (16 November): Regenerating in stacks that fade and Primed a primer, so a fight saved with either on its old clock is set aside; 31: Brittle in place of Flak and Crushed (16 November), the keyword and both statuses under new ids, so a fight saved under the old ones is set aside; 32: a drain as its foe's own Ability (16 November), no rider on a blow, so a fight saved with the rider on its moves is set aside; 33: the four places a status ends (16 November), a machine's Regenerating, a Barrier, a Ward, a pin and Exposed each on a new clock, so a fight saved with one on its old clock is set aside; 34: a move as a list of steps (16 November), what a foe took a status of its own, Appropriated, so a fight saved with a steal's hold is set aside; 35: the shapes relaid on Ryan's notes of 16 November (one fat river with two narrows and no tributary, the fjord a river delta, the steppe's crags and ponds always laid, the city with no water), so a battle saved on a river, a fjord, a steppe or a city, whose map its seed now lays anew, is set aside; 36: his second notes of the day (the river's one narrow at the middle, the delta's channels the whole depth, the gorge's chunks of land between chasms, the city's cross-streets every third row and its suburb, the steppe drawing on every shape, the badlands' scrub thinned), so a battle saved before them is set aside; 37: his third (the delta a true delta of thin streams, the city's two open sections at most, the steppe's lakes and no chasm, soft ground on the aprons, and a machine's action ended by its move played with no order standing, the moves played kept apart on the save), so a battle saved before them is set aside; 38: the steppe's walls half cliffs and kept off the rift's mouth (his of the same evening), so a battle saved on a steppe before them is set aside; 39: the foes' targeting afresh (17 November): a pick drawn level or by its attack's own word, none held by a move at every machine or at nobody, and no foe carrying an aim, so a fight saved with the old aims' picks is set aside; 40: the foes' bench landed (17 November): moves gone from six foes and added to five, falls on six, a foe's Phased and a foe's immunities, so a fight saved before, whose foes' moves it names by their place, is set aside; 41: the Quick-turn Avionics Relay rewritten (18 November): a kind spent sends its entries onto cooldown for the round, a Rapid or Instant spend leaves its kind lit, and its quick-turn marker gone; and the Buzzard's rework with its Shield-burner Cannon's id, so a fight saved before is set aside; 42: a machine's tier (20 November), each tier above its chassis's a modifier and the tier itself on the unit, and the Honey Badger's Ore (its armour the Ore chip's, no Armoured granted) and the Prairie Dog's Spreader, so a fight saved before is set aside; 43: the Nemesis's Rage and the Whip Scorpion's Death Ray (23 November): rage a status its heat lays in place of a store, one Knuckles of Fury under a new id, the charged store and the reboot's blast gone, and a machine's reboot piece saved while it is up, so a fight saved before is set aside; 44: the graded tide the game's own (25 November): the rift's cycle and the tears' are gone from the field, the tide's lists by rating in their place, so a battle saved before is set aside; 45: the Cassowary's redesign (26 November): its six-shot count and the shots status gone, Sustained Recoil its store and the Negentropy Spinner's count its move, so a fight saved with the old count or a die without the Spinner's rule is set aside; 46: the countdown's rework (29 November): no move gathers, a foe's pending move the one its Countdown counts toward at Round Start, Knell and Omen, the Pilgrim's Approach, and Parry and Buckler Up as stacks, so a fight saved before is set aside; 47: the Cottonmouth's Integrated Volatile Gas Canister (27 November), its die an entry longer and Integrated first, so a battle saved with its die of four is set aside; 48: the dealt foes' queue and the withdrawal's flag, both empty since the long wall, a machine's lock, the screen's own, and its allies count, which no passive read, left the fight's record (30 November), and Empowered is one status, the foes' kindled folded into overcharged (1 December); 49: every id still wearing an old name its name's (2 December): the Needletail's the Swift's, swift, and the siege battery's the Giant Sloth's, giant_sloth (its ids siege_battery and megatherium since 30 November), so a battle saved with an old id is set aside rather than drawn without its model; 50: the Clydesdale's Carriages (2 December): Changed Over always on it, its count the Carriage up, its passive Omni-Functional Carriage Racks under its own id, the Changeover Instant and two module slots, so a battle saved with its second battery up as one stack, or with the old passive, is set aside; 51: the Wild Boar's kit of 3 December (Juggernaut an ability never laid, the Juggernaut Drive's waiting buff and its shove gone, the Plow a Rapid Armoured 2) and the Rage's immunity its own rule, so a battle saved with the old Drive or the old Plow is set aside; 52: the commander's powers (3 December): the fight's powers and their cooldowns, a die a commander locks in, the ranks it flips for a turn, and the battle's picks, so a battle saved before is set aside; 53: the basics reshaped (16 December): the Enfilade Beam's and the Airburst Shell's ids renamed vulcan_beam and airburst_rocket, and tier one's stock dice dealt from the twelve, so a battle saved with the old ids is set aside; 54: the Cassowary's second redesign (18 December): Spun Up its store in Sustained Recoil's place, gained a roll and spent whole by the weapon it doubles, its die stepping but on a Rapid or Instant roll, the Negentropy Spinner Rapid with no move of its own, and its branch steps anew, so a fight saved with Sustained Recoil, the old Spun Up or the Spinner's move is set aside
+## The save's form. Raised whenever a save written before would be read wrong, or draw or run what is
+## gone: a key or an id renamed, a rule whose state changed. A file of another version is no save
+## (_read), so nothing here reads an older form. A run's version goes up with the battle's, which a run
+## holds, and the Gauntlet's with the fight's; a key added whose default is right raises none.
+const VERSION := 54
 
 
 # ---------------------------------------------------------------- the file
 
+## Whether a battle is saved that this build can open: another version's file is no save.
 static func exists(path: String = PATH) -> bool:
-	return FileAccess.file_exists(path)
+	return not _read(path, VERSION).is_empty()
 
 
 static func save(b: Battle, path: String = PATH) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(to_dict(b)))
-	f.close()
-	return true
+	return _write(to_dict(b), path)
 
 
 ## The saved battle, or null when there is none or it cannot be read.
 static func load(path: String = PATH) -> Battle:
+	var d := _read(path, VERSION)
+	return from_dict(d) if not d.is_empty() else null
+
+
+## A file's data, {} when there is none, it cannot be read or another version wrote it (`version` 0
+## takes any).
+static func _read(path: String, version: int = 0) -> Dictionary:
 	if not FileAccess.file_exists(path):
-		return null
+		return {}
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (parsed is Dictionary) or int(parsed.get("version", 0)) != VERSION:
-		return null
-	return from_dict(parsed)
+	return parsed if parsed is Dictionary and (version == 0 or int(parsed.get("version", 0)) == version) else {}
+
+
+## Data written to a file whole or not at all: beside it first, then moved into its place, so an app
+## closed as it writes leaves the last save standing (a disk that refuses the move is written to
+## directly). The keys keep the order they stand in: orders are fought in the order they were given
+## (Battle.orders), and sorted, "12" comes before "3".
+static func _write(data: Dictionary, path: String) -> bool:
+	var text := JSON.stringify(data, "", false)
+	var beside := path + ".new"
+	return (_store(text, beside) and DirAccess.rename_absolute(beside, path) == OK) or _store(text, path)
+
+
+static func _store(text: String, path: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f.close()
+	return true
 
 
 static func clear(path: String = PATH) -> void:
@@ -68,7 +92,7 @@ static func to_dict(b: Battle) -> Dictionary:
 		"faction": b.faction,
 		"guest": b.guest,
 		"foes_killed": b.foes_killed,
-		"menace_killed": b.menace_killed,
+		"menace_killed": b.menace_killed, "menace_by": b.menace_by,
 		"meter_bonus": b.meter_bonus,   # what the pack bonus's trial has added to the meter, 0 with none
 		"pack_paid": _string_keys(b.pack_paid),   # what each standing pack's kills have paid of its rating (11 November)
 		"tier": b.tier, "ramp": b.ramp,
@@ -108,8 +132,7 @@ static func _order_ids(orders: Dictionary) -> Dictionary:
 	return out
 
 
-## A dictionary keyed by unit id, with string keys for JSON.
-## A dictionary by number as JSON keeps it, its keys strings.
+## A dictionary keyed by number (a unit's id, a rating) as JSON keeps it, its keys strings.
 static func _string_keys(d: Dictionary) -> Dictionary:
 	var out := {}
 	for k in d.keys():
@@ -130,6 +153,7 @@ static func from_dict(d: Dictionary) -> Battle:
 	b.guest = str(d.get("guest", ""))
 	b.foes_killed = int(d.get("foes_killed", 0))
 	b.menace_killed = int(d.get("menace_killed", 0))
+	b.menace_by = _counts(d.get("menace_by", {b.faction: b.menace_killed}))   # saved before the count by domain (25 December), it is all its own domain's
 	b.meter_bonus = int(d.get("meter_bonus", 0))
 	for uid in d.get("pack_paid", {}).keys():
 		b.pack_paid[int(str(uid))] = int(d["pack_paid"][uid])
@@ -144,9 +168,7 @@ static func from_dict(d: Dictionary) -> Battle:
 	for ld in d.get("loot", []):
 		if ld is Dictionary:
 			b.loot.append(_loot_from(ld))
-	var tally: Dictionary = d.get("sponsorship", {})
-	for k in tally.keys():
-		b.sponsorship[str(k)] = int(tally[k])
+	b.sponsorship.merge(_counts(d.get("sponsorship", {})), true)
 	var hexes: Dictionary = d.get("action_hexes", {})
 	for uid in hexes.keys():
 		b.action_hexes[int(str(uid))] = int(hexes[uid])
@@ -170,8 +192,6 @@ static func from_dict(d: Dictionary) -> Battle:
 		b.spent[int(str(uid))] = int(d["spent"][uid])
 	for uid in d.get("moved", []):
 		b.moved[int(uid)] = true
-	# The move points spent (22 November); a save from before them had one move an action, so a
-	# machine that had moved has its whole move spent.
 	for uid in d.get("move_used", {}).keys():
 		b.move_used[int(str(uid))] = int(d["move_used"][uid])
 	for uid in d.get("played", []):
@@ -202,7 +222,7 @@ static func from_dict(d: Dictionary) -> Battle:
 	var sd = d.get("skirmish", null)
 	if sd is Dictionary:
 		b.current = _skirmish_from(sd, b.field)
-		b.current.foe_factory = b.foe_factory()   # a resumed fight splits, summons and regrows as the fresh one did
+		b.current.foe_factory = b.db.foe_factory()
 	b.lineup = _strings(d.get("lineup", []))
 	var esc: Array = d.get("escort", [])
 	b.escort = [str(esc[0]), int(esc[1])] if esc.size() >= 2 else []
@@ -221,7 +241,7 @@ static func _field_dict(f: Battlefield) -> Dictionary:
 		tears.append([(t["pos"] as Vector2i).x, (t["pos"] as Vector2i).y, int(t.get("opened", 0))])
 	var caches: Array = []   # the caches lying on the field (7 November)
 	for c in f.caches:
-		caches.append([int(c["id"]), int(c["tier"]), (c["pos"] as Vector2i).x, (c["pos"] as Vector2i).y, Battlefield.cache_kind(c)])
+		caches.append([int(c["id"]), int(c["tier"]), (c["pos"] as Vector2i).x, (c["pos"] as Vector2i).y, str(c["kind"])])
 	return {
 		"gate_hp": f.gate_hp, "gate_hp_max": f.gate_hp_max,
 		"rift_pressure": f.rift_pressure, "rift_pressure_max": f.rift_pressure_max,
@@ -270,14 +290,11 @@ static func _field_from(d: Dictionary, map: BattleMap) -> Battlefield:
 			f._graded_at[int(str(r))] = int(graded_at[r])
 	f.hunters = _compositions_from(d.get("hunters", []))
 	f._hunter_index = int(d.get("hunter_index", 0))
-	f.tear_row = int(d.get("tear_row", d.get("seam_row", f.tear_row_start())))   # the seam's row, by its name until 23 November
+	f.tear_row = int(d.get("tear_row", f.tear_row_start()))
 	for t in d.get("tears", []):
-		f.tears.append({"pos": Vector2i(int(t[0]), int(t[1])), "opened": int(t[2]) if t.size() > 2 else 0})
+		f.tears.append({"pos": Vector2i(int(t[0]), int(t[1])), "opened": int(t[2])})
 	for c in d.get("caches", []):
-		if c is Array and (c as Array).size() >= 4:
-			var cache := {"id": int(c[0]), "tier": int(c[1]), "pos": Vector2i(int(c[2]), int(c[3]))}
-			cache["kind"] = str(c[4]) if c.size() > 4 else Battlefield.cache_kind(cache)   # a save from before the kind rode with it reads by its tier
-			f.caches.append(cache)
+		f.caches.append({"id": int(c[0]), "tier": int(c[1]), "pos": Vector2i(int(c[2]), int(c[3])), "kind": str(c[4])})
 	f.peaks = int(d.get("peaks", 0))
 	f.rift_spawns = int(d.get("rift_spawns", 0))
 	f.tear_spawns = int(d.get("tear_spawns", 0))
@@ -346,7 +363,7 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	u.foe_id = str(d.get("foe_id", ""))
 	u.strength = int(d.get("strength", 0))
 	u.members.clear()
-	for m in d.get("members", []):   # a composition's members (30 October); a save from before has none
+	for m in d.get("members", []):   # a composition's members (30 October)
 		if m is Array and (m as Array).size() >= 2:
 			u.members.append([str(m[0]), int(m[1])])
 	u.composition = str(d.get("composition", ""))
@@ -356,7 +373,7 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	u.prey = int(d.get("prey", 0))
 	u.goal_col = int(d.get("goal_col", -1))
 	u.squad = int(d.get("squad", ContentDB.SQUAD_DEFAULT))
-	u.full_strength = int(d.get("full_strength", 0))   # a save from before 10 November has none: the pack strikes for its rating whole (Battlefield.strike_of)
+	u.full_strength = int(d.get("full_strength", 0))
 	u.layout = []
 	for cell in d.get("layout", []):
 		u.layout.append(str(cell))
@@ -383,7 +400,7 @@ static func _unit_into(u: Unit, d: Dictionary) -> void:
 	for mid in d.get("modules", []):   # the fitted modules' ids, for the codex (their effects are the modifiers above)
 		u.modules.append(str(mid))
 	u.branches.clear()
-	for pick in d.get("branches", []):   # its branches' picks, the same (a save from before 17 November has none)
+	for pick in d.get("branches", []):   # its branches' picks, the same
 		u.branches.append(str(pick))
 	u.tier = int(d.get("tier", 0))   # the machine's tier, the same (its lift is the modifiers above)
 
@@ -496,6 +513,10 @@ static func _skirmish_dict(sk: Skirmish, field: Battlefield) -> Dictionary:
 		"team_kills": sk.team_kills,
 		"powers": sk.powers,   # the commander's powers, each its record and its cooldown (3 December)
 		"flipped": sk.flipped_columns,   # the columns a rank flip traded this turn, to trade back as it ends (Feint, 4 December)
+		# The fight's own counts: its share of the Sponsorship measures, this round's rerolls lost to a
+		# drain and the next's owed to one, and where the turn's records stand. The runner's
+		# (reach_tally, taken_by_rank, mine_tally) are left out: it never saves nor undoes.
+		"tallies": {"seq": sk._seq, "reroll_debt": sk.reroll_debt, "drained": sk.drained, "sponsorship": sk.sponsorship},
 	}
 
 
@@ -527,8 +548,7 @@ static func _fight_dict(sk: Skirmish) -> Dictionary:
 ## rollouts, the stock pass's second chunk, 22 October): every unit and live modifier, the dice,
 ## the foes and their intents (their Mines among their statuses), the ranks, the twins and the random stream's state,
 ## so the copy plays on exactly as the original would. What the save leaves to the battle (the
-## runner's targeting rule, the summoning factory, a roar's reroll debt) is carried across;
-## the log and the undo are not.
+## summoning factory) is carried across; the log and the undo are not.
 static func clone_skirmish(sk: Skirmish) -> Skirmish:
 	var d := _fight_dict(sk)
 	d["log"] = []
@@ -537,21 +557,15 @@ static func clone_skirmish(sk: Skirmish) -> Skirmish:
 		units.append(_unit_from(ud))
 	var c := _skirmish_build(d, func(at: int) -> Unit: return units[at] if at >= 0 and at < units.size() else null)
 	c.foe_factory = sk.foe_factory
-	c.reroll_debt = sk.reroll_debt
-	c.drained = sk.drained
 	return c
 
 
 ## The fight as it stands, for the undo (Skirmish.history, 2 November): the fight's dictionary
 ## with every unit's numbers inside, deep-copied, so the fight's own arrays (the log, a foe's
-## statuses, a foe's moves) move on without it. The game's tallies ride under `tallies`, so an
-## undone spend counts for nothing; the runner's own (reach_tally, taken_by_rank, mine_tally)
-## are left out, since the runner never undoes.
+## statuses, a foe's moves) move on without it. Its tallies ride in it, so an undone spend counts
+## for nothing.
 static func snapshot_skirmish(sk: Skirmish) -> Dictionary:
-	var d := _fight_dict(sk)
-	d["tallies"] = {"seq": sk._seq, "reroll_debt": sk.reroll_debt, "drained": sk.drained,
-		"sponsorship": sk.sponsorship}
-	return d.duplicate(true)
+	return _fight_dict(sk).duplicate(true)
 
 
 ## The fight put back as a snapshot had it, in place: the machines' units are the field's own,
@@ -567,14 +581,6 @@ static func restore_skirmish(sk: Skirmish, d: Dictionary) -> void:
 		_unit_into(units[i], dicts[i])
 	units.append_array(sk.packs)
 	_skirmish_into(sk, d, func(at: int) -> Unit: return units[at] if at >= 0 and at < units.size() else null)
-	var t: Dictionary = d.get("tallies", {})
-	sk._seq = int(t.get("seq", sk._seq))
-	sk.reroll_debt = int(t.get("reroll_debt", sk.reroll_debt))
-	sk.drained = int(t.get("drained", 0))   # this round's loss to a drain, for the REROLL button's note
-	var sp = t.get("sponsorship", null)
-	if sp is Dictionary:
-		for k in sp.keys():
-			sk.sponsorship[str(k)] = int(sp[k])
 	sk.last_roll.clear()
 	sk.last_acts.clear()
 
@@ -619,7 +625,7 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 		ms.free_rerolls = int(md.get("free_rerolls", 0))
 		ms.ammo_max = int(md.get("ammo_max", ms.ammo_max))
 		ms.ammo = int(md.get("ammo", ms.ammo))
-		ms.hot_entry = int(md.get("hot_entry", -1))   # the overheat's culprit (a save from before 3 November has none)
+		ms.hot_entry = int(md.get("hot_entry", -1))   # the overheat's culprit
 		# The reboot's states.
 		ms.spends = int(md.get("spends", 0))
 		ms.rebooting = bool(md.get("rebooting", false))
@@ -667,7 +673,7 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 			"component": str(ld.get("component", "")), "fixed": bool(ld.get("fixed", false)), "tags": (ld.get("tags", []) as Array).duplicate(),
 			"fired": (ld.get("fired", []) as Array).duplicate(true),   # its machine as the salvo fired (Skirmish._as_fired)
 			"base_times": float(ld.get("base_times", 1.0))})
-	sk.kills = _typed_tallies_from(d["kills"]) if d.has("kills") else _kills_before_the_tally(sk, d)
+	sk.kills = _typed_tallies_from(d.get("kills", {}))
 	sk.roll_marks.clear()
 	for m in d.get("roll_marks", []):
 		sk.roll_marks.append(int(m))
@@ -677,6 +683,13 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 			if h is Dictionary:
 				sk.history.append(h)
 	sk.team_kills = int(d.get("team_kills", 0))   # the foes the team has killed this fight (30 October)
+	var t: Dictionary = d.get("tallies", {})
+	sk._seq = int(t.get("seq", 0))
+	sk.reroll_debt = int(t.get("reroll_debt", 0))
+	sk.drained = int(t.get("drained", 0))   # this round's loss to a drain, for the REROLL button's note
+	var share: Dictionary = t.get("sponsorship", {})
+	for k in share.keys():
+		sk.sponsorship[str(k)] = int(share[k])
 	# The commander's powers (3 December): each its record as the fight holds it, its numbers
 	# whole (JSON gives floats), the fight's own copy so a snapshot is never written through.
 	sk.powers = []
@@ -688,54 +701,12 @@ static func _skirmish_into(sk: Skirmish, d: Dictionary, lookup: Callable) -> voi
 	for col in d.get("flipped", []):
 		sk.flipped_columns.append(int(col))
 	# Each foe's pick among its own (Ryan, 26 November: "Intents pick their target at round start"),
-	# by its place in the list, and the stuns its cleanses free; a save from before draws them as
-	# things stand.
-	var picks = d.get("ally_picks", null)
-	if picks is Array:
-		for i in range(foes.size()):
-			var pi := int(picks[i]) if i < (picks as Array).size() else -1
-			foes[i].ally_pick = foes[pi] if pi >= 0 and pi < foes.size() else null
-		sk._refresh_freed()
-	else:
-		sk._draw_missing_ally_picks()
-
-
-## A fight saved before the one kill tally (8 November): its kills worked out as they were then,
-## what each pack came with less its own left on the field or waiting, and every foe that joined
-## it and fell; a save from before the record of what came reads the pack itself (its members,
-## a boss unit's lineup or its commanders).
-static func _kills_before_the_tally(sk: Skirmish, d: Dictionary) -> Dictionary:
-	var came_with := _typed_tallies_from(d.get("came_with", {}))
-	var joined := _typed_tallies_from(d.get("joined_fallen_types", {}))
-	var out := {}
-	for sq in sk.packs:
-		var came: Dictionary = came_with.get(sq.id, {})
-		if came.is_empty():
-			if sq.is_boss:
-				for cid in sq.lineup:
-					came[str(cid)] = int(came.get(str(cid), 0)) + 1
-				if sq.lineup.is_empty():
-					for f in sk.field_foes():
-						if f.pack_id == sq.id and f.commands:
-							came[f.content_id] = int(came.get(f.content_id, 0)) + 1
-			for m in sq.member_list():
-				if not str(m[0]).is_empty():
-					came[str(m[0])] = int(came.get(str(m[0]), 0)) + int(m[1])
-		var left := {}
-		for f in sk.field_foes():
-			if f.pack_id == sq.id and f.alive() and Skirmish.is_own(sq, f):
-				left[f.content_id] = int(left.get(f.content_id, 0)) + 1
-		var tally := {}
-		for cid in came.keys():
-			var n := int(came[cid]) - int(left.get(cid, 0))
-			if n > 0:
-				tally[str(cid)] = n
-		var j: Dictionary = joined.get(sq.id, {})
-		for cid in j.keys():
-			tally[str(cid)] = int(tally.get(str(cid), 0)) + int(j[cid])
-		if not tally.is_empty():
-			out[sq.id] = tally
-	return out
+	# by its place in the list, and the stuns its cleanses free.
+	var picks: Array = d.get("ally_picks", [])
+	for i in range(foes.size()):
+		var pi := int(picks[i]) if i < picks.size() else -1
+		foes[i].ally_pick = foes[pi] if pi >= 0 and pi < foes.size() else null
+	sk._refresh_freed()
 
 
 ## A tally by pack and type (pack id -> {content id: count}), with string keys for JSON.
@@ -791,13 +762,13 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 	f.pack_id = int(d.get("pack_id", 0))
 	f.size = int(d.get("size", 1))
 	f.armour = int(d.get("armour", 0))
-	f.resist = int(d.get("resist", -1))   # its stun resist (2 November); a save from before reads the default by size
+	f.resist = int(d.get("resist", -1))   # its stun resist (2 November), -1 the default by size
 	f.last_special = str(d.get("last_special", ""))
 	f.kin = int(d.get("kin", 0))
-	f.boss = bool(d.get("boss", f.size >= 2))   # a save from before 15 October read a massive foe as the boss
+	f.boss = bool(d.get("boss", false))
 	f.hero = bool(d.get("hero", false))
-	f.elite = bool(d.get("elite", false))   # a mini-boss (3 November); a save from before has none
-	f.commands = bool(d.get("commands", f.boss))   # a save from before 21 October: a boss commanded its unit
+	f.elite = bool(d.get("elite", false))   # a mini-boss (3 November)
+	f.commands = bool(d.get("commands", false))
 	f.escorts = bool(d.get("escorts", false))
 	var od = d.get("on_death", {})
 	if od is Dictionary and od.has("summon"):
@@ -812,8 +783,6 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 	f.joined = bool(d.get("joined", false))
 	f.fresh = bool(d.get("fresh", false))
 	f.actions = []
-	var moved := []   # each saved move's place in the list as loaded, -1 for one dropped
-	var bellowed := 0
 	for a in d.get("actions", []):
 		var act: Dictionary = a.duplicate()
 		for key in ["strikes", "weight", "swarm", "value", "count", "countdown"]:
@@ -833,13 +802,6 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 							step[key] = int(step[key])
 					steps.append(step)
 			act[list] = steps
-		if str(act.get("effect", "")) == "enrage":
-			# A Bellow saved before the Nob's rage was its own (8 November): the rage it gave, now
-			# the foe's from the start, and the move gone.
-			bellowed = maxi(1, int(act.get("value", 1)))
-			moved.append(-1)
-			continue
-		moved.append(f.actions.size())
 		f.actions.append(act)
 	if f.actions.is_empty():
 		f.actions = [Foe.basic_action()]
@@ -848,7 +810,6 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 	var ti := int(d.get("target", -1))
 	f.target = sk.mechs[ti] if ti >= 0 and ti < sk.mechs.size() else null
 	var ai := int(d.get("action", -1))
-	ai = int(moved[ai]) if ai >= 0 and ai < moved.size() else ai
 	f.action = f.actions[ai] if ai >= 0 and ai < f.actions.size() else f.actions[0]
 	f.part_ids = Array(d.get("part_ids", [])).map(func(x): return str(x))   # a boss in parts (15 October)
 	f.guard = str(d.get("guard", ""))
@@ -859,7 +820,7 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 	f.grudge = int(d.get("grudge", 0))   # the team's kills its grudge reads (30 October)
 	f.spent_once = Array(d.get("spent_once", [])).map(func(x): return str(x))   # its moves used once a fight (30 October)
 	f.swallow_mark = int(d.get("swallow_mark", -1))   # its HP as it swallowed, -1 holding none (31 October)
-	f.rage = maxi(int(d.get("rage", 0)), bellowed)   # what the team's safe spends add to its blows while it stands (3 November; its own from the start since 8 November)
+	f.rage = int(d.get("rage", 0))   # what the team's safe spends add to its blows while it stands (3 November; its own from the start since 8 November)
 	f.golden_mark = int(d.get("golden_mark", -1))   # its HP as it went gold, -1 while calm (4 November)
 	f.drains = bool(d.get("drains", false))   # its blows regrow what they take from a hull, its own Ability (16 November)
 	f.strikes_when_buffed = bool(d.get("strikes_when_buffed", false))   # it strikes only with a buff on it or coming, its own Ability (20 November)
@@ -868,7 +829,6 @@ static func _foe_from(d: Dictionary, sk: Skirmish) -> Foe:
 		for k in (im as Dictionary).keys():
 			f.immune[str(k)] = true if im[k] is bool else str(im[k])
 	var pi := int(d.get("pending", -1))   # the move its Countdown counts toward (29 November)
-	pi = int(moved[pi]) if pi >= 0 and pi < moved.size() else pi
 	if pi >= 0 and pi < f.actions.size():
 		f.pending = f.actions[pi]
 		f.charge = int(d.get("charge", 0))
@@ -900,33 +860,61 @@ static func _hexes_from(list) -> Array[Vector2i]:
 	return out
 
 
+# ---------------------------------------------------------------- both modes' runs
+
+## What both modes' runs keep of their machines and stores (Garage).
+static func _garage_dict(g: Garage) -> Dictionary:
+	var roster: Array = []
+	for m in g.roster:
+		roster.append({"uid": m.uid, "chassis": m.chassis, "loadout": m.loadout, "modules": m.modules, "shop": m.shop, "tier": m.tier, "branches": m.branches})
+	return {"seed": g.seed_value, "rng": str(g.rng.state), "roster": roster, "next_uid": g._next_uid, "components": g.components, "modules": g.modules}
+
+
+static func _garage_into(g: Garage, d: Dictionary) -> void:
+	g.rng.state = str(d.get("rng", "0")).to_int()
+	g.roster.clear()
+	for md in d.get("roster", []):
+		var m := Garage.Machine.new()
+		m.uid = int(md.get("uid", 0))
+		m.chassis = str(md.get("chassis", ""))
+		m.loadout = _strings(md.get("loadout", []))
+		m.modules = _strings(md.get("modules", []))
+		m.shop = int(md.get("shop", 0))
+		m.tier = int(md.get("tier", 0))
+		m.branches = _strings(md.get("branches", []))
+		g.roster.append(m)
+	g._next_uid = int(d.get("next_uid", g.roster.size() + 1))
+	g.components = _counts(d.get("components", {}))
+	g.modules = _counts(d.get("modules", {}))
+
+
+## A tally by id read back, its counts whole.
+static func _counts(d: Dictionary) -> Dictionary:
+	var out := {}
+	for id in d.keys():
+		out[str(id)] = int(d[id])
+	return out
+
+
 # ---------------------------------------------------------------- the run
 
 const RUN_PATH := "user://campaign.json"
-const RUN_VERSION := 47   # 2: the threat became the Convergence; 3: Favour and the starting blueprints (7 October); 4: the battle inside it in the redesigned round (8 October); 5: the battle inside it in hexes (28 October); 6: the battle inside it on the six map shapes (29 October); 7: the battle inside it with the fords and streets laid anew (29 October); 8: the battle inside it with the hunters at ring two (29 October); 9: the battle inside it on the long wall (6 November); 10: the battle inside it with no reinforcement inside a fight (7 November); 11: the battle inside it with the field's caches (7 November); 12: the battle inside it with a catch a fight a hunter (7 November); 13: its caches by depth (8 November); 14: its compositions grids (8 November); 15: its compositions saying whether they hunt, and no ring but the pounce (8 November); 16: the battle inside it on the relaid shapes (9 November); 17: the battle inside it, and its roster, with the Polar Bear's id (9 November); 18: the battle inside it, its roster and its fronts with every renamed id (9 November); 19: the battle inside it with the Lammergeier's Mines on foes (9 November); 20: the battle inside it and its roster on the refit pass's model (10 November): the stock dice, halo_projector, the regen; 21: the battle inside it with the rift's five hexes (10 November) and the formation pass's compositions; 22: the battle inside it with the boss holding its hex (10 November); 23: the battle inside it and its Anathema with menace a pack's threat rating (11 November); 24: the battle inside it and its roster with the cooldown counted after its spend, Rapid's own switch-off and Instant (12 November); 25: the battle inside it and its roster without Empowered a kill and the kept status (12 November); 26: the battle inside it and its roster under the reboot (15 November); 27: the battle inside it and its roster under the vocabulary pass's words (15 November); 28: the battle inside it and its roster under the pass's renames, the Ammit's pieces among them (16 November); 29: the battle inside it and its roster under the pass's first rule changes, Regenerating's stacks and Primed as a primer (16 November); 30: the battle inside it and its roster with Brittle in place of Flak and Crushed (16 November); 31: the battle inside it with a drain as its foe's own Ability (16 November); 32: the battle inside it on the four places a status ends (16 November); 33: the battle inside it with a foe's take as Appropriated (16 November); 34: its roster with each machine's tier and its branches' picks (20 November); 35: its roster with the Clydesdale a tier one in basics, and the battle inside it with the Cassowary's redesign (26 November); 36: the battle inside it with the countdown's rework (29 November); 37: the battle inside it with the Cottonmouth's Volatile Gas Canister (27 November); 38: the fight's record it holds, version 48 (30 November); 39: the battle inside it and its roster with the Swift's and the Giant Sloth's ids, and the fight's record it holds, version 49 (2 December); 40: the battle inside it and its roster with the Clydesdale's Carriages and its two module slots, version 50 (2 December); 41: the battle inside it and its roster with the Wild Boar's kit and branches, version 51 (3 December); 42: the battle inside it with the commander's powers, version 52 (3 December); 43: each rift with its battle's seed and its boss, dealt as it opened, and the run's commander's powers (11 December); 44: each rift with its maker's offer, a won battle's choices while they wait, and modules in the stores and on the roster (12 December); 45: the battle inside it and its roster with the basics reshaped and the renamed ids, version 53 (16 December); 46: the battle inside it with the Cassowary's second redesign, version 54 (18 December); 47: the economy pass, one purse of salvage and no Favour, no blueprints and no token, the shelf and the purse's ledger, and a battle's loot holding modules and the drops (19 December)
+const RUN_VERSION := 47   # raised with the battle's (VERSION), and for the run's own form
 
 
+## Whether a run is saved that this build can open.
 static func campaign_exists(path: String = RUN_PATH) -> bool:
-	return FileAccess.file_exists(path)
+	return not _read(path, RUN_VERSION).is_empty()
 
 
 static func save_campaign(c: Campaign, path: String = RUN_PATH) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(campaign_to_dict(c)))
-	f.close()
-	return true
+	return _write(campaign_to_dict(c), path)
 
 
 ## The saved run, or null when there is none or it cannot be read.
 static func load_campaign(path: String = RUN_PATH) -> Campaign:
-	if not FileAccess.file_exists(path):
-		return null
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (parsed is Dictionary) or int(parsed.get("version", 0)) != RUN_VERSION:
-		return null
-	return campaign_from_dict(parsed)
+	var d := _read(path, RUN_VERSION)
+	return campaign_from_dict(d) if not d.is_empty() else null
 
 
 static func campaign_to_dict(c: Campaign) -> Dictionary:
@@ -934,16 +922,12 @@ static func campaign_to_dict(c: Campaign) -> Dictionary:
 	for city in c.cities.values():
 		cities.append({"id": city.id, "capital": city.capital, "gate": city.gate, "gate_max": city.gate_max,
 			"fallen": city.fallen, "quiet": city.quiet, "rift": city.rift})
-	var roster: Array = []
-	for m in c.roster:
-		roster.append({"uid": m.uid, "chassis": m.chassis, "loadout": m.loadout, "modules": m.modules, "shop": m.shop, "tier": m.tier, "branches": m.branches})
-	return {
+	var d := _garage_dict(c)
+	d.merge({
 		"version": RUN_VERSION,
-		"seed": c.seed_value,
-		"rng": str(c.rng.state),
 		"state": c.state, "won": c.won, "turn": c.turn, "convergence": c.convergence,
-		"cities": cities, "roster": roster, "next_uid": c._next_uid,
-		"components": c.components, "modules": c.modules, "salvage": c.salvage, "shelf": c.shelf, "ledger": c.ledger,
+		"cities": cities,
+		"salvage": c.salvage, "shelf": c.shelf, "ledger": c.ledger,
 		"rewards": c.rewards, "bosses_beaten": c.bosses_beaten, "bosses_ended": c.bosses_ended, "finals_won": c.finals_won, "party": c.party,
 		"anathema": c.anathema,
 		"battle": to_dict(c.battle) if c.battle != null else null,
@@ -951,12 +935,13 @@ static func campaign_to_dict(c: Campaign) -> Dictionary:
 		"history": c.history,
 		"sponsorship": c.sponsorship,
 		"powers": c.powers,
-	}
+	})
+	return d
 
 
 static func campaign_from_dict(d: Dictionary) -> Campaign:
 	var c := Campaign.new(int(d.get("seed", 1)))
-	c.rng.state = str(d.get("rng", "0")).to_int()
+	_garage_into(c, d)
 	c.state = int(d.get("state", Campaign.PICK))
 	c.won = bool(d.get("won", false))
 	c.turn = int(d.get("turn", 0))
@@ -974,38 +959,12 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 		city.rift = {} if rift.is_empty() else {"faction": str(rift.get("faction", "")), "guest": str(rift.get("guest", "")), "final": bool(rift.get("final", false)), "tier": int(rift.get("tier", 0)),
 			"seed": int(rift.get("seed", 0)), "boss": str(rift.get("boss", "")), "offer": _choices(rift.get("offer", []))}
 		c.cities[city.id] = city
-	c.roster.clear()
-	for md in d.get("roster", []):
-		var m := Campaign.Machine.new()
-		m.uid = int(md.get("uid", 0))
-		m.chassis = str(md.get("chassis", ""))
-		for cid in md.get("loadout", []):
-			m.loadout.append(str(cid))
-		for mid in md.get("modules", []):
-			m.modules.append(str(mid))
-		m.shop = int(md.get("shop", 0))
-		m.tier = int(md.get("tier", 0))
-		for pick in md.get("branches", []):
-			m.branches.append(str(pick))
-		c.roster.append(m)
-	c._next_uid = int(d.get("next_uid", c.roster.size() + 1))
-	c.components.clear()
-	var owned: Dictionary = d.get("components", {})
-	for cid in owned.keys():
-		c.components[str(cid)] = int(owned[cid])
-	c.modules.clear()
-	var stored: Dictionary = d.get("modules", {})
-	for mid in stored.keys():
-		c.modules[str(mid)] = int(stored[mid])
 	c.salvage = int(d.get("salvage", 0))
 	c.shelf.clear()
 	var stocked: Dictionary = d.get("shelf", {})
 	for cid in stocked.keys():
 		c.shelf[str(cid)] = _choices(stocked[cid])
-	c.ledger.clear()
-	var ledger: Dictionary = d.get("ledger", {})
-	for k in ledger.keys():
-		c.ledger[str(k)] = int(ledger[k])
+	c.ledger = _counts(d.get("ledger", {}))
 	# A won battle's choice while it waits (the maker's offer).
 	c.rewards = []
 	for rw in d.get("rewards", []):
@@ -1015,25 +974,17 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 				if rw.has(key):
 					owed[key] = str(rw[key])
 			c.rewards.append(owed)
-	c.bosses_beaten.clear()
-	var beaten: Dictionary = d.get("bosses_beaten", {})
-	for f in beaten.keys():
-		c.bosses_beaten[str(f)] = int(beaten[f])
+	c.bosses_beaten = _counts(d.get("bosses_beaten", {}))
 	c.bosses_ended.clear()
-	var ended: Dictionary = d.get("bosses_ended", {})   # a save from before 22 October has none: every boss open
+	var ended: Dictionary = d.get("bosses_ended", {})
 	for f in ended.keys():
 		c.bosses_ended[str(f)] = _strings(ended[f])
 	c.finals_won = _strings(d.get("finals_won", []))
-	c.anathema.clear()
-	var ana: Dictionary = d.get("anathema", {})
-	for f in ana.keys():
-		c.anathema[str(f)] = int(ana[f])
-	var dealt = d.get("party", null)
-	if dealt is Dictionary:
-		# A save from before 21 October keeps the deal its seed makes (Campaign.deal_party).
-		c.party.clear()
-		for fid in dealt.keys():
-			c.party[str(fid)] = str(dealt[fid])
+	c.anathema = _counts(d.get("anathema", {}))
+	c.party.clear()
+	var dealt: Dictionary = d.get("party", {})
+	for fid in dealt.keys():
+		c.party[str(fid)] = str(dealt[fid])
 	var bd = d.get("battle", null)
 	c.battle = from_dict(bd) if bd is Dictionary else null
 	c.battle_city = str(d.get("battle_city", ""))
@@ -1044,10 +995,7 @@ static func campaign_from_dict(d: Dictionary) -> Campaign:
 	for rd in d.get("history", []):
 		c.history.append(_report_from(rd))
 	c.powers = _strings(d.get("powers", []))
-	c.sponsorship.clear()
-	var tally: Dictionary = d.get("sponsorship", {})
-	for k in tally.keys():
-		c.sponsorship[str(k)] = int(tally[k])
+	c.sponsorship = _counts(d.get("sponsorship", {}))
 	return c
 
 
@@ -1101,78 +1049,51 @@ static func _choices(v) -> Array:
 # ---------------------------------------------------------------- the Gauntlet
 
 const GAUNTLET_PATH := "user://gauntlet.json"
-const GAUNTLET_VERSION := 27   # 2: its roster with the Polar Bear's id, polar_bear in place of armadillo (9 November); 3: its roster and fights with every renamed id, kite and buzzard among them (9 November); 4: its fights with the Lammergeier's Mines on foes (9 November); 5: its roster and fights on the refit pass's model (10 November): the stock dice, halo_projector, the regen, the basics six; 6: its fights on the formation pass's compositions (10 November); 7: its roster and fights with the cooldown counted after its spend, Rapid's own switch-off and Instant (12 November); 8: its roster and fights without Empowered a kill and the kept status (12 November); 9: its roster and fights under the reboot (15 November); 10: its roster and fights under the vocabulary pass's words (15 November); 11: its roster and fights under the pass's renames (16 November); 12: its roster and fights under the pass's first rule changes (16 November); 13: its roster and fights with Brittle in place of Flak and Crushed (16 November); 14: its fights with a drain as its foe's own Ability (16 November); 15: its fights on the four places a status ends (16 November); 16: its fights with a foe's take as Appropriated (16 November); 17: its roster with each machine's tier and its branches' picks (20 November); 18: its roster with the Clydesdale a tier one in basics, and its fights with the Cassowary's redesign (26 November); 19: its fights with the countdown's rework (29 November); 20: its fights with the Cottonmouth's Volatile Gas Canister (27 November); 21: the fight's record it holds, version 48 (30 November); 22: its roster and fights with the Swift's and the Giant Sloth's ids, and the fight's record it holds, version 49 (2 December); 23: its roster and fights with the Clydesdale's Carriages and its two module slots, version 50 (2 December); 24: its roster and fights with the Wild Boar's kit and branches, version 51 (3 December); 25: its commander's powers, the run's picks and each fight's own, version 52 (3 December); 26: its roster, stores and fights with the basics reshaped and the renamed ids, version 53 (16 December); 27: its fight with the Cassowary's second redesign, version 54 (18 December)
+const GAUNTLET_VERSION := 27   # raised with the fight's form (VERSION), and for the run's own
 
 
+## Whether a Gauntlet run is saved that this build can open.
 static func gauntlet_exists(path: String = GAUNTLET_PATH) -> bool:
-	return FileAccess.file_exists(path)
+	return not _read(path, GAUNTLET_VERSION).is_empty()
 
 
 static func save_gauntlet(r: Gauntlet, path: String = GAUNTLET_PATH) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(gauntlet_to_dict(r)))
-	f.close()
-	return true
+	return _write(gauntlet_to_dict(r), path)
 
 
 ## The saved Gauntlet run, or null when there is none or it cannot be read.
 static func load_gauntlet(path: String = GAUNTLET_PATH) -> Gauntlet:
-	if not FileAccess.file_exists(path):
-		return null
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (parsed is Dictionary) or int(parsed.get("version", 0)) != GAUNTLET_VERSION:
-		return null
-	return gauntlet_from_dict(parsed)
+	var d := _read(path, GAUNTLET_VERSION)
+	return gauntlet_from_dict(d) if not d.is_empty() else null
 
 
 ## The run whole: its roster and stores, the battle ahead or under way with the squad's machines
 ## as they stand (their damage, dice and live modifiers) and the fight open, if one is, with its
 ## random stream, so a resumed fight plays on exactly as it would have.
 static func gauntlet_to_dict(r: Gauntlet) -> Dictionary:
-	var roster: Array = []
-	for m in r.roster:
-		roster.append({"uid": m.uid, "chassis": m.chassis, "loadout": m.loadout, "modules": m.modules, "tier": m.tier, "branches": m.branches})
-	return {
+	var d := _garage_dict(r)
+	d.merge({
 		"version": GAUNTLET_VERSION,
-		"seed": r.seed_value,
-		"rng": str(r.rng.state),
 		"state": r.state, "won": r.won, "battle": r.battle,
-		"roster": roster, "next_uid": r._next_uid, "squad": r.squad,
-		"components": r.components, "modules": r.modules,
+		"squad": r.squad,
 		"party": r.party, "bosses_ended": r.bosses_ended, "finals_won": r.finals_won,
 		"lead": r.lead, "guest": r.guest, "encounters": r.encounters, "fight": r.fight,
 		"units": _units(r.units),
 		"skirmish": _skirmish_dict(r.current, null) if r.current != null else null,
 		"rewards": r.rewards, "history": r.history, "lost_at": r.lost_at,
 		"powers": r.powers,   # the commander's powers the run brings, by id (3 December)
-	}
+	})
+	return d
 
 
 static func gauntlet_from_dict(d: Dictionary) -> Gauntlet:
 	var r := Gauntlet.new(int(d.get("seed", 1)))
-	r.rng.state = str(d.get("rng", "0")).to_int()
+	_garage_into(r, d)
 	r.state = int(d.get("state", Gauntlet.DRAFT))
 	r.won = bool(d.get("won", false))
 	r.battle = int(d.get("battle", 0))
-	for md in d.get("roster", []):
-		var m := Gauntlet.Machine.new()
-		m.uid = int(md.get("uid", 0))
-		m.chassis = str(md.get("chassis", ""))
-		m.loadout = _strings(md.get("loadout", []))
-		m.modules = _strings(md.get("modules", []))
-		m.tier = int(md.get("tier", 0))
-		m.branches = _strings(md.get("branches", []))
-		r.roster.append(m)
-	r._next_uid = int(d.get("next_uid", r.roster.size() + 1))
 	for uid in d.get("squad", []):
 		r.squad.append(int(uid))
-	for key in ["components", "modules"]:
-		var store: Dictionary = r.components if key == "components" else r.modules
-		var saved: Dictionary = d.get(key, {})
-		for id in saved.keys():
-			store[str(id)] = int(saved[id])
 	var dealt: Dictionary = d.get("party", {})
 	for fid in dealt.keys():
 		r.party[str(fid)] = str(dealt[fid])
@@ -1198,9 +1119,12 @@ static func gauntlet_from_dict(d: Dictionary) -> Gauntlet:
 		r.units.append(_unit_from(ud))
 	var sd = d.get("skirmish", null)
 	if sd is Dictionary:
-		var by_id := func(uid: int) -> Unit: return r.unit_of(uid)
+		# The fight's machines by their ids and its pack, which has none of its own (0): the encounter's
+		# unit again, as the fight opened on it (Gauntlet.open_fight).
+		var pack := r.encounter_unit(r.encounters[r.fight])
+		var by_id := func(uid: int) -> Unit: return pack if uid == 0 else r.unit_of(uid)
 		r.current = _skirmish_build(sd, by_id)
-		r.current.foe_factory = func(foe_id: String) -> Foe: return r.db.make_foe(foe_id) if r.db.foes.has(foe_id) else null
+		r.current.foe_factory = r.db.foe_factory()
 	r.rewards = []
 	for rd in d.get("rewards", []):
 		var reward := {"kind": str(rd.get("kind", "")), "choices": []}
@@ -1230,17 +1154,9 @@ const PROFILE_PATH := "user://profile.json"
 
 
 static func save_profile(p: Profile, path: String = PROFILE_PATH) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(p.to_dict()))
-	f.close()
-	return true
+	return _write(p.to_dict(), path)
 
 
 ## The saved profile, or a fresh one when there is none.
 static func load_profile(path: String = PROFILE_PATH) -> Profile:
-	if not FileAccess.file_exists(path):
-		return Profile.new()
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return Profile.from_dict(parsed if parsed is Dictionary else {})
+	return Profile.from_dict(_read(path))

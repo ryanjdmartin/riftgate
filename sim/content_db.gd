@@ -137,8 +137,8 @@ func _read(path: String) -> Dictionary:
 	return parsed
 
 
-## A promoted form's entry holds what its class change adds (the bible's section 9: massive,
-## armour 5, one move more) and takes the rest from its hero as the content loads, so every
+## A promoted form's entry holds what its class change adds (the bible's section 9: its size,
+## its armour, one move more) and takes the rest from its hero as the content loads, so every
 ## reader sees a whole entry: each field it does not set, and the hero's moves before its own
 ## (a move of its own with a hero's move's id takes that move's place). `hero` and `design`
 ## stay its own. An entry naming no hero is left as written, for the validator to refuse.
@@ -216,16 +216,17 @@ func build_die(fixed_ids: Array, loadout_ids: Array, hardpoints: int) -> Die:
 func make_mech(chassis_id: String, uid: int = 0, at: Vector2i = Vector2i.ZERO, loadout = null, fitted_modules: Array = [], branch_picks: Array = [], tier: int = 0) -> Unit:
 	var c: Dictionary = chassis[chassis_id]
 	var fitted: Array = c.get("loadout", []) if loadout == null else loadout
-	var u := Unit.mech(uid, str(c["name"]), at, int(c.get("movespeed", Unit.MECH_MOVE)))
-	u.hull = int(c.get("hull", 100))
+	var u := Unit.mech(uid, str(c["name"]), at, int(c["movespeed"]))
+	# Its gauges and its slots are content's, each a key the validator asks of every chassis.
+	u.hull = int(c["hull"])
 	u.hull_max = u.hull
-	u.shield = int(c.get("shield", 40))
+	u.shield = int(c["shield"])
 	u.shield_max = u.shield
-	u.heat_max = int(c.get("heat_max", 60))
+	u.heat_max = int(c["heat_max"])
 	for t in c.get("traits", []):
 		u.traits.append(str(t))
-	u.hardpoints = int(c.get("hardpoints", 6))
-	u.armour = int(c.get("armour", 0))
+	u.hardpoints = int(c["hardpoints"])
+	u.armour = int(c["armour"])
 	u.die = build_die(c.get("fixed", []), fitted, u.hardpoints)
 	u.chassis_id = chassis_id
 	var p = c.get("passive", null)
@@ -952,13 +953,22 @@ func foes_for(sq: Unit) -> Array[Foe]:
 			continue
 		for i in range(int(e[1])):
 			var f := make_foe(fid)
-			if is_elite(fid):
-				scale_boss(f, sq.boss_tier, sq.boss_step)   # every elite stands at its battle's tier as a boss does (Ryan, 2 November)
 			f.pack_id = sq.id
 			f.escorts = sq.is_boss
-			out.append(f)
-			out.append_array(parts_for(f))
+			var stand: Array[Foe] = [f]
+			stand.append_array(parts_for(f))
+			if is_elite(fid):
+				for n in stand:
+					scale_boss(n, sq.boss_tier, sq.boss_step)   # every elite stands at its battle's tier as a boss does, its parts with it (Ryan, 2 November)
+			out.append_array(stand)
 	return out
+
+
+## What a fight calls content up with (a summon, a split, a part growing back: Skirmish.foe_factory):
+## a foe by its id, null where content has none. A fight resumed from a save takes it too (the
+## mechanics audit, 25 October: without it a resumed fight never split, summoned or regrew).
+func foe_factory() -> Callable:
+	return func(foe_id: String) -> Foe: return make_foe(foe_id) if foes.has(foe_id) else null
 
 
 ## A boss unit at its battle's tier, 0 to 2 (Ryan, 25 and 26 October: bosses scale to the tier,
@@ -1030,7 +1040,7 @@ static func fit_grid(list: Array[Foe]) -> Array[Foe]:
 ## so the plaque, the codex and a save read them as its own. A boss whose kit is armour grows it
 ## by its `armour_step` a tier above one, from a lighter start (Ryan, 31 October: "just the ones
 ## that have it", since a tier-one team has little against armour; the Cinder Tortoise's 1, 2, 3).
-func scale_boss(f: Foe, t: int, step: int = 0) -> void:
+static func scale_boss(f: Foe, t: int, step: int = 0) -> void:
 	var s := boss_tier(t)
 	f.hp_max = maxi(1, roundi(f.hp_max * float(s["hp"]) * (1.0 + float(leader_step_trial * clampi(step, 0, Campaign.TIER_EVERY - 1)) / 100.0)))
 	f.hp = f.hp_max
@@ -1123,9 +1133,8 @@ func city_makers() -> Array:
 ## chassis carries its tier, 1 to 3; every component that is not locked carries its own, 1 to 3,
 ## found or brought by a bought chassis, and a chassis stocks components up to its own tier, a
 ## tier three to tier two (stock_tier). A basic is a piece flagged `basic`, which the campaign's
-## hangar builds for salvage (is_basic; the flag is Ryan's of 20 November, from when a run started
-## with the basics' blueprints; tier zero is no longer a tier, one ladder of three). A locked
-## component has none (NO_TIER).
+## hangar builds for salvage (is_basic; the flag is Ryan's of 20 November). A locked component has
+## none (NO_TIER).
 const NO_TIER := -1
 
 
@@ -1161,13 +1170,13 @@ static func stock_tier(own: int) -> int:
 
 func component_tier(component_id: String) -> int:
 	if is_fixed(component_id):
-		return NO_TIER   # locked: powerful and unique, never a blueprint (Ryan, 9 October)
+		return NO_TIER   # locked: powerful and unique, its chassis's alone (Ryan, 9 October)
 	var t = components.get(component_id, {}).get("tier", null)
 	return int(t) if (t is float or t is int) else NO_TIER
 
 
 ## Is this component locked on some chassis (its `fixed` list)? A locked component is the
-## machine's own: no hardpoint stocks it, it has no tier, and it is never a blueprint.
+## machine's own: no hardpoint stocks it, it has no tier, and it is never built or found.
 func is_fixed(component_id: String) -> bool:
 	for id in chassis.keys():
 		if chassis[id].get("fixed", []).has(component_id):
@@ -1206,9 +1215,9 @@ func chassis_runnable(chassis_id: String) -> bool:
 	return true
 
 
-## Every basic (is_basic): what the Gauntlet's hangar fits freely. The name is from when a run
-## started with the basics' blueprints; the campaign builds basics for salvage (Campaign.build).
-func starting_blueprints() -> Array:
+## Every basic (is_basic), in content order: what the Gauntlet's hangar fits freely and the
+## campaign's builds for salvage (Campaign.build).
+func basics() -> Array:
 	var out: Array = []
 	for cid in components.keys():
 		if is_basic(str(cid)):
@@ -1224,7 +1233,7 @@ func is_basic(component_id: String) -> bool:
 
 ## Is this component in the game's hands today? Not while it is a planned draft: one the
 ## engine cannot run yet, or one the refit pass retired or sent back to design (the shields and
-## vents, undealt since 10 November). A draft is no blueprint, no loot and no basic.
+## vents, undealt since 10 November). A draft is no loot and no basic.
 func component_dealt(component_id: String) -> bool:
 	return components.has(component_id) and str(components[component_id].get("status", "implemented")) != "planned"
 
@@ -1810,12 +1819,6 @@ func _validate_loot(errs: Array[String]) -> void:
 				errs.append("loot: the %s's drop's module is a chance from 0 to 1" % who)
 
 
-## The loot kind an elite (`who` "elite") or a boss ("boss") drops as its pack falls (content's
-## `drops` in loot.json; economy_pass.md), "" for none.
-func drop_kind(who: String) -> String:
-	return str(drop_rules(who).get("kind", ""))
-
-
 ## What an elite (`who` "elite") or a boss ("boss") drops as its pack falls: {"kind", "components":
 ## [lo, hi], "module": a chance}, the kind's own count and chance where content's `drops` names
 ## none of its own (Ryan, 20 December: "in an ideal world I'd have elites drop 1-2 and bosses 2-3";
@@ -1849,14 +1852,6 @@ func loot_kinds() -> Array:
 	var out: Array = loot.keys()
 	out.sort_custom(func(a, b) -> bool: return int(loot[a].get("tier", 0)) < int(loot[b].get("tier", 0)))
 	return out
-
-
-## The kind of a tier, "" for none.
-func loot_kind_of_tier(t: int) -> String:
-	for id in loot.keys():
-		if int(loot[id].get("tier", 0)) == t:
-			return str(id)
-	return ""
 
 
 ## The components a cache of a battle at `item_tier` (1 to 3) may hold, in content order: the
@@ -3053,14 +3048,12 @@ func _validate_chassis(errs: Array[String]) -> void:
 	# stocks components up to its own tier at tiers one and two, and a tier three to tier two (the
 	# bible's tiers row; the validator's half since 11 November, with the Skua's Pod), so a
 	# tier-three component is only ever found.
-	# The standard lift a tier (tier_step): stat lines the engine knows, whole numbers.
+	# The standard lift a tier (tier_step).
 	var lift_stats = tier_lift.get("stats", {})
 	if not (lift_stats is Dictionary):
 		errs.append("tier_lift: stats is a stat -> number map")
 	else:
-		for k in lift_stats.keys():
-			if not Effects.STATS.has(str(k)) or not (lift_stats[k] is float or lift_stats[k] is int) or float(lift_stats[k]) != floorf(float(lift_stats[k])):
-				errs.append("tier_lift: stats %s must be one of %s, a whole number" % [str(k), ", ".join(Effects.STATS)])
+		_validate_lift("tier_lift: stats", lift_stats, errs)
 	var capital := capital_maker()
 	var stocked_ids := {}
 	var fixed_ids := {}
@@ -3075,14 +3068,14 @@ func _validate_chassis(errs: Array[String]) -> void:
 		for cid in chassis[id].get("fixed", []):
 			fixed_ids[cid] = true
 	for cid in fixed_ids.keys():
-		# Locked components are powerful and unique (Ryan, 9 October): never a blueprint, so
-		# no hardpoint stocks one and none carries a tier.
+		# Locked components are powerful and unique (Ryan, 9 October): no hardpoint stocks one and
+		# none carries a tier.
 		if stocked_ids.has(cid):
-			errs.append("component %s: locked on a chassis, so no hardpoint stocks it (a locked component is never a blueprint)" % cid)
+			errs.append("component %s: locked on a chassis, so no hardpoint stocks it" % cid)
 		if components.get(cid, {}).has("tier"):
 			errs.append("component %s: locked on a chassis, so it carries no tier" % cid)
 		if components.get(cid, {}).has("basic"):
-			errs.append("component %s: locked on a chassis, so it is never a basic (no blueprint)" % cid)
+			errs.append("component %s: locked on a chassis, so it is never a basic" % cid)
 	# A piece's forms by Charge (the Giant Sloth's gun, 30 November) are a locked piece's: its store
 	# is its chassis's.
 	for cid in components.keys():
@@ -3113,7 +3106,7 @@ func _validate_chassis(errs: Array[String]) -> void:
 		var where := "chassis %s" % id
 		# designation: the maker's long name on the spec plate (Ryan, 26 September: every
 		# chassis carries one; the bible's section 7 row says the shape per maker).
-		for key in ["name", "designation", "codex", "flavour", "hull", "shield", "armour", "movespeed", "hardpoints", "loadout", "size", "module_slots"]:
+		for key in ["name", "designation", "codex", "flavour", "hull", "shield", "heat_max", "armour", "movespeed", "hardpoints", "loadout", "size", "module_slots"]:
 			if not c.has(key):
 				errs.append("%s: missing %s" % [where, key])
 		# Module slots are a number of the chassis, never bought (Ryan: two as a rule, three on
@@ -3123,16 +3116,14 @@ func _validate_chassis(errs: Array[String]) -> void:
 		if c.has("designation") and str(c["designation"]).strip_edges().is_empty():
 			errs.append("%s: designation is empty" % where)
 		# A chassis's own lift a tier, on top of the standard one (tier_step; the White Rhino's armour,
-		# 14 December): stat lines the engine knows, whole numbers.
+		# 14 December).
 		if c.has("tier_lift"):
 			var own = c["tier_lift"]
 			var own_stats = own.get("stats", null) if own is Dictionary else null
 			if not (own_stats is Dictionary) or (own as Dictionary).keys().any(func(k) -> bool: return not ["stats", "design"].has(str(k))):
 				errs.append("%s: tier_lift is {stats: a stat -> number map}, what the chassis gains a tier on top of the standard lift" % where)
 			else:
-				for k in own_stats.keys():
-					if not Effects.STATS.has(str(k)) or not (own_stats[k] is float or own_stats[k] is int) or float(own_stats[k]) != floorf(float(own_stats[k])):
-						errs.append("%s: tier_lift stats %s must be one of %s, a whole number" % [where, str(k), ", ".join(Effects.STATS)])
+				_validate_lift("%s: tier_lift stats" % where, own_stats, errs)
 		_validate_name_clash(where, str(id), c, errs)
 		if c.has("recharge_combat"):
 			errs.append("%s: recharge_combat is gone; in a fight shield comes only from components (a passive may say otherwise)" % where)
@@ -3292,6 +3283,16 @@ func _validate_branches(where: String, c: Dictionary, errs: Array[String]) -> vo
 				# design space should never be a rule").
 				if eff.has("entry") and not fixed.has(str(eff["entry"])):
 					errs.append("%s: a step tweaks a locked piece, %s, or the passive: an entry names one of them" % [sw, ", ".join(fixed) if not fixed.is_empty() else "none on this chassis"])
+
+
+## A tier's lift (tier_step), the standard one or a chassis's own: stat lines the engine knows, whole
+## numbers, and neither a cooling nor a regen, which no chassis has of its own (the reboot).
+func _validate_lift(where: String, stats: Dictionary, errs: Array[String]) -> void:
+	for k in stats.keys():
+		if not Effects.STATS.has(str(k)) or not (stats[k] is float or stats[k] is int) or float(stats[k]) != floorf(float(stats[k])):
+			errs.append("%s %s must be one of %s, a whole number" % [where, str(k), ", ".join(Effects.STATS)])
+		elif ["cooling", "shield_regen"].has(str(k)):
+			errs.append("%s %s: no chassis cools or regenerates by itself, at any tier" % [where, str(k)])
 
 
 ## A chassis nickname (or id) that is a machine's name in BattleTech, Heavy Gear, Warhammer
@@ -3983,7 +3984,7 @@ func _validate_factions(errs: Array[String]) -> void:
 			if not tier_one[size] and not comps.is_empty():
 				errs.append("%s: needs a tier-one %s, so every tier fights" % [where, size])
 		if f.has("boss"):
-			# One foe id, or a list of them (three a domain once the slate lands), each once.
+			# One foe id, or a list of them, each once.
 			var ids: Array = f["boss"] if f["boss"] is Array else [f["boss"]]
 			if ids.is_empty():
 				errs.append("%s: boss names no foe; leave it out for a domain without one" % where)

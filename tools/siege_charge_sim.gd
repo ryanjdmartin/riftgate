@@ -122,19 +122,11 @@ func _fight(ids: Array, pack: Dictionary, seed_value: int) -> Dictionary:
 				"effects": [{"trigger": "on_buffed", "effect": "stack_status", "value": TraceSkirmish.TRACER}]}, "runner")
 		sk.add_mech(u)
 	sk.watch = sk.mechs[0]
-	var foes: Array = []
-	for entry in pack["mix"]:
-		for n in range(int(entry[1])):
-			var f := db.make_foe(str(entry[0]))
-			if db.is_boss(str(entry[0])) or db.is_elite(str(entry[0])):
-				db.scale_boss(f, 3)
-			foes.append(f)
-			for part in db.parts_for(f):
-				foes.append(part)
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
-	sk.add_foes(foes)
-	if not (pack["layout"] as Array).is_empty():
-		sk.layout = Array(pack["layout"]).duplicate()
+	var unit := Battle.make_listed_unit(db, pack["mix"], 2, pack["layout"])   # tier three's numbers
+	var foes: Array = Array(db.foes_for(unit))
+	sk.foe_factory = db.foe_factory()
+	sk.add_foes(foes, unit)
+	sk.layout = unit.layout.duplicate()
 	sk.begin()
 	var pol := Policy.make(Policy.GREEDY, seed_value)
 	var outcome := pol.play(sk)

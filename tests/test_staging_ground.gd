@@ -138,6 +138,18 @@ func test_a_run_shows_another_setting_hour_and_view_at_every_step() -> void:
 		assert_eq(seen.size(), mini(Campaign.FINALE_AT, StagingGround.SETTINGS.size() * StagingGround.HOURS.size()), "no setting is seen twice at one hour until it has been at every hour")
 		assert_true(bustles.size() > 1, "and the bustle is not one thing all run")
 	assert_ne(StagingGround.scene_of(1, 0), StagingGround.scene_of(2, 0), "another run starts elsewhere")
+	var runs := {}
+	for seed_value in range(1, 41):
+		runs["".join(range(Campaign.FINALE_AT).map(func(step) -> String: return str(StagingGround.scene_of(seed_value, step)["bustle"])))] = true
+	assert_true(runs.size() > 30, "each step's bustle is its own draw: %d orders of it over 40 runs" % runs.size())
+
+
+## A tile is worn at the tint asked, brighter than white included, whichever was asked first.
+func test_a_tile_brighter_than_white_is_its_own() -> void:
+	var bright := Color(1.5, 1.55, 1.7)
+	assert_eq([YardKit.skin("gate_plate", bright).albedo_color, YardKit.skin("gate_plate").albedo_color], [bright, Color.WHITE], "a skin")
+	assert_eq([YardKit.flat(bright).albedo_color, YardKit.flat(Color.WHITE).albedo_color], [bright, Color.WHITE], "a flat colour")
+	assert_eq([YardKit.glow(bright).albedo_color, YardKit.glow(Color.WHITE).albedo_color], [bright, Color.WHITE], "a glow")
 
 
 func test_a_scene_is_named_by_its_parts_in_any_order() -> void:

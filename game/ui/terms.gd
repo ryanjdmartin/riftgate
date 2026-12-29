@@ -78,7 +78,7 @@ const TABLE := {
 	"risen": ["rises", "buff"], "regenerating": ["regenerating", "buff"], "swallowed": ["swallowed", "debuff"],
 	"coolant": ["coolant", "buff"],   # the commander's Cold Front (4 December): Heat lost a stack a turn, heat's mark going down
 	"appropriated": ["taken", "ability"],   # what a foe took off a machine (Gilgamesh's, 16 November; the steal's mark until then)
-	"aloft": ["aloft", "buff"],   # a foe out of the dice's reach (the Roc's Stoop's until the wind-ups went, 29 November)
+	"aloft": ["aloft", "buff"],   # a foe out of the dice's reach (the Rocs' Stoop, the Lancer's Jump)
 	"ability": ["", "ability"],   # a unit's own mechanic, no buff or debuff (8 November): its chips carry their own marks
 	"overheated": ["heat", "heat"], "broken": ["shieldbreak", "debuff"], "rebooting": ["shield_vent", "plain"],   # the reboot's three states (13 November), read off the gauges: no status of the engine's table; Broken a debuff, as its chip says
 	# A foe's moves: the keywords they carry, the list's last heading. A foe-side word without a row

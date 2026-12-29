@@ -2129,7 +2129,8 @@ func _centroid_of(mesh: Mesh) -> Array:
 	return out
 
 
-## A node's transform in the model's own frame, by its parent chain (outside the tree too).
+## A node's transform in the model's own frame, by its parent chain (MechWeld.frame_in, written out
+## here since the rig asks it many times a frame).
 func _in_model(node: Node) -> Transform3D:
 	var xf := Transform3D.IDENTITY
 	var n := node
@@ -6095,11 +6096,6 @@ func hold_aim(joint: String, deg: float) -> void:
 func release_aim(joint: String) -> void:
 	if _held_aim.has(joint):
 		_held_aim[joint]["on"] = false
-
-
-## Whether a joint is held on a bearing now (hold_aim).
-func aim_held(joint: String) -> bool:
-	return _held_aim.has(joint) and bool(_held_aim[joint].get("on", false))
 
 
 ## The body's own turn from its rest now, degrees to its left: its act's, its gait's, its form's and a

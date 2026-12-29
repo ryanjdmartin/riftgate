@@ -27,6 +27,7 @@ const SCRIM_UNDER := 44.0   # the head's shade holds to the head's foot, then fa
 var _db: ContentDB
 var _glass := Vector2(720.0, 1280.0)
 var scenery := true               # the places in 3D; a test of the handlers alone builds none
+var _under: Control               # the ground, behind everything
 var _scene: Control               # the place shown, under everything
 var _scrim: TextureRect           # the place darkened behind the head, so its words read over a lit wall
 var _frame: MarginContainer       # the page, over both
@@ -97,6 +98,7 @@ func _lay_out(ground: Control) -> VBoxContainer:
 	_bay_of = ""
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_glass = get_viewport_rect().size if is_inside_tree() else Vector2(720.0, 1280.0)
+	_under = ground
 	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ground)
@@ -125,6 +127,13 @@ func _lay_out(ground: Control) -> VBoxContainer:
 	col.add_theme_constant_override("separation", 10)
 	_frame.add_child(col)
 	return col
+
+
+## The page on the glass, or off it while a mode or a battle covers all of it: nothing under one is
+## drawn.
+func _stand_page(on: bool) -> void:
+	for part in [_under, _scene, _scrim, _frame]:
+		(part as Control).visible = on
 
 
 ## The glass a page has, clear of the phone's safe bands and its own edges.
@@ -384,13 +393,17 @@ func _close_info() -> void:
 ## The tab the page `page` stands on, of `list` ([key, word, count] each): the one the player chose,
 ## or the first with anything in it.
 func _tab_of(page: String, list: Array) -> String:
-	var shown := str(_tabs.get(page, ""))
-	if list.any(func(t) -> bool: return str(t[0]) == shown):
-		return shown
-	for t in list:
+	return _tab_shown(list, str(_tabs.get(page, "")))
+
+
+## The one of `tabs` asked for, or the first with anything in it, or the first.
+static func _tab_shown(tabs: Array, asked: String) -> String:
+	if tabs.any(func(t) -> bool: return str(t[0]) == asked):
+		return asked
+	for t in tabs:
 		if int(t[2]) != 0:
 			return str(t[0])
-	return str(list[0][0])
+	return str(tabs[0][0])
 
 
 # ---------------------------------------------------------------- rows
@@ -453,14 +466,8 @@ func _slot_head(place: String, held: String, empty: String, face: Face, on_read:
 ## the player chose, or the first with anything in it as the picker opens (Ryan, 21 December, of a
 ## list whose shop sat a long scroll down: "Can't it be tabs?"). Returns the key shown.
 func _pick_tabs(tabs: Array) -> String:
-	var shown := str(_pick.get("tab", ""))
-	if not tabs.any(func(t) -> bool: return str(t[0]) == shown):
-		shown = str(tabs[0][0])
-		for t in tabs:
-			if int(t[2]) != 0:
-				shown = str(t[0])
-				break
-		_pick["tab"] = shown
+	var shown := _tab_shown(tabs, str(_pick.get("tab", "")))
+	_pick["tab"] = shown
 	_fixed.add_child(RunCards.tabs(tabs, shown, _pick_tab))
 	return shown
 
@@ -508,6 +515,12 @@ func _say_piece(id: String, wearing: Unit = null) -> void:
 		return
 	_callout.say(RunCards.called(_db.component_name(id).to_upper()))
 	_callout.say(RunCards.entry_lines(_db, RunCards.face_of(_db, id), RunCards.piece_rules(_db, id) if wearing == null else RunCards.rules_on(_db, wearing, id), _say_across()))
+
+
+## A codex opened over the page and any popup on it.
+func _read_codex(entry: Dictionary) -> void:
+	_codex.move_to_front()
+	_codex.open(entry)
 
 
 # ---------------------------------------------------------------- a Frame

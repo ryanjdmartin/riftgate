@@ -443,7 +443,7 @@ func _apply_pose() -> void:
 				s._use_die(0, s.sk.front[0])
 				s._end_turn_now()
 			if _pose == "logfull":
-				s._toggle_log_full()
+				s._log.toggle()
 		"killed":
 			# The first foe killed by a big die: its slot cleared, the death ghost mid-flight
 			# (RIFTGATE_SHOT_FRAME=14), the foe behind it exposed, every arrow on.
@@ -875,7 +875,7 @@ func _apply_battle_pose() -> void:
 			s._map.scroll_to_unit(fm)
 		"logfull":
 			# The battle's log, full screen, from the board's LOG button.
-			s._toggle_log_full()
+			s._log.toggle()
 		"engage":
 			# ENGAGE pressed: the handover into the skirmish, mid-flight (RIFTGATE_SHOT_FRAME).
 			var m: Unit = b.mechs()[0]
@@ -966,6 +966,7 @@ func _apply_campaign_pose() -> void:
 	# The first battle won, as a battle ends it, with a cache claimed and a Frame wrecked.
 	var b := r.start_battle(s._front, s._squad)
 	b.menace_killed = 900
+	b.menace_by = {b.faction: 900}   # its Anathema
 	b.loot = [{"kind": "derelict", "tier": 1, "salvage": 15, "components": ["laser_carbine"], "module": "", "by": 1}]
 	b.field.gate_hp -= 30
 	b.field.units[0].hull = 0

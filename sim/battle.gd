@@ -48,8 +48,8 @@ var moved: Dictionary = {}
 ## The machines whose move this action has played on the map with an order standing (Ryan, 16
 ## November: "if an attack wasn't ordered, it cannot attack. What is allowed, is plotting a path,
 ## THEN selecting an attack in range. Once execute is run, the action is forfeit (barring undo, of
-## course)"): mech id -> true. Its order stands as given: it takes no other, and taking it back
-## ends the action. A move that plays with no order standing ends the action there (take_plan).
+## course)"): mech id -> true. Its order stands as given: it takes no other, and UNDO alone takes it
+## back. A move that plays with no order standing ends the action there (take_plan).
 var played: Dictionary = {}
 ## The turn's undo, in the order things were done (Ryan, 25 October: "undo should happen in
 ## global order, not on a per-unit basis"): one entry a move or an order (an order's move into
@@ -121,6 +121,7 @@ var foes_killed: int = 0
 ## share of its rating its strike at the wall has lost, the heads gone of the heads it took the
 ## field with; its fall makes it whole; and nothing pays past it or twice (pack_paid).
 var menace_killed: int = 0
+var menace_by: Dictionary = {}    # the same by the domain of the pack that paid it, a guest's to the guest's (the run's Anathema)
 var pack_paid: Dictionary = {}    # a standing pack's id -> what the tally holds of its rating so far, made whole as it falls
 ## The Rupture meter (the pacing session, 30 October; sized in beats since 11 November, the
 ## bible's pacing row): the tally above against the Fractures' thresholds, set at setup. The
@@ -345,6 +346,23 @@ static func make_boss_unit(content: ContentDB, faction_id: String, t: int, boss_
 	return u
 
 
+## Foes given as a list ([id, count] each: a runner's cell) as the one unit a battle fields them in,
+## so a fight set up from a list deals its leaders, and what it calls up, as the game's do: a
+## domain's boss at its head commands the rest as its escort, and any other list is a pack, its grid
+## with it. At the tier, 0 to 2; unplaced and undressed, as make_boss_unit's.
+static func make_listed_unit(content: ContentDB, members: Array, t: int = 0, grid: Array = []) -> Unit:
+	var head := str(members[0][0])
+	var u: Unit
+	if content.is_boss(head):
+		u = make_boss_unit(content, content.faction_of_foe(head), t, head, [head], ["", 0])
+		u.set_members(members.slice(1))
+		u.layout = grid.duplicate()
+	else:
+		u = Battlefield.pack_of({"members": members, "layout": grid}, content.faction_of_foe(head))
+		u.boss_tier = t
+	return u
+
+
 ## The graded tide's opening (Ryan, 24 November: "There needs to be more packs on the field at the
 ## start, for sure"): packs before every band of the wall, each of its band's rating and each
 ## its own moves from the row before the wall, as [band, rating, column, moves], in the order
@@ -415,6 +433,10 @@ func _open_row(sq: Unit, col: int, moves: int) -> void:
 	# the shape closed off, where it would hold its hex for the battle.
 	var ground := field.wall_ground(sq) if sq.behaviour == "push" else {}
 	sq.pos = field.landing(sq, Hex.offset_to_axial(col, row), OPENING_FLOOR_ROW, {}, ground)
+	# Where the shape took its hex (a gorge's walls), the nearest such ground may lie a walk from the
+	# wall: that hex is passed over for the next nearest, so nothing strikes on the first turn.
+	while field.strikes_next(sq) and ground.erase(sq.pos):
+		sq.pos = field.landing(sq, Hex.offset_to_axial(col, row), OPENING_FLOOR_ROW, {}, ground)
 	while sq.behaviour == "hunt" and row > OPENING_FLOOR_ROW and field.catch_of(sq) != null:
 		row -= 1
 		sq.pos = field.landing(sq, Hex.offset_to_axial(col, row), OPENING_FLOOR_ROW)
@@ -451,6 +473,9 @@ func rupture() -> void:
 	# a feel-bad, or a non-choice?"): nothing re-seals, and the beat halves once, so each turn of
 	# delay costs more at the wall and the sally is the release; a peak's own step still applies.
 	field.rift_pressure_max = maxi(1, field.rift_pressure_max / 2)   # placeholder (the long wall brief)
+	# What had filled the old beat stands a turn short of the new one's peak at the most: over it,
+	# the clock never emptied again and the gauge read a peak due at once for the rest of the battle.
+	field.rift_pressure = mini(field.rift_pressure, field.rift_pressure_max - 1)
 	field.log.append(Templates.say("log.rift_convulses", {"n": field.rift_pressure_max}))
 
 
@@ -849,9 +874,13 @@ func _retaken(u: Unit) -> Dictionary:
 				blocked = true
 		if int(p["unit"]) != u.id:
 			continue
-		back[u.id] = [Vector2i(int(p["from"][0]), int(p["from"][1])), int(p["facing"])]
+		# Its first leg says where the plan began, whatever waypoints were laid after it, and a
+		# rider's first lift where it stood.
+		if not back.has(u.id):
+			back[u.id] = [Vector2i(int(p["from"][0]), int(p["from"][1])), int(p["facing"])]
 		for r in p.get("riders", []):
-			back[int(r[0])] = [Vector2i(int(r[1]), int(r[2])), int(r[3])]
+			if not back.has(int(r[0])):
+				back[int(r[0])] = [Vector2i(int(r[1]), int(r[2])), int(r[3])]
 	for id in back.keys():
 		if int(id) != u.id:
 			var rider := field.unit_by_id(int(id))
@@ -1449,15 +1478,6 @@ func order(m: Unit, target: Unit, push: bool = true) -> bool:
 	return true
 
 
-## Take an order back; once the machine's move has played that ends its action (take_plan).
-func cancel_order(m: Unit) -> void:
-	if m != null and orders.has(m.id):
-		_push(m)
-		orders.erase(m.id)
-		if played.has(m.id):
-			_end_action(m.id)
-
-
 ## A tap or a drag onto a pack (bible section 5), as one step and one undo: along a drawn route
 ## first if one was drawn, then the order from its end if the pack is in range there; with no
 ## route, from the farthest hex in range its move left reaches from its latest waypoint, or where
@@ -1633,7 +1653,7 @@ func claim_caches() -> Array:
 ## whenever it is claimed (open_kind).
 func open_cache(c: Dictionary) -> Dictionary:
 	var t := int(c.get("tier", 1))
-	return open_kind(Battlefield.cache_kind(c), t, [seed_value, "cache", int(c.get("id", 0)), t])
+	return open_kind(str(c["kind"]), t, [seed_value, "cache", int(c.get("id", 0)), t])
 
 
 ## What a loot kind holds, drawn on the stream `key` names: its salvage, so many components of the
@@ -1778,13 +1798,6 @@ func ground_terrain(group: Array) -> int:
 	return int(map.terrain.get(ground_hex(group), BattleMap.Terrain.PLAIN))
 
 
-## What a skirmish of this battle calls up content with (a summon, a split, a part regrowing):
-## the content database's foes. A fight resumed from a save takes it too (the mechanics audit,
-## 25 October: without it a resumed fight never split, summoned or regrew).
-func foe_factory() -> Callable:
-	return func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
-
-
 ## A fight's seed from what the fight is, never from how many fights opened before it (Ryan, 7
 ## November: "If the dice order affects reproduction, then we should fix that"): the battle's
 ## seed, the turn, its packs and its machines, so the same fight rolls the same dice whichever
@@ -1807,7 +1820,7 @@ func _build_skirmish(group: Array) -> Skirmish:
 	var sk := Skirmish.new(fight_seed(group), columns)
 	sk.terrain = ground_terrain(group)
 	sk.ground = map.ground_id(ground_hex(group))
-	sk.foe_factory = foe_factory()   # a summoning action calls up content
+	sk.foe_factory = db.foe_factory()
 	# A dealt layout places its pack (the long wall brief, section 6): a fight holds one pack, a
 	# catch's included.
 	var enemies := group.filter(func(x: Unit) -> bool: return x.is_enemy() and field.units.has(x))
@@ -1863,6 +1876,8 @@ func finish_skirmish() -> void:
 		elif pay > 0:
 			pack_paid[sq.id] = int(pack_paid.get(sq.id, 0)) + pay
 		menace_killed += pay
+		if pay > 0:
+			menace_by[sq.faction] = int(menace_by.get(sq.faction, 0)) + pay
 	current = null
 	boss_fight = false
 	state = State.PLAN
