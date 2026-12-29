@@ -316,10 +316,9 @@ Settled by Ryan on 21 December (the bible's row, section 7):
 
 Still open:
 
-1. **The keyword's name**: Rapid or Instant, one of them for the stack's one form.
-2. **The reroll count**, set after the abilities, since they change what rerolls are for; more
+1. **The reroll count**, set after the abilities, since they change what rerolls are for; more
    ways to gain rerolls are wanted in the new turn.
-3. **The word**: Ability already names the hexagon chips (the Polar Bear's seal, the Ammit's
+2. **The word** (the stack's keyword is Rapid, his "Keep rapid" of 22 December): Ability already names the hexagon chips (the Polar Bear's seal, the Ammit's
    Essence, the Clydesdale's Changed Over, a foe's Enrage or Guarded), filed under ABILITIES, and
    the planned City ability. Either the new thing takes the word and the chips take another, or
    the new thing takes another.
