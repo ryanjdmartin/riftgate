@@ -50,7 +50,7 @@ LEANS = [
     ("lean-facing", "A debuff turns something at the foe", "A lens, a mouth, a light, a pole, an aerial. A buff stands to itself or opens to the sky."),
     ("lean-light", "One light a look, and never violet", "The light is the one mark that says what it is. Violet is the enemy’s."),
     ("lean-behind", "What makes a look shows from behind and above", "That is where a fight looks from, so nothing that matters sits on the front alone."),
-    ("lean-size", "Equipment stands a third larger than today’s dish", "At the dish’s own size a piece is about a dozen pixels in a fight on the phone. It still borrows the dish’s fit, so no machine changes."),
+    ("lean-size", "Equipment stands a third larger than today’s dish", "At the dish’s own size a piece is about a dozen pixels in a fight on the phone. It still borrows the dish’s fit, so no machine changes. The size menu under the machine tries the dish’s size and a larger one."),
     ("lean-shared", "A look is a class, so pieces share one", "The horn serves the Proximity Klaxon and the Shift Whistle, the coil the Overcharge Coil and the Phase Inducer. Overrule it and each piece gets a look of its own."),
 ]
 
@@ -129,14 +129,15 @@ def machine(entry, pieces, side, look_of):
 
 
 def stills(looks, project, work):
-    """Each look twice in one picture, from the codex's angle and a fight's, by the game's own view."""
+    """Each look twice in one picture, from the codex's angle and a fight's, by the game's own view.
+    Returns the folder of the looks' models, built for it."""
     cells = {}
     for look in looks:
         for view in ("codex", "skirmish"):
             _, yaw, pitch = sheet.VIEWS[view]
             cells[look["id"], view] = {"model": "shapes/%s_%s" % (look["id"], look["maker"]), "maker": look["maker"],
                                        "yaw": yaw, "pitch": pitch, "w": STILL, "h": STILL}
-    mount_sheet.draw(project, list(cells.values()), work)
+    built = mount_sheet.draw(project, list(cells.values()), work)
     folder = os.path.join(OUT, "stills")
     os.makedirs(folder)
     for look in looks:
@@ -144,16 +145,14 @@ def stills(looks, project, work):
         for k, view in enumerate(("codex", "skirmish")):
             pair.paste(Image.open(cells[look["id"], view]["out"]).convert("RGBA"), (STILL * k, 0))
         pair.save(os.path.join(folder, look["id"] + ".webp"), quality=90, method=6)
+    return built
 
 
-def models(machines, sides, pieces, work):
-    """The looks, the machines and the classes they wear today as the hangar's 3D view loads them."""
+def models(machines, sides, pieces, built):
+    """The looks (`built` their folder), the machines and the classes they wear today as the hangar's 3D view loads them."""
     to = os.path.join(OUT, "hangar", "models")
-    folder = os.path.join(work, "models")
-    os.makedirs(folder)
-    mount_sheet.build(folder, os.path.join(work, "tiles"))
     for maker in bl_low.MAKERS:
-        glb_to_json(os.path.join(folder, mount_sheet.MODEL + maker + ".glb"), os.path.join(to, mount_sheet.MODEL + maker + ".model.json"))
+        glb_to_json(os.path.join(built, mount_sheet.MODEL + maker + ".glb"), os.path.join(to, mount_sheet.MODEL + maker + ".model.json"))
     burning = [i for i, p in pieces.items() if "burn" in p["face"].get("keywords", [])]
     classes = set()
     for m in machines:
@@ -201,8 +200,7 @@ def main():
 
     shutil.rmtree(OUT, ignore_errors=True)
     work = tempfile.mkdtemp(prefix="mountpage_")
-    stills(looks, os.path.abspath(a.project), work)
-    models(machines, sides, pieces, work)
+    models(machines, sides, pieces, stills(looks, os.path.abspath(a.project), work))
     shutil.rmtree(work, ignore_errors=True)
     page = PAGE
     for key, value in (("__ALL__", len(looks)), ("__BUFFS__", len(mount_looks.KINDS["buff"])), ("__DEBUFFS__", len(mount_looks.KINDS["debuff"])),
@@ -210,7 +208,7 @@ def main():
         page = page.replace(key, str(value))
     items = looks + [{"id": i, "group": "leans", "title": t, "line": line} for i, t, line in LEANS]
     makers = {m["id"]: m["name"] for m in json.load(open(os.path.join(ROOT, "content", "chassis.json"), encoding="utf-8"))["makers"]}
-    for key, value in (("__ITEMS__", items), ("__MACHINES__", machines), ("__MAKERS_JSON__", makers), ("__OPENS_ON__", OPENS_ON),
+    for key, value in (("__ITEMS__", items), ("__MACHINES__", machines), ("__MAKERS_JSON__", makers), ("__OPENS_ON__", OPENS_ON), ("__STAND__", mount_looks.STAND),
                        ("__GROUPS__", [[g, name] for _, g, name in GROUPS] + [["leans", "Leans"]])):
         page = page.replace(key, json.dumps(value, ensure_ascii=False).replace("<", "\\u003c"))
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
@@ -368,6 +366,7 @@ textarea { font: 16px/1.35 var(--body); color: var(--ink); background: var(--pan
       <button class="btn" type="button" id="move" aria-pressed="false">Moving</button>
       <span class="seg" id="forms" role="group" aria-label="Forms"></span>
       <select id="metal" aria-label="Metal of the looks"></select>
+      <select id="stand" aria-label="Size of the equipment"></select>
     </div>
   </div>
   <main>
@@ -407,14 +406,29 @@ const button = (cls, text, attrs, act) => { const b = el("button", {class: cls, 
 // change after another, so a quick run of taps ends on the last.
 const LOOKS = Object.fromEntries(ITEMS.filter(it => it.maker).map(it => [it.id, it]));
 const FIGHT_HEX = 101, SMALL = 124;   // a hex's width in a fight, and the corner view's side, in the phone's own pixels
+const STAND = __STAND__;   // equipment's size beside the dish's, as its models are built (mount_looks.STAND)
 let machine = MACHINES.find(m => m.id === recall("machine", __OPENS_ON__)) || MACHINES[0];
-let want = {}, worn = {}, at = 0, kit = "looks", metal = "", stage = null, turn = 0, line = Promise.resolve();
+let want = {}, worn = {}, at = 0, kit = "looks", metal = "", stand = STAND, stage = null, turn = 0, line = Promise.resolve();
 
 const Bay = window.HangarMotion && class extends HangarMotion.Stage {
   constructor() { super(); this.playing = false; this.packs = {}; this.stale = 0; this.on(() => this.wake()); }
   wake() { this.stale = 3; }
   paintTheme() { super.paintTheme(); this.wake(); }
   hangFlares() {}   // nothing fires here
+  // Equipment at the size the page is trying (`stand`), on a mount that takes it whole: a port's form keeps the bore's.
+  async fit(n, shape, maker) {
+    await super.fit(n, shape, maker);
+    this.restand();
+  }
+  restand() {
+    for (const n in this.rig ? this.rig.hardpoints : {}) {
+      const look = (this.fits[n] || "").split(":")[0], part = this.rig.hardpoints[n].children.find(c => c.userData.mounted);
+      if (!part || !LOOKS[look] || LOOKS[look].group === "weapons") continue;
+      const how = this.fitOf(Number(n), look);
+      if (how.shape === look) part.scale.setScalar(how.scale * stand / STAND);
+    }
+    this.wake();
+  }
   // The game's tiles are nearest with mipmaps (MechView3D.toon); without them the small view is noise.
   mip() {
     this.pivot.traverse(n => { for (const m of [].concat(n.material || [])) if (m.map && m.map.minFilter !== THREE.NearestMipmapLinearFilter) { m.map.minFilter = THREE.NearestMipmapLinearFilter; m.map.needsUpdate = true; } });
@@ -571,6 +585,9 @@ function startBay() {
   $("machine").addEventListener("change", e => pickMachine(e.target.value));
   $("metal").append(el("option", {value: "", text: "Each look’s own metal"}), ...Object.entries(MAKERS).map(([id, name]) => el("option", {value: id, text: name})));
   $("metal").addEventListener("change", e => { metal = e.target.value; dress(); });
+  $("stand").append(...[[1, "Equipment at the dish’s size"], [STAND, "Equipment a third larger"], [1.6, "Equipment three fifths larger"]].map(([k, text]) => el("option", {value: String(k), text})));
+  $("stand").value = String(STAND);
+  $("stand").addEventListener("change", e => { stand = Number(e.target.value); if (stage) stage.restand(); });
   for (const k of ["today", "looks"]) $("kit-" + k).addEventListener("click", () => pickKit(k));
   for (const [id, yaw, pitch] of [["front", 45, 30], ["behind", 155, 48], ["above", 180, 75]]) $("cam-" + id).addEventListener("click", () => stage && stage.look(yaw, pitch));
   $("move").addEventListener("click", () => stage && setPlaying(!stage.playing));

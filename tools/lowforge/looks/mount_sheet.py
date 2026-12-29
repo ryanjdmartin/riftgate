@@ -72,14 +72,19 @@ def cells_of(s, chassis, pieces):
 
 def draw(project, cells, work):
     """Every cell drawn in `project` by the game's own view into the folder `work`, its picture's path
-    its "out"; the looks are built there for it and deleted again."""
+    its "out"; the looks are built in `work`, lent to the project for the run and deleted from it again.
+    Returns the folder that holds the built models."""
     for k, cell in enumerate(cells):
         cell["out"] = os.path.join(work, "%d.png" % k)
     jobs = os.path.join(work, "jobs.json")
     with open(jobs, "w", encoding="utf-8") as f:
         json.dump({"like": mount_looks.LIKE, "makers": list(bl_low.MAKERS), "cells": cells}, f)
+    built = os.path.join(work, "models")
+    os.makedirs(built)
+    build(built, os.path.join(work, "tiles"))
     try:
-        build(os.path.join(project, "art", "models"), os.path.join(work, "tiles"))
+        for maker in bl_low.MAKERS:
+            shutil.copy(os.path.join(built, MODEL + maker + ".glb"), os.path.join(project, "art", "models"))
         sheet.import_models(project)
         ok, out = sheet.shoot(project, "mount_shot.gd", [jobs], seconds=600)
         if not ok or not all(os.path.exists(cell["out"]) for cell in cells):
@@ -87,6 +92,7 @@ def draw(project, cells, work):
             sys.exit("mount_sheet: a cell did not render")
     finally:
         sheet.clear_models(project, [MODEL + maker for maker in bl_low.MAKERS])
+    return built
 
 
 def main():
