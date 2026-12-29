@@ -1198,7 +1198,7 @@
      "kind": "debuff",
      "on": "foe",
      "stacks": "Yes: its damage, every spend adding to it, one Mine a foe",
-     "lasts": "The fight, until the foe falls or the Syrinx Drone detonates it"
+     "lasts": "The fight, until the foe falls, a foe's cleanse lifts it or the Syrinx Drone detonates it"
     },
     "glossary": "Out of the keywords list: the Lammergeier's own (Ryan, 30 November: \"the specific unique rules owned by a chassis SHOULD be removed from the glossary. The glossary should be the place for holistic learning\"). Its tip stays on its chip and its name."
    }

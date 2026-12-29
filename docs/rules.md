@@ -874,10 +874,10 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - Every number inside a fight is single digits or low tens: a blow 1 to 6, big guns to 10, one
   capstone 12; an amp a point a stack; foe HP 2 to 7 for rank and file at tier one and to 16 at
   tier three, a lone flanker 9 to 14 at tier one, 14 to 20 massive at tier one and to 56 at tier three, 16
-  to 24 heroes, an elite 16 to 70, the slate's bosses 56 to 72 at tier one (a core in parts 40, a part
-  8 to 18); a foe's heaviest blow 1 to 6 at tier one (the rank and file's
+  to 24 heroes, an elite 16 to 70, the slate's bosses 40 to 72 at tier one, a part of one
+  8 to 18; a foe's heaviest blow 1 to 6 at tier one (the rank and file's
   mostly 3 or 4) and to 10 at tier three, a massive
-  foe's 6 to 10, a hero's 4 to 16, an elite's 4 to 23 and the slate's bosses' 5 to 21, tier one's sized
+  foe's 4 to 10, a hero's 4 to 16, an elite's 4 to 23 and the slate's bosses' 5 to 21, tier one's sized
   against the reboot and tiers two and three's against the shield that refilled before it, the foes'
   line's to size again (at tier one no action of theirs takes the lightest tier-one machine
   from full: any one action's blows on one machine come to less than its shield and
@@ -1058,7 +1058,7 @@ Every foe a strike reaches takes a blow of its own, read in one order:
 - No shield passes its maximum: a shield granted to a full machine is lost.
 
 Component properties, printed on the entry rather than learned as keywords (each with its own
-mark, a condition's in the readout alone): **Vents all** fires the whole heat gauge into the shot, adding its
+mark; a condition's is in the readout, and an ally use's price that is met marks the gear): **Vents all** fires the whole heat gauge into the shot, adding its
 bonus per step of heat fired, the step printed on the entry (the Heliographic Death Ray: +1 per
 2), then its own heat lands. **Fires the shield** fires the whole shield into the shot, adding
 its bonus per step of shield fired, the step printed on the entry (the Shield-burner Cannon: +1
@@ -2272,7 +2272,7 @@ a stat.
   the anything-goes ground, clear but never bare (a wall of one to three hexes for every six
   columns of the width, half of them cliffs and the rest each of another look, never the gorge's
   chasm and never in front of the rift, a little lake of about five to eight hexes for every eight
-  and a patch of ruins of up to four for every ten,
+  and a patch of ruins of two to four for every ten, two of them now and then touching,
   scrub in belts over about a sixth of the field, grass on the open ground). A battle that names no shape draws one by its seed, never by
   its domain. Every map guarantees the horde a crossing three hexes wide or more through its
   walls; the ground beside the rift (its mouth, where the packs land) and the gate, and the two
