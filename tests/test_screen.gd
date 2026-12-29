@@ -1332,10 +1332,10 @@ func test_double_tap_opens_and_closes_the_codex() -> void:
 func test_end_turn_asks_only_when_dice_would_be_wasted() -> void:
 	var s := _screen(5)
 	s._on_end_turn()
-	assert_true(s._confirm.visible, "asks with dice unspent")
+	assert_true(s._question.visible, "asks with dice unspent")
 	assert_eq(s.sk.round, 1, "nothing happened yet")
-	s._hide_confirm()
-	assert_false(s._confirm.visible, "no keeps the turn")
+	s._question.shut()
+	assert_false(s._question.visible, "no keeps the turn")
 	# Every die spent where the screen lets it go: a self-only piece on its own machine, and a
 	# die that comes back (a reset gun's kill) spent again.
 	for sweep in range(12):
@@ -1358,7 +1358,7 @@ func test_end_turn_asks_only_when_dice_would_be_wasted() -> void:
 			break
 	assert_eq(s.sk.state, Skirmish.State.ASSIGN, "the fight is still on")
 	s._on_end_turn()
-	assert_false(s._confirm.visible, "no question when every die is spent")
+	assert_false(s._question.visible, "no question when every die is spent")
 	assert_eq(s.sk.round, 2, "the turn ended at once")
 	s.free()
 
@@ -1369,7 +1369,7 @@ func test_end_turn_runs_the_enemy_and_returns_to_the_player() -> void:
 	for m in s.sk.mechs:
 		before += m.unit.hull + m.unit.shield
 	s._on_end_turn()
-	s._confirm_yes()
+	s._question.yes()
 	assert_eq(s.sk.round, 2, "round two began at once")
 	assert_eq(s.sk.state, Skirmish.State.ASSIGN, "back to the player")
 	var after := 0
@@ -1439,15 +1439,15 @@ func test_the_log_opens_from_its_button_and_holds_every_line() -> void:
 	for k in range(12):
 		s.sk.log.append("line %d" % k)
 	s._refresh()
-	assert_false(s._log_full.visible, "full log closed to start")
+	assert_false(s._log.visible, "full log closed to start")
 	s._log_btn.pressed.emit()
-	assert_true(s._log_full.visible, "LOG opens the full log")
-	assert_true(s._log_full_text.text.contains("line 0") and s._log_full_text.text.contains("line 11"), "the full log has the whole fight")
+	assert_true(s._log.visible, "LOG opens the full log")
+	assert_true(s._log.text.text.contains("line 0") and s._log.text.text.contains("line 11"), "the full log has the whole fight")
 	s.sk.log.append("line 12")
 	s._refresh()
-	assert_true(s._log_full_text.text.contains("line 12"), "and follows it while open")
-	s._toggle_log_full()
-	assert_false(s._log_full.visible, "and closes it again")
+	assert_true(s._log.text.text.contains("line 12"), "and follows it while open")
+	s._log.toggle()
+	assert_false(s._log.visible, "and closes it again")
 	s.free()
 
 
@@ -1787,8 +1787,8 @@ func test_the_last_kill_ends_the_fight_without_end_turn() -> void:
 	s.setup(sk)
 	s._use_die(0, sk.front[0])
 	assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "decided by the die")
-	assert_true(s._overlay.visible, "the outcome shows at once (headless: no delay)")
-	assert_eq(s._overlay_title.text, "VICTORY", "title")
+	assert_true(s._outcome.visible, "the outcome shows at once (headless: no delay)")
+	assert_eq(s._outcome.title.text, "VICTORY", "title")
 	assert_true(s._end_btn.disabled, "nothing left to end")
 	s.free()
 
@@ -1977,6 +1977,25 @@ func test_a_braced_foe_wears_one_braced_chip() -> void:
 		assert_eq(str(chips[0][1]), "+15", "the armour both add")
 		assert_eq(str(chips[0][2]), "Armoured +15", "named Armoured, as a machine's is, with what the chip counts (its meaning a tap on the term), its role its colour")
 		assert_eq(str(chips[0][5]), "buff", "and its chip wears a buff's mark")
+	s.free()
+
+
+## A Sprite's Empowered chip is its count, a point a stack: what else moves its blow (its Sapped, its
+## rage) is that status's own chip, and the blow's number holds it all.
+func test_a_sprites_empowered_chip_is_its_own_count() -> void:
+	var db := ContentDB.load_default()
+	var sk := Skirmish.new(1)
+	var m := db.make_mech("badger")
+	m.die = Die.single(Face.attack(10))
+	sk.add_mech(m)
+	var foe := Foe.make("revenant", 300, 10)
+	sk.add_foes([foe])
+	var s := SkirmishScreen.new()
+	s.setup(sk)
+	for st in [["overcharged", 3], ["sapped", 3], ["enraged", 2]]:
+		Effects.stack(foe, Effects.STATUS[st[0]], Effects.SKIRMISH, "test", st[1])
+	var chips: Array = s._foe_rows(foe).filter(func(r) -> bool: return str(r[2]).begins_with(str(Effects.status_name("overcharged"))))
+	assert_eq(chips.map(func(r) -> Array: return [r[1], r[2]]), [["+3", "Empowered +3"]], "three stacks, whatever its Sapped and its rage make of the blow")
 	s.free()
 
 
@@ -2201,7 +2220,7 @@ func test_an_ability_wears_its_own_chip_and_no_purge_takes_it() -> void:
 	assert_true(s._mech_views[0].statuses.any(func(st) -> bool: return st.size() >= 4 and str(st[3]) == "ability"), "and the machine's view draws it on its tile")
 	assert_eq(ability.call(s._foe_rows(nob)).size(), 1, "the Nob's rage is its ability")
 	assert_true(str(ability.call(s._foe_rows(nob))[0][2]).contains("Gain 1 Enraged"), "which says what goes on, Enraged's growth on what grants it (27 November)")
-	assert_true(s._foe_rows(nob).any(func(row) -> bool: return str(row[2]) == "Enraged +2" and (row.size() < 5 or str(row[4]) != "ability")), "and what it has gathered is a buff's chip beside it")
+	assert_true(s._foe_rows(nob).any(func(row) -> bool: return str(row[2]) == "Enraged 2" and (row.size() < 5 or str(row[4]) != "ability")), "and what it has gathered is a buff's chip beside it")
 	assert_true(str(ability.call(s._foe_rows(gel))[0][2]) == Templates.say("ability.splits"), "a Gel's split is its ability")
 	assert_true(str(ability.call(s._foe_rows(beast))[0][2]).contains("Last Gasp: Meteor"), "a last act is the Gargantuan King's")
 	assert_true(str(ability.call(s._foe_rows(lord))[0][2]).begins_with("Drain"), "a drain is its foe's own, named on its chip")
@@ -2370,13 +2389,13 @@ func test_the_enemy_turn_replays_before_the_outcome() -> void:
 		m.unit.hull = 1
 		m.unit.shield = 0
 	s._on_end_turn()
-	s._confirm_yes()
+	s._question.yes()
 	assert_true(s.sk.turn_events.size() > 0, "the enemy struck")
 	var ev: Dictionary = s.sk.turn_events[0]
 	assert_true(ev.has("shield") and ev.has("hull"), "each blow carries the mech's gauges after it, for the replay")
 	assert_eq(s.sk.outcome, Skirmish.Outcome.DEFEAT, "and it wrecked the team")
-	assert_true(s._overlay.visible, "the outcome shows once the replay is done (headless: at once)")
-	assert_eq(s._overlay_title.text, "WRECKED", "title")
+	assert_true(s._outcome.visible, "the outcome shows once the replay is done (headless: at once)")
+	assert_eq(s._outcome.title.text, "WRECKED", "title")
 	assert_false(s._replay_shade.visible, "taps are taken again")
 	s.free()
 
@@ -3291,6 +3310,20 @@ func test_a_bar_ticks_its_ones_and_its_fives_alone_where_the_ones_crowd() -> voi
 	assert_eq(Hud.tick_step(0.0, 10), 0, "nor a bar with no width")
 
 
+## A keyword with a number says it: a Purge's stacks, and the arc of a debuff that carries Chain (the
+## Storm Petrel's Striker), beside a weapon's; a debuff's area has no blow to number.
+func test_a_debuffs_purge_and_chain_say_their_numbers() -> void:
+	var db := ContentDB.load_default()
+	var f := db.build_face({"kind": "attack", "reach": "indirect", "power": 0, "keywords": ["dispel", "chain", "cleave"], "dispel": 2, "chain": 3, "heat": 1})
+	assert_true(f.is_debuff(), "a debuff")
+	var said: Array = []
+	for l in EntryReadout.lines_for(f, 1, -1, f, [], [], db):
+		said.append(EntryReadout.line_text(l))
+	for words in ["Purge 2", "Chain 3", "Spread"]:
+		assert_true(said.has(words), "%s on a line of its own: %s" % [words, said])
+	assert_true(f.describe().contains("Purge 2") and f.describe().contains("Chain 3"), "and in the compact line: %s" % f.describe())
+
+
 ## Every icon on a die face is in its readout (Ryan, 2 November: "any icon on a die face NEEDS to
 ## be represented in the popup, star icon before the unique effect for instance"): for every
 ## component in content, the die's big glyph, each keyword chip, each rule's own mark (9 December:
@@ -3713,7 +3746,7 @@ func test_the_polar_bears_form_reads_on_its_die_and_its_view() -> void:
 	s._refresh()
 	assert_eq(s._dice[0].form_mark, "seal", "open, its buff wears the seal chip")
 	s._on_die_tapped(0)
-	assert_true(s._details_entry.text().contains("Seals it"), "and its readout says so: %s" % s._details_entry.text())
+	assert_true(s._details_entry.text().contains("gain Sealed."), "and its readout says so: %s" % s._details_entry.text())
 	s._close_pop()
 	assert_false(s._mech_views[0].shell, "open: no shell")
 	assert_true(s._use_die(0, ms), "the buff spent on itself")
@@ -4630,11 +4663,26 @@ func test_reboot_wears_the_pieces_word_and_cancel_while_it_is_up() -> void:
 	assert_eq(SkirmishScreen.reboot_word(null), "REBOOT", "no die in hand")
 	assert_eq(SkirmishScreen.reboot_word(s.sk.mechs[1]), "REBOOT", "another machine's die")
 	assert_eq(SkirmishScreen.reboot_word(ms), "DEATH RAY", "its die in hand: the piece's word")
+	# The control itself wears the word, not the function alone (the second mechanics audit,
+	# 24 December: a second write put REBOOT back over it for every machine but a burrower).
+	s._drag_from = 0
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "DEATH RAY", "and the control reads it with that die in hand")
+	s._drag_from = 1
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "REBOOT", "REBOOT with another machine's")
+	s._drag_from = -1
 	var heat := ms.heat
 	assert_true(s._do_reboot(0), "its die dropped on the control")
 	assert_eq(ms.face().component, "test_ray", "the piece is up")
 	assert_false(ms.rebooting, "and nothing vented")
 	assert_eq(SkirmishScreen.reboot_word(ms), "CANCEL", "the control offers to stand it down")
+	s._drag_from = 0
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "CANCEL", "and reads CANCEL with the die in hand again")
+	s._drag_from = -1
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "REBOOT", "REBOOT at rest")
 	assert_true(s._do_reboot(0), "dropped again")
 	assert_eq([ms.face_index, ms.ray_from, ms.heat], [0, -1, heat], "the die shows what it did")
 	# Held over REBOOT, the die shows what the drop brings up, at its number; over CANCEL, what it
@@ -4652,6 +4700,24 @@ func test_reboot_wears_the_pieces_word_and_cancel_while_it_is_up() -> void:
 	s._drag_from = -1
 	s._reboot_hover = false
 	s.free()
+
+
+## A burrower's die in hand burrows on the control (Ryan, 16 November: "Instead of Reboot, it
+## Burrows"): the one word, asked in the one place the control's word is. Synthetic passive.
+func test_reboot_reads_burrow_with_a_burrowers_die_in_hand() -> void:
+	var s := _screen(5)
+	var ms: Skirmish.MechState = s.sk.mechs[0]
+	ms.unit.grant_passive({"id": "digs", "name": "Digs", "description": "", "effects": [{"trigger": "static", "effect": "burrow", "piece": "test_drill"}]})
+	assert_eq(SkirmishScreen.reboot_word(ms), "BURROW", "its die in hand: it burrows there")
+	assert_eq(SkirmishScreen.reboot_word(s.sk.mechs[1]), "REBOOT", "another machine's reboots")
+	s._drag_from = 0
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "BURROW", "and the control says so")
+	s._drag_from = -1
+	s._dress_reboot()
+	assert_eq(s._reboot_btn.text, "REBOOT", "REBOOT at rest")
+	s.free()
+
 
 ## Sapped wears a chip of its own on the foe (11 November): the blade and the arrow down, its
 ## stacks as the blow it takes off.

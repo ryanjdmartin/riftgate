@@ -9,7 +9,7 @@ extends Node3D
 ## thumbs, its boots have soles; it wears a helmet, goggles, a respirator and gloves, so there is
 ## no face and no skin to draw, and its kit is its role's: a marshal's jacket, wands and radio, a
 ## mechanic's harness, tool pouch and lamp, a loader's vest and brace, an officer's slate. It
-## stands 1.8 metres (YardKit.TECH_M), faces -z as a Frame does, has two joints a limb, an ankle
+## stands 1.8 metres, faces -z as a Frame does, has two joints a limb, an ankle
 ## and a neck, and is moved by its job. Nothing here is the game's: a tech carries no information,
 ## so its colours are chosen to be seen and are on no tuner.
 

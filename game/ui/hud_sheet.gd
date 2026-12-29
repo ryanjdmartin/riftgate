@@ -45,10 +45,7 @@ func _build(title: String, note: String) -> void:
 	_shade = ColorRect.new()
 	_shade.color = Color(0, 0, 0, 0.62)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	_shade.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			close())
+	Hud.shuts(_shade, close)
 	add_child(_shade)
 	_panel = HudPanel.new(PAD)
 	_panel.fill_alpha = 1.0   # over a page of words

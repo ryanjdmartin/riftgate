@@ -15413,3 +15413,54 @@ test watched one draw a setting, the largest Frames', for its vehicles against e
 crew. Today's watch a mix of Frames in each setting for whatever walks or drives, against each
 other and all that stands, and read every place as it is laid out. The 192 draws here are the
 wider net, and nothing past them is proved.
+
+## 25 December: the Mole's drill held by the bot and not, a direction
+
+**The question** (the mechanics audit's): the entries of 20 and 24 November say the bot holds the
+Mole's drill until its cap of Momentum and until its machine is whole and cold. It never did: the
+hold was a -1 added to a score the drill's own hit kept above nothing, so it drilled on its first
+turn under every time. Made to hold (until the cap, or whole and cold), does the bot play the Mole
+better? `tools/balance.gd -- --seeds 20 --policies greedy --rows mole,team:mole@glacial,team:mole@magma --team mole@glacial --team mole@magma`,
+every pack of the matrix (101), each machine alone, 2,020 fights a row, once with the hold and once
+without it, on the audit's branch (`a7b70e48`).
+
+| The machine | The drill held | Not held | 24 November's read, never held |
+|---|---|---|---|
+| The Mole, no pick | 50.7% | 53.6% | 54.1% |
+| The Glacial Mole | 58.7% | 61.2% | 61.0% |
+| The Magma Mole | 58.5% | 61.2% | 61.0% |
+
+Read: the hold costs two and a half to three points in every row, and in each half of the packs, so
+it is out and the bot drills on its first turn under. 24 November's read stands as it was taken. A
+direction at 20 seeds a cell, not a read.
+
+## 25 December: the gate damage a battle does, read right in the campaign's report
+
+`tools/campaign_run.gd`'s row "Gate damage a battle" read the gate once the battle had been settled:
+a won battle's after the win had restored it, so nothing, and a fallen city's at nothing, so its
+whole gate, whatever the packs had struck. The campaign code audit found it, and since `f76ad157` the
+report keeps the gate as the battle left it. That row in the entries above, since 6 December at the
+least (the oldest history the session's checkout held), is no read of what reached a wall.
+
+The same forty runs from seed 1 again (`tools/campaign_run.gd -- --runs 40`, `docs/campaign_run.md`):
+46 a battle, 0 to 200, where the report of 20 December said 162, 100 to 200. The plain player still
+loses every battle, 86% of them to a wipe, so a city falls with most of its gate standing. The rest of
+the report stands where it stood: 884 fights to 888, and no rate moved past a few points.
+
+## 25 December: the Mole's drill in a squad, a direction
+
+**The question** (the review of the audit's branch): the entry above on the drill measured the Mole
+alone. The line that went did one thing more than fail to hold: until its machine was ready it left
+the mark out of the drill's score, so in a squad the bot spent the drill later in the round and
+now and then on another Sprite. Does a squad lose by its going?
+`tools/balance.gd -- --seeds 10 --policies greedy --rows team:mole+polar_bear+kite,team:mole@magma+badger+echidna --team mole,polar_bear,kite --team mole@magma,badger,echidna`,
+parts 0 and 5 of 8 (51 cells of 202, 510 fights), the branch at `3c4ff492` with the old line put
+back and without it, the same fights on the same seeds.
+
+| The squad | Won, the old line | Won, without it | Team hull lost, the old line | Team hull lost, without it |
+|---|---|---|---|---|
+| The Mole, the Polar Bear, the Kite | 92.8% | 94.4% | 17.6% | 16.6% |
+| The Magma Mole, the Badger, the Echidna | 92.3% | 92.3% | 14.1% | 14.0% |
+
+Read: neither squad loses by it; the wins moved in two cells of the 51, both for the better. A
+direction, on two squads and a quarter of the packs.

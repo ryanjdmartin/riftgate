@@ -321,11 +321,6 @@ static func shape_model(shape: String, maker: String) -> String:
 ## shape (if offered) and scaling"; 11 November, of the Polar Bear's ports: its guns "start
 ## deeper", a round rack flush), else the class itself at the pin's scale and at the pin. A round
 ## port takes a round launcher (the variant rack_round) and a dish small enough to pass its bore.
-static func fit_of(model_name: String, n: int, shape: String) -> Array:
-	return fit_in(MechRig.load_sidecar(model_name) if not model_name.is_empty() else {}, n, shape)
-
-
-## The same from a sidecar already read.
 static func fit_in(side: Dictionary, n: int, shape: String) -> Array:
 	var fits = side.get("fits", {})
 	var pin = fits.get("hp_%d" % n, {}) if fits is Dictionary else {}

@@ -119,7 +119,7 @@ func _play(seed_value: int, guard: int, pick: String, say: bool) -> Dictionary:
 		var urgent: Array = fronts.filter(func(id) -> bool: return run.turns_to_fall(str(id)) <= guard)
 		var by_gate := not urgent.is_empty()
 		var id := _lowest(run, urgent) if by_gate else _pick(run, fronts, pick, dice)
-		var t := mini(run.tier(), 2)
+		var t := run.tier()
 		picks[t] += 1
 		if by_gate:
 			forced[t] += 1

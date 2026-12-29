@@ -97,6 +97,19 @@ func test_the_hangar_fits_from_the_stores_and_sets_the_squad() -> void:
 	s.free()
 
 
+## A Frame's card in the hangar is the Frame the battle fields, its upgrades included.
+func test_a_hangar_card_reads_a_frames_upgrades() -> void:
+	var s := _drafted()
+	var m: Gauntlet.Machine = s.run.roster[0]
+	m.branches = (s.run.db.branch_builds(m.chassis).back() as Array).duplicate()
+	m.tier = 3
+	var card := s._hangar_card(m)
+	assert_true(press(card, "CODEX"), "its codex is on the card")
+	assert_true(s._codex._sub.text.contains("TIER 3"), "and reads it at its tier: %s" % s._codex._sub.text)
+	card.free()
+	s.free()
+
+
 func test_a_fight_opens_and_comes_back_to_the_track() -> void:
 	var s := _drafted()
 	s._on_primary()
@@ -111,6 +124,25 @@ func test_a_fight_opens_and_comes_back_to_the_track() -> void:
 	assert_true(s._skirmish == null, "the fight's screen gone")
 	assert_eq(s.run.fight, 1, "the next fight ahead")
 	assert_true(s._sub.text.contains("FIGHT 2"), "the track says so")
+	s.free()
+
+
+## A fight is kept once it has begun: put down before its first spend and taken up again, it stands
+## with its Sprites on the field and its round open.
+func test_a_fight_put_down_as_it_opens_comes_back_whole() -> void:
+	var s := _drafted()
+	s.save_path = "user://test_gauntlet_open.json"
+	s.autosave_enabled = true
+	s._on_primary()
+	s._on_primary()
+	assert_true(s._skirmish != null, "the fight's screen")
+	var stood := s.run.current.field_foes().size()
+	assert_true(stood > 0, "its Sprites on the field")
+	var back := SaveGame.load_gauntlet(s.save_path)
+	assert_true(back != null and back.current != null, "the fight is in the save")
+	assert_eq(back.current.field_foes().size(), stood, "every Sprite with it")
+	assert_eq([back.current.state, back.current.round], [s.run.current.state, s.run.current.round], "its round open")
+	SaveGame.clear(s.save_path)
 	s.free()
 
 

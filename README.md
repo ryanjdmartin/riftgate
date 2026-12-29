@@ -40,17 +40,18 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     (the runners' `--refit`, the game's `RIFTGATE_REFIT`)
   - `policy.gd` a player for the headless skirmish: a ladder of skill (random, blind, greedy,
     a two-round planner) with personas on top
-  - `loadouts.gd` sample dice and packs for prototypes and tests; `menu_setup.gd` what the main
-    menu launches, kept between launches in `user://menu_setup.json`
+  - `menu_setup.gd` what the main menu launches, kept between launches in `user://menu_setup.json`
   - `battle.gd` one battle end to end: the two turns, the Rupture meter and its Fractures,
     the boss's seal
   - `battle_bot.gd` plays a whole battle headless (the map's defence rule, every fight by
     `policy.gd`), for the campaign runner
-  - `campaign.gd` the run: five cities and their gates, rifts rolled as fronts, the roster and
-    its shop, salvage, the between-battle rules, the finale
+  - `garage.gd` a run's machines and the stores they are fitted from, with the hangar's verbs:
+    what the campaign and the Gauntlet are both built on
+  - `campaign.gd` the run: five cities and their gates, rifts rolled as fronts, the shop,
+    salvage, the between-battle rules, the finale
   - `gauntlet.gd` the Gauntlet: battles without the map, each its fights back to back
-    and then its boss, with the loot and the hangar's verbs between
-  - `profile.gd` what outlives a run: the pool, the codex, the tier, the favour piece
+    and then its boss, with the loot between
+  - `profile.gd` what outlives a run: the pool, the codex, the tier, a sponsor's piece
   - `save.gd` the battle to `user://battle.json` and back, the run to `user://campaign.json`,
     the Gauntlet to `user://gauntlet.json`, the profile to `user://profile.json`
 - `content/`: game data. `vocabulary.json` (every mechanic term; `codex` is the rule as the
@@ -78,13 +79,13 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     panel that sets up a fight, the skirmish screen hosted over it), `battle_map_view.gd`
     (draws the field and reads the gestures), `map_3d.gd` and `painted_map.gd` (the 3D field
     and the painted other world, composited by `bleed.gd`), `map_orient.gd` (MAP VIEW),
-    `shell_looks.gd` (the rift's shell's five trial looks, a debug build's BARRIER:
-    `docs/shell_looks_proposal.md`),
+    `shell_looks.gd` and `dome_field.gdshader` (the rift's shell's five trial looks, a debug
+    build's BARRIER: `docs/shell_looks_proposal.md`),
     `orders_board.gd`, `top_bar.gd`, `boss_reveal.gd`, `map_tuner.gd`
   - `skirmish/skirmish_screen.gd` the skirmish screen, built in code
   - `gauntlet/gauntlet_screen.gd` the Gauntlet's screens: the draft, the hangar, the track
     between fights, the rewards and the run's end
-  - `campaign/campaign_screen.gd` the campaign between its battles, over three places built in
+  - `campaign/campaign_screen.gd` the campaign between its battles, over four places built in
     code: the staging ground behind the menu (`staging_ground.gd` conducts a scene of a
     setting, an hour, a bustle and a view: the setting is a `staging_set.gd`, the capital's
     yard in `staging_yard.gd`, the rail head in `staging_rail.gd`, the firing range in
@@ -94,7 +95,8 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     mission select on the briefing room's projection table (`holo_table.gd` and its light,
     `holo.gdshader`; `mission_map.gd` lays the cities' plates and reads the taps) with the
     Convergence's band over it (`convergence_band.gd`), and the bay, the hangar as a mechlab
-    (`mech_bay.gd`), where the draft and a win's choices are taken too; `yard_kit.gd` is what
+    (`mech_bay.gd`), where the draft and a win's choices are taken too, and Procurement's
+    showroom (`showroom.gd`); `run_place.gd` is the eye those three share, and `yard_kit.gd` what
     the places are built from. A battle's report and the run's end stand over the yard, and
     the battle screen is hosted over them all; `ui/run_cards.gd` holds the tiles, what each
     says and the codex's lists that both runs' screens and the main menu share
@@ -103,8 +105,9 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     there is to tap (`hud_tile.gd`, or `hud_card.gd` for a choice that is read), what the chosen
     one says (`hud_callout.gd`) and the page's foot with BACK and the next thing to do
     (`foot_bar.gd`); `hud_sheet.gd` the popup over it
-  - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box, the
-    pause menu and the loading cover (`loading_screen.gd`: it stands before a heavy screen is
+  - `ui/` the HUD kit (bars, glyphs, palette, buttons), the die's view, the codex box, what the
+    battle's two screens open over themselves (`ask_box.gd` a question, `log_box.gd` the log,
+    `outcome_box.gd` how it ended), the pause menu and the loading cover (`loading_screen.gd`: it stands before a heavy screen is
     built and lifts once that screen has drawn); `mech_view_3d.gd`, `mech_rig.gd` and `mech_weld.gd` (a machine's model, its
     joints and acts from the model's sidecar, its parts welded at load); `terms.gd` (the one table of every term, its icon and colour group) and `keyword_tip.gd`
     (a term's entry, opened by a tap); the feed's effects, the predator sense and the
@@ -193,7 +196,10 @@ its section 12 holds the questions only Ryan can settle, and the order of work i
     bosses' and elites' slate); `heroes_proposal.md`; `domain_statuses_proposal.md` (the
     domains' buffs and debuffs, the purging leaders, Phased by source); `mechanics_audit.md`;
     the skirmish code audit (7 November, its order of work done 30 November), retired to git: `git show e0dc187:docs/skirmish_audit.md`;
-    the battle screen audit (1 December, its bugs, Ryan's eleven calls, its structure passes, its unused list and its text done 2 December), retired to git: `git show 78a42b5:docs/battle_screen_audit.md`.
+    the battle screen audit (1 December, its bugs, Ryan's eleven calls, its structure passes, its unused list and its text done 2 December), retired to git: `git show 78a42b5:docs/battle_screen_audit.md`;
+    `campaign_audit.md` (the campaign's code, 25 December) and, of the same day, `mechanics_audit.md`
+    (the rules and the gameplay text against the engine, its second sweep): what was wrong, the
+    questions for him and what is left.
   - Retired, in git: the vocabulary pass's proposal and its table of marks
     (`git show 07f01fb:docs/vocabulary_pass_proposal.md`,
     `git show 07f01fb:docs/vocabulary_table.md`), which is what "the proposal's section N" in

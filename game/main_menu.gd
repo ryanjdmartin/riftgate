@@ -111,7 +111,7 @@ func build(s: MenuSetup) -> void:
 	var bg := HudBackdrop.new()
 	bg.scan = bool(Settings.display.get("scan", true))
 	var col := _lay_out(bg)
-	_frame.visible = _current == null
+	_stand_page(_current == null)
 	_head = _make_titles()
 	col.add_child(_head)
 	_title_box = VBoxContainer.new()
@@ -125,6 +125,8 @@ func build(s: MenuSetup) -> void:
 	col.add_child(_make_panel())
 	_codex = CodexBox.new()
 	add_child(_codex)
+	if _settings != null:
+		_settings.move_to_front()   # over the menu it drew again
 	show_page(page)
 
 
@@ -555,7 +557,9 @@ func pick_map_shape(kind: String) -> void:
 func _ask_defaults() -> void:
 	var s := _open_info("DEFAULTS?")
 	s.add(_line("The starting squad in its stock kits, against the first domain. The quick battle and the instant skirmish share it."))
-	s.act("DEFAULTS", func() -> void: build(MenuSetup.defaults(_db)), true)
+	s.act("DEFAULTS", func() -> void:
+		_composition_kept = ""
+		build(MenuSetup.defaults(_db)), true)
 
 
 # ---------------------------------------------------------------- the instant skirmish
@@ -800,7 +804,7 @@ func _pick_foe() -> void:
 	_show_tiles(tiles, "None.", HudTile.TALL_FOOT)
 	if _shown_tile != null:
 		var id := str(_pick["id"])
-		_callout.say(RunCards.called(_foe_name(id), "", func() -> void: _codex.open(_db.codex_for_foe(_db.make_foe(id)))))
+		_callout.say(RunCards.called(_foe_name(id), "", func() -> void: _read_codex(_db.codex_for_foe(_db.make_foe(id)))))
 		_callout.say(RunCards.plain("%s  ·  %s" % [_domain_name(tab), "BACK RANK" if str(_db.foes[id].get("rank", "front")) == "back" else "FRONT RANK"]))
 	_bar.offer("PICK", "", _shown_tile != null)
 	_go = func() -> void: pick_pack_foe(i, str(_pick.get("take", "")))
@@ -888,7 +892,10 @@ func _squad_page() -> void:
 	_say_frame(_unit_of(shown), "SQUAD %s" % Hud.roman(place + 1) if place >= 0 else "")
 	_callout.say(RunCards.plain(_kit_words(shown)))
 	_bar.also("KIT", open_kit.bind(shown, "squad"))
-	_bar.offer("DEPLOY" if place < 0 else "BENCH")
+	if place < 0:
+		_bar.offer("DEPLOY", "SQUAD %d/%d" % [fielded.size(), Campaign.SQUAD], setup.can_deploy(shown))
+	else:
+		_bar.offer("BENCH")
 	_go = toggle_deploy.bind(shown)
 
 
@@ -912,7 +919,7 @@ func _kit_words(id: String) -> String:
 func toggle_deploy(id: String) -> void:
 	if setup.team.has(id):
 		setup.team.erase(id)
-	elif _db.chassis_runnable(id):
+	elif setup.can_deploy(id):
 		setup.team.append(id)
 	_refresh_in_place()
 
@@ -951,7 +958,7 @@ func _kit_page() -> void:
 	row.add_child(_button("STATS", func() -> void:
 		_stats_open = not _stats_open
 		_refresh_in_place(), true, _stats_open))
-	row.add_child(_button("CODEX", func() -> void: _codex.open(_db.codex_for_unit(u))))
+	row.add_child(_button("CODEX", func() -> void: _read_codex(_db.codex_for_unit(u))))
 	if _db.branch_builds(id).size() > 1:
 		row.add_child(_button("UPGRADES", _choose_build))
 	_fixed.add_child(row)
@@ -1175,11 +1182,11 @@ func _open_settings() -> void:
 ## reads them (when Phased lands is a fight's).
 func _on_fight() -> void:
 	Settings.field_trial(true)
-	var sk := setup.make_skirmish()
-	if sk == null:
-		return
 	setup.save()
 	_launch("INSTANT SKIRMISH", func() -> Node:
+		var sk := setup.make_skirmish()
+		if sk == null:
+			return null
 		var screen: SkirmishScreen = SKIRMISH_SCENE.instantiate()
 		screen.sk = sk
 		screen.setup(sk)
@@ -1192,22 +1199,18 @@ func _on_fight() -> void:
 ## it, on a map from the seed; the field's trials read as it starts, so a change needs no relaunch.
 func _on_battle() -> void:
 	Settings.field_trial(true)
-	var b := setup.make_battle()
-	if b == null:
-		return
 	setup.save()
-	_launch("QUICK BATTLE", func() -> Node: return _battle_screen(b))
+	_launch("QUICK BATTLE", func() -> Node: return _battle_screen(setup.make_battle()))
 
 
 ## QUICK BATTLE's CONTINUE: the saved battle, where it stood (the button shows while one exists).
 func _on_resume() -> void:
-	var b := SaveGame.load()
-	if b == null:
-		return
-	_launch("QUICK BATTLE", func() -> Node: return _battle_screen(b))
+	_launch("QUICK BATTLE", func() -> Node: return _battle_screen(SaveGame.load()))
 
 
 func _battle_screen(b: Battle) -> BattleScreen:
+	if b == null:
+		return null
 	var screen: BattleScreen = BATTLE_SCENE.instantiate()
 	screen.battle = b   # built in its _ready, once, at the screen's real height
 	screen.autosave_enabled = true   # a battle from the menu is kept where it stands; standalone runs and tests never write it
@@ -1226,12 +1229,12 @@ func _on_gauntlet() -> void:
 
 
 func _on_gauntlet_resume() -> void:
-	var r := SaveGame.load_gauntlet()
-	if r != null:
-		_launch("GAUNTLET", func() -> Node: return _gauntlet_screen(r))
+	_launch("GAUNTLET", func() -> Node: return _gauntlet_screen(SaveGame.load_gauntlet()))
 
 
 func _gauntlet_screen(r: Gauntlet) -> GauntletScreen:
+	if r == null:
+		return null
 	var screen := GauntletScreen.new()
 	screen.run = r
 	screen.autosave_enabled = true
@@ -1252,12 +1255,13 @@ func _on_campaign() -> void:
 
 
 func _on_campaign_resume() -> void:
-	var c := SaveGame.load_campaign()
-	if c != null:
-		_launch("CAMPAIGN", func() -> Node:
-			var screen := CampaignScreen.new()
-			screen.run = c
-			return _campaign_screen(screen))
+	_launch("CAMPAIGN", func() -> Node:
+		var c := SaveGame.load_campaign()
+		if c == null:
+			return null
+		var screen := CampaignScreen.new()
+		screen.run = c
+		return _campaign_screen(screen))
 
 
 func _campaign_screen(screen: CampaignScreen) -> CampaignScreen:
@@ -1267,8 +1271,9 @@ func _campaign_screen(screen: CampaignScreen) -> CampaignScreen:
 	return screen
 
 
-## A mode up under the loading cover: the cover is drawn first, the mode built under it, and the
-## menu hidden behind it.
+## A mode up under the loading cover: the cover is drawn first, the mode built under it, its battle
+## or its save's reading included, and the menu hidden behind it. `make` gives null where there is
+## nothing to open, and the menu stays.
 func _launch(words: String, make: Callable) -> void:
 	_close_info()
 	_launched_from = page
@@ -1282,7 +1287,7 @@ func _show(node: Node) -> void:
 		# On a phone's browser (tools/phone.sh) the button press is the gesture that lets the page
 		# go full screen, so the address bar leaves and the height is real.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	_frame.visible = false
+	_stand_page(false)
 	_drop_bay()
 	_codex.close()
 	_current = node

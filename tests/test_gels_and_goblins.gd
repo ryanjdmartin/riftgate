@@ -39,7 +39,7 @@ func _rider(db: ContentDB, foe_id: String, move_id: String, kw: String) -> int:
 ## left to the test: the skirmish begun and its first round opened.
 func _fight(foes: Array, db: ContentDB, columns: int = 4, hull: int = 100) -> Skirmish:
 	var sk := Skirmish.new(1, columns)
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
+	sk.foe_factory = db.foe_factory()
 	sk.add_mech(_mech("A", Die.single(Face.blank()), 0, hull))
 	sk.add_foes(foes)
 	sk.begin()

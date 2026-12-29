@@ -76,6 +76,17 @@ func _init(label: String = "", on_pressed: Callable = Callable()) -> void:
 	mouse_exited.connect(queue_redraw)
 
 
+## A filled readout that takes no tap, such as "LOG // EVERY EVENT", in the mono face.
+static func tag(words: String, size_px: int) -> HudButton:
+	var t := HudButton.new(words)
+	t.filled = true
+	t.mono = true
+	t.font_size = size_px
+	t.slant_px = 8.0
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
 func set_enabled(on: bool) -> void:
 	disabled = not on
 	queue_redraw()

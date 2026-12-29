@@ -1364,7 +1364,7 @@ function codexLookOf(s) {
 }
 const RULES_FALLBACK = {boss_tiers: [{hp: 1, attack: 0}], squad_by_size: {patrol: 1, formation: 3, elite: 4, escort: 4}, squad_default: 3, boss_squad: 4, columns: 4,
   tier_every: 4, ramp_top: 12, final_escort: 3, final_after: 3, when_text: {}, aim_text: {}, numbered_riders: ["scorch", "ablate", "corrupt", "brittle"],
-  composition_sizes: ["patrol", "formation", "elite", "escort"], scaled: {commanders: true, commander_parts: true, elites: true, elite_parts: false, rank_and_file: false}};
+  composition_sizes: ["patrol", "formation", "elite", "escort"], scaled: {commanders: true, commander_parts: true, elites: true, elite_parts: true, rank_and_file: false}};
 const rules = () => state.foeRules || RULES_FALLBACK;
 const TIER_LABEL = {1: "Tier one", 2: "Tier two", 3: "Tier three", finale: "The finale"};
 const FKIND = {formation: "formation", patrol: "patrol", elite: "elite", boss: "boss fight", final: "final", finale: "finale"};
@@ -1419,6 +1419,12 @@ function atTier(f, t, scaled) {
   const hp = Number(f.hp || 0), attack = Number(f.attack || 0), armour = Math.max(0, Number(f.armour || 0)), step = Math.max(0, Number(f.armour_step || 0));
   if (!scaled) return {hp, attack, armour, scaled: false};
   return {hp: Math.max(1, Math.round(hp * Number(r.hp))), attack: attack + Number(r.attack || 0), armour: armour + step * k, scaled: true, tier: Number(t)};
+}
+// Whether a foe of a pack that is no commander's stands at its battle's tier: an elite, and the
+// parts of one (`core`), with it (ContentDB.foes_for).
+function standsAtTier(id, core) {
+  const f = foeWhole(core || id) || {};
+  return !!f.elite && rules().scaled[core ? "elite_parts" : "elites"] !== false;
 }
 // The moves the engine runs (make_foe: the implemented ones; a foe with none swings its attack).
 function liveMoves(f) {
@@ -1545,7 +1551,7 @@ function unitEl(id, opts = {}) {
     const row = el("div", {class: "tiers", title: "Its numbers at each tier it is dealt at (ContentDB.BOSS_TIERS); the tier of this fight is marked"});
     for (const t of (opts.dealt || [1, 2, 3])) { const x = atTier(f, t, true); row.append(el("span", {class: t === nums.tier ? "here" : ""}, `T${t} ${x.hp} HP · ${blowsWords(f, x)}` + (x.armour ? ` · ARM ${x.armour}` : ""))); }
     body.append(row);
-  } else if (opts.unscaledNote) body.append(el("div", {class: "uabil"}, opts.unscaledNote));
+  }
   const ab = abilityWords(f);
   if (ab.length) body.append(el("div", {class: "uabil"}, ab.join(" · ")));
   const moves = el("div", {class: "moves"});
@@ -1556,13 +1562,13 @@ function unitEl(id, opts = {}) {
 // The foes a pack brings past its grid: a split, a summon, a core's parts; one level at a time, each once.
 function broughtBy(ids) {
   const out = [], seen = new Set(ids), queue = [...ids];
-  const add = (id, why) => { if (!id || seen.has(id) || !foeWhole(id)) return; seen.add(id); out.push({id, why}); queue.push(id); };
+  const add = (id, why, core) => { if (!id || seen.has(id) || !foeWhole(id)) return; seen.add(id); out.push({id, why, core}); queue.push(id); };
   while (queue.length) {
     const id = queue.shift(), f = foeWhole(id);
     if (!f) continue;
     if (f.on_death && f.on_death.summon) add(f.on_death.summon, `split from ${foeName(id)}`);
     for (const a of (f.actions || [])) for (const st of [a, ...(a.also || [])]) if (st.effect === "summon") for (const s of [].concat(st.foe || [])) add(s, `called by ${foeName(id)}'s ${a.name || plain(a.id)}` + (a.status === "implemented" ? "" : " (planned)"));
-    for (const p of (f.parts || [])) add(p, `a part of ${foeName(id)}`);
+    for (const p of (f.parts || [])) add(p, `a part of ${foeName(id)}`, id);
   }
   return out;
 }
@@ -1603,14 +1609,13 @@ function gridEl(front, back, tierNow) {
   }
   return g;
 }
-// A composition's grid as cells at a tier: an elite scaled, its parts and the rest at their own.
+// A composition's grid as cells at a tier: an elite and its parts scaled, the rest at their own.
 function compCells(c, t) {
-  const cores = new Set(gridIds(c).filter(id => (foeWhole(id) || {}).parts));
-  const partOf = (id) => [...cores].some(core => (foeWhole(core).parts || []).includes(id));
+  const cores = gridIds(c).filter(id => (foeWhole(id) || {}).parts);
   const mk = (id) => {
     if (typeof id !== "string" || !id || !foeWhole(id)) return null;
-    const f = foeWhole(id), scaled = !!f.elite && rules().scaled.elites !== false;
-    return {id, nums: atTier(f, t, scaled), scaled, part: partOf(id)};
+    const core = cores.find(k => foeWhole(k).parts.includes(id)), scaled = standsAtTier(id, core);
+    return {id, nums: atTier(foeWhole(id), t, scaled), scaled, part: !!core};
   };
   return {front: [0, 1, 2, 3].map(i => mk((c.front || [])[i])), back: [0, 1, 2, 3].map(i => mk((c.back || [])[i]))};
 }
@@ -1667,13 +1672,13 @@ function bossCard(fac, b, t, comp) {
   const boss = foeWhole(b); if (!boss) return null;
   const partsScale = rules().scaled.commander_parts !== false;
   // The pack as ContentDB.foes_for lines it up: the boss and its parts at the tier, then its escort
-  // member by member, an elite at the tier and every part at its own numbers.
+  // member by member, an elite and its parts at the tier and the rest at their own numbers.
   const list = [{id: b, nums: atTier(boss, t, true), scaled: true, commander: true}];
   for (const p of (boss.parts || [])) if (foeWhole(p)) list.push({id: p, nums: atTier(foeWhole(p), t, partsScale), scaled: partsScale, part: true});
   if (comp) for (const [id, n] of membersOf(comp)) for (let i = 0; i < n; i++) {
     const f = foeWhole(id);
-    list.push({id, nums: atTier(f, t, !!f.elite), scaled: !!f.elite});
-    for (const p of (f.parts || [])) if (foeWhole(p)) list.push({id: p, nums: atTier(foeWhole(p), t, false), scaled: false, part: true});
+    list.push({id, nums: atTier(f, t, standsAtTier(id)), scaled: standsAtTier(id)});
+    for (const p of (f.parts || [])) if (foeWhole(p)) list.push({id: p, nums: atTier(foeWhole(p), t, standsAtTier(p, id)), scaled: standsAtTier(p, id), part: true});
   }
   return {key: `${fac.id}|${t}|boss:${b}:${comp ? comp.id : "alone"}`, kind: "boss", dom: fac.id, tier: t, id: comp ? comp.id : b, name: comp ? formationName(comp) : `${foeName(b)} alone`,
     comp, boss: b, squad: rules().boss_squad, cells: standByWeight(list), commander: b};
@@ -1751,7 +1756,7 @@ function cardBody(card) {
   if (card.kind === "boss") facts.push(`The boss holds its hex before the rift, sealed until the Rupture, and fights with ${comp ? "its escort" : "nothing beside it: no escort at this tier"}. A boss's fight has no grid: it stands by weight, the massive first from the left, then the heaviest hitters (the escort's grid names who comes).`);
   if (card.kind === "final") facts.push(`A final comes after ${rules().final_after || 3} of its domain's bosses: its dealt hero in its rank, ${rules().final_escort || 3} of the tier's own units beside it (the tier's formations' then patrols' foes, each once, never massive), by weight.`);
   if (card.kind === "finale") facts.push("The finale's line holds a column a domain: the dealt hero's promoted form while its domain stands. Its numbers here are tier three's; it takes the run's tier as the finale is fought.");
-  if (card.kind === "elite") facts.push("A Fracture sends it: the elite takes the battle's tier, the rest of the pack its own numbers.");
+  if (card.kind === "elite") facts.push("A Fracture sends it: the elite takes the battle's tier, its parts with it, the rest of the pack its own numbers.");
   if (comp && !comp.ramp && card.kind !== "finale") facts.push(`Dealt at every Convergence of its tiers (tier ${t} from ${firstRampOf(t)} to ${rules().ramp_top}).`);
   if (comp && comp.squad !== undefined) facts.push(`Its squad, ${comp.squad}, sets its threat rating; a ${comp.size} reads ${rules().squad_by_size[comp.size] ?? rules().squad_default} by default.`);
   if (facts.length) body.append(el("p", {class: "ffacts"}, facts.join(" ")));
@@ -1760,10 +1765,9 @@ function cardBody(card) {
   const units = fightUnits(card.cells, card.cells.left || []);
   const list = el("div", {class: "funits"});
   for (const u of units) list.append(unitEl(u.id, {tier: t, scaled: u.scaled, count: u.count, dealt: card.kind === "elite" ? compTiers(comp) : [1, 2, 3],
-    tags: [u.commander ? (card.kind === "boss" ? "boss" : "commander") : "", u.part ? "part" : "", !u.scaled && u.part && card.kind === "elite" ? "own numbers" : ""].filter(Boolean),
-    unscaledNote: u.part && card.kind === "elite" ? "An elite's part stands at its own numbers at every tier (ContentDB.foes_for scales the elite alone)." : ""}));
+    tags: [u.commander ? (card.kind === "boss" ? "boss" : "commander") : "", u.part ? "part" : ""].filter(Boolean)}));
   const brought = broughtBy(units.map(u => u.id));
-  for (const b of brought) list.append(unitEl(b.id, {tier: t, scaled: !!(card.commander && b.why.startsWith("a part") && rules().scaled.commander_parts !== false), tags: [b.why]}));
+  for (const b of brought) list.append(unitEl(b.id, {tier: t, scaled: b.core && b.core === card.commander ? rules().scaled.commander_parts !== false : standsAtTier(b.id, b.core), tags: [b.why]}));
   if (brought.length) body.append(el("p", {class: "fbring"}, el("b", {}, "Brings with it"), brought.map(b => `${foeName(b.id)} (${b.why})`).join("; ")));
   body.append(list);
   if (comp) body.append(compEditor(card));
@@ -2384,10 +2388,10 @@ const SHEETS = {
 // its numbers and its line, its fall, its codex and flavour, the packs it stands in and its notes.
 function foeSheetBody(sheet, c) {
   const e = c.e, key = c.key, id = c.id, f = foeWhole(id) || e, own = (k) => Object.prototype.hasOwnProperty.call(e, k);
-  const kind = foeKind(e), scales = ["boss", "elite", "hero", "promoted"].includes(kind) || (kind === "part" && ctx().bosses.has(ctx().coreOf.get(id)));
+  const kind = foeKind(e), core = ctx().coreOf.get(id), scales = ["boss", "elite", "wanderer", "hero", "promoted"].includes(kind) || (kind === "part" && (ctx().bosses.has(core) || standsAtTier(id, core)));
   sheet.append(el("div", {class: "prow", style: "margin-top:12px;align-items:start"}, spriteEl(id, true),
     factsEl([["domain", factionName(f.faction)], ["kind", kind], ["rank", f.rank], ["size", isMassive(f) ? "massive, a whole column" : "one slot"], ["role", f.role || (kind === "rank and file" ? "pusher" : "")],
-      ["promotes", e.promotes ? linkTo(foeName(e.promotes), () => openFoeSheet(e.promotes)) : ""], ["part of", ctx().coreOf.has(id) ? linkTo(foeName(ctx().coreOf.get(id)), () => openFoeSheet(ctx().coreOf.get(id))) : ""],
+      ["promotes", e.promotes ? linkTo(foeName(e.promotes), () => openFoeSheet(e.promotes)) : ""], ["part of", core ? linkTo(foeName(core), () => openFoeSheet(core)) : ""],
       ["on the map", `move ${f.movespeed ?? 2}` + (f.winged ? ", winged" : "")]])));
   sheet.append(el("h3", {}, "Numbers"));
   const cells = [];
@@ -2404,8 +2408,8 @@ function foeSheetBody(sheet, c) {
     t.append(el("tr", {}, el("th", {}, "tier"), el("th", {}, "HP"), el("th", {}, "armour"), ...moves.map(a => el("th", {}, a.name || a.id))));
     for (const tr of [1, 2, 3]) { const n = atTier(f, tr, true); t.append(el("tr", {}, el("th", {}, "T" + tr), el("td", {}, String(n.hp)), el("td", {}, String(n.armour)), ...moves.map(a => el("td", {}, a.power ? vocabName(a.power) : String(Math.round(n.attack * Number(a.factor ?? 1))) + (Number(a.strikes || 1) > 1 ? " ×" + a.strikes : ""))))); }
     tbl.append(t);
-    sheet.append(el("p", {class: "shint", style: "margin-top:10px"}, `It scales with the battle's tier, as ${kind === "elite" ? "an elite" : "a commander"} does (ContentDB.BOSS_TIERS: HP ×${rules().boss_tiers.map(r => r.hp).join(", ×")}, a blow +${rules().boss_tiers.map(r => r.attack).join(", +")} before its factor, armour +armour_step a tier above one).`), tbl);
-  } else if (kind === "part" || kind === "rank and file") sheet.append(el("p", {class: "shint", style: "margin-top:6px"}, kind === "part" ? "A part of an elite stands at its own numbers at every tier." : "The rank and file never scale: the same numbers at every tier."));
+    sheet.append(el("p", {class: "shint", style: "margin-top:10px"}, `It scales with the battle's tier, as ${kind === "part" ? "its core" : ["elite", "wanderer"].includes(kind) ? "an elite" : "a commander"} does (ContentDB.BOSS_TIERS: HP ×${rules().boss_tiers.map(r => r.hp).join(", ×")}, a blow +${rules().boss_tiers.map(r => r.attack).join(", +")} before its factor, armour +armour_step a tier above one).`), tbl);
+  } else sheet.append(el("p", {class: "shint", style: "margin-top:6px"}, "The rank and file never scale: the same numbers at every tier."));
   const ab = abilityWords(f);
   if (ab.length) sheet.append(el("h3", {}, "Abilities"), el("p", {class: "saved"}, ab.join(" · ")));
   sheet.append(el("h3", {}, `Moves · ${(f.actions || []).length}`));

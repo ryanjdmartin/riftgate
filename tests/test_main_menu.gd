@@ -269,6 +269,30 @@ func test_a_saved_mode_is_continued_first() -> void:
 	m.free()
 
 
+## A squad is four at most, as a run's is: DEPLOY is greyed once it is full and says so, and a kept
+## setup of more keeps its first four.
+func test_a_squad_is_four_at_most() -> void:
+	var db := _db()
+	var all: Array = db.chassis.keys().filter(func(c) -> bool: return db.chassis_runnable(str(c)))
+	var four := all.slice(0, Campaign.SQUAD)
+	var s := MenuSetup.defaults(db)
+	s.team = four.duplicate()
+	var m := _menu_over(s, "squad")
+	press_it(thing(m._list, str(all[Campaign.SQUAD])))
+	assert_true(m._primary.text == "DEPLOY" and m._primary.disabled and m._primary.under == "SQUAD 4/4", "a fifth has no place: %s %s" % [m._primary.text, m._primary.under])
+	m.toggle_deploy(str(all[Campaign.SQUAD]))
+	assert_eq(s.team, four, "whoever asks")
+	press_it(thing(m._list, str(four[0])))
+	assert_true(press(m._bar, "BENCH"), "one benched")
+	press_it(thing(m._list, str(all[Campaign.SQUAD])))
+	assert_true(press(m._bar, "DEPLOY"), "makes room")
+	assert_eq(s.team, four.slice(1) + [all[Campaign.SQUAD]], "at the squad's end")
+	m.free()
+	var d := s.to_dict()
+	d["team"] = all
+	assert_eq(MenuSetup.from_dict(d, db).team, four, "and a kept setup is held to it")
+
+
 ## The squad and its kits: the quick battle's page shows the squad, each Frame opening its kit, and
 ## CHANGE every Frame there is, the one tapped said under them; DEPLOY sends it, in the order picked.
 ## A kit's hardpoints, module slots and upgrades are the setup's, each opened by its own tile; START
@@ -570,6 +594,57 @@ func live_test_every_page_is_laid_out_for_a_thumb() -> void:
 		vp.free()
 
 
+## A word of a card tapped is the word's tap: its tip opens over the popup, and the card it is on, a
+## button whole, is not chosen by it nor left held, by a finger or a mouse; a tap beside its words
+## chooses it. (The campaign code audit, 25 December: a finger on a keyword of an upgrade took the upgrade.)
+func live_test_a_word_of_a_card_opens_its_tip_and_chooses_nothing() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var m: MainMenu = MENU.new()
+	m.scenery = false
+	vp.add_child(m)
+	var db := m._db
+	m.build(MenuSetup.defaults(db))
+	var tried := 0
+	for id in db.chassis.keys():
+		if tried >= 3 or not db.chassis_runnable(str(id)) or db.branch_builds(str(id)).size() < 2:
+			continue
+		m.open_kit(str(id))
+		var stood := m.setup.branch_picks(str(id))
+		m._choose_build()
+		_settle(vp, m)
+		var worded: Array = m._info.rows.get_children().filter(func(c) -> bool: return c is HudCard and not (c as HudCard).chosen and (c as HudCard)._said != null and not (c as HudCard)._said._hits.is_empty())
+		if worded.is_empty():
+			continue
+		tried += 1
+		var card: HudCard = worded[0]
+		var word: Vector2 = card._said.get_global_transform() * (card._said._hits[0]["rect"] as Rect2).get_center()
+		_tap(vp, word)
+		assert_true(KeywordTip.current() != null, "%s: a finger on a word of a card opens its tip" % id)
+		assert_true(m._info != null and m.setup.branch_picks(str(id)) == stood, "%s: and takes no upgrade" % id)
+		KeywordTip.close_open()
+		for down in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = down
+			click.position = word
+			click.global_position = word
+			vp.push_input(click)
+		assert_true(KeywordTip.current() != null and m._info != null, "%s: a mouse the same" % id)
+		assert_false(card.is_pressed(), "%s: the card let go" % id)
+		KeywordTip.close_open()
+		_drag(vp, word, Vector2(0.0, -60.0))
+		assert_true(KeywordTip.current() == null and m._info != null, "%s: a drag from the word is neither" % id)
+		_settle(vp, m)
+		var picks := str(card.tag)
+		_tap(vp, card.get_global_rect().position + Vector2(HudCard.PAD, HudCard.PAD))
+		assert_eq(",".join(m.setup.branch_picks(str(id))), picks, "%s: a tap beside its words takes it" % id)
+		m.setup.set_branches(str(id), stood)
+	assert_eq(tried, 3, "three Frames with an upgrade to read")
+	vp.free()
+
+
 ## What the quick battle and a composition are set to stands on one glass, unscrolled, however short
 ## the phone (Ryan, 22 December, of the menus: "trying to cram lots of information into scrollable
 ## rows").
@@ -636,6 +711,30 @@ func live_test_the_phones_back_undoes_one_thing_at_a_time() -> void:
 	vp.free()
 
 
+## A finger's tap on the shade beside SETTINGS shuts it and is the shade's alone: Godot gives a tap
+## twice, as the mouse and then as a touch, and a mode under a shade gone at the first took the second.
+func live_test_a_tap_that_shuts_the_settings_opens_no_mode_under_them() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(720, 1280)
+	(Engine.get_main_loop() as SceneTree).root.add_child(vp)
+	var m: MainMenu = MENU.new()
+	m.scenery = false
+	vp.add_child(m)
+	m.build(MenuSetup.defaults(m._db))
+	_settle(vp, m)
+	m._open_settings()
+	_settle(vp, m)
+	var mode: Rect2 = m._title_box.find_children("*", "BaseButton", true, false).filter(func(b) -> bool: return b is HudButton and (b as HudButton).text == "CAMPAIGN")[0].get_global_rect()
+	var at := Vector2(mode.position.x + 8.0, mode.get_center().y)
+	assert_true(m._settings.is_open() and not m._settings._panel.get_global_rect().has_point(at), "SETTINGS is up, its shade over CAMPAIGN's edge")
+	_tap(vp, at)
+	assert_false(m._settings.is_open(), "a tap on the shade shuts it")
+	assert_eq(m.page, "title", "and opens no mode under it")
+	_tap(vp, at)
+	assert_eq(m.page, "campaign", "which a tap of its own opens")
+	vp.free()
+
+
 ## Every Frame the menus show has its portrait (tools/portraits.gd), no older than the game's list of
 ## them: a tile with none is a name alone.
 func test_every_frame_fielded_has_its_portrait() -> void:
@@ -668,6 +767,30 @@ func test_modules_reach_the_machine_and_survive_a_save() -> void:
 	assert_eq(back.fitted_modules(id), [mid], "and it survives a save")
 	s.set_module(id, 1, "")
 	assert_false(s.modules.has(id), "a machine with every slot empty forgets the edit")
+
+
+## A module in a slot an upgrade added is kept too: the picks are read back before the modules are,
+## so every slot stands to be filled.
+func test_a_module_in_a_slot_an_upgrade_added_survives_a_save() -> void:
+	var db := _db()
+	var id := ""
+	var picks: Array = []
+	for cid in db.chassis.keys():
+		for build in db.branch_builds(str(cid)):
+			if id.is_empty() and db.chassis_runnable(str(cid)) and db.module_slots(str(cid), build) > db.module_slots(str(cid)):
+				id = str(cid)
+				picks = build
+	assert_false(id.is_empty(), "the content has an upgrade that adds a module slot")
+	var s := MenuSetup.defaults(db)
+	s.team = [id]
+	s.set_branches(id, picks)
+	var slots := s.module_picks(id).size()
+	var fits: Array = db.modules.keys().filter(func(m) -> bool: return db.module_dealt(str(m)))
+	for k in range(slots):
+		s.set_module(id, k, str(fits[k % fits.size()]))
+	assert_eq(s.fitted_modules(id).size(), slots, "a module in every slot")
+	var back := MenuSetup.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), db)
+	assert_eq(back.fitted_modules(id), s.fitted_modules(id), "every one of them back")
 
 
 ## The commander's powers (the bible's section 8): a mode's page picks one a slot, a pick another
@@ -782,6 +905,11 @@ func test_a_composition_is_picked_by_tier_and_rating() -> void:
 	press(menu._list, "BY HAND")
 	press(menu._list, "A COMPOSITION")
 	assert_eq(ms.composition, str(c["id"]), "and the composition is there to come back to")
+	press(menu._list, "BY HAND")
+	press(menu._list, "DEFAULTS")
+	press(menu._info, "DEFAULTS")
+	press(menu._list, "A COMPOSITION")
+	assert_true(menu.setup.composition.is_empty() and menu._start.under == "NO COMPOSITION", "until DEFAULTS lays the whole setup back")
 	menu.show_page("battle")
 	assert_false(menu._start.disabled, "and a battle launches whichever")
 	menu.free()
@@ -952,6 +1080,27 @@ func live_test_the_settings_pages_words_read_on_a_phone() -> void:
 	vp.free()
 
 
+## A setup kept from before a piece went back in design fields nothing of it: its hardpoint and its
+## slot stand empty, as the pickers would leave them.
+func test_a_kept_setup_fields_no_piece_back_in_design() -> void:
+	var db := ContentDB.new()
+	db.load_dir(ContentDB.DIR)
+	var s := MenuSetup.defaults(db)
+	var id := str(s.fielded()[0])
+	var stock: Array = s.picks(id)
+	var piece := str(stock[0])
+	var other := str(db.basics().filter(func(cid: String) -> bool: return cid != piece)[0])
+	var module := str(db.modules.keys().filter(func(m) -> bool: return db.module_dealt(str(m)))[0])
+	s.set_pick(id, 0, other)
+	s.set_module(id, 0, module)
+	var kept := s.to_dict()
+	db.components[other]["status"] = "planned"
+	db.modules[module]["status"] = "planned"
+	var back := MenuSetup.from_dict(kept, db)
+	assert_eq(str(back.picks(id)[0]), "", "the component's hardpoint stands empty")
+	assert_eq(str(back.module_picks(id)[0]), "", "and the module's slot")
+
+
 ## The machines back in design (the refit pass's four since its model landed, 10 November; a
 ## chassis whose entry says so) are left out of the squad: no tile to deploy, the page naming them,
 ## none deployed, the launch greyed when nobody else is picked, and the team as it was picked kept
@@ -1012,12 +1161,14 @@ func test_a_mode_opens_over_the_menu_and_comes_back_to_its_page() -> void:
 	var screen := Control.new()
 	m._launch("GAUNTLET", func() -> Node: return screen)   # out of the tree the build runs at once
 	assert_true(m._current == screen and screen.get_parent() == m, "the mode is up, over the menu")
-	assert_false(m._frame.visible, "the menu hidden behind it")
+	assert_false(m._frame.visible or m._under.visible or m._scene.visible, "the menu hidden behind it, its ground too")
 	m.show_page("battle")
 	m._back()
 	assert_true(screen.is_queued_for_deletion() and m._current == null, "its way out frees it")
-	assert_true(m._frame.visible, "the menu again")
+	assert_true(m._frame.visible and m._under.visible, "the menu again")
 	assert_eq(m.page, "gauntlet", "on the page it was opened from")
+	m._launch("GAUNTLET", func() -> Node: return null)
+	assert_true(m._current == null and m._frame.visible, "and where there is nothing to open it stays")
 	m.free()
 
 

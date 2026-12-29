@@ -764,10 +764,22 @@ func test_nothing_steps_into_a_kills_slot() -> void:
 	assert_eq(sk.front[1], null, "nothing stepped into it")
 
 
+## Six entries, a bit of everything.
+func _gunner_die() -> Die:
+	return Die.of([Face.attack(20, L), Face.attack(20, L), Face.attack(30, L, Face.Keyword.PENETRATE, 10), Face.attack(20, I),
+		Face.shield(20), Face.vent(20)])
+
+
+## Six more, artillery and support.
+func _mortar_die() -> Die:
+	return Die.of([Face.attack(35, I), Face.attack(35, I), Face.attack(20, I, Face.Keyword.ABLATE), Face.attack(40, I, Face.Keyword.SUPPRESS, 20),
+		Face.vent(30), Face.shield(10)])
+
+
 func test_rerolls_are_limited_and_work_after_attacking() -> void:
 	var sk := Skirmish.new(1)
 	sk.add_mech(_mech("A", Die.single(Face.attack(10, L))))
-	sk.add_mech(_mech("B", Loadouts.gunner_die()))
+	sk.add_mech(_mech("B", _gunner_die()))
 	sk.add_foes([_ghoul(90)])
 	sk.begin()
 	sk.start_round()
@@ -798,8 +810,8 @@ func test_same_seed_same_rolls() -> void:
 	var a := Skirmish.new(99)
 	var b := Skirmish.new(99)
 	for sk in [a, b]:
-		sk.add_mech(_mech("A", Loadouts.gunner_die()))
-		sk.add_mech(_mech("B", Loadouts.mortar_die()))
+		sk.add_mech(_mech("A", _gunner_die()))
+		sk.add_mech(_mech("B", _mortar_die()))
 		sk.add_foes([_ghoul(90)])
 		sk.begin()
 		sk.start_round()
@@ -3778,6 +3790,10 @@ func test_a_rule_a_passive_writes_is_the_star_and_the_hold_reads_the_passive() -
 	assert_eq(Effects.written_rules(m, gun), ["Damage past a kill spills into the rank behind, from any weapon."] as Array[String], "which is the star's text")
 	assert_false(Effects.effective_face(m, Face.shield(10)).spills, "and a shield is no entry it is written on")
 	assert_true(Effects.written_rules(m, Face.shield(10)).is_empty(), "nor does the hold read it there")
+	var probe := Face.attack(0, L, [K.LURE])
+	assert_true(probe.is_attack() and not probe.is_weapon(), "nor is equipment, aimed at a foe though it is")
+	assert_false(Effects.effective_face(m, probe).spills, "a weapon alone deals what spills")
+	assert_true(Effects.written_rules(m, probe).is_empty() and Effects.explain(m, probe).is_empty(), "nor is it read there")
 	sk.assign(0, sk.front[0])
 	assert_eq(sk.back[0].hp, 470, "and the spill lands as before")
 	var plain := {"id": "plain", "name": "Plain", "description": "", "effects": [
@@ -4104,6 +4120,26 @@ func test_a_readied_foe_gets_back_up_once() -> void:
 	assert_eq(sk.outcome, Skirmish.Outcome.VICTORY, "and the second death holds")
 
 
+## A foe readied already does not ready itself again (the first mechanics audit's finding 21,
+## fixed 24 December): Undying renews, so the move was wasted. Its Reraise is shut while it
+## carries Undying, as the ally's form passes a foe readied already (_unready_ally), and open
+## again once the charge is spent.
+func test_a_readied_foe_does_not_ready_itself_again() -> void:
+	var sk := Skirmish.new(3, 1)
+	sk.add_mech(_mech("A", Die.single(Face.attack(10, L)), 40, 100))
+	var g := _ghoul(30, 10)
+	var reraise := _special("buff", "revive_once")
+	g.actions = [Foe.basic_action(), reraise]
+	sk.add_foes([g])
+	sk.begin()
+	assert_true(sk.legal_actions(g).has(reraise), "unreadied, its Reraise is open")
+	Effects.stack(g, Effects.STATUS["risen"], Effects.SKIRMISH, "test", 1)
+	assert_false(sk.legal_actions(g).has(reraise), "readied, it is shut: a second would renew nothing")
+	assert_eq(sk.legal_actions(g).size(), 1, "and its blow is what is left")
+	Effects.remove(g, "risen")
+	assert_true(sk.legal_actions(g).has(reraise), "open again once the charge is spent")
+
+
 ## Shown text (the audit's thirteenth bug, 8 November): Purge says its number, as every numbered
 ## keyword does, and the readout names whom each foe move that is no blow acts on.
 func test_purge_says_its_number_and_every_foe_move_says_whom_it_acts_on() -> void:
@@ -4138,7 +4174,7 @@ func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	var hull := a.unit.hull + a.unit.shield
 	sk.end_round()
 	assert_eq(sk.field_foes().size(), 3, "two ghouls took the empty slots at once (Ryan, 26 October)")
-	assert_true("\n".join(sk.log).contains("2 The Revenant answer the call, stepping up"), "the log says so, by the foe's name, never its id (the audit's thirteenth bug)")
+	assert_true("\n".join(sk.log).contains("2 Sprites answer the call (The Revenant)"), "the log says so, by the foe's name, never its id (the audit's thirteenth bug)")
 	assert_eq(a.unit.hull + a.unit.shield, hull, "and struck nobody the round they came")
 	for f in sk.field_foes():
 		assert_eq(f.pack_id, 7, "in the summoner's pack")
@@ -4147,17 +4183,21 @@ func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	var s3 := Skirmish.new(5, 1)
 	s3.add_mech(_mech("C", Die.single(Face.attack(10, L)), 40, 100))
 	var n3 := _archer(30, 10)
-	n3.actions = [_special("buff", "summon", {"foe": "revenant"})]
+	n3.actions = [_special("buff", "summon", {"foe": "revenant"}), {"id": "shot", "name": "Shot", "factor": 1.0, "strikes": 1, "weight": 1, "keywords": []}]
 	n3.action = n3.actions[0]
 	s3.add_foes([_ghoul(300, 1), n3])
 	s3.foe_factory = func(id: String) -> Foe: return Foe.make(id, 30, 10)
 	s3.begin()
 	s3.start_round()
 	assert_false(s3.legal_actions(n3).has(n3.actions[0]), "the front full: the summon is no move it may announce")
+	n3.next_move = str(n3.actions[0]["id"])
+	s3._choose_foe_action(n3)
+	assert_eq(str(n3.action["id"]), "shot", "nor as a follow-up: the roll decides")
 	n3.action = n3.actions[0]
 	s3._foe_acts(n3, s3.mechs[0])
 	assert_true(s3.dealt.is_empty(), "made to anyway, nothing waits")
 	assert_eq(s3.field_foes().size(), 2, "and nothing came")
+	assert_true("\n".join(s3.log).contains("nothing answers"), "as the log says")
 	# Room for one, a call for two: it summons what fits (Ryan, 8 November: "Summoner should be
 	# able to summon whatever they're able to"), never shut by a slot left just short.
 	var s4 := Skirmish.new(7, 2)
@@ -4171,10 +4211,9 @@ func test_a_summoning_foe_calls_up_foes_through_the_factory() -> void:
 	s4.start_round()
 	assert_eq(s4._free_slots_for(Foe.make("revenant", 30, 10)), 1, "one front slot open")
 	assert_true(s4.legal_actions(n4).has(n4.actions[0]), "room for one of two: the call may be announced")
-	s4.assign(0, s4.front[0]) if false else null
 	s4._foe_acts(n4, s4.mechs[0])
 	assert_eq(s4.field_foes().size(), 3, "and one stands, as many as fit")
-	assert_true("\n".join(s4.log).contains("1 stepping up"), "the log says how many")
+	assert_true("\n".join(s4.log).contains("revenant answers the call"), "the log counts who came")
 	var s2 := Skirmish.new(6, 1)
 	s2.add_mech(_mech("B", Die.single(Face.attack(10, L)), 40, 100))
 	var n2 := _archer(30, 10)
@@ -6864,6 +6903,28 @@ func test_a_guarded_core_takes_nothing_from_its_ticks() -> void:
 	assert_false("\n".join(sk.log).contains("hilt burns"), "nothing burns in the log")
 
 
+## Nor from Chain's ping, HP lost with no hit though it is: nothing reaches a guarded core, and the
+## bot counts nothing on it.
+func test_a_guarded_core_takes_nothing_from_chains_ping() -> void:
+	var sk := Skirmish.new(1, 3)
+	var arc := Face.attack(5, L, [K.CHAIN])
+	arc.chain = 3
+	sk.add_mech(_mech("A", Die.single(arc)))
+	var core := _core("all")
+	var left := _eye()
+	sk.add_foes([core, left, _eye()])
+	sk.begin()
+	sk.start_round()
+	Effects.stack(core, Effects.STATUS["shocked"], Effects.SKIRMISH, "mech", 1, Effects.DECAY_NONE)
+	assert_true(Effects.conducts(core) and Effects.has(core, "guarded"), "a guarded core that conducts")
+	assert_false(sk.reached_by(arc, left, sk.mechs[0]).has(core), "the Chain is not said to reach it")
+	assert_eq(Policy.make(Policy.GREEDY).bolt_worth(sk, sk.mechs[0], {"chain": 3}, core, core.hp), 0.0, "a bolt in it is worth nothing")
+	assert_true(sk.assign(0, left), "fired at a part")
+	assert_eq(core.hp, 200, "takes nothing off the core")
+	Effects.remove(core, "guarded")
+	assert_true(sk.conducting_foes(null).has(core), "open, it conducts as any does")
+
+
 ## The die over a guarded core shows what lands, nothing (the audit's third bug, 8 November): it
 ## reads every add and multiply the foe takes but a Shocked doubling, its own chip; so does the
 ## bot.
@@ -6916,9 +6977,11 @@ func test_a_fallen_part_grows_back_while_the_core_stands() -> void:
 	sk.begin()
 	sk.start_round()
 	assert_true(sk.assign(0, left), "a part falls")
+	assert_false((sk.preview_round()["foes"][core]["coming"] as Dictionary).has("guarded"), "no guard on its way this round")
 	sk.end_round()
 	assert_eq(sk.parts_of(core).size(), 1, "still down at the round's end")
 	sk.start_round()
+	assert_true((sk.preview_round()["foes"][core]["coming"] as Dictionary).has("guarded"), "the round it grows back in shows Guarded on its way")
 	sk.end_round()
 	assert_eq(sk.parts_of(core).size(), 2, "a round later it has grown back into its slot")
 	assert_true(Effects.has(core, "guarded"), "and the guard is up again")
@@ -9996,10 +10059,6 @@ func test_a_foes_regeneration_regrows_a_point_a_stack_and_fades_a_stack_a_turn()
 	assert_false(dying.alive(), "a foe its Ablating kills regrows nothing")
 
 
-## The player's Purge (the ladder's brief, C; 28 October): every foe the entry reaches loses every
-## buff it carries but Numbed and Guarded, the four a foe's specials grant among them, after the
-## blow and with the riders, equipment's included; a Barrier the weapon's blow pops is gone first,
-## and a foe the blow kills stays down.
 ## A player's Purge N (28 October; Ryan, 2 November: "lower everything by N"): every buff a foe
 ## carries loses N stacks, Numbed among them since it is a buff, Guarded never; a Ward turns the
 ## Purge away and stands; a weapon's blow lands first, so a Barrier it pops is gone already.
@@ -11154,6 +11213,21 @@ func test_a_mines_disrupt_turns_its_foes_in_the_players_turn_and_never_in_the_en
 	s2.end_round()
 	assert_false(burnt.alive(), "felled by its tick in the enemy's turn")
 	assert_false("\n".join(s2.log).contains("is Disrupted"), "and its Disrupt did nothing")
+	# Nor as the round ends (the lights', the gas's), every move of the round made.
+	var s3 := Skirmish.new(1, 3)
+	s3.add_mech(_mech("A", Die.single(Face.attack(1, L)), 40, 500))
+	var y := _ghoul(100, 1)
+	y.actions = a.actions.duplicate(true)
+	var late := _ghoul(1, 0)
+	s3.add_foes([late, y])
+	s3.begin()
+	s3.start_round()
+	s3._add_mine(late, 1, {"keywords": ["disrupt"]})
+	s3._round_over = true
+	late.hp = 0
+	s3._clear_dead()
+	assert_true("\n".join(s3.log).contains("detonates"), "felled as the round ends, its Mine goes off")
+	assert_false("\n".join(s3.log).contains("is Disrupted"), "and turns nothing: every Sprite has acted")
 
 
 ## A Mine survives a save's round trip with its riders, and the round preview's copy shares
@@ -12705,7 +12779,7 @@ func test_a_swap_that_shocks_marks_both_and_a_massive_foe_named_stays_put() -> v
 ## in"; 16 November: "the next time it would decay, it doesn't"): a foe under it burns for every
 ## stack as its turn ends and loses none, the pin spent by the fade it stopped, and its Ablating
 ## fades again the turn after; on a foe with no Ablating it goes as that turn ends all the same.
-## No piece lays it yet: granted here.
+## Granted here, whichever piece lays it.
 func test_pinned_burning_burns_and_loses_no_stack_the_next_time() -> void:
 	var sk := Skirmish.new(1)
 	sk.add_mech(_mech("A", Die.single(Face.blank()), 40, 1000))

@@ -498,8 +498,8 @@ func strikes() -> int:
 ##           the Marsh's lever; ally_pick); never Numbed, never a buff
 ##           barrier: a Barrier on itself, the next weapon blow it takes dealing nothing, until
 ##           popped or the end of the player's next turn (28 October)
-##           regenerate: Regenerating `value` on itself, a regrowth at each of its next three
-##           actions after its ticks (28 October)
+##           regenerate: Regenerating `value` on itself, a point a stack as its turn ends, after
+##           its ticks, then a stack goes (28 October)
 ##           phase: it fades as the round ends, Phased through the round after: only a Phased
 ##           unit reaches it, of the team's or of its own side, what it carries acts on it and
 ##           it acts on everybody all the same (Skirmish.reaches); never while it is the last
@@ -519,7 +519,9 @@ func strikes() -> int:
 ##           prime: Primed `value` on every other foe on the field, its next move's blows each
 ##           leaving that much Ablating on the machine they hit (28 October)
 ##           ward_all: a Ward on every foe on the field, itself included: no mark the team lays
-##           lands, Suppressed excepted, until the end of the player's next turn (28 October)
+##           lands, a stun among them, until the end of the player's next turn (28 October)
+##           golden: Golden for `rounds` turns, 1 to 5, its numbers Golden's own, laid as this
+##           turn ends (the Thunder Ape's; Skirmish._gold_lands)
 ##   debuff  drain_rerolls: the team has `value` fewer rerolls next round (Roar)
 ##           ablate: its target gains `value` stacks of Ablating, a point a stack off its shield
 ##           and then its hull as the player's turn ends (Stoke; Burning as heat until 15 November)
@@ -536,6 +538,9 @@ func strikes() -> int:
 ##           scorch_all: every machine gains `value` stacks of Scorched, its weapons and debuffs
 ##           running hotter (Eruption; nobody in particular)
 ##           corrupt_all: every machine's showing entry is corrupted (Unravel; nobody in particular)
+##           dispel: its target loses `value` stacks of every buff it carries (Purge)
+##           doom: its target gains `value` stacks of the `doom` named (Knell or Omen, Effects.DOOMS),
+##           which strikes as the last goes
 ##           expose: its target is Exposed through the round after (Ryan, 15 November): its
 ##           armour counts for nothing, and as that round opens every targeted intent turns on
 ##           it until the blows drawn would wreck it. Also a rider a blow may carry (`expose`
@@ -702,7 +707,7 @@ func intent_on(u) -> bool:
 ## weapons and debuffs running hotter for the turn (the foes' one tax on heat); ablate: a stack of
 ## Ablating, a point a stack off the shield and then the hull, past armour and a Barrier, as the
 ## player's turn ends (Ryan, 15 November: one rule on both sides, in Burning's place).
-## jam: the entry the target's die shows is Jammed, switched off through its next turn. corrupt:
+## jam: the entry the target's die shows is Jammed, switched off until its machine reboots. corrupt:
 ## a stack of Corrupted on that entry, for the skirmish: it bites its owner every time it is
 ## spent. self_destruct: the blow spends the striker: it dies after it, whole, and never gets
 ## back up (the Bomb). all: the blow lands on every machine in the fight, each strike on each

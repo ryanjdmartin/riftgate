@@ -674,30 +674,15 @@ func _fight(r: Dictionary, p: Dictionary, k: int, seed_value: int, pair: Array =
 			u.shield = u.shield_max
 		hull_max += u.hull_max
 		sk.add_mech(u)
-	var foes: Array = []
-	if p.has("mix"):
-		for entry in p["mix"]:
-			for n in range(int(entry[1])):
-				var f := db.make_foe(str(entry[0]))
-				if p.has("tier") and (db.is_boss(str(entry[0])) or db.is_elite(str(entry[0]))):
-					db.scale_boss(f, int(p["tier"]))   # a boss at its tier (2 November), an elite too (4 November), its parts below
-				foes.append(f)
-	else:
-		for n in range(int(p["strength"])):
-			foes.append(db.make_foe(p["foe"]))
-	# As in a battle (30 October: the runner fielded none of them): a core's parts stand with it,
-	# and a split, a summon and a regrown part call content up, so a Gel splits here as in play.
-	var fielded: Array = []
-	for f in foes:
-		fielded.append(f)
-		for part in db.parts_for(f):
-			if p.has("tier") and db.is_boss(f.content_id):
-				db.scale_boss(part, int(p["tier"]))   # a boss's parts at its tier, as a battle's; an elite's stand at their own (ContentDB.foes_for)
-			fielded.append(part)
-	sk.foe_factory = func(foe_id: String) -> Foe: return db.make_foe(foe_id) if db.foes.has(foe_id) else null
-	sk.add_foes(fielded)
-	if p.has("layout"):
-		sk.layout = Array(p["layout"]).duplicate()   # a composition's grid, as a battle deals it (the long wall brief, section 6)
+	# As a battle fields them (30 October): the leaders at the cell's tier with their parts, the grid
+	# a composition's, and what the fight calls up (a split, a summon, a part growing back) from
+	# content, counted against the pack that rode out.
+	var pack := Battle.make_listed_unit(db, p["mix"] if p.has("mix") else [[p["foe"], p["strength"]]], int(p.get("tier", 0)), p.get("layout", []))
+	var fielded := db.foes_for(pack)
+	var foes: Array = Array(fielded).filter(func(f: Foe) -> bool: return not f.joined)   # the pack's own, its parts apart
+	sk.foe_factory = db.foe_factory()
+	sk.add_foes(fielded, pack)
+	sk.layout = pack.layout.duplicate()
 	if not pair.is_empty():
 		sk.set_powers(Commander.build(pair, db))
 	sk.begin()

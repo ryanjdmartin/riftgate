@@ -362,14 +362,7 @@ static func _edges_through(edges: PackedVector3Array, tris: PackedVector3Array, 
 ## A node's transform in the frame the body moves in (the tree is not running in _init, so no
 ## global transforms).
 static func _in_frame(rig: MechRig, node: Node) -> Transform3D:
-	var frame: Node = rig.body.get_parent()
-	var xf := Transform3D.IDENTITY
-	var n := node
-	while n != null and n != frame:
-		if n is Node3D:
-			xf = (n as Node3D).transform * xf
-		n = n.get_parent()
-	return xf
+	return MechWeld.frame_in(node, rig.body.get_parent())
 
 
 ## The middle of what the machine shows, on the floor's plane: every vertex's, as rest_of reads it.
