@@ -571,6 +571,11 @@ it, and every file the publish replaces, again); an agent can read and publish i
   built by `pair_sketches.py`, `shipped` rebuilding the passed pairs from the live manifest, read
   first), at its version 99 (2 December). A version holds at most 256 MiB of files and a publish 64
   MB, so a round's new files go up with the old round's removals, in two publishes past the limit.
+- The synth palettes: https://claude.ai/artifact/6srALwGtZ5TJvbk4pRJJY6 (`tools/soundforge/out/synth/`,
+  built by `synth_sketches.py`), at its version 2 (29 December): The Far Bank's battle half on four
+  synthesised sets with a finale layer, Hold The Line's Omnific bass on a synth, a crunch synth and
+  the finger bass, and both human tracks' faux-real voices on synthesisers. First cuts at measured
+  levels, unheard; nothing ships until Ryan picks.
 
 Deleted on his word: the terminology marks page (1 December; its script builds one again), the
 vocabulary marks, the targeting scenes, the roster analysis, the effects listening page and the
