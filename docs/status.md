@@ -251,8 +251,8 @@ play line in the to-do's Ryan list.
   turning on the map, its hex a still of the map's own pixels with a cache's model or token, or a
   pack's formation), a pack's lines in his layout; the machines stand on the
   map by class (`Map3D.SIZE_FIT`), the boss's picture smaller (`BattleMapView.BOSS_SPRITE_H`).
-  The round shows the wall's strikes, a glide in on each striker as the gate's gauge falls, and a
-  team wipe as one strike on the gate. The battle screen audit's work (`git show
+  The round shows the wall's strikes, a glide in on each striker as the gate's gauge falls; a
+  team wipe fells the city. The battle screen audit's work (`git show
   78a42b5:docs/battle_screen_audit.md`; leftovers the to-do's Engine line) is built, and his
   notes of 4 December on the map; first cuts for his eye, the to-do's judge line. A debug build's
   settings hold MAP LOOK and TRIALS; the COLOURS page and EVERY LINE went on 22 December (Ryan: "remove the every line setting. And the colours setting").
