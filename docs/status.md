@@ -43,7 +43,7 @@ and every command `README.md`. A stale line is replaced, never appended to.
   godotengine.org's (blocked from a cloud container's shell: read the godot-website repository's
   article sources on GitHub, or the site through a session's page fetch). The next check for a
   newer build is due 4 January; date this line again after each.
-- Tests: 2051 tests, 467,856 checks, green on 4.8 stable (29 December, nothing in the staging
+- Tests: 2052 tests, 467,862 checks, green on 4.8 stable (29 December, the third pass over the audits, nothing in the staging
   ground's places going through anything else, with main merged). Read the checks' count, never the
   exit code alone (the runner fails a run whose tests never ran); the one SCRIPT ERROR in every log
   is the runner's own test, raised on purpose. About four minutes in a cloud session (at times past
